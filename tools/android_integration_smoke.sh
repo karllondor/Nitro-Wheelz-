@@ -2,7 +2,7 @@
 ## #33: on-device integration check of the combined APK (multiplayer over the device ENet stack + node editor on a
 ## terrain circuit + drive). Runs after tools/android_event_smoke.sh in the same emulator session.
 set -euo pipefail
-pkg=${NITRO_PKG:-com.karllondor.nitrowheelz.dev}
+pkg="${NITRO_PKG:?Set NITRO_PKG to the QA package (tools/channels.env)}"
 out=builds/integration-android
 mkdir -p "$out"
 adb shell am force-stop "$pkg" || true
