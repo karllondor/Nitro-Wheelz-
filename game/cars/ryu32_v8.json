@@ -1,0 +1,67 @@
+{
+  "id": "ryu32_v8",
+  "name": "RYU-32 COUPE",
+  "role": "Heavier V8 drift coupe: stronger exits, stable long drifts, more throttle and countersteer work, grips up sooner when you lift; harder to throw in and longer to stop. Not better at everything.",
+  "spec": "4.0 V8 ITB • 350 HP • 400 Nm (owner's reference car)",
+  "performance": {
+    "power_ps": 350,
+    "mass_kg": 1300,
+    "power_to_weight_ps_per_t": 269,
+    "source": "Power: the owner's reference (4.0 V8 ITB, 350 HP). Mass: ESTIMATE for a V8-swapped coupe, +-100 kg; the owner has not given a weight.",
+    "calibration": "Target from the power-to-weight law: 2.43 s and 141.5 km/h. Measured 2.68 s / 140.5 km/h: +10 % slower than the target, inside the +-12 % tolerance of the mass estimate, so the approved handling is left untouched."
+  },
+  "handling": {
+    "wheelbase": 2.615,
+    "drive_accel": 13.4, "top_speed_mps": 54.0, "drag_coeff": 0.0085,
+    "brake_accel": 15.6,
+    "yaw_torque_gain": 0.47, "yaw_damping": 1.36,
+    "flick_yaw_impulse": 0.47, "handbrake_grip": 0.13,
+    "rear_slide_grip": 0.64, "reattach_seconds": 0.36, "countersteer_assist": 0.58,
+    "power_loss_base": 0.90, "power_loss_per_mps": 0.022, "power_loss_max": 0.66,
+    "steer_lock_rest_deg": 38.0, "steer_lock_mid_deg": 23.5,
+    "front_grip": 6.25, "rear_grip": 6.05,
+    "slide_drive_factor": 0.95, "engine_brake_decel": 1.4
+  },
+  "engine": {
+    "layout": "V8 4.0 ITB", "cylinders": 8, "idle_rpm": 760, "limit_rpm": 7000,
+    "shift_floor_rpm": 2500, "gear_end_rpm": 6600,
+    "gear_top_kmh": [58, 98, 138, 176, 215],
+    "cylinder_gain": [1.0, 0.84, 1.0, 1.0, 0.84, 1.0, 0.84, 0.84],
+    "cylinder_timing": [0.0, 0.010, -0.006, 0.004, 0.012, -0.004, 0.008, -0.010],
+    "boom_hz": 82, "boom_bw": 80, "pipe_hz": 245, "pipe_bw": 110,
+    "rasp_hz": 640, "rasp_bw": 260, "intake_hz": 520, "intake_bw": 200,
+    "boom_gain": 1.25, "intake_gain": 1.35, "uneven_idle": 0.12, "uneven_high": 0.04,
+    "loudness": 1.2,
+    "bank": [0, 1, 1, 0, 1, 0, 0, 1],
+    "header_m": [0.62, 0.80], "bank_lag_m": 0.5, "tail_m": 3.6, "header_reflect": -0.34, "tail_reflect": 0.32,
+    "pipe_damp_hz": 900, "jet": 0.6, "jitter_idle": 0.010, "jitter_high": 0.004, "wander": 0.007,
+    "misfire": 0.08, "mech": 0.45, "mech_hz": 3400, "room": 0.20
+  },
+  "arcade_plus": {
+    "top_kmh": 225,
+    "status": "PROPOSED target, not owner-approved",
+    "basis": "= the REAL_POWER_TEST top speed rounded down to 5 km/h: the ESTIMATED 5-speed table at the 7,000 rpm limiter (228 km/h); the power / drag limit is about 286 km/h, so gearing / limiter sets the top (the real value is MISSING)."
+  },
+  "real_power": {
+    "power_ps": 350,
+    "mass_kg": 1300,
+    "cda": 0.7,
+    "efficiency": 0.85,
+    "crr": 0.012,
+    "launch_accel": 5.5,
+    "torque_table": [[1000, 280], [2500, 370], [4000, 400], [5200, 395], [6500, 378], [7000, 350]],
+    "provenance": {
+      "confirmed": [
+        "Owner reference: 4.0 L V8, individual throttle bodies, about 350 HP / 400 Nm."
+      ],
+      "estimates": [
+        "Torque peak at 4,000 rpm and power peak at 6,500 rpm are ESTIMATES (the owner gave only the two maxima); the rest of the curve is shape.",
+        "Mass 1,300 kg (V8-swapped coupe, +-100 kg), Cd*A 0.70 m2, efficiency 0.85, rolling 0.012, launch 5.5 m/s2.",
+        "Gear table [58,98,138,176,215] km/h at 6,600 rpm = the sound-design table, used as estimated gearing."
+      ],
+      "missing": [
+        "Which V8, gearbox, final drive, tyres, differential, mass."
+      ]
+    }
+  }
+}

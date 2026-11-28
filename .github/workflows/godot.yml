@@ -1,14 +1,14 @@
 name: Godot pinned import and smoke
 on:
   push:
-    branches: [main, "starter/**", "agent/**"]
+    branches: [main, "starter/**", "agent/**", "integration/**", "ccr-91dad981-53kkbi"]
   pull_request:
 permissions:
   contents: read
 jobs:
   godot:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

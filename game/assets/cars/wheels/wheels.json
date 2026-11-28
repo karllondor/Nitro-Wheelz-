@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "wheels": {
+    "wheel_lada_5spoke": {
+      "file": "wheel_lada_5spoke.glb",
+      "name": "LADA 5-SPOKE DISH",
+      "note": "From the approved RED Lada 2106 concept sheet (white five-spoke deep dish, polished lip); spoke shape and offset are a sheet-based approximation.",
+      "outer_face_offset_m": 0.11900000000000001,
+      "rim_half_width_m": 0.115,
+      "rim_radius_m": 0.2286,
+      "tyre_radius_m": 0.295,
+      "tyre_width_m": 0.235
+    },
+    "wheel_lada_mesh": {
+      "file": "wheel_lada_mesh.glb",
+      "name": "LADA MESH",
+      "note": "From the approved WHITE Lada concept sheet (grey-violet cross-laced mesh, polished lip); spoke count is an approximation.",
+      "outer_face_offset_m": 0.11900000000000001,
+      "rim_half_width_m": 0.115,
+      "rim_radius_m": 0.2286,
+      "tyre_radius_m": 0.295,
+      "tyre_width_m": 0.235
+    },
+    "wheel_nw_deep_dish": {
+      "file": "wheel_nw_deep_dish.glb",
+      "name": "NW DEEP DISH",
+      "note": "Nitro Wheelz original design (cosmetic only).",
+      "outer_face_offset_m": 0.1115,
+      "rim_half_width_m": 0.1075,
+      "rim_radius_m": 0.2032,
+      "tyre_radius_m": 0.29,
+      "tyre_width_m": 0.205
+    },
+    "wheel_ryu_5spoke": {
+      "file": "wheel_ryu_5spoke.glb",
+      "name": "RYU DEEP 5-SPOKE",
+      "note": "From the RYU-32 reference sheet (silver five-spoke deep dish, polished lip); spoke shape and size are a sheet-based approximation.",
+      "outer_face_offset_m": 0.1315,
+      "rim_half_width_m": 0.1275,
+      "rim_radius_m": 0.254,
+      "tyre_radius_m": 0.33,
+      "tyre_width_m": 0.255
+    },
+    "wheel_signature_e30": {
+      "file": "wheel_signature_e30.glb",
+      "name": "SIGNATURE",
+      "note": "Source-matched approximation (v0.3): wide polished step lip, deep polished dish with a contact-shadow ring and a concave silver face are visible in the photos; the exact face design, vent count and size are NOT confirmed.",
+      "outer_face_offset_m": 0.1115,
+      "rim_half_width_m": 0.1075,
+      "rim_radius_m": 0.2032,
+      "tyre_radius_m": 0.29,
+      "tyre_width_m": 0.205
+    }
+  }
+}
