@@ -1,7 +1,7 @@
 # Issue #48 — shadow stability (v0.1.56)
 
-ISSUE / CLAIM / OWNER: #48, coordinator dispatch comment 7242957016; Claude Sonnet 5.5 (Medium), branch `ccr-62874e3b-sbtigb`.
-MODEL / TOOL VERSIONS: claude-sonnet-5-5; Godot 4.7.2-stable (pinned, `GODOT_BIN` downloaded from godot-builds); desktop OpenGL 4.5 compatibility on Mesa llvmpipe (software), 1280x720.
+ISSUE / CLAIM / OWNER: #48, coordinator dispatch comment 7242957016; Claude Code cloud session (Sonnet tier, Medium effort per dispatch), branch `ccr-62874e3b-sbtigb`.
+MODEL / TOOL VERSIONS: Claude Code cloud session (per dispatch); Godot 4.7.2-stable (pinned, `GODOT_BIN` downloaded from godot-builds); desktop OpenGL 4.5 compatibility on Mesa llvmpipe (software), 1280x720.
 BASE BRANCH + SHA: `qa-channel` @ 8c5b0471abe651e2b0d69800f4ce7e14ea6161cd (identical tree to `main` @ 59d2cb4033ec36031b5912702313c99ac5132585, v0.1.55).
 WORK BRANCH + HEAD SHA: `ccr-62874e3b-sbtigb` (see PR head).
 OTHER OPEN PRs REVIEWED: #15, #30, #32, #35, #36, #38 (all older, none touch `race_environment.gd`).
