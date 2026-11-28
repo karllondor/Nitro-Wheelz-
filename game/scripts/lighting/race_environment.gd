@@ -7,6 +7,11 @@ const ROAD_NAMES := ["Nitro Wheelz Park paving", "Site asphalt", "Single continu
 const ROAD_SHADER = preload("res://assets/shaders/road_lighting.gdshader")
 const PAINT_SHADER = preload("res://assets/shaders/pavement_paint.gdshader")
 const VERGE_SHADER = preload("res://assets/shaders/park_verge.gdshader")
+const DEV = preload("res://scripts/dev_settings.gd")
+## Issue #48 phone A/B (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the
+## platform defaults (Android: HARD filter, 2048 px atlas).
+const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096"]
+const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
     TIME.Preset.DAWN: {
         "angle": Vector2(-10, 38), "sun": Color("#ffbc94"), "energy": 0.64,
@@ -43,12 +48,17 @@ var _road_lit := false
 ## Issue #48: cascade sphere radii fixed for the bound camera ({} = not yet).
 var _fit := {}
 var shadow_fit_enabled := true
+var _trees: Array[GeometryInstance3D] = []
+var _tree_blobs: Array[Node3D] = []
+static var _quality_changed := false
 
 func bind(track: Node3D) -> void:
     _surface_states.clear()
     _tinted_shaders.clear()
     _labels.clear()
     _shadow_meshes.clear()
+    _trees.clear()
+    _tree_blobs.clear()
     _preset = -1
     _road_lit = false
     _fit = {}
@@ -91,6 +101,36 @@ func bind(track: Node3D) -> void:
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
+    apply_shadow_quality()
+    if tree_shadows():
+        for node in track.find_children("*", "MultiMeshInstance3D", true, false):
+            var label := str(node.name)
+            if label.begins_with("Trees ") or label.begins_with("Forest Lab "):
+                _trees.append(node)
+            elif label == "Tree shadows":
+                _tree_blobs.append(node)
+
+static func shadow_quality() -> int:
+    return clampi(int(DEV.get_value("developer", "shadow_quality", 0)), 0, SHADOW_QUALITY_NAMES.size() - 1)
+
+static func tree_shadows() -> bool:
+    return bool(DEV.get_value("developer", "tree_shadows", false))
+
+## SOFT: Godot's SOFT LOW filter instead of the mobile HARD one; SOFT + 4096 also
+## doubles the sun shadow atlas. Global renderer state, set when a race binds.
+static func apply_shadow_quality() -> void:
+    var quality := shadow_quality()
+    if quality == 0 and not _quality_changed:
+        return
+    var filter: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "soft_shadow_filter_quality")
+    var size: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "size")
+    if quality >= 1:
+        filter = maxi(filter, RenderingServer.SHADOW_QUALITY_SOFT_LOW)
+    if quality >= 2:
+        size = maxi(size, 4096)
+    RenderingServer.directional_soft_shadow_filter_set_quality(filter)
+    RenderingServer.directional_shadow_atlas_set_size(size, ProjectSettings.get_setting_with_override(SHADOW_SETTING + "16_bits"))
+    _quality_changed = true
 
 ## Issue #48 (shadows breathe as the car speeds up / slows down): Godot fits each
 ## sun cascade to the bounding sphere of a slice of the CAMERA frustum and snaps
@@ -220,6 +260,12 @@ func apply(preset: int, headlights: bool) -> void:
             entry.node.modulate = entry.color * art
         for mesh in _shadow_meshes:
             mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not day and _sun.shadow_enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        # DEVELOPER > TREE SUN SHADOWS: real tree shadows replace the blob quads.
+        var sun_trees := not day and _sun.shadow_enabled
+        for tree in _trees:
+            tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sun_trees else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        for blob in _tree_blobs:
+            blob.visible = not sun_trees
     for entry in _surface_states:
         var use_lighting: bool = not day or (headlights and entry.road)
         _set_material(entry.mesh, entry.index, entry.responsive if use_lighting else entry.override)

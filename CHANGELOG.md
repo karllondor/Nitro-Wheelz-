@@ -1,10 +1,15 @@
-# v0.1.56 (versionCode 57) — Shadow stability retry and lit drift zones (issue #48)
+# v0.1.58 (versionCode 58) — Shadow stability retry, lit drift zones, headlights on climbs (issue #48)
+
+- Owner phone QA of this branch (28 Nov): drift zones now take the car's shadow and the headlights; sun shadows were still stepped ("combs"/bands) even when standing, and at NIGHT the headlight beam was cut off a few metres ahead of the car.
+- Headlights on climbs: the asphalt, edge lines, shoulder and event paint had flat UP normals, so on a climb the road ahead sat above the lamps and the lit road shader cut the beam (reproduced on a 7 % Touge climb: ~2 m). Road and paint triangles now carry their true slope normal (`drift_track.surface_normal()`); geometry, colours and scoring are unchanged.
+- Stepped sun shadows: reproduced with the Android defaults (HARD filter, 2048 px atlas) and the low sun. DEVELOPER > SUN SHADOW QUALITY (STANDARD / SOFT / SOFT + 4096) and TREE SUN SHADOWS (real tree shadows instead of blobs) let the owner compare the look and FPS on the phone before a default is chosen; defaults are unchanged.
+- Version: the displayed version follows the versionCode (owner decision): v0.1.58 / 58.
 
 - Owner QA of code 56 failed: no visible improvement. Cause found in Godot 4.7.2 itself: each sun cascade is fitted to the sphere around a slice of the camera frustum, so its size, texel grid and depth bias follow `chase.fov` (75.5–83.5 deg) and `overhead.size`, which `race.gd` animates with speed. Every speed change rescaled the whole shadow map and swept texel rows over every car and barrier shadow edge. Top-down also ignored the 70 m range (Godot ignores it for orthogonal cameras): code 56's 0.4 split of a 4000 m far plane made an ~800 m cascade whose ~1.6 m depth bias erased most cast shadows.
 - Fix: `race_environment.fit_shadows()` (called by `race.gd` every camera update) moves the split distances so each cascade keeps a constant size while the lens zooms. Chase keeps the code 56 cascades at its widest lens. Top-down gets one cascade from the lens to twice the car's depth at the widest zoom. No camera, sky, physics or scoring change; DAY and NIGHT sun setups unchanged.
 - Drift zones and event road paint now receive the sun, cast shadows, ambient and headlights with the asphalt (same `road_lighting` shader on the paint's own vertex colours); DAY without lamps keeps the original unshaded paint. Paint geometry, colours, elevation and scoring are unchanged.
 - Developer tools: `game/tests/diagnose_shadow_breathing.gd`, `game/tests/capture_zone_lighting.gd`.
-- Displayed version stays v0.1.56; versionCode 57 installs over the delivered code 56.
+- Installs over the delivered v0.1.56 code 56.
 
 # v0.1.56 — Stable vehicle and barrier shadows (issue #48)
 

@@ -69,6 +69,7 @@ static func _emit_patch(st: SurfaceTool, track, i: int, j: int, patch: PackedVec
     for v in range(1,patch.size()-1):
         if absf((patch[v]-patch[0]).cross(patch[v+1]-patch[0])) < 0.0000001:
             continue
+        var points: Array[Vector3] = []
         for uv in [patch[0],patch[v],patch[v+1]]:
             var p: Vector2
             if upper:
@@ -77,6 +78,10 @@ static func _emit_patch(st: SurfaceTool, track, i: int, j: int, patch: PackedVec
             else:
                 p = track.left_edge[i]+(track.left_edge[j]-track.left_edge[i])*uv.x \
                     +(track.right_edge[i]-track.left_edge[i])*uv.y
+            points.append(Vector3(p.x,lerpf(track.hy(i),track.hy(j),uv.x)+0.081,p.y))
+        # Issue #48: the slope of the asphalt under it (lit like the asphalt).
+        var n: Vector3 = track.surface_normal(points[0],points[1],points[2])
+        for point in points:
             st.set_color(color)
-            st.set_normal(Vector3.UP)
-            st.add_vertex(Vector3(p.x,lerpf(track.hy(i),track.hy(j),uv.x)+0.081,p.y))
+            st.set_normal(n)
+            st.add_vertex(point)
