@@ -114,14 +114,67 @@ func _run() -> void:
     race._toggle_pause()
     _check(race.pause_menu.find_child("TIME OF DAY", true, false) == null, "competitive time remains locked")
     _check(race.pause_menu.find_child("VEHICLE LIGHTS", true, false) != null, "competitive light override available")
+    _check_shadow_fit(race)
     race.queue_free()
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":TIME.Preset.NIGHT}) == "", "valid shared preset")
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":-1}) != "", "out-of-range shared preset rejected")
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":3.0}) != "", "non-integer shared preset rejected")
     await process_frame
     if failures.is_empty():
-        print("PASS: time of day, real Park road materials, lamp modes, hardware/touch brake inputs, Park state and race setup")
+        print("PASS: time of day, real Park road materials, lamp modes, hardware/touch brake inputs, Park state and race setup, constant sun cascades while the lens zooms")
         quit(0)
     else:
         printerr("FAIL: " + "; ".join(failures))
         quit(1)
+
+## Issue #48: Godot fits each sun cascade to the sphere around a camera-frustum slice
+## (endpoints -> centroid -> farthest endpoint). While the chase FOV or the top-down
+## size zooms with speed, that radius (the shadow texel size and snap grid) must stay put.
+func _cascade_radius(camera: Camera3D, aspect: float, a: float, b: float) -> float:
+    var p: Projection
+    if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+        p = Projection.create_orthogonal_aspect(camera.size, aspect, a, b, false)
+    else:
+        p = Projection.create_perspective(camera.get_camera_projection().get_fov(), aspect, a, b, true)
+    var inv := p.inverse()
+    var corners: Array[Vector3] = []
+    var centre := Vector3.ZERO
+    for x in [-1.0, 1.0]:
+        for y in [-1.0, 1.0]:
+            for z in [-1.0, 1.0]:
+                var v: Vector4 = inv * Vector4(x, y, z, 1.0)
+                corners.append(Vector3(v.x, v.y, v.z) / v.w)
+                centre += corners.back() / 8.0
+    var r := 0.0
+    for c in corners:
+        r = maxf(r, centre.distance_to(c))
+    return r
+
+func _check_shadow_fit(race) -> void:
+    var sun: DirectionalLight3D = race.race_environment._sun
+    var view: Vector2 = race.get_viewport().get_visible_rect().size
+    var aspect: float = view.x / view.y
+    var radii := {}
+    if race.camera_mode != 1:
+        race._toggle_camera()
+    for fov in [75.5, 78.0, 80.5, 83.5]:
+        race.chase.fov = fov
+        race._update_camera_view(0.0)
+        var near: float = race.chase.near
+        var far: float = sun.directional_shadow_max_distance
+        var split: float = near + sun.directional_shadow_split_1 * (far - near)
+        radii[fov] = Vector2(_cascade_radius(race.chase, aspect, near, split), _cascade_radius(race.chase, aspect, near, far))
+    _check(sun.directional_shadow_blend_splits and absf(radii[83.5].y - radii[75.5].y) < 0.002 * radii[83.5].y
+        and absf(radii[83.5].x - radii[75.5].x) < 0.002 * radii[83.5].x and absf(radii[80.5].x - radii[78.0].x) < 0.002 * radii[83.5].x,
+        "chase sun cascades keep their size while the FOV zooms %s" % radii)
+    _check(is_equal_approx(sun.directional_shadow_max_distance, 70.0) or race.chase.fov != 83.5, "widest chase lens keeps the 70 m shadow range")
+    race._toggle_camera()
+    var top := []
+    for size in [62.0, 75.1, 86.4, 120.0]:
+        race.overhead.size = size
+        race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
+            Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP).dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized()))
+        var near: float = race.overhead.near
+        top.append(_cascade_radius(race.overhead, aspect, near, near + sun.directional_shadow_split_1 * (race.overhead.far - near)))
+    _check(absf(top.max() - top.min()) < 0.002 * top.max() and top.max() < 400.0,
+        "top-down sun cascade keeps its size while the view zooms %s" % [top])
