@@ -565,12 +565,23 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
         tint: Color,tile_m: float = 7.0) -> void:
+    var n: Vector3 = surface_normal(a,b,c)
     for p in [a,b,c]:
         st.set_color(tint)
-        st.set_normal(Vector3.UP)
+        st.set_normal(n)
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
         st.add_vertex(p)
+
+## Issue #48: the true (upward) normal of a road triangle. With a flat UP normal
+## the road ahead on a climb sat above the headlights and the lit road shader
+## cut their beam a few metres in front of the car.
+static func surface_normal(a: Vector3,b: Vector3,c: Vector3) -> Vector3:
+    var n: Vector3 = (b-a).cross(c-a)
+    if n.length_squared() < 1e-12:
+        return Vector3.UP
+    n = n.normalized()
+    return -n if n.y < 0.0 else n
 
 func _wall_tri(st: SurfaceTool,vertices: PackedVector3Array,
         a: Vector3,b: Vector3,c: Vector3,tint: Color) -> void:

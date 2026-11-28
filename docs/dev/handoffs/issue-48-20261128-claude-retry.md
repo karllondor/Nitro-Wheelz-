@@ -1,4 +1,4 @@
-# Issue #48 — shadow stability retry + lit drift zones (v0.1.56, versionCode 57)
+# Issue #48 — shadow stability retry + lit drift zones (v0.1.57, versionCode 57)
 
 ```text
 ISSUE / CLAIM / OWNER: #48, coordinator retry scope in comment 7244384616 (owner QA FAIL of v0.1.56 code 56). Claude Code cloud session.
@@ -55,3 +55,23 @@ Headless (16:9), `production_lighting_test` with the fit disabled: chase cascade
 3. Drift zones: the car's shadow falls on the coloured zones in DAWN and GOLDEN HOUR; at NIGHT the headlights light the zones like the asphalt; zone colours stay readable.
 
 NEXT SAFE ACTION: coordinator review of the draft PR into `qa-channel`; only then integrate to QA (versionCode 57). No main merge, no STABLE tag.
+
+## Update after owner phone QA of PR #77 (28 Nov 2026)
+Owner result on the phone:
+- **PASS:** drift zones take the car's shadow and the headlights; performance is smooth.
+- **FAIL:** sun shadows are still stepped and banded in both cameras, even when standing still (car shape slightly better).
+- Trees have no shadows.
+- At NIGHT the headlight beam is cut off ahead of the car.
+
+The owner decided that the displayed version follows the versionCode: **v0.1.57 / 57**.
+
+- **Headlights (confirmed, fixed):** the asphalt corridors and event paint had flat UP normals. On a climb the road ahead sits above the lamps, so `road_lighting.gdshader` (`step(0.002, incidence)`) cut the beam. On Touge's steepest climb (7 %) it ended ~2 m ahead of the car; with true slope normals it reaches up the road. `drift_track.surface_normal()` now gives every `_add_tri` and paint triangle its face normal, and `qa_hotfix_checks` asserts that. Evidence: `issue-48-retry-evidence/touge-headlights-climb-before-after.jpg`, `touge-headlights-climb-and-shadow-options.jpg`.
+- **Stepped shadows (reproduced, not yet decided):** owner frames show a comb pattern on the car, barrier and zone shadows. That is shadow-map aliasing: the Android defaults are a HARD 1-tap filter and a 2048 px atlas (2 splits = 2048x1024 per cascade), and the low sun (~17 deg) stretches each texel along the ground. It reproduces locally with those settings. SOFT LOW smooths it, 4096 halves the steps, and both together look best (`touge-shadow-filter-variants.jpg`). Each costs GPU time that cannot be measured here.
+  - Added DEVELOPER > SUN SHADOW QUALITY (STANDARD / SOFT / SOFT + 4096; STANDARD = untouched platform defaults).
+  - Added TREE SUN SHADOWS (classic and Forest Lab trees cast; the blob `Tree shadows` quads are hidden while they do).
+  - Both are stored in `user://nitro_dev.cfg` and applied when a race binds. The owner compares the look and the FPS (TOUCH DIAGNOSTICS) on the phone, then one default is chosen.
+
+### OWNER CHECKS (replace the list above)
+1. NIGHT, Touge, both cameras, uphill: the beam reaches up the road.
+2. GOLDEN HOUR, standing and driving, both cameras: SUN SHADOW QUALITY STANDARD vs SOFT vs SOFT + 4096. Which one removes the combs and bands, and how much FPS does each cost (TOUCH DIAGNOSTICS)?
+3. TREE SUN SHADOWS ON vs OFF: look and FPS.

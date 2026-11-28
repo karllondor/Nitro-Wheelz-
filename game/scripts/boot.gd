@@ -503,6 +503,20 @@ func _dev_page() -> void:
         show_page("dev"))
     wind_b.name = "Vegetation wind"
     STYLE.style_button(wind_b,ui_unit,wind_i != 0)
+    # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
+    var env = load("res://scripts/lighting/race_environment.gd")
+    var sq: int = env.shadow_quality()
+    var sq_b: Button = _big("SUN SHADOW QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\nNEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS",func():
+        load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
+        show_page("dev"))
+    sq_b.name = "Sun shadow quality"
+    STYLE.style_button(sq_b,ui_unit,sq != 0)
+    var ts: bool = env.tree_shadows()
+    var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAWN / GOLDEN HOUR",func():
+        load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)
+        show_page("dev"))
+    ts_b.name = "Tree sun shadows"
+    STYLE.style_button(ts_b,ui_unit,ts)
     # Issue #54 FOREST LAB (developer only): the eight tree species on TOUGE routes, CLASSIC by default.
     var lab = load("res://scripts/world/forest_lab/forest_lab_settings.gd")
     var lab_on: bool = lab.mode() == "lab"

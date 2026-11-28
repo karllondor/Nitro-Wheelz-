@@ -159,6 +159,23 @@ func _paint_and_retries(race) -> void:
     # the road and the paint in the same view ray over the playable area.
     _check((race.overhead.far-race.overhead.near)/65535.0 < 0.031/4.0
         and race.chase.near >= 0.6-0.00001,"event camera depth precision")
+    # Issue #48: road and paint carry their true slope normals (headlights on climbs).
+    for surface in [paint, race.track.get_node("Single continuous driving surface")]:
+        var arrays: Array = (surface as MeshInstance3D).mesh.surface_get_arrays(0)
+        var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+        var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+        var bad := 0
+        for t in range(0, verts.size() - 2, 3):
+            var face: Vector3 = race.track.surface_normal(verts[t], verts[t + 1], verts[t + 2])
+            for k in 3:
+                if normals[t + k].dot(face) < 0.9999:
+                    bad += 1
+        var tilted := 0
+        for nn in normals:
+            if nn.y < 0.9999:
+                tilted += 1
+        _check(bad == 0 and tilted > 0 and verts.size() == normals.size(),
+            "%s normals follow the road slope (%d off, %d tilted)" % [surface.name, bad, tilted])
     var colours: Material = paint.material_override
     var mesh := paint.mesh
     var z: Dictionary = race.track.event_layout.zones.filter(func(zone): return zone.kind == "OUTSIDE").front()
