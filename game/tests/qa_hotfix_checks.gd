@@ -171,7 +171,13 @@ func _paint_and_retries(race) -> void:
     race._snap_cameras()
     for preset in [TIME.Preset.DAWN,TIME.Preset.DAY,TIME.Preset.GOLDEN_HOUR,TIME.Preset.NIGHT]:
         race._apply_time_of_day(preset)
-        _check(paint.material_override == colours and paint.mesh == mesh,"preset mutated scoring paint")
+        # Issue #48: the paint is lit with the asphalt (sun, cast shadows, headlights)
+        # whenever the asphalt is; DAY without lamps keeps the original unshaded one.
+        var lit_paint: Material = paint.material_override
+        var with_asphalt: bool = lit_paint == colours if preset == TIME.Preset.DAY and not race.race_environment._road_lit \
+            else lit_paint is ShaderMaterial and (lit_paint as ShaderMaterial).shader == race.race_environment.ROAD_SHADER \
+                and (lit_paint as ShaderMaterial).get_shader_parameter("pavement") == null
+        _check(paint.mesh == mesh and with_asphalt,"preset mutated scoring paint or left it unlit")
         await _shot("paint-%d" % preset)
         race._toggle_camera()
         await _shot("chase-paint-%d" % preset)

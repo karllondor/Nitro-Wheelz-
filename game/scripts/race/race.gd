@@ -87,6 +87,12 @@ const OVERHEAD_BASE_LANDSCAPE: float = 86.4
 ## only — the driving model, wheelbase and wall contacts are unchanged.
 const RACE_CAR_SCALE: float = 1.15
 const OVERHEAD_FRAMING_PORTRAIT: float = 0.11
+## Drone rig (metres behind / above the focus, look-ahead) and widest chase lens;
+## race_environment.fit_shadows() sizes the sun shadow cascades from them.
+const OVERHEAD_BACK: float = 31.0
+const OVERHEAD_UP: float = 76.0
+const OVERHEAD_LOOK_AHEAD: float = 5.0
+const CHASE_FOV_WIDEST: float = 83.5
 const VIGNETTE_SHADER = preload("res://assets/shaders/night_vignette.gdshader")
 var wall_collision_count: int = 0
 # v0.1.25 terrain roads: height under the car, grade, visual pose and the
@@ -946,11 +952,11 @@ func _update_camera_view(delta: float) -> void:
     # and extra forward track preview; keeps the car lower in the frame.
     var drone_alpha: float = 1.0-exp(-4.5*maxf(delta,0.0))
     drone_direction = drone_direction.lerp(f,drone_alpha).normalized()
-    var overhead_target: Vector3 = focus-drone_direction*31.0+Vector3.UP*76.0
+    var overhead_target: Vector3 = focus-drone_direction*OVERHEAD_BACK+Vector3.UP*OVERHEAD_UP
     var pan_alpha: float = 1.0-exp(-5.0*maxf(delta,0.0))
     overhead.position = overhead.position.lerp(overhead_target,pan_alpha)
     # Reduce the old forward look target: the car was pushed beneath pedals.
-    overhead.look_at(focus+drone_direction*5.0,Vector3.UP)
+    overhead.look_at(focus+drone_direction*OVERHEAD_LOOK_AHEAD,Vector3.UP)
 
     var speed_lerp: float = clampf(model.speed_kmh()/120.0,0.0,1.0)
     # v0.1.27 speed feel: closer and lower behind the car (road texture,
@@ -987,7 +993,7 @@ func _update_camera_view(delta: float) -> void:
         var ground: float = track.terrain.height_at(chase.position.x,chase.position.z)
         chase.position.y = maxf(chase.position.y,ground+2.5)
     chase.look_at(look_target,Vector3.UP)
-    chase.fov = lerpf(chase.fov,lerpf(75.5,83.5,speed_lerp*speed_lerp),zoom_alpha)
+    chase.fov = lerpf(chase.fov,lerpf(75.5,CHASE_FOV_WIDEST,speed_lerp*speed_lerp),zoom_alpha)
 
     # Portrait framing: lift the car out of the pedal/handbrake area while the
     # velocity lookahead still opens the view ahead of it.
@@ -996,6 +1002,13 @@ func _update_camera_view(delta: float) -> void:
     overhead.v_offset = framing+cos(camera_shake_phase*1.3)*camera_shake_strength*0.42
     chase.h_offset = sin(camera_shake_phase)*camera_shake_strength*0.38
     chase.v_offset = cos(camera_shake_phase*1.3)*camera_shake_strength*0.22
+    var view: Vector2 = get_viewport().get_visible_rect().size
+    if camera_mode == 1:
+        race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0)
+    else:
+        var rig := Vector2(OVERHEAD_BACK,OVERHEAD_UP)
+        race_environment.fit_shadows(overhead,view.x/maxf(view.y,1.0),base_size/_zoom_factor_for_speed(INF),
+            rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()))
 
 func _toggle_camera() -> void:
     camera_mode = 1-camera_mode

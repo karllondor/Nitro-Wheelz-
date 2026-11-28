@@ -40,6 +40,9 @@ var _labels: Array[Dictionary] = []
 var _shadow_meshes: Array[MeshInstance3D] = []
 var _preset := -1
 var _road_lit := false
+## Issue #48: cascade sphere radii fixed for the bound camera ({} = not yet).
+var _fit := {}
+var shadow_fit_enabled := true
 
 func bind(track: Node3D) -> void:
     _surface_states.clear()
@@ -48,6 +51,7 @@ func bind(track: Node3D) -> void:
     _shadow_meshes.clear()
     _preset = -1
     _road_lit = false
+    _fit = {}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
     var suns := track.find_children("*", "DirectionalLight3D", true, false)
     if worlds.is_empty() or suns.is_empty():
@@ -76,9 +80,9 @@ func bind(track: Node3D) -> void:
     _alternate.fog_density = 0.38
     # Issue #48: the chase camera sits ~15 m from the car, past the old 11 m
     # first-cascade split (0.1 x 110 m), so the car and its shadow were drawn from
-    # the coarse 110 m cascade: faint, detached from the wheels and crawling. A
-    # 28 m first cascade (0.4 x 70 m) holds car, camera and nearby barriers at
-    # ~2.7 cm per texel on the 2048 px Android atlas; blending hides the handover.
+    # the coarse 110 m cascade. A 28 m first cascade (0.4 x 70 m) at the widest
+    # chase lens holds car and nearby barriers; blending hides the handover.
+    # fit_shadows() keeps these cascade sizes while the lens zooms.
     _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
     _sun.directional_shadow_max_distance = 70.0
     _sun.directional_shadow_split_1 = 0.4
@@ -88,8 +92,59 @@ func bind(track: Node3D) -> void:
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
 
+## Issue #48 (shadows breathe as the car speeds up / slows down): Godot fits each
+## sun cascade to the bounding sphere of a slice of the CAMERA frustum and snaps
+## it to a texel grid of that sphere's size (renderer_scene_cull.cpp,
+## _light_instance_setup_directional_shadow). The sphere follows chase.fov and
+## overhead.size, which race.gd animates with speed, so every speed change
+## rescaled the whole shadow map: texel rows anchored at the world origin swept
+## across every car and barrier shadow edge, frame after frame. Here the split
+## distances move instead, keeping each cascade's sphere radius (texel size,
+## snap grid and depth bias) constant while the lens zooms. Chase: the radii of
+## the bound 0.4 x 70 m cascades at the widest lens. Top-down (Godot ignores the
+## max distance for orthogonal cameras and splits the near..far range): one
+## cascade from the lens to twice the depth of the car at the widest zoom.
+func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float) -> void:
+    if _sun == null or camera == null or not shadow_fit_enabled or aspect <= 0.0:
+        return
+    var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+    var key := [camera.get_instance_id(), aspect, widest, focus_depth, camera.near]
+    if _fit.get("key") != key:
+        if ortho:
+            _fit = {"key": key, "r0": sqrt(focus_depth * focus_depth + _lens_extent(true, widest, aspect))}
+        else:
+            var d1 := camera.near + 0.4 * (70.0 - camera.near)
+            var k := _lens_extent(false, widest, aspect)
+            _fit = {"key": key, "r0": _slice_radius(camera.near, d1, k), "r1": _slice_radius(camera.near, 70.0, k)}
+    var near := camera.near
+    if ortho:
+        var r0: float = _fit.r0
+        var depth := 2.0 * sqrt(maxf(r0 * r0 - _lens_extent(true, camera.size, aspect), 1.0))
+        _sun.directional_shadow_split_1 = clampf(depth / maxf(camera.far - near, 0.001), 0.0, 1.0)
+    else:
+        var k := _lens_extent(false, camera.fov, aspect)
+        var d1 := _slice_end(near, _fit.r0, k)
+        var far := _slice_end(near, _fit.r1, k)
+        _sun.directional_shadow_max_distance = far
+        _sun.directional_shadow_split_1 = clampf((d1 - near) / maxf(far - near, 0.001), 0.0, 1.0)
+
+## Squared half-diagonal of the view cross-section: per metre of depth squared for
+## a perspective lens (vertical FOV, KEEP_HEIGHT), absolute for an orthogonal one.
+static func _lens_extent(ortho: bool, lens: float, aspect: float) -> float:
+    var half := lens * 0.5 if ortho else tan(deg_to_rad(lens) * 0.5)
+    return half * half * (1.0 + aspect * aspect)
+
+## Godot's sphere radius of the perspective frustum slice [a, b] (blended splits
+## all start at the near plane) and its inverse for the far end b.
+static func _slice_radius(a: float, b: float, k: float) -> float:
+    return sqrt(0.25 * (b - a) * (b - a) + k * b * b)
+
+static func _slice_end(a: float, r: float, k: float) -> float:
+    var q := 0.25 + k
+    return (0.5 * a + sqrt(maxf(0.25 * a * a - 4.0 * q * (0.25 * a * a - r * r), 0.0))) / (2.0 * q)
+
 func _remember_mesh(mesh: MeshInstance3D) -> void:
-    if mesh.mesh == null or mesh.has_meta("fixed_paint_palette"):
+    if mesh.mesh == null:
         return
     if str(mesh.name).begins_with("Vegetation quadrant") or mesh.name in ["Workshop walls and canopy posts", "Parked cars"]:
         _shadow_meshes.append(mesh)
@@ -105,12 +160,19 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
         _set_material(mesh, index, tinted)
         _tinted_shaders.append(tinted)
     elif original is StandardMaterial3D and original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
-        var road := ROAD_NAMES.has(str(mesh.name))
+        # Issue #48: event Road paint (drift zones, centre dashes; vertex colours,
+        # explicit UP normals like the asphalt) lies 31 mm over the asphalt and
+        # now shares its lighting: sun, cast shadows, ambient and the headlight
+        # response, switched together with it. With no pavement texture the
+        # shader's sampler is white, so the zone colours come from the vertices.
+        var paint := mesh.has_meta("fixed_paint_palette")
+        var road := paint or ROAD_NAMES.has(str(mesh.name))
         var responsive: Material
         if road:
             var physical := ShaderMaterial.new()
             physical.shader = ROAD_SHADER
-            physical.set_shader_parameter("pavement", original.albedo_texture)
+            if not paint:
+                physical.set_shader_parameter("pavement", original.albedo_texture)
             responsive = physical
         else:
             var lit := original.duplicate() as StandardMaterial3D
