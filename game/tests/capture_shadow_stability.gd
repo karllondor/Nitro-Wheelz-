@@ -68,6 +68,7 @@ func _run() -> void:
         RenderingServer.directional_shadow_atlas_set_size(int(OS.get_environment("ATLAS")), true)
     var base_pos: Vector3 = race.chase.position
     var base_fov: float = race.chase.fov
+    var car_home: Vector3 = race.car_root.position
     for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAWN]:
         race._apply_time_of_day(preset)
         var key: String = TIME.LABELS[preset].to_lower().replace(" ", "-")
@@ -115,6 +116,15 @@ func _run() -> void:
             previous = mask
         print("SHIMMER %s %s changed=%d of %d (%.3f%%) edge=%.4f" % [label, key, changed, total, 100.0 * changed / total, edge / maxf(edge_n, 1)])
     await _motion(sun)
+    race.car_root.position = car_home
+    race.chase.position = base_pos
+    for camera in ["chase", "top"]:
+        if camera == "top":
+            race._toggle_camera()
+        for preset in TIME.LABELS.size():
+            race._apply_time_of_day(preset)
+            var image := await _frame()
+            image.save_png(out.path_join("%s-%s-%s.png" % [label, camera, TIME.LABELS[preset].to_lower().replace(" ", "-")]))
     quit(0)
 
 func _mass(lit: Image, flat: Image, rect: Rect2i) -> float:
