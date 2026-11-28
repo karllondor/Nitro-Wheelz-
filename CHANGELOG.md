@@ -1,3 +1,10 @@
+# v0.1.56 — Stable vehicle and barrier shadows (issue #48)
+
+- Cause: the sun's first shadow cascade ended 11 m from the camera (0.1 x 110 m) while the chase camera sits about 15 m behind the car, so the car and nearby barriers were drawn from the coarse 110 m cascade on a 2048 px Android atlas: a faint shadow detached from the wheels whose shape changed as the car moved.
+- Fix (DAWN and GOLDEN HOUR sun only, `race_environment.gd`): first cascade 28 m (split 0.4 of a 70 m range) with split blending. The car and its shadow body now come from the fine cascade and stay attached under the chassis. NIGHT (no sun shadows), DAY (original track light), the fake contact shadow, physics, cameras and scoring are unchanged.
+- New developer tool `game/tests/capture_shadow_stability.gd` (before/after shadow-mask captures and a rigid-motion crawl metric).
+- Same QA app (versionCode 56) over v0.1.55.
+
 # v0.1.55 — Two release channels (infrastructure only, issue #68)
 
 - Android CI builds exactly two apps: QA (`Nitro Wheelz QA`, from branch `qa-channel`, same package and certificate as v0.1.54) and STABLE (`Nitro Wheelz`, only from an approved release tag on `main`). Pull requests and pushes to `main` no longer upload installable APKs; the legacy DEV / workshop / water / review-PR lanes are gone.

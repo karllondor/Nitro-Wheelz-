@@ -74,8 +74,15 @@ func bind(track: Node3D) -> void:
     _alternate.fog_depth_begin = 115.0
     _alternate.fog_depth_end = 1800.0
     _alternate.fog_density = 0.38
+    # Issue #48: the chase camera sits ~15 m from the car, past the old 11 m
+    # first-cascade split (0.1 x 110 m), so the car and its shadow were drawn from
+    # the coarse 110 m cascade: faint, detached from the wheels and crawling. A
+    # 28 m first cascade (0.4 x 70 m) holds car, camera and nearby barriers at
+    # ~2.7 cm per texel on the 2048 px Android atlas; blending hides the handover.
     _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-    _sun.directional_shadow_max_distance = 110.0
+    _sun.directional_shadow_max_distance = 70.0
+    _sun.directional_shadow_split_1 = 0.4
+    _sun.directional_shadow_blend_splits = true
     for mesh in track.find_children("*", "MeshInstance3D", true, false):
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
