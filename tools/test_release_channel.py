@@ -19,7 +19,9 @@ class Resolve(unittest.TestCase):
         return rc.resolve(env)
 
     def test_qa_push_uploads(self):
-        self.assertEqual(self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/qa"), {"channel": "qa", "upload": True, "reason": "push to qa: the owner QA app"})
+        r = self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/" + CFG["QA_BRANCH"])
+        self.assertEqual((r["channel"], r["upload"]), ("qa", True))
+        self.assertFalse(self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/qa/linux-web-v0143")["upload"])
 
     def test_tag_is_stable_upload(self):
         r = self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/tags/v0.2.0")
@@ -30,13 +32,13 @@ class Resolve(unittest.TestCase):
         self.assertEqual((r["channel"], r["upload"]), ("stable", False))
 
     def test_pull_requests_never_upload(self):
-        for base, ch in (("qa", "qa"), ("main", "stable"), ("feature/x", "check"), ("integration/stable-mobile-qa", "check")):
+        for base, ch in ((CFG["QA_BRANCH"], "qa"), ("main", "stable"), ("feature/x", "check"), ("integration/stable-mobile-qa", "check")):
             r = self.r(GITHUB_EVENT_NAME="pull_request", GITHUB_BASE_REF=base, GITHUB_REF="refs/pull/9/merge")
             self.assertEqual((r["channel"], r["upload"]), (ch, False), base)
 
     def test_other_branches_and_dispatch_never_upload(self):
         self.assertFalse(self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/feature/x")["upload"])
-        r = self.r(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/qa", INPUT_CHANNEL="stable")
+        r = self.r(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/" + CFG["QA_BRANCH"], INPUT_CHANNEL="stable")
         self.assertEqual((r["channel"], r["upload"]), ("stable", False))
 
 

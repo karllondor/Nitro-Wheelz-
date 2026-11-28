@@ -1,6 +1,6 @@
 # v0.1.55 — Two release channels (infrastructure only, issue #68)
 
-- Android CI builds exactly two apps: QA (`Nitro Wheelz QA`, from branch `qa`, same package and certificate as v0.1.54) and STABLE (`Nitro Wheelz`, only from an approved release tag on `main`). Pull requests and pushes to `main` no longer upload installable APKs; the legacy DEV / workshop / water / review-PR lanes are gone.
+- Android CI builds exactly two apps: QA (`Nitro Wheelz QA`, from branch `qa-channel`, same package and certificate as v0.1.54) and STABLE (`Nitro Wheelz`, only from an approved release tag on `main`). Pull requests and pushes to `main` no longer upload installable APKs; the legacy DEV / workshop / water / review-PR lanes are gone.
 - CI refuses an unknown package ID, a different signer, a missing signing secret for an installable build and any versionCode rollback; QA builds are installed over the last delivered QA APK on Android 15 and 16 and the saves compared.
 - No gameplay, graphics or physics change.
 

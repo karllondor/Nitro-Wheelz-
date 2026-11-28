@@ -6,10 +6,10 @@
     python3 tools/release_channel.py audit              # no package ID other than STABLE / QA anywhere in the build config
 
 Rules (docs/dev/RELEASE_CHANNELS.md):
-  push to `qa`                 -> QA      upload  (the one owner test app)
+  push to QA_BRANCH (qa-channel) -> QA    upload  (the one owner test app)
   push of tag v<VERSION>       -> STABLE  upload  (only an approved release; the tag must sit on main)
   push to `main`               -> STABLE  build check, NO installable artifact
-  pull request into qa / main  -> that channel's config, build check, NO installable artifact
+  pull request into QA_BRANCH / main -> that channel's config, build check, NO installable artifact
   workflow_dispatch            -> chosen channel, dry run, NO installable artifact
   anything else                -> check only
 """
@@ -36,20 +36,21 @@ def load_env(path=ENV_FILE):
     return out
 
 
-def resolve(env):
+def resolve(env, qa_branch=None):
     """Returns {"channel": "qa"|"stable"|"check", "upload": bool, "reason": str}."""
+    qa_branch = qa_branch or load_env().get("QA_BRANCH", "qa-channel")
     event = env.get("GITHUB_EVENT_NAME", "")
     ref = env.get("GITHUB_REF", "")
-    if event == "push" and ref == "refs/heads/qa":
-        return {"channel": "qa", "upload": True, "reason": "push to qa: the owner QA app"}
+    if event == "push" and ref == "refs/heads/" + qa_branch:
+        return {"channel": "qa", "upload": True, "reason": "push to %s: the owner QA app" % qa_branch}
     if event == "push" and ref.startswith("refs/tags/v"):
         return {"channel": "stable", "upload": True, "reason": "release tag %s" % ref[len("refs/tags/"):]}
     if event == "push" and ref == "refs/heads/main":
         return {"channel": "stable", "upload": False, "reason": "push to main: build check only (release = tag)"}
     if event == "pull_request":
         base = env.get("GITHUB_BASE_REF", "")
-        if base in ("qa", "main"):
-            return {"channel": "qa" if base == "qa" else "stable", "upload": False,
+        if base in (qa_branch, "main"):
+            return {"channel": "qa" if base == qa_branch else "stable", "upload": False,
                     "reason": "pull request into %s: build check only" % base}
         return {"channel": "check", "upload": False, "reason": "pull request into %s: build check only" % (base or "?")}
     if event == "workflow_dispatch":

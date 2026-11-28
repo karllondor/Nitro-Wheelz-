@@ -1,11 +1,11 @@
 name: Android Debug APK
 # Two permanent channels (issue #68, docs/dev/RELEASE_CHANNELS.md, tools/channels.env):
-#   QA     "Nitro Wheelz QA"  com.karllondor.nitrowheelz.review.pr45  <- every push to `qa` (the one owner test app)
+#   QA     "Nitro Wheelz QA"  com.karllondor.nitrowheelz.review.pr45  <- every push to `qa-channel` (the one owner test app)
 #   STABLE "Nitro Wheelz"     com.karllondor.nitrowheelz              <- only an approved tag v<VERSION> on `main`
 # Pull requests, pushes to `main` and manual runs BUILD (to prove the export) but upload no installable APK.
 on:
   push:
-    branches: [main, qa]
+    branches: [main, qa-channel]   # keep in sync with QA_BRANCH in tools/channels.env
     tags: ['v*']
   pull_request:
   workflow_dispatch:
