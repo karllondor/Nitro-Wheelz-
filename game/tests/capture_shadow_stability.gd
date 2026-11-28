@@ -9,7 +9,10 @@ extends SceneTree
 ## without| (camera motion cancels); SHIMMER is the share of mask pixels that change
 ## by more than 6/255 between successive nudges, EDGE the mean mask edge step.
 ## Optional overrides to try sun settings without editing the game: SPLIT, MAXD,
-## BLEND (0/1), BIAS, NBIAS, BLUR. Prints the sun configuration and writes PNGs.
+## BLEND (0/1), BIAS, NBIAS, BLUR, ATLAS (shadow atlas px; Android uses 2048).
+## MOTION slides the car and the chase camera rigidly forward in 4 cm steps and
+## measures the car's shadow-mask mass in a fixed window: on flat road it must stay
+## constant, so CV (stddev/mean) and STEP (largest step-to-step change) are crawl.
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const RACE = preload("res://scenes/race.tscn")
 const NUDGES := 8
@@ -61,6 +64,8 @@ func _run() -> void:
         sun.shadow_normal_bias = float(OS.get_environment("NBIAS"))
     if OS.get_environment("BLUR") != "":
         sun.shadow_blur = float(OS.get_environment("BLUR"))
+    if OS.get_environment("ATLAS") != "":
+        RenderingServer.directional_shadow_atlas_set_size(int(OS.get_environment("ATLAS")), true)
     var base_pos: Vector3 = race.chase.position
     var base_fov: float = race.chase.fov
     for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAWN]:
@@ -109,4 +114,43 @@ func _run() -> void:
                     edge_n += 1
             previous = mask
         print("SHIMMER %s %s changed=%d of %d (%.3f%%) edge=%.4f" % [label, key, changed, total, 100.0 * changed / total, edge / maxf(edge_n, 1)])
+    await _motion(sun)
     quit(0)
+
+func _mass(lit: Image, flat: Image, rect: Rect2i) -> float:
+    var total := 0.0
+    for y in range(rect.position.y, rect.end.y):
+        for x in range(rect.position.x, rect.end.x):
+            total += maxf(flat.get_pixel(x, y).get_luminance() - lit.get_pixel(x, y).get_luminance(), 0.0)
+    return total
+
+func _motion(sun: DirectionalLight3D) -> void:
+    race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
+    var car_start: Vector3 = race.car_root.position
+    var cam_start: Vector3 = race.chase.position
+    var forward := Vector3(car_start.x - cam_start.x, 0.0, car_start.z - cam_start.z).normalized()
+    var rect := Rect2i(430, 395, 330, 125)
+    var masses: Array[float] = []
+    for n in 24:
+        var shift := forward * 0.04 * n
+        race.car_root.position = car_start + shift
+        race.chase.position = cam_start + shift
+        sun.shadow_enabled = true
+        var lit := await _frame()
+        sun.shadow_enabled = false
+        var flat := await _frame()
+        sun.shadow_enabled = true
+        masses.append(_mass(lit, flat, rect))
+        if n in [0, 12]:
+            lit.save_png(out.path_join("%s-motion-%d.png" % [label, n]))
+    var mean := 0.0
+    for m in masses:
+        mean += m
+    mean /= masses.size()
+    var variance := 0.0
+    var step := 0.0
+    for i in masses.size():
+        variance += pow(masses[i] - mean, 2.0)
+        if i > 0:
+            step = maxf(step, absf(masses[i] - masses[i - 1]))
+    print("MOTION %s mean=%.1f cv=%.4f step=%.4f" % [label, mean, sqrt(variance / masses.size()) / maxf(mean, 0.001), step / maxf(mean, 0.001)])
