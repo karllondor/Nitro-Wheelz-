@@ -1,3 +1,9 @@
+# v0.1.55 — Two release channels (infrastructure only, issue #68)
+
+- Android CI builds exactly two apps: QA (`Nitro Wheelz QA`, from branch `qa-channel`, same package and certificate as v0.1.54) and STABLE (`Nitro Wheelz`, only from an approved release tag on `main`). Pull requests and pushes to `main` no longer upload installable APKs; the legacy DEV / workshop / water / review-PR lanes are gone.
+- CI refuses an unknown package ID, a different signer, a missing signing secret for an installable build and any versionCode rollback; QA builds are installed over the last delivered QA APK on Android 15 and 16 and the saves compared.
+- No gameplay, graphics or physics change.
+
 # v0.1.54 — Final QA candidate (owner phone fixes + Sonnet HUD patches)
 
 - Android system BACK (owner report on v0.1.53: BACK in DEVELOPER left the game): a BACK that arrives twice within 0.35 s is taken once, and the main menu leaves the game only after a SECOND BACK ("PRESS BACK AGAIN TO EXIT"). DEVELOPER shows the last system BACK events, kept across restarts, so the next phone report can say exactly what happened.

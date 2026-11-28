@@ -50,8 +50,12 @@ if [[ "$case_name" == hotfix || "$case_name" == tracks || "$case_name" == uxresc
         target_version=v0.1.51
     fi
     if [[ "$case_name" == uxrescue ]]; then
-        # v0.1.54: upgrade from the owner's installed QA build v0.1.53 when CI has it, else from v0.1.51 (PR 63).
-        if [[ -d builds/android-qa0153 ]]; then
+        # Two-channel CI (issue #68): the workflow passes the last delivered QA APK from tools/channels.env.
+        if [[ -n "${NITRO_PREV_DIR:-}" ]]; then
+            previous_dir="$NITRO_PREV_DIR"
+            previous_version="${NITRO_PREV_VERSION:?}"
+            previous_sha="${NITRO_PREV_SHA:?}"
+        elif [[ -d builds/android-qa0153 ]]; then
             previous_dir=builds/android-qa0153
             previous_version=v0.1.53
             previous_sha=09babebae6b8f1bce31ef39ff9074dc73d0ee9b149a682f8febf1c6e10752535

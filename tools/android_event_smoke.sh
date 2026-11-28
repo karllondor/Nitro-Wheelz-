@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 apk=$(find builds/android -name '*.apk' -print -quit)
-pkg=${NITRO_PKG:-com.karllondor.nitrowheelz.workshop}
+pkg="${NITRO_PKG:?Set NITRO_PKG to the QA package (tools/channels.env)}"
 adb install -r "$apk"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent KEYCODE_WAKEUP
