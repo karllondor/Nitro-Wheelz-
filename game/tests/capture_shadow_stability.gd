@@ -47,7 +47,7 @@ func _run() -> void:
     race.set_process(false)
     race.touch.hide()
     race._toggle_camera()
-    var sun: DirectionalLight3D = race.track.find_children("*", "DirectionalLight3D", true, false).back()
+    var sun: DirectionalLight3D = race.race_environment._preset_sun
     print("SUN mode=%d max=%.0f split1=%.2f blend=%s bias=%.3f normal_bias=%.2f" % [
         sun.directional_shadow_mode, sun.directional_shadow_max_distance,
         sun.directional_shadow_split_1, sun.directional_shadow_blend_splits,

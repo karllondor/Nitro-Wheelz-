@@ -139,7 +139,7 @@ func _run() -> void:
     race.set_process(false)
     race.touch.hide()
     race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
-    sun = race.track.find_children("*", "DirectionalLight3D", true, false).back()
+    sun = race.race_environment._sun
     var chase: Camera3D = race.chase
     var overhead: Camera3D = race.overhead
     var cam_pos := chase.position

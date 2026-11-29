@@ -67,19 +67,19 @@ func _run() -> void:
     race.car_y = frame.y
     race._update_visuals()
     race._snap_cameras()
-    var sun: DirectionalLight3D = race.track.find_children("*", "DirectionalLight3D", true, false).back()
     var paint := race.track.get_node("Road paint") as MeshInstance3D
     for camera in ["top", "chase"]:
         if camera == "chase":
             race._toggle_camera()
-        for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.NIGHT]:
+        for preset in [TIME.Preset.DAY, TIME.Preset.GOLDEN_HOUR, TIME.Preset.NIGHT]:
             race._apply_time_of_day(preset)
             for i in 30:
                 await process_frame
             var lit := await _frame()
             lit.save_png(out.path_join("%s-%s-%s.png" % [label, camera, TIME.LABELS[preset].to_lower().replace(" ", "-")]))
-            if preset != TIME.Preset.GOLDEN_HOUR:
+            if preset == TIME.Preset.NIGHT:
                 continue
+            var sun: DirectionalLight3D = race.race_environment._sun
             # Zone pixels: paint hidden vs shown; shadowed: sun shadows on vs off.
             paint.visible = false
             var bare := await _frame()

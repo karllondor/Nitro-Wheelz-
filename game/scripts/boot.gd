@@ -512,7 +512,7 @@ func _dev_page() -> void:
     sq_b.name = "Sun shadow quality"
     STYLE.style_button(sq_b,ui_unit,sq != 0)
     var ts: bool = env.tree_shadows()
-    var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAWN / GOLDEN HOUR",func():
+    var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
         load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)
         show_page("dev"))
     ts_b.name = "Tree sun shadows"

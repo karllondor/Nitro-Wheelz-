@@ -1,7 +1,6 @@
 extends RefCounted
-## Per-race resources. DAY keeps the original environment and unshaded art.
-## A lit copy of the pavement receives real spots whenever headlights are on;
-## other presets use the same lit surface for sunlight and ambient response.
+## Per-race resources. DAY keeps the original environment but uses its own
+## afternoon sun; all four presets use lit pavement and paint.
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const ROAD_NAMES := ["Nitro Wheelz Park paving", "Site asphalt", "Single continuous driving surface"]
 const ROAD_SHADER = preload("res://assets/shaders/road_lighting.gdshader")
@@ -11,8 +10,12 @@ const DEV = preload("res://scripts/dev_settings.gd")
 ## Issue #48 (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the platform
 ## defaults (Android: HARD filter, 2048 px atlas: stepped edges). Owner phone A/B
 ## of v0.1.58: SOFT + 4096 runs smoothly and is the default since v0.1.59.
-const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION"]
+const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"]
 const SHADOW_QUALITY_DEFAULT := 2
+# Artistic afternoon, not a geographical/seasonal solar simulation.
+const DAY_SUN_ROTATION := Vector3(-45.0, -50.0, 0.0)
+const DAY_SUN_COLOR := Color(1.0, 0.96, 0.90)
+const DAY_SUN_ENERGY := 1.15
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
     TIME.Preset.DAWN: {
@@ -40,7 +43,8 @@ var _sun: DirectionalLight3D
 var _day: Environment
 var _alternate: Environment
 var _sky: ProceduralSkyMaterial
-var _day_sun := {}
+var _preset_sun: DirectionalLight3D
+var _day_light: DirectionalLight3D
 var _surface_states: Array[Dictionary] = []
 var _tinted_shaders: Array[ShaderMaterial] = []
 var _labels: Array[Dictionary] = []
@@ -55,6 +59,15 @@ var _tree_blobs: Array[Node3D] = []
 static var _quality_changed := false
 
 func bind(track: Node3D) -> void:
+    # Terrain tracks can bind twice as their world finishes building.
+    if is_instance_valid(_day_light):
+        _day_light.free()
+    if is_instance_valid(_preset_sun):
+        _preset_sun.visible = true
+    _day_light = null
+    _preset_sun = null
+    _sun = null
+    _world = null
     _surface_states.clear()
     _tinted_shaders.clear()
     _labels.clear()
@@ -69,10 +82,18 @@ func bind(track: Node3D) -> void:
     if worlds.is_empty() or suns.is_empty():
         return
     _world = worlds.back() as WorldEnvironment
-    _sun = suns.back() as DirectionalLight3D
+    _preset_sun = suns.back() as DirectionalLight3D
+    _sun = _preset_sun
     _day = _world.environment
-    _day_sun = {"rotation": _sun.rotation_degrees, "color": _sun.light_color,
-        "energy": _sun.light_energy, "shadows": _sun.shadow_enabled}
+    # A fresh independent light for DAY. Do not stack two active sun lights.
+    _day_light = DirectionalLight3D.new()
+    _day_light.name = "Afternoon DAY Sun"
+    _day_light.rotation_degrees = DAY_SUN_ROTATION
+    _day_light.light_color = DAY_SUN_COLOR
+    _day_light.light_energy = DAY_SUN_ENERGY
+    _day_light.visible = false
+    _day_light.shadow_enabled = false
+    _preset_sun.get_parent().add_child(_day_light)
     _alternate = _day.duplicate() as Environment
     _alternate.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     _alternate.ambient_light_sky_contribution = 0.0
@@ -95,10 +116,11 @@ func bind(track: Node3D) -> void:
     # the coarse 110 m cascade. A 28 m first cascade (0.4 x 70 m) at the widest
     # chase lens holds car and nearby barriers; blending hides the handover.
     # fit_shadows() keeps these cascade sizes while the lens zooms.
-    _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-    _sun.directional_shadow_max_distance = 70.0
-    _sun.directional_shadow_split_1 = 0.4
-    _sun.directional_shadow_blend_splits = true
+    for light in [_preset_sun, _day_light]:
+        light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+        light.directional_shadow_max_distance = 70.0
+        light.directional_shadow_split_1 = 0.4
+        light.directional_shadow_blend_splits = true
     for mesh in track.find_children("*", "MeshInstance3D", true, false):
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
@@ -126,7 +148,9 @@ static func apply_shadow_quality() -> void:
         return
     var filter: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "soft_shadow_filter_quality")
     var size: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "size")
-    if quality >= 1:
+    if quality == 4:
+        filter = RenderingServer.SHADOW_QUALITY_HARD
+    elif quality >= 1:
         filter = maxi(filter, RenderingServer.SHADOW_QUALITY_SOFT_LOW)
     if quality >= 2:
         size = maxi(size, 4096)
@@ -240,12 +264,17 @@ func apply(preset: int, headlights: bool) -> void:
     _road_lit = headlights
     var art := Color.WHITE
     if change_preset:
+        _preset_sun.visible = not day
+        _day_light.visible = day
+        _day_light.shadow_enabled = day
+        _sun = _day_light if day else _preset_sun
+        _fit = {}
         if day:
             _world.environment = _day
-            _sun.rotation_degrees = _day_sun.rotation
-            _sun.light_color = _day_sun.color
-            _sun.light_energy = _day_sun.energy
-            _sun.shadow_enabled = _day_sun.shadows
+            _preset_sun.shadow_enabled = false
+            _day_light.rotation_degrees = DAY_SUN_ROTATION
+            _day_light.light_color = DAY_SUN_COLOR
+            _day_light.light_energy = DAY_SUN_ENERGY
         else:
             var look: Dictionary = LOOKS[preset]
             art = look.art
@@ -266,16 +295,16 @@ func apply(preset: int, headlights: bool) -> void:
         for entry in _labels:
             entry.node.modulate = entry.color * art
         for mesh in _shadow_meshes:
-            mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if not day and _sun.shadow_enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _sun.shadow_enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         # DEVELOPER > TREE SUN SHADOWS: real tree shadows replace the blob quads.
-        var sun_trees := not day and _sun.shadow_enabled
+        var sun_trees := _sun.shadow_enabled
         for tree in _trees:
             tree.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if sun_trees else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         for blob in _tree_blobs:
             blob.visible = not sun_trees
     for entry in _surface_states:
-        var use_lighting: bool = not day or (headlights and entry.road)
-        _set_material(entry.mesh, entry.index, entry.responsive if use_lighting else entry.override)
+        # DAY needs the same shadow-receiving materials as the other presets.
+        _set_material(entry.mesh, entry.index, entry.responsive)
 
 static func reflection(preset: int) -> float:
     return 1.0 if preset == TIME.Preset.DAY else float(LOOKS[preset].reflection)
