@@ -11,7 +11,7 @@ const DEV = preload("res://scripts/dev_settings.gd")
 ## Issue #48 (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the platform
 ## defaults (Android: HARD filter, 2048 px atlas: stepped edges). Owner phone A/B
 ## of v0.1.58: SOFT + 4096 runs smoothly and is the default since v0.1.59.
-const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096"]
+const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION"]
 const SHADOW_QUALITY_DEFAULT := 2
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
@@ -131,7 +131,12 @@ static func apply_shadow_quality() -> void:
     if quality >= 2:
         size = maxi(size, 4096)
     RenderingServer.directional_soft_shadow_filter_set_quality(filter)
-    RenderingServer.directional_shadow_atlas_set_size(size, ProjectSettings.get_setting_with_override(SHADOW_SETTING + "16_bits"))
+    # Controlled A/B: same filter/size, higher depth precision only. The
+    # default stays index 2; no extra GPU cost unless deliberately selected.
+    var use_16_bits: bool = bool(ProjectSettings.get_setting_with_override(SHADOW_SETTING + "16_bits"))
+    if quality == 3:
+        use_16_bits = false
+    RenderingServer.directional_shadow_atlas_set_size(size, use_16_bits)
     _quality_changed = true
 
 ## Issue #48 (shadows breathe as the car speeds up / slows down): Godot fits each
@@ -203,7 +208,7 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
         _tinted_shaders.append(tinted)
     elif original is StandardMaterial3D and original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
         # Issue #48: event Road paint (drift zones, centre dashes; vertex colours,
-        # explicit UP normals like the asphalt) lies 31 mm over the asphalt and
+        # shared slope normals like the asphalt) lies 31 mm over the asphalt and
         # now shares its lighting: sun, cast shadows, ambient and the headlight
         # response, switched together with it. With no pavement texture the
         # shader's sampler is white, so the zone colours come from the vertices.
