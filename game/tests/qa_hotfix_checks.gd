@@ -159,23 +159,46 @@ func _paint_and_retries(race) -> void:
     # the road and the paint in the same view ray over the playable area.
     _check((race.overhead.far-race.overhead.near)/65535.0 < 0.031/4.0
         and race.chase.near >= 0.6-0.00001,"event camera depth precision")
-    # Issue #48: road and paint carry their true slope normals (headlights on climbs).
+    # Shared upward, slope-aware normals must agree at duplicate vertices,
+    # including clipped paint triangle boundaries. The old per-face normals
+    # are intentionally no longer the contract.
     for surface in [paint, race.track.get_node("Single continuous driving surface")]:
         var arrays: Array = (surface as MeshInstance3D).mesh.surface_get_arrays(0)
         var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
         var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+        var at := {}
         var bad := 0
-        for t in range(0, verts.size() - 2, 3):
-            var face: Vector3 = race.track.surface_normal(verts[t], verts[t + 1], verts[t + 2])
-            for k in 3:
-                if normals[t + k].dot(face) < 0.9999:
-                    bad += 1
         var tilted := 0
-        for nn in normals:
+        for k in range(normals.size()):
+            var nn: Vector3 = normals[k]
             if nn.y < 0.9999:
                 tilted += 1
+            if not nn.is_finite() or nn.y <= 0.0 or absf(nn.length()-1.0) > 0.002:
+                bad += 1
+            # Clipping the same edge from two sides can differ by a tiny
+            # floating-point roundoff, so compare millimetre buckets.
+            var point: Vector3 = verts[k]
+            var key := Vector3i(roundi(point.x*1000.0),roundi(point.y*1000.0),roundi(point.z*1000.0))
+            if at.has(key) and nn.dot(at[key]) < 0.9999:
+                bad += 1
+            at[key] = nn
         _check(bad == 0 and tilted > 0 and verts.size() == normals.size(),
-            "%s normals follow the road slope (%d off, %d tilted)" % [surface.name, bad, tilted])
+            "%s shared slope normals (%d discontinuities, %d tilted)" % [surface.name, bad, tilted])
+    # Every duplicated asphalt cross-section uses one shared field value,
+    # not independent flat face normals. Also verify closed-loop wrap.
+    var road_arrays: Array = race.track.get_node("Single continuous driving surface").mesh.surface_get_arrays(0)
+    var road_normals: PackedVector3Array = road_arrays[Mesh.ARRAY_NORMAL]
+    var segments: int = race.track._segment_count()
+    _check(road_normals.size() == segments*6,"road triangle topology changed")
+    if road_normals.size() == segments*6:
+        var discontinuities := 0
+        for i in range(segments):
+            var j: int = (i+1)%race.track.centerline.size()
+            for k in 6:
+                var station: int = j if k in [1,4,5] else i
+                if road_normals[i*6+k].dot(race.track.road_lighting_normal(station,station,0.0)) < 0.9999:
+                    discontinuities += 1
+        _check(discontinuities == 0,"road cross-section normal mismatch")
     var colours: Material = paint.material_override
     var mesh := paint.mesh
     var z: Dictionary = race.track.event_layout.zones.filter(func(zone): return zone.kind == "OUTSIDE").front()

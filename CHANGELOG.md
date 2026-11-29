@@ -1,3 +1,10 @@
+# v0.1.60 (versionCode 60) — Road lighting continuity and shadow precision A/B (#48, #46)
+
+- Share slope-aware shading normals across asphalt sample boundaries and paint clipping, preserving all geometry, heights, collisions and scoring.
+- Replace hard local-light incidence cutoff with a bounded smooth transition; retain full response above the old threshold, unchanged headlight cone/range/energy.
+- Keep SOFT + 4096 as default and both tree-shadow choices. Add opt-in high-precision directional shadow depth comparison, with no change to the default filter/atlas.
+- Physical Android visual/performance acceptance pending. Install over verified QA v0.1.59.
+
 # v0.1.59 (versionCode 59) — Smooth sun shadows by default (issue #48)
 
 - Owner phone A/B of v0.1.58 (DEVELOPER > SUN SHADOW QUALITY, Touge, both cameras): STANDARD (Android HARD filter, 2048 px atlas) shows stepped "comb" edges; SOFT and SOFT + 4096 soften them, SOFT + 4096 keeps the clearest car silhouette; the game runs smoothly in all three.

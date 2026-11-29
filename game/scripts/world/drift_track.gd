@@ -76,6 +76,8 @@ var world: Node3D = null
 ## legacy flat road at y = 0) and the open-route layout (start a little
 ## inside the first tile, finish line before the end cap).
 var heights: PackedFloat32Array = PackedFloat32Array()
+# Render-only normals, shared by every road cross-section and its paint.
+var _road_normals: PackedVector3Array = PackedVector3Array()
 var start_index: int = 0
 ## Region kerb / run-off colours (terrain tracks; defaults = the approved
 ## night-park blue/white kerbs and the plain dirt shoulder).
@@ -329,6 +331,7 @@ func _segment_count() -> int:
     return centerline.size() if closed_loop else centerline.size()-1
 
 func _build_visuals() -> void:
+    _build_road_normals()
     _build_clearance_grid()
     if with_environment:
         _build_environment()
@@ -547,8 +550,10 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
         var q: Vector3 = Vector3(b[i].x,y0,b[i].y)
         var r: Vector3 = Vector3(a[next_i].x,y1,a[next_i].y)
         var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
-        _add_tri(st,p,r,q,tint,tile_m)
-        _add_tri(st,q,r,u,tint,tile_m)
+        var n0: Vector3 = _road_normals[i]
+        var n1: Vector3 = _road_normals[next_i]
+        _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m)
+        _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m)
     var arr: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -564,18 +569,52 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
     add_child(mesh)
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
-        tint: Color,tile_m: float = 7.0) -> void:
-    var n: Vector3 = surface_normal(a,b,c)
-    for p in [a,b,c]:
+        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float = 7.0) -> void:
+    var points: Array[Vector3] = [a,b,c]
+    var normals: Array[Vector3] = [na,nb,nc]
+    for k in 3:
+        var p: Vector3 = points[k]
         st.set_color(tint)
-        st.set_normal(n)
+        st.set_normal(normals[k])
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
         st.add_vertex(p)
 
-## Issue #48: the true (upward) normal of a road triangle. With a flat UP normal
-## the road ahead on a climb sat above the headlights and the lit road shader
-## cut their beam a few metres in front of the car.
+## Issue #48/#46: smooth the render-only road normals across triangle diagonals
+## and sample boundaries, without moving a single vertex. The old per-face
+## normals change abruptly on graded bends and at joins. Accumulate both
+## triangles of each actual asphalt segment, weighting by area, at both of its
+## cross-sections. A single shared normal per cross-section also lets paint
+## interpolate the exact same field, irrespective of its clipped triangles.
+## Open endpoints are one-sided; a closed loop naturally wraps.
+func _build_road_normals() -> void:
+    var n: int = centerline.size()
+    _road_normals.resize(n)
+    _road_normals.fill(Vector3.ZERO)
+    for i in range(_segment_count()):
+        var j: int = (i+1)%n
+        var p := Vector3(left_edge[i].x,hy(i),left_edge[i].y)
+        var q := Vector3(right_edge[i].x,hy(i),right_edge[i].y)
+        var r := Vector3(left_edge[j].x,hy(j),left_edge[j].y)
+        var u := Vector3(right_edge[j].x,hy(j),right_edge[j].y)
+        var a: Vector3 = (r-p).cross(q-p)
+        var b: Vector3 = (r-q).cross(u-q)
+        if a.y < 0.0:
+            a = -a
+        if b.y < 0.0:
+            b = -b
+        var area_normal: Vector3 = a+b
+        _road_normals[i] += area_normal
+        _road_normals[j] += area_normal
+    for i in range(n):
+        var normal: Vector3 = _road_normals[i]
+        _road_normals[i] = normal.normalized() if normal.length_squared() > 1e-12 else Vector3.UP
+
+## Same longitudinal normal field for asphalt and all clipped paint patches.
+func road_lighting_normal(i: int, j: int, t: float) -> Vector3:
+    return _road_normals[i].lerp(_road_normals[j],clampf(t,0.0,1.0)).normalized()
+
+## True upward geometric face normal, retained for geometry diagnostics.
 static func surface_normal(a: Vector3,b: Vector3,c: Vector3) -> Vector3:
     var n: Vector3 = (b-a).cross(c-a)
     if n.length_squared() < 1e-12:
