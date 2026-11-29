@@ -232,6 +232,10 @@ func _paint_and_retries(race) -> void:
         race.skid_segments.assign([PackedVector2Array([position,position+race.model.forward()])])
         race.skid_heights.assign([race.road_y])
         race._refresh_skid_mesh()
+        _check(is_equal_approx(race.SKID_HALF_WIDTH * 2.0, 0.30), "tyre mark footprint is not 30 cm")
+        _check(is_equal_approx(float(race.skid_material.get_shader_parameter("strength")), 0.45)
+            and is_equal_approx(float(race.skid_material.get_shader_parameter("core")), 0.85),
+            "tyre mark opacity or edge feather changed")
         _check(race.skid_mesh.get_surface_count() > 0 and race.scorer.pending_total() > 0,
             "retry fixture lacks a live skid and chain")
         var view: NitroRaceResults = await _finish(race,"pro",attempt==0)
