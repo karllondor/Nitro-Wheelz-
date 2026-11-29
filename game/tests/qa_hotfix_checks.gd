@@ -199,7 +199,6 @@ func _paint_and_retries(race) -> void:
                 if road_normals[i*6+k].dot(race.track.road_lighting_normal(station,station,0.0)) < 0.9999:
                     discontinuities += 1
         _check(discontinuities == 0,"road cross-section normal mismatch")
-    var colours: Material = paint.material_override
     var mesh := paint.mesh
     var z: Dictionary = race.track.event_layout.zones.filter(func(zone): return zone.kind == "OUTSIDE").front()
     var frame: Dictionary = race.track._road_at_arc(z.a-4.0)
@@ -212,10 +211,9 @@ func _paint_and_retries(race) -> void:
     for preset in [TIME.Preset.DAWN,TIME.Preset.DAY,TIME.Preset.GOLDEN_HOUR,TIME.Preset.NIGHT]:
         race._apply_time_of_day(preset)
         # Issue #48: the paint is lit with the asphalt (sun, cast shadows, headlights)
-        # whenever the asphalt is; DAY without lamps keeps the original unshaded one.
+        # in every preset, including DAY without headlights.
         var lit_paint: Material = paint.material_override
-        var with_asphalt: bool = lit_paint == colours if preset == TIME.Preset.DAY and not race.race_environment._road_lit \
-            else lit_paint is ShaderMaterial and (lit_paint as ShaderMaterial).shader == race.race_environment.ROAD_SHADER \
+        var with_asphalt: bool = lit_paint is ShaderMaterial and (lit_paint as ShaderMaterial).shader == race.race_environment.ROAD_SHADER \
                 and (lit_paint as ShaderMaterial).get_shader_parameter("pavement") == null
         _check(paint.mesh == mesh and with_asphalt,"preset mutated scoring paint or left it unlit")
         await _shot("paint-%d" % preset)

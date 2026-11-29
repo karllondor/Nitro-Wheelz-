@@ -46,6 +46,15 @@ func _run() -> void:
                 "Park changes live and AUTO follows " + TIME.LABELS[preset])
             var day: bool = preset == TIME.Preset.DAY
             _check((race.race_environment._world.environment == original_weather) == day, "original DAY environment restored")
+            var env = race.race_environment
+            _check(env._day_light.visible == day and env._preset_sun.visible != day
+                and env._sun == (env._day_light if day else env._preset_sun), "only the selected sun is active")
+            _check(env._sun.shadow_enabled == (preset != TIME.Preset.NIGHT), "sun shadows follow preset")
+            if day:
+                _check(env._day_light != env._preset_sun and env._day_light.rotation_degrees.is_equal_approx(env.DAY_SUN_ROTATION)
+                    and not env._preset_sun.shadow_enabled, "fresh afternoon DAY sun")
+                _check(race.track.get_node("Nitro Wheelz Park paving").material_override is ShaderMaterial,
+                    "DAY road receives shadows with AUTO headlights off")
             _check(race.model.position == original_pos and race.model.heading == original_yaw and race.camera_mode == 1,
                 "preset keeps current pose and camera")
             _check(race.park.cones.positions[0] == original_cone and prop.position == original_prop and

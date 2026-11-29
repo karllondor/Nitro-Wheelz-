@@ -1,3 +1,10 @@
+# v0.1.62 (versionCode 62) — Afternoon DAY sun and shadows (QA candidate)
+
+- DAY now uses a fresh directional sun at 45-degree elevation and neutral afternoon light, with real sun shadows. Only one of the two preset lights is active at a time.
+- Preserve the original DAY sky/environment; use shadow-receiving asphalt, event paint and other responsive materials in DAY. The existing optional tree shadow setting now works in DAY as well.
+- Add explicit HARD + 4096 comparison; retain the existing SOFT + 4096 default and all saved option indices. No new time-of-day preset, changes to vehicle lamps, scoring, terrain geometry or tyre marks.
+- Physical visual acceptance pending; compare DAY vs GOLDEN HOUR, hard vs soft, tree shadows ON/OFF on Android and Web.
+
 # v0.1.61 (versionCode 61) — Tyre mark visual polish (QA candidate)
 
 - Restore 30 cm tyre marks and the original rubber tint; center opacity 45% instead of the original 50%.
