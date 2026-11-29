@@ -1,3 +1,9 @@
+# v0.1.61 (versionCode 61) — Tyre mark visual polish (QA candidate)
+
+- Restore 30 cm tyre marks and the original rubber tint; center opacity 45% instead of the original 50%.
+- Feather only the outer 7.5% on each side; retain mild age fading (85–100%).
+- Keep mark generation, persistence, mesh budget, lighting, camera, physics and scoring unchanged. Physical visual acceptance pending.
+
 # v0.1.60 (versionCode 60) — Road lighting continuity and shadow precision A/B (#48, #46)
 
 - Share slope-aware shading normals across asphalt sample boundaries and paint clipping, preserving all geometry, heights, collisions and scoring.

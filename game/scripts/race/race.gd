@@ -18,8 +18,8 @@ const HUD_STYLE = preload("res://scripts/ui/hud_style.gd")
 const DESKTOP_ACTIONS = preload("res://scripts/ui/race_desktop_actions.gd")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
 const SKID_SHADER = preload("res://assets/shaders/skid_marks.gdshader")
-## Half width of one tyre mark in metres (v0.1.35: 0.15, hard edged and dark).
-const SKID_HALF_WIDTH: float = 0.12
+## Restore the owner-approved 30 cm tyre footprint with a narrow feathered edge.
+const SKID_HALF_WIDTH: float = 0.15
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 const PAUSE_VIEW = preload("res://scripts/ui/race_pause.gd")
 const LADA = preload("res://scripts/vehicles/lada_lowpoly.gd")
@@ -424,6 +424,8 @@ func _make_tyre_marks() -> void:
     skid_mesh = ImmediateMesh.new()
     skid_material = ShaderMaterial.new()
     skid_material.shader = SKID_SHADER
+    skid_material.set_shader_parameter("strength", 0.45)
+    skid_material.set_shader_parameter("core", 0.85)
     var marks := MeshInstance3D.new()
     marks.name = "Persistent skid marks"
     marks.mesh = skid_mesh
@@ -775,7 +777,7 @@ func _refresh_skid_mesh() -> void:
         var n: Vector2 = Vector2(-delta.y,delta.x).normalized()*SKID_HALF_WIDTH
         # The oldest marks are a little lighter (they wear off); u runs across.
         var age: float = float(si)/float(maxi(skid_segments.size()-1,1))
-        var tone := Color(1,1,1,lerpf(0.55,1.0,age))
+        var tone := Color(1,1,1,lerpf(0.85,1.0,age))
         var corners: Array = [[a-n,0.0],[b-n,0.0],[a+n,1.0],[a+n,1.0],[b-n,0.0],[b+n,1.0]]
         for corner in corners:
             var p: Vector2 = corner[0]
