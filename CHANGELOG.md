@@ -1,3 +1,9 @@
+# v0.1.59 (versionCode 59) — Smooth sun shadows by default (issue #48)
+
+- Owner phone A/B of v0.1.58 (DEVELOPER > SUN SHADOW QUALITY, Touge, both cameras): STANDARD (Android HARD filter, 2048 px atlas) shows stepped "comb" edges; SOFT and SOFT + 4096 soften them, SOFT + 4096 keeps the clearest car silhouette; the game runs smoothly in all three.
+- SOFT + 4096 is now the default sun shadow quality; STANDARD stays selectable in DEVELOPER for weaker phones. Desktop keeps its own defaults (already soft, 4096). Tree sun shadows stay OFF by default.
+- Installs over v0.1.58 code 58.
+
 # v0.1.58 (versionCode 58) — Shadow stability retry, lit drift zones, headlights on climbs (issue #48)
 
 - Owner phone QA of this branch (28 Nov): drift zones now take the car's shadow and the headlights; sun shadows were still stepped ("combs"/bands) even when standing, and at NIGHT the headlight beam was cut off a few metres ahead of the car.
