@@ -58,6 +58,32 @@ def red_pixels(image):
     return sum(1 for r, g, b in car_region.getdata() if r > 225 and r > 1.7 * max(g, b, 1))
 
 
+def rear_lens_signal(image):
+    """Measure both rear lamp clusters on the default red QA car, not its paint.
+
+    Locate the car in the reference chase camera using the broad red silhouette;
+    the narrow lower left/right bands follow it when the brake enters reverse.
+    Use mean red-channel excess over green/blue, not saturated body pixel count.
+    """
+    w, h = image.size
+    x0, y0 = int(w * .43), int(h * .42)
+    crop = image.crop((x0, y0, int(w * .57), int(h * .80))).convert("RGB")
+    points = [(i % crop.width, i // crop.width) for i, (r, g, b) in enumerate(crop.getdata())
+              if r > 100 and r > 1.35 * max(g, b, 1)]
+    assert len(points) > 150, "Default red QA car not visible in chase camera"
+    left, right = min(p[0] for p in points), max(p[0] for p in points) + 1
+    top, bottom = min(p[1] for p in points), max(p[1] for p in points) + 1
+    width, height = right-left, bottom-top
+    assert width >= 35 and height >= 35, "QA car silhouette too small"
+    values = []
+    for a, b in ((.08, .29), (.71, .94)):
+        box = (round(left+a*width), round(top+.88*height),
+               round(left+b*width), round(top+.98*height))
+        pixels = list(crop.crop(box).getdata())
+        values.append(sum(max(0, r-max(g,b)) for r,g,b in pixels) / len(pixels))
+    return values
+
+
 class RuntimeChecks:
     def __init__(self, driver, output, profile):
         self.driver = driver
@@ -238,9 +264,16 @@ class RuntimeChecks:
         brake = self.capture("15-day-brake-off")
         self.driver.key("s", False)
         counts = [red_pixels(frame) for frame in (released, handbrake, combined, brake)]
-        assert min(counts[1:]) > counts[0] + 3, f"Brake lamps did not stand out: {counts}"
+        # A bright DAY sun saturates red body paint; a whole-car threshold
+        # is no longer a valid lamp measurement. Require a measurable increase
+        # in BOTH lamp clusters for each input, with the car tracked in reverse.
+        signals = [rear_lens_signal(frame) for frame in (released, handbrake, combined, brake)]
         self.verdict.update(park_camera_delta=round(delta, 2), night_beam_pixels_gain=gain,
-                            red_pixels_released_handbrake_combined_brake=counts)
+                            red_pixels_released_handbrake_combined_brake=counts,
+                            rear_lens_red_excess=[[round(v, 2) for v in pair] for pair in signals])
+        self.save()  # preserve measurement even on failure
+        assert all(pair[i] > signals[0][i] + 8.0 for pair in signals[1:] for i in range(2)), (
+            f"Both brake lamp clusters must stand out in every input state: {signals}; whole-car red counts {counts}")
 
     def run(self):
         self.official()

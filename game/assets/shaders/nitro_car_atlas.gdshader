@@ -68,6 +68,7 @@ void fragment() {
 	SPECULAR = 0.5;
 	vec3 baked = texture(emission_tex, UV).rgb;
 	vec3 fixture = baked * emission_energy;
+	float daylight_rear_lens = 0.0;
 	if (road_lights_enabled && abs(part_position.x) > 0.25) {
 		if (part_position.z < road_lamp_limits.x && part_position.y > 0.37 && part_position.y < 0.78) {
 			float lens = smoothstep(0.019, 0.14, min(baked.r, min(baked.g, baked.b)));
@@ -77,10 +78,21 @@ void fragment() {
 			float lens = smoothstep(0.004, 0.053, baked.r - max(baked.g, baked.b) * 1.65);
 			vec3 lamp = vec3(0.85, 0.022, 0.032) * road_lamp_levels.y;
 			lamp.gb += vec2(0.085, 0.065) * smoothstep(0.25, 1.0, road_lamp_levels.y);
+			// DAY has a stronger direct sun than before. Treat the rear lens as
+			// dark optical glass, not a brightly reflective red body panel.
+			// Preserve the existing DAWN/GOLDEN HOUR/NIGHT calibration.
+			if (road_reflection >= 0.99) {
+				daylight_rear_lens = step(0.004, lens);
+				float stop_level = smoothstep(0.52, 1.0, road_lamp_levels.y);
+				lamp = mix(lamp, vec3(2.4, 0.035, 0.045), stop_level);
+			}
 			fixture = mix(fixture, lamp * lens, step(0.004, lens));
 		}
 	}
+	ALBEDO *= mix(1.0, 0.12, daylight_rear_lens);
+	SPECULAR *= mix(1.0, 0.12, daylight_rear_lens);
+	METALLIC *= 1.0 - daylight_rear_lens;
 	EMISSION = (env * tint * shine * mix(fres, 1.0, 0.18 + metal * 0.55)
 		+ studio.rgb * pow(1.0 - ndv, 3.0) * rim * 0.22 * (1.0 - rough)) * road_reflection
-		+ fixture;
+		* mix(1.0, 0.08, daylight_rear_lens) + fixture;
 }
