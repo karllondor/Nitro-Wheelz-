@@ -8,9 +8,11 @@ const ROAD_SHADER = preload("res://assets/shaders/road_lighting.gdshader")
 const PAINT_SHADER = preload("res://assets/shaders/pavement_paint.gdshader")
 const VERGE_SHADER = preload("res://assets/shaders/park_verge.gdshader")
 const DEV = preload("res://scripts/dev_settings.gd")
-## Issue #48 phone A/B (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the
-## platform defaults (Android: HARD filter, 2048 px atlas).
+## Issue #48 (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the platform
+## defaults (Android: HARD filter, 2048 px atlas: stepped edges). Owner phone A/B
+## of v0.1.58: SOFT + 4096 runs smoothly and is the default since v0.1.59.
 const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096"]
+const SHADOW_QUALITY_DEFAULT := 2
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
     TIME.Preset.DAWN: {
@@ -111,7 +113,7 @@ func bind(track: Node3D) -> void:
                 _tree_blobs.append(node)
 
 static func shadow_quality() -> int:
-    return clampi(int(DEV.get_value("developer", "shadow_quality", 0)), 0, SHADOW_QUALITY_NAMES.size() - 1)
+    return clampi(int(DEV.get_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)), 0, SHADOW_QUALITY_NAMES.size() - 1)
 
 static func tree_shadows() -> bool:
     return bool(DEV.get_value("developer", "tree_shadows", false))

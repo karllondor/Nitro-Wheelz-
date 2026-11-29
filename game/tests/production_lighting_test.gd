@@ -115,6 +115,8 @@ func _run() -> void:
     _check(race.pause_menu.find_child("TIME OF DAY", true, false) == null, "competitive time remains locked")
     _check(race.pause_menu.find_child("VEHICLE LIGHTS", true, false) != null, "competitive light override available")
     _check_shadow_fit(race)
+    if load("res://scripts/dev_settings.gd").get_value("developer", "shadow_quality", "unset") is String:
+        _check(race.race_environment.shadow_quality() == 2, "SOFT + 4096 is the default sun shadow quality (owner A/B, v0.1.59)")
     race.queue_free()
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":TIME.Preset.NIGHT}) == "", "valid shared preset")
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":-1}) != "", "out-of-range shared preset rejected")
