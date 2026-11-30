@@ -19,6 +19,8 @@ extends RefCounted
 ##    offset (applied per vertex in GLES3) slid along the wall instead of off it.
 ## 3. asphalt / concrete / barrier-ad / sand textures are imported without mipmaps, so
 ##    the anisotropic mipmap filters the materials ask for cannot work: moire stripes.
+## 4. Flat ground layers (road, shoulder, edge lines, start-line tiles) cast sun shadows
+##    onto themselves and, spanning the track, are drawn into every cascade.
 
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
 
