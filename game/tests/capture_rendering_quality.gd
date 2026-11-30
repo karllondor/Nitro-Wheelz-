@@ -149,9 +149,9 @@ func _run() -> void:
             info["car_rect"] = _car_rect(race.chase if mode == 1 else race.overhead)
             await _pair(key)
             info["bench"] = await _bench()
+            await _far(key, mode)
             if not quick:
                 await _nudges(key, mode)
-                await _far(key, mode)
                 if preset == TIME.Preset.GOLDEN_HOUR:
                     await _motion(key, mode)
                     await _zoom(key, mode)
@@ -168,7 +168,7 @@ func _run() -> void:
 
 ## A/B knobs for one-factor experiments (developer use; empty = build behaviour):
 ## ROLL (deg about the sun axis), ATLAS (px), A16 (0/1), FILTER (0 hard .. 5 ultra),
-## SPLITS (1/2/4), NBIAS, BIAS, FADE, BLEND (0/1), MAXD (+ S1/S2/S3; disables the fit).
+## SPLITS (1/2/4; with a profile: chase cascades), RANGE (profile chase range m), NBIAS, BIAS, FADE, BLEND (0/1), MAXD (+ S1/S2/S3; disables the fit).
 func _overrides() -> void:
     if OS.get_environment("ROLL") != "":
         sun.rotation_degrees.z = float(OS.get_environment("ROLL"))
@@ -178,8 +178,16 @@ func _overrides() -> void:
         manifest["atlas_override"] = [size, OS.get_environment("A16") != "0"]
     if OS.get_environment("FILTER") != "":
         RenderingServer.directional_soft_shadow_filter_set_quality(int(OS.get_environment("FILTER")))
+    var cfg: Dictionary = race.race_environment._cfg if "_cfg" in race.race_environment else {}
     if OS.get_environment("SPLITS") != "":
-        sun.directional_shadow_mode = {"1": 0, "2": 1, "4": 2}[OS.get_environment("SPLITS")]
+        if not cfg.is_empty():
+            cfg["splits"] = int(OS.get_environment("SPLITS"))
+            race.race_environment._fit = {}
+        else:
+            sun.directional_shadow_mode = {"1": 0, "2": 1, "4": 2}[OS.get_environment("SPLITS")]
+    if OS.get_environment("RANGE") != "" and not cfg.is_empty():
+        cfg["range"] = float(OS.get_environment("RANGE"))
+        race.race_environment._fit = {}
     if OS.get_environment("NBIAS") != "":
         sun.shadow_normal_bias = float(OS.get_environment("NBIAS"))
     if OS.get_environment("BIAS") != "":

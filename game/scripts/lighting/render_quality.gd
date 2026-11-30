@@ -1,0 +1,410 @@
+extends RefCounted
+## v0.1.63 Task 01: rendering quality profiles for every platform plus the sun-shadow
+## root-cause fixes. Used by race_environment.gd; static, no scene state of its own
+## except a texture cache. Everything here stays inside the GL Compatibility renderer
+## (Android, Web, Linux, Windows): no backend switch, only settings that renderer
+## implements (see docs/dev/handoffs/v0163-task01-rendering.md for the source audit).
+##
+## Root causes fixed (Godot 4.7.2 GLES3, measured in tests/capture_rendering_quality.gd):
+## 1. PARALLEL_2_SPLITS gives each cascade a size x size/2 rectangle of the atlas
+##    (light_storage.cpp) but sizes the normal bias for the long side. The short (coarse)
+##    side is the light's local Y axis, which lies along the sun's azimuth on the ground,
+##    where a low sun stretches it by 1/sin(elevation) (3.4x in GOLDEN HOUR) and the
+##    ground's depth slope is steepest. Result: stair-stepped "comb" shadow edges and
+##    acne stripes running diagonally across asphalt, paint and barriers. Rolling every
+##    sun 90 degrees about its own direction leaves the lighting identical and turns the
+##    coarse axis across the sun's azimuth (no stretch, no depth slope there).
+## 2. Track walls and their advertising band were built for unshaded rendering with every
+##    normal = UP. Lit, the vertical faces were shaded as floors and the shadow normal
+##    offset (applied per vertex in GLES3) slid along the wall instead of off it.
+## 3. asphalt / concrete / barrier-ad / sand textures are imported without mipmaps, so
+##    the anisotropic mipmap filters the materials ask for cannot work: moire stripes.
+
+const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
+
+enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
+const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
+
+## Roll of every sun about its own direction (lighting unchanged, see root cause 1).
+const SUN_ROLL_DEG := 90.0
+## The near (car) cascade ends where the v0.1.57 fit put it at the widest chase lens:
+## near + 0.4 x (70 m - near). Every profile keeps that size (texel density, snap grid
+## and bias stay as tested); only the farther cascades and the range change.
+const NEAR_SPLIT := 0.4
+const NEAR_RANGE := 70.0
+## Four-cascade split ends as fractions of the range at the widest chase lens.
+const FOUR_SPLIT_ENDS: Array[float] = [0.2, 0.45, 0.7]
+## Wall meshes built with UP normals for unshaded rendering (drift_track.gd).
+const WALL_MESHES: Array[String] = ["Walls from Track DNA edges", "Barrier advertising band"]
+const OUTER_FACE_CLEARANCE := 0.3
+
+## Per profile. atlas: directional shadow atlas px (8192 only on desktop builds).
+## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM
+## to 5-tap PCF, HIGH/ULTRA to 13-tap PCF. splits: chase-camera cascades (top-down always
+## uses 2: its slices all span the whole screen). range: chase shadow distance at the
+## widest lens (m). fade: fraction of the range where shadows start to fade out.
+## bias/normal_bias: DirectionalLight3D values. msaa: Viewport.MSAA_*. budget: max 3D
+## render pixels per platform class (0 = native resolution); above it the 3D view is
+## rendered smaller and scaled up bilinearly, the 2D interface stays native.
+const PROFILES := {
+    Profile.LOW: {"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
+        "range": 70.0, "fade": 0.8, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
+        "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
+    Profile.MEDIUM: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
+        "range": 100.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
+        "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
+    Profile.HIGH: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
+        "range": 120.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_2X,
+        "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
+    Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 4,
+        "range": 140.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_4X,
+        "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
+}
+
+static var _mip_cache := {}
+static var _viewport_defaults := {}
+
+## "mobile" (Android/iOS app), "web_mobile" (phone browser), "web" or "desktop".
+static func platform() -> String:
+    if OS.has_feature("web"):
+        return "web_mobile" if OS.has_feature("web_android") or OS.has_feature("web_ios") else "web"
+    if OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+        return "mobile"
+    return "desktop"
+
+static func auto_profile(where: String = "") -> int:
+    if where == "":
+        where = platform()
+    match where:
+        "desktop":
+            return Profile.HIGH
+        "web_mobile":
+            return Profile.LOW
+        _:
+            return Profile.MEDIUM
+
+## Effective settings of a profile on this (or the given) platform, unsupported parts
+## clamped: 8192 px atlas and 4 chase cascades only in desktop builds, budgets by class.
+static func settings(profile: int, where: String = "") -> Dictionary:
+    if where == "":
+        where = platform()
+    var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
+    var s: Dictionary = (PROFILES[resolved] as Dictionary).duplicate(true)
+    s["profile"] = NAMES[profile] if profile >= 0 and profile < NAMES.size() else "?"
+    s["resolved"] = NAMES[resolved]
+    s["platform"] = where
+    if where != "desktop":
+        s["atlas"] = mini(int(s.atlas), 4096)
+        s["splits"] = 2
+    var cls := "web" if where.begins_with("web") else where
+    s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
+    if where == "web_mobile":
+        s["pixel_budget"] = minf(float(s.pixel_budget) if s.pixel_budget > 0.0 else 1.2e6, 1.2e6)
+    s.erase("budget")
+    s["roll"] = SUN_ROLL_DEG
+    s["fixes"] = true
+    return s
+
+## Renderer-global part: directional atlas + filter (RenderingServer state, as the
+## v0.1.59 SUN SHADOW QUALITY options already did) and the 3D viewport's MSAA and
+## render scale. Safe on every platform: GLES3 clamps MSAA to the device maximum and
+## disables it with a warning where unsupported (render_scene_buffers_gles3.cpp).
+static func apply_global(s: Dictionary, viewport: Viewport) -> void:
+    RenderingServer.directional_soft_shadow_filter_set_quality(int(s.filter))
+    RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
+        bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+    if viewport == null:
+        return
+    _remember_viewport(viewport)
+    viewport.msaa_3d = int(s.msaa) as Viewport.MSAA
+    var scale := render_scale(viewport, float(s.pixel_budget))
+    viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+    viewport.scaling_3d_scale = scale
+    s["render_scale"] = scale
+
+## Native 3D pixels of the viewport (its real render target, not the stretched
+## canvas_items coordinate size).
+static func native_size(viewport: Viewport) -> Vector2i:
+    if viewport is Window:
+        var w := viewport as Window
+        return w.size if w.size.x > 0 else DisplayServer.window_get_size()
+    if viewport is SubViewport:
+        return (viewport as SubViewport).size
+    return Vector2i(viewport.get_visible_rect().size)
+
+static func render_scale(viewport: Viewport, budget: float) -> float:
+    var px := native_size(viewport)
+    var pixels := float(px.x) * float(px.y)
+    if budget <= 0.0 or pixels <= budget:
+        return 1.0
+    # Keep enough pixels for the HUD-scale 3D readability on small phones.
+    return clampf(snappedf(sqrt(budget / pixels), 0.05), 0.5, 1.0)
+
+static func _remember_viewport(viewport: Viewport) -> void:
+    var id := viewport.get_instance_id()
+    if not _viewport_defaults.has(id):
+        _viewport_defaults[id] = {"msaa": viewport.msaa_3d, "mode": viewport.scaling_3d_mode, "scale": viewport.scaling_3d_scale}
+
+## Back to what the viewport had before a profile touched it (legacy options, leaving
+## the race for the menu / garage).
+static func restore_viewport(viewport: Viewport) -> void:
+    if viewport == null:
+        return
+    var d: Dictionary = _viewport_defaults.get(viewport.get_instance_id(), {})
+    if d.is_empty():
+        return
+    viewport.msaa_3d = d.msaa
+    viewport.scaling_3d_mode = d.mode
+    viewport.scaling_3d_scale = d.scale
+
+static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
+    light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+    light.directional_shadow_blend_splits = true
+    light.directional_shadow_fade_start = float(s.fade)
+    light.shadow_bias = float(s.bias)
+    light.shadow_normal_bias = float(s.normal_bias)
+    light.directional_shadow_max_distance = float(s.range)
+    light.rotation_degrees.z = float(s.roll)
+
+## Camera-dependent cascade fit (issue #48 follow-up). Godot fits each cascade to the
+## sphere around a camera-frustum slice and snaps it to a grid of that sphere's size,
+## so the radii must stay constant while race.gd zooms the lens with speed. Returns
+## the radii key for the bound camera (computed at the widest lens) and applies the
+## split distances for the current lens. Blended splits: cascade i spans from the
+## start of cascade i-1 (renderer_scene_cull.cpp).
+static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float, k_widest: float, s: Dictionary, cache: Dictionary) -> void:
+    var range_m: float = float(s.get("range", NEAR_RANGE))
+    var four: bool = int(s.get("splits", 2)) == 4
+    if not cache.has("r"):
+        var e0 := near + NEAR_SPLIT * (NEAR_RANGE - near)
+        var r: Array[float] = []
+        if four:
+            var e1 := maxf(range_m * FOUR_SPLIT_ENDS[1], e0 + 1.0)
+            var e2 := maxf(range_m * FOUR_SPLIT_ENDS[2], e1 + 1.0)
+            r = [slice_radius(near, e0, k_widest), slice_radius(near, e1, k_widest),
+                slice_radius(e0, e2, k_widest), slice_radius(e1, range_m, k_widest)]
+        else:
+            r = [slice_radius(near, e0, k_widest), slice_radius(near, range_m, k_widest)]
+        cache["r"] = r
+    var radii: Array = cache.r
+    if four:
+        light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+        var d1 := slice_end(near, radii[0], k_now)
+        var d2 := slice_end(near, radii[1], k_now)
+        var d3 := slice_end(d1, radii[2], k_now)
+        var d4 := slice_end(d2, radii[3], k_now)
+        var span := maxf(d4 - near, 0.001)
+        light.directional_shadow_max_distance = d4
+        light.directional_shadow_split_1 = clampf((d1 - near) / span, 0.0, 1.0)
+        light.directional_shadow_split_2 = clampf((d2 - near) / span, 0.0, 1.0)
+        light.directional_shadow_split_3 = clampf((d3 - near) / span, 0.0, 1.0)
+    else:
+        light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+        var d1 := slice_end(near, radii[0], k_now)
+        var far := slice_end(near, radii[1], k_now)
+        light.directional_shadow_max_distance = far
+        light.directional_shadow_split_1 = clampf((d1 - near) / maxf(far - near, 0.001), 0.0, 1.0)
+
+## Squared half-diagonal of the view cross-section: per metre of depth squared for
+## a perspective lens (vertical FOV, KEEP_HEIGHT), absolute for an orthogonal one.
+static func lens_extent(ortho: bool, lens: float, aspect: float) -> float:
+    var half := lens * 0.5 if ortho else tan(deg_to_rad(lens) * 0.5)
+    return half * half * (1.0 + aspect * aspect)
+
+## Godot's sphere radius of the perspective frustum slice [a, b] and its inverse for b.
+static func slice_radius(a: float, b: float, k: float) -> float:
+    return sqrt(0.25 * (b - a) * (b - a) + k * b * b)
+
+static func slice_end(a: float, r: float, k: float) -> float:
+    var q := 0.25 + k
+    return (0.5 * a + sqrt(maxf(0.25 * a * a - 4.0 * q * (0.25 * a * a - r * r), 0.0))) / (2.0 * q)
+
+## A copy of the texture with a full mip chain (cached per source texture), or the
+## texture itself when it already has mipmaps or cannot be read back.
+static func mipmapped(texture: Texture2D) -> Texture2D:
+    if texture == null:
+        return null
+    var key: Variant = texture.resource_path if texture.resource_path != "" else texture.get_rid()
+    if _mip_cache.has(key):
+        return _mip_cache[key]
+    var result: Texture2D = texture
+    var image := texture.get_image()
+    if image != null and not image.is_empty() and not image.has_mipmaps():
+        image = image.duplicate() as Image
+        if image.is_compressed():
+            image.decompress()
+        if image.generate_mipmaps() == OK:
+            result = ImageTexture.create_from_image(image)
+            result.resource_name = texture.resource_path.get_file() + " (mipmapped)"
+    _mip_cache[key] = result
+    return result
+
+## Root cause 2: give track walls real face normals. Vertical faces point to the road
+## (inner faces, end caps, the advertising band) or away from it (outer faces of
+## terrain-track walls, OUTER_FACE_CLEARANCE m or more off the edge); near-horizontal
+## faces point up. The winding follows, so Godot's double-sided side check shades the
+## road side as the front. Positions, colours and UVs are untouched; the mesh is
+## edited in place (same resource, still one surface). Returns the triangles changed.
+static func repair_wall_normals(mesh_instance: MeshInstance3D, track: Node) -> int:
+    var mesh := mesh_instance.mesh as ArrayMesh
+    if mesh == null or mesh.get_surface_count() != 1 or mesh.has_meta("rq_normals"):
+        return 0
+    if not ("centerline" in track and "halfwidths" in track):
+        return 0
+    var line: Array = track.centerline
+    var widths: PackedFloat32Array = track.halfwidths
+    if line.size() < 2 or widths.size() != line.size():
+        return 0
+    if mesh.surface_get_primitive_type(0) != Mesh.PRIMITIVE_TRIANGLES:
+        return 0
+    var arrays := mesh.surface_get_arrays(0)
+    if arrays[Mesh.ARRAY_INDEX] != null and (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() > 0:
+        return 0
+    var grid := _point_grid(line, 8.0)
+    var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var n := PackedVector3Array()
+    n.resize(v.size())
+    var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR] if arrays[Mesh.ARRAY_COLOR] != null else PackedColorArray()
+    var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+    var changed := 0
+    var closed: bool = track.get("closed_loop") if "closed_loop" in track else true
+    for t in range(0, v.size() - 2, 3):
+        var a := v[t]
+        var b := v[t + 1]
+        var c := v[t + 2]
+        var front := (c - a).cross(b - a)  # Godot's front-face normal (clockwise winding)
+        if front.length_squared() < 1e-12:
+            n[t] = Vector3.UP
+            n[t + 1] = Vector3.UP
+            n[t + 2] = Vector3.UP
+            continue
+        front = front.normalized()
+        var want: Vector3
+        if absf(front.y) > 0.7:
+            want = front if front.y > 0.0 else -front
+        else:
+            var centre := (a + b + c) / 3.0
+            var p := Vector2(centre.x, centre.z)
+            var near := _nearest_on_line(grid, line, widths, p, closed)
+            var to_road: Vector2 = near.point - p
+            var h := Vector2(front.x, front.z)
+            want = front if h.dot(to_road) >= 0.0 else -front
+            if near.clearance > OUTER_FACE_CLEARANCE:
+                want = -want
+        if want.dot(front) < 0.0:
+            v[t + 1] = c
+            v[t + 2] = b
+            if colors.size() == v.size():
+                var cc := colors[t + 1]
+                colors[t + 1] = colors[t + 2]
+                colors[t + 2] = cc
+            if uvs.size() == v.size():
+                var uu := uvs[t + 1]
+                uvs[t + 1] = uvs[t + 2]
+                uvs[t + 2] = uu
+        if not want.is_equal_approx(Vector3.UP):
+            changed += 1
+        n[t] = want
+        n[t + 1] = want
+        n[t + 2] = want
+    arrays[Mesh.ARRAY_VERTEX] = v
+    arrays[Mesh.ARRAY_NORMAL] = n
+    if colors.size() == v.size():
+        arrays[Mesh.ARRAY_COLOR] = colors
+    if uvs.size() == v.size():
+        arrays[Mesh.ARRAY_TEX_UV] = uvs
+    arrays[Mesh.ARRAY_TANGENT] = null
+    var material := mesh.surface_get_material(0)
+    var surface_name := mesh.surface_get_name(0)
+    mesh.clear_surfaces()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    mesh.surface_set_material(0, material)
+    mesh.surface_set_name(0, surface_name)
+    mesh.set_meta("rq_normals", changed)
+    return changed
+
+static func _point_grid(line: Array, cell: float) -> Dictionary:
+    var grid := {"cell": cell, "cells": {}}
+    for i in line.size():
+        var p: Vector2 = line[i]
+        var key := Vector2i(floori(p.x / cell), floori(p.y / cell))
+        # Packed arrays are values in GDScript: append to a copy, then store it back.
+        var list: PackedInt32Array = grid.cells.get(key, PackedInt32Array())
+        list.append(i)
+        grid.cells[key] = list
+    return grid
+
+## Nearest point on the centreline polyline (searching the segments next to the
+## nearest sample) and the distance past the road edge there.
+static func _nearest_on_line(grid: Dictionary, line: Array, widths: PackedFloat32Array, p: Vector2, closed: bool) -> Dictionary:
+    var cell: float = grid.cell
+    var base := Vector2i(floori(p.x / cell), floori(p.y / cell))
+    var best_i := -1
+    var best_d := INF
+    # Grow the square until it is certain to contain the nearest sample: a ring of
+    # `reach` cells covers every point closer than reach x cell.
+    var reach := 2
+    while reach <= 32:
+        best_i = -1
+        best_d = INF
+        for dx in range(-reach, reach + 1):
+            for dy in range(-reach, reach + 1):
+                var list: Variant = grid.cells.get(base + Vector2i(dx, dy))
+                if list == null:
+                    continue
+                for i in list:
+                    var d := p.distance_squared_to(line[i])
+                    if d < best_d:
+                        best_d = d
+                        best_i = i
+        if best_i >= 0 and sqrt(best_d) <= reach * cell:
+            break
+        reach = maxi(reach * 2, ceili(sqrt(best_d) / cell) + 1) if best_i >= 0 else reach * 2
+    if best_i < 0:
+        return {"point": p, "clearance": 0.0}
+    var count := line.size()
+    var point: Vector2 = line[best_i]
+    var clearance := sqrt(best_d) - widths[best_i]
+    for j in [best_i - 1, best_i]:
+        if not closed and (j < 0 or j + 1 >= count):
+            continue
+        var i0 := posmod(j, count)
+        var i1 := posmod(j + 1, count)
+        var s0: Vector2 = line[i0]
+        var ab: Vector2 = (line[i1] as Vector2) - s0
+        var f := clampf((p - s0).dot(ab) / maxf(ab.length_squared(), 1e-6), 0.0, 1.0)
+        var q := s0 + ab * f
+        var c := p.distance_to(q) - lerpf(widths[i0], widths[i1], f)
+        if c < clearance:
+            clearance = c
+            point = q
+    return {"point": point, "clearance": clearance}
+
+## Everything a QA report needs to know about the 3D renderer as it actually runs.
+static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary) -> Dictionary:
+    var d := {
+        "platform": platform(), "os": OS.get_name(),
+        "rendering_method": RenderingServer.get_current_rendering_method(),
+        "rendering_driver": RenderingServer.get_current_rendering_driver_name(),
+        "adapter": RenderingServer.get_video_adapter_name(),
+        "api": RenderingServer.get_video_adapter_api_version(),
+        "profile": s.get("profile", "LEGACY"), "resolved": s.get("resolved", "LEGACY"),
+        "atlas_px": int(ProjectSettings.get_setting_with_override(SHADOW + "size")) if not s.has("atlas") else int(s.atlas),
+        "atlas_16_bits": bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")),
+        "filter": int(s.get("filter", ProjectSettings.get_setting_with_override(SHADOW + "soft_shadow_filter_quality"))),
+        "anisotropic_level": int(ProjectSettings.get_setting_with_override("rendering/textures/default_filters/anisotropic_filtering_level")),
+    }
+    if viewport != null:
+        var px := native_size(viewport)
+        d["window_px"] = [px.x, px.y]
+        d["canvas_size"] = [viewport.get_visible_rect().size.x, viewport.get_visible_rect().size.y]
+        d["render_scale"] = viewport.scaling_3d_scale
+        d["render_3d_px"] = [int(px.x * viewport.scaling_3d_scale), int(px.y * viewport.scaling_3d_scale)]
+        d["msaa_3d"] = int(viewport.msaa_3d)
+    if sun != null:
+        d["sun"] = {"name": str(sun.name), "shadow": sun.shadow_enabled, "mode": int(sun.directional_shadow_mode),
+            "range": sun.directional_shadow_max_distance, "split_1": sun.directional_shadow_split_1,
+            "split_2": sun.directional_shadow_split_2, "split_3": sun.directional_shadow_split_3,
+            "fade_start": sun.directional_shadow_fade_start, "bias": sun.shadow_bias,
+            "normal_bias": sun.shadow_normal_bias, "roll": sun.rotation_degrees.z}
+    return d

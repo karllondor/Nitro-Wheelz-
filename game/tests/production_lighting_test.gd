@@ -51,7 +51,13 @@ func _run() -> void:
                 and env._sun == (env._day_light if day else env._preset_sun), "only the selected sun is active")
             _check(env._sun.shadow_enabled == (preset != TIME.Preset.NIGHT), "sun shadows follow preset")
             if day:
-                _check(env._day_light != env._preset_sun and env._day_light.rotation_degrees.is_equal_approx(env.DAY_SUN_ROTATION)
+                # v0.1.63: the DAY angles are unchanged; the sun is only rolled about its own
+                # axis (render_quality.gd root cause 1), which leaves its direction identical.
+                var day_rot: Vector3 = env._day_light.rotation_degrees
+                var day_dir: Vector3 = Basis.from_euler(env.DAY_SUN_ROTATION * PI / 180.0).z
+                _check(env._day_light != env._preset_sun and is_equal_approx(day_rot.x, env.DAY_SUN_ROTATION.x)
+                    and is_equal_approx(day_rot.y, env.DAY_SUN_ROTATION.y) and is_equal_approx(day_rot.z, env._roll())
+                    and env._day_light.basis.z.is_equal_approx(day_dir)
                     and not env._preset_sun.shadow_enabled, "fresh afternoon DAY sun")
                 _check(race.track.get_node("Nitro Wheelz Park paving").material_override is ShaderMaterial,
                     "DAY road receives shadows with AUTO headlights off")
@@ -125,7 +131,14 @@ func _run() -> void:
     _check(race.pause_menu.find_child("VEHICLE LIGHTS", true, false) != null, "competitive light override available")
     _check_shadow_fit(race)
     if load("res://scripts/dev_settings.gd").get_value("developer", "shadow_quality", "unset") is String:
-        _check(race.race_environment.shadow_quality() == 2, "SOFT + 4096 is the default sun shadow quality (owner A/B, v0.1.59)")
+        # v0.1.63: AUTO is the default; on Android it keeps the owner's v0.1.59 A/B choice
+        # (SOFT filter + 4096 atlas). Option 2 is still the unchanged v0.1.62 SOFT + 4096.
+        var env = race.race_environment
+        var rq = load("res://scripts/lighting/render_quality.gd")
+        var android: Dictionary = rq.settings(rq.Profile.AUTO, "mobile")
+        _check(env.shadow_quality() == env.SHADOW_QUALITY_DEFAULT and env.SHADOW_QUALITY_NAMES[env.shadow_quality()] == "AUTO"
+            and env.SHADOW_QUALITY_NAMES[2] == "SOFT + 4096" and android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW
+            and android.atlas == 4096, "AUTO is the default sun shadow quality and keeps SOFT + 4096 on Android")
     race.queue_free()
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":TIME.Preset.NIGHT}) == "", "valid shared preset")
     _check(PROTOCOL.validate_control({"t":PROTOCOL.Msg.PARK_TIME,"round":2,"tod":-1}) != "", "out-of-range shared preset rejected")
@@ -178,7 +191,8 @@ func _check_shadow_fit(race) -> void:
     _check(sun.directional_shadow_blend_splits and absf(radii[83.5].y - radii[75.5].y) < 0.002 * radii[83.5].y
         and absf(radii[83.5].x - radii[75.5].x) < 0.002 * radii[83.5].x and absf(radii[80.5].x - radii[78.0].x) < 0.002 * radii[83.5].x,
         "chase sun cascades keep their size while the FOV zooms %s" % radii)
-    _check(is_equal_approx(sun.directional_shadow_max_distance, 70.0) or race.chase.fov != 83.5, "widest chase lens keeps the 70 m shadow range")
+    _check(is_equal_approx(sun.directional_shadow_max_distance, race.race_environment.chase_range()) or race.chase.fov != 83.5,
+        "widest chase lens keeps the option's shadow range (%.1f m)" % race.race_environment.chase_range())
     race._toggle_camera()
     var top := []
     for size in [62.0, 75.1, 86.4, 120.0]:

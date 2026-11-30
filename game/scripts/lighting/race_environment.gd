@@ -7,11 +7,21 @@ const ROAD_SHADER = preload("res://assets/shaders/road_lighting.gdshader")
 const PAINT_SHADER = preload("res://assets/shaders/pavement_paint.gdshader")
 const VERGE_SHADER = preload("res://assets/shaders/park_verge.gdshader")
 const DEV = preload("res://scripts/dev_settings.gd")
+const RQ = preload("res://scripts/lighting/render_quality.gd")
 ## Issue #48 (DEVELOPER > SUN SHADOW QUALITY): STANDARD keeps the platform
 ## defaults (Android: HARD filter, 2048 px atlas: stepped edges). Owner phone A/B
-## of v0.1.58: SOFT + 4096 runs smoothly and is the default since v0.1.59.
-const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"]
-const SHADOW_QUALITY_DEFAULT := 2
+## of v0.1.58: SOFT + 4096 runs smoothly and was the default v0.1.59-v0.1.62.
+## v0.1.63 Task 01: indices 0-4 stay exactly the v0.1.62 renderer (for phone A/B);
+## 5-9 are render_quality.gd profiles with the shadow root-cause fixes (sun roll,
+## wall normals, mipmaps), profile ranges and MSAA / 3D render budgets. AUTO is the
+## default: Android and desktop-browser Web -> MEDIUM (SOFT + 4096 as chosen by the
+## owner, 100 m), Linux/Windows -> HIGH, phone browsers -> LOW.
+const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096",
+    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
+const PROFILE_BASE := 5
+const SHADOW_QUALITY_DEFAULT := PROFILE_BASE + RQ.Profile.AUTO
+## v0.1.62 cascade fit (legacy options): 2 splits, 70 m.
+const LEGACY_FIT := {"splits": 2, "range": 70.0}
 # Artistic afternoon, not a geographical/seasonal solar simulation.
 const DAY_SUN_ROTATION := Vector3(-45.0, -50.0, 0.0)
 const DAY_SUN_COLOR := Color(1.0, 0.96, 0.90)
@@ -56,6 +66,12 @@ var _fit := {}
 var shadow_fit_enabled := true
 var _trees: Array[GeometryInstance3D] = []
 var _tree_blobs: Array[Node3D] = []
+## Effective render_quality settings ({} = legacy option 0-4).
+var _cfg := {}
+var _track: Node3D
+var _viewport: Viewport
+var walls_repaired := 0
+var textures_mipmapped := 0
 static var _quality_changed := false
 
 func bind(track: Node3D) -> void:
@@ -77,6 +93,11 @@ func bind(track: Node3D) -> void:
     _preset = -1
     _road_lit = false
     _fit = {}
+    _track = track
+    _cfg = quality_settings()
+    _viewport = track.get_viewport() if track.is_inside_tree() else null
+    walls_repaired = 0
+    textures_mipmapped = 0
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
     var suns := track.find_children("*", "DirectionalLight3D", true, false)
     if worlds.is_empty() or suns.is_empty():
@@ -121,11 +142,15 @@ func bind(track: Node3D) -> void:
         light.directional_shadow_max_distance = 70.0
         light.directional_shadow_split_1 = 0.4
         light.directional_shadow_blend_splits = true
+        if not _cfg.is_empty():
+            RQ.configure_sun(light, _cfg)
     for mesh in track.find_children("*", "MeshInstance3D", true, false):
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
-    apply_shadow_quality()
+    apply_shadow_quality(_viewport, _cfg)
+    if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
+        track.tree_exiting.connect(_restore_viewport, CONNECT_ONE_SHOT)
     if tree_shadows():
         for node in track.find_children("*", "MultiMeshInstance3D", true, false):
             var label := str(node.name)
@@ -137,13 +162,41 @@ func bind(track: Node3D) -> void:
 static func shadow_quality() -> int:
     return clampi(int(DEV.get_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)), 0, SHADOW_QUALITY_NAMES.size() - 1)
 
+## render_quality.gd profile of the stored option, -1 for the legacy options 0-4.
+static func quality_profile() -> int:
+    var q := shadow_quality()
+    return q - PROFILE_BASE if q >= PROFILE_BASE else -1
+
+## Effective profile settings on this platform ({} for the legacy options).
+static func quality_settings() -> Dictionary:
+    var profile := quality_profile()
+    return {} if profile < 0 else RQ.settings(profile)
+
+## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
+func describe() -> Dictionary:
+    var d := RQ.describe(_viewport, _sun, _cfg)
+    d["option"] = SHADOW_QUALITY_NAMES[shadow_quality()]
+    d["walls_repaired_triangles"] = walls_repaired
+    d["textures_mipmapped"] = textures_mipmapped
+    d["tree_sun_shadows"] = tree_shadows()
+    return d
+
+func _restore_viewport() -> void:
+    RQ.restore_viewport(_viewport)
+
 static func tree_shadows() -> bool:
     return bool(DEV.get_value("developer", "tree_shadows", false))
 
 ## SOFT: Godot's SOFT LOW filter instead of the mobile HARD one; SOFT + 4096 also
 ## doubles the sun shadow atlas. Global renderer state, set when a race binds.
-static func apply_shadow_quality() -> void:
+## Profiles (5-9) set atlas, filter, MSAA and the 3D render scale via render_quality.
+static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}) -> void:
     var quality := shadow_quality()
+    if quality >= PROFILE_BASE:
+        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(), viewport)
+        _quality_changed = true
+        return
+    RQ.restore_viewport(viewport)
     if quality == 0 and not _quality_changed:
         return
     var filter: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "soft_shadow_filter_quality")
@@ -175,6 +228,10 @@ static func apply_shadow_quality() -> void:
 ## the bound 0.4 x 70 m cascades at the widest lens. Top-down (Godot ignores the
 ## max distance for orthogonal cameras and splits the near..far range): one
 ## cascade from the lens to twice the depth of the car at the widest zoom.
+## v0.1.63: the chase range and cascade count come from the quality profile (legacy
+## options: 2 cascades, 70 m as before); the near cascade keeps its v0.1.57 size. The
+## top-down view always uses 2 cascades: an orthogonal slice spans the whole screen at
+## any depth, so more cascades only add shadow passes.
 func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float) -> void:
     if _sun == null or camera == null or not shadow_fit_enabled or aspect <= 0.0:
         return
@@ -184,39 +241,37 @@ func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: fl
         if ortho:
             _fit = {"key": key, "r0": sqrt(focus_depth * focus_depth + _lens_extent(true, widest, aspect))}
         else:
-            var d1 := camera.near + 0.4 * (70.0 - camera.near)
-            var k := _lens_extent(false, widest, aspect)
-            _fit = {"key": key, "r0": _slice_radius(camera.near, d1, k), "r1": _slice_radius(camera.near, 70.0, k)}
+            _fit = {"key": key}
     var near := camera.near
     if ortho:
+        _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var r0: float = _fit.r0
         var depth := 2.0 * sqrt(maxf(r0 * r0 - _lens_extent(true, camera.size, aspect), 1.0))
         _sun.directional_shadow_split_1 = clampf(depth / maxf(camera.far - near, 0.001), 0.0, 1.0)
     else:
-        var k := _lens_extent(false, camera.fov, aspect)
-        var d1 := _slice_end(near, _fit.r0, k)
-        var far := _slice_end(near, _fit.r1, k)
-        _sun.directional_shadow_max_distance = far
-        _sun.directional_shadow_split_1 = clampf((d1 - near) / maxf(far - near, 0.001), 0.0, 1.0)
+        RQ.fit_perspective(_sun, near, _lens_extent(false, camera.fov, aspect), _lens_extent(false, widest, aspect),
+            LEGACY_FIT if _cfg.is_empty() else _cfg, _fit)
 
-## Squared half-diagonal of the view cross-section: per metre of depth squared for
-## a perspective lens (vertical FOV, KEEP_HEIGHT), absolute for an orthogonal one.
+## Chase shadow range at the widest lens for the active option (m).
+func chase_range() -> float:
+    return float((LEGACY_FIT if _cfg.is_empty() else _cfg).range)
+
+## Squared half-diagonal of the view cross-section; sphere radius of a perspective
+## frustum slice [a, b] and its inverse (shared with render_quality.gd).
 static func _lens_extent(ortho: bool, lens: float, aspect: float) -> float:
-    var half := lens * 0.5 if ortho else tan(deg_to_rad(lens) * 0.5)
-    return half * half * (1.0 + aspect * aspect)
+    return RQ.lens_extent(ortho, lens, aspect)
 
-## Godot's sphere radius of the perspective frustum slice [a, b] (blended splits
-## all start at the near plane) and its inverse for the far end b.
 static func _slice_radius(a: float, b: float, k: float) -> float:
-    return sqrt(0.25 * (b - a) * (b - a) + k * b * b)
+    return RQ.slice_radius(a, b, k)
 
 static func _slice_end(a: float, r: float, k: float) -> float:
-    var q := 0.25 + k
-    return (0.5 * a + sqrt(maxf(0.25 * a * a - 4.0 * q * (0.25 * a * a - r * r), 0.0))) / (2.0 * q)
+    return RQ.slice_end(a, r, k)
 
 func _remember_mesh(mesh: MeshInstance3D) -> void:
     if mesh.mesh == null:
         return
+    if not _cfg.is_empty() and RQ.WALL_MESHES.has(str(mesh.name)):
+        walls_repaired += RQ.repair_wall_normals(mesh, _track)
     if str(mesh.name).begins_with("Vegetation quadrant") or mesh.name in ["Workshop walls and canopy posts", "Parked cars"]:
         _shadow_meshes.append(mesh)
     if mesh.material_override != null:
@@ -243,17 +298,31 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
             var physical := ShaderMaterial.new()
             physical.shader = ROAD_SHADER
             if not paint:
-                physical.set_shader_parameter("pavement", original.albedo_texture)
+                physical.set_shader_parameter("pavement", _texture(original.albedo_texture))
             responsive = physical
         else:
             var lit := original.duplicate() as StandardMaterial3D
             lit.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
             lit.roughness = 0.92
             lit.metallic_specular = 0.12
+            if lit.albedo_texture != null:
+                lit.albedo_texture = _texture(lit.albedo_texture)
             responsive = lit
         _surface_states.append({"mesh": mesh, "index": index,
             "override": mesh.get_surface_override_material(index) if index >= 0 else original,
             "responsive": responsive, "road": road})
+
+## Root cause 3 (profiles only): the surface textures are imported without mipmaps.
+func _texture(texture: Texture2D) -> Texture2D:
+    if _cfg.is_empty() or texture == null:
+        return texture
+    var result := RQ.mipmapped(texture)
+    if result != texture:
+        textures_mipmapped += 1
+    return result
+
+func _roll() -> float:
+    return 0.0 if _cfg.is_empty() else float(_cfg.roll)
 
 func apply(preset: int, headlights: bool) -> void:
     if _world == null or not TIME.valid(preset) or (preset == _preset and headlights == _road_lit):
@@ -272,7 +341,7 @@ func apply(preset: int, headlights: bool) -> void:
         if day:
             _world.environment = _day
             _preset_sun.shadow_enabled = false
-            _day_light.rotation_degrees = DAY_SUN_ROTATION
+            _day_light.rotation_degrees = DAY_SUN_ROTATION + Vector3(0.0, 0.0, _roll())
             _day_light.light_color = DAY_SUN_COLOR
             _day_light.light_energy = DAY_SUN_ENERGY
         else:
@@ -286,7 +355,7 @@ func apply(preset: int, headlights: bool) -> void:
             _alternate.ambient_light_energy = look.ambient_energy
             _alternate.fog_light_color = look.haze
             _world.environment = _alternate
-            _sun.rotation_degrees = Vector3(look.angle.x, look.angle.y, 0)
+            _sun.rotation_degrees = Vector3(look.angle.x, look.angle.y, _roll())
             _sun.light_color = look.sun
             _sun.light_energy = look.energy
             _sun.shadow_enabled = preset != TIME.Preset.NIGHT

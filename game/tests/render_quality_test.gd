@@ -1,0 +1,255 @@
+extends SceneTree
+## v0.1.63 Task 01: rendering quality profiles and the sun-shadow root-cause fixes
+## (render_quality.gd, race_environment.gd) on the real race scene, headless.
+## Negative controls: the legacy v0.1.62 option still has UP normals on the walls,
+## no sun roll and the 70 m range, so the checks below demonstrably detect the defects.
+const RQ = preload("res://scripts/lighting/render_quality.gd")
+const ENV = preload("res://scripts/lighting/race_environment.gd")
+const TIME = preload("res://scripts/lighting/time_of_day.gd")
+const DEV = preload("res://scripts/dev_settings.gd")
+const RACE = preload("res://scenes/race.tscn")
+const TRACK := "res://tracks/testandori_raceway.json"
+var failures := PackedStringArray()
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _check(ok: bool, message: String) -> void:
+    if not ok:
+        failures.append(message)
+
+func _run() -> void:
+    var cfg := ConfigFile.new()
+    cfg.load(DEV.PATH)
+    var had_option := cfg.has_section_key("developer", "shadow_quality")
+    var old_option: Variant = cfg.get_value("developer", "shadow_quality", null)
+    _profiles()
+    _render_scale()
+    _mipmaps()
+    await _race_checks()
+    cfg = ConfigFile.new()
+    cfg.load(DEV.PATH)
+    if had_option:
+        cfg.set_value("developer", "shadow_quality", old_option)
+    elif cfg.has_section_key("developer", "shadow_quality"):
+        cfg.erase_section_key("developer", "shadow_quality")
+    cfg.save(DEV.PATH)
+    if failures.is_empty():
+        print("PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall normals, sun roll, profile cascade fits, legacy option unchanged")
+        quit(0)
+    else:
+        printerr("FAIL: " + "; ".join(failures))
+        quit(1)
+
+func _profiles() -> void:
+    _check(ENV.SHADOW_QUALITY_NAMES.slice(0, 5) == ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"],
+        "legacy options keep their indices")
+    _check(ENV.SHADOW_QUALITY_NAMES[ENV.SHADOW_QUALITY_DEFAULT] == "AUTO", "AUTO is the default option")
+    var expect := {"mobile": "MEDIUM", "web": "MEDIUM", "web_mobile": "LOW", "desktop": "HIGH"}
+    for where in expect:
+        var s := RQ.settings(RQ.Profile.AUTO, where)
+        _check(s.resolved == expect[where], "AUTO on %s -> %s (got %s)" % [where, expect[where], s.resolved])
+        for p in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
+            var q := RQ.settings(p, where)
+            _check(int(q.atlas) in [2048, 4096, 8192] and int(q.splits) in [2, 4] and float(q.range) >= 70.0
+                and float(q.fade) > 0.0 and float(q.fade) < 1.0 and is_equal_approx(float(q.roll), RQ.SUN_ROLL_DEG),
+                "%s on %s is a complete, valid profile" % [q.resolved, where])
+            if where != "desktop":
+                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never asks for an 8192 atlas or 4 cascades" % [q.resolved, where])
+    var android := RQ.settings(RQ.Profile.AUTO, "mobile")
+    _check(android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and android.atlas == 4096 and android.msaa == Viewport.MSAA_DISABLED,
+        "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
+    var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
+    _check(ultra.atlas == 8192 and ultra.splits == 4 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 4 cascades, MSAA 4x")
+    var low := RQ.settings(RQ.Profile.LOW, "desktop")
+    _check(is_equal_approx(float(low.range), 70.0) and low.atlas == 2048, "LOW keeps the v0.1.62 70 m range on a 2048 atlas")
+
+func _render_scale() -> void:
+    var vp := SubViewport.new()
+    vp.size = Vector2i(2400, 1080)
+    root.add_child(vp)
+    _check(is_equal_approx(RQ.render_scale(vp, 0.0), 1.0), "no budget = native 3D resolution")
+    _check(is_equal_approx(RQ.render_scale(vp, 3.7e6), 1.0), "a 2400x1080 phone renders natively under the MEDIUM mobile budget")
+    vp.size = Vector2i(2880, 1800)
+    var s := RQ.render_scale(vp, 2.1e6)
+    _check(s < 1.0 and s >= 0.5 and absf(2880.0 * 1800.0 * s * s - 2.1e6) < 0.25e6, "hi-DPI web canvas is capped near its budget (%.2f)" % s)
+    vp.size = Vector2i(7680, 4320)
+    _check(is_equal_approx(RQ.render_scale(vp, 1.2e6), 0.5), "render scale never drops below 0.5")
+    var before := [vp.msaa_3d, vp.scaling_3d_scale]
+    var high := RQ.settings(RQ.Profile.HIGH, "web")
+    RQ.apply_global(high, vp)
+    _check(vp.msaa_3d == Viewport.MSAA_2X and vp.scaling_3d_scale < 1.0 and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
+        "profile sets MSAA and the bilinear 3D scale")
+    RQ.restore_viewport(vp)
+    _check([vp.msaa_3d, vp.scaling_3d_scale] == before, "leaving the race restores the viewport")
+    vp.queue_free()
+
+func _mipmaps() -> void:
+    var source := Image.create(64, 64, false, Image.FORMAT_RGB8)
+    source.fill(Color(0.3, 0.3, 0.3))
+    var plain := ImageTexture.create_from_image(source)
+    var mipped := RQ.mipmapped(plain)
+    var image := mipped.get_image() if mipped != null else null
+    if image == null:
+        print("NOTE: this rendering server cannot read textures back; mipmap readback checked by capture runs")
+        return
+    _check(mipped != plain and image.has_mipmaps() and image.get_width() == 64, "texture without mipmaps gets a mip chain")
+    _check(RQ.mipmapped(plain) == mipped, "mipmapped copies are cached")
+    _check(RQ.mipmapped(mipped) == mipped, "a texture with mipmaps is used as it is")
+    var asphalt: Texture2D = load("res://assets/surfaces/asphalt.webp")
+    var a := RQ.mipmapped(asphalt)
+    if asphalt.get_image() != null:
+        _check(a.get_image().has_mipmaps() and a.get_width() == asphalt.get_width(), "asphalt (imported without mipmaps) gets a mip chain")
+
+func _start(option: String) -> Node:
+    DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_NAMES.find(option))
+    ProjectSettings.set_setting("nitro/selected_track", TRACK)
+    var race = RACE.instantiate()
+    root.add_child(race)
+    race.set_physics_process(false)
+    return race
+
+## Triangles of the wall mesh whose stored normal contradicts the geometry: vertical
+## faces with a vertical normal, or a normal opposite to the winding's front face.
+func _bad_wall_normals(race) -> int:
+    var walls: MeshInstance3D = race.track.find_child("Walls from Track DNA edges", true, false)
+    var arrays := walls.mesh.surface_get_arrays(0)
+    var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var bad := 0
+    for t in range(0, v.size() - 2, 3):
+        var front := (v[t + 2] - v[t]).cross(v[t + 1] - v[t])
+        if front.length_squared() < 1e-12:
+            continue
+        front = front.normalized()
+        if n[t].dot(front) < 0.99:
+            bad += 1
+    return bad
+
+func _wall_checks(race) -> void:
+    var walls: MeshInstance3D = race.track.find_child("Walls from Track DNA edges", true, false)
+    var arrays := walls.mesh.surface_get_arrays(0)
+    var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var line: Array = race.track.centerline
+    var toward := 0
+    var away := 0
+    for t in range(0, v.size() - 2, 3):
+        if absf(n[t].y) > 0.7:
+            continue
+        var c := (v[t] + v[t + 1] + v[t + 2]) / 3.0
+        var p := Vector2(c.x, c.z)
+        var best: Vector2 = line[0]
+        for q in line:
+            if p.distance_squared_to(q) < p.distance_squared_to(best):
+                best = q
+        if Vector2(n[t].x, n[t].z).dot(best - p) > 0.0:
+            toward += 1
+        else:
+            away += 1
+    # Testandori is flat: walls have an inner face only (+ open-route end caps), all facing the road.
+    _check(toward > 100 and away <= toward / 50, "vertical wall faces point to the road (%d toward, %d away)" % [toward, away])
+
+func _sum(race) -> Vector3:
+    var walls: MeshInstance3D = race.track.find_child("Walls from Track DNA edges", true, false)
+    var total := Vector3.ZERO
+    for p in walls.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+        total += p * p + p
+    return total
+
+func _race_checks() -> void:
+    var view := root.get_visible_rect().size
+    var aspect := view.x / view.y
+    # Negative control: the v0.1.62 renderer (option 2) is untouched.
+    var race = _start("SOFT + 4096")
+    var legacy_bad := _bad_wall_normals(race)
+    var legacy_sum := _sum(race)
+    var env = race.race_environment
+    _check(legacy_bad > 100, "negative control: v0.1.62 walls have UP normals on vertical faces (%d)" % legacy_bad)
+    _check(env.quality_profile() == -1 and env.walls_repaired == 0 and env.textures_mipmapped == 0, "legacy option applies no v0.1.63 fix")
+    for preset in [TIME.Preset.DAWN, TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
+        race._apply_time_of_day(preset)
+        _check(is_zero_approx(env._sun.rotation_degrees.z), "legacy sun is not rolled")
+    race.chase.fov = race.CHASE_FOV_WIDEST
+    env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+    _check(is_equal_approx(env._sun.directional_shadow_max_distance, 70.0) and env._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
+        "legacy chase range stays 70 m, 2 cascades")
+    race.queue_free()
+    await process_frame
+    # MEDIUM (Android / Web AUTO): every fix, 100 m.
+    race = _start("MEDIUM")
+    env = race.race_environment
+    _check(_bad_wall_normals(race) == 0, "MEDIUM walls: normals follow the geometry and winding (%d bad)" % _bad_wall_normals(race))
+    _check(_sum(race).is_equal_approx(legacy_sum), "wall repair keeps every vertex position")
+    _check(env.walls_repaired > 100, "walls repaired (%d triangles)" % env.walls_repaired)
+    _wall_checks(race)
+    var collision: CollisionShape3D = race.track.find_child("Exactly matched wall triangle collision mesh", true, false).get_child(0)
+    _check((collision.shape as ConcavePolygonShape3D).data.size() > 0, "wall collision untouched")
+    for preset in [TIME.Preset.DAWN, TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
+        race._apply_time_of_day(preset)
+        var sun: DirectionalLight3D = env._sun
+        var angles: Vector3 = env.DAY_SUN_ROTATION if preset == TIME.Preset.DAY else Vector3(env.LOOKS[preset].angle.x, env.LOOKS[preset].angle.y, 0.0)
+        var direction := Basis.from_euler(Vector3(angles.x, angles.y, 0.0) * PI / 180.0).z
+        _check(is_equal_approx(sun.rotation_degrees.z, RQ.SUN_ROLL_DEG) and sun.basis.z.is_equal_approx(direction),
+            "%s sun rolled 90 deg about an unchanged direction" % TIME.LABELS[preset])
+    var road: MeshInstance3D = race.track.find_child("Single continuous driving surface", true, false)
+    var pavement: Texture2D = (road.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("pavement")
+    if pavement != null and pavement.get_image() != null:
+        _check(pavement.get_image().has_mipmaps(), "road pavement texture has mipmaps")
+    _check_fit(race, aspect, 100.0, 2)
+    race.queue_free()
+    await process_frame
+    # ULTRA (desktop): four chase cascades of constant size, 140 m; top-down still 2.
+    race = _start("ULTRA")
+    _check_fit(race, aspect, 140.0, 4)
+    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
+    race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
+        rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized()))
+    _check(race.race_environment._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "top-down uses 2 cascades")
+    race.queue_free()
+    await process_frame
+
+## Godot's cascade sphere for a frustum slice (endpoints -> centroid -> farthest endpoint).
+func _radius(camera: Camera3D, aspect: float, a: float, b: float) -> float:
+    var p := Projection.create_perspective(camera.fov, aspect, a, b, true)
+    var inv := p.inverse()
+    var corners: Array[Vector3] = []
+    var centre := Vector3.ZERO
+    for x in [-1.0, 1.0]:
+        for y in [-1.0, 1.0]:
+            for z in [-1.0, 1.0]:
+                var v: Vector4 = inv * Vector4(x, y, z, 1.0)
+                corners.append(Vector3(v.x, v.y, v.z) / v.w)
+                centre += corners.back() / 8.0
+    var r := 0.0
+    for c in corners:
+        r = maxf(r, centre.distance_to(c))
+    return r
+
+func _check_fit(race, aspect: float, range_m: float, splits: int) -> void:
+    var env = race.race_environment
+    var sun: DirectionalLight3D = env._sun
+    var radii := []
+    for fov in [75.5, 78.0, 80.5, race.CHASE_FOV_WIDEST]:
+        race.chase.fov = fov
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        var near: float = race.chase.near
+        var far: float = sun.directional_shadow_max_distance
+        var d := [near]
+        for s in [sun.directional_shadow_split_1, sun.directional_shadow_split_2, sun.directional_shadow_split_3].slice(0, splits - 1):
+            d.append(near + s * (far - near))
+        d.append(far)
+        var r := []
+        for i in splits:
+            r.append(_radius(race.chase, aspect, d[maxi(i - 1, 0)] if i > 0 else d[0], d[i + 1]))
+        radii.append(r)
+    _check(sun.directional_shadow_mode == (DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS),
+        "%d chase cascades" % splits)
+    _check(absf(sun.directional_shadow_max_distance - range_m) < 0.05, "widest lens reaches the %.0f m range (%.2f)" % [range_m, sun.directional_shadow_max_distance])
+    for i in splits:
+        var lo := INF
+        var hi := 0.0
+        for r in radii:
+            lo = minf(lo, r[i])
+            hi = maxf(hi, r[i])
+        _check(hi - lo < 0.002 * hi, "cascade %d of %d keeps its size while the lens zooms (%.2f..%.2f)" % [i, splits, lo, hi])
