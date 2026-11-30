@@ -186,7 +186,7 @@ func _checks() -> String:
     if worst < 0.01:
         return "Zoomed E30 leaves the garage card during the turn (margin %.3f)" % worst
     garage.call("_choose","red")
-    if (garage.get_node("Cosmetic paint") as Button).disabled:
+    if (garage.find_child("Cosmetic paint",true,false) as Button).disabled:
         return "All player-visible factory GLB cars must have PAINT controls"
     garage.queue_free()
     await process_frame
