@@ -7,7 +7,7 @@ extends SceneTree
 ##  * NITRO WHEELZ road inscription: only on straights >= 45 m and away from the
 ##    start line, inside the painted edge lines, lying on the asphalt;
 ##  * builder previews (build_from_samples) stay free of decoration;
-##  * tyre marks: shader with soft edges (UV across, vertex alpha) instead of the
+##  * tyre marks: shader with soft edges (UV across, chunk opacity) instead of the
 ##    hard dark quads; thinner than before;
 ##  * lighter asphalt, smaller and fainter cloud shadows.
 const TRACK = preload("res://scripts/world/drift_track.gd")
@@ -136,35 +136,42 @@ func _run() -> void:
     root.add_child(race)
     await process_frame
     await process_frame
-    if not (race.skid_material is ShaderMaterial):
+    var marks = race.skid_node
+    for arc in [6.0,7.2,8.4]:
+        var section: Dictionary = race.track._road_at_arc(arc)
+        var point: Vector2 = section.centre
+        var offset: Vector2 = section.across*0.8
+        var hint: int = race.track.sample_info(point)["index"]
+        if not marks.sample_pair(race.track,false,hint,point-offset,point+offset):
+            _fail("tyre geometry fixture left the asphalt")
+            return
+    if marks.chunks.size() != 1 or marks.active_mesh.get_surface_count() != 1:
+        _fail("tyre marks must submit two joined ribbons")
+        return
+    var material := (marks.chunks[0] as MeshInstance3D).material_override as ShaderMaterial
+    if material == null or not is_equal_approx(float(material.get_shader_parameter("core")),0.70):
         _fail("tyre marks must use the soft-edged shader")
         return
-    race.skid_segments.append(PackedVector2Array([Vector2(0,0),Vector2(1.2,0)]))
-    race.skid_segments.append(PackedVector2Array([Vector2(1.2,0),Vector2(2.4,0.2)]))
-    race.skid_heights.append(0.0)
-    race.skid_heights.append(0.0)
-    race._refresh_skid_mesh()
-    var sa: Array = race.skid_mesh.surface_get_arrays(0)
-    var sv: PackedVector3Array = sa[Mesh.ARRAY_VERTEX]
-    var su: PackedVector2Array = sa[Mesh.ARRAY_TEX_UV]
-    var sc: PackedColorArray = sa[Mesh.ARRAY_COLOR]
-    if sv.size() != 12 or su.size() != 12 or sc.size() != 12:
-        _fail("tyre mark mesh lacks UV / colour (verts %d, uv %d, colours %d)" % [sv.size(),su.size(),sc.size()])
+    var sv: PackedVector3Array = marks.active_vertices
+    var su: PackedVector2Array = marks.active_uvs
+    if sv.size() != 24 or su.size() != 24:
+        _fail("tyre mark mesh lacks UVs (verts %d, uv %d)" % [sv.size(),su.size()])
         return
-    var width: float = absf(sv[2].z-sv[0].z)
-    if width > 0.2*2.0+0.001 or width < 0.1:
-        _fail("tyre mark width %.2f m outside 0.1 .. 0.4" % width)
+    var edge := sv[2]-sv[0]
+    var width := Vector2(edge.x,edge.z).length()
+    if not is_equal_approx(width,0.30):
+        _fail("tyre mark width %.3f m instead of 0.30 m" % width)
         return
     if su[0].x != 0.0 or su[2].x != 1.0:
         _fail("tyre mark UV does not run across the mark")
         return
-    for c in sc:
-        if c.a < 0.5 or c.a > 1.0:
-            _fail("tyre mark segment intensity %.2f outside 0.5 .. 1" % c.a)
-            return
-    var mark_strength: float = _shader_default(race.SKID_SHADER.code,"strength")
-    if mark_strength < 0.2 or mark_strength > 0.45:
-        _fail("tyre mark opacity %.2f not in the soft range 0.2 .. 0.45 (was 0.50 hard-edged)" % mark_strength)
+    var intensity: float = material.get_shader_parameter("age_opacity")
+    if intensity < 0.5 or intensity > 1.0:
+        _fail("tyre mark chunk intensity %.2f outside 0.5 .. 1" % intensity)
+        return
+    var mark_strength: float = material.get_shader_parameter("strength")
+    if not is_equal_approx(mark_strength,0.45):
+        _fail("tyre mark opacity %.2f instead of 0.45" % mark_strength)
         return
     print("PASS: track details - barrier advertising band on both walls (%d vertices, writing not mirrored), NITRO WHEELZ inscription only on long straights away from the start (oval 1, full circuit %d, sweepers 0) inside the edge lines, builder previews plain, lighter asphalt (tint %.2f), cloud shadows smaller / fainter (strength %.2f, %.0f m), soft thin tyre marks (opacity %.2f, width %.2f m)" % [verts.size(),n_full,TRACK.ASPHALT_TINT.r,strength,scale_m,mark_strength,width])
     quit(0)
