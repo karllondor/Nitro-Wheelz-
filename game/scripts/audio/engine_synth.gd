@@ -494,11 +494,32 @@ func render(frames: int) -> PackedVector2Array:
     # Soft saturation of the exhaust note, harder under load.
     var drive: float = lerpf(0.35,0.9,load)
     var make_up: float = 1.0+drive*0.25
+    # Resonator coefficients as plain floats: a Vector3 member read inside the
+    # per-sample loop costs far more than a local (v0.1.63 profiling).
     var cb: Vector3 = _coef["boom"]
     var cp: Vector3 = _coef["pipe"]
     var cr: Vector3 = _coef["rasp"]
     var ci: Vector3 = _coef["intake"]
     var cm: Vector3 = _coef["mech"]
+    var cb_x: float = cb.x
+    var cb_y: float = cb.y
+    var cb_z: float = cb.z
+    var cp_x: float = cp.x
+    var cp_y: float = cp.y
+    var cp_z: float = cp.z
+    var cr_x: float = cr.x
+    var cr_y: float = cr.y
+    var cr_z: float = cr.z
+    var ci_x: float = ci.x
+    var ci_y: float = ci.y
+    var ci_z: float = ci.z
+    var cm_x: float = cm.x
+    var cm_y: float = cm.y
+    var cm_z: float = cm.z
+    var room_l1: int = ROOM_L.x
+    var room_l2: int = ROOM_L.y
+    var room_r1: int = ROOM_R.x
+    var room_r2: int = ROOM_R.y
     var k_damp: float = 1.0-exp(-TAU*pipe_damp_hz/SAMPLE_RATE)
     var hr: float = header_reflect
     var tr: float = tail_reflect
@@ -514,6 +535,15 @@ func render(frames: int) -> PackedVector2Array:
     var q0: Vector3 = _reso(f0,38.0)
     var q1: Vector3 = _reso(f0*1.93*(1.0+_sq_drift[1]*0.5),70.0)
     var q2: Vector3 = _reso(520.0*(1.0+_sq_drift[2]),260.0)
+    var q0_x: float = q0.x
+    var q0_y: float = q0.y
+    var q0_z: float = q0.z
+    var q1_x: float = q1.x
+    var q1_y: float = q1.y
+    var q1_z: float = q1.z
+    var q2_x: float = q2.x
+    var q2_y: float = q2.y
+    var q2_z: float = q2.z
     if _rng.randf() < 0.08:
         _sq_flutter_rate = _rng.randf_range(9.0,24.0)
         _sq_gain_target = _rng.randf_range(0.65,1.0)
@@ -523,6 +553,12 @@ func render(frames: int) -> PackedVector2Array:
     var sc_amp: float = master*scrape
     var s1: Vector3 = _reso(1900.0,1300.0)
     var s2: Vector3 = _reso(430.0,260.0)
+    var s1_x: float = s1.x
+    var s1_y: float = s1.y
+    var s1_z: float = s1.z
+    var s2_x: float = s2.x
+    var s2_y: float = s2.y
+    var s2_z: float = s2.z
     # Hot state in locals (much faster than member access in GDScript).
     # The delay-line arrays are taken out of the members while rendering so
     # writes do not trigger a copy-on-write of the whole buffer.
@@ -626,13 +662,13 @@ func render(frames: int) -> PackedVector2Array:
             h += hb1[(w-lag) & 511]
         var x: float = h+noise*pop*1.4
         body += (x-body)*body_k
-        var yb: float = cb.z*x+cb.x*b1-cb.y*b2
+        var yb: float = cb_z*x+cb_x*b1-cb_y*b2
         b2 = b1
         b1 = yb
-        var yp: float = cp.z*x+cp.x*p1-cp.y*p2
+        var yp: float = cp_z*x+cp_x*p1-cp_y*p2
         p2 = p1
         p1 = yp
-        var yr: float = cr.z*x+cr.x*r1-cr.y*r2
+        var yr: float = cr_z*x+cr_x*r1-cr_y*r2
         r2 = r1
         r1 = yr
         var ex: float = body*g_body+yb*g_boom*6.0+yp*g_pipe*3.0+yr*g_rasp*2.0
@@ -641,11 +677,11 @@ func render(frames: int) -> PackedVector2Array:
         var t_out: float = ex+tr*tl
         tb[hp] = t_out
         var xi: float = noise*(0.25+a0+a1)
-        var yi: float = ci.z*xi+ci.x*i1-ci.y*i2
+        var yi: float = ci_z*xi+ci_x*i1-ci_y*i2
         i2 = i1
         i1 = yi
         var xm: float = noise2*mech
-        var ym: float = cm.z*xm+cm.x*m1-cm.y*m2
+        var ym: float = cm_z*xm+cm_x*m1-cm_y*m2
         m2 = m1
         m1 = ym
         # Turbulent jet at the pipe exit: band-passed noise that breathes
@@ -659,7 +695,7 @@ func render(frames: int) -> PackedVector2Array:
         dc_x = mix
         dc_y = dc
         var e: float = dc*amp
-        e = e*make_up/(1.0+drive*absf(e))
+        e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
         var s: float = (e+ym*g_mech*amp)*engine_gain
         if turbo_on:
             t_ph += t_inc
@@ -673,29 +709,31 @@ func render(frames: int) -> PackedVector2Array:
             s += (sin(TAU*t_ph)+0.28*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
             s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
         if squealing:
-            var y0: float = q0.z*noise+q0.x*sq0-q0.y*sq1
+            var y0: float = q0_z*noise+q0_x*sq0-q0_y*sq1
             sq1 = sq0
             sq0 = y0
-            var y1: float = q1.z*noise+q1.x*sq2-q1.y*sq3
+            var y1: float = q1_z*noise+q1_x*sq2-q1_y*sq3
             sq3 = sq2
             sq2 = y1
-            var y2: float = q2.z*noise+q2.x*sq4-q2.y*sq5
+            var y2: float = q2_z*noise+q2_x*sq4-q2_y*sq5
             sq5 = sq4
             sq4 = y2
             fl_ph += fl_inc
             if fl_ph >= 1.0:
                 fl_ph -= 1.0
-            var tri: float = absf(fl_ph*2.0-1.0)
+            var tri: float = fl_ph*2.0-1.0
+            if tri < 0.0:
+                tri = -tri
             sq_g += (sq_g_target-sq_g)*0.0006
             s += (y0*7.2+y1*3.6+y2*1.8)*(1.0-fl_depth*tri)*sq_g*sq_scale
         if sc_amp > 0.002:
             # Grinding scrape: bright grit + low body rumble, gritty AM.
             if (i & 63) == 0:
                 _grit = _rng.randf_range(0.45,1.0)
-            var z1: float = s1.z*noise+s1.x*_sc1-s1.y*_sc2
+            var z1: float = s1_z*noise+s1_x*_sc1-s1_y*_sc2
             _sc2 = _sc1
             _sc1 = z1
-            var z2: float = s2.z*noise+s2.x*_sc3-s2.y*_sc4
+            var z2: float = s2_z*noise+s2_x*_sc3-s2_y*_sc4
             _sc4 = _sc3
             _sc3 = z2
             s += (z1*2.6+z2*3.2)*_grit*sc_amp*fx_gain
@@ -717,16 +755,19 @@ func render(frames: int) -> PackedVector2Array:
         rl += (s-rl)*0.45
         var rp: int = w & 1023
         rb[rp] = rl
-        var left: float = s+room_g*(rb[(w-ROOM_L.x) & 1023]-0.5*rb[(w-ROOM_L.y) & 1023])
-        var right: float = s+room_g*(rb[(w-ROOM_R.x) & 1023]-0.5*rb[(w-ROOM_R.y) & 1023])
+        var left: float = s+room_g*(rb[(w-room_l1) & 1023]-0.5*rb[(w-room_l2) & 1023])
+        var right: float = s+room_g*(rb[(w-room_r1) & 1023]-0.5*rb[(w-room_r2) & 1023])
         w = (w+1) & 0xfffff
         # Soft knee limiter: never clips, untouched below 0.8.
-        var al: float = absf(left)
-        if al > 0.8:
-            left = signf(left)*(0.8+0.19*(1.0-exp(-(al-0.8)/0.19)))
-        var ar: float = absf(right)
-        if ar > 0.8:
-            right = signf(right)*(0.8+0.19*(1.0-exp(-(ar-0.8)/0.19)))
+        # (comparisons instead of absf()/signf() calls: same values, cheaper per sample)
+        if left > 0.8:
+            left = 0.8+0.19*(1.0-exp(-(left-0.8)/0.19))
+        elif left < -0.8:
+            left = -(0.8+0.19*(1.0-exp(-(-left-0.8)/0.19)))
+        if right > 0.8:
+            right = 0.8+0.19*(1.0-exp(-(right-0.8)/0.19))
+        elif right < -0.8:
+            right = -(0.8+0.19*(1.0-exp(-(-right-0.8)/0.19)))
         out[i] = Vector2(left,right)
     _hb0 = hb0
     _hb1 = hb1
