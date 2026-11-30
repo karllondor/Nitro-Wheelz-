@@ -66,8 +66,7 @@ func _run() -> void:
         race._snap_cameras()
         print("CAPTURE %s sample %d at (%.1f, %.1f)" % [where, i, c.x, c.y])
         for camera in ["top", "chase"]:
-            if (camera == "chase") != (race.camera_mode == 1):
-                race._toggle_camera()
+            race.set_camera_mode(1 if camera == "chase" else 0,false)
             for preset in [TIME.Preset.DAY, TIME.Preset.NIGHT]:
                 race._apply_time_of_day(preset)
                 race._snap_cameras()
