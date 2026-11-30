@@ -8,7 +8,7 @@ MODEL / TOOL VERSIONS: Claude Code cloud session, model claude-opus-5-5 (session
   container Claude Code 2.1.332; Godot v4.7.2.stable.official.ed1daf0bf (pinned, downloaded from godot-builds);
   headless + xvfb / Mesa llvmpipe OpenGL Compatibility for the captures.
 BASE BRANCH + SHA: qa-channel @ ff2926944f0d76a8df63368ef9394c743e6846b8 (v0.1.62)
-WORK BRANCH + HEAD SHA: feat/v0163-environment-polish @ (see the commit that adds this file)
+WORK BRANCH + HEAD SHA: feat/v0163-environment-polish @ 2387b879f337390d2a73cf5d1e6b34083d1b0ec8 (code commit; this line is updated in the follow-up handoff commit)
 OTHER OPEN PRs REVIEWED: #15, #30, #32, #35, #36, #38 (all target older integration branches; none touches the
   files changed here on the qa-channel line).
 PATHS TOUCHED: game/scripts/world/terrain/terrain_scenery.gd, terrain_world.gd, tree_spacing.gd (new),
