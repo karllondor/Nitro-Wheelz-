@@ -43,10 +43,13 @@ const FADE_IN_S: float = 0.35
 const VOLUME_DB: float = -8.0          # engine player volume (unchanged)
 const SILENT_DB: float = -60.0
 ## Generator ring. Godot rounds buffer_length up to a power of two:
-## 0.12 s -> 4095 frames (186 ms, the pre-0.1.63 ring and the native default
-## kept as is), 0.30 s -> 8191 frames (371 ms) used on Web.
-const NATIVE_BUFFER_S: float = 0.12
-const WEB_BUFFER_S: float = 0.30
+## 0.12 s -> 4095 frames (186 ms, the pre-0.1.63 ring), 0.30 s -> 8191 frames
+## (371 ms). The ring is now the larger one on every platform, but the normal
+## FILL stays at the legacy 4095 frames, so latency is unchanged; the extra
+## room is only used after an underrun (adaptive target fill, see
+## _adapt_target()). With the old ring a slow-frame device (~10 fps) kept
+## underrunning because there was nowhere to grow.
+const BUFFER_S: float = 0.30
 const LEGACY_FILL_FRAMES: int = 4095    # fill level every build used before 0.1.63
 const URGENT_FILL_S: float = 0.05       # below this the refill ignores its time budget
 const BUDGET_US_NATIVE: int = 6000
@@ -96,7 +99,7 @@ func _ready() -> void:
     synth_player.name = "Synth engine"
     var generator := AudioStreamGenerator.new()
     generator.mix_rate = SYNTH.SAMPLE_RATE
-    generator.buffer_length = WEB_BUFFER_S if OS.has_feature("web") else NATIVE_BUFFER_S
+    generator.buffer_length = BUFFER_S
     _budget_us = BUDGET_US_WEB if OS.has_feature("web") else BUDGET_US_NATIVE
     synth_player.stream = generator
     synth_player.volume_db = SILENT_DB

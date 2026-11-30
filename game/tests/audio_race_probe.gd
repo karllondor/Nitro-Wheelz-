@@ -32,6 +32,8 @@ var last_print: int = 0
 var done: bool = false
 var steer_t: float = 0.0
 var last_us: int = 0
+var shot_path: String = ""
+var overlay_on: bool = false
 
 func _ready() -> void:
     var args: PackedStringArray = OS.get_cmdline_user_args()
@@ -48,7 +50,11 @@ func _ready() -> void:
                 "idle": idle_s = float(kv[1])
                 "drive": drive_s = float(kv[1])
                 "bench": do_bench = kv[1] == "1"
+                "shot": shot_path = kv[1]          # save a screenshot at the end of the drive phase (native)
+                "overlay": overlay_on = kv[1] == "1"   # AUDIO DEBUG OVERLAY on for this run (restored afterwards)
     STYLE.vol_music = 0.0
+    if overlay_on:
+        load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(true)
     ProjectSettings.set_setting("nitro/car_variant",variant)
     ProjectSettings.set_setting("nitro/selected_track",track_path)
     t0 = Time.get_ticks_msec()
@@ -196,6 +202,11 @@ func _count_over(dts: Array, limit: float) -> int:
     return c
 
 func _finish() -> void:
+    if shot_path != "":
+        await get_tree().process_frame
+        get_viewport().get_texture().get_image().save_png(shot_path)
+    if overlay_on:
+        load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(false)
     for a in ["steer_left","steer_right","throttle"]:
         Input.action_release(a)
     tap_marks[phase] = [tap_marks.get("_last",{}),_out_tap()]

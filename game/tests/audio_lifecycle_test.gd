@@ -232,11 +232,14 @@ func _run() -> void:
     d.ring_frames = real_ring
     d.base_fill = real_base
     d.target_fill = real_base
-    # (b) the native ring equals the legacy fill, so native latency cannot grow.
+    d.perf.underruns = 0           # section (a) used simulated underruns
+    d.perf.skips_seen = 0
+    d._underruns_handled = 0
+    # (b) the normal fill (= latency) is the unchanged legacy 4095 frames on every platform; the larger ring is headroom only.
     var n: NitroDriveAudio = _make(false)
     await _frames(2)
-    if not OS.has_feature("web") and (n.ring_frames != 4095 or n.base_fill != 4095):
-        _fail("Native ring must be the unchanged 4095 frames (got %d / %d)" % [n.ring_frames,n.base_fill])
+    if n.base_fill != 4095 or n.ring_frames < 8191:
+        _fail("Normal fill must stay 4095 frames inside a >= 8191 frame ring (got %d / %d)" % [n.base_fill,n.ring_frames])
         return
     n.queue_free()
     # (c) time budget: a refill that runs over its budget stops, once the ring holds the urgent minimum.

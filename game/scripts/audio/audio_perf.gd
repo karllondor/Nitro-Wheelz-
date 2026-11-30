@@ -65,6 +65,7 @@ var _rate_consumed: int = 0
 var consume_ratio: float = 1.0           # driver consumption vs real time, last full window
 var consume_ratio_min: float = 1.0
 var _after_refill_free: int = -1
+var _last_refill_us: int = 0
 var skips_seen: int = 0
 var growth_events: int = 0
 
@@ -128,11 +129,14 @@ func suspend() -> void:
 func begin_refill(free: int, skips: int, ring: int, target: int) -> void:
     ring_frames = ring
     target_fill_frames = target
+    var now_us: int = Time.get_ticks_usec()
     if skips > skips_seen:
         underruns += skips-skips_seen
         underrun_frame = frames
-        last_underrun_frame_ms = frame_ms_last
+        # the refill gap that let the ring run dry (the length of the frame that starved it)
+        last_underrun_frame_ms = float(now_us-_last_refill_us)/1000.0 if _last_refill_us > 0 else frame_ms_last
         skips_seen = skips
+    _last_refill_us = now_us
     if _after_refill_free >= 0:
         var consumed: int = maxi(0,free-_after_refill_free)
         _rate_consumed += consumed
@@ -214,7 +218,7 @@ func driver_quantum_ms() -> float:
 ## One-word verdict for the overlay / log.
 func diagnosis() -> String:
     if underruns > 0 and underrun_frame >= 0 and frames-underrun_frame < 240:
-        return "RING UNDERRUN %d (last frame %.0f ms)" % [underruns,last_underrun_frame_ms]
+        return "RING UNDERRUN %d (last after a %.0f ms gap)" % [underruns,last_underrun_frame_ms]
     if frames > 120 and consume_ratio < 0.9:
         return "DRIVER STARVED: only %.0f%% of real time consumed, frames %.0f ms (driver takes ~%.0f ms of audio per frame)" % [
             consume_ratio*100.0,frame_ms_last,driver_quantum_ms()]
@@ -262,7 +266,7 @@ func lines(render_stats: Dictionary = {}) -> PackedStringArray:
         fill_frames,ring_frames,ring_pct,target_fill_frames,s["min_fill_frames"],float(fill_frames)/sample_rate*1000.0,growth_events])
     var under: String = "UNDERRUNS %d" % underruns
     if underruns > 0:
-        under = "!"+under+" (last in a %.0f ms frame)" % last_underrun_frame_ms
+        under = "!"+under+" (last after a %.0f ms gap)" % last_underrun_frame_ms
     out.append(under+"   DRIVER takes %.0f%% of real time (worst %.0f%%), ~%.0f ms per frame" % [
         consume_ratio*100.0,consume_ratio_min*100.0,driver_quantum_ms()])
     var fl: String = "FRAME avg %.1f  p95 %.1f  max %.0f ms   audio %.2f ms/frame (max %.1f)   slow>%d ms: %d  >%d ms: %d" % [
