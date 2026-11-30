@@ -1,7 +1,7 @@
 {
   "game_name": "Nitro Wheelz",
   "game_slug": "nitro-wheelz",
-  "game_version": "0.1.62",
+  "game_version": "0.1.63",
   "starter_version": "0.1.0",
   "profile": "3d-production",
   "targets": [
@@ -16,7 +16,8 @@
   "orientation_mobile": "portrait",
   "cameras": [
     "top-down",
-    "chase"
+    "chase",
+    "chase-close"
   ],
   "track": "shin-kawa-drift-park",
   "art_direction": "diecast-collectible-3d-japan-drift-nights"

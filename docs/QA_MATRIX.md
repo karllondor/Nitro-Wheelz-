@@ -1,3 +1,16 @@
+## v0.1.63 unified QA candidate
+
+| Coverage | Status |
+| --- | --- |
+| Godot 4.7.2 import and all 81 registered specs, 22 Python checks, trusted-base project and art checks | PASS on Linux, suite completed in resumed groups |
+| ENet scored rounds, shared Park, ghost and damage service | PASS on localhost with two game processes and both host roles |
+| Three camera views, tyre ribbons, legacy/MEDIUM shadows, compact desktop menus and HUD | PASS in Mesa software captures and focused checks |
+| Web export | Chromium welcome, setup and mouse camera cycle PASS. Browser keyboard and pause capture timed out. The Godot Web-profile input checks passed. |
+| v0.1.62 saves | PASS with six byte-identical fixture files after candidate load |
+| Physical Android install and upgrade, Wi-Fi/hotspot, physical controller, hardware GPU performance and listening | NOT RUN |
+
+[Evidence and limitations](dev/handoffs/v0163-task06-integration.md) · [Owner QA checklist](dev/owner-qa/v0.1.63.md).
+
 ## v0.1.50 QA hotfix
 
 `qa_hotfix_test` covers results in four modes, saved custom and built-in circuits, ROAD/CIRCUIT A/B, paint under all presets, and five Drive Again attempts. `gas_pedal_shape_test` covers visual and actual touch geometry. Android review evidence and physical-device acceptance are tracked in the hotfix PR.

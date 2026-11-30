@@ -1,3 +1,9 @@
+## v0.1.63 unified QA candidate
+
+All five task tips are integrated on `integration/v0163-unified-qa` from `qa-channel` v0.1.62. App version 0.1.63, Android versionCode 63. The local software and ENet checks are complete. Owner device review and APK delivery remain pending.
+
+[Task 06 handoff and evidence](docs/dev/handoffs/v0163-task06-integration.md) · [Owner QA checklist](docs/dev/owner-qa/v0.1.63.md).
+
 ## v0.1.51 My Tracks review
 
 See the [track management handoff](docs/dev/handoffs/my-tracks-v0151.md) for the storage rules and owner Android checklist.
