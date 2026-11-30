@@ -1,7 +1,8 @@
 # v0.1.63 Task 01 — Rendering quality & cross-platform performance
 
 ```text
-MODEL / TOOL VERSIONS:  Claude Opus 5.5 (claude-opus-5-5), Claude Code cloud session, effort High.
+MODEL / TOOL VERSIONS:  Claude Opus 5.5 (claude-opus-5-5, session metadata last_served_model), Claude Code cloud session
+                        (container CC 2.1.332); effort requested High, session reports effort_level xhigh.
                         Godot 4.7.2.stable.official.ed1daf0bf (pinned, godot-builds release zip).
                         Visual runs: Xvfb + Mesa 25.2.8 llvmpipe (LLVM 20.1.2), OpenGL 4.5 core, Compatibility
                         renderer = SOFTWARE GL. Analysis: Python 3.13, numpy 2.5.3, Pillow 13.0.
