@@ -58,6 +58,7 @@ var last_underrun_frame_ms: float = 0.0  # length of the frame in which it happe
 var refill_blocks_total: int = 0
 var refill_frames_total: int = 0
 var refills_over_budget: int = 0
+var consumed_total: int = 0               # frames the driver has taken from the ring since activation
 var consumed_per_frame_max: int = 0      # most the driver took from the ring in one frame
 var _rate_t: float = 0.0
 var _rate_consumed: int = 0
@@ -135,6 +136,7 @@ func begin_refill(free: int, skips: int, ring: int, target: int) -> void:
     if _after_refill_free >= 0:
         var consumed: int = maxi(0,free-_after_refill_free)
         _rate_consumed += consumed
+        consumed_total += consumed
         consumed_per_frame_max = maxi(consumed_per_frame_max,consumed)
     min_fill_frames = mini(min_fill_frames,ring-free)
 

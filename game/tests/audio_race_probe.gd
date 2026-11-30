@@ -144,9 +144,15 @@ func _process(_engine_delta: float) -> void:
             st["min_avail"] = mini(st["min_avail"],avail)
             st["max_avail"] = maxi(st["max_avail"],avail)
             st["avail_sum"] += float(avail)
-            st["consumed"] += avail
+            if sfx.get("perf") != null:
+                st["consumed"] = int(sfx.get("perf").get("consumed_total"))
+            else:
+                st["consumed"] += avail          # legacy: the ring was topped up to full every frame
             var sk: int = pb.get_skips()
-            st["skips"] += sk-last_skips
+            # Before Task 04 the generator ran from creation. Afterwards it is registered but unfed until
+            # activate(): its empty-ring skips are silent by design, so only count them once the engine is started.
+            if started:
+                st["skips"] += sk-last_skips
             last_skips = sk
     if now-last_print >= 2000:
         last_print = now

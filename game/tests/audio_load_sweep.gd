@@ -26,6 +26,7 @@ var frames: int = 0
 var frame_sum: float = 0.0
 var frame_max: float = 0.0
 var consumed: int = 0
+var consumed_base: int = 0
 var skips0: int = 0
 var tap0: Dictionary = {}
 var clock: float = 0.0
@@ -69,6 +70,7 @@ func _begin_level() -> void:
     frame_sum = 0.0
     frame_max = 0.0
     consumed = 0
+    consumed_base = int(sound.get("perf").get("consumed_total")) if sound.get("perf") != null else 0
     level_t0 = Time.get_ticks_msec()
     var pb: Variant = sound.get("synth_playback")
     skips0 = (pb as AudioStreamGeneratorPlayback).get_skips() if pb != null else 0
@@ -123,8 +125,10 @@ func _process(_d: float) -> void:
         frame_sum += dt
         frame_max = maxf(frame_max,dt)
         var pb: Variant = sound.get("synth_playback")
-        if pb != null:
-            consumed += (pb as AudioStreamGeneratorPlayback).get_frames_available()
+        if sound.get("perf") != null:
+            consumed = int(sound.get("perf").get("consumed_total"))-consumed_base
+        elif pb != null:
+            consumed += (pb as AudioStreamGeneratorPlayback).get_frames_available()   # legacy: ring topped up to full each frame
     # A car accelerating through the gears with the tyres slipping, so the whole synth is in use.
     var speed: float = 20.0+90.0*absf(sin(clock*0.45))
     sound.drive_tick(speed,22.0*sin(clock*1.3),1.0,0.0,false,clampf(dt,0.001,0.05))
