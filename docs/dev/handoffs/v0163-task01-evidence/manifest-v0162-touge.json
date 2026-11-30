@@ -1,0 +1,886 @@
+{
+  "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "adapter_vendor": "Mesa",
+  "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "casters": [
+    {
+      "aabb": [
+        1.9099999666214,
+        1.25999999046326,
+        4.17000007629395
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Lada_2106_Body",
+      "total": 37456,
+      "tris": 37456
+    },
+    {
+      "aabb": [
+        349.277862548828,
+        34.5178680419922,
+        349.277862548828
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Walls from Track DNA edges",
+      "total": 9504,
+      "tris": 9504
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        325.31787109375,
+        32.7178649902344,
+        325.317840576172
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "White edge right",
+      "total": 1584,
+      "tris": 1584
+    },
+    {
+      "aabb": [
+        347.637847900391,
+        32.7178649902344,
+        347.637847900391
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "White edge left",
+      "total": 1584,
+      "tris": 1584
+    },
+    {
+      "aabb": [
+        348.277862548828,
+        32.7178688049316,
+        348.277862548828
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Single continuous driving surface",
+      "total": 1584,
+      "tris": 1584
+    },
+    {
+      "aabb": [
+        355.477844238281,
+        32.7178611755371,
+        355.477874755859
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Compacted shoulder",
+      "total": 1584,
+      "tris": 1584
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@108",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@109",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@110",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@111",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@112",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@113",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@114",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@115",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@116",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@117",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@118",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@119",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@120",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@121",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@122",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@123",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@124",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@85",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@86",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@87",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@88",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@89",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@90",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@91",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@92",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@93",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@94",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@95",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@96",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@97",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@98",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@99",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@100",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@101",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@102",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@103",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@104",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@105",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@106",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.600000023841858,
+        0.025000000372529,
+        0.579999983310699
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "@MeshInstance3D@107",
+      "total": 12,
+      "tris": 12
+    },
+    {
+      "aabb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Persistent skid marks",
+      "total": 0,
+      "tris": 0
+    }
+  ],
+  "engine": "4.7.2-stable (official)",
+  "label": "before",
+  "load_ms": 2680,
+  "msaa_3d": 0,
+  "quality": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "anisotropic_level": 2,
+    "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+    "atlas_16_bits": true,
+    "atlas_px": 4096,
+    "canvas_size": [
+      1600.0,
+      720.0
+    ],
+    "filter": 2,
+    "msaa_3d": 0,
+    "option": "SOFT + 4096",
+    "os": "Linux",
+    "platform": "desktop",
+    "profile": "LEGACY",
+    "render_3d_px": [
+      1200,
+      540
+    ],
+    "render_scale": 1.0,
+    "rendering_driver": "opengl3",
+    "rendering_method": "gl_compatibility",
+    "resolved": "LEGACY",
+    "sun": {
+      "bias": 0.100000001490116,
+      "fade_start": 0.800000011920929,
+      "mode": 1,
+      "name": "Afternoon DAY Sun",
+      "normal_bias": 2.0,
+      "range": 70.0,
+      "roll": 0.0,
+      "shadow": true,
+      "split_1": 0.877691328525543,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5
+    },
+    "textures_mipmapped": 0,
+    "tree_sun_shadows": false,
+    "walls_repaired_triangles": 0,
+    "window_px": [
+      1200,
+      540
+    ]
+  },
+  "scaling_3d_mode": 0,
+  "scaling_3d_scale": 1.0,
+  "shots": {
+    "chase-day": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_median": 131.184997558594,
+        "frame_ms_p90": 161.660003662109,
+        "render_cpu_ms": 111.220999399821,
+        "render_gpu_ms": 111.644500096639,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 74740,
+        "texture_mem_mb": 51.0563535690308,
+        "video_mem_mb": 64.533896446228,
+        "visible_draw_calls": 248,
+        "visible_objects": 248,
+        "visible_primitives": 142599
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -69.4535980224609,
+        80.971794128418,
+        -306.881652832031
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        400.495239257812,
+        337.801635742188,
+        1186.23217773438,
+        669.519165039062
+      ],
+      "fade_from_screen_y": 0.36342764960395,
+      "fade_start": 0.800000011920929,
+      "fade_to_screen_y": 0.345917574564616,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 80.0379180908203,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.0,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.400686889886856,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    },
+    "chase-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_median": 111.897003173828,
+        "frame_ms_p90": 125.054000854492,
+        "render_cpu_ms": 106.085250854492,
+        "render_gpu_ms": 107.289082209269,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 74740,
+        "texture_mem_mb": 51.0563535690308,
+        "video_mem_mb": 64.533896446228,
+        "visible_draw_calls": 248,
+        "visible_objects": 248,
+        "visible_primitives": 142599
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -69.4535980224609,
+        80.971794128418,
+        -306.881652832031
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        400.495239257812,
+        337.801635742188,
+        1186.23217773438,
+        669.519165039062
+      ],
+      "fade_from_screen_y": 0.36342764960395,
+      "fade_start": 0.800000011920929,
+      "fade_to_screen_y": 0.345917574564616,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 80.0379180908203,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.0,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.400686889886856,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    },
+    "top-day": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_median": 96.4219970703125,
+        "frame_ms_p90": 101.778999328613,
+        "render_cpu_ms": 88.9825839996338,
+        "render_gpu_ms": 89.9054997762044,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 42404,
+        "texture_mem_mb": 51.0563535690308,
+        "video_mem_mb": 64.533896446228,
+        "visible_draw_calls": 175,
+        "visible_objects": 175,
+        "visible_primitives": 81161
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -86.8934478759766,
+        149.070007324219,
+        -305.431976318359
+      ],
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        727.590026855469,
+        331.300476074219,
+        872.409790039062,
+        468.743591308594
+      ],
+      "fade_start": 0.800000011920929,
+      "far": 320.0,
+      "fov": 75.0,
+      "max_distance": 80.0379180908203,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.0,
+      "ortho": true,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 75.1304321289062,
+      "split_1": 0.877691328525543,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    },
+    "top-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_median": 74.3769989013672,
+        "frame_ms_p90": 81.9570007324219,
+        "render_cpu_ms": 71.1362501780192,
+        "render_gpu_ms": 72.1984999974569,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 42404,
+        "texture_mem_mb": 51.0563535690308,
+        "video_mem_mb": 64.533896446228,
+        "visible_draw_calls": 175,
+        "visible_objects": 175,
+        "visible_primitives": 81161
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -86.8934478759766,
+        149.070007324219,
+        -305.431976318359
+      ],
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        727.590026855469,
+        331.300476074219,
+        872.409790039062,
+        468.743591308594
+      ],
+      "fade_start": 0.800000011920929,
+      "far": 320.0,
+      "fov": 75.0,
+      "max_distance": 80.0379180908203,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.0,
+      "ortho": true,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 75.1304321289062,
+      "split_1": 0.877691328525543,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    }
+  },
+  "track": "touge",
+  "tree_shadows": false,
+  "viewport": [
+    1600.0,
+    720.0
+  ],
+  "window": [
+    1200,
+    540
+  ]
+}

@@ -1,0 +1,2134 @@
+{
+  "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "adapter_vendor": "Mesa",
+  "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "casters": [
+    {
+      "aabb": [
+        1.9099999666214,
+        1.25999999046326,
+        4.17000007629395
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Lada_2106_Body",
+      "total": 37456,
+      "tris": 37456
+    },
+    {
+      "aabb": [
+        349.277862548828,
+        34.5178680419922,
+        349.277862548828
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Walls from Track DNA edges",
+      "total": 9504,
+      "tris": 9504
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        223.968841552734,
+        99.7412109375,
+        218.071334838867
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 84,
+      "name": "Trees cedar#1",
+      "total": 2184,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.685119628906,
+        90.1450500488281,
+        226.609771728516
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 83,
+      "name": "Trees cedar#1",
+      "total": 2158,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        224.154067993164,
+        98.3211669921875,
+        227.421661376953
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 81,
+      "name": "Trees cedar#0",
+      "total": 2106,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        224.020904541016,
+        105.862274169922,
+        228.516235351562
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 70,
+      "name": "Trees cedar#1",
+      "total": 1820,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        229.912353515625,
+        199.079330444336,
+        227.878112792969
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 67,
+      "name": "Trees cedar#0",
+      "total": 1742,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        221.9296875,
+        92.0387649536133,
+        227.356903076172
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 67,
+      "name": "Trees cedar#0",
+      "total": 1742,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        218.224533081055,
+        100.881256103516,
+        226.124328613281
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 66,
+      "name": "Trees cedar#0",
+      "total": 1716,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        226.834014892578,
+        182.971008300781,
+        219.849212646484
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 61,
+      "name": "Trees cedar#1",
+      "total": 1586,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        223.574752807617,
+        61.8674926757812,
+        225.737670898438
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 56,
+      "name": "Trees cedar#1",
+      "total": 1456,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        227.802124023438,
+        65.5661163330078,
+        223.554992675781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 53,
+      "name": "Trees cedar#1",
+      "total": 1378,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.742889404297,
+        184.935592651367,
+        222.517303466797
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 53,
+      "name": "Trees cedar#1",
+      "total": 1378,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        225.723327636719,
+        81.0106201171875,
+        219.014297485352
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 53,
+      "name": "Trees cedar#0",
+      "total": 1378,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.543838500977,
+        180.145736694336,
+        209.343521118164
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 52,
+      "name": "Trees cedar#0",
+      "total": 1352,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        226.012313842773,
+        201.85205078125,
+        208.532592773438
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 52,
+      "name": "Trees cedar#0",
+      "total": 1352,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.079742431641,
+        197.96467590332,
+        225.704010009766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 47,
+      "name": "Trees cedar#1",
+      "total": 1222,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        221.224594116211,
+        226.650924682617,
+        222.796722412109
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 47,
+      "name": "Trees cedar#0",
+      "total": 1222,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        209.677841186523,
+        83.3819427490234,
+        206.425262451172
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 18,
+      "name": "Trees pine_jp#0",
+      "total": 1188,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        223.978302001953,
+        205.354858398438,
+        224.892471313477
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 45,
+      "name": "Trees cedar#1",
+      "total": 1170,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        218.850631713867,
+        194.583465576172,
+        225.487167358398
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 45,
+      "name": "Trees cedar#0",
+      "total": 1170,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        220.653350830078,
+        56.1475563049316,
+        223.630599975586
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 45,
+      "name": "Trees cedar#0",
+      "total": 1170,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        219.5166015625,
+        201.019515991211,
+        218.196502685547
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 44,
+      "name": "Trees cedar#1",
+      "total": 1144,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        213.517486572266,
+        210.750122070312,
+        219.973739624023
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 44,
+      "name": "Trees cedar#1",
+      "total": 1144,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        211.378570556641,
+        62.8305778503418,
+        226.655029296875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 43,
+      "name": "Trees cedar#0",
+      "total": 1118,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        221.35905456543,
+        226.903121948242,
+        223.897659301758
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 43,
+      "name": "Trees cedar#1",
+      "total": 1118,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        221.725952148438,
+        61.5865631103516,
+        225.779663085938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 42,
+      "name": "Trees cedar#1",
+      "total": 1092,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        229.063293457031,
+        56.5743408203125,
+        219.320907592773
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 42,
+      "name": "Trees cedar#1",
+      "total": 1092,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        221.065628051758,
+        211.055099487305,
+        214.476531982422
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 40,
+      "name": "Trees cedar#0",
+      "total": 1040,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        224.154846191406,
+        204.750701904297,
+        211.297836303711
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 40,
+      "name": "Trees cedar#1",
+      "total": 1040,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        204.294860839844,
+        56.2835693359375,
+        225.2861328125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 40,
+      "name": "Trees cedar#1",
+      "total": 1040,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.847351074219,
+        64.0420989990234,
+        220.543762207031
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 40,
+      "name": "Trees cedar#0",
+      "total": 1040,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        228.793762207031,
+        58.6626586914062,
+        220.437057495117
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 39,
+      "name": "Trees cedar#0",
+      "total": 1014,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        225.981552124023,
+        56.6281127929688,
+        224.757720947266
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 39,
+      "name": "Trees cedar#0",
+      "total": 1014,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        214.194030761719,
+        212.146850585938,
+        194.267395019531
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 39,
+      "name": "Trees cedar#1",
+      "total": 1014,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        214.424041748047,
+        163.302062988281,
+        208.396179199219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees pine_jp#1",
+      "total": 990,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        221.918975830078,
+        199.905517578125,
+        193.225631713867
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees pine_jp#1",
+      "total": 990,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        176.178527832031,
+        67.0700531005859,
+        161.477523803711
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees pine_jp#0",
+      "total": 990,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        221.806182861328,
+        59.1265258789062,
+        223.003051757812
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 38,
+      "name": "Trees cedar#1",
+      "total": 988,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        214.132629394531,
+        204.526962280273,
+        189.657424926758
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 38,
+      "name": "Trees cedar#0",
+      "total": 988,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        227.949264526367,
+        226.558578491211,
+        227.561096191406
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 37,
+      "name": "Trees cedar#0",
+      "total": 962,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        229.010040283203,
+        191.950653076172,
+        226.900848388672
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 37,
+      "name": "Trees cedar#0",
+      "total": 962,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        210.801208496094,
+        66.5742416381836,
+        228.273742675781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 37,
+      "name": "Trees cedar#1",
+      "total": 962,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        223.663482666016,
+        57.4491424560547,
+        222.849182128906
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 36,
+      "name": "Trees cedar#0",
+      "total": 936,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        212.245254516602,
+        72.2861175537109,
+        222.897033691406
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 36,
+      "name": "Trees cedar#1",
+      "total": 936,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        229.201416015625,
+        246.787902832031,
+        222.242889404297
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 36,
+      "name": "Trees cedar#1",
+      "total": 936,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        205.718994140625,
+        62.7186737060547,
+        179.951080322266
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees pine_jp#1",
+      "total": 924,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        231.415466308594,
+        226.803344726562,
+        223.333709716797
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 34,
+      "name": "Trees cedar#0",
+      "total": 884,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        219.394195556641,
+        59.6100540161133,
+        224.758880615234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 34,
+      "name": "Trees cedar#1",
+      "total": 884,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        201.741424560547,
+        143.527267456055,
+        216.491165161133
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees pine_jp#0",
+      "total": 858,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        212.423355102539,
+        61.8229522705078,
+        101.033920288086
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees pine_jp#1",
+      "total": 858,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        210.017562866211,
+        66.6903686523438,
+        92.3886947631836
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 33,
+      "name": "Trees cedar#0",
+      "total": 858,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        202.06787109375,
+        60.3290252685547,
+        224.126220703125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 32,
+      "name": "Trees cedar#1",
+      "total": 832,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        222.490417480469,
+        57.6539154052734,
+        213.24690246582
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 32,
+      "name": "Trees cedar#0",
+      "total": 832,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        227.720031738281,
+        59.7337646484375,
+        199.245788574219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 31,
+      "name": "Trees cedar#0",
+      "total": 806,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        210.868911743164,
+        81.7047576904297,
+        207.837188720703
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees pine_jp#1",
+      "total": 792,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        191.016082763672,
+        63.0846900939941,
+        220.556365966797
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees pine_jp#0",
+      "total": 792,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        198.278930664062,
+        180.454071044922,
+        214.966369628906
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees pine_jp#0",
+      "total": 792,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        207.419769287109,
+        108.921615600586,
+        127.423774719238
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 29,
+      "name": "Trees cedar#0",
+      "total": 754,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        211.817657470703,
+        63.9475784301758,
+        225.427169799805
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 28,
+      "name": "Trees cedar#0",
+      "total": 728,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        207.606811523438,
+        51.0079956054688,
+        201.030639648438
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#0",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        222.216125488281,
+        167.717025756836,
+        202.836990356445
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#0",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        163.003082275391,
+        128.358139038086,
+        213.569000244141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#1",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        224.751586914062,
+        60.5498352050781,
+        191.082397460938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees cedar#0",
+      "total": 702,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        216.360076904297,
+        76.2097778320312,
+        97.3262100219727
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees cedar#1",
+      "total": 702,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        191.469223022461,
+        128.977813720703,
+        149.164916992188
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees cedar#1",
+      "total": 702,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        190.710418701172,
+        61.4547729492188,
+        91.3686981201172
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees cedar#0",
+      "total": 676,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        165.031387329102,
+        29.6058807373047,
+        156.920349121094
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees pine_jp#0",
+      "total": 660,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        127.413650512695,
+        88.0239639282227,
+        212.644729614258
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees pine_jp#0",
+      "total": 660,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        220.284027099609,
+        56.1508483886719,
+        170.220855712891
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees pine_jp#1",
+      "total": 660,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        231.694641113281,
+        49.9692230224609,
+        221.657897949219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees cedar#0",
+      "total": 624,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        225.51594543457,
+        62.9317626953125,
+        228.318328857422
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees cedar#1",
+      "total": 598,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        210.304122924805,
+        69.2837829589844,
+        92.7834167480469
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees cedar#1",
+      "total": 598,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        227.794097900391,
+        42.064826965332,
+        226.081497192383
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees cedar#1",
+      "total": 598,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        193.877578735352,
+        44.427619934082,
+        188.024505615234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#1",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        189.432220458984,
+        46.9439697265625,
+        218.632659912109
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#1",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        223.3564453125,
+        178.112365722656,
+        166.693054199219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#1",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        195.27783203125,
+        164.837036132812,
+        201.174530029297
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#0",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        116.390296936035,
+        81.0448303222656,
+        147.04866027832
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#1",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        196.503646850586,
+        157.533813476562,
+        196.240524291992
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#0",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        161.674591064453,
+        34.1154022216797,
+        143.728317260742
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees pine_jp#0",
+      "total": 528,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        183.691192626953,
+        170.676635742188,
+        168.324752807617
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees pine_jp#0",
+      "total": 528,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        180.896820068359,
+        39.544319152832,
+        191.796997070312
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees pine_jp#0",
+      "total": 528,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        203.243560791016,
+        30.3633193969727,
+        164.963317871094
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees pine_jp#1",
+      "total": 528,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        177.933197021484,
+        136.13313293457,
+        157.179779052734
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees pine_jp#1",
+      "total": 528,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        150.156921386719,
+        53.2909317016602,
+        132.220748901367
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#0",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        108.509727478027,
+        41.9146842956543,
+        201.108123779297
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#1",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        175.681747436523,
+        47.5738067626953,
+        194.187652587891
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#1",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        198.885925292969,
+        61.8777236938477,
+        195.495330810547
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#0",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        170.277893066406,
+        184.285278320312,
+        198.212783813477
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#0",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        220.936370849609,
+        182.942489624023,
+        135.255523681641
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees pine_jp#0",
+      "total": 462,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        209.909454345703,
+        161.720153808594,
+        85.1598663330078
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees cedar#1",
+      "total": 416,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        207.077606201172,
+        162.480819702148,
+        143.871826171875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        109.127021789551,
+        97.7103042602539,
+        214.010940551758
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        191.562393188477,
+        30.4327545166016,
+        133.403381347656
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        60.8575172424316,
+        47.1757202148438,
+        158.709564208984
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#0",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        163.672286987305,
+        36.4722595214844,
+        202.3408203125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#0",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        196.569580078125,
+        177.751602172852,
+        160.28010559082
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        144.302795410156,
+        103.251312255859,
+        126.996315002441
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#0",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        185.895111083984,
+        39.6833190917969,
+        164.195648193359
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#0",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        137.068618774414,
+        105.184173583984,
+        222.621856689453
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees broadleaf_green#1",
+      "total": 376,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        80.4583282470703,
+        36.5369338989258,
+        212.717742919922
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees broadleaf_green#1",
+      "total": 376,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        208.438018798828,
+        156.131576538086,
+        90.7846984863281
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees cedar#0",
+      "total": 364,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        52.8779525756836,
+        46.8884429931641,
+        143.150054931641
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        191.190155029297,
+        28.2010726928711,
+        121.031188964844
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        121.116928100586,
+        17.8331604003906,
+        90.2382888793945
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        76.3365936279297,
+        33.979076385498,
+        105.764518737793
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        62.2443771362305,
+        131.726837158203,
+        149.471481323242
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        211.813598632812,
+        47.2147064208984,
+        55.597599029541
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        154.992736816406,
+        34.6260528564453,
+        186.501251220703
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#0",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        184.581069946289,
+        44.4746627807617,
+        132.737976074219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#0",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        125.697204589844,
+        86.3285217285156,
+        50.6388969421387
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#0",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        205.255767822266,
+        228.972015380859,
+        182.105926513672
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees cedar#1",
+      "total": 312,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        189.074569702148,
+        239.51203918457,
+        141.099868774414
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees cedar#0",
+      "total": 286,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        68.2961578369141,
+        60.1311111450195,
+        175.903793334961
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees broadleaf_green#0",
+      "total": 282,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        28.5423355102539,
+        28.915901184082,
+        127.950355529785
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees broadleaf_green#0",
+      "total": 282,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        193.734909057617,
+        28.9778442382812,
+        160.399505615234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        163.128982543945,
+        31.8635940551758,
+        170.594345092773
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        52.2194900512695,
+        48.9501342773438,
+        88.5338134765625
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        205.94189453125,
+        106.946853637695,
+        80.1492691040039
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        164.0029296875,
+        118.090034484863,
+        181.667739868164
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#1",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        49.5087471008301,
+        49.5085220336914,
+        107.551719665527
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#1",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        208.336608886719,
+        13.1299438476562,
+        62.4186134338379
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#1",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        140.340637207031,
+        34.555908203125,
+        63.4010047912598
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#1",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        182.465545654297,
+        169.137222290039,
+        112.625091552734
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        224.376892089844,
+        20.8235282897949,
+        106.139984130859
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        73.7589569091797,
+        13.5544204711914,
+        17.9676895141602
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#0",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        146.197448730469,
+        36.22216796875,
+        92.9047622680664
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        54.6184577941895,
+        25.1260070800781,
+        37.9232978820801
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        37.1337966918945,
+        12.9170761108398,
+        58.7607727050781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        21.5625495910645,
+        13.1462326049805,
+        18.7279739379883
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        166.521575927734,
+        136.830505371094,
+        28.6414108276367
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees broadleaf_green#1",
+      "total": 188,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        10.1589431762695,
+        10.4853534698486,
+        9.91275787353516
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        14.0520401000977,
+        12.8234233856201,
+        13.7149963378906
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.7376594543457,
+        10.6411409378052,
+        9.72805786132812
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        10.038932800293,
+        9.14398193359375,
+        9.82275772094727
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.97669219970703,
+        15.0506391525269,
+        10.0920295715332
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        10.0908489227295,
+        10.9432220458984,
+        9.49642944335938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        11.6261177062988,
+        11.0667781829834,
+        11.5844573974609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.34327697753906,
+        10.1084213256836,
+        9.33660888671875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        11.6933917999268,
+        10.3929748535156,
+        11.7408294677734
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        8.83214569091797,
+        13.6792640686035,
+        8.78347015380859
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.56405639648438,
+        10.7732543945312,
+        9.58131408691406
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.51536560058594,
+        9.78086853027344,
+        9.41670227050781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.9259033203125,
+        9.58198547363281,
+        10.1112031936646
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.15554809570312,
+        9.73544311523438,
+        9.01712799072266
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.63470935821533,
+        13.0169677734375,
+        9.56458282470703
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        11.1558074951172,
+        13.2716064453125,
+        11.2577285766602
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        10.4408531188965,
+        11.7831649780273,
+        10.5092468261719
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.27880859375,
+        10.9324340820312,
+        9.04912567138672
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        15.1003227233887,
+        13.8511657714844,
+        14.916015625
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        11.1924543380737,
+        12.9197998046875,
+        11.0919780731201
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.83322143554688,
+        8.89825439453125,
+        9.76557350158691
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        9.30918884277344,
+        11.9986114501953,
+        9.24147415161133
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        11.4376564025879,
+        11.175048828125,
+        11.5374450683594
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        13.1344223022461,
+        14.0035095214844,
+        13.0192947387695
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        12.5161743164062,
+        15.3822479248047,
+        12.5510177612305
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#0",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        15.836483001709,
+        13.8742370605469,
+        16.1131057739258
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees broadleaf_green#1",
+      "total": 94,
+      "tris": 94
+    },
+    {
+      "aabb": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Persistent skid marks",
+      "total": 0,
+      "tris": 0
+    }
+  ],
+  "engine": "4.7.2-stable (official)",
+  "label": "t1r100",
+  "load_ms": 3140,
+  "msaa_3d": 0,
+  "overlays": false,
+  "quality": {
+    "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+    "anisotropic_level": 2,
+    "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+    "atlas_16_bits": true,
+    "atlas_px": 4096,
+    "canvas_size": [
+      1600.0,
+      720.0
+    ],
+    "filter": 2,
+    "flat_casters_off": 44,
+    "msaa_3d": 0,
+    "option": "MEDIUM",
+    "os": "Linux",
+    "platform": "desktop",
+    "profile": "MEDIUM",
+    "render_3d_px": [
+      1200,
+      540
+    ],
+    "render_scale": 1.0,
+    "rendering_driver": "opengl3",
+    "rendering_method": "gl_compatibility",
+    "resolved": "MEDIUM",
+    "sun": {
+      "bias": 0.100000001490116,
+      "fade_start": 0.699999988079071,
+      "mode": 1,
+      "name": "Afternoon DAY Sun",
+      "normal_bias": 2.0,
+      "range": 100.0,
+      "roll": 90.0,
+      "shadow": true,
+      "split_1": 0.877691328525543,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5
+    },
+    "textures_mipmapped": 1,
+    "tree_sun_shadows": true,
+    "walls_repaired_triangles": 9404,
+    "window_px": [
+      1200,
+      540
+    ]
+  },
+  "scaling_3d_mode": 0,
+  "scaling_3d_scale": 1.0,
+  "shots": {
+    "chase-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_max": 116.660003662109,
+        "frame_ms_median": 100.393997192383,
+        "frame_ms_p90": 115.804000854492,
+        "nodes": 392,
+        "render_cpu_ms": 84.4019370079041,
+        "render_gpu_ms": 85.0711250305176,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 114708,
+        "texture_mem_mb": 51.3063526153564,
+        "video_mem_mb": 64.7838954925537,
+        "visible_draw_calls": 218,
+        "visible_objects": 218,
+        "visible_primitives": 140463
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -69.4535980224609,
+        80.971794128418,
+        -306.881652832031
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        400.495239257812,
+        337.801635742188,
+        1186.23217773438,
+        669.519165039062
+      ],
+      "fade_from_screen_y": 0.345918888515896,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.324491267734104,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 114.337768554688,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.0,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.279851913452148,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    },
+    "top-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "frame_ms_max": 85.8420028686523,
+        "frame_ms_median": 71.7829971313477,
+        "frame_ms_p90": 84.8119964599609,
+        "nodes": 392,
+        "render_cpu_ms": 69.5460622310638,
+        "render_gpu_ms": 70.0051243305206,
+        "shadow_draw_calls": 0,
+        "shadow_objects": 0,
+        "shadow_primitives": 73356,
+        "texture_mem_mb": 51.3063526153564,
+        "video_mem_mb": 64.7838954925537,
+        "visible_draw_calls": 147,
+        "visible_objects": 147,
+        "visible_primitives": 80897
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -86.8934478759766,
+        149.070007324219,
+        -305.431976318359
+      ],
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        727.590026855469,
+        331.300476074219,
+        872.409790039062,
+        468.743591308594
+      ],
+      "fade_start": 0.699999988079071,
+      "far": 320.0,
+      "fov": 75.0,
+      "max_distance": 114.337768554688,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.0,
+      "ortho": true,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 75.1304321289062,
+      "split_1": 0.877691328525543,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    }
+  },
+  "track": "touge",
+  "tree_shadows": true,
+  "viewport": [
+    1600.0,
+    720.0
+  ],
+  "window": [
+    1200,
+    540
+  ]
+}
