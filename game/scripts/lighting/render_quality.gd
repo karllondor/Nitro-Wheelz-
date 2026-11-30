@@ -51,7 +51,10 @@ static func is_flat_layer(mesh: MeshInstance3D) -> bool:
 ## Per profile. atlas: directional shadow atlas px (8192 only on desktop builds).
 ## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM
 ## to 5-tap PCF, HIGH/ULTRA to 13-tap PCF. splits: chase-camera cascades (top-down always
-## uses 2: its slices all span the whole screen). range: chase shadow distance at the
+## uses 2: its slices all span the whole screen). 4 chase cascades are supported by the
+## fit but no profile uses them: measured 2x shadow-pass primitives (Touge 231,794 vs
+## 114,708 with trees) for no near-car gain (the near cascade cannot shrink below the car's
+## ~28 m and a 4-split atlas quarter is coarser than a 2-split half). range: chase shadow distance at the
 ## widest lens (m). fade: fraction of the range where shadows start to fade out.
 ## bias/normal_bias: DirectionalLight3D values. msaa: Viewport.MSAA_*. budget: max 3D
 ## render pixels per platform class (0 = native resolution); above it the 3D view is
@@ -66,7 +69,7 @@ const PROFILES := {
     Profile.HIGH: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 120.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_2X,
         "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
-    Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 4,
+    Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 140.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_4X,
         "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
 }

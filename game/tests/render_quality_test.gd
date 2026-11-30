@@ -60,7 +60,7 @@ func _profiles() -> void:
     _check(android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and android.atlas == 4096 and android.msaa == Viewport.MSAA_DISABLED,
         "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
     var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
-    _check(ultra.atlas == 8192 and ultra.splits == 4 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 4 cascades, MSAA 4x")
+    _check(ultra.atlas == 8192 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 2 cascades, MSAA 4x")
     _check(RQ.auto_step(RQ.Profile.HIGH, "desktop", 25.0) == RQ.Profile.MEDIUM and RQ.auto_step(RQ.Profile.HIGH, "desktop", 15.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "web", 60.0) == RQ.Profile.LOW and RQ.auto_step(RQ.Profile.LOW, "desktop", 200.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "mobile", 33.0) == -1 and RQ.auto_step(RQ.Profile.LOW, "web_mobile", 200.0) == -1,
@@ -229,8 +229,12 @@ func _race_checks() -> void:
     _check(not race.race_environment._gov.auto, "a fixed profile is never changed by the fallback")
     race.queue_free()
     await process_frame
-    # ULTRA (desktop): four chase cascades of constant size, 140 m; top-down still 2.
+    # ULTRA (desktop): 140 m. The 4-cascade fit (evaluated, used by no profile) must also
+    # keep every cascade's size while the lens zooms; top-down always uses 2.
     race = _start("ULTRA")
+    _check_fit(race, aspect, 140.0, 2)
+    race.race_environment._cfg["splits"] = 4
+    race.race_environment._fit = {}
     _check_fit(race, aspect, 140.0, 4)
     var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
     race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
