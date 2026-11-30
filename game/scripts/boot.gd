@@ -18,6 +18,7 @@ const PARK_TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const AVATAR = preload("res://scripts/ui/avatar.gd")
 const EDIT_TOOLS = preload("res://scripts/world/track_edit_tools.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
+const ICONS = preload("res://scripts/ui/ui_icons.gd")
 ## v0.1.35 flow (owner: "garage: no track, track: no car" was confusing): ONE
 ## RACE SETUP page (track + car + DRIVE) joins the track list and the garage.
 ##   main DRIVE -> setup;  setup TRACK -> track list (pick -> back to setup);
@@ -43,6 +44,15 @@ const TRACKS: Array = [
     ["FUJI SPEEDWAY SHORT","res://tracks/fuji_speedway_short.json","fuji_speedway_short"]]
 
 var ui_unit: float = 1.0
+## v0.1.63 (owner QA: oversized buttons, scrolling, glyph boxes on the Web): on desktop and Web the menu uses COMPACT metrics
+## (NitroHudStyle.menu_metrics: real-pixel sized buttons, two-column lists, vector icons instead of arrow glyphs). The phone
+## layout (profile "mobile") keeps every legacy number below, untouched.
+var compact: bool = false
+var mm: Dictionary = {}
+## Where _big() puts new buttons (a grid on the compact track list / setup / developer pages); null = the page itself.
+var _into: Container
+var _stamp: Label
+var _relayout_queued: bool = false
 var page: VBoxContainer
 ## v0.1.52 (issue #65 / #59): every page scrolls inside a bounded area (long DEVELOPER / MY TRACKS pages ran off the
 ## bottom of a phone, BACK included) and BACK lives in a footer that never scrolls away.
@@ -56,12 +66,23 @@ var status_label: Label
 var navigate_enabled: bool = true
 var last_scene: String = ""
 
+func _measure() -> Vector2:
+    var s: Vector2 = get_viewport_rect().size
+    compact = STYLE.platform_profile() != "mobile"
+    if compact:
+        mm = STYLE.menu_metrics(s,STYLE.stretch_scale(get_viewport()))
+        ui_unit = float(mm["unit"])
+    else:
+        mm = {}
+        var portrait: bool = s.y > s.x
+        ui_unit = clampf(s.x/700.0,1.0,2.2) if portrait else 1.0
+    return s
+
 func _ready() -> void:
     STYLE.ensure_settings()
-    var s: Vector2 = get_viewport_rect().size
+    var s: Vector2 = _measure()
     var portrait: bool = s.y > s.x
-    ui_unit = clampf(s.x/700.0,1.0,2.2) if portrait else 1.0
-    theme = STYLE.screen_theme(ui_unit)
+    theme = _make_theme()
     var background := ColorRect.new()
     background.color = Color(0.016,0.014,0.024)
     add_child(background)
@@ -72,6 +93,8 @@ func _ready() -> void:
     var column := VBoxContainer.new()
     _column = column
     column.custom_minimum_size = Vector2(s.x*(0.83 if portrait else 0.42),0)
+    if compact:
+        column.custom_minimum_size = Vector2(float(mm["column_w"]),0)
     column.add_theme_constant_override("separation",int(12*ui_unit))
     center.add_child(column)
     # Brand artwork derived from user-supplied graffiti logo.
@@ -79,6 +102,8 @@ func _ready() -> void:
     logo.name = "Nitro Wheelz Graffiti Crown Logo"
     logo.texture = load("res://assets/brand/nitro_wheelz_logo.svg") as Texture2D
     logo.custom_minimum_size = Vector2(s.x*0.70,s.y*(0.17 if portrait else 0.22))
+    if compact:
+        logo.custom_minimum_size = Vector2(float(mm["logo_h"])*2.6,float(mm["logo_h"]))
     logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
     logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,6 +131,7 @@ func _ready() -> void:
     status_label.add_theme_color_override("font_color",Color(1.0,0.45,0.45))
     column.add_child(status_label)
     var stamp := Label.new()
+    _stamp = stamp
     stamp.text = "NITRO WHEELZ v"+str(ProjectSettings.get_setting("application/config/version","unknown"))
     stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     stamp.add_theme_font_size_override("font_size",int(15*ui_unit))
@@ -117,6 +143,9 @@ func _ready() -> void:
     if get_tree().get_script() == null and not PROFILE.has_profile():
         start = "welcome"
     show_page(start)
+    # A resizable desktop window / browser tab: rebuild the menu with the metrics of the new size.
+    if compact:
+        get_viewport().size_changed.connect(_queue_relayout)
     if OS.has_feature("debug") and OS.has_feature("android") and FileAccess.file_exists("user://qa-workshop.once"):
         DirAccess.remove_absolute("user://qa-workshop.once")
         get_tree().root.add_child.call_deferred(preload("res://tests/android_workshop_capture.gd").new())
@@ -141,12 +170,46 @@ func _ready() -> void:
         DirAccess.remove_absolute("user://qa-uxrescue.once")
         get_tree().root.add_child.call_deferred(load("res://tests/android_ux_checks.gd").new())
 
+func _make_theme() -> Theme:
+    return STYLE.desktop_theme(ui_unit) if compact else STYLE.screen_theme(ui_unit)
+
+func _queue_relayout() -> void:
+    if not _relayout_queued:
+        _relayout_queued = true
+        call_deferred("_relayout")
+
+## Window resized (desktop / Web): new metrics, same page. The welcome page keeps what the player is typing.
+func _relayout() -> void:
+    _relayout_queued = false
+    if not is_inside_tree():
+        return
+    _measure()
+    theme = _make_theme()
+    if _stamp != null:
+        _stamp.add_theme_font_size_override("font_size",int(15*ui_unit))
+    status_label.add_theme_font_size_override("font_size",int(16*ui_unit))
+    if page_name == "welcome":
+        _apply_page_layout(page_name)
+        _fit_page()
+    else:
+        show_page(page_name)
+
+## Compact layout: how wide the page column is and how large the logo is for the page being shown.
+func _apply_page_layout(which: String) -> void:
+    if not compact:
+        return
+    var key: String = "wide_w" if ["drive","dev","profile","track_trash"].has(which) else ("panel_w" if which == "setup" else "column_w")
+    _column.custom_minimum_size.x = float(mm[key])
+    var lh: float = float(mm["logo_h"])*(1.0 if (which == "main" or which == "welcome") else (0.42 if which == "dev" else 0.58))
+    _logo.custom_minimum_size = Vector2(lh*2.6,lh)
+
 func _clear_page() -> void:
     for holder in [page,footer]:
         for child in (holder as Node).get_children():
             holder.remove_child(child)
             child.queue_free()
     status_label.text = ""
+    _into = null
     _exit_armed_ms = -100000
 
 ## Height of the scrolling page: its content, but never more than the screen minus the logo, the BACK footer and
@@ -184,7 +247,7 @@ var _exit_armed_ms: int = -100000
 
 func go_back() -> String:
     for child in footer.get_children():
-        if child is Button and (child as Button).text.begins_with("◀") and not (child as Button).disabled:
+        if child is Button and (child.has_meta("nw_back") or (child as Button).text.begins_with("◀")) and not (child as Button).disabled:
             (child as Button).pressed.emit()
             return "back"
     if page_name == "main" and (OS.has_feature("mobile") or not navigate_enabled):
@@ -215,6 +278,7 @@ func disarm_exit() -> void:
 func show_page(which: String) -> void:
     _clear_page()
     page_name = which
+    _apply_page_layout(which)
     page_scroll.scroll_vertical = 0
     match which:
         "drive": _drive_page()
@@ -250,9 +314,11 @@ func _main_page() -> void:
     _big("SETTINGS",func(): show_page("settings")).name = "SETTINGS"
     var hint := Label.new()
     hint.text = "JOYSTICK • GAS • BRAKE • HANDBRAKE\nCAM switches camera  •  PAUSE opens settings"
+    if compact:
+        hint.text = "W A S D / ARROWS DRIVE  •  SPACE HANDBRAKE\nC CAMERA  •  R RESTART  •  ESC PAUSE"
     hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    hint.add_theme_font_size_override("font_size",int(16*ui_unit))
+    hint.add_theme_font_size_override("font_size",int((float(mm["hint_font"])/ui_unit if compact else 16.0)*ui_unit))
     hint.add_theme_color_override("font_color",STYLE.MUTED)
     page.add_child(hint)
     var row := HBoxContainer.new()
@@ -274,26 +340,29 @@ func _drive_page() -> void:
     _title("CHOOSE A TRACK")
     var list: VBoxContainer = _scroll_list()
     _section(list,"CIRCUITS")
+    var circuits: Container = _grid(list)
     for t in TRACKS:
         var best: int = _best(str(t[2]))
         var label: String = str(t[0])+("\nBEST %s PTS" % RESULTS.points(best) if best > 0 else "\nNO RUN YET")
         var b: Button = _big(label,_pick_track.bind(str(t[1])))
         b.name = "Track "+str(t[2])
-        _move(b,list)
+        _move(b,circuits)
     var mine: Array[Dictionary] = saved_tracks()
     _section(list,"MY TRACKS" if not mine.is_empty() else "MY TRACKS • none yet: TRACK BUILDER")
+    var own: Container = _grid(list)
     for t in mine:
         var row := VBoxContainer.new()
         row.name = "My track "+str(t["id"])
         row.add_theme_constant_override("separation",int(6*ui_unit))
-        list.add_child(row)
+        own.add_child(row)
         var path: String = t.path
         var best2: int = _best(str(t.id))
         var label2: String = "%s • %d m\n%s" % [str(t.name).to_upper(),int(t.length),
             "BEST %s PTS" % RESULTS.points(best2) if best2 > 0 else "NO RUN YET"]
-        var drive: Button = _big("DRIVE  ▸  "+label2,_pick_track.bind(path))
+        var drive: Button = _big(label2 if compact else "DRIVE  ▸  "+label2,_pick_track.bind(path))
         drive.name = "Track custom"
         drive.clip_text = true
+        _icon(drive,"play")
         STYLE.style_button(drive,ui_unit,true)
         _move(drive,row)
         var actions := HBoxContainer.new()
@@ -313,7 +382,7 @@ func _drive_page() -> void:
 func _track_action(row: HBoxContainer, caption: String, action: Callable) -> Button:
     var button := _small(caption,action)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.custom_minimum_size = Vector2(0.0,56.0*ui_unit)
+    button.custom_minimum_size = Vector2(0.0,(float(mm["small_h"]) if compact else 56.0*ui_unit))
     _move(button,row)
     return button
 
@@ -349,7 +418,7 @@ func _track_trash_page() -> void:
     var list := _scroll_list()
     for entry in STORE.entries(true):
         var path: String = entry.path
-        var button := _big("RESTORE  ▸  "+str(entry.name),func():
+        var button := _big(("RESTORE  ▸  " if not compact else "RESTORE  •  ")+str(entry.name),func():
             var error := STORE.restore(path)
             if error == "":
                 show_page("drive")
@@ -389,6 +458,24 @@ func _scroll_list() -> VBoxContainer:
     page.add_child(list)
     return list
 
+## Two equal columns on the compact desktop / Web pages (track list, setup, developer); a single column on a phone.
+func _grid(parent: Node, columns: int = 2) -> Container:
+    if not compact:
+        return parent as Container
+    var g := GridContainer.new()
+    g.name = "Grid"
+    g.columns = columns
+    g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    g.add_theme_constant_override("h_separation",int(float(mm["separation"])))
+    g.add_theme_constant_override("v_separation",int(float(mm["separation"])))
+    parent.add_child(g)
+    return g
+
+## Compact only: a vector icon on a button (the shipped fonts have no arrow / star glyphs; the Web has no fallback font).
+func _icon(button: Button, icon: String, right: bool = false) -> void:
+    if compact:
+        ICONS.apply(button,icon,float(mm["icon"]),STYLE.stretch_scale(get_viewport()),right)
+
 func _section(parent: Node, txt: String) -> void:
     var l := Label.new()
     l.name = "Section "+txt
@@ -420,7 +507,7 @@ func _settings_page() -> void:
     page.add_child(panel)
     panel.build(ui_unit,false)
     panel.accent_changed.connect(func(_a: String) -> void:
-        theme = STYLE.screen_theme(ui_unit)
+        theme = _make_theme()
         call_deferred("show_page","settings"))
     _small("◀  BACK",func(): show_page("main"))
 
@@ -444,6 +531,8 @@ static func overlays_off() -> void:
 
 func _dev_page() -> void:
     _title("DEVELOPER")
+    # Compact desktop / Web: the many switches sit in two columns so the page does not need a scroll bar.
+    _into = _grid(page) if compact else null
     var on: PackedStringArray = active_overlays()
     var ov: Button = _big("DIAGNOSTIC OVERLAYS: "+(" + ".join(on)+" ON\nTAP TO TURN ALL OFF" if not on.is_empty() else "ALL OFF"),func():
         overlays_off()
@@ -451,6 +540,10 @@ func _dev_page() -> void:
     ov.name = "Overlays off"
     ov.disabled = on.is_empty()
     STYLE.style_button(ov,ui_unit,not on.is_empty())
+    if compact:
+        # a switched-off, disabled button keeps the glass frame instead of the engine's flat grey
+        ov.add_theme_stylebox_override("disabled",STYLE.button_box(ui_unit,"normal"))
+        ov.add_theme_color_override("font_disabled_color",STYLE.DIM)
     if OS.has_feature("debug") and OS.has_feature("android"):
         _small("PARK DAMAGE FRAME TEST",func():
             var probe = load("res://tests/park_damage_capture.gd").new()
@@ -530,8 +623,12 @@ func _dev_page() -> void:
         lab.write_value("density",(lab_den+1)%3)
         show_page("dev"))
     lab_d.name = "Forest density"
-    _big("TREE DESIGNER ▶\nINSPECT • TUNE • SAVE PRESETS",func(): _go("res://scenes/forest_lab_designer.tscn")).name = "Tree designer"
-    _big("ELEVATION PHYSICS ▶\nTERRAIN TRACKS",func(): show_page("elev")).name = "Elevation physics"
+    var designer: Button = _big("TREE DESIGNER"+("" if compact else " ▶")+"\nINSPECT • TUNE • SAVE PRESETS",func(): _go("res://scenes/forest_lab_designer.tscn"))
+    designer.name = "Tree designer"
+    _icon(designer,"forward",true)
+    var elev_b: Button = _big("ELEVATION PHYSICS"+("" if compact else " ▶")+"\nTERRAIN TRACKS",func(): show_page("elev"))
+    elev_b.name = "Elevation physics"
+    _icon(elev_b,"forward",true)
     # v0.1.32 mobile QA: touch / hitbox / input-order / FPS / wheel-angle
     # overlay in the Track Builder and the race.
     var td_on: bool = load("res://scripts/ui/touch_diagnostics.gd").enabled()
@@ -552,6 +649,7 @@ func _dev_page() -> void:
         show_page("dev"))
     iso_b.name = "Drift layer isolation"
     STYLE.style_button(iso_b,ui_unit,hidden != "off")
+    _into = null
     # v0.1.54: the last system BACK events (kept across restarts) so a phone report can say what happened.
     var nav: Node = get_tree().root.get_node_or_null("AndroidBack")
     if nav != null and nav.has_method("log_lines"):
@@ -560,7 +658,7 @@ func _dev_page() -> void:
         back_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         back_log.add_theme_font_size_override("font_size",int(13*ui_unit))
         back_log.add_theme_color_override("font_color",STYLE.DIM)
-        back_log.text = "SYSTEM BACK LOG (latest last):\n"+"\n".join(nav.call("log_lines",6))
+        back_log.text = "SYSTEM BACK LOG (latest last):\n"+"\n".join(nav.call("log_lines",3 if compact else 6))
         page.add_child(back_log)
     var dev_info := Label.new()
     dev_info.name = "Developer preset info"
@@ -569,6 +667,7 @@ func _dev_page() -> void:
     dev_info.add_theme_font_size_override("font_size",int(15*ui_unit))
     dev_info.add_theme_color_override("font_color",STYLE.MUTED)
     dev_info.text = "Developer options are stored apart from your game settings."
+    _into = _grid(page) if compact else null
     _big("RESET DEVELOPER DEFAULTS",func():
         load("res://scripts/dev_settings.gd").reset_defaults()
         show_page("dev")).name = "Developer reset"
@@ -583,6 +682,7 @@ func _dev_page() -> void:
     bench_label.add_theme_font_size_override("font_size",int(16*ui_unit))
     bench_label.add_theme_color_override("font_color",STYLE.MUTED)
     _big("AUDIO BENCHMARK",func(): bench_label.text = audio_benchmark()).name = "Audio benchmark"
+    _into = null
     page.add_child(bench_label)
     var info := Label.new()
     info.text = "Godot %s  •  %s renderer" % [Engine.get_version_info().get("string",""),
@@ -728,11 +828,14 @@ func _profile_chip() -> void:
     var av: NitroAvatar = AVATAR.new()
     av.name = "Avatar"
     av.custom_minimum_size = Vector2(86,86)*ui_unit
+    if compact:
+        av.custom_minimum_size = Vector2.ONE*float(mm["two_line_h"])
     av.set_look(PROFILE.avatar())
     row.add_child(av)
     var stars: int = PROGRESS.total_stars(PROGRESS.rows(_known_tracks(true)))
-    var chip: Button = _big("%s\n%s %d" % [PROFILE.get_driver_name().to_upper(),"★",stars]+" STARS",func(): show_page("profile"))
+    var chip: Button = _big("%s\n%s%d" % [PROFILE.get_driver_name().to_upper(),"" if compact else "★ ",stars]+" STARS",func(): show_page("profile"))
     chip.name = "PROFILE"
+    _icon(chip,"star")
     chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     _move(chip,row)
 
@@ -742,13 +845,17 @@ func _setup_page() -> void:
     var path: String = _current_track()
     var info: Dictionary = _track_info(path)
     var best: int = _best(str(info["id"])) if str(info["id"]) != "" else 0
-    var track_b: Button = _big("TRACK  ▸  %s\n%s" % [str(info["name"]),("BEST %s PTS" % RESULTS.points(best)) if best > 0 else "NO RUN YET"],
+    var pair: Container = _grid(page)
+    _into = pair if compact else null
+    var arrow: String = "  ▸  " if not compact else ":  "
+    var track_b: Button = _big("TRACK%s%s\n%s" % [arrow,str(info["name"]),("BEST %s PTS" % RESULTS.points(best)) if best > 0 else "NO RUN YET"],
         func(): _open_track_list("setup"))
     track_b.name = "Setup track"
     var car: String = CARS.selected()
     var cinfo: Dictionary = CARS.info(car)
-    var car_b: Button = _big("CAR  ▸  %s\n%s • TAP TO CHANGE" % [str(cinfo["short"]),str(cinfo["paint"])],func(): _open_garage("setup"))
+    var car_b: Button = _big("CAR%s%s\n%s • %s" % [arrow,str(cinfo["short"]),str(cinfo["paint"]),"CLICK TO CHANGE" if compact else "TAP TO CHANGE"],func(): _open_garage("setup"))
     car_b.name = "Setup car"
+    _into = null
     var selector := LIGHTING_SELECTOR.new()
     selector.name = "Time of day"
     page.add_child(selector)
@@ -779,7 +886,7 @@ func _park_page() -> void:
     _big("FREE DRIVE  •  SKIP TUTORIAL",_start_park.bind("free")).name = "Park free drive"
     var car: String = CARS.selected()
     var cinfo: Dictionary = CARS.info(car)
-    _big("CAR  ▸  %s\n%s • TAP TO CHANGE" % [str(cinfo["short"]),str(cinfo["paint"])],func(): _open_garage("park")).name = "Park car"
+    _big("CAR%s%s\n%s • %s" % ["  ▸  " if not compact else ":  ",str(cinfo["short"]),str(cinfo["paint"]),"CLICK TO CHANGE" if compact else "TAP TO CHANGE"],func(): _open_garage("park")).name = "Park car"
     _small("◀  BACK",func(): show_page("main")).name = "Back"
 
 ## Start the Park in "tutorial" or "free" mode (the same race scene, same pavement).
@@ -797,6 +904,8 @@ func _profile_page() -> void:
     var av: NitroAvatar = AVATAR.new()
     av.name = "Avatar"
     av.custom_minimum_size = Vector2(150,150)*ui_unit
+    if compact:
+        av.custom_minimum_size = Vector2.ONE*float(mm["two_line_h"])*1.8
     av.set_look(PROFILE.avatar())
     head.add_child(av)
     var col := VBoxContainer.new()
@@ -823,11 +932,18 @@ func _profile_page() -> void:
     var rows: Array = PROGRESS.rows(_known_tracks(true))
     var stars_l := Label.new()
     stars_l.name = "Total stars"
-    stars_l.text = "★ %d STARS  •  %d TRACKS" % [PROGRESS.total_stars(rows),rows.size()]
+    stars_l.text = ("%d STARS  •  %d TRACKS" if compact else "★ %d STARS  •  %d TRACKS") % [PROGRESS.total_stars(rows),rows.size()]
     stars_l.add_theme_font_override("font",STYLE.BOLD)
     stars_l.add_theme_font_size_override("font_size",int(20*ui_unit))
     stars_l.add_theme_color_override("font_color",STYLE.GOLD)
-    col.add_child(stars_l)
+    if compact:
+        var star_row := HBoxContainer.new()
+        star_row.add_theme_constant_override("separation",int(8*ui_unit))
+        star_row.add_child(ICONS.rect("star",float(mm["icon"])*1.1,STYLE.stretch_scale(get_viewport()),STYLE.GOLD))
+        star_row.add_child(stars_l)
+        col.add_child(star_row)
+    else:
+        col.add_child(stars_l)
     # Look: each button cycles one part of the character.
     var look := HBoxContainer.new()
     look.name = "Look"
@@ -838,22 +954,26 @@ func _profile_page() -> void:
         lb.name = "Look "+str(part[0])
         lb.text = str(part[1])
         lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        lb.custom_minimum_size.y = 56.0*ui_unit
+        lb.custom_minimum_size.y = (float(mm["small_h"])*1.1 if compact else 56.0*ui_unit)
         lb.add_theme_font_size_override("font_size",int(17*ui_unit))
         STYLE.style_button(lb,ui_unit)
         lb.pressed.connect(func(): av.set_look(PROFILE.cycle_avatar(str(part[0]))))
         look.add_child(lb)
     var list: VBoxContainer = _scroll_list()
     _section(list,"TRACKS DRIVEN  •  TAP TO DRIVE AGAIN" if not rows.is_empty() else "NO TRACK DRIVEN YET")
+    var driven: Container = _grid(list)
     for r in rows:
         var row: Dictionary = r
-        var label: String = "%s\n%s   %s  •  %s PTS" % [str(row["name"]),PROGRESS.star_text(int(row["best_stars"])),
+        var stars_txt: String = PROGRESS.star_text(int(row["best_stars"]))
+        if compact:
+            stars_txt = "%d/3 STARS" % int(row["best_stars"])   # the ★ ☆ glyphs are not in the shipped fonts
+        var label: String = "%s\n%s   %s  •  %s PTS" % [str(row["name"]),stars_txt,
             RESULTS.clock(float(row["best_seconds"])),RESULTS.points(int(row["best_points"]))]
         var path: String = row.path
         var b: Button = _big(label+("\nIN TRACK TRASH" if path == "" else ""),_pick_track.bind(path))
         b.disabled = path == ""
         b.name = "Driven "+str(row["id"])
-        _move(b,list)
+        _move(b,driven)
     _small("◀  BACK",func(): show_page("main")).name = "Back"
 
 ## FIRST LAUNCH: the player card starts with a name.
@@ -923,7 +1043,7 @@ func _title(txt: String) -> void:
     l.text = txt
     l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     l.add_theme_font_override("font",STYLE.BOLD)
-    l.add_theme_font_size_override("font_size",int(26*ui_unit))
+    l.add_theme_font_size_override("font_size",int(float(mm["title_font"]) if compact else 26*ui_unit))
     l.add_theme_color_override("font_color",STYLE.WHITE)
     page.add_child(l)
 
@@ -933,9 +1053,13 @@ func _big(caption: String, action: Callable, primary: bool = false) -> Button:
     var two_lines: bool = caption.contains("\n")
     b.custom_minimum_size.y = (86.0 if two_lines else 74.0)*ui_unit
     b.add_theme_font_size_override("font_size",int((21.0 if two_lines else 26.0)*ui_unit))
+    if compact:
+        b.custom_minimum_size.y = float(mm["two_line_h"] if two_lines else mm["button_h"])
+        b.add_theme_font_size_override("font_size",int(float(mm["two_line_font"] if two_lines else mm["button_font"])))
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     STYLE.style_button(b,ui_unit,primary)
     b.pressed.connect(action)
-    page.add_child(b)
+    (_into if _into != null else page).add_child(b)
     return b
 
 func _small(caption: String, action: Callable) -> Button:
@@ -943,12 +1067,22 @@ func _small(caption: String, action: Callable) -> Button:
     b.text = caption
     b.custom_minimum_size = Vector2(170.0,52.0)*ui_unit
     b.add_theme_font_size_override("font_size",int(17.0*ui_unit))
+    if compact:
+        b.custom_minimum_size = Vector2(120.0*ui_unit,float(mm["small_h"]))
+        b.add_theme_font_size_override("font_size",int(float(mm["small_font"])))
     STYLE.style_button(b,ui_unit)
     b.pressed.connect(action)
     if caption.begins_with("◀"):
         # BACK sits in the footer under the scrolling page: always on screen, thumb size.
         b.custom_minimum_size = Vector2(320.0,64.0)*ui_unit
         b.add_theme_font_size_override("font_size",int(21.0*ui_unit))
+        b.set_meta("nw_back",true)
+        if compact:
+            # Desktop / Web: a vector chevron instead of the missing "◀" glyph, and a mouse-sized button.
+            b.text = caption.trim_prefix("◀").strip_edges()
+            b.custom_minimum_size = Vector2(mm["back_size"])
+            b.add_theme_font_size_override("font_size",int(float(mm["back_font"])))
+            _icon(b,"back")
         footer.add_child(b)
         footer.visible = true
     else:

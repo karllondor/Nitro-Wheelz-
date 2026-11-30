@@ -187,7 +187,8 @@ func _checks() -> String:
     if int(PROFILE.avatar()["skin"]) != (skin_before+1) % PROFILE.SKIN.size():
         return "SKIN must cycle the avatar"
     var stars_l: Label = b.find_child("Total stars",true,false) as Label
-    if stars_l == null or not stars_l.text.contains("★"):
+    # phone: the star glyph is part of the text; desktop / Web: a vector star icon sits beside the label (no glyph in the font)
+    if stars_l == null or not stars_l.text.contains("STARS") or not (stars_l.text.contains("★") or stars_l.get_parent().find_child("Icon star",false,false) != null):
         return "The profile page must show the total stars"
     var driven: Button = _find_button(b,"Driven t_a")
     if driven != null:

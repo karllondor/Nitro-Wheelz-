@@ -46,9 +46,10 @@ func _run() -> void:
     if circuits == null or mine == null or row == null or row.find_child("Edit custom_qa_menu_track",true,false) == null:
         _fail("DRIVE must list saved tracks under MY TRACKS with an EDIT button")
         return
-    if not (circuits.get_index() < menu.find_child("Track benchmark_oval",true,false).get_index() \
-            and menu.find_child("Track benchmark_sweepers",true,false).get_index() < mine.get_index() \
-            and mine.get_index() < row.get_index()):
+    # tree order, not child index: the compact desktop layout puts the tracks of a section in a two-column grid
+    if not (_pos(menu,circuits) < _pos(menu,menu.find_child("Track benchmark_oval",true,false)) \
+            and _pos(menu,menu.find_child("Track benchmark_sweepers",true,false)) < _pos(menu,mine) \
+            and _pos(menu,mine) < _pos(menu,row)):
         _fail("Saved tracks must come after the built-in circuits, in their own section")
         return
     DirAccess.remove_absolute(ProjectSettings.globalize_path("user://nitro_track_qa_menu_track.json"))
@@ -94,6 +95,10 @@ func _run() -> void:
     print("PASS: main menu DRIVE / GARAGE / TRACK BUILDER / SETTINGS, track list, builder tools, settings panel, developer section")
     print("NOT RUN: thumb reach and readability on the owner's phone")
     quit(0)
+
+## Position of a node in the depth-first order of the menu tree.
+func _pos(menu: Node, node: Node) -> int:
+    return menu.find_children("*","Node",true,false).find(node)
 
 func _fail(msg: String) -> void:
     printerr("FAIL: "+msg)
