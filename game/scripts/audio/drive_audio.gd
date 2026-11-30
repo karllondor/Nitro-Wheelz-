@@ -97,6 +97,7 @@ func _ready() -> void:
     perf = PERF.new(SYNTH.SAMPLE_RATE)
     synth_player = AudioStreamPlayer.new()
     synth_player.name = "Synth engine"
+    synth_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
     var generator := AudioStreamGenerator.new()
     generator.mix_rate = SYNTH.SAMPLE_RATE
     generator.buffer_length = BUFFER_S
