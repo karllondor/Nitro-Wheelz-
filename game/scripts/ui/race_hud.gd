@@ -10,6 +10,7 @@ class_name NitroRaceHUD
 
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const PALETTE = preload("res://scripts/ui/scoring_palette.gd")
+const UI_ICONS = preload("res://scripts/ui/ui_icons.gd")
 
 ## NITRO WHEELZ PARK (issue #27): no lap, no score, no minimap, no callouts - only the
 ## speedometer and the drift angle; the lesson card (park_guide.gd) uses the header.
@@ -56,6 +57,11 @@ var _flights: Array[Dictionary] = []   # banked combos flying into the score
 var score_events: Array[Dictionary] = []
 
 var chain_alpha: float = 0.0
+## Reserved for the future NITRO system (desktop bottom-right strip under the speedometer). -1 = no nitro in this
+## race: nothing is drawn and the strip stays empty. race.gd sets 0..1 (fraction of the tank) when it adds nitro.
+var nitro: float = -1.0
+## Smoothed needle position (0..1 of the dial) of the desktop speedometer; the digital readout stays exact.
+var _needle: float = 0.0
 var _outline_cache: PackedVector2Array = PackedVector2Array()
 var _outline_rect: Rect2 = Rect2()
 var _outline_sig: Array = []        # what the cached outline was built from
@@ -85,7 +91,16 @@ func _process(delta: float) -> void:
     _score_pulse = maxf(0.0,_score_pulse-delta*1.6)
     var target: float = 1.0 if drift_score > 0 else 0.0
     chain_alpha = move_toward(chain_alpha,target,delta*(6.0 if target > chain_alpha else 2.5))
+    _needle = lerpf(_needle,speed_fraction(),1.0-exp(-16.0*delta))
     queue_redraw()
+
+## Dial position 0..1 for the current speed (0 at 0 km/h, 1 at GAUGE_MAX_KMH).
+func speed_fraction() -> float:
+    return clampf(speed/GAUGE_MAX_KMH,0.0,1.0)
+
+## Angle (radians, canvas convention) the needle points at for a dial fraction.
+static func needle_angle(fraction: float) -> float:
+    return GAUGE_START+GAUGE_SWEEP*clampf(fraction,0.0,1.0)
 
 func overall_progress() -> float:
     return clampf((float(lap-1)+track_progress)/float(maxi(lap_limit,1)),0.0,1.0)
@@ -134,7 +149,7 @@ static func text_sizes(m: Dictionary, track_title: String = "SHIN-KAWA DRIFT PAR
 func _draw() -> void:
     var s: Vector2 = get_viewport_rect().size
     var profile: String = STYLE.platform_profile()
-    var m: Dictionary = STYLE.metrics(s,profile)
+    var m: Dictionary = STYLE.live_metrics(get_viewport())
     var u: float = float(m["unit"])
     if profile != "mobile":
         _draw_desktop(m,s,u)
@@ -150,81 +165,138 @@ func _draw() -> void:
     _draw_callouts(callout_anchor(m,s),s,u)
     _draw_flights(m,u)
 
-## Desktop/Web: three restrained, translucent instruments, no full-width
-## mobile strip and no big circular dial. Scoring, route and banked data still
-## come from the unmodified HUD state and scoring pipeline.
+## Desktop/Web racing HUD (owner-approved layout, v0.1.63): track card top left, banked score top right (CAMERA and
+## PAUSE are the mouse buttons beside it), minimap bottom left, analogue speedometer bottom right with the strip for the
+## future NITRO bar under it. Translucent dark glass (~60 % opacity), Exo 2, accent edge; no full-width mobile strip.
+## Scoring, route and banked data still come from the unmodified HUD state and scoring pipeline.
 func _draw_desktop(m: Dictionary, s: Vector2, u: float) -> void:
     if not park_mode:
         var h: Rect2 = m["header"]
-        var map_r: Rect2 = m["map"]
         var nm: Rect2 = m["name"]
         var lp: Rect2 = m["lap"]
+        var lt: Rect2 = m["lap_time"]
         var chase_r: Rect2 = m["chase"]
-        var times_r: Rect2 = m["lap_times"]
+        var last_r: Rect2 = m["last"]
         _desktop_glass(h,u)
-        _minimap(map_r,u*0.80)
         var track_txt: String = track_name.to_upper()
-        STYLE.text(self,Vector2(nm.position.x,nm.end.y-2.0),track_txt,
-            STYLE.fit_size(track_txt,15.0*u,nm.size.x),STYLE.WHITE,
+        STYLE.text(self,Vector2(nm.position.x,nm.end.y-3.0*u),track_txt,
+            STYLE.fit_size(track_txt,18.0*u,nm.size.x),STYLE.WHITE,
             HORIZONTAL_ALIGNMENT_LEFT,nm.size.x)
         var lap_txt: String = "LAP %d/%d" % [lap,lap_limit]
-        STYLE.text(self,Vector2(lp.position.x,lp.end.y-1.0),lap_txt,
-            STYLE.fit_size(lap_txt,17.0*u,lp.size.x),STYLE.WHITE,
+        STYLE.text(self,Vector2(lp.position.x,lp.end.y-4.0*u),lap_txt,
+            STYLE.fit_size(lap_txt,27.0*u,lp.size.x),STYLE.WHITE,
             HORIZONTAL_ALIGNMENT_LEFT,lp.size.x)
-        var times := STYLE.time_string(current_lap_time)
+        var clock: String = STYLE.time_string(current_lap_time)
+        STYLE.text(self,Vector2(lt.position.x,lt.end.y-5.0*u),clock,
+            STYLE.fit_size(clock,23.0*u,lt.size.x),STYLE.MUTED.lerp(STYLE.WHITE,0.45),
+            HORIZONTAL_ALIGNMENT_RIGHT,lt.size.x)
+        _rich_text(Vector2(chase_r.position.x,chase_r.end.y-2.0*u),str(chase_label()["text"]),
+            13.5*u,STYLE.GOLD,chase_r.size.x)
         if last_lap_time >= 0.0:
-            times += "  /  LAST " + STYLE.time_string(last_lap_time)
-        STYLE.text(self,Vector2(times_r.position.x,times_r.end.y-1.0),times,
-            STYLE.fit_size(times,11.0*u,times_r.size.x),STYLE.MUTED,
-            HORIZONTAL_ALIGNMENT_LEFT,times_r.size.x,false)
-        var chase_txt: String = str(chase_label()["text"])
-        STYLE.text(self,Vector2(chase_r.position.x,chase_r.end.y-1.0),chase_txt,
-            STYLE.fit_size(chase_txt,11.5*u,chase_r.size.x),STYLE.GOLD,
-            HORIZONTAL_ALIGNMENT_LEFT,chase_r.size.x,false)
-        _draw_lap_line(h)
+            var last_txt: String = "LAST "+STYLE.short_time(last_lap_time)
+            STYLE.text(self,Vector2(last_r.position.x,last_r.end.y-2.0*u),last_txt,
+                STYLE.fit_size(last_txt,12.5*u,last_r.size.x),STYLE.MUTED,
+                HORIZONTAL_ALIGNMENT_RIGHT,last_r.size.x,false)
+        _draw_progress_segments(m["progress"],u)
         var bank_r: Rect2 = m["bank_panel"]
         var lab: Rect2 = m["total_label"]
         var val: Rect2 = m["total"]
+        var clk: Rect2 = m["clock"]
         _desktop_glass(bank_r,u)
-        STYLE.text(self,Vector2(lab.position.x,lab.end.y-1.0),"BANKED SCORE",
-            12.5*u,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,lab.size.x,false)
+        STYLE.text(self,Vector2(lab.position.x,lab.end.y-2.0*u),"BANKED SCORE",
+            STYLE.fit_size("BANKED SCORE",13.0*u,lab.size.x),STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,lab.size.x,false)
+        STYLE.text(self,Vector2(clk.position.x,clk.end.y-2.0*u),STYLE.time_string(race_time),
+            STYLE.fit_size("00:00.00",12.0*u,clk.size.x),STYLE.MUTED,HORIZONTAL_ALIGNMENT_RIGHT,clk.size.x,false)
         var bank_txt: String = _score_string(score)
-        STYLE.text(self,Vector2(val.position.x,val.position.y+val.size.y*0.56),bank_txt,
-            STYLE.fit_size(bank_txt,31.0*u,val.size.x),STYLE.WHITE.lerp(STYLE.GOLD,_score_pulse),
+        STYLE.text(self,Vector2(val.position.x,val.position.y+val.size.y*0.84),bank_txt,
+            STYLE.fit_size(bank_txt,36.0*u*(1.0+0.08*_score_pulse),val.size.x),STYLE.WHITE.lerp(STYLE.GOLD,_score_pulse),
             HORIZONTAL_ALIGNMENT_LEFT,val.size.x)
-        STYLE.text(self,Vector2(val.position.x,val.end.y-2.0),STYLE.time_string(race_time),
-            11.5*u,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,val.size.x,false)
         _draw_chain(Rect2(m["score"]),u)
         _draw_callouts(callout_anchor(m,s),s,u)
         _draw_flights(m,u)
-    _draw_desktop_telemetry(Rect2(m["speed"]),u)
+        var mp: Rect2 = m["map_panel"]
+        _desktop_glass(mp,u)
+        _minimap(Rect2(m["map"]),u*0.85)
+    _draw_desktop_speedometer(m,u)
+    if nitro >= 0.0:
+        _draw_nitro_strip(Rect2(m["nitro"]),u)
 
-## Keep the approved Exo 2 / dark-glass / accent design, with reduced desktop
-## opacity and a hairline edge instead of mobile-sized chrome and glow.
+## Keep the approved Exo 2 / dark-glass / accent design, with reduced desktop opacity (~60 %) and a hairline edge
+## instead of mobile-sized chrome and glow.
 func _desktop_glass(r: Rect2, u: float) -> void:
     var pts: PackedVector2Array = STYLE.shape(r,9.0*u,STYLE.SKEW*0.45)
-    draw_colored_polygon(pts,Color(0.018,0.020,0.032,0.61))
+    draw_colored_polygon(pts,Color(0.018,0.020,0.032,DESKTOP_PANEL_ALPHA))
     var edge: PackedVector2Array = pts.duplicate()
     edge.append(pts[0])
     draw_polyline(edge,Color(0.88,0.89,0.95,0.27),maxf(1.0,u),true)
-    draw_line(Vector2(r.position.x+10.0,r.end.y-2.0),
-        Vector2(r.end.x-10.0,r.end.y-2.0),
+    draw_line(Vector2(r.position.x+10.0*u,r.end.y-2.0*u),
+        Vector2(r.end.x-10.0*u,r.end.y-2.0*u),
         Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.55),maxf(1.0,1.3*u),true)
 
-func _draw_desktop_telemetry(r: Rect2, u: float) -> void:
-    _desktop_glass(r,u)
-    var inset: float = 11.0
-    var number: String = ("R " if reversing else "")+str(int(speed))
-    STYLE.text(self,Vector2(r.position.x+inset,r.position.y+r.size.y*0.62),number,
-        STYLE.fit_size(number,30.0*u,r.size.x*0.60),STYLE.WHITE)
-    STYLE.text(self,Vector2(r.position.x+inset,r.end.y-9.0),"KM/H",
-        11.0*u,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
-    var angle_txt: String = "%d°" % roundi(absf(drift_degrees))
-    STYLE.text(self,Vector2(r.position.x+r.size.x*0.62,r.position.y+r.size.y*0.63),
-        angle_txt,STYLE.fit_size(angle_txt,20.0*u,r.size.x*0.33),
-        STYLE.PINK_SOFT,HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.35)
-    STYLE.text(self,Vector2(r.position.x+r.size.x*0.62,r.end.y-9.0),"DRIFT",
-        9.5*u,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
+## Opacity of every desktop HUD panel and of the speedometer face.
+const DESKTOP_PANEL_ALPHA: float = 0.61
+
+## Analogue dial with a moving needle, the digital speed inside it, the drift angle chip in the dial's open bottom.
+func _draw_desktop_speedometer(m: Dictionary, u: float) -> void:
+    var c: Vector2 = m["gauge_centre"]
+    var r: float = float(m["gauge_radius"])
+    _draw_gauge(c,r,u,true)
+    var angle_r: Rect2 = m["angle"]
+    var chip: float = angle_r.size.y
+    var deg_txt: String = "%d°" % roundi(absf(drift_degrees))
+    STYLE.text(self,Vector2(angle_r.position.x,angle_r.end.y-chip*0.22),"DRIFT",
+        STYLE.fit_size("DRIFT",chip*0.36,angle_r.size.x*0.46),STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,angle_r.size.x*0.46,false)
+    STYLE.text(self,Vector2(angle_r.position.x+angle_r.size.x*0.40,angle_r.end.y-chip*0.14),deg_txt,
+        STYLE.fit_size(deg_txt,chip*0.84,angle_r.size.x*0.60),STYLE.PINK_SOFT,HORIZONTAL_ALIGNMENT_RIGHT,angle_r.size.x*0.60)
+
+## Reserved strip under the speedometer: the NITRO tank (thin bar + bolt), drawn only once race.gd feeds `nitro`.
+func _draw_nitro_strip(r: Rect2, u: float) -> void:
+    var icon: float = r.size.y
+    UI_ICONS.draw(self,"bolt",Rect2(r.position,Vector2(icon,icon)),STYLE.PINK_SOFT,STYLE.stretch_scale(get_viewport()))
+    var bar := Rect2(r.position.x+icon+6.0*u,r.get_center().y-3.0*u,r.size.x-icon-6.0*u,6.0*u)
+    draw_rect(bar,Color(0.22,0.22,0.27,0.80))
+    var fill := Rect2(bar.position,Vector2(bar.size.x*clampf(nitro,0.0,1.0),bar.size.y))
+    draw_rect(fill,STYLE.PINK)
+
+## Three-segment lap progress (one segment per lap): finished laps full, the current lap fills with progress.
+func _draw_progress_segments(r: Rect2, u: float) -> void:
+    var laps: int = maxi(lap_limit,1)
+    var gap: float = 5.0*u
+    var seg: float = (r.size.x-gap*float(laps-1))/float(laps)
+    for k in range(laps):
+        var x0: float = r.position.x+float(k)*(seg+gap)
+        var track := Rect2(x0,r.position.y,seg,r.size.y)
+        draw_rect(track,Color(0.30,0.30,0.37,0.85))
+        var fill: float = 0.0
+        if k < lap-1 or (finished and k <= lap-1):
+            fill = 1.0
+        elif k == lap-1:
+            fill = clampf(track_progress,0.0,1.0)
+        if fill > 0.003:
+            var lit := Rect2(x0,r.position.y,seg*fill,r.size.y)
+            draw_rect(lit.grow_individual(0,2.0*u,0,2.0*u),Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.22))
+            draw_rect(lit,STYLE.PINK)
+
+## Text that may contain the star character: the shipped fonts have no star glyph (it is a hollow box on the Web), so every
+## star is drawn as a vector star between the pieces of text. `pos` is the left baseline; the whole line shrinks to `width`.
+func _rich_text(pos: Vector2, txt: String, size: float, col: Color, width: float) -> void:
+    var parts: PackedStringArray = txt.split("★")
+    var star_w: float = size*0.95
+    var total: float = star_w*float(parts.size()-1)
+    for piece in parts:
+        total += STYLE.text_width(piece,size,false)
+    var k: float = minf(1.0,width/maxf(total,1.0))
+    size = maxf(8.0,size*k)
+    star_w = size*0.95
+    var x: float = pos.x
+    for i in range(parts.size()):
+        if parts[i] != "":
+            STYLE.text(self,Vector2(x,pos.y),parts[i],size,col,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
+            x += STYLE.text_width(parts[i],size,false)
+        if i < parts.size()-1:
+            STYLE.star(self,Vector2(x+star_w*0.5,pos.y-size*0.34),size*0.44,true,size/22.0)
+            x += star_w
+
 
 # ------------------------------------------------------------------ header
 
@@ -495,6 +567,8 @@ func callout_anchor(m: Dictionary, s: Vector2) -> Vector2:
     var lo: float = Rect2(m["score"]).end.y+minf(s.x,s.y)*0.12
     # Keep the newest line clear of the speedometer on the left.
     var hi: float = Vector2(m["gauge_centre"]).y-float(m["gauge_radius"])-minf(s.x,s.y)*0.02
+    if m.has("callout_limit"):
+        hi = float(m["callout_limit"])   # desktop: the dial is in the bottom-right corner, not under the callouts
     # Owner: about 20% higher on screen than just above the roof.
     var y: float = (car_screen.y-minf(s.x,s.y)*0.13)*0.80
     y = clampf(y,lo,maxf(lo,hi))
@@ -533,21 +607,27 @@ const GAUGE_MAX_KMH: float = 200.0
 const GAUGE_START: float = PI*0.75      # 135 degrees (bottom-left)
 const GAUGE_SWEEP: float = PI*1.5       # 270 degree dial
 
-func _draw_gauge(c: Vector2, r: float, u: float) -> void:
-    draw_circle(c,r*1.04,Color(0,0,0,0.35))
+## Round dial shared by the phone HUD and the desktop HUD. `desktop` = translucent face (~60 %), a needle that follows
+## the smoothed dial position and a digital readout placed above the drift chip; the phone drawing is unchanged.
+func _draw_gauge(c: Vector2, r: float, u: float, desktop: bool = false) -> void:
+    var shadow: float = 0.20 if desktop else 0.35
+    draw_circle(c,r*1.04,Color(0,0,0,shadow))
     var face := PackedVector2Array()
     var cols := PackedColorArray()
     for k in range(48):
         var t: float = TAU*float(k)/48.0
         face.append(c+Vector2(cos(t),sin(t))*r)
-        cols.append(STYLE.GLASS_TOP.lerp(STYLE.GLASS_BOTTOM,clampf((sin(t)+1.0)*0.5,0.0,1.0)))
+        var glass: Color = STYLE.GLASS_TOP.lerp(STYLE.GLASS_BOTTOM,clampf((sin(t)+1.0)*0.5,0.0,1.0))
+        if desktop:
+            glass = Color(0.018,0.020,0.032,DESKTOP_PANEL_ALPHA)
+        cols.append(glass)
     draw_polygon(face,cols)
-    draw_arc(c,r,0.0,TAU,64,STYLE.EDGE,1.6*u,true)
+    draw_arc(c,r,0.0,TAU,64,STYLE.EDGE,(1.0 if desktop else 1.6)*u,true)
     # Accent neon on the lower-right edge, like every other panel.
-    STYLE.glow_arc(self,c,r,-PI*0.12,PI*0.62,STYLE.PINK,2.2*u,1.0)
+    STYLE.glow_arc(self,c,r,-PI*0.12,PI*0.62,STYLE.PINK,(1.6 if desktop else 2.2)*u,0.7 if desktop else 1.0)
     # Track and live arc.
     draw_arc(c,r*0.86,GAUGE_START,GAUGE_START+GAUGE_SWEEP,72,Color(0.22,0.22,0.27,0.95),r*0.07,true)
-    var f: float = clampf(speed/GAUGE_MAX_KMH,0.0,1.0)
+    var f: float = _needle if desktop else clampf(speed/GAUGE_MAX_KMH,0.0,1.0)
     if f > 0.003:
         var col: Color = STYLE.PINK
         draw_arc(c,r*0.86,GAUGE_START,GAUGE_START+GAUGE_SWEEP*f,maxi(4,int(72*f)),
@@ -559,18 +639,22 @@ func _draw_gauge(c: Vector2, r: float, u: float) -> void:
         var dir := Vector2(cos(t2),sin(t2))
         var major: bool = k%2 == 0
         draw_line(c+dir*r*(0.68 if major else 0.72),c+dir*r*0.76,
-            STYLE.WHITE if major else STYLE.DIM,(2.2 if major else 1.4)*u,true)
+            STYLE.WHITE if major else STYLE.DIM,(2.2 if major else 1.4)*u*(0.8 if desktop else 1.0),true)
         if major and k > 0 and k < 10:
-            STYLE.text(self,c+dir*r*0.56+Vector2(-r*0.2,r*0.05),str(k*20),r*0.11,STYLE.DIM,
-                HORIZONTAL_ALIGNMENT_CENTER,r*0.4,false)
+            STYLE.text(self,c+dir*r*0.56+Vector2(-r*0.2,r*0.05),str(k*20),r*(0.125 if desktop else 0.11),
+                STYLE.MUTED if desktop else STYLE.DIM,HORIZONTAL_ALIGNMENT_CENTER,r*0.4,false)
     # Needle.
-    var tn: float = GAUGE_START+GAUGE_SWEEP*f
+    var tn: float = needle_angle(f)
     var nd := Vector2(cos(tn),sin(tn))
-    draw_line(c-nd*r*0.10,c+nd*r*0.80,Color(0,0,0,0.5),5.0*u,true)
-    draw_line(c-nd*r*0.10,c+nd*r*0.80,STYLE.WHITE,2.8*u,true)
+    draw_line(c-nd*r*0.10,c+nd*r*0.80,Color(0,0,0,0.5),(4.0 if desktop else 5.0)*u,true)
+    draw_line(c-nd*r*0.10,c+nd*r*0.80,STYLE.WHITE,(2.4 if desktop else 2.8)*u,true)
     draw_circle(c,r*0.07,STYLE.PINK)
     # Digital readout.
     var number: String = ("R " if reversing else "")+str(int(speed))
+    if desktop:
+        STYLE.text(self,Vector2(c.x-r,c.y+r*0.34),number,r*0.36,STYLE.WHITE,HORIZONTAL_ALIGNMENT_CENTER,r*2.0)
+        STYLE.text(self,Vector2(c.x-r,c.y+r*0.52),"KM/H",r*0.12,STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,r*2.0,false)
+        return
     STYLE.text(self,Vector2(c.x-r,c.y+r*0.40),number,r*0.36,STYLE.WHITE,HORIZONTAL_ALIGNMENT_CENTER,r*2.0)
     STYLE.text(self,Vector2(c.x-r,c.y+r*0.62),"KM/H",r*0.13,STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,r*2.0,false)
 

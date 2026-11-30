@@ -1,13 +1,25 @@
 extends SceneTree
-## Desktop/Web geometry + input regression. Runs in Linux headless CI;
-## Web profile is checked by injecting the profile, without relying on OS flags.
+## Desktop / Web racing HUD (v0.1.63, Task 02). Runs in Linux headless CI.
+##  * layout: the approved arrangement (track card top left, banked score + CAMERA + PAUSE top right, minimap bottom left,
+##    analogue speedometer bottom right with the NITRO strip under it) for real window sizes 640x360 ... 4K, ultrawide,
+##    portrait browser, PC and Web profile: nothing off screen, nothing overlapping, readable real-pixel sizes,
+##  * the metrics are computed from the REAL window (stretch_scale), because the project stretches canvas_items / expand,
+##  * the dial: needle angle follows the speed, digital readout, drift chip, NITRO hook,
+##  * live race scene: CAMERA / PAUSE mouse hit rectangles = the drawn rectangles, real clicks, transitions,
+##  * the Android layout is byte-identical to v0.1.62 (hash of every mobile Rect2).
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+const HUD = preload("res://scripts/ui/race_hud.gd")
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 const RACE = preload("res://scenes/race.tscn")
-const SCREENS: Array[Vector2] = [
-    Vector2(640,360),Vector2(800,600),Vector2(960,540),
-    Vector2(1280,720),Vector2(1920,1080),Vector2(2560,1080),
+## Window sizes in real pixels.
+const WINDOWS: Array[Vector2] = [
+    Vector2(640,360),Vector2(800,600),Vector2(1024,768),Vector2(1280,720),Vector2(1366,768),
+    Vector2(1920,1080),Vector2(2560,1440),Vector2(2560,1080),Vector2(3440,1440),Vector2(3840,2160),
     Vector2(768,900)]
+## str(NitroHudStyle.metrics(size, "mobile")).hash() measured on v0.1.62 (ff29269): the phone layout must not move.
+const MOBILE_GOLDEN: Dictionary = {
+    Vector2(360,640):537380770,Vector2(720,1600):1451990529,Vector2(1280,720):2500303343,
+    Vector2(1080,2340):2041108787,Vector2(2400,1080):3791561999,Vector2(1024,768):2992948215}
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -19,71 +31,188 @@ func _fail(message: String) -> void:
 func _overlaps(a: Rect2, b: Rect2) -> bool:
     return a.grow(-0.5).intersects(b.grow(-0.5))
 
-func _run() -> void:
+## What the engine does for this project (canvas_items, expand, 1280x720 base): real pixels per UI unit and the UI viewport.
+static func stretch(window: Vector2) -> float:
+    return minf(window.x/1280.0,window.y/720.0)
+
+func _layout_checks() -> String:
     for profile in ["pc","web"]:
-        for s in SCREENS:
-            var m: Dictionary = STYLE.metrics(s,profile)
+        for window in WINDOWS:
+            var z: float = stretch(window)
+            var s: Vector2 = window/z
+            var m: Dictionary = STYLE.fitted_metrics(s,z,profile)
+            var tag: String = "%s %dx%d" % [profile,int(window.x),int(window.y)]
             var viewport := Rect2(Vector2.ZERO,s)
-            var tag: String = "%s %dx%d" % [profile,int(s.x),int(s.y)]
-            for key in ["header","bank_panel","camera","pause","score","speed"]:
-                if not viewport.encloses(Rect2(m[key])):
-                    _fail(tag+": "+key+" off screen")
-                    return
-            for pair in [["header","bank_panel"],["header","camera"],
-                    ["header","pause"],["camera","pause"],["bank_panel","camera"],
-                    ["bank_panel","pause"],["speed","score"]]:
+            for key in ["header","bank_panel","camera","pause","score","map_panel","speed","nitro","angle"]:
+                if not viewport.grow(0.01).encloses(Rect2(m[key])):
+                    return tag+": "+key+" off screen "+str(m[key])+" in "+str(s)
+            for pair in [["header","bank_panel"],["header","camera"],["header","pause"],["camera","pause"],
+                    ["bank_panel","camera"],["bank_panel","pause"],["map_panel","speed"],["map_panel","nitro"],
+                    ["header","map_panel"],["header","speed"],["bank_panel","speed"],["camera","speed"],["pause","speed"],
+                    ["score","header"],["score","bank_panel"],["score","camera"],["score","pause"],["score","map_panel"],
+                    ["score","speed"],["bank_panel","map_panel"],["camera","map_panel"],["pause","map_panel"]]:
                 if _overlaps(Rect2(m[pair[0]]),Rect2(m[pair[1]])):
-                    _fail(tag+": overlap "+str(pair[0])+"/"+str(pair[1]))
-                    return
-            for key in ["map","name","lap","lap_times","chase"]:
+                    return tag+": overlap "+str(pair[0])+"/"+str(pair[1])
+            for key in ["name","lap","lap_time","chase","last","progress"]:
                 if not Rect2(m["header"]).encloses(Rect2(m[key])):
-                    _fail(tag+": "+key+" exceeds track card")
-                    return
-            if m.lap_times.position.y + 0.1 < m.lap.end.y or m.lap_times.end.y >= m.header.end.y - m.header.size.y*0.07:
-                _fail(tag+": progress or lap times in the wrong vertical order")
-                return
-            for key in ["total","total_label"]:
+                    return tag+": "+key+" exceeds the track card"
+            for key in ["total","total_label","clock"]:
                 if not Rect2(m["bank_panel"]).encloses(Rect2(m[key])):
-                    _fail(tag+": "+key+" exceeds score card")
-                    return
-            var occupied: float = 0.0
-            for key in ["header","bank_panel","camera","pause","score","speed"]:
-                occupied += Rect2(m[key]).get_area()
-            if s.x >= 960.0 and occupied / (s.x*s.y) > 0.17:
-                _fail(tag+": HUD covers too much of the screen")
-                return
-    # Existing mobile geometry remains the default, down to each Rect2.
-    for s in [Vector2(360,640),Vector2(720,1600),Vector2(1280,720)]:
-        if STYLE.metrics(s) != STYLE.metrics(s,"mobile"):
-            _fail("mobile layout changed")
-            return
+                    return tag+": "+key+" exceeds the score card"
+            if not Rect2(m["map_panel"]).encloses(Rect2(m["map"])):
+                return tag+": minimap exceeds its card"
+            if not Rect2(m["speed"]).encloses(Rect2(m["angle"])):
+                return tag+": drift angle outside the dial"
+            # reading order of the track card and the dial / nitro stack
+            if not (Rect2(m["name"]).end.y <= Rect2(m["lap"]).position.y+0.5 and Rect2(m["lap"]).end.y <= Rect2(m["chase"]).position.y+0.5 \
+                    and Rect2(m["chase"]).end.y <= Rect2(m["progress"]).position.y+0.5):
+                return tag+": track card rows in the wrong vertical order"
+            if Rect2(m["nitro"]).position.y < Rect2(m["speed"]).end.y-0.5:
+                return tag+": the NITRO strip must be reserved BELOW the speedometer"
+            # corners: track top-left, controls top-right, map bottom-left, dial bottom-right
+            var c: Vector2 = viewport.size*0.5
+            if Rect2(m["header"]).get_center().x > c.x or Rect2(m["header"]).get_center().y > c.y:
+                return tag+": track card must be top left"
+            if Rect2(m["pause"]).get_center().x < c.x or Rect2(m["pause"]).get_center().y > c.y or Rect2(m["camera"]).get_center().x < c.x:
+                return tag+": CAMERA / PAUSE must be top right"
+            if Rect2(m["map_panel"]).get_center().x > c.x or Rect2(m["map_panel"]).get_center().y < c.y:
+                return tag+": minimap must be bottom left"
+            if Rect2(m["speed"]).get_center().x < c.x or Rect2(m["speed"]).get_center().y < c.y:
+                return tag+": speedometer must be bottom right"
+            # a HUD is compact: real pixels, not a share of whatever the display is
+            var phys_h: float = Rect2(m["camera"]).size.y*z
+            if phys_h < 32.0 or phys_h > 76.0 or Rect2(m["camera"]).size.x*z < 84.0:
+                return tag+": CAMERA / PAUSE %.0f x %.0f real px" % [Rect2(m["camera"]).size.x*z,phys_h]
+            var dial: float = float(m["gauge_radius"])*2.0*z
+            if dial < 140.0 or (window.y >= 720.0 and (dial < window.y*0.12 or dial > window.y*0.31)):
+                return tag+": speedometer %.0f real px across (%.0f %% of the window height)" % [dial,100.0*dial/window.y]
+            var phys_unit: float = float(m["unit"])*z
+            if phys_unit < 0.87:
+                return tag+": desktop text would be below the readable minimum (unit %.2f)" % phys_unit
+            if window.x >= 960.0:
+                var occupied: float = 0.0
+                for key in ["header","bank_panel","camera","pause","map_panel","speed"]:
+                    occupied += Rect2(m[key]).get_area()
+                if occupied/(s.x*s.y) > 0.17:
+                    return tag+": HUD covers %.0f %% of the screen" % (100.0*occupied/(s.x*s.y))
+    # the old bug: sizing from the stretched viewport made the HUD 1.5x / 2x too large; real pixels must be (nearly) the same
+    # on every window of one height class.
+    var small: Dictionary = STYLE.fitted_metrics(Vector2(1280,720),1.0,"pc")
+    var big: Dictionary = STYLE.fitted_metrics(Vector2(1280,720),2.0,"pc")   # 2560x1440 window
+    var d_small: float = float(small["gauge_radius"])*1.0
+    var d_big: float = float(big["gauge_radius"])*2.0
+    if d_big < d_small*1.4 or d_big > d_small*2.1:
+        return "HUD does not scale with the real window height (%.1f px at 720p, %.1f px at 1440p)" % [d_small,d_big]
+    return ""
+
+func _mobile_checks() -> String:
+    for s in MOBILE_GOLDEN.keys():
+        if str(STYLE.metrics(s,"mobile")).hash() != int(MOBILE_GOLDEN[s]) or STYLE.metrics(s) != STYLE.metrics(s,"mobile"):
+            return "the Android HUD layout moved at "+str(s)
     var touch: NitroRaceTouch = TOUCH.new()
     root.add_child(touch)
     await process_frame
-    if touch._layout(Vector2(720,1600))["camera"] != STYLE.metrics(Vector2(720,1600))["camera"]:
-        _fail("mobile camera hit-zone diverged from drawing")
-        return
+    var ok: bool = touch._layout(Vector2(720,1600))["camera"] == STYLE.metrics(Vector2(720,1600))["camera"]
     touch.queue_free()
     await process_frame
-    var race: Node3D = RACE.instantiate()
-    root.add_child(race)
+    return "" if ok else "mobile camera hit-zone diverged from drawing"
+
+func _dial_checks() -> String:
+    STYLE.profile_override = "pc"
+    var hud: NitroRaceHUD = HUD.new()
+    hud.track_name = "TEST"
+    hud.lap_limit = 3
+    root.add_child(hud)
+    hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    # needle geometry: 0 km/h at the dial start, GAUGE_MAX at the end of the 270 degree sweep, monotonic in between
+    var a0: float = HUD.needle_angle(0.0)
+    var a1: float = HUD.needle_angle(0.5)
+    var a2: float = HUD.needle_angle(1.0)
+    if absf(a0-HUD.GAUGE_START) > 0.0001 or absf((a2-a0)-HUD.GAUGE_SWEEP) > 0.0001 or not (a0 < a1 and a1 < a2):
+        return "needle angles are not a 270 degree sweep"
+    hud.speed = 0.0
+    for i in range(30):
+        await process_frame
+    var rest: float = hud._needle
+    hud.speed = 120.0
+    for i in range(60):
+        await process_frame
+    var fast: float = hud._needle
+    hud.speed = 40.0
+    for i in range(60):
+        await process_frame
+    var slow: float = hud._needle
+    if rest > 0.02 or absf(fast-0.6) > 0.03 or absf(slow-0.2) > 0.03:
+        return "the needle does not follow the speed (rest %.3f, 120 km/h %.3f, 40 km/h %.3f)" % [rest,fast,slow]
+    # drawing: park mode keeps only the dial; nitro hook; star text splitter; none of it may error
+    hud.track_points = PackedVector2Array([Vector2(0,0),Vector2(100,0),Vector2(120,80),Vector2(0,100),Vector2(-30,40),Vector2(0,0),
+        Vector2(10,10),Vector2(20,20)])
+    hud.star_tiers = [1000,2000,3000] as Array[int]
+    hud.nitro = 0.6
+    hud.score_events = [{"text":"TEST","age":0.1}] as Array[Dictionary]
+    for i in range(4):
+        await process_frame
+    hud.park_mode = true
+    hud.nitro = -1.0
+    for i in range(3):
+        await process_frame
+    if str(hud.chase_label()["text"]).find("★") < 0:
+        return "NEXT star text expected from chase_label() (it is drawn with vector stars on desktop)"
+    hud.queue_free()
     await process_frame
-    var actions: NitroRaceDesktopActions = race.get("desktop_actions")
-    if actions == null or actions.camera_button == null or actions.pause_button == null:
-        _fail("desktop CAMERA/PAUSE controls not instanced")
+    STYLE.profile_override = ""
+    return ""
+
+func _run() -> void:
+    root.size = Vector2i(1280,720)
+    var err: String = _layout_checks()
+    if err != "":
+        _fail(err)
         return
-    if STYLE.platform_profile() != "mobile":
+    err = await _mobile_checks()
+    if err != "":
+        _fail(err)
+        return
+    err = await _dial_checks()
+    if err != "":
+        _fail(err)
+        return
+    # ---- the live race scene (PC and Web profile)
+    for profile in ["pc","web"]:
+        STYLE.profile_override = profile
+        var race: Node3D = RACE.instantiate()
+        root.add_child(race)
+        await process_frame
+        await process_frame
+        var actions: NitroRaceDesktopActions = race.get("desktop_actions")
+        if actions == null or actions.camera_button == null or actions.pause_button == null:
+            _fail("desktop CAMERA/PAUSE controls not instanced")
+            return
         if not actions.visible or race.get("touch").visible:
             _fail("PC/Web action layer not selected")
             return
+        var m: Dictionary = STYLE.live_metrics(root)
+        for entry in [[actions.camera_button,"camera"],[actions.pause_button,"pause"]]:
+            var button: Button = entry[0]
+            if not button.get_global_rect().is_equal_approx(Rect2(m[entry[1]])):
+                _fail("%s: %s hit rectangle %s differs from the drawn rectangle %s" % [profile,entry[1],str(button.get_global_rect()),str(m[entry[1]])])
+                return
+            if button.icon == null or button.text == "":
+                _fail("%s: %s needs a vector icon and a caption" % [profile,entry[1]])
+                return
+        # real mouse clicks at the button centres (window coordinates)
         var old_camera: int = int(race.get("camera_mode"))
-        actions.camera_button.pressed.emit()
+        _click(Rect2(m["camera"]).get_center())
+        await process_frame
+        await process_frame
         if int(race.get("camera_mode")) == old_camera:
-            _fail("CAMERA button did not switch the camera")
+            _fail(profile+": a mouse click on CAMERA did not switch the camera")
             return
-        actions.pause_button.pressed.emit()
+        _click(Rect2(m["pause"]).get_center())
+        await process_frame
+        await process_frame
         if not bool(race.get("paused")) or actions.visible:
-            _fail("PAUSE button did not open its exclusive modal")
+            _fail(profile+": a mouse click on PAUSE did not open the pause menu")
             return
         race.call("_toggle_pause")
         if bool(race.get("paused")) or not actions.visible:
@@ -97,6 +226,21 @@ func _run() -> void:
         if not actions.visible:
             _fail("restart did not restore desktop actions")
             return
-    print("PASS: PC/Web compact HUD geometry on %d viewports, safe camera/pause targets, live clicks and transitions; mobile metrics unchanged" % SCREENS.size())
-    print("NOT RUN: physical mouse, Android touchscreen, actual browser, visual Linux fullscreen screenshots")
+        race.queue_free()
+        await process_frame
+    STYLE.profile_override = ""
+    print("PASS: desktop/Web HUD layout on %d real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score+CAMERA+PAUSE TR / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, live mouse clicks on CAMERA and PAUSE, Android layout byte-identical to v0.1.62" % WINDOWS.size())
+    print("NOT RUN: physical mouse, Android touchscreen, actual browser, 60 fps feel")
     quit(0)
+
+## A left click at a UI position (window coordinates = UI position x the stretch transform).
+func _click(p: Vector2) -> void:
+    var win: Vector2 = root.get_final_transform()*p
+    for pressed in [true,false]:
+        var e := InputEventMouseButton.new()
+        e.button_index = MOUSE_BUTTON_LEFT
+        e.position = win
+        e.global_position = win
+        e.pressed = pressed
+        e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+        Input.parse_input_event(e)

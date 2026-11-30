@@ -7,6 +7,7 @@ const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const BOOT = preload("res://scripts/boot.gd")
 const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const BACKDROP_SHADER = preload("res://assets/shaders/studio_backdrop.gdshader")
 var preview: SubViewport
 var car: Node3D
@@ -25,6 +26,12 @@ var _swatch_variant: String = ""
 var title_label: Label
 var info_label: Label
 var ui_unit: float = 1.0
+## v0.1.63 (owner QA: overlapping garage controls on desktop): desktop / Web uses a container layout (preview left, controls
+## right; stacked on a narrow window) from the compact metrics; the phone layout below keeps its fractions of the screen.
+var compact: bool = false
+var mm: Dictionary = {}
+var _swatch_side: float = -1.0
+var _backdrop_mat: ShaderMaterial
 var studio_env: Environment
 var studio_key: DirectionalLight3D
 var studio_fill: DirectionalLight3D
@@ -32,6 +39,11 @@ var camera: Camera3D
 
 func _ready() -> void:
     var s: Vector2 = get_viewport_rect().size
+    compact = STYLE.platform_profile() != "mobile"
+    if compact:
+        _ready_compact(s)
+        get_viewport().size_changed.connect(_queue_relayout)
+        return
     var sc: float = clampf(s.x/700.0,0.85,1.7)
     ui_unit = sc
     theme = STYLE.screen_theme(sc)
@@ -158,6 +170,185 @@ func _ready() -> void:
     _action("BACK",0.05,0.885,0.43,0.072,Callable(self,"_back"),sc).name = "Garage back"
     _action("DRIVE",0.52,0.885,0.43,0.072,Callable(self,"_drive"),sc).name = "Garage drive"
     _set_status()
+
+# --------------------------------------------------------- compact (desktop / Web) layout
+
+var _layout_root: Control
+var _relayout_queued: bool = false
+
+func _queue_relayout() -> void:
+    if not _relayout_queued:
+        _relayout_queued = true
+        call_deferred("_relayout")
+
+## Window resized: rebuild only the controls (the 3D preview, the car and the selection stay).
+func _relayout() -> void:
+    _relayout_queued = false
+    if not is_inside_tree() or _layout_root == null:
+        return
+    var keep_display: SubViewportContainer = display
+    keep_display.get_parent().remove_child(keep_display)
+    _layout_root.queue_free()
+    _layout_root = null
+    _build_compact_ui(get_viewport_rect().size,keep_display)
+
+func _ready_compact(s: Vector2) -> void:
+    active_variant = CARS.selected()
+    var back := ColorRect.new()
+    back.color = Color(0.018,0.016,0.026)
+    back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    add_child(back)
+    display = SubViewportContainer.new()
+    display.stretch = true
+    preview = SubViewport.new()
+    preview.name = "Realtime car model preview"
+    preview.size = Vector2i(640,400)
+    preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    preview.own_world_3d = true
+    display.add_child(preview)
+    _build_compact_ui(s,display)   # the preview must be in the tree before the car is framed
+    _build_studio()
+    _build_turntable()
+    _spawn_car()
+    display.resized.connect(_on_display_resized)
+
+## The card changed size (window resized): the backdrop aspect and the lens fit follow it.
+func _on_display_resized() -> void:
+    if _backdrop_mat != null and display != null:
+        _backdrop_mat.set_shader_parameter("aspect",display.size.x/maxf(display.size.y,1.0))
+    if camera != null and car != null and is_inside_tree():
+        call_deferred("_apply_zoom")
+
+func _compact_button(parent: Control, caption: String, fn: Callable, node_name: String, font: float = -1.0, height: float = -1.0) -> Button:
+    var b := Button.new()
+    b.name = node_name
+    b.text = caption
+    b.custom_minimum_size.y = height if height > 0.0 else float(mm["small_h"])
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    b.clip_text = true
+    b.add_theme_font_size_override("font_size",int(font if font > 0.0 else float(mm["label_font"])))
+    STYLE.style_button(b,ui_unit)
+    b.pressed.connect(fn)
+    parent.add_child(b)
+    return b
+
+func _compact_label(parent: Control, font: float, colour: Color, bold: bool = false) -> Label:
+    var l := Label.new()
+    l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    l.add_theme_font_size_override("font_size",int(font))
+    l.add_theme_color_override("font_color",colour)
+    if bold:
+        l.add_theme_font_override("font",STYLE.BOLD)
+    parent.add_child(l)
+    return l
+
+func _build_compact_ui(s: Vector2, preview_display: SubViewportContainer) -> void:
+    mm = STYLE.menu_metrics(s,STYLE.stretch_scale(get_viewport()))
+    var u: float = float(mm["unit"])
+    ui_unit = u
+    theme = STYLE.desktop_theme(u)
+    paint_buttons.clear()
+    cosmetic_buttons.clear()
+    _swatch_variant = ""
+    _swatch_side = 30.0*u
+    var wide: bool = s.x >= s.y*1.15
+    var margin := MarginContainer.new()
+    margin.name = "Garage layout"
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    for side in ["margin_left","margin_right","margin_top","margin_bottom"]:
+        margin.add_theme_constant_override(side,int(18.0*u))
+    add_child(margin)
+    _layout_root = margin
+    var flow: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
+    flow.add_theme_constant_override("separation",int(16.0*u))
+    margin.add_child(flow)
+    # ---- preview: title above the card, spec line under it
+    var left := VBoxContainer.new()
+    left.name = "Garage preview column"
+    left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    left.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    left.size_flags_stretch_ratio = 1.55
+    left.add_theme_constant_override("separation",int(8.0*u))
+    flow.add_child(left)
+    title_label = _compact_label(left,float(mm["title_font"]),STYLE.WHITE,true)
+    title_label.name = "Garage title"
+    var card := PanelContainer.new()
+    card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    card.custom_minimum_size = Vector2(240.0*u,200.0*u)
+    var frame := StyleBoxFlat.new()
+    frame.bg_color = Color(0.05,0.045,0.07)
+    frame.border_color = STYLE.PINK
+    frame.set_border_width_all(int(maxf(2.0,2.0*u)))
+    frame.set_corner_radius_all(int(16.0*u))
+    frame.shadow_color = Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.28)
+    frame.shadow_size = int(12.0*u)
+    frame.set_content_margin_all(5.0*u)
+    card.add_theme_stylebox_override("panel",frame)
+    left.add_child(card)
+    preview_display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    preview_display.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    card.add_child(preview_display)
+    display = preview_display
+    info_label = _compact_label(left,float(mm["hint_font"]),STYLE.MUTED)
+    # ---- controls
+    var right := VBoxContainer.new()
+    right.name = "Garage controls"
+    right.custom_minimum_size.x = float(mm["panel_w"]) if wide else 0.0
+    right.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not wide else Control.SIZE_SHRINK_END
+    right.add_theme_constant_override("separation",int(8.0*u))
+    right.alignment = BoxContainer.ALIGNMENT_CENTER
+    flow.add_child(right)
+    var brand := TextureRect.new()
+    brand.texture = LOGO
+    brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    brand.custom_minimum_size.y = float(mm["logo_h"])*0.55
+    brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    right.add_child(brand)
+    version_label = _compact_label(right,float(mm["label_font"]),STYLE.PINK_SOFT,true)
+    swatch_row = HBoxContainer.new()
+    swatch_row.name = "Paint swatches"
+    swatch_row.alignment = BoxContainer.ALIGNMENT_CENTER
+    swatch_row.custom_minimum_size.y = _swatch_side
+    swatch_row.add_theme_constant_override("separation",int(10.0*u))
+    right.add_child(swatch_row)
+    swatch_note = _compact_label(right,float(mm["hint_font"]),STYLE.MUTED)
+    swatch_note.name = "Paint note"
+    # one button per car, up to three per row, two lines (model / version) so the names stay readable
+    var n: int = CARS.ORDER.size()
+    var cars := GridContainer.new()
+    cars.name = "Cars"
+    cars.columns = mini(n,3)
+    cars.add_theme_constant_override("h_separation",int(8.0*u))
+    cars.add_theme_constant_override("v_separation",int(8.0*u))
+    right.add_child(cars)
+    for v in CARS.ORDER:
+        var b: Button = _compact_button(cars,str(CARS.info(v)["short"]).replace(" • ","\n"),_choose.bind(v),"Car "+v,
+            float(mm["two_line_font"]),float(mm["two_line_h"]))
+        paint_buttons[v] = b
+    # Car Factory cosmetics: SIGNATURE resets to the authentic look, PAINT and WHEELS cycle presets (never physics).
+    var cos := HBoxContainer.new()
+    cos.add_theme_constant_override("separation",int(8.0*u))
+    right.add_child(cos)
+    cosmetic_buttons["signature"] = _compact_button(cos,"SIGNATURE",Callable(self,"_signature"),"Cosmetic signature")
+    cosmetic_buttons["paint"] = _compact_button(cos,"PAINT",Callable(self,"_next_paint"),"Cosmetic paint")
+    cosmetic_buttons["paint"].size_flags_stretch_ratio = 1.7
+    cosmetic_buttons["wheels"] = _compact_button(right,"WHEELS",Callable(self,"_next_wheels"),"Cosmetic wheels")
+    track_button = _compact_button(right,"TRACK:  "+BOOT.track_label(BOOT.current_track()),Callable(self,"_pick_track"),"Garage track")
+    var foot := HBoxContainer.new()
+    foot.add_theme_constant_override("separation",int(10.0*u))
+    right.add_child(foot)
+    var back_b: Button = _compact_button(foot,"BACK",Callable(self,"_back"),"Garage back",float(mm["back_font"]),float(mm["back_size"].y))
+    ICONS.apply(back_b,"back",float(mm["icon"]),STYLE.stretch_scale(get_viewport()))
+    var drive_b: Button = _compact_button(foot,"DRIVE",Callable(self,"_drive"),"Garage drive",float(mm["back_font"]),float(mm["back_size"].y))
+    STYLE.style_button(drive_b,u,true)
+    ICONS.apply(drive_b,"play",float(mm["icon"]),STYLE.stretch_scale(get_viewport()))
+    drive_b.set_meta("primary",true)
+    _set_status()
+    # the preview column keeps the card as tall as the controls allow
+    left.custom_minimum_size.y = 0.0
 
 func _build_studio() -> void:
     # Soft studio matching the approved model sheets: light grey for the red
@@ -310,6 +501,7 @@ func _build_turntable() -> void:
     mat.shader = BACKDROP_SHADER
     var card: Vector2 = Vector2(preview.size)
     mat.set_shader_parameter("aspect",card.x/maxf(card.y,1.0))
+    _backdrop_mat = mat
     backdrop.material_override = mat
     backdrop.position = Vector3(0,0,-60.0)
     backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -327,7 +519,7 @@ func _input(event: InputEvent) -> void:
     var inside: bool = false
     if event is InputEventScreenTouch or event is InputEventMouseButton:
         var pos: Vector2 = event.position
-        inside = Rect2(display.position,display.size).has_point(pos)
+        inside = display.get_global_rect().has_point(pos)
         dragging = event.pressed and inside
     elif dragging and event is InputEventScreenDrag:
         turntable.rotation.y += (event as InputEventScreenDrag).relative.x*0.008
@@ -411,6 +603,8 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
         var n: int = maxi(1,list.size())
         var sep: float = 10.0*ui_unit
         var side: float = minf(swatch_row.size.y,(swatch_row.size.x-sep*float(n-1))/float(n)/1.35)
+        if _swatch_side > 0.0:
+            side = _swatch_side
         for i in range(list.size()):
             var b := Button.new()
             b.name = "Paint swatch %d" % i
