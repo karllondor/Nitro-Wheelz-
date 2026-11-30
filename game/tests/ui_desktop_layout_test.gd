@@ -153,7 +153,9 @@ func _page_checks(profile: String, window: Vector2i) -> String:
         # short pages need no scroll bar
         var scroll: ScrollContainer = menu.find_child("Page scroll",true,false)
         var page: Control = menu.find_child("Menu page",true,false)
-        if NO_SCROLL_FROM.has(pg) and window.y >= int(NO_SCROLL_FROM[pg]):
+        # the track list grows with the player's saved tracks (other tests leave some behind): only demand one screen without them
+        var grows: bool = pg == "drive" and not menu.get_script().saved_tracks().is_empty()
+        if NO_SCROLL_FROM.has(pg) and window.y >= int(NO_SCROLL_FROM[pg]) and not grows:
             if page.get_combined_minimum_size().y > scroll.size.y+1.0:
                 return "%s: needs scrolling (content %.0f, room %.0f UI units)" % [tag,page.get_combined_minimum_size().y,scroll.size.y]
         if scroll.get_global_rect().end.y > _view().end.y+0.5:
