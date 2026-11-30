@@ -73,6 +73,7 @@ var _viewport: Viewport
 var walls_repaired := 0
 var textures_mipmapped := 0
 var flat_casters_off := 0
+var _reported := false
 ## AUTO frame-time fallback state (see _govern).
 var _gov := {}
 static var _quality_changed := false
@@ -102,6 +103,7 @@ func bind(track: Node3D) -> void:
     walls_repaired = 0
     textures_mipmapped = 0
     flat_casters_off = 0
+    _reported = false
     _gov = {"auto": quality_profile() == RQ.Profile.AUTO, "last": 0, "skip_until": 0, "window_us": 0,
         "samples": PackedFloat32Array(), "steps": [], "done": false, "median_ms": 0.0}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
@@ -429,6 +431,11 @@ func apply(preset: int, headlights: bool) -> void:
     for entry in _surface_states:
         # DAY needs the same shadow-receiving materials as the other presets.
         _set_material(entry.mesh, entry.index, entry.responsive)
+    if not _reported:
+        # One line per race for QA logs (logcat / browser console / terminal):
+        # the renderer as it actually runs on this device.
+        _reported = true
+        print("NITRO_RENDER " + JSON.stringify(describe()))
 
 static func reflection(preset: int) -> float:
     return 1.0 if preset == TIME.Preset.DAY else float(LOOKS[preset].reflection)
