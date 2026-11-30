@@ -147,7 +147,6 @@ func _park_cell(p: Vector2) -> Vector2i:
     return Vector2i(floori(p.x/PARK_CELL),floori(p.y/PARK_CELL))
 
 func cache_park_surface(track: Node3D) -> void:
-    park_pad = PARK_LAYOUT.pad_outline()
     park_cells.clear()
     park_triangles.clear()
     var site := track.find_child("Site asphalt",true,false) as MeshInstance3D
@@ -183,7 +182,8 @@ func cache_park_surface(track: Node3D) -> void:
 
 func _sample_park(p: Vector2) -> PackedVector3Array:
     if park_pad.is_empty():
-        park_pad = PARK_LAYOUT.pad_outline()
+        # Match the twelve chords per corner in NitroParkTrack._build_pad().
+        park_pad = PARK_LAYOUT.pad_outline(0.0,12)
     if Geometry2D.is_point_in_polygon(p,park_pad):
         return PackedVector3Array([Vector3(p.x,ROAD_LIFT,p.y),Vector3.UP])
     var ids: Array = park_cells.get(_park_cell(p),[])

@@ -206,7 +206,7 @@ func _ready() -> void:
     if sfx.has_method("activate"):
         sfx.call("activate")
     else:
-        sfx.pause_audio(false)
+        sfx.pause_audio(paused)
     if net != null:
         net.report_scene_ready()
 
@@ -1084,10 +1084,12 @@ func _toggle_pause() -> void:
     if finished:
         return
     paused = not paused
-    if sfx != null:
-        # Freeze and continue the sound exactly where it was (no reset).
+    # Legacy audio is held paused until terrain is ready. Task 04 holds
+    # playback in its configured state and honours pause across activation.
+    if sfx != null and (sfx.has_method("activate") or track.pending_terrain.is_empty()):
         sfx.pause_audio(paused)
     if paused:
+        _break_skid_stroke()
         if touch != null:
             touch.release_all()
             touch.visible = false

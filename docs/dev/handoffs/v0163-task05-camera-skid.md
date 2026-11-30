@@ -1,5 +1,72 @@
 # v0.1.63 Task 05 — Camera stability, CHASE CLOSE and tyre marks
 
+## Task 05B runtime validation — 30 November 2026
+
+Godot 4.7.2 runtime validation completed on `fix/v0163-camera-skid-lifecycle`, from verified remote head `105a7d442152d906632cf454c75055ea9ccd4e3b` and original v0.1.62 base `ff2926944f0d76a8df63368ef9394c743e6846b8`. The camera and ribbon implementations loaded and ran on the starting commit. Task 05B fixed three reproduced edge cases and retained the existing camera calibration and dark rubber shader.
+
+- The Park plaza rendered 12 chords per corner while the ribbon surface check used 10. Matching the paved outline recovers a narrow strip of valid asphalt. A probe 40 mm inside the southwest corner now hits while the probe 40 mm outside misses.
+- Entering pause breaks the live stroke immediately and preserves existing marks. A rapid pause/resume between physics ticks no longer connects the first resumed sample to the old stroke.
+- The v0.1.62 engine stays paused while terrain is pending, including after a pause/resume input during the loading screen. When it becomes ready, playback follows the current race pause state. The same async loading test passed with Task 04's explicit activation API.
+
+Platform was Debian 13 Linux x86_64 with Godot `4.7.2.stable.official.ed1daf0bf`. Each test used isolated XDG data, config and cache directories. Model and effort requested were GPT-6.2 Sol and High. Actual model, effort and token telemetry were unavailable.
+
+### Runtime results
+
+| Check | Result |
+|---|---|
+| Headless editor import | PASS, exit 0 and no parse or import errors |
+| `task05_camera_skid_test` | PASS. Held-pose GAS/BRAKE in all three modes, input-driven forward/reverse/forward, landscape and portrait camera framing, Park paving and grass, straight and curved joins, road slope projection, handbrake input, teleport, pause and restart |
+| `dynamic_camera_test` | PASS. Speed-dependent zoom, acceleration/braking smoothing, true-velocity lead, heading follow and usable in-frame car positions on Lada and RYU-32 |
+| Camera preference with real input dispatch | PASS. Two camera actions selected CHASE CLOSE, then a second Godot process restored it from the same isolated XDG directory |
+| `task05_camera_loading_test.tscn` | PASS with the v0.1.62 audio API and Task 04. Real async Fuji loads exercised a held pause and pause/resume before readiness |
+| Driving and scoring | PASS. `driving_test`, `physics_modes_test`, `wall_body_test`, `drift_scoring_test`, `scoring_palette_test`, `event_workshop_test` |
+| Park | PASS. `park_layout_test`, `park_site_test`, `park_stunt_test`, `park_damage_test`, `park_tutorial_test`, `park_navigation_test` |
+| v0.1.62 audio | PASS. `garage_audio_test`, `engine_audio_test`, `audio_regression_test` |
+| Multiplayer | PASS. `net_session_test`, `net_race_test`, `net_remote_view_test`, `multiplayer_lobby_test`, and all three `tools/test_net_rounds.py` invocations (default, `--park`, `--damage`) over loopback |
+| Other scene regressions | PASS. `visual_identity_test`, `production_lighting_test`, `loading_screen_test`, `terrain_physics_test` |
+| Python tests and protected art | PASS. 8 tests and `check_project.py --base-ref ff2926944f0d76a8df63368ef9394c743e6846b8` |
+| Shared legacy regression cases | 2 integration failures described below. The full project suite has no pass verdict |
+
+The driven camera trace used 120 Hz race updates with GAS, BRAKE and GAS. End-of-phase signed speeds were +10.98, −6.38 and +6.93 m/s in each mode. Maximum position and angular steps were 0.114 m and 0.031° for TOP-DOWN, 0.081 m and 0.246° for CHASE, and 0.080 m and 0.289° for CHASE CLOSE. A separate input run generated rubber with the handbrake while the driving model reported no scoring drift.
+
+The focused test's 20,000 curved samples produced 19,999 mesh updates. CPU submission averaged **24.99 µs**, with a **2,122 µs** maximum in that run. The soak peaked at **15 chunks, 1,440 triangles and 288 rebuilt vertices per update**. It ended with 1,372 triangles. The soak cleanup and the race restart each removed all remaining chunks. This is a CPU wall-time sample around the immediate mesh rebuild. It excludes GPU draw time, projection queries and frame rate. Some Dummy-driver runs emitted an ObjectDB warning at shutdown, including the starting commit. A verbose focused run identified an `AudioStreamGeneratorPlayback` reference.
+
+### Rendered comparison
+
+All nine captures are 960×540 in the production race cameras at the DAY preset, using the cloud Xorg dummy display and OpenGL 4.5 Compatibility on Mesa 25.0.7 llvmpipe. Each track uses a fixed vehicle pose and the same scripted 45 m trail in all three modes. The trail runs through the race's handbrake audio/slip and mark recording path. The parked vehicle is partway along the trail so its foreground and distance are visible together. This setup isolates the rendering check from driver variation.
+
+| Track | TOP-DOWN | CHASE | CHASE CLOSE |
+|---|---|---|---|
+| Nitro Wheelz Park, plaza arc | [Image](v0163-task05b-evidence/park-top-down.png) | [Image](v0163-task05b-evidence/park-chase.png) | [Image](v0163-task05b-evidence/park-chase-close.png) |
+| Benchmark Oval, flat bend | [Image](v0163-task05b-evidence/flat-top-down.png) | [Image](v0163-task05b-evidence/flat-chase.png) | [Image](v0163-task05b-evidence/flat-chase-close.png) |
+| Generated Touge, open route, +7.0% average grade | [Image](v0163-task05b-evidence/touge-top-down.png) | [Image](v0163-task05b-evidence/touge-chase.png) | [Image](v0163-task05b-evidence/touge-chase-close.png) |
+
+Both ribbons stayed continuous across the five retained chunks in the nine views. The foreground strips followed the pavement without visible gaps, raised edges or clipping in the sampled views. The Touge marks stayed visible crossing the painted logo, and the distant marks narrowed with perspective. The near-road crop and matched hidden-mark renders showed dark cores and feathered edges. The approved 0.30 m width, 0.45 strength, 15% feather on each edge and dark tint remain in the production material. The existing chunk age multiplier ranges from 0.85 to 1.0. A light terrain discontinuity above the Touge bend appears in the hidden-mark control as well. [Feather comparison](v0163-task05b-evidence/flat-feather-detail.png)
+
+The production recorder performed 100 mesh updates per track and retained 400 triangles in five chunks. The selected runtime logs include per-track CPU timings, the camera trace, integration output and negative-control failures. [Runtime logs](v0163-task05b-evidence/results.txt) The environment uses software rendering. Hardware GPU timing, Android and browser rendering, real handset controls and listening remain unverified. The grade sample covers one generated route and does not establish coverage of every crest, kerb edge or occlusion.
+
+For reproduction, import first with Godot 4.7.2 and an isolated XDG profile. The capture uses the built-in Oval, Park and the `jp_touge` open-route generator with terrain seed `621727` and route seed `5`. On an active Xorg display, set `OUT_DIR` to a writable directory and `CONTROL=1` to save matched frames with marks hidden.
+
+```sh
+godot --headless --path game --editor --import
+godot --headless --audio-driver Dummy --path game --script res://tests/task05_camera_skid_test.gd
+godot --headless --audio-driver Dummy --path game --script res://tests/dynamic_camera_test.gd
+godot --headless --audio-driver Dummy --path game res://tests/task05_camera_loading_test.tscn
+LIBGL_ALWAYS_SOFTWARE=1 godot --path game --display-driver x11 --audio-driver Dummy \
+  --rendering-driver opengl3 --resolution 960x540 --script res://tests/capture_task05b.gd
+```
+
+### Combined-branch checks and remaining integration work
+
+- Task 04 at `f6d6b6808813268fc13920f603b28cd8f6c58cbf` was exercised with Task 05B in a disposable file overlay. Godot import, the focused camera/skid and async loading tests, `audio_lifecycle_test`, `audio_synth_golden_test`, `audio_regression_test` and `net_race_test` passed. The Fuji audio probe reported zero frames in an audible playback state during loading, then explicit activation once the terrain was ready. This measured the application's playback state under Dummy audio. Browser output, hardware listening and the complete v0.1.63 branch combination remain pending.
+- `mobile_visual_test.gd` failed on the requested starting commit and the validated tree because its second toggle expects TOP-DOWN. Update the shared test to assert the full CHASE → CHASE CLOSE → TOP-DOWN cycle and keep the existing vehicle and touch assertions.
+- `qa_hotfix_test.gd` emitted a script error in `qa_hotfix_checks.gd` when it tried to access the retired `skid_segments` field. Its later PASS line skipped the retry check, so this run is a failure. Update the shared retry fixture to seed real ribbons, verify 0.30 m width, 0.45 strength, shader core 0.70, and assert zero ribbon triangles and mesh children after DRIVE AGAIN. Preserve its score and paint reset assertions.
+- `production_lighting_test.gd` passed but has a binary toggle before its overhead shadow assertions. Use `set_camera_mode(1,false)` for the chase stage and `set_camera_mode(0,false)` for overhead in the integrated test. Use explicit mode selection in older capture scripts that alternate views. Register the two Task 05 runtime tests in the shared runner after reconciling the combined branch.
+- Rerun camera input and preference tests with Task 02 desktop controls. Repeat the capture matrix and road-edge/paint checks with the rendering and environment branches integrated. Shared tests, audio internals, terrain and release metadata were outside this task's file ownership.
+
+## Task 05 source handoff at `105a7d4`
+
+The following notes describe source work and verification as of the Task 05 starting commit. See the Task 05B section above for current runtime results.
 **Status: SOURCE CANDIDATE PUSHED — STATIC CHECKS PASS, RUNTIME VALIDATION BLOCKED. Do not promote as QA PASS.**
 
 - Model: GPT-6.2. Requested effort: High; actual runtime effort/usage telemetry unavailable.
