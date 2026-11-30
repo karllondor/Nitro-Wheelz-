@@ -83,15 +83,37 @@ static func auto_profile(where: String = "") -> int:
         _:
             return Profile.MEDIUM
 
+## AUTO safety net: the median frame time (ms) above which AUTO steps one profile down
+## (at most twice per race, never back up), by the profile it is running. A fixed
+## LOW/MEDIUM/HIGH/ULTRA choice is never changed.
+const AUTO_STEP_MS := {
+    "desktop": {Profile.HIGH: 20.0, Profile.MEDIUM: 34.0},
+    "web": {Profile.HIGH: 34.0, Profile.MEDIUM: 40.0},
+    "web_mobile": {},
+    "mobile": {Profile.HIGH: 34.0, Profile.MEDIUM: 45.0},
+}
+const AUTO_WARMUP_S := 3.0
+const AUTO_WINDOW_S := 4.0
+
+## The profile AUTO falls back to for a measured median frame time, or -1 to stay.
+static func auto_step(resolved: int, where: String, median_ms: float) -> int:
+    var limits: Dictionary = AUTO_STEP_MS.get(where, {})
+    if limits.has(resolved) and median_ms > float(limits[resolved]):
+        return resolved - 1
+    return -1
+
 ## Effective settings of a profile on this (or the given) platform, unsupported parts
 ## clamped: 8192 px atlas and 4 chase cascades only in desktop builds, budgets by class.
-static func settings(profile: int, where: String = "") -> Dictionary:
+static func settings(profile: int, where: String = "", force_resolved: int = -1) -> Dictionary:
     if where == "":
         where = platform()
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
+    if force_resolved >= Profile.LOW:
+        resolved = force_resolved
     var s: Dictionary = (PROFILES[resolved] as Dictionary).duplicate(true)
     s["profile"] = NAMES[profile] if profile >= 0 and profile < NAMES.size() else "?"
     s["resolved"] = NAMES[resolved]
+    s["resolved_id"] = resolved
     s["platform"] = where
     if where != "desktop":
         s["atlas"] = mini(int(s.atlas), 4096)

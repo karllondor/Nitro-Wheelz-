@@ -61,6 +61,10 @@ func _profiles() -> void:
         "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
     var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
     _check(ultra.atlas == 8192 and ultra.splits == 4 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 4 cascades, MSAA 4x")
+    _check(RQ.auto_step(RQ.Profile.HIGH, "desktop", 25.0) == RQ.Profile.MEDIUM and RQ.auto_step(RQ.Profile.HIGH, "desktop", 15.0) == -1
+        and RQ.auto_step(RQ.Profile.MEDIUM, "web", 60.0) == RQ.Profile.LOW and RQ.auto_step(RQ.Profile.LOW, "desktop", 200.0) == -1
+        and RQ.auto_step(RQ.Profile.MEDIUM, "mobile", 33.0) == -1 and RQ.auto_step(RQ.Profile.LOW, "web_mobile", 200.0) == -1,
+        "AUTO fallback thresholds")
     var low := RQ.settings(RQ.Profile.LOW, "desktop")
     _check(is_equal_approx(float(low.range), 70.0) and low.atlas == 2048, "LOW keeps the v0.1.62 70 m range on a 2048 atlas")
 
@@ -197,6 +201,27 @@ func _race_checks() -> void:
     if pavement != null and pavement.get_image() != null:
         _check(pavement.get_image().has_mipmaps(), "road pavement texture has mipmaps")
     _check_fit(race, aspect, 100.0, 2)
+    race.queue_free()
+    await process_frame
+    # AUTO (desktop -> HIGH): a slow measured window steps down at most twice, then settles.
+    race = _start("AUTO")
+    env = race.race_environment
+    _check(env._cfg.resolved == "HIGH" and env._gov.auto and not env._gov.done, "desktop AUTO runs HIGH with the fallback armed")
+    for slow in [30.0, 50.0, 80.0]:
+        env._gov.last = Time.get_ticks_usec() - int(slow * 1000.0)
+        env._gov.skip_until = 0
+        env._gov.window_us = int(RQ.AUTO_WINDOW_S * 1000000.0)
+        env._gov.samples = PackedFloat32Array([slow, slow, slow])
+        env._govern()
+    var steps: Array = env._gov.steps
+    _check(steps.size() == 2 and steps[0].to == "MEDIUM" and steps[1].to == "LOW" and env._cfg.resolved == "LOW" and env._gov.done
+        and env._sun.shadow_normal_bias == RQ.PROFILES[RQ.Profile.LOW].normal_bias and race.get_viewport().msaa_3d == Viewport.MSAA_DISABLED,
+        "AUTO steps HIGH -> MEDIUM -> LOW on slow frames and stops (%s)" % [steps])
+    _check_fit(race, aspect, 70.0, 2)
+    race.queue_free()
+    await process_frame
+    race = _start("MEDIUM")
+    _check(not race.race_environment._gov.auto, "a fixed profile is never changed by the fallback")
     race.queue_free()
     await process_frame
     # ULTRA (desktop): four chase cascades of constant size, 140 m; top-down still 2.

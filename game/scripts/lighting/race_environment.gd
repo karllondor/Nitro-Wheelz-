@@ -72,6 +72,8 @@ var _track: Node3D
 var _viewport: Viewport
 var walls_repaired := 0
 var textures_mipmapped := 0
+## AUTO frame-time fallback state (see _govern).
+var _gov := {}
 static var _quality_changed := false
 
 func bind(track: Node3D) -> void:
@@ -98,6 +100,8 @@ func bind(track: Node3D) -> void:
     _viewport = track.get_viewport() if track.is_inside_tree() else null
     walls_repaired = 0
     textures_mipmapped = 0
+    _gov = {"auto": quality_profile() == RQ.Profile.AUTO, "last": 0, "skip_until": 0, "window_us": 0,
+        "samples": PackedFloat32Array(), "steps": [], "done": false, "median_ms": 0.0}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
     var suns := track.find_children("*", "DirectionalLight3D", true, false)
     if worlds.is_empty() or suns.is_empty():
@@ -179,7 +183,51 @@ func describe() -> Dictionary:
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
     d["tree_sun_shadows"] = tree_shadows()
+    if not _gov.is_empty() and _gov.auto:
+        d["auto_fallback"] = {"steps": _gov.steps, "last_median_ms": _gov.median_ms, "settled": _gov.done}
     return d
+
+## AUTO only: after AUTO_WARMUP_S, the median frame time of each AUTO_WINDOW_S window
+## decides whether to step one profile down (render_quality.auto_step: e.g. desktop
+## HIGH -> MEDIUM below 50 fps). At most two steps, never back up, so the look
+## changes at most twice and cannot oscillate. Fixed profiles are never changed.
+## Runs from fit_shadows(), which race.gd calls once per rendered frame.
+func _govern() -> void:
+    if _gov.is_empty() or not _gov.auto or _gov.done or _cfg.is_empty():
+        return
+    var now := Time.get_ticks_usec()
+    var last: int = _gov.last
+    _gov.last = now
+    if last == 0:
+        _gov.skip_until = now + int(RQ.AUTO_WARMUP_S * 1000000.0)
+        return
+    if now < int(_gov.skip_until):
+        return
+    var samples: PackedFloat32Array = _gov.samples
+    samples.append(float(now - last) / 1000.0)
+    _gov.samples = samples
+    _gov.window_us = int(_gov.window_us) + (now - last)
+    if int(_gov.window_us) < int(RQ.AUTO_WINDOW_S * 1000000.0):
+        return
+    samples.sort()
+    var median := samples[samples.size() / 2]
+    _gov.median_ms = median
+    _gov.samples = PackedFloat32Array()
+    _gov.window_us = 0
+    var step := RQ.auto_step(int(_cfg.resolved_id), str(_cfg.platform), median)
+    if step < 0 or (_gov.steps as Array).size() >= 2:
+        _gov.done = true
+        return
+    _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step)
+    for light in [_preset_sun, _day_light]:
+        if is_instance_valid(light):
+            RQ.configure_sun(light, _cfg)
+    apply_shadow_quality(_viewport, _cfg)
+    _fit = {}
+    (_gov.steps as Array).append({"to": _cfg.resolved, "median_ms": median})
+    # New shader variants compile after the switch: skip that stutter.
+    _gov.skip_until = now + 1500000
+    print("NITRO_RENDER AUTO fallback to %s (median frame %.1f ms)" % [_cfg.resolved, median])
 
 func _restore_viewport() -> void:
     RQ.restore_viewport(_viewport)
@@ -233,6 +281,7 @@ static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}
 ## top-down view always uses 2 cascades: an orthogonal slice spans the whole screen at
 ## any depth, so more cascades only add shadow passes.
 func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float) -> void:
+    _govern()
     if _sun == null or camera == null or not shadow_fit_enabled or aspect <= 0.0:
         return
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL

@@ -19,6 +19,11 @@ from geometry, texture and camera motion:
   zoom_%       share of shadowed pixels changing per lens-zoom step (speed zoom)
   hidden_%     shadow mass present with 400 m / 4-cascade shadows but missing in the
                build's frame: what the max distance hides and later pops in
+  *_pm         absolute versions per mille of the FRAME (not of the shadowed area), so a
+               build that removes false shadow (e.g. self-shadowed walls) is not penalised:
+               steps_pm (transitions), shimmer_pm (changed px per nudge), zoom_pm,
+               hidden_pm (missing shadow mass beyond the chase fade start / whole top view),
+               crawl_pm (std of the car-window shadow mass per window pixel)
 Requires numpy + Pillow. Prints a table and writes metrics.json; --sheet A,B writes
 side-by-side JPG sheets (full frame, car crop x2, mask) for every common shot.
 """
@@ -58,6 +63,11 @@ def steps_k(m, rect=None):
     return 1000.0 * t / shaded
 
 
+def steps_pm(m):
+    t = (np.abs(np.diff(m, axis=0)) > 0.06).sum() + (np.abs(np.diff(m, axis=1)) > 0.06).sum()
+    return 1000.0 * t / m.size
+
+
 def scaled_rect(rect, view, shape):
     """car_rect is in root viewport units (stretch canvas_items); map to image px."""
     sx, sy = shape[1] / view[0], shape[0] / view[1]
@@ -77,6 +87,7 @@ def analyse(out_dir, label, track, manifest):
         r = {
             "shadow_px": float((m > 2.0 / 255.0).mean()),
             "steps_k": steps_k(m),
+            "steps_pm": steps_pm(m),
             "car_steps_k": steps_k(m, rect),
             "bench": shot.get("bench", {}),
             "max_distance": shot.get("max_distance"),
@@ -92,6 +103,7 @@ def analyse(out_dir, label, track, manifest):
                 total += max(int(shaded.sum()), 1)
                 prev = cur
             r["shimmer_%"] = 100.0 * changed / max(total, 1)
+            r["shimmer_pm"] = 1000.0 * changed / (len(nudges) * m.size)
         motions = sorted(glob.glob(base + "-motion*-lit.png"), key=lambda p: int(re.findall(r"motion(\d+)", p)[0]))
         if motions:
             x0, y0, x1, y1 = rect
@@ -99,6 +111,7 @@ def analyse(out_dir, label, track, manifest):
             mean = max(mass.mean(), 1e-6)
             r["crawl_cv"] = float(mass.std() / mean)
             r["crawl_step"] = float(np.abs(np.diff(mass)).max() / mean)
+            r["crawl_pm"] = 1000.0 * float(mass.std()) / max((x1 - x0) * (y1 - y0), 1)
         zooms = sorted(glob.glob(base + "-zoom*-lit.png"), key=lambda p: int(re.findall(r"zoom(\d+)", p)[0]))
         if len(zooms) > 1:
             prev, changed, total = None, 0, 0
@@ -110,10 +123,16 @@ def analyse(out_dir, label, track, manifest):
                     total += max(int(shaded.sum()), 1)
                 prev = cur
             r["zoom_%"] = 100.0 * changed / max(total, 1)
+            r["zoom_pm"] = 1000.0 * changed / ((len(zooms) - 1) * m.size)
         far = base + "-far-lit.png"
         if os.path.exists(far):
             ref = np.clip(lum(base + "-flat.png") - lum(far), 0.0, 1.0)
             r["hidden_%"] = 100.0 * float(np.clip(ref - m, 0, 1).sum() / max(ref.sum(), 1e-6))
+            miss = np.clip(ref - m, 0, 1)
+            fy = shot.get("fade_from_screen_y")
+            if fy is not None and not shot.get("ortho"):
+                miss = miss[: max(int(fy * m.shape[0]), 0), :]
+            r["hidden_pm"] = 1000.0 * float(miss.sum()) / m.size
         rows[key] = r
     return rows
 
@@ -164,8 +183,9 @@ def main():
             manifests[(m["label"], m["track"])] = m
     wanted = [x for x in args.labels.split(",") if x]
     result = {}
-    cols = ["shadow_px", "steps_k", "car_steps_k", "shimmer_%", "crawl_cv", "crawl_step", "zoom_%", "hidden_%"]
-    print("%-14s %-6s %-20s " % ("label", "track", "shot") + " ".join("%11s" % c for c in cols) + "  frame_ms shadow_prims vis_prims")
+    cols = ["shadow_px", "steps_k", "steps_pm", "car_steps_k", "shimmer_%", "shimmer_pm", "crawl_cv", "crawl_pm",
+            "zoom_%", "zoom_pm", "hidden_%", "hidden_pm"]
+    print("%-8s %-6s %-18s " % ("label", "track", "shot") + " ".join("%10s" % c for c in cols) + "  frame_ms shadow_prims vis_prims")
     for (label, track), man in manifests.items():
         if wanted and label not in wanted:
             continue
@@ -175,9 +195,9 @@ def main():
             vals = []
             for c in cols:
                 v = r.get(c)
-                vals.append("%11s" % ("-" if v is None else ("%.4f" % v if c in ("shadow_px", "crawl_cv", "crawl_step") else "%.2f" % v)))
+                vals.append("%10s" % ("-" if v is None else ("%.4f" % v if c in ("shadow_px", "crawl_cv", "crawl_step") else "%.2f" % v)))
             b = r["bench"]
-            print("%-14s %-6s %-20s " % (label, track, key) + " ".join(vals) + "  %8.1f %12d %9d" % (
+            print("%-8s %-6s %-18s " % (label, track, key) + " ".join(vals) + "  %8.1f %12d %9d" % (
                 b.get("frame_ms_median", 0), b.get("shadow_primitives", 0), b.get("visible_primitives", 0)))
     with open(os.path.join(args.out_dir, "metrics.json"), "w") as f:
         json.dump(result, f, indent=1, default=float)

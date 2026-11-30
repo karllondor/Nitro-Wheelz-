@@ -72,6 +72,9 @@ func _run() -> void:
         label = "run"
     DirAccess.make_dir_recursive_absolute(out)
     DEV.set_value("developer", "tree_shadows", OS.get_environment("TREES") == "1")
+    # OVERLAYS=1: DEVELOPER touch diagnostics + audio debug overlays (their cost).
+    DEV.set_value("developer", "touch_diagnostics", OS.get_environment("OVERLAYS") == "1")
+    DEV.set_value("developer", "audio_debug", OS.get_environment("OVERLAYS") == "1")
     # PROFILE: a DEVELOPER > SUN SHADOW QUALITY option, by name ("SOFT + 4096", "AUTO",
     # "HIGH" ...) or index; unset = whatever user://nitro_dev.cfg holds (default AUTO).
     var profile := OS.get_environment("PROFILE")
@@ -103,6 +106,10 @@ func _run() -> void:
     manifest["load_ms"] = Time.get_ticks_msec() - t0
     race.set_physics_process(false)
     race.set_process(false)
+    # Frames here are seconds apart (software GL, analysis): never let AUTO's
+    # frame-time fallback react to that.
+    if "_gov" in race.race_environment and not race.race_environment._gov.is_empty():
+        race.race_environment._gov.done = true
     race.touch.hide()
     if race.hud is CanvasItem:
         race.hud.hide()
@@ -121,6 +128,7 @@ func _run() -> void:
     manifest["scaling_3d_mode"] = root.scaling_3d_mode
     manifest["msaa_3d"] = root.msaa_3d
     manifest["tree_shadows"] = OS.get_environment("TREES") == "1"
+    manifest["overlays"] = OS.get_environment("OVERLAYS") == "1"
     var env = race.race_environment
     if env.has_method("describe"):
         manifest["quality"] = env.describe()
@@ -341,6 +349,7 @@ func _bench() -> Dictionary:
     samples.sort()
     var r := {
         "frame_ms_median": samples[samples.size() / 2], "frame_ms_p90": samples[int(samples.size() * 0.9)],
+        "frame_ms_max": samples[samples.size() - 1], "nodes": root.get_tree().get_node_count(),
         "render_cpu_ms": cpu / frames, "render_gpu_ms": gpu / frames,
     }
     for pass_name in ["visible", "shadow"]:
