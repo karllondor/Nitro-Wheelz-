@@ -50,6 +50,8 @@ var hud: NitroRaceHUD
 var pause_layer: CanvasLayer
 var results_layer: CanvasLayer
 var results_open: bool = false
+const CAMERA_NAMES: Array[String] = ["TOP-DOWN", "CHASE", "CHASE CLOSE"]
+const CAMERA_SETTINGS_PATH := "user://nitro_camera.cfg"
 var camera_mode: int = 0
 var time_elapsed: float = 0.0
 var race_started: bool = false
@@ -76,6 +78,7 @@ var camera_shake_strength: float = 0.0
 var camera_shake_phase: float = 0.0
 var camera_velocity_lead: Vector3 = Vector3.ZERO
 var drone_direction: Vector3 = Vector3(0.0,0.0,-1.0)
+var chase_direction: Vector3 = Vector3(0.0,0.0,-1.0)
 var chase_occlusion_point: Vector3 = Vector3.ZERO
 var chase_is_blocked: bool = false
 const CAMERA_LOOKAHEAD_SECONDS: float = 0.45
@@ -211,6 +214,8 @@ func _snap_cameras() -> void:
         return
     var f: Vector2 = model.forward()
     drone_direction = Vector3(f.x,0.0,f.y).normalized()
+    chase_direction = drone_direction
+    chase_is_blocked = false
     camera_velocity_lead = Vector3.ZERO
     if overhead != null and chase != null:
         _update_camera_view(10.0)
@@ -418,6 +423,10 @@ func _make_cameras() -> void:
         chase.near = 0.6
     chase.current = false
     add_child(chase)
+    var cfg := ConfigFile.new()
+    if cfg.load(CAMERA_SETTINGS_PATH) == OK:
+        camera_mode = clampi(int(cfg.get_value("camera", "mode", 0)), 0, CAMERA_NAMES.size()-1)
+    set_camera_mode(camera_mode, false)
     _update_camera(1.0)
 
 func _make_tyre_marks() -> void:
@@ -832,7 +841,7 @@ func _update_visuals() -> void:
         hud.bank_progress = clampf(scorer.idle_time/scorer.CHAIN_GRACE,0.0,1.0) \
             if scorer.in_chain and scorer.idle_time > 0.0 else 0.0
         hud.score_events = scorer.events
-        hud.mode = "TOP-DOWN" if camera_mode == 0 else "CHASE"
+        hud.mode = CAMERA_NAMES[camera_mode]
         hud.paused = paused
         hud.finished = finished
         hud.road_status = "OFF TRACK" if offroad else "ON TRACK"
@@ -890,10 +899,10 @@ func _process(delta: float) -> void:
 func _update_chase_occlusion() -> void:
     # Physics direct-space queries belong in _physics_process only.
     var car: Vector3 = Vector3(model.position.x,car_y,model.position.y)
-    var direction2: Vector2 = model.forward()
-    var f: Vector3 = Vector3(direction2.x,0.0,direction2.y)
-    var speed_t: float = clampf(model.speed_kmh()/120.0,0.0,1.0)
-    var desired: Vector3 = car-f*lerpf(16.0,22.0,speed_t) + Vector3.UP*lerpf(9.0,12.0,speed_t)
+    var rig := _chase_rig(clampf(model.speed_kmh()/120.0,0.0,1.0))
+    var desired: Vector3 = car-chase_direction*rig.x+camera_velocity_lead*0.22+Vector3.UP*rig.y
+    if bool(dev.get("camera_pitch",true)):
+        desired.y -= heading_grade*rig.x
     var q := PhysicsRayQueryParameters3D.create(car+Vector3.UP*1.4,desired)
     var wall: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
     chase_is_blocked = not wall.is_empty()
@@ -927,16 +936,34 @@ func _update_camera(delta: float) -> void:
             and not view_cam.is_position_behind(car_root.global_position):
         hud.car_screen = view_cam.unproject_position(car_root.global_position)
 
+## Continuous heading weight; crossing a speed threshold cannot snap the target.
+func _camera_travel_direction() -> Vector3:
+    var forward_dir: Vector2 = model.forward()
+    var weight: float = 0.25*smoothstep(2.0,5.0,model.signed_forward_speed_mps())*smoothstep(5.0,8.0,model.speed_mps())
+    var view_dir: Vector2 = forward_dir.lerp(model.velocity.normalized(),weight).normalized()
+    return Vector3(view_dir.x,0.0,view_dir.y)
+
+func _camera_direction_step(current: Vector3, target: Vector3, alpha: float) -> Vector3:
+    var a: float = atan2(current.x,-current.z)
+    var b: float = atan2(target.x,-target.z)
+    var angle: float = lerp_angle(a,b,alpha)
+    return Vector3(sin(angle),0.0,-cos(angle))
+
+func _chase_look_distance(signed_speed: float) -> float:
+    return lerpf(8.0,2.0,smoothstep(0.5,4.0,-signed_speed))
+
+## x = follow distance, y = height, z = vertical FOV.
+## CHASE CLOSE shares the existing chase camera, occlusion and shadow path.
+func _chase_rig(speed_t: float) -> Vector3:
+    if camera_mode == 2:
+        return Vector3(lerpf(9.5,14.0,speed_t),lerpf(5.5,7.5,speed_t),lerpf(69.0,77.0,speed_t*speed_t))
+    return Vector3(lerpf(13.5,19.0,speed_t),lerpf(7.0,9.5,speed_t),lerpf(75.5,CHASE_FOV_WIDEST,speed_t*speed_t))
+
 func _update_camera_view(delta: float) -> void:
     if model == null or overhead == null or chase == null:
         return
     var car_position: Vector3 = Vector3(model.position.x,car_y,model.position.y)
-    var forward_dir: Vector2 = model.forward()
-    # Chase direction does not instantly flip when selecting reverse.
-    var view_dir: Vector2 = forward_dir
-    if model.signed_forward_speed_mps() > 2.0 and model.speed_mps() > 5.0:
-        view_dir = forward_dir.lerp(model.velocity.normalized(),0.25).normalized()
-    var f: Vector3 = Vector3(view_dir.x,0.0,view_dir.y)
+    var f: Vector3 = _camera_travel_direction()
     var portrait: bool = get_viewport().get_visible_rect().size.y > get_viewport().get_visible_rect().size.x
     # v0.1.13: closer framing (approved gameplay reference) so the car reads
     # as a collectible model; speed-responsive zoom still widens the view.
@@ -953,7 +980,7 @@ func _update_camera_view(delta: float) -> void:
     # Drone follow: tilted ~25 degrees off vertical, damped rotation,
     # and extra forward track preview; keeps the car lower in the frame.
     var drone_alpha: float = 1.0-exp(-4.5*maxf(delta,0.0))
-    drone_direction = drone_direction.lerp(f,drone_alpha).normalized()
+    drone_direction = _camera_direction_step(drone_direction,f,drone_alpha)
     var overhead_target: Vector3 = focus-drone_direction*OVERHEAD_BACK+Vector3.UP*OVERHEAD_UP
     var pan_alpha: float = 1.0-exp(-5.0*maxf(delta,0.0))
     overhead.position = overhead.position.lerp(overhead_target,pan_alpha)
@@ -964,10 +991,16 @@ func _update_camera_view(delta: float) -> void:
     # v0.1.27 speed feel: closer and lower behind the car (road texture,
     # kerbs and roadside posts stream past), pulling back a little and
     # widening the lens with speed.
-    var chase_back: float = lerpf(13.5,19.0,speed_lerp)
-    var chase_height: float = lerpf(7.0,9.5,speed_lerp)
+    var rig_settings := _chase_rig(speed_lerp)
+    var chase_back: float = rig_settings.x
+    var chase_height: float = rig_settings.y
+    chase_direction = _camera_direction_step(chase_direction,f,drone_alpha)
+    f = chase_direction
     var chase_target: Vector3 = car_position-f*chase_back+camera_velocity_lead*0.22+Vector3.UP*chase_height
-    var look_target: Vector3 = car_position+f*(2.0 if model.is_reversing() else 8.0)+camera_velocity_lead*0.32+Vector3.UP*0.8
+    var look_distance: float = _chase_look_distance(model.signed_forward_speed_mps())
+    if camera_mode == 2:
+        look_distance *= 0.75
+    var look_target: Vector3 = car_position+f*look_distance+camera_velocity_lead*0.32+Vector3.UP*0.8
     if bool(dev.get("camera_pitch",true)) and heading_grade != 0.0:
         # Follow the road grade: behind the car the road is lower uphill.
         chase_target.y -= heading_grade*chase_back
@@ -975,7 +1008,7 @@ func _update_camera_view(delta: float) -> void:
     # A nearby wall must not snap the camera to the bumper.
     if chase_is_blocked:
         var candidate: Vector3 = chase_occlusion_point+Vector3.UP*3.5
-        if candidate.distance_to(car_position) > 12.0:
+        if candidate.distance_to(car_position) > (8.0 if camera_mode == 2 else 12.0):
             chase_target = candidate
         else:
             chase_target = car_position-f*chase_back+Vector3.UP*(chase_height+8.0)
@@ -994,8 +1027,11 @@ func _update_camera_view(delta: float) -> void:
         # Terrain clearance: never inside a cut slope or hillside.
         var ground: float = track.terrain.height_at(chase.position.x,chase.position.z)
         chase.position.y = maxf(chase.position.y,ground+2.5)
-    chase.look_at(look_target,Vector3.UP)
-    chase.fov = lerpf(chase.fov,lerpf(75.5,CHASE_FOV_WIDEST,speed_lerp*speed_lerp),zoom_alpha)
+    var sight: Vector3 = look_target-chase.position
+    if sight.length_squared() > 0.0001 and absf(sight.normalized().dot(Vector3.UP)) < 0.999:
+        var desired_basis := Basis.looking_at(sight,Vector3.UP)
+        chase.basis = chase.basis.orthonormalized().slerp(desired_basis,1.0-exp(-8.0*maxf(delta,0.0))).orthonormalized()
+    chase.fov = lerpf(chase.fov,rig_settings.z,zoom_alpha)
 
     # Portrait framing: lift the car out of the pedal/handbrake area while the
     # velocity lookahead still opens the view ahead of it.
@@ -1005,17 +1041,31 @@ func _update_camera_view(delta: float) -> void:
     chase.h_offset = sin(camera_shake_phase)*camera_shake_strength*0.38
     chase.v_offset = cos(camera_shake_phase*1.3)*camera_shake_strength*0.22
     var view: Vector2 = get_viewport().get_visible_rect().size
-    if camera_mode == 1:
+    if camera_mode != 0:
         race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0)
     else:
         var rig := Vector2(OVERHEAD_BACK,OVERHEAD_UP)
         race_environment.fit_shadows(overhead,view.x/maxf(view.y,1.0),base_size/_zoom_factor_for_speed(INF),
             rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()))
 
+func set_camera_mode(mode: int, persist: bool = true) -> void:
+    camera_mode = clampi(mode,0,CAMERA_NAMES.size()-1)
+    if overhead != null and chase != null:
+        if camera_mode == 0:
+            overhead.make_current()
+        else:
+            chase.make_current()
+    if hud != null:
+        hud.mode = CAMERA_NAMES[camera_mode]
+    if persist:
+        var cfg := ConfigFile.new()
+        cfg.set_value("camera","mode",camera_mode)
+        var err := cfg.save(CAMERA_SETTINGS_PATH)
+        if err != OK:
+            push_warning("Camera preference save failed: "+str(err))
+
 func _toggle_camera() -> void:
-    camera_mode = 1-camera_mode
-    overhead.current = camera_mode == 0
-    chase.current = camera_mode == 1
+    set_camera_mode((camera_mode+1)%CAMERA_NAMES.size())
 
 func _toggle_pause() -> void:
     if finished:
