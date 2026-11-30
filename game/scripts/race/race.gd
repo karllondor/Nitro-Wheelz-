@@ -116,7 +116,7 @@ var route_mode: bool = false
 var laps_total: int = 3
 var tyre_smoke: Array[CPUParticles3D] = []
 
-var skid_node: Node3D
+var skid_node: SKID_RIBBONS
 # External Park recovery uses had_skid=false as a discontinuity signal.
 var had_skid: bool = false
 var skid_clock: float = 0.0
@@ -428,16 +428,15 @@ func _make_cameras() -> void:
         chase.near = 0.6
     chase.current = false
     add_child(chase)
-    var cfg := ConfigFile.new()
-    if cfg.load(CAMERA_SETTINGS_PATH) == OK:
-        camera_mode = clampi(int(cfg.get_value("camera", "mode", 0)), 0, CAMERA_NAMES.size()-1)
-    set_camera_mode(camera_mode, false)
+    set_camera_mode(_load_camera_preference(), false)
     _update_camera(1.0)
 
 func _make_tyre_marks() -> void:
     skid_node = SKID_RIBBONS.new()
     skid_node.name = "Persistent skid marks"
     add_child(skid_node)
+    if park != null or (track.has_method("is_park") and track.is_park()):
+        skid_node.cache_park_surface(track)
 
 func _local_best_score(id: String) -> int:
     var best: int = -1
@@ -769,7 +768,7 @@ func _record_marks(dt: float, handbrake: float, info: Dictionary,
     if collided or offroad or model.speed_mps() < 0.25 or not _tyres_slipping(handbrake):
         _break_skid_stroke()
         return
-    if park != null and (park.air.airborne or park.air.height > 0.04 or track.stunt_deck >= 0):
+    if park != null and (park.air.airborne or park.air.height > 0.04 or park.air.deck >= 0):
         _break_skid_stroke()
         return
     if park == null and float(info["distance"]) > float(info["width"]):
@@ -1058,14 +1057,23 @@ func set_camera_mode(mode: int, persist: bool = true) -> void:
     if hud != null:
         hud.mode = CAMERA_NAMES[camera_mode]
     if persist:
-        var cfg := ConfigFile.new()
-        cfg.set_value("camera","mode",camera_mode)
-        var err := cfg.save(CAMERA_SETTINGS_PATH)
+        var err := _save_camera_preference(camera_mode)
         if err != OK:
             push_warning("Camera preference save failed: "+str(err))
 
-func _toggle_camera() -> void:
-    set_camera_mode((camera_mode+1)%CAMERA_NAMES.size())
+func _load_camera_preference(path: String = CAMERA_SETTINGS_PATH) -> int:
+    var cfg := ConfigFile.new()
+    if cfg.load(path) == OK:
+        return clampi(int(cfg.get_value("camera","mode",0)),0,CAMERA_NAMES.size()-1)
+    return 0
+
+func _save_camera_preference(mode: int,path: String = CAMERA_SETTINGS_PATH) -> Error:
+    var cfg := ConfigFile.new()
+    cfg.set_value("camera","mode",clampi(mode,0,CAMERA_NAMES.size()-1))
+    return cfg.save(path)
+
+func _toggle_camera(persist: bool = true) -> void:
+    set_camera_mode((camera_mode+1)%CAMERA_NAMES.size(),persist)
 
 func _toggle_pause() -> void:
     if finished:
