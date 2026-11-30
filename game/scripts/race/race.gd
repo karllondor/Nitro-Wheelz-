@@ -17,9 +17,7 @@ const HUD = preload("res://scripts/ui/race_hud.gd")
 const HUD_STYLE = preload("res://scripts/ui/hud_style.gd")
 const DESKTOP_ACTIONS = preload("res://scripts/ui/race_desktop_actions.gd")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
-const SKID_SHADER = preload("res://assets/shaders/skid_marks.gdshader")
-## Restore the owner-approved 30 cm tyre footprint with a narrow feathered edge.
-const SKID_HALF_WIDTH: float = 0.15
+const SKID_RIBBONS = preload("res://scripts/race/tyre_mark_ribbons.gd")
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 const PAUSE_VIEW = preload("res://scripts/ui/race_pause.gd")
 const LADA = preload("res://scripts/vehicles/lada_lowpoly.gd")
@@ -118,15 +116,12 @@ var route_mode: bool = false
 var laps_total: int = 3
 var tyre_smoke: Array[CPUParticles3D] = []
 
-var skid_mesh: ImmediateMesh
-var skid_node: MeshInstance3D
-var skid_material: ShaderMaterial
-var skid_segments: Array[PackedVector2Array] = []
-var skid_heights: Array[float] = []
-var last_left: Vector2 = Vector2.ZERO
-var last_right: Vector2 = Vector2.ZERO
+var skid_node: Node3D
+# External Park recovery uses had_skid=false as a discontinuity signal.
 var had_skid: bool = false
 var skid_clock: float = 0.0
+var skid_last_tick: Vector2 = Vector2.INF
+var skid_last_sample: Vector2 = Vector2.INF
 
 func _ready() -> void:
     (load("res://scripts/ui/hud_style.gd")).ensure_settings()
@@ -158,7 +153,12 @@ func _ready() -> void:
     _make_car()
     sfx = AUDIO.new()
     sfx.name = "Car audio"
+    # Compatible with the pinned base and Task 04's additive activation API.
+    if sfx.has_method("activate"):
+        sfx.set("auto_activate",false)
     add_child(sfx)
+    if not sfx.has_method("activate"):
+        sfx.pause_audio(true)
     # Engine sound follows the car's profile (Lada I4 / RYU-32 V8).
     if sfx.synth != null:
         var car_variant: String = CARS.selected()
@@ -203,6 +203,10 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    if sfx.has_method("activate"):
+        sfx.call("activate")
+    else:
+        sfx.pause_audio(false)
     if net != null:
         net.report_scene_ready()
 
@@ -217,6 +221,7 @@ func _snap_cameras() -> void:
     chase_direction = drone_direction
     chase_is_blocked = false
     camera_velocity_lead = Vector3.ZERO
+    _break_skid_stroke()
     if overhead != null and chase != null:
         _update_camera_view(10.0)
 
@@ -430,17 +435,9 @@ func _make_cameras() -> void:
     _update_camera(1.0)
 
 func _make_tyre_marks() -> void:
-    skid_mesh = ImmediateMesh.new()
-    skid_material = ShaderMaterial.new()
-    skid_material.shader = SKID_SHADER
-    skid_material.set_shader_parameter("strength", 0.45)
-    skid_material.set_shader_parameter("core", 0.85)
-    var marks := MeshInstance3D.new()
-    marks.name = "Persistent skid marks"
-    marks.mesh = skid_mesh
-    marks.material_override = skid_material
-    add_child(marks)
-    skid_node = marks
+    skid_node = SKID_RIBBONS.new()
+    skid_node.name = "Persistent skid marks"
+    add_child(skid_node)
 
 func _local_best_score(id: String) -> int:
     var best: int = -1
@@ -514,10 +511,13 @@ func _make_ui() -> void:
 func _physics_process(delta: float) -> void:
     _read_lamps()
     if paused or finished:
+        _break_skid_stroke()
         return
     if park != null and park.freezes():
+        _break_skid_stroke()
         return        # a Park lesson schematic is up: the car stands still
     if net != null and net.freezes():
+        _break_skid_stroke()
         return        # LOCAL MULTIPLAYER countdown: the car stands still until GO
     collision_cooldown = maxf(0.0,collision_cooldown-delta)
 
@@ -566,7 +566,7 @@ func _physics_process(delta: float) -> void:
         model.yaw_rate = model.yaw_rate*0.35+float(collision.get("yaw_impulse",0.0))
         model.slide_hold = 0.0
         model.rear_traction = maxf(model.rear_traction,0.80)
-        had_skid = false
+        _break_skid_stroke()
         if park != null:
             park.damage.wall_impact(collision)
         if float(collision["impact_speed"]) > 1.2:
@@ -590,7 +590,7 @@ func _physics_process(delta: float) -> void:
         car_y_vel = 0.0
     _update_chase_occlusion()
     if shared_park:
-        _record_marks(delta)
+        _record_marks(delta,handbrake,info,previous_position,bool(collision["hit"]))
         _update_visuals()
         return
     _lap_logic(float(info["progress"]),Vector2(info["tangent"]),delta)
@@ -611,7 +611,7 @@ func _physics_process(delta: float) -> void:
         combo=scorer.multiplier
     else:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
-    _record_marks(delta)
+    _record_marks(delta,handbrake,info,previous_position,bool(collision["hit"]))
     _update_visuals()
     if finished and not results_open:
         _show_results()
@@ -743,58 +743,58 @@ func _drift_scoring(dt: float, edge_distance: float) -> void:
     active_drift_points = scorer.chain_score()
     combo = scorer.multiplier
 
-func _record_marks(dt: float) -> void:
-    if park != null and park.air.height > 0.04:
-        had_skid = false
+func _break_skid_stroke() -> void:
+    had_skid = false
+    skid_clock = 0.0
+    skid_last_tick = Vector2.INF
+    skid_last_sample = Vector2.INF
+    if is_instance_valid(skid_node):
+        skid_node.break_stroke()
+
+func _clear_tyre_marks() -> void:
+    _break_skid_stroke()
+    if is_instance_valid(skid_node):
+        skid_node.clear_marks()
+
+func _tyres_slipping(handbrake: float) -> bool:
+    # Task 04 is the source of truth when integrated: drive_tick has already
+    # updated its read-only slip. Pinned v0.1.62 fallback is the same rule.
+    if sfx != null and sfx.has_method("is_tyre_slipping"):
+        return bool(sfx.call("is_tyre_slipping"))
+    return SKID_RIBBONS.legacy_slip(model.speed_kmh(),model.drift_angle,handbrake) >= SKID_RIBBONS.SLIP_THRESHOLD
+
+func _record_marks(dt: float, handbrake: float, info: Dictionary,
+        previous_position: Vector2, collided: bool) -> void:
+    # Check eligibility every physics tick, not just when emitting geometry.
+    if collided or offroad or model.speed_mps() < 0.25 or not _tyres_slipping(handbrake):
+        _break_skid_stroke()
         return
+    if park != null and (park.air.airborne or park.air.height > 0.04 or track.stunt_deck >= 0):
+        _break_skid_stroke()
+        return
+    if park == null and float(info["distance"]) > float(info["width"]):
+        _break_skid_stroke()
+        return
+    # A reset between ticks, or an implausible movement inside this tick,
+    # must never connect old rubber to the new position.
+    if (skid_last_tick.is_finite() and previous_position.distance_to(skid_last_tick) > 0.25) or model.position.distance_to(previous_position) > maxf(1.0,model.speed_mps()*dt*2.0):
+        _break_skid_stroke()
+    if not had_skid:
+        skid_node.break_stroke()
+    skid_last_tick = model.position
     skid_clock += dt
-    if skid_clock < 0.07:
+    var first := not skid_last_sample.is_finite()
+    var distance: float = 0.0 if first else skid_last_sample.distance_to(model.position)
+    if not first and distance < 0.40 and (skid_clock < 0.05 or distance < 0.15):
         return
     skid_clock = 0.0
-    if not model.is_drifting() or offroad:
-        had_skid = false
-        return
+    skid_last_sample = model.position
     var p: Vector2 = model.position-model.forward()*1.22*RACE_CAR_SCALE
     var left_p: Vector2 = p-model.right()*0.80*RACE_CAR_SCALE
     var right_p: Vector2 = p+model.right()*0.80*RACE_CAR_SCALE
-    if had_skid:
-        skid_segments.append(PackedVector2Array([last_left,left_p]))
-        skid_segments.append(PackedVector2Array([last_right,right_p]))
-        skid_heights.append(road_y)
-        skid_heights.append(road_y)
-        while skid_segments.size()>700:
-            skid_segments.pop_front()
-            skid_heights.pop_front()
-        _refresh_skid_mesh()
-    last_left = left_p
-    last_right = right_p
-    had_skid = true
-
-func _refresh_skid_mesh() -> void:
-    skid_mesh.clear_surfaces()
-    if skid_segments.is_empty():
-        return
-    skid_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,skid_material)
-    for si in range(skid_segments.size()):
-        var line: PackedVector2Array = skid_segments[si]
-        var sy: float = 0.08+(skid_heights[si] if si < skid_heights.size() else 0.0)
-        var a: Vector2 = line[0]
-        var b: Vector2 = line[1]
-        var delta: Vector2 = b-a
-        if delta.length_squared() < 0.0001:
-            continue
-        var n: Vector2 = Vector2(-delta.y,delta.x).normalized()*SKID_HALF_WIDTH
-        # The oldest marks are a little lighter (they wear off); u runs across.
-        var age: float = float(si)/float(maxi(skid_segments.size()-1,1))
-        var tone := Color(1,1,1,lerpf(0.85,1.0,age))
-        var corners: Array = [[a-n,0.0],[b-n,0.0],[a+n,1.0],[a+n,1.0],[b-n,0.0],[b+n,1.0]]
-        for corner in corners:
-            var p: Vector2 = corner[0]
-            skid_mesh.surface_set_normal(Vector3.UP)
-            skid_mesh.surface_set_uv(Vector2(float(corner[1]),0.0))
-            skid_mesh.surface_set_color(tone)
-            skid_mesh.surface_add_vertex(Vector3(p.x,sy,p.y))
-    skid_mesh.surface_end()
+    had_skid = skid_node.sample_pair(track,park != null,int(info["index"]),left_p,right_p)
+    if not had_skid:
+        _break_skid_stroke()
 
 func _update_visuals() -> void:
     if car_root == null:
@@ -1176,6 +1176,7 @@ func _park_toggle_tutorial() -> void:
 func _restart() -> void:
     if park != null and net != null:
         park.recover_vehicle()
+        _clear_tyre_marks()
         if paused:
             _toggle_pause()
         _update_visuals()
@@ -1230,11 +1231,7 @@ func _reset_run() -> void:
     paused = false
     finished = false
     offroad = false
-    skid_segments.clear()
-    skid_heights.clear()
-    skid_mesh.clear_surfaces()
-    skid_clock = 0.0
-    had_skid = false
+    _clear_tyre_marks()
     collision_cooldown = 0.0
     camera_shake_strength = 0.0
     camera_velocity_lead = Vector3.ZERO
