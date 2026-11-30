@@ -4,7 +4,6 @@ extends Node3D
 const SHADER = preload("res://assets/shaders/skid_marks.gdshader")
 const PARK_LAYOUT = preload("res://scripts/park/park_layout.gd")
 const HALF_WIDTH: float = 0.15
-const SLIP_THRESHOLD: float = 2.0/30.0
 const PAIRS_PER_CHUNK: int = 24
 const MAX_CHUNKS: int = 15
 const MIN_STEP: float = 0.025
@@ -36,12 +35,6 @@ var update_count: int = 0
 var update_usec_total: int = 0
 var update_usec_max: int = 0
 var last_rebuilt_vertices: int = 0
-
-static func legacy_slip(speed_kmh: float, angle: float, handbrake: float) -> float:
-    var slip: float = clampf((absf(angle)-8.0)/30.0,0.0,1.0)
-    if handbrake > 0.45 and speed_kmh > 10.0:
-        slip = maxf(slip,0.6)
-    return slip
 
 func break_stroke() -> void:
     last_left = Vector2.INF

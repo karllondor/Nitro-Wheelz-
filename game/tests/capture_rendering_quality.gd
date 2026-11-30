@@ -22,7 +22,7 @@ extends SceneTree
 ## and a JSON manifest with the effective renderer settings, car screen rect, cascade
 ## geometry and RenderingServer counters (visible and shadow passes) plus frame times.
 ## Frame times under xvfb/llvmpipe are SOFTWARE rendering, never phone/GPU evidence.
-## Optional: TREES=1 (tree sun shadows), PROFILE=<SUN SHADOW QUALITY option name or index>,
+## Optional: TREES=1 (tree sun shadows), PROFILE=<RENDER QUALITY option name or index>,
 ## QUICK=1 (reference views only), BENCH_FRAMES (default 24).
 const BUILDER = preload("res://scenes/terrain_builder.tscn")
 const TT = preload("res://scripts/world/terrain/terrain_track.gd")
@@ -75,7 +75,7 @@ func _run() -> void:
     # OVERLAYS=1: DEVELOPER touch diagnostics + audio debug overlays (their cost).
     DEV.set_value("developer", "touch_diagnostics", OS.get_environment("OVERLAYS") == "1")
     DEV.set_value("developer", "audio_debug", OS.get_environment("OVERLAYS") == "1")
-    # PROFILE: a DEVELOPER > SUN SHADOW QUALITY option, by name ("SOFT + 4096", "AUTO",
+    # PROFILE: a DEVELOPER > RENDER QUALITY option, by name ("SOFT + 4096", "AUTO",
     # "HIGH" ...) or index; unset = whatever user://nitro_dev.cfg holds (default AUTO).
     var profile := OS.get_environment("PROFILE")
     if profile != "":
@@ -143,9 +143,12 @@ func _run() -> void:
     var quick := OS.get_environment("QUICK") == "1"
     var shots := {}
     for cam in cams:
-        var mode := 1 if cam == "chase" else 0
-        if race.camera_mode != mode:
-            race._toggle_camera()
+        var mode: int = ["top","chase","chase-close"].find(cam)
+        if mode < 0:
+            printerr("FAIL: unknown capture camera " + str(cam))
+            quit(1)
+            return
+        race.set_camera_mode(mode,false)
         for preset in presets:
             race._apply_time_of_day(preset)
             sun = race.race_environment._sun
@@ -153,8 +156,8 @@ func _run() -> void:
             race._snap_cameras()
             _overrides()
             var key := "%s-%s" % [cam, TIME.LABELS[preset].to_lower().replace(" ", "-")]
-            var info := _sun_info(race.chase if mode == 1 else race.overhead)
-            info["car_rect"] = _car_rect(race.chase if mode == 1 else race.overhead)
+            var info := _sun_info(race.chase if mode != 0 else race.overhead)
+            info["car_rect"] = _car_rect(race.chase if mode != 0 else race.overhead)
             await _pair(key)
             info["bench"] = await _bench()
             await _far(key, mode)
@@ -363,12 +366,12 @@ func _bench() -> Dictionary:
     return r
 
 func _nudges(key: String, mode: int) -> void:
-    var cam: Camera3D = race.chase if mode == 1 else race.overhead
+    var cam: Camera3D = race.chase if mode != 0 else race.overhead
     var pos := cam.position
     var fov := cam.fov
     var size := cam.size
     for n in range(1, NUDGES + 1):
-        if mode == 1:
+        if mode != 0:
             cam.fov = fov + 0.005 * n
         else:
             cam.size = size + 0.005 * n
@@ -400,7 +403,7 @@ func _far(key: String, mode: int) -> void:
     _overrides()
 
 func _motion(key: String, mode: int) -> void:
-    var cam: Camera3D = race.chase if mode == 1 else race.overhead
+    var cam: Camera3D = race.chase if mode != 0 else race.overhead
     var car_start: Vector3 = race.car_root.position
     var cam_start: Vector3 = cam.position
     var forward := Vector3(car_start.x - cam_start.x, 0.0, car_start.z - cam_start.z).normalized()
@@ -420,7 +423,7 @@ func _zoom(key: String, mode: int) -> void:
     var env = race.race_environment
     for n in ZOOM_STEPS:
         var t := float(n) / float(ZOOM_STEPS - 1)
-        if mode == 1:
+        if mode != 0:
             race.chase.fov = lerpf(75.5, race.CHASE_FOV_WIDEST, t)
             env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
         else:

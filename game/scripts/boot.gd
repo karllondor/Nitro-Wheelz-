@@ -531,7 +531,7 @@ static func overlays_off() -> void:
 
 func _dev_page() -> void:
     _title("DEVELOPER")
-    # Compact desktop / Web: the many switches sit in two columns so the page does not need a scroll bar.
+    # Compact desktop / Web: keep two columns where the captions fit.
     _into = _grid(page) if compact else null
     var on: PackedStringArray = active_overlays()
     var ov: Button = _big("DIAGNOSTIC OVERLAYS: "+(" + ".join(on)+" ON\nTAP TO TURN ALL OFF" if not on.is_empty() else "ALL OFF"),func():
@@ -596,13 +596,21 @@ func _dev_page() -> void:
         show_page("dev"))
     wind_b.name = "Vegetation wind"
     STYLE.style_button(wind_b,ui_unit,wind_i != 0)
+    var terrain = preload("res://scripts/world/terrain/terrain_world.gd")
+    var walls: String = terrain.retaining_wall_mode()
+    var wall_b: Button = _big("RETAINING WALLS: "+walls.to_upper()+"\nNEXT TERRAIN LOAD",func():
+        var next: int = (terrain.WALL_MODES.find(walls)+1)%terrain.WALL_MODES.size()
+        load("res://scripts/dev_settings.gd").set_value("developer","retaining_walls",terrain.WALL_MODES[next])
+        show_page("dev"))
+    wall_b.name = "Retaining walls"
+    STYLE.style_button(wall_b,ui_unit,walls != "all")
     # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
     var env = load("res://scripts/lighting/race_environment.gd")
     var sq: int = env.shadow_quality()
-    var sq_b: Button = _big("SUN SHADOW QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\nNEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS",func():
+    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\nNEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS",func():
         load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
         show_page("dev"))
-    sq_b.name = "Sun shadow quality"
+    sq_b.name = "Render quality"
     STYLE.style_button(sq_b,ui_unit,sq != 0)
     var ts: bool = env.tree_shadows()
     var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
@@ -649,6 +657,8 @@ func _dev_page() -> void:
         show_page("dev"))
     iso_b.name = "Drift layer isolation"
     STYLE.style_button(iso_b,ui_unit,hidden != "off")
+    if _into is GridContainer and _into.get_combined_minimum_size().x+30.0*ui_unit > get_viewport_rect().size.x:
+        (_into as GridContainer).columns = 1
     _into = null
     # v0.1.54: the last system BACK events (kept across restarts) so a phone report can say what happened.
     var nav: Node = get_tree().root.get_node_or_null("AndroidBack")

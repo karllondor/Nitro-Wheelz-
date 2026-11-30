@@ -19,6 +19,9 @@ boot_splash/use_filter=true
 Music="*res://scripts/audio/music_player.gd"
 AndroidBack="*res://scripts/ui/android_back.gd"
 
+[audio]
+driver/output_latency.web=150
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

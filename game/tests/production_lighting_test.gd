@@ -34,7 +34,7 @@ func _run() -> void:
     race.park.damage.parts[0].set_mounts(1)
     var bumper: MeshInstance3D = race.park.damage.parts[0].mesh
     var bumper_pose := bumper.transform
-    race._toggle_camera()
+    race.set_camera_mode(1,false)
     race._toggle_pause()
     var picker: HBoxContainer = race.pause_menu.find_child("TIME OF DAY", true, false)
     var modes: HBoxContainer = race.pause_menu.find_child("VEHICLE LIGHTS", true, false)
@@ -179,8 +179,7 @@ func _check_shadow_fit(race) -> void:
     var view: Vector2 = race.get_viewport().get_visible_rect().size
     var aspect: float = view.x / view.y
     var radii := {}
-    if race.camera_mode != 1:
-        race._toggle_camera()
+    race.set_camera_mode(1,false)
     for fov in [75.5, 78.0, 80.5, 83.5]:
         race.chase.fov = fov
         race._update_camera_view(0.0)
@@ -193,7 +192,17 @@ func _check_shadow_fit(race) -> void:
         "chase sun cascades keep their size while the FOV zooms %s" % radii)
     _check(is_equal_approx(sun.directional_shadow_max_distance, race.race_environment.chase_range()) or race.chase.fov != 83.5,
         "widest chase lens keeps the option's shadow range (%.1f m)" % race.race_environment.chase_range())
-    race._toggle_camera()
+    race.set_camera_mode(2,false)
+    for fov in [69.0,77.0]:
+        race.chase.fov = fov
+        race._update_camera_view(0.0)
+        var near: float = race.chase.near
+        var far: float = sun.directional_shadow_max_distance
+        var split: float = near+sun.directional_shadow_split_1*(far-near)
+        var close_radii := Vector2(_cascade_radius(race.chase,aspect,near,split),_cascade_radius(race.chase,aspect,near,far))
+        _check(race.get_viewport().get_camera_3d() == race.chase and close_radii.distance_to(radii[83.5]) < 0.4,
+            "CHASE CLOSE keeps the calibrated chase cascade sizes at %.1f degrees" % fov)
+    race.set_camera_mode(0,false)
     var top := []
     for size in [62.0, 75.1, 86.4, 120.0]:
         race.overhead.size = size

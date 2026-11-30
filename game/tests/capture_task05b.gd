@@ -88,7 +88,7 @@ func _capture(label: String, path: String) -> void:
         race.model.reset(point, heading)
         race.model.velocity = tangent * 12.0
         race.sfx.drive_tick(43.2, 0.0, 0.0, 0.8, false, STEP / 12.0)
-        race._record_marks(STEP / 12.0, 0.8, track.sample_info(point), previous, false)
+        race._record_marks(STEP / 12.0, track.sample_info(point), previous, false)
     var marks = race.skid_node
     var grade := (track.road_height_at(points[SAMPLES - 1]) - track.road_height_at(points[0])) / (STEP * (SAMPLES - 1))
     print("CAPTURE %s track=%s station=%.3f grade=%.3f updates=%d mean_us=%.2f max_us=%d triangles=%d chunks=%d last_vertices=%d" % [

@@ -286,6 +286,33 @@ func _run() -> void:
             if e2 < need - 0.01:
                 _fail("%s: ESSENTIAL kept a %.2f m %s wall" % [spec2[0], e2, wp2["kind"]])
                 return
+        var wo: NitroTerrainWorld = _world(spec2[0],spec2[1],spec2[2],"off")
+        var co := wo.structure_counts()
+        if not wo.wall_points.is_empty() or not wo.wall_segments.is_empty() \
+                or int(co["retaining_wall_triangles"]) != 0 or co["cut_wall_m"] != 0.0 or co["fill_wall_m"] != 0.0:
+            _fail("%s: OFF left retaining wall geometry" % spec2[0])
+            return
+        if co["bridge_m"] != counts["bridge_m"] or co["pier"] != counts["pier"] or co["cliff_wall_m"] != counts["cliff_wall_m"]:
+            _fail("%s: OFF changed bridge decks, piers or cliff protection" % spec2[0])
+            return
+        if wo.field.height == wa.field.height or wo.road["heights"] != wa.road["heights"]:
+            _fail("%s: OFF must grade the terrain while preserving the road elevation profile" % spec2[0])
+            return
+        var highest := -INF
+        for i in wo.road["samples"].size():
+            var centre: Vector2 = wo.road["samples"][i]
+            var across := wo.PROFILE._normal(wo.road["samples"],i,true)
+            var road_h: float = wo.road["heights"][i]
+            for fraction in [-0.9,0.0,0.9]:
+                var p: Vector2 = centre+across*float(wo.road["halfwidths"][i])*fraction
+                highest = maxf(highest,wo.height_at(p.x,p.y)-road_h)
+        if highest >= 0.05:
+            _fail("%s: OFF terrace rises %.2f m above the road datum" % [spec2[0],highest])
+            return
+        report.append("%s retaining triangles ALL/ESSENTIAL/OFF %d/%d/%d, road clearance >= %.2f m; vegetation: %d/%d/%d trees"
+            % [spec2[0],counts["retaining_wall_triangles"],ce["retaining_wall_triangles"],co["retaining_wall_triangles"],
+                0.05-highest,wa.scenery.counts["trees_total"],we.scenery.counts["trees_total"],wo.scenery.counts["trees_total"]])
+        wo.queue_free()
         wall_rep.append("%s s%d: cut %.0f m + fill %.0f m in %d runs (dropped %d short runs, %d low, %d buried, %d one-sample gaps closed); ESSENTIAL %.0f m, bridges %.0f m / %d piers kept"
             % [spec2[0], spec2[1], counts["cut_wall_m"], counts["fill_wall_m"], counts["wall_runs"], counts["wall_runs_dropped"],
             counts["wall_points_low"], counts["wall_points_buried"], counts["wall_gaps_closed"], ess_m, counts["bridge_m"], counts["pier"]])

@@ -37,10 +37,10 @@ func _run() -> void:
         _check(absf(surface[0].y-1.095)<0.0001,"exact sloped triangle height plus lift")
         _check(surface[1].is_equal_approx(Vector3(0,1,0.2).normalized()),"geometric uphill normal")
     _check(ribbons.sample_surface(road,false,0,Vector2(7,-5)).is_empty(),"reject non-asphalt edge")
-    _check(is_equal_approx(RIBBONS.legacy_slip(20.0,0.0,0.8),0.6),"handbrake uses audio threshold")
-    _check(RIBBONS.legacy_slip(5.0,0.0,0.8)==0.0,"low-speed straight braking is not slip")
-    _check(RIBBONS.legacy_slip(15.0,10.1,0.0)>=RIBBONS.SLIP_THRESHOLD,"drift angle matches Task 04")
-    _check(RIBBONS.legacy_slip(15.0,-15.0,0.0)==RIBBONS.legacy_slip(15.0,15.0,0.0),"signed angle symmetry")
+    _check(is_equal_approx(NitroDriveAudio.tyre_slip_from(20.0,0.0,0.8),0.6),"handbrake uses audio threshold")
+    _check(NitroDriveAudio.tyre_slip_from(5.0,0.0,0.8)==0.0,"low-speed straight braking is not slip")
+    _check(NitroDriveAudio.tyre_slip_from(15.0,10.1,0.0)>=NitroDriveAudio.SLIP_MARK_THRESHOLD,"drift angle matches Task 04")
+    _check(NitroDriveAudio.tyre_slip_from(15.0,-15.0,0.0)==NitroDriveAudio.tyre_slip_from(15.0,15.0,0.0),"signed angle symmetry")
     # Three samples form two joined quads per wheel; compare the EXACT shared
     # positions across the turn, not just the nominal centreline.
     ribbons.sample_pair(road,false,0,Vector2(-1,-1),Vector2(1,-1))
@@ -193,7 +193,7 @@ func _run() -> void:
         var prev: Vector2 = race.model.position
         race.model.position += Vector2(0,-0.5)
         race.sfx.drive_tick(36.0,0.0,0.0,0.8,false,0.05)
-        race._record_marks(0.05,0.8,race.track.sample_info(race.model.position),prev,false)
+        race._record_marks(0.05,race.track.sample_info(race.model.position),prev,false)
     _check(marks.triangle_count()>0,"handbrake marks independent of scoring")
     var pre_pause_count: int = marks.triangle_count()
     race._toggle_pause()
@@ -203,11 +203,11 @@ func _run() -> void:
     var before_resume: Vector2 = race.model.position
     race.model.position += Vector2(0,-0.5)
     race.sfx.drive_tick(36.0,0.0,0.0,0.8,false,0.05)
-    race._record_marks(0.05,0.8,race.track.sample_info(race.model.position),before_resume,false)
+    race._record_marks(0.05,race.track.sample_info(race.model.position),before_resume,false)
     _check(marks.triangle_count() == pre_pause_count,
         "first sample after resume cannot connect across the pause")
     race.sfx.drive_tick(36.0,0.0,0.0,0.0,false,0.05)
-    race._record_marks(0.05,0.0,race.track.sample_info(race.model.position),race.model.position,false)
+    race._record_marks(0.05,race.track.sample_info(race.model.position),race.model.position,false)
     _check(not race.had_skid,"loss of slip breaks the ribbon immediately")
     race._toggle_pause()
     race._toggle_pause()

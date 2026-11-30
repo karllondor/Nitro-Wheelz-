@@ -178,6 +178,9 @@ func _run() -> void:
         _fail(err)
         return
     # ---- the live race scene (PC and Web profile)
+    var preference: String = "user://nitro_camera.cfg"
+    var had_preference := FileAccess.file_exists(preference)
+    var previous_preference := FileAccess.get_file_as_bytes(preference) if had_preference else PackedByteArray()
     for profile in ["pc","web"]:
         STYLE.profile_override = profile
         var race: Node3D = RACE.instantiate()
@@ -202,11 +205,21 @@ func _run() -> void:
                 return
         # real mouse clicks at the button centres (window coordinates)
         var old_camera: int = int(race.get("camera_mode"))
-        _click(Rect2(m["camera"]).get_center())
-        await process_frame
-        await process_frame
-        if int(race.get("camera_mode")) == old_camera:
-            _fail(profile+": a mouse click on CAMERA did not switch the camera")
+        for step in range(1,4):
+            _click(Rect2(m["camera"]).get_center())
+            await process_frame
+            await process_frame
+            if int(race.get("camera_mode")) != (old_camera+step)%3:
+                _fail(profile+": a mouse click on CAMERA did not advance the three-mode cycle")
+                return
+        var key := InputEventKey.new()
+        key.physical_keycode = KEY_C
+        key.pressed = true
+        root.push_input(key)
+        key.pressed = false
+        root.push_input(key)
+        if int(race.get("camera_mode")) != (old_camera+1)%3:
+            _fail(profile+": C did not advance the camera")
             return
         _click(Rect2(m["pause"]).get_center())
         await process_frame
@@ -228,6 +241,19 @@ func _run() -> void:
             return
         race.queue_free()
         await process_frame
+        var reopened: Node3D = RACE.instantiate()
+        root.add_child(reopened)
+        if int(reopened.get("camera_mode")) != (old_camera+1)%3:
+            _fail(profile+": reopening the race did not restore the camera preference")
+            return
+        reopened.queue_free()
+        await process_frame
+    if had_preference:
+        var file := FileAccess.open(preference,FileAccess.WRITE)
+        file.store_buffer(previous_preference)
+        file.close()
+    else:
+        DirAccess.remove_absolute(preference)
     STYLE.profile_override = ""
     print("PASS: desktop/Web HUD layout on %d real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score+CAMERA+PAUSE TR / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, live mouse clicks on CAMERA and PAUSE, Android layout byte-identical to v0.1.62" % WINDOWS.size())
     print("NOT RUN: physical mouse, Android touchscreen, actual browser, 60 fps feel")

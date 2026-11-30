@@ -22,7 +22,7 @@ func _run() -> void:
     var cfg := ConfigFile.new()
     cfg.load(DEV.PATH)
     var had_option := cfg.has_section_key("developer", "shadow_quality")
-    var old_option: Variant = cfg.get_value("developer", "shadow_quality", null)
+    var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
     _render_scale()
     _mipmaps()

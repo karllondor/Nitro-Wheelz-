@@ -12,6 +12,8 @@ const STYLE = preload("res://scripts/ui/hud_style.gd")
 const BOOT = preload("res://scenes/boot.tscn")
 const GARAGE = preload("res://scenes/garage.tscn")
 const PAUSE = preload("res://scripts/ui/race_pause.gd")
+const TERRAIN = preload("res://scripts/world/terrain/terrain_world.gd")
+const ENV = preload("res://scripts/lighting/race_environment.gd")
 const WINDOWS: Array[Vector2i] = [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(800,600),Vector2i(768,900)]
 const PAGES: Array[String] = ["main","drive","setup","settings","dev","build","park","profile"]
 ## Short pages must fit the window without a scroll bar (height of the window in real pixels from which this is demanded).
@@ -214,6 +216,27 @@ func _input_checks(profile: String) -> String:
     var focused: StyleBox = drive.get_theme_stylebox("focus")
     if normal == focused or not (focused is StyleBoxFlat) or (focused as StyleBoxFlat).border_color != STYLE.PINK:
         return profile+": the focused button needs the accent-colour focus style"
+    menu.call("show_page","dev")
+    var wall_mode := TERRAIN.retaining_wall_mode()
+    var wall_start: int = TERRAIN.WALL_MODES.find(wall_mode)
+    for step in range(TERRAIN.WALL_MODES.size()):
+        var wall: Button = menu.find_child("Retaining walls",true,false)
+        var expected: String = TERRAIN.WALL_MODES[(wall_start+step)%TERRAIN.WALL_MODES.size()]
+        var terrain := TERRAIN.new().setup({})
+        var applied: String = terrain.wall_mode
+        terrain.free()
+        if wall == null or not wall.text.begins_with("RETAINING WALLS: "+expected.to_upper()) \
+                or applied != expected:
+            return profile+": terrain mode did not match the Developer setting "+expected
+        wall.pressed.emit()
+    var quality_start: int = ENV.shadow_quality()
+    for step in range(ENV.SHADOW_QUALITY_NAMES.size()):
+        var quality: Button = menu.find_child("Render quality",true,false)
+        var selected := (quality_start+step)%ENV.SHADOW_QUALITY_NAMES.size()
+        if quality == null or not quality.text.begins_with("RENDER QUALITY: "+ENV.SHADOW_QUALITY_NAMES[selected]) \
+                or ENV.shadow_quality() != selected:
+            return profile+": render quality did not match the Developer setting"
+        quality.pressed.emit()
     menu.queue_free()
     await _frames(2)
     return ""

@@ -15,14 +15,11 @@ func _run() -> void:
             _fail("Fuji did not enter the asynchronous loading path")
             return
         var sfx: NitroDriveAudio = race.sfx
-        var explicit_activation := sfx.has_method("is_active")
-
         _press_pause()
         if not hold:
             _press_pause()
         while not race.track.pending_terrain.is_empty():
-            var idle := not bool(sfx.call("is_active")) if explicit_activation else sfx.synth_player.stream_paused
-            if not idle:
+            if sfx.is_active():
                 _fail("pause input started engine playback during loading")
                 return
             await get_tree().process_frame
@@ -30,7 +27,7 @@ func _run() -> void:
         if race.paused != hold or sfx.synth_player.stream_paused != hold:
             _fail("audio pause no longer matches the race when terrain becomes ready")
             return
-        if explicit_activation and not bool(sfx.call("is_active")):
+        if not sfx.is_active():
             _fail("configured engine did not activate at readiness")
             return
         if hold:

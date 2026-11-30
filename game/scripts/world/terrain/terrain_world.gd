@@ -45,7 +45,7 @@ const WALL_BURIED_SHARE: float = 0.55
 const WALL_ESSENTIAL_CUT_M: float = 3.5
 const WALL_ESSENTIAL_FILL_M: float = 3.0
 const WALL_CELL_M: float = 32.0
-const WALL_MODES: Array[String] = ["all","essential"]
+const WALL_MODES: Array[String] = ["all","essential","off"]
 
 var desc: Dictionary = {}
 var field: NitroTerrainField
@@ -64,8 +64,8 @@ var scenery_range: float = 0.0
 ## Urban: distance of each terrain vertex from the road edge (street paint
 ## mask; INF = far from the road).
 var road_gap: PackedFloat32Array = PackedFloat32Array()
-## "all" (validated walls, the default) or "essential" (tall walls only).
-## From the descriptor ("retaining_walls") or developer/retaining_walls.
+## The Developer setting applies to the next world unless its descriptor
+## specifies a mode for this build.
 var wall_mode: String = "all"
 ## Built wall lines: [Vector2 a, Vector2 b] (XZ), and a 32 m spatial hash of
 ## them so scenery keeps trees / rocks clear of the walls.
@@ -80,10 +80,14 @@ func setup(descriptor: Dictionary) -> NitroTerrainWorld:
     desc["archetype"] = arch
     desc["country"] = str(CAT.info(arch)["country"])
     field = FIELD.new(arch,int(desc.get("terrain_seed",1)))
-    wall_mode = str(desc.get("retaining_walls",DEV_SETTINGS.get_value("developer","retaining_walls","all")))
-    if not WALL_MODES.has(wall_mode):
-        wall_mode = "all"
+    wall_mode = _valid_wall_mode(str(desc.get("retaining_walls",retaining_wall_mode())))
     return self
+
+static func retaining_wall_mode() -> String:
+    return _valid_wall_mode(str(DEV_SETTINGS.get_value("developer","retaining_walls","all")))
+
+static func _valid_wall_mode(mode: String) -> String:
+    return mode if WALL_MODES.has(mode) else WALL_MODES[0]
 
 func descriptor() -> Dictionary:
     return desc.duplicate(true)
@@ -352,11 +356,11 @@ func _deform() -> void:
             var t2: float = d2-core
             var dz: float = orig-road_h
             if dz > 0.0:
-                var wall: float = minf(dz,7.0) if c == 2 and (wall_mode != "essential" or dz >= WALL_ESSENTIAL_CUT_M) else 0.0
+                var wall: float = minf(dz,7.0) if c == 2 and _retains_grade(dz,WALL_ESSENTIAL_CUT_M) else 0.0
                 var slope: float = 1.6 if rocky else 1.25
                 tgt = road_h+minf(dz,wall+t2*slope)
             else:
-                var wall2: float = minf(-dz,5.5) if c == 3 and (wall_mode != "essential" or -dz >= WALL_ESSENTIAL_FILL_M) else 0.0
+                var wall2: float = minf(-dz,5.5) if c == 3 and _retains_grade(-dz,WALL_ESSENTIAL_FILL_M) else 0.0
                 tgt = road_h-minf(-dz,wall2+t2*0.75)
         h[k] = tgt
     # Start / finish pads of open routes: flat at the pad level, cut / fill
@@ -887,7 +891,7 @@ func _build_structures() -> void:
             wall_col = Color(0.46,0.46,0.46)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var count: Dictionary = {"cut_wall_m":0.0,"fill_wall_m":0.0,"bridge_m":0.0,"pier":0,"cliff_wall_m":0.0,
+    var count: Dictionary = {"cut_wall_m":0.0,"fill_wall_m":0.0,"retaining_wall_triangles":0,"bridge_m":0.0,"pier":0,"cliff_wall_m":0.0,
         "wall_runs":0,"wall_runs_dropped":0,"wall_points_low":0,"wall_points_buried":0,"wall_points_nonessential":0,
         "wall_gaps_closed":0,"wall_mode":wall_mode}
     var nrms: Array[Vector2] = []
@@ -928,6 +932,7 @@ func _build_structures() -> void:
                 var key: String = "cut_wall_m" if kind == "cut" else ("fill_wall_m" if kind == "fill" else "cliff_wall_m")
                 count[key] = float(count[key])+Vector3(prev["top"]).distance_to(cur["top"])
                 if kind != "cliff":
+                    count["retaining_wall_triangles"] += 4 # Face and coping, two triangles each.
                     _add_wall_segment(Vector2(prev["top"].x,prev["top"].z),Vector2(cur["top"].x,cur["top"].z))
             if kind != "cliff":
                 for r_i in run:
@@ -983,6 +988,9 @@ func _build_structures() -> void:
     structures.add_child(node)
     structures.set_meta("counts",count)
 
+func _retains_grade(height: float, essential_min: float) -> bool:
+    return wall_mode == "all" or (wall_mode == "essential" and height >= essential_min)
+
 ## One wall vertex pair for sample i on one side, or {} when that side
 ## needs no wall. Cut walls stand at the end of the flat bench and hold the
 ## cut slope; fill walls stand under the bench edge; cliff walls are low
@@ -998,6 +1006,8 @@ func _wall_point(samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloa
     var core: float = hw[i]+BENCH_M
     var nrm: Vector2 = nrms[i]*side
     var road_y: float = rh[i]-ROAD_SINK
+    if wall_mode == "off" and (c == 2 or c == 3):
+        return {}
     if c == 2 and cut_edge_m >= 0.0:
         core = hw[i]+cut_edge_m
     var p: Vector2 = samples[i]+nrm*core

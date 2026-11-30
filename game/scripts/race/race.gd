@@ -153,16 +153,10 @@ func _ready() -> void:
     _make_car()
     sfx = AUDIO.new()
     sfx.name = "Car audio"
-    # Compatible with the pinned base and Task 04's additive activation API.
-    if sfx.has_method("activate"):
-        sfx.set("auto_activate",false)
+    sfx.auto_activate = false
     add_child(sfx)
-    if not sfx.has_method("activate"):
-        sfx.pause_audio(true)
     # Engine sound follows the car's profile (Lada I4 / RYU-32 V8).
-    if sfx.synth != null:
-        var car_variant: String = CARS.selected()
-        sfx.synth.apply_profile(CARS.engine(car_variant))
+    sfx.configure_engine(CARS.engine(CARS.selected()))
     # DEVELOPER audio diagnostics overlay (off by default, not part of the HUD).
     if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
         var dbg_layer := CanvasLayer.new()
@@ -203,10 +197,7 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
-    if sfx.has_method("activate"):
-        sfx.call("activate")
-    else:
-        sfx.pause_audio(paused)
+    sfx.activate()
     if net != null:
         net.report_scene_ready()
 
@@ -589,7 +580,7 @@ func _physics_process(delta: float) -> void:
         car_y_vel = 0.0
     _update_chase_occlusion()
     if shared_park:
-        _record_marks(delta,handbrake,info,previous_position,bool(collision["hit"]))
+        _record_marks(delta,info,previous_position,bool(collision["hit"]))
         _update_visuals()
         return
     _lap_logic(float(info["progress"]),Vector2(info["tangent"]),delta)
@@ -610,7 +601,7 @@ func _physics_process(delta: float) -> void:
         combo=scorer.multiplier
     else:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
-    _record_marks(delta,handbrake,info,previous_position,bool(collision["hit"]))
+    _record_marks(delta,info,previous_position,bool(collision["hit"]))
     _update_visuals()
     if finished and not results_open:
         _show_results()
@@ -755,17 +746,10 @@ func _clear_tyre_marks() -> void:
     if is_instance_valid(skid_node):
         skid_node.clear_marks()
 
-func _tyres_slipping(handbrake: float) -> bool:
-    # Task 04 is the source of truth when integrated: drive_tick has already
-    # updated its read-only slip. Pinned v0.1.62 fallback is the same rule.
-    if sfx != null and sfx.has_method("is_tyre_slipping"):
-        return bool(sfx.call("is_tyre_slipping"))
-    return SKID_RIBBONS.legacy_slip(model.speed_kmh(),model.drift_angle,handbrake) >= SKID_RIBBONS.SLIP_THRESHOLD
-
-func _record_marks(dt: float, handbrake: float, info: Dictionary,
+func _record_marks(dt: float, info: Dictionary,
         previous_position: Vector2, collided: bool) -> void:
     # Check eligibility every physics tick, not just when emitting geometry.
-    if collided or offroad or model.speed_mps() < 0.25 or not _tyres_slipping(handbrake):
+    if collided or offroad or model.speed_mps() < 0.25 or not sfx.is_tyre_slipping():
         _break_skid_stroke()
         return
     if park != null and (park.air.airborne or park.air.height > 0.04 or park.air.deck >= 0):
@@ -1084,9 +1068,7 @@ func _toggle_pause() -> void:
     if finished:
         return
     paused = not paused
-    # Legacy audio is held paused until terrain is ready. Task 04 holds
-    # playback in its configured state and honours pause across activation.
-    if sfx != null and (sfx.has_method("activate") or track.pending_terrain.is_empty()):
+    if sfx != null:
         sfx.pause_audio(paused)
     if paused:
         _break_skid_stroke()
