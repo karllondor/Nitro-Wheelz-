@@ -435,7 +435,7 @@ func _make_tyre_marks() -> void:
     skid_node = SKID_RIBBONS.new()
     skid_node.name = "Persistent skid marks"
     add_child(skid_node)
-    if park != null or (track.has_method("is_park") and track.is_park()):
+    if track.has_method("is_park") and track.is_park():
         skid_node.cache_park_surface(track)
 
 func _local_best_score(id: String) -> int:
@@ -493,7 +493,7 @@ func _make_ui() -> void:
     touch.visible = HUD_STYLE.platform_profile() == "mobile"
     # Keep input processing active for synthetic touch / Park tutorials even
     # on desktop. Visibility controls drawing, not touchscreen event routing.
-    touch.camera_requested.connect(_toggle_camera)
+    touch.camera_requested.connect(_on_camera_requested)
     touch.pause_requested.connect(_toggle_pause)
     touch.restart_requested.connect(_restart)
     touch.menu_requested.connect(func():get_tree().change_scene_to_file("res://scenes/boot.tscn"))
@@ -504,7 +504,7 @@ func _make_ui() -> void:
     touch_layer.add_child(desktop_actions)
     desktop_actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     desktop_actions.visible = HUD_STYLE.platform_profile() != "mobile"
-    desktop_actions.camera_requested.connect(_toggle_camera)
+    desktop_actions.camera_requested.connect(_on_camera_requested)
     desktop_actions.pause_requested.connect(_toggle_pause)
 
 func _physics_process(delta: float) -> void:
@@ -1072,8 +1072,13 @@ func _save_camera_preference(mode: int,path: String = CAMERA_SETTINGS_PATH) -> E
     cfg.set_value("camera","mode",clampi(mode,0,CAMERA_NAMES.size()-1))
     return cfg.save(path)
 
-func _toggle_camera(persist: bool = true) -> void:
+func _toggle_camera(persist: bool = false) -> void:
     set_camera_mode((camera_mode+1)%CAMERA_NAMES.size(),persist)
+
+## Only user actions persist the selection. Programmatic camera changes in
+## gameplay/capture/test tools need not pollute a player's preference.
+func _on_camera_requested() -> void:
+    _toggle_camera(true)
 
 func _toggle_pause() -> void:
     if finished:
@@ -1251,7 +1256,7 @@ func _reset_run() -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("camera_toggle"):
         get_viewport().set_input_as_handled()
-        _toggle_camera()
+        _on_camera_requested()
     elif event.is_action_pressed("game_pause") or event.is_action_pressed("ui_cancel"):
         get_viewport().set_input_as_handled()
         _toggle_pause()

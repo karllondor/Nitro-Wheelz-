@@ -1,6 +1,6 @@
 // Tyre marks: restore the broad v0.1.35 look at 90% of its original opacity.
 // Keep the central 70% of the width solid and feather only the outer edges.
-// Vertex alpha retains the per-chunk age fade; UV.x runs across the mark (0..1).
+// Per-chunk age opacity retains the mild fade; UV.x runs across the mark (0..1).
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
