@@ -10,7 +10,7 @@ extends SceneTree
 ## "Touge Circuit" reproduction used since issue #48), park (Nitro Wheelz Park) or a
 ## res:// track JSON. The car stands at its start; physics, race process, vegetation
 ## sway and cloud drift are frozen so frames differ ONLY by what the harness changes.
-## Both cameras are placed by race._snap_cameras() (deterministic, same pose for every
+## Cameras are placed by race._snap_cameras() (deterministic, same pose for every
 ## build), presets DAY and GOLDEN HOUR (PRESETS=DAY,GOLDEN HOUR to override).
 ## Per camera and preset it writes LIT (sun shadows on) and FLAT (sun shadows off)
 ## frames; the shadow mask is FLAT - LIT, so camera motion cancels out:
@@ -23,7 +23,8 @@ extends SceneTree
 ## geometry and RenderingServer counters (visible and shadow passes) plus frame times.
 ## Frame times under xvfb/llvmpipe are SOFTWARE rendering, never phone/GPU evidence.
 ## Optional: TREES=1 (tree sun shadows), PROFILE=<RENDER QUALITY option name or index>,
-## QUICK=1 (reference views only), BENCH_FRAMES (default 24).
+## QUICK=1 (reference views only), BENCH_FRAMES (default 24),
+## CAMS=top,chase,chase-close (the default captures chase and top).
 const BUILDER = preload("res://scenes/terrain_builder.tscn")
 const TT = preload("res://scripts/world/terrain/terrain_track.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
@@ -415,7 +416,7 @@ func _motion(key: String, mode: int) -> void:
     race.car_root.position = car_start
     cam.position = cam_start
 
-## What race.gd does while the car speeds up: chase FOV 75.5 -> 83.5 deg, top-down
+## What race.gd does while the car speeds up: chase FOV follows the active rig, top-down
 ## size base/1.15 -> base/0.72; the fit (if any) runs for every step like in a race.
 func _zoom(key: String, mode: int) -> void:
     var view: Vector2 = root.get_visible_rect().size
@@ -424,7 +425,7 @@ func _zoom(key: String, mode: int) -> void:
     for n in ZOOM_STEPS:
         var t := float(n) / float(ZOOM_STEPS - 1)
         if mode != 0:
-            race.chase.fov = lerpf(75.5, race.CHASE_FOV_WIDEST, t)
+            race.chase.fov = race._chase_rig(t).z
             env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
         else:
             race.overhead.size = lerpf(race.OVERHEAD_BASE_LANDSCAPE / 1.15, race.OVERHEAD_BASE_LANDSCAPE / 0.72, t)
