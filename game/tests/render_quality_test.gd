@@ -170,7 +170,9 @@ func _race_checks() -> void:
     var legacy_sum := _sum(race)
     var env = race.race_environment
     _check(legacy_bad > 100, "negative control: v0.1.62 walls have UP normals on vertical faces (%d)" % legacy_bad)
-    _check(env.quality_profile() == -1 and env.walls_repaired == 0 and env.textures_mipmapped == 0, "legacy option applies no v0.1.63 fix")
+    _check(env.quality_profile() == -1 and env.walls_repaired == 0 and env.textures_mipmapped == 0 and env.flat_casters_off == 0
+        and (race.track.find_child("Single continuous driving surface", true, false) as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+        "legacy option applies no v0.1.63 fix (the road still casts onto itself)")
     for preset in [TIME.Preset.DAWN, TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
         race._apply_time_of_day(preset)
         _check(is_zero_approx(env._sun.rotation_degrees.z), "legacy sun is not rolled")
@@ -197,6 +199,9 @@ func _race_checks() -> void:
         _check(is_equal_approx(sun.rotation_degrees.z, RQ.SUN_ROLL_DEG) and sun.basis.z.is_equal_approx(direction),
             "%s sun rolled 90 deg about an unchanged direction" % TIME.LABELS[preset])
     var road: MeshInstance3D = race.track.find_child("Single continuous driving surface", true, false)
+    _check(road.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and env.flat_casters_off >= 4
+        and (race.track.find_child("Walls from Track DNA edges", true, false) as GeometryInstance3D).cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+        "flat ground layers stop casting onto themselves (%d), walls still cast" % env.flat_casters_off)
     var pavement: Texture2D = (road.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("pavement")
     if pavement != null and pavement.get_image() != null:
         _check(pavement.get_image().has_mipmaps(), "road pavement texture has mipmaps")

@@ -37,6 +37,16 @@ const FOUR_SPLIT_ENDS: Array[float] = [0.2, 0.45, 0.7]
 ## Wall meshes built with UP normals for unshaded rendering (drift_track.gd).
 const WALL_MESHES: Array[String] = ["Walls from Track DNA edges", "Barrier advertising band"]
 const OUTER_FACE_CLEARANCE := 0.3
+## Ground-hugging layers that cast sun shadows only onto themselves (self-shadow acne
+## on the asphalt) and are drawn into every cascade (their bounds span the track).
+const FLAT_LAYERS: Array[String] = ["Single continuous driving surface", "Site asphalt", "Nitro Wheelz Park paving",
+    "Compacted shoulder", "White edge left", "White edge right"]
+const FLAT_MAX_HEIGHT := 0.08
+
+## True for meshes that should not cast sun shadows (see FLAT_LAYERS): listed layers
+## and any mesh thinner than FLAT_MAX_HEIGHT (start-line tiles, logos, decals).
+static func is_flat_layer(mesh: MeshInstance3D) -> bool:
+    return FLAT_LAYERS.has(str(mesh.name)) or (mesh.mesh != null and mesh.get_aabb().size.y < FLAT_MAX_HEIGHT)
 
 ## Per profile. atlas: directional shadow atlas px (8192 only on desktop builds).
 ## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM

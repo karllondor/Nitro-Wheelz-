@@ -72,6 +72,7 @@ var _track: Node3D
 var _viewport: Viewport
 var walls_repaired := 0
 var textures_mipmapped := 0
+var flat_casters_off := 0
 ## AUTO frame-time fallback state (see _govern).
 var _gov := {}
 static var _quality_changed := false
@@ -100,6 +101,7 @@ func bind(track: Node3D) -> void:
     _viewport = track.get_viewport() if track.is_inside_tree() else null
     walls_repaired = 0
     textures_mipmapped = 0
+    flat_casters_off = 0
     _gov = {"auto": quality_profile() == RQ.Profile.AUTO, "last": 0, "skip_until": 0, "window_us": 0,
         "samples": PackedFloat32Array(), "steps": [], "done": false, "median_ms": 0.0}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
@@ -182,6 +184,7 @@ func describe() -> Dictionary:
     d["option"] = SHADOW_QUALITY_NAMES[shadow_quality()]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
+    d["flat_casters_off"] = flat_casters_off
     d["tree_sun_shadows"] = tree_shadows()
     if not _gov.is_empty() and _gov.auto:
         d["auto_fallback"] = {"steps": _gov.steps, "last_median_ms": _gov.median_ms, "settled": _gov.done}
@@ -321,6 +324,9 @@ func _remember_mesh(mesh: MeshInstance3D) -> void:
         return
     if not _cfg.is_empty() and RQ.WALL_MESHES.has(str(mesh.name)):
         walls_repaired += RQ.repair_wall_normals(mesh, _track)
+    if not _cfg.is_empty() and mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and RQ.is_flat_layer(mesh):
+        mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        flat_casters_off += 1
     if str(mesh.name).begins_with("Vegetation quadrant") or mesh.name in ["Workshop walls and canopy posts", "Parked cars"]:
         _shadow_meshes.append(mesh)
     if mesh.material_override != null:
