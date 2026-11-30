@@ -19,6 +19,7 @@ class_name NitroForestLabScatter
 const F = preload("res://scripts/world/forest_lab/nitro_tree_factory.gd")
 const SETTINGS = preload("res://scripts/world/forest_lab/forest_lab_settings.gd")
 const FIELD = preload("res://scripts/world/terrain/terrain_field.gd")
+const SPACING = preload("res://scripts/world/terrain/tree_spacing.gd")
 
 const CELLS_PER_CHUNK: int = 2                # 112 m cells: few, well-filled MultiMeshes (the draw-call count is the mobile risk)
 const LOD_MARGIN_M: float = 15.0
@@ -117,8 +118,51 @@ static func _season_for(base: int, tree_type: int, cell_hash: int) -> int:
 
 ## Builds the lab trees of ONE chunk. `sc` = the NitroTerrainScenery (its field / road clearance are read, never written).
 ## Returns {"trees","mmi","by_type","tris_near","tris_far","pos","kind","rad","hgt"} and appends the blob shadows to `shadows`.
+## v0.1.63 (task 03): the lab trees of a chunk are PLANNED first (plan_chunk, the same RNG stream as before), then
+## thinned by the shared minimum tree separation (NitroTreeSpacing, crown radius = CROWN_PER_H x height x width) against
+## the plans of the eight neighbouring chunks (`halo`), then built. `spacing` false = the pre-v0.1.63 placement.
 static func build_chunk(sc: Node3D, node: Node3D, id: Vector2i, x0: float, z0: float, span: float, cfg: Dictionary,
-        shadows: Array[Transform3D], material: Material) -> Dictionary:
+        shadows: Array[Transform3D], material: Material, own: Array = [], halo: Array = [], spacing: bool = false) -> Dictionary:
+    if own.is_empty():
+        own = plan_chunk(sc,id,x0,z0,span,cfg)
+    var keep := PackedByteArray()
+    keep.resize(own.size())
+    keep.fill(1)
+    if spacing and not own.is_empty():
+        keep = SPACING.resolve(own,halo,Rect2(x0,z0,span,span))
+    var groups: Dictionary = {}
+    var by_type: Dictionary = {}
+    var trees: int = 0
+    var removed: int = 0
+    var pos_all := PackedVector3Array()
+    var kind_all := PackedInt32Array()
+    var rad_all := PackedFloat32Array()
+    var hgt_all := PackedFloat32Array()
+    for k0 in range(own.size()):
+        if keep[k0] == 0:
+            removed += 1
+            continue
+        var c: Dictionary = own[k0]
+        var gkey: String = c["gkey"]
+        if not groups.has(gkey):
+            groups[gkey] = {"xf":[],"col":[],"type":c["tt"],"variant":c["variant"],"season":c["sea"],"origin":c["origin"]}
+        (groups[gkey]["xf"] as Array).append(c["xf"])
+        (groups[gkey]["col"] as Array).append(c["col"])
+        by_type[c["tt"]] = int(by_type.get(c["tt"],0))+1
+        trees += 1
+        pos_all.append((c["xf"] as Transform3D).origin)
+        kind_all.append(c["tt"])
+        rad_all.append(c["r"])
+        hgt_all.append(c["h"])
+        shadows.append(c["shadow"])
+    var out: Dictionary = _build_groups(sc,node,cfg,groups,material)
+    out.merge({"trees":trees,"by_type":by_type,"pos":pos_all,"kind":kind_all,"rad":rad_all,"hgt":hgt_all,
+        "candidates":own.size(),"removed":removed})
+    return out
+
+## Every lab tree candidate of ONE chunk with its full look (deterministic per chunk: world seed + road + config).
+static func plan_chunk(sc: Node3D, id: Vector2i, x0: float, z0: float, span: float, cfg: Dictionary) -> Array:
+    var plan: Array = []
     var field: Object = sc.get("field")
     var info: Dictionary = sc.get("info")
     var dmult: float = SETTINGS.DENSITY_MULT[clampi(int(cfg.get("density",1)),0,2)]
@@ -127,19 +171,10 @@ static func build_chunk(sc: Node3D, node: Node3D, id: Vector2i, x0: float, z0: f
     var cell_span: float = span/float(CELLS_PER_CHUNK)
     var season: int = clampi(int(cfg.get("season",F.Season.SUMMER)),0,4)
     var scale_all: float = float(cfg.get("scale",1.0))
-    var near_d: float = float(cfg.get("near_distance",120.0))
     var mix: Dictionary = cfg.get("mix",SETTINGS.DEFAULT_MIX)
     var seed_v: int = int(sc.get("seed_value"))
     var rng := RandomNumberGenerator.new()
     rng.seed = FIELD.hash_seed(seed_v*7919+id.x*131+id.y*977+SALT+int(cfg.get("seed_offset",0)),str(info.get("short","")),SALT)
-    var groups: Dictionary = {}
-    var by_type: Dictionary = {}
-    var trees: int = 0
-    # The placement itself (what the MultiMeshes are filled from): tests read THIS, because a headless MultiMesh keeps no data.
-    var pos_all := PackedVector3Array()
-    var kind_all := PackedInt32Array()
-    var rad_all := PackedFloat32Array()
-    var hgt_all := PackedFloat32Array()
     for b in range(cells):
         for a in range(cells):
             var x: float = x0+(float(a)+rng.randf_range(0.1,0.9))*spacing
@@ -180,29 +215,26 @@ static func build_chunk(sc: Node3D, node: Node3D, id: Vector2i, x0: float, z0: f
             var variant: int = (ch>>3)&1
             var sea: int = _season_for(season,tt,ch)
             var gkey: String = "%d,%d|%d|%d|%d" % [cx,cz,tt,variant,sea]
-            if not groups.has(gkey):
-                groups[gkey] = {"xf":[],"col":[],"type":tt,"variant":variant,"season":sea,
-                    "origin":Vector3(x0+(float(cx)+0.5)*cell_span,0.0,z0+(float(cz)+0.5)*cell_span)}
             var sf: float = h/float(F.BASE_HEIGHT[tt])
             var y: float = float(field.call("height_at",x,z))-(0.25+0.5*slope*0.35)
             var lean := Basis(Vector3(rng.randf_range(-1,1),0,rng.randf_range(-1,1)).normalized(),rng.randf_range(0.0,0.035))
             var basis: Basis = lean*Basis(Vector3.UP,rot).scaled(Vector3(wide*sf,tall*sf,wide*sf))
-            (groups[gkey]["xf"] as Array).append(Transform3D(basis,Vector3(x,y,z)))
-            (groups[gkey]["col"] as Array).append(Color(tint,tint,tint*rng.randf_range(0.97,1.03)))
-            by_type[tt] = int(by_type.get(tt,0))+1
-            trees += 1
-            pos_all.append(Vector3(x,y,z))
-            kind_all.append(tt)
-            rad_all.append(rad)
-            hgt_all.append(h)
+            var col := Color(tint,tint,tint*rng.randf_range(0.97,1.03))
             # the same soft blob shadow CLASSIC trees get
             var nrm: Vector3 = sc.call("_ground_normal",x,z)
             var up: Vector3 = nrm
             var right: Vector3 = up.cross(Vector3.FORWARD).normalized()
             var fwd: Vector3 = right.cross(up).normalized()
             var r: float = rad*0.85
-            shadows.append(Transform3D(Basis(right*r*2.2,up,fwd*r*2.5),
-                Vector3(x+0.18*h,float(field.call("height_at",x+0.18*h,z+0.26*h))+0.18,z+0.26*h)))
+            var shadow := Transform3D(Basis(right*r*2.2,up,fwd*r*2.5),
+                Vector3(x+0.18*h,float(field.call("height_at",x+0.18*h,z+0.26*h))+0.18,z+0.26*h))
+            plan.append({"p":p2,"r":rad,"pri":SPACING.priority(x,z,seed_v+SALT),"tt":tt,"h":h,"variant":variant,"sea":sea,
+                "gkey":gkey,"origin":Vector3(x0+(float(cx)+0.5)*cell_span,0.0,z0+(float(cz)+0.5)*cell_span),
+                "xf":Transform3D(basis,Vector3(x,y,z)),"col":col,"shadow":shadow})
+    return plan
+
+static func _build_groups(sc: Node3D, node: Node3D, cfg: Dictionary, groups: Dictionary, material: Material) -> Dictionary:
+    var near_d: float = float(cfg.get("near_distance",120.0))
     var draw_range: float = float(sc.get("draw_range"))
     var keys: Array = groups.keys()
     keys.sort()
@@ -246,5 +278,4 @@ static func build_chunk(sc: Node3D, node: Node3D, id: Vector2i, x0: float, z0: f
                 tris_far += F.tri_count(mesh)*xf.size()
             node.add_child(inst)
             mmi += 1
-    return {"trees":trees,"mmi":mmi,"by_type":by_type,"tris_near":tris_near,"tris_far":tris_far,
-        "pos":pos_all,"kind":kind_all,"rad":rad_all,"hgt":hgt_all}
+    return {"mmi":mmi,"tris_near":tris_near,"tris_far":tris_far}

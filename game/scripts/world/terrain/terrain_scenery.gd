@@ -26,6 +26,15 @@ const LAB = preload("res://scripts/world/forest_lab/forest_lab_scatter.gd")
 const LAB_FACTORY = preload("res://scripts/world/forest_lab/nitro_tree_factory.gd")
 const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
 const CITY_SHADER = preload("res://assets/shaders/city_facade.gdshader")
+const SPACING = preload("res://scripts/world/terrain/tree_spacing.gd")
+## v0.1.63 crown radius per shape (share of the instance height, before the
+## per-tree width factor), measured from the _species_mesh() geometry; used
+## for the minimum tree separation (NitroTreeSpacing).
+const CROWN: Dictionary = {"voxel":0.48,"pads":0.45,"spire":0.20,"tiers":0.24,"umbrella":0.27,"round":0.36,
+    "round_small":0.24,"mat":1.25,"bush":0.60,"flowers":0.50,"lean":0.45}
+## Trees / rocks keep this much room from a CUT / FILL retaining wall line
+## beyond their own crown / rock radius (v0.1.63).
+const WALL_GAP_M: float = 1.0
 
 const SAFETY_M: float = 6.0          # run-off beyond verge + barrier margin
 const ROAD_CELL: float = 32.0
@@ -114,6 +123,15 @@ var venue_node: Node3D
 ## (metres from the chunk centre; 0 = always, used by the builder overview).
 var draw_range: float = 0.0
 var _chunk_centre: Vector3 = Vector3.ZERO
+## v0.1.63 minimum tree separation (true = on; tests switch it off to measure
+## the old placement). Per chunk: {"candidates","removed","tris_removed"}.
+var tree_spacing: bool = true
+var spacing_stats: Dictionary = {}
+var _plans: Dictionary = {}               # chunk -> placement plan of this rebuild pass
+var _border_sig: Dictionary = {}          # chunk -> signature of its tree candidates near its edges (last build)
+## Trees closer than this to a chunk edge can change a neighbour's separation
+## decisions (3 hops x the largest separation, rounded up).
+const SPACING_BORDER_M: float = 48.0
 
 func setup(w: NitroTerrainWorld) -> void:
     world = w
@@ -178,6 +196,9 @@ func rebuild_steps() -> Array:
 
 func _rebuild_begin() -> void:
     lab_stats.clear()
+    spacing_stats.clear()
+    _plans.clear()
+    _border_sig.clear()
     for child in get_children():
         remove_child(child)
         child.queue_free()
@@ -214,6 +235,7 @@ var last_changed: Array = []
 func on_road_changed_steps(dirty: Array) -> Array:
     var old_sig: Dictionary = road_sig.duplicate()
     var old_venue: Array = venue_keep.duplicate()
+    _plans.clear()
     _index_road()
     _build_venue()
     _plan_frontage()
@@ -230,6 +252,19 @@ func on_road_changed_steps(dirty: Array) -> Array:
         for r in old_venue+venue_keep:
             for id4 in _chunks_of_rect(r):
                 todo[id4] = true
+    # v0.1.63: a rebuilt chunk whose trees near its edges changed also
+    # rebuilds its neighbours, so both sides of every border resolve the tree
+    # separation against the same candidates (as a full rebuild would).
+    if tree_spacing:
+        var cc: Vector2i = world.chunk_counts()
+        for id6 in todo.keys():
+            if _plan_border_sig(id6) == int(_border_sig.get(id6,-1)):
+                continue
+            for dz in range(-1,2):
+                for dx in range(-1,2):
+                    var nid := Vector2i(id6.x+dx,id6.y+dz)
+                    if nid.x >= 0 and nid.y >= 0 and nid.x < cc.x and nid.y < cc.y:
+                        todo[nid] = true
     last_changed = todo.keys()
     var steps: Array = []
     for id5 in todo.keys():
@@ -309,6 +344,9 @@ func road_clearance(p: Vector2) -> float:
 func _blocked(p: Vector2, radius: float) -> bool:
     if road_clearance(p) < PROFILE.VERGE+PROFILE.MARGIN+SAFETY_M+radius:
         return true
+    # v0.1.63: never inside / against a retaining wall (final wall lines).
+    if world != null and world.wall_clearance(p,radius+WALL_GAP_M+1.0) < radius+WALL_GAP_M:
+        return true
     for r in keep_out+venue_keep:
         if (r as Rect2).grow(radius).has_point(p):
             return true
@@ -338,26 +376,73 @@ func _pick_species(rng: RandomNumberGenerator, x: float, z: float) -> String:
             return str(k2)
     return str(keys[keys.size()-1])
 
-func _build_chunk(id: Vector2i) -> void:
-    var old: Node3D = chunk_nodes.get(id,null)
-    if old != null:
-        remove_child(old)
-        old.queue_free()
-    var node := Node3D.new()
-    node.name = "Scenery chunk %d_%d" % [id.x,id.y]
-    add_child(node)
-    chunk_nodes[id] = node
+func _chunk_origin(id: Vector2i) -> Vector2:
     var span: float = float(world.CHUNK_CELLS)*FIELD.STEP
-    var x0: float = -FIELD.HALF_X+float(id.x)*span
-    var z0: float = -FIELD.HALF_Z+float(id.y)*span
+    return Vector2(-FIELD.HALF_X+float(id.x)*span,-FIELD.HALF_Z+float(id.y)*span)
+
+## Placement plan of one chunk (v0.1.63): every tree candidate (forest
+## scatter, the roadside forest-edge row, hedgerows) with its full look, the
+## roadside soft planting and stones. Pure function of the chunk id, world,
+## road and seed (each source keeps its own per-chunk RNG stream, as before),
+## cached for one rebuild pass so neighbouring chunks can read it.
+func _plan(id: Vector2i) -> Dictionary:
+    if _plans.has(id):
+        return _plans[id]
+    var o: Vector2 = _chunk_origin(id)
+    var span: float = float(world.CHUNK_CELLS)*FIELD.STEP
+    var trees: Array = _scatter_plan(id,o.x,o.y,span)
+    var rs: Dictionary = _roadside_plan(id,o.x,o.y,span)
+    trees.append_array(rs["trees"])
+    trees.append_array(_field_lines(null,o.x,o.y,span))
+    # Crowns (not just the trunk strip) stay clear of the retaining walls; the
+    # RNG streams above are not touched by this filter.
+    if world != null and not world.wall_segments.is_empty():
+        var clear: Array = []
+        for c in trees:
+            var r: float = float(c["r"])+WALL_GAP_M
+            if world.wall_clearance(c["p"],r+1.0) >= r:
+                clear.append(c)
+        trees = clear
+    var plan: Dictionary = {"trees":trees,"roadside":rs}
+    _plans[id] = plan
+    return plan
+
+func _plan_border_sig(id: Vector2i) -> int:
+    var o: Vector2 = _chunk_origin(id)
+    var span: float = float(world.CHUNK_CELLS)*FIELD.STEP
+    var inner := Rect2(o,Vector2(span,span)).grow(-SPACING_BORDER_M)
+    var h: int = 17
+    var cands: Array = _plan(id)["trees"]
+    if not lab_cfg.is_empty():
+        cands = cands+_lab_plan(id)
+    for c in cands:
+        if not inner.has_point(c["p"]):
+            h = hash([h,int(c["pri"]),roundi(float(c["r"])*100.0)])
+    return h
+
+## FOREST LAB candidates of a chunk (cached with the CLASSIC plan).
+func _lab_plan(id: Vector2i) -> Array:
+    var plan: Dictionary = _plan(id)
+    if not plan.has("lab"):
+        var o: Vector2 = _chunk_origin(id)
+        var lab: Array = LAB.plan_chunk(self,id,o.x,o.y,float(world.CHUNK_CELLS)*FIELD.STEP,lab_cfg)
+        if not world.wall_segments.is_empty():
+            var clear2: Array = []
+            for c2 in lab:
+                var r2: float = float(c2["r"])+WALL_GAP_M
+                if world.wall_clearance(c2["p"],r2+1.0) >= r2:
+                    clear2.append(c2)
+            lab = clear2
+        plan["lab"] = lab
+    return plan["lab"]
+
+func _scatter_plan(id: Vector2i, x0: float, z0: float, span: float) -> Array:
+    var out: Array = []
     var rng: RandomNumberGenerator = _rng_for(id,1)
-    _chunk_centre = Vector3(x0+span*0.5,0.0,z0+span*0.5)
-    var per: Dictionary = {}        # species -> [xforms, colours]
-    var shadows: Array[Transform3D] = []
     var spacing: float = 11.0 if float(info["forest"]) > 0.4 else 12.0
     var cells: int = int(span/spacing)
     var relief: String = field.relief
-    var lab_on: bool = not lab_cfg.is_empty()      # FOREST LAB (TOUGE only): its own scatter below replaces this CLASSIC loop
+    var lab_on: bool = not lab_cfg.is_empty()      # FOREST LAB (TOUGE only): its own scatter replaces this CLASSIC loop
     for b in range(0 if lab_on else cells):
         for a in range(cells):
             var x: float = x0+(float(a)+rng.randf_range(0.1,0.9))*spacing
@@ -383,12 +468,68 @@ func _build_chunk(id: Vector2i) -> void:
                 continue
             if field.slope_at(x,z) > 1.1:
                 continue
-            _add_tree(per,shadows,sp,x,z,h,rng)
+            out.append(_tree_candidate(sp,x,z,h,rng))
+    return out
+
+func _build_chunk(id: Vector2i) -> void:
+    var old: Node3D = chunk_nodes.get(id,null)
+    if old != null:
+        remove_child(old)
+        old.queue_free()
+    var node := Node3D.new()
+    node.name = "Scenery chunk %d_%d" % [id.x,id.y]
+    add_child(node)
+    chunk_nodes[id] = node
+    var span: float = float(world.CHUNK_CELLS)*FIELD.STEP
+    var o: Vector2 = _chunk_origin(id)
+    var x0: float = o.x
+    var z0: float = o.y
+    _chunk_centre = Vector3(x0+span*0.5,0.0,z0+span*0.5)
+    var per: Dictionary = {}        # species -> [xforms, colours]
+    var shadows: Array[Transform3D] = []
+    var relief: String = field.relief
+    var lab_on: bool = not lab_cfg.is_empty()      # FOREST LAB (TOUGE only): its own scatter below replaces this CLASSIC loop
+    var plan: Dictionary = _plan(id)
+    var trees: Array = plan["trees"]
+    var keep: PackedByteArray = PackedByteArray()
+    keep.resize(trees.size())
+    keep.fill(1)
+    if tree_spacing and not trees.is_empty():
+        var halo: Array = []
+        var cc: Vector2i = world.chunk_counts()
+        for dz in range(-1,2):
+            for dx in range(-1,2):
+                var nid := Vector2i(id.x+dx,id.y+dz)
+                if (dx == 0 and dz == 0) or nid.x < 0 or nid.y < 0 or nid.x >= cc.x or nid.y >= cc.y:
+                    continue
+                halo.append_array(_plan(nid)["trees"])
+        keep = SPACING.resolve(trees,halo,Rect2(x0,z0,span,span))
+    var removed: int = 0
+    var tris_removed: int = 0
+    var kept := PackedVector3Array()          # x, z, crown radius of every kept tree (tests / measurements)
+    for k in range(trees.size()):
+        if keep[k] == 1:
+            _commit_tree(per,shadows,trees[k])
+            kept.append(Vector3((trees[k]["p"] as Vector2).x,(trees[k]["p"] as Vector2).y,float(trees[k]["r"])))
+        else:
+            removed += 1
+            tris_removed += _tri_count(_species_mesh(str(trees[k]["sp"]),int(trees[k]["variant"])))+2
+    spacing_stats[id] = {"candidates":trees.size(),"removed":removed,"tris_removed":tris_removed,"kept":kept}
+    _border_sig[id] = _plan_border_sig(id)
     _scatter_rocks(node,id,x0,z0,span)
-    _roadside(node,id,x0,z0,span,per,shadows)
-    _field_lines(per,shadows,node,x0,z0,span)
+    _roadside(node,id,x0,z0,span,plan["roadside"])
+    _field_lines(node,x0,z0,span)
     if lab_on:
-        lab_stats[id] = LAB.build_chunk(self,node,id,x0,z0,span,lab_cfg,shadows,_lab_mat)
+        var lab_halo: Array = []
+        if tree_spacing:
+            var cc2: Vector2i = world.chunk_counts()
+            for dz2 in range(-1,2):
+                for dx2 in range(-1,2):
+                    var nid2 := Vector2i(id.x+dx2,id.y+dz2)
+                    if (dx2 == 0 and dz2 == 0) or nid2.x < 0 or nid2.y < 0 or nid2.x >= cc2.x or nid2.y >= cc2.y:
+                        continue
+                    lab_halo.append_array(_lab_plan(nid2))
+        lab_stats[id] = LAB.build_chunk(self,node,id,x0,z0,span,lab_cfg,shadows,_lab_mat,_lab_plan(id),lab_halo,tree_spacing)
     if relief == "urban":
         _city_district(node,id,x0,z0,span,per,shadows)
     var keys: Array = per.keys()
@@ -404,8 +545,29 @@ func _build_chunk(id: Vector2i) -> void:
     _multimesh(node,"Tree shadows",quad,_shadow_mat,shadows,[])
     _recount()
 
+static func _tri_count(mesh: ArrayMesh) -> int:
+    var t: int = 0
+    for si in range(mesh.get_surface_count()):
+        var n: int = mesh.surface_get_array_index_len(si)
+        t += (n if n > 0 else mesh.surface_get_array_len(si))/3
+    return t
+
+## Totals of the minimum tree separation over the current chunks.
+func spacing_summary() -> Dictionary:
+    var out: Dictionary = {"candidates":0,"removed":0,"tris_removed":0}
+    for id in spacing_stats.keys():
+        for k in out.keys():
+            out[k] = int(out[k])+int(spacing_stats[id][k])
+    return out
+
 func _add_tree(per: Dictionary, shadows: Array[Transform3D], sp: String, x: float, z: float, h: float,
         rng: RandomNumberGenerator) -> void:
+    _commit_tree(per,shadows,_tree_candidate(sp,x,z,h,rng))
+
+## One tree's full look (consumes the RNG exactly like the pre-v0.1.63
+## _add_tree, so the trees that remain are unchanged) + its crown radius and
+## separation priority.
+func _tree_candidate(sp: String, x: float, z: float, h: float, rng: RandomNumberGenerator) -> Dictionary:
     var y: float = field.height_at(x,z)-0.25
     # v0.1.27 variety: own proportions per tree (slim / broad), a slight
     # lean and one of two crown variants per species.
@@ -416,15 +578,25 @@ func _add_tree(per: Dictionary, shadows: Array[Transform3D], sp: String, x: floa
     if sp == "windswept":
         # Prevailing Atlantic wind from the sea: lean away from the cliff.
         basis = Basis(Vector3.FORWARD,-0.20*field.mx)*Basis(Vector3.UP,rng.randf_range(-0.4,0.4)).scaled(Vector3(wide*h,tall*h,wide*h))
-    var key: String = "%s#%d" % [sp,rng.randi_range(0,1)]
-    if not per.has(key):
-        per[key] = [[],[]]
-    per[key][0].append(Transform3D(basis,Vector3(x,y,z)))
+    var variant: int = rng.randi_range(0,1)
     var col: Color = SPECIES[sp]["col"]
     col = col.lightened(rng.randf_range(-0.10,0.12))
     if sp.begins_with("autumn"):
         col = col.lerp(Color(0.95,0.62,0.18),rng.randf_range(0.0,0.25))
-    per[key][1].append(col)
+    var shape: String = str(SPECIES[sp]["shape"])
+    return {"sp":sp,"variant":variant,"xf":Transform3D(basis,Vector3(x,y,z)),"col":col,"h":h,
+        "p":Vector2(x,z),"r":float(CROWN.get(shape,0.4))*h*wide,"pri":SPACING.priority(x,z,seed_value)}
+
+func _commit_tree(per: Dictionary, shadows: Array[Transform3D], c: Dictionary) -> void:
+    var sp: String = c["sp"]
+    var key: String = "%s#%d" % [sp,int(c["variant"])]
+    if not per.has(key):
+        per[key] = [[],[]]
+    per[key][0].append(c["xf"])
+    per[key][1].append(c["col"])
+    var x: float = (c["p"] as Vector2).x
+    var z: float = (c["p"] as Vector2).y
+    var h: float = c["h"]
     var nrm: Vector3 = _ground_normal(x,z)
     var r: float = h*(0.45 if SPECIES[sp]["shape"] not in ["spire","tiers","umbrella"] else 0.30)
     var up: Vector3 = nrm
@@ -442,12 +614,12 @@ func _ground_normal(x: float, z: float) -> Vector3:
 ## grey): low shrubs, flowers, ferns and small stones 0.9-6 m beyond the
 ## verge, i.e. behind the barrier, plus a forest edge row of trees right at
 ## the safety strip where the land is wooded.
-func _roadside(node: Node3D, id: Vector2i, x0: float, z0: float, span: float, per: Dictionary,
-        shadows: Array[Transform3D]) -> void:
+func _roadside_plan(id: Vector2i, x0: float, z0: float, span: float) -> Dictionary:
+    var plan: Dictionary = {"soft":{},"stones":[[],[]],"trees":[]}
     var road: Dictionary = world.road
     var arch: String = str(world.desc.get("archetype",""))
     if road.is_empty() or not ROADSIDE.has(arch):
-        return
+        return plan
     var samples: Array[Vector2] = road["samples"]
     var hw: PackedFloat32Array = road["halfwidths"]
     var cls: PackedInt32Array = road["class"]
@@ -516,7 +688,24 @@ func _roadside(node: Node3D, id: Vector2i, x0: float, z0: float, span: float, pe
                 var th: float = rng.randf_range(float(hr2[0]),float(hr2[1]))
                 if _blocked(q,th*0.22) or field.slope_at(q.x,q.y) > 1.1:
                     continue
-                _add_tree(per,shadows,sp,q.x,q.y,th,rng)
+                (plan["trees"] as Array).append(_tree_candidate(sp,q.x,q.y,th,rng))
+    plan["soft"] = soft
+    plan["stones"] = stones
+    return plan
+
+func _roadside(node: Node3D, id: Vector2i, x0: float, z0: float, span: float, plan: Dictionary) -> void:
+    var road: Dictionary = world.road
+    var arch: String = str(world.desc.get("archetype",""))
+    if road.is_empty() or not ROADSIDE.has(arch):
+        return
+    var samples: Array[Vector2] = road["samples"]
+    var hw: PackedFloat32Array = road["halfwidths"]
+    var cls: PackedInt32Array = road["class"]
+    var closed: bool = road["closed"]
+    var n: int = samples.size()
+    var rect := Rect2(x0,z0,span,span)
+    var soft: Dictionary = plan["soft"]
+    var stones: Array = plan["stones"]
     # Delineator posts every ~20 m on both sides (speed cue for the chase
     # camera), skipped on bridges / cliff edges and at the venue.
     var posts: Array = []
@@ -700,14 +889,18 @@ func _scatter_rocks(node: Node3D, id: Vector2i, x0: float, z0: float, span: floa
 
 ## Irish field boundaries: hawthorn hedgerows (hills) / dry-stone walls
 ## (coast), following the same field pattern as the ground tint.
-func _field_lines(per: Dictionary, shadows: Array[Transform3D], node: Node3D, x0: float, z0: float, span: float) -> void:
+## v0.1.63: node == null plans the hedgerow trees (returned as tree
+## candidates for the separation pass); with a node it builds the dry-stone
+## walls (coast). Same RNG stream per chunk as before either way.
+func _field_lines(node: Node3D, x0: float, z0: float, span: float) -> Array:
+    var hedge_trees: Array = []
     var mode: String = ""
     if str(info["tint_mask"]) == "fields":
         mode = "hedge"
     elif field.relief == "coast":
         mode = "wall"
-    if mode == "":
-        return
+    if mode == "" or (mode == "hedge") != (node == null):
+        return hedge_trees
     var acc = MODS.Acc.new()
     var rng := RandomNumberGenerator.new()
     rng.seed = seed_value*31+int(x0)*7+int(z0)
@@ -737,7 +930,7 @@ func _field_lines(per: Dictionary, shadows: Array[Transform3D], node: Node3D, x0
                 ok = ok and field.slope_at(x,z) < 0.6
                 if ok and mode == "hedge":
                     if rng.randf() < 0.75:
-                        _add_tree(per,shadows,"hawthorn",x,z,rng.randf_range(2.6,3.8),rng)
+                        hedge_trees.append(_tree_candidate("hawthorn",x,z,rng.randf_range(2.6,3.8),rng))
                     prev = Vector3.INF
                 elif ok:
                     var p := Vector3(x,field.height_at(x,z),z)
@@ -747,12 +940,13 @@ func _field_lines(per: Dictionary, shadows: Array[Transform3D], node: Node3D, x0
                 else:
                     prev = Vector3.INF
                 t += 7.0 if mode == "hedge" else 6.0
-    if not acc.idx.is_empty():
+    if node != null and not acc.idx.is_empty():
         var mi := MeshInstance3D.new()
         mi.name = "Dry-stone walls"
         mi.mesh = acc.commit(_mats[0],_mats[1])
         mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         node.add_child(mi)
+    return hedge_trees
 
 func _wall_piece(acc, a: Vector3, b: Vector3, col: Color) -> void:
     var d: Vector3 = b-a
@@ -1979,37 +2173,130 @@ func _tower_house(acc, site: Vector2, rng: RandomNumberGenerator) -> void:
 
 ## Distant snow-capped volcanic cone on the Japanese horizon (generic
 ## stratovolcano silhouette, outside the playable world).
-func _volcano(acc, c: Vector2) -> void:
-    var seg: int = 28
+## v0.1.63 (task 03): smooth stylised stratovolcano on the horizon (Japan
+## landscapes), replacing the 28-facet cone whose mid ring did not match
+## between neighbouring facets (cracks the sky showed through) and whose flat
+## facets read as a crude cone. One indexed ring grid: every ring shares its
+## vertices with the next one and the ring closes on its own first vertex, so
+## there is no seam; smooth normals; a concave Fuji-like profile with gentle
+## low-frequency ridges, a shoulder, a snow cap whose lower edge runs down
+## the gullies, and aerial-perspective colours that fade the lower slopes
+## into the sky's horizon colour (like the Drift Park mountains). ~1.3 k
+## triangles, no shadows, far outside the play area.
+const MOUNTAIN_SEG: int = 48
+## Height fractions of the rings (denser around the snow line and summit).
+const MOUNTAIN_RINGS: Array[float] = [0.0,0.06,0.14,0.24,0.34,0.44,0.52,0.58,0.63,0.68,0.74,0.81,0.88,0.94,1.0]
+var mountain_stats: Dictionary = {}
+
+func _volcano(_acc, c: Vector2) -> void:
+    var mesh: ArrayMesh = mountain_mesh(c,seed_value,Color(info["sky"]["horizon"]))
+    var mi := MeshInstance3D.new()
+    mi.name = "Distant mountain"
+    mi.mesh = mesh
+    mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.roughness = 1.0
+    mat.metallic_specular = 0.15
+    mi.material_override = mat
+    landmark_node.add_child(mi)
+    mountain_stats = {"vertices":mesh.surface_get_array_len(0),"triangles":mesh.surface_get_array_index_len(0)/3}
+
+## The mountain mesh (also used by the tests): centre c (XZ), deterministic per seed.
+static func mountain_mesh(c: Vector2, seed_v: int, haze: Color) -> ArrayMesh:
     var base_r: float = 1500.0
-    var top_r: float = 110.0
-    var base_y: float = -20.0
+    var crater_r: float = 150.0
+    var base_y: float = -40.0
     var top_y: float = 1050.0
-    var snow_f: float = 0.62
-    var rock := Color(0.40,0.44,0.52)
-    var snow := Color(0.96,0.97,1.0)
-    for k in range(seg):
-        var a0: float = TAU*float(k)/float(seg)
-        var a1: float = TAU*float(k+1)/float(seg)
-        var d0 := Vector2(cos(a0),sin(a0))
-        var d1 := Vector2(cos(a1),sin(a1))
-        # concave profile: wide base, steeper top
-        var mid_r: float = lerpf(base_r,top_r,0.78)
-        var mid_y: float = lerpf(base_y,top_y,snow_f)
-        var b0 := Vector3(c.x+d0.x*base_r,base_y,c.y+d0.y*base_r)
-        var b1 := Vector3(c.x+d1.x*base_r,base_y,c.y+d1.y*base_r)
-        var jag: float = 1.0+0.08*sin(float(k)*2.7)
-        var m0 := Vector3(c.x+d0.x*mid_r*jag,mid_y,c.y+d0.y*mid_r*jag)
-        var m1 := Vector3(c.x+d1.x*mid_r,mid_y,c.y+d1.y*mid_r)
-        var t0 := Vector3(c.x+d0.x*top_r,top_y,c.y+d0.y*top_r)
-        var t1 := Vector3(c.x+d1.x*top_r,top_y,c.y+d1.y*top_r)
-        acc.quad(b0,b1,m1,m0,rock)
-        acc.quad(m0,m1,t1,t0,snow)
-    var crater := Vector3(c.x,top_y-30.0,c.y)
-    for k2 in range(seg):
-        var a2: float = TAU*float(k2)/float(seg)
-        var a3: float = TAU*float(k2+1)/float(seg)
-        acc.tri(Vector3(c.x+cos(a2)*top_r,top_y,c.y+sin(a2)*top_r),Vector3(c.x+cos(a3)*top_r,top_y,c.y+sin(a3)*top_r),crater,snow.darkened(0.15))
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 7741+seed_v*13
+    var ph: Array[float] = []
+    for _k in range(6):
+        ph.append(rng.randf_range(0.0,TAU))
+    var shoulder_a: float = rng.randf_range(0.0,TAU)
+    var forest := Color(0.22,0.31,0.29)
+    var rock := Color(0.32,0.36,0.46)
+    var rock_hi := Color(0.44,0.46,0.56)
+    var snow := Color(0.95,0.96,1.0)
+    var seg: int = MOUNTAIN_SEG
+    var rings: int = MOUNTAIN_RINGS.size()
+    var pos := PackedVector3Array()
+    var col := PackedColorArray()
+    var idx := PackedInt32Array()
+    var rho_top: float = crater_r/base_r
+    for r_i in range(rings):
+        var t: float = MOUNTAIN_RINGS[r_i]
+        # Concave profile: height fraction t at radius rho (t = ((1-rho)/(1-rho_top))^1.7).
+        var rho: float = 1.0-(1.0-rho_top)*pow(t,1.0/1.7)
+        for k in range(seg):
+            var a: float = TAU*float(k)/float(seg)
+            # Low-frequency ridges / gullies: strongest on the mid slopes,
+            # none at the rim (round crater) and little at the foot.
+            var amp: float = sin(PI*clampf(t*1.15,0.0,1.0))
+            var wob: float = 0.050*sin(3.0*a+ph[0])+0.030*sin(5.0*a+ph[1])+0.016*sin(9.0*a+ph[2])
+            var rr: float = rho*(1.0+wob*amp)
+            var y: float = lerpf(base_y,top_y,t)
+            # A broad shoulder on one flank (like Fuji's Hoei crater side).
+            var da: float = angle_difference(a,shoulder_a)
+            y += 70.0*exp(-da*da*5.0)*exp(-pow((t-0.45)/0.16,2.0))
+            if r_i == rings-1:
+                # Summit rim: slightly uneven.
+                y += 10.0*sin(4.0*a+ph[3])
+            pos.append(Vector3(c.x+cos(a)*rr*base_r,y,c.y+sin(a)*rr*base_r))
+            # Snow line runs down the gullies.
+            var snow_line: float = 0.62+0.07*sin(7.0*a+ph[4])+0.045*sin(13.0*a+ph[5])-0.04*wob/0.05
+            var s_w: float = smoothstep(snow_line-0.035,snow_line+0.035,t)
+            var body: Color = forest.lerp(rock,smoothstep(0.18,0.46,t)).lerp(rock_hi,smoothstep(0.46,0.62,t))
+            var v: Color = body.lerp(snow,s_w)
+            # Aerial perspective: the foot fades into the horizon haze.
+            v = v.lerp(haze,0.40*(1.0-smoothstep(0.0,0.42,t)))
+            col.append(v)
+    for r_i2 in range(rings-1):
+        for k2 in range(seg):
+            var k3: int = (k2+1)%seg
+            var a0: int = r_i2*seg+k2
+            var a1: int = r_i2*seg+k3
+            var b0: int = (r_i2+1)*seg+k2
+            var b1: int = (r_i2+1)*seg+k3
+            idx.append_array([a0,a1,b0,a1,b1,b0])
+    # Shallow crater: one inner ring + its floor point (shared rim vertices).
+    var rim0: int = (rings-1)*seg
+    var inner0: int = pos.size()
+    for k4 in range(seg):
+        var a4: float = TAU*float(k4)/float(seg)
+        pos.append(Vector3(c.x+cos(a4)*crater_r*0.55,top_y-22.0,c.y+sin(a4)*crater_r*0.55))
+        col.append(snow.darkened(0.10))
+    var floor_i: int = pos.size()
+    pos.append(Vector3(c.x,top_y-34.0,c.y))
+    col.append(rock_hi.lerp(snow,0.5))
+    for k5 in range(seg):
+        var k6: int = (k5+1)%seg
+        idx.append_array([rim0+k5,rim0+k6,inner0+k5,rim0+k6,inner0+k6,inner0+k5])
+        idx.append_array([inner0+k5,inner0+k6,floor_i])
+    var arr: Array = []
+    arr.resize(Mesh.ARRAY_MAX)
+    arr[Mesh.ARRAY_VERTEX] = pos
+    arr[Mesh.ARRAY_COLOR] = col
+    arr[Mesh.ARRAY_INDEX] = idx
+    arr[Mesh.ARRAY_NORMAL] = _smooth_normals(pos,idx)
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arr)
+    return mesh
+
+static func _smooth_normals(pos: PackedVector3Array, idx: PackedInt32Array) -> PackedVector3Array:
+    var acc := PackedVector3Array()
+    acc.resize(pos.size())
+    acc.fill(Vector3.ZERO)
+    for t in range(0,idx.size(),3):
+        var a: Vector3 = pos[idx[t]]
+        # Godot front faces are clockwise: n = (c - a) x (b - a) points out.
+        var n: Vector3 = (pos[idx[t+2]]-a).cross(pos[idx[t+1]]-a)
+        for k in range(3):
+            acc[idx[t+k]] += n
+    for i in range(acc.size()):
+        var n2: Vector3 = acc[i]
+        acc[i] = n2.normalized() if n2.length_squared() > 0.0 else Vector3.UP
+    return acc
 
 ## Elevated harbour expressway just outside the south edge of the play area.
 func _expressway(acc) -> void:

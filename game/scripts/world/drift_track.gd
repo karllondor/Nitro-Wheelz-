@@ -862,18 +862,44 @@ func _flat_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
 
 # ------------------------------------------------------------- environment
 
+## Legacy ground square (m, centred on the origin) and the grass kept beyond
+## the outermost road edge so the chase camera's horizon stays on grass.
+const GROUND_LEGACY_M: float = 900.0
+const GROUND_HORIZON_M: float = 300.0
+
+## XZ rectangle of the "Ground outside track" plane: the legacy 900 m square
+## merged with the road edges' bounds grown by GROUND_HORIZON_M (still a
+## single two-triangle plane, whatever its size).
+func ground_rect() -> Rect2:
+    var half: float = GROUND_LEGACY_M*0.5
+    var rect := Rect2(-half,-half,GROUND_LEGACY_M,GROUND_LEGACY_M)
+    if left_edge.is_empty() and right_edge.is_empty():
+        return rect
+    var lo := Vector2(INF,INF)
+    var hi := Vector2(-INF,-INF)
+    for p in left_edge+right_edge:
+        lo = lo.min(p)
+        hi = hi.max(p)
+    return rect.merge(Rect2(lo,hi-lo).grow(GROUND_HORIZON_M))
+
 func _build_environment() -> void:
     var plane := MeshInstance3D.new()
     plane.name = "Ground outside track"
     var ground := PlaneMesh.new()
-    ground.size = Vector2(900,900)
+    # Issue #49 (v0.1.63): the plane was a fixed 900 x 900 m square around the
+    # origin, but Driftwood Circuit's road edges reach z = -533 .. +547 m, so
+    # beyond |z| = 450 m the car drove past the end of the grass and the sky's
+    # below-horizon colour showed through. The plane now covers the track
+    # bounds plus a horizon margin and never shrinks below the legacy square.
+    var rect: Rect2 = ground_rect()
+    ground.size = rect.size
     plane.mesh = ground
-    plane.position.y = -0.08
+    plane.position = Vector3(rect.get_center().x,-0.08,rect.get_center().y)
     var m := StandardMaterial3D.new()
     m.albedo_color = Color(1.18,1.18,1.08)
     m.albedo_texture = GRASS
     m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-    m.uv1_scale = Vector3(900.0/18.0,900.0/18.0,1.0)
+    m.uv1_scale = Vector3(rect.size.x/18.0,rect.size.y/18.0,1.0)
     m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     plane.material_override = m
     add_child(plane)

@@ -1,15 +1,66 @@
 extends RefCounted
 const COLORS = {"OUTSIDE":Color("#42d9ca"),"CLIP":Color("#ffba43"),"INIT":Color("#af92ff"),"FLICK":Color("#ec78ad")}
+const DASH_M := 4.0
+const DASH_PERIOD_M := 10.0
+const DASH_WIDTH_M := 0.24
+## Free asphalt left between a clipped centre dash and the zone paint (m).
+const DASH_ZONE_GAP_M := 0.10
+## Shorter remnants of a clipped dash are dropped (no paint crumbs).
+const DASH_MIN_M := 0.4
+
+## Arc intervals (Vector2(a, b)) of the centre dash [a, b] at lateral offset d
+## (width w) that no zone strip covers. A zone covers the dash where its lateral
+## band [zd - band/2, zd + band/2] overlaps the dash band.
+static func clip_dash(a: float, b: float, d: float, w: float, zone_strips: Array) -> Array[Vector2]:
+    var pieces: Array[Vector2] = [Vector2(a,b)]
+    var clipped := false
+    for zs in zone_strips:
+        if absf(float(zs[2])-d) >= (float(zs[3])+w)*0.5:
+            continue
+        var ca: float = float(zs[0])-DASH_ZONE_GAP_M
+        var cb: float = float(zs[1])+DASH_ZONE_GAP_M
+        var next: Array[Vector2] = []
+        for p in pieces:
+            if cb <= p.x or ca >= p.y:
+                next.append(p)
+                continue
+            clipped = true
+            if ca > p.x:
+                next.append(Vector2(p.x,ca))
+            if cb < p.y:
+                next.append(Vector2(cb,p.y))
+        pieces = next
+    if not clipped:
+        return pieces
+    var out: Array[Vector2] = []
+    for p in pieces:
+        if p.y-p.x >= DASH_MIN_M:
+            out.append(p)
+    return out
 
 static func build(track) -> void:
     var strips: Array = []
+    var zone_strips: Array = []
+    for z in track.event_layout.zones:
+        zone_strips.append([z.a+0.12,z.b-0.12,z.d,z.band,COLORS[z.kind]])
+    # Closed loops: a zone that starts before 0 m / ends after the lap length
+    # also covers the dashes on the other side of the start line.
+    var zone_clip: Array = zone_strips.duplicate()
+    if track.closed_loop:
+        for zs in zone_strips:
+            for shift in [-track.length_metres,track.length_metres]:
+                zone_clip.append([float(zs[0])+shift,float(zs[1])+shift,zs[2],zs[3],zs[4]])
     if track.road_style=="road":
         var s:=0.0
         while s<track.length_metres:
-            strips.append([s,minf(s+4,track.length_metres),0,0.24,Color.WHITE])
-            s+=10
-    for z in track.event_layout.zones:
-        strips.append([z.a+0.12,z.b-0.12,z.d,z.band,COLORS[z.kind]])
+            # v0.1.63: the white centre dash never lies under a coloured zone
+            # (both sat 81 mm above the asphalt in one mesh and z-fought).
+            # It is clipped along the road where a zone covers its lateral band;
+            # the zone keeps its exact dimensions.
+            for piece in clip_dash(s,minf(s+DASH_M,track.length_metres),0.0,DASH_WIDTH_M,zone_clip):
+                strips.append([piece.x,piece.y,0.0,DASH_WIDTH_M,Color.WHITE])
+            s+=DASH_PERIOD_M
+    strips.append_array(zone_strips)
     if strips.is_empty():
         return
     var st:=SurfaceTool.new()
