@@ -291,9 +291,10 @@ func _jump_together() -> bool:
     var other := 0.0
     race.park._reset_air()
     race.model.reset(ramp.start+Vector2(0,7),0.0)
-    race.model.velocity = Vector2(0,-8.5)
     if not await _sync("stunt_start"):
         return false
+    # The first peer to reach the barrier must stay at the staging point.
+    race.model.velocity = Vector2(0,-8.5)
     var until_ms := Time.get_ticks_msec()+5500
     while Time.get_ticks_msec() < until_ms:
         Input.action_press("throttle",clampf(0.30+(8.5-race.model.speed_mps())*0.19,0.0,1.0))
