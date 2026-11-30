@@ -59,7 +59,8 @@ const server = http.createServer((req, res) => {
     AudioNode.prototype.connect = function (dest, ...r) {
       const res = origConnect.call(this, dest, ...r);
       try {
-        if (dest === this.context.destination) {
+        // Tap only Godot's audio worklet (the driver output); other nodes (keep-alive gains) would mask silence.
+        if (dest === this.context.destination && this instanceof AudioWorkletNode && this !== this.context.__det) {
           if (this.context.__det) origConnect.call(this, this.context.__det);
           else if (this.context.__srcs) this.context.__srcs.push(this);
         }
@@ -81,6 +82,7 @@ const server = http.createServer((req, res) => {
   console.log('NW_PROBE web output_tap_final ' + JSON.stringify(await page.evaluate('window.__det || {}')));
   const ac = await page.evaluate("window.__ctxs.map(c => ({state: c.state, rate: c.sampleRate, baseLatency: c.baseLatency, outputLatency: c.outputLatency, t: c.currentTime}))");
   console.log('NW_PROBE web audiocontext ' + JSON.stringify(ac));
+  console.log('NW_PROBE web tap_sources ' + JSON.stringify(await page.evaluate('window.__ctxs.map(c => [(c.__srcs||[]).map(n => n.constructor.name), !!c.__det])')));
   const lt = await page.evaluate('window.__longtasks');
   const over = ms => lt.filter(x => x[1] >= ms).length;
   console.log(`NW_PROBE web longtasks count=${lt.length} >=50ms=${over(50)} >=100ms=${over(100)} >=200ms=${over(200)} max=${lt.reduce((a, b) => Math.max(a, b[1]), 0)}ms total_wall=${((Date.now() - t0) / 1000).toFixed(1)}s`);
