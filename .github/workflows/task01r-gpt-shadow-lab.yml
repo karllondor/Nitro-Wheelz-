@@ -1,0 +1,75 @@
+name: Task 01R GPT-6.2 shadow lab
+on:
+  pull_request:
+    paths:
+      - 'game/tests/task01r_gpt_shadow_lab.gd'
+      - 'tools/task01r_gpt_*'
+      - '.github/workflows/task01r-gpt-shadow-lab.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.head_ref == 'experiment/v0164-gpt62-rendering-challenge'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: touge-landscape
+            track: touge
+            arc: '942.657098650887'
+            resolution: 960x540
+          - name: fuji-portrait
+            track: res://tracks/fuji_speedway_short.json
+            arc: '822.019679314659'
+            resolution: 540x960
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Analytic tests and prepare lab
+        run: |
+          python3 tools/task01r_gpt_projection_model.py --test
+          python3 -m pip install numpy pillow
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p builds/task01r
+          python3 tools/task01r_gpt_projection_model.py > builds/task01r/projection.csv
+      - name: Fixed-pose comparison and bounded motion/zoom captures
+        env:
+          TRACK: ${{ matrix.track }}
+          KERB_ARC_M: ${{ matrix.arc }}
+          RESOLUTION: ${{ matrix.resolution }}
+          PROFILE: HIGH
+          CAMS: top
+          PRESETS: DAY,GOLDEN HOUR
+          TREES: '1'
+          QUICK: '1'
+          LABEL: lab
+          ATLAS: '4096'
+          A16: '1'
+          BLEND: '1'
+          BENCH_FRAMES: '12'
+          TASK01R_INCLUDE_8K: '1'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '4'
+        run: |
+          set -euo pipefail
+          export XDG_DATA_HOME="$RUNNER_TEMP/task01r-data"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/task01r-config"
+          export OUT_DIR="$PWD/builds/task01r"
+          ./Godot_v4.7.2-stable_linux.x86_64 --headless --path game --editor --import > "$OUT_DIR/import.log" 2>&1
+          xvfb-run -a -s "-screen 0 ${RESOLUTION}x24" ./Godot_v4.7.2-stable_linux.x86_64 --path game --rendering-driver opengl3 --audio-driver Dummy --resolution "$RESOLUTION" --script res://tests/task01r_gpt_shadow_lab.gd > "$OUT_DIR/runtime.log" 2>&1
+          python3 tools/task01r_gpt_compare.py "$OUT_DIR" | tee "$OUT_DIR/metrics.log"
+      - name: Upload original captures and result manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: task01r-gpt-${{ matrix.name }}
+          path: builds/task01r/
+          retention-days: 30

@@ -1,0 +1,13 @@
+test_8k_16k_memory (__main__.ProjectionChecks.test_8k_16k_memory) ... ok
+test_fit_never_exceeds_far (__main__.ProjectionChecks.test_fit_never_exceeds_far) ... ok
+test_fitted_square_keeps_fine_doubles_coarse_density (__main__.ProjectionChecks.test_fitted_square_keeps_fine_doubles_coarse_density) ... ok
+test_full_square_not_universal_win (__main__.ProjectionChecks.test_full_square_not_universal_win) ... ok
+test_long_far_negative_control (__main__.ProjectionChecks.test_long_far_negative_control) ... ok
+test_mix_at_widest_focus (__main__.ProjectionChecks.test_mix_at_widest_focus) ... ok
+test_reject_invalid (__main__.ProjectionChecks.test_reject_invalid) ... ok
+test_zoom_fit_preserves_radius_when_not_clipped (__main__.ProjectionChecks.test_zoom_fit_preserves_radius_when_not_clipped) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.001s
+
+OK
