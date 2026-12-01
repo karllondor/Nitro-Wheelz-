@@ -1,0 +1,209 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "engine": "4.7.2-stable (official)",
+  "lane_beam": false,
+  "motion_step_m": 0.35,
+  "quality": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "anisotropic_level": 2,
+    "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "atlas_16_bits": true,
+    "atlas_budget_bytes": 0,
+    "atlas_fallback_reason": "",
+    "atlas_limit_px": 16384,
+    "atlas_live_viewport_max": [
+      16384,
+      16384
+    ],
+    "atlas_observed_px": null,
+    "atlas_px": 4096,
+    "atlas_qualification": {},
+    "atlas_requested_px": 4096,
+    "atlas_storage_budget_bytes": 33554432,
+    "atlas_submitted_px": 4096,
+    "canvas_size": [
+      1280.0,
+      720.0
+    ],
+    "filter": 4,
+    "flat_casters_off": 44,
+    "image": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "applied": true,
+      "auto": false,
+      "canvas_size": [
+        1280.0,
+        720.0
+      ],
+      "capabilities": {
+        "fsr": false,
+        "fxaa": false,
+        "msaa": true,
+        "rendering_method": "gl_compatibility",
+        "scaling_bilinear": true,
+        "supersampling": true,
+        "taa": false
+      },
+      "fallbacks": [],
+      "hud_native": true,
+      "msaa_3d": 1,
+      "msaa_applied_samples": 2,
+      "msaa_samples_requested": 2,
+      "native_px": [
+        960,
+        540
+      ],
+      "pixel_budget": 0.0,
+      "platform": "desktop",
+      "profile": "HIGH",
+      "render_3d_px": [
+        960,
+        540
+      ],
+      "render_scale": 1.0,
+      "rendering_driver": "opengl3",
+      "rendering_method": "gl_compatibility",
+      "resolved": "HIGH",
+      "resolved_id": 3,
+      "scaled_down": false,
+      "scaling_mode": 0,
+      "scaling_mode_applied": "BILINEAR",
+      "sharpen": 0.0,
+      "supersampled": false,
+      "video_mem_mb": 77.4792852401733
+    },
+    "msaa_3d": 1,
+    "option": "HIGH",
+    "os": "Linux",
+    "platform": "desktop",
+    "profile": "HIGH",
+    "render_3d_px": [
+      960,
+      540
+    ],
+    "render_scale": 1.0,
+    "rendering_driver": "opengl3",
+    "rendering_method": "gl_compatibility",
+    "resolved": "HIGH",
+    "sun": {
+      "bias": 0.100000001490116,
+      "blend_splits": false,
+      "fade_start": 0.699999988079071,
+      "mode": 1,
+      "name": "Sun",
+      "normal_bias": 2.5,
+      "range": 137.368621826172,
+      "roll": 90.0,
+      "shadow": true,
+      "split_1": 0.231978818774223,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5
+    },
+    "textures_mipmapped": 4,
+    "tree_sun_shadows": true,
+    "walls_repaired_triangles": 12762,
+    "window_px": [
+      960,
+      540
+    ]
+  },
+  "rubber_pairs": 45,
+  "station_m": 822.019679314659,
+  "track": "fuji",
+  "views": {
+    "chase-dawn": {
+      "blend": false,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.142754, 0.960846, -0.237477), Z: (0.495033, 0.277081, 0.82351), O: (-53.22805, 7.868206, -64.13692)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.5,
+      "light_bits": 1,
+      "projection": 0,
+      "size": 1.0,
+      "sun_rotation": "(-0.174533, 0.663225, 1.570796)",
+      "sun_shadow": true
+    },
+    "chase-day": {
+      "blend": false,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.142754, 0.960846, -0.237477), Z: (0.495033, 0.277081, 0.82351), O: (-53.22805, 7.868206, -64.13692)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.5,
+      "light_bits": 0,
+      "projection": 0,
+      "size": 1.0,
+      "sun_rotation": "(-0.785398, -0.872665, 1.570796)",
+      "sun_shadow": true
+    },
+    "chase-golden-hour": {
+      "blend": false,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.142754, 0.960846, -0.237477), Z: (0.495033, 0.277081, 0.82351), O: (-53.22805, 7.868206, -64.13692)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.5,
+      "light_bits": 0,
+      "projection": 0,
+      "size": 1.0,
+      "sun_rotation": "(-0.296706, -1.117011, 1.570796)",
+      "sun_shadow": true
+    },
+    "chase-night": {
+      "blend": false,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.142754, 0.960846, -0.237477), Z: (0.495033, 0.277081, 0.82351), O: (-53.22805, 7.868206, -64.13692)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.5,
+      "light_bits": 1,
+      "projection": 0,
+      "size": 1.0,
+      "sun_rotation": "(-0.837758, -0.366519, 1.570796)",
+      "sun_shadow": false
+    },
+    "top-dawn": {
+      "blend": true,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.46561, 0.428086, -0.774564), Z: (0.220552, 0.903738, 0.366898), O: (-44.21196, 76.8682, -49.13825)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.0,
+      "light_bits": 1,
+      "projection": 1,
+      "size": 75.1304321289062,
+      "sun_rotation": "(-0.174533, 0.663225, 1.570796)",
+      "sun_shadow": true
+    },
+    "top-day": {
+      "blend": true,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.46561, 0.428086, -0.774564), Z: (0.220552, 0.903738, 0.366898), O: (-44.21196, 76.8682, -49.13825)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.0,
+      "light_bits": 0,
+      "projection": 1,
+      "size": 75.1304321289062,
+      "sun_rotation": "(-0.785398, -0.872665, 1.570796)",
+      "sun_shadow": true
+    },
+    "top-golden-hour": {
+      "blend": true,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.46561, 0.428086, -0.774564), Z: (0.220552, 0.903738, 0.366898), O: (-44.21196, 76.8682, -49.13825)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.0,
+      "light_bits": 0,
+      "projection": 1,
+      "size": 75.1304321289062,
+      "sun_rotation": "(-0.296706, -1.117011, 1.570796)",
+      "sun_shadow": true
+    },
+    "top-night": {
+      "blend": true,
+      "camera": "[X: (0.857067, 0.0, -0.515205), Y: (-0.46561, 0.428086, -0.774564), Z: (0.220552, 0.903738, 0.366898), O: (-44.21196, 76.8682, -49.13825)]",
+      "car": "[X: (0.985627, 0.0, -0.592486), Y: (0.0, 1.15, 0.0), Z: (0.592486, 0.0, 0.985627), O: (-60.18332, 0.868205, -75.70732)]",
+      "fov": 75.0,
+      "light_bits": 1,
+      "projection": 1,
+      "size": 75.1304321289062,
+      "sun_rotation": "(-0.837758, -0.366519, 1.570796)",
+      "sun_shadow": false
+    }
+  },
+  "window": [
+    960,
+    540
+  ]
+}
