@@ -49,14 +49,20 @@ const UNSUPPORTED := {
     "taa": "TAA is Forward+ only",
 }
 
-## Per profile. msaa: Viewport.MSAA_*. budget: max 3D pixels per platform class for an explicit
-## profile (0 = never scaled down, the "native" promise of HIGH/ULTRA). super: supersampling
-## (scaling_3d_scale > 1) candidates, tried in order, with the 3D pixel and long-side limit.
+## Per profile (values chosen from tests/task01d_capture.gd evidence, see the handoff).
+## msaa: Viewport.MSAA_*. budget: max 3D pixels per platform class for an explicit profile
+## (0 = never scaled down, the "native" promise of HIGH/ULTRA).
+## ULTRA, desktop builds only: super_scales (scaling_3d_scale > 1, tried in order) applies while the
+## 3D buffer stays inside super_budget pixels and MAX_RENDER_SIDE; then MSAA drops to super_msaa
+## (2x MSAA on a 2.0x buffer measured best on edge error AND motion stability at 2.5x the cost of
+## HIGH on software GL; 1.5x was rejected: its motion stability was not consistently better than
+## HIGH). Beyond the budget (above about 1080p) ULTRA is native 4x MSAA. Mobile and web never supersample.
 const PROFILES := {
     Profile.LOW: {"msaa": Viewport.MSAA_DISABLED, "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
     Profile.MEDIUM: {"msaa": Viewport.MSAA_DISABLED, "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
     Profile.HIGH: {"msaa": Viewport.MSAA_2X, "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
-    Profile.ULTRA: {"msaa": Viewport.MSAA_4X, "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
+    Profile.ULTRA: {"msaa": Viewport.MSAA_4X, "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0},
+        "super_scales": [2.0], "super_budget": 8.4e6, "super_msaa": Viewport.MSAA_2X},
 }
 ## Budgets used when AUTO (0) itself is applied, the old performance-oriented pixel limits.
 const AUTO_BUDGET := {
@@ -95,7 +101,8 @@ static func capabilities() -> Dictionary:
 
 ## Effective settings of a profile on a platform; no viewport needed. Keys: profile, resolved, resolved_id,
 ## platform, auto, msaa (Viewport.MSAA_*), msaa_samples, scaling_mode, pixel_budget (0 = never scaled down),
-## super_scales / super_budget / max_render_side (supersampling), sharpen (always 0.0: not used).
+## super_scales / super_budget / super_msaa / max_render_side (desktop ULTRA supersampling), sharpen
+## (always 0.0: an offline matched-scale test raised the error at every strength, see the handoff).
 static func settings(profile: int, where: String = "") -> Dictionary:
     if where == "":
         where = platform()
@@ -113,12 +120,13 @@ static func settings(profile: int, where: String = "") -> Dictionary:
         "msaa": int(p.msaa), "msaa_samples": msaa_samples(int(p.msaa)),
         "scaling_mode": Viewport.SCALING_3D_MODE_BILINEAR,
         "pixel_budget": budget,
-        "super_scales": [] as Array[float], "super_budget": 0.0, "max_render_side": MAX_RENDER_SIDE,
+        "super_scales": [] as Array[float], "super_budget": 0.0, "super_msaa": int(p.msaa), "max_render_side": MAX_RENDER_SIDE,
         "sharpen": 0.0,
     }
     if not is_auto and where == "desktop" and p.has("super_scales"):
         s["super_scales"] = (p.super_scales as Array).duplicate()
         s["super_budget"] = float(p.super_budget)
+        s["super_msaa"] = int(p.super_msaa)
     return s
 
 ## The 3D scale for a native viewport size and settings: down to the pixel budget (bilinear upscale,
@@ -188,11 +196,15 @@ static func _write(viewport: Viewport) -> void:
     var scale := compute_scale(native_size(viewport), s)
     if overrides.has("scale"):
         scale = clampf(float(overrides.scale), MIN_SCALE, MAX_SCALE)
-    viewport.msaa_3d = int(s.msaa) as Viewport.MSAA
+    var msaa := int(s.msaa)
+    if scale > 1.0 and not overrides.has("msaa"):
+        msaa = int(s.super_msaa)
+    state["msaa_applied"] = msaa
+    viewport.msaa_3d = msaa as Viewport.MSAA
     viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
     if not is_equal_approx(viewport.scaling_3d_scale, scale):
         viewport.scaling_3d_scale = scale
-    state["scale"] = scale
+    state["applied_scale"] = scale
     viewport.set_meta(META, state)
 
 static func _on_size_changed(viewport: Viewport) -> void:
@@ -243,8 +255,9 @@ static func describe(viewport: Viewport) -> Dictionary:
     d["platform"] = s.platform
     d["auto"] = s.auto
     d["pixel_budget"] = s.pixel_budget
-    d["supersampled"] = float(state.scale) > 1.0
-    d["scaled_down"] = float(state.scale) < 1.0
+    d["supersampled"] = float(state.applied_scale) > 1.0
+    d["msaa_applied_samples"] = msaa_samples(int(state.msaa_applied))
+    d["scaled_down"] = float(state.applied_scale) < 1.0
     d["scaling_mode_applied"] = "BILINEAR"
     d["fallbacks"] = (state.fallbacks as Array).duplicate()
     d["sharpen"] = 0.0

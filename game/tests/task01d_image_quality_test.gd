@@ -24,6 +24,7 @@ func _run() -> void:
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _settings_table()
     _scale_rules()
+    _ultra_supersampling()
     _source_has_no_shadow_state()
     await _subviewport_lifecycle()
     await _resize()
@@ -92,6 +93,32 @@ func _scale_rules() -> void:
     _check(IQ.compute_scale(Vector2i(2100, 400), {"super_scales": [2.0], "super_budget": 1e9, "max_render_side": 4000, "pixel_budget": 0.0}) == 1.0,
         "the long-side limit alone rejects a candidate")
 
+func _ultra_supersampling() -> void:
+    var ultra := IQ.settings(IQ.Profile.ULTRA, "desktop")
+    _check(ultra.super_scales == [2.0], "desktop ULTRA offers exactly the evidence-backed 2.0x supersample")
+    _check(IQ.compute_scale(Vector2i(1280, 720), ultra) == 2.0 and IQ.compute_scale(Vector2i(1920, 1080), ultra) == 2.0, "720p and 1080p supersample 2.0x")
+    _check(IQ.compute_scale(Vector2i(2560, 1440), ultra) == 1.0 and IQ.compute_scale(Vector2i(3840, 2160), ultra) == 1.0, "1440p and 4K stay native: the 3D buffer would exceed its pixel budget")
+    _check(IQ.compute_scale(Vector2i(1080, 2400), ultra) == 1.0, "a 1080x2400 portrait window stays native (10.4 MP supersampled)")
+    for where in ["mobile", "web", "web_mobile"]:
+        _check(IQ.settings(IQ.Profile.ULTRA, where).super_scales.is_empty(), "ULTRA never supersamples on " + where)
+    for p in [IQ.Profile.LOW, IQ.Profile.MEDIUM, IQ.Profile.HIGH]:
+        _check(IQ.settings(p, "desktop").super_scales.is_empty(), "%s never supersamples" % IQ.NAMES[p])
+    _check(IQ.settings(IQ.Profile.AUTO, "desktop").super_scales.is_empty(), "direct AUTO never supersamples")
+    var sv := _make_viewport(Vector2i(1280, 720))
+    var d := IQ.apply_profile(sv, IQ.Profile.ULTRA, "desktop")
+    _check(is_equal_approx(sv.scaling_3d_scale, 2.0) and sv.msaa_3d == Viewport.MSAA_2X and d.supersampled and d.render_3d_px == [2560, 1440],
+        "ULTRA at 720p: 2.0x buffer with 2x MSAA (scale %s, msaa %d)" % [sv.scaling_3d_scale, sv.msaa_3d])
+    sv.size = Vector2i(2560, 1440)
+    _ultra_resize_check(sv)
+    IQ.restore(sv)
+    sv.queue_free()
+
+func _ultra_resize_check(sv: SubViewport) -> void:
+    # the resize hook re-evaluates synchronously enough for the next frame; emit to avoid waiting
+    sv.size_changed.emit()
+    _check(is_equal_approx(sv.scaling_3d_scale, 1.0) and sv.msaa_3d == Viewport.MSAA_4X,
+        "ULTRA after growing to 1440p: native with its full 4x MSAA (scale %s, msaa %d)" % [sv.scaling_3d_scale, sv.msaa_3d])
+
 func _source_has_no_shadow_state() -> void:
     var text := FileAccess.get_file_as_string("res://scripts/lighting/image_quality.gd")
     var code := PackedStringArray()
@@ -137,7 +164,8 @@ func _subviewport_lifecycle() -> void:
     _check(d.fallbacks.size() == 3, "FSR, FXAA and TAA requests are each reported as a fallback (got %d)" % d.fallbacks.size())
     _check([sv.screen_space_aa, sv.use_taa] == before_aa, "unsupported anti-aliasing modes are never switched on")
     _check(sv.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR, "scaling stays bilinear after an FSR request")
-    _check(sv.msaa_3d == IQ.settings(IQ.Profile.ULTRA, "desktop").msaa, "the supported part of the profile still applies")
+    var ultra := IQ.settings(IQ.Profile.ULTRA, "desktop")
+    _check(sv.msaa_3d == (ultra.super_msaa if sv.scaling_3d_scale > 1.0 else ultra.msaa), "the supported part of the profile still applies")
     # Overrides: explicit MSAA and scale are clamped to the supported range.
     d = IQ.apply_profile(sv, IQ.Profile.HIGH, "desktop", {"msaa": 9, "scale": 9.0})
     _check(sv.msaa_3d == Viewport.MSAA_8X and is_equal_approx(sv.scaling_3d_scale, IQ.MAX_SCALE), "override values are clamped to MSAA 8x and scale 2.0")
@@ -190,8 +218,12 @@ func _resize() -> void:
 
 func _no_leaks() -> void:
     var sv := _make_viewport(Vector2i(1600, 900))
-    IQ.apply_profile(sv, IQ.Profile.ULTRA, "desktop")
-    IQ.restore(sv)
+    # Warm-up: first use allocates one-time engine caches; only steady-state growth is a leak.
+    for i in 30:
+        IQ.apply_profile(sv, 1 + (i % 4), ["desktop", "mobile", "web", "web_mobile"][i % 4], {"fsr": true})
+        sv.size = Vector2i(1280 + i, 720)
+        await process_frame
+        IQ.restore(sv)
     await process_frame
     var objects := Performance.get_monitor(Performance.OBJECT_COUNT)
     var resources := Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
@@ -211,7 +243,9 @@ func _no_leaks() -> void:
     await process_frame
 
 func _race_scene() -> void:
-    DEV.set_value("developer", "shadow_quality", ENV.PROFILE_BASE + 3)
+    # Legacy option 1 (SOFT): the race's own render-quality code leaves the window image alone, so
+    # this checks image_quality.gd by itself (the coordinated path is task01d_integration_test.gd).
+    DEV.set_value("developer", "shadow_quality", 1)
     ProjectSettings.set_setting("nitro/selected_track", TRACK)
     ProjectSettings.set_setting("nitro/car_variant", "white")
     var initial := [root.msaa_3d, root.scaling_3d_mode, root.scaling_3d_scale]
@@ -226,11 +260,12 @@ func _race_scene() -> void:
     var shadows_before: Dictionary = env.describe().get("sun", {})
     _check(not shadows_before.is_empty(), "the race exposes its sun diagnostics")
     var d := IQ.apply_profile(root, IQ.Profile.ULTRA, "desktop")
-    _check(d.applied and root.msaa_3d == IQ.settings(IQ.Profile.ULTRA, "desktop").msaa, "ULTRA applies to the real race window")
+    var ultra := IQ.settings(IQ.Profile.ULTRA, "desktop")
+    _check(d.applied and root.msaa_3d == (ultra.super_msaa if root.scaling_3d_scale > 1.0 else ultra.msaa), "ULTRA applies to the real race window (scale %s, msaa %d)" % [root.scaling_3d_scale, root.msaa_3d])
     await process_frame
     var shadows_after: Dictionary = env.describe().get("sun", {})
     _check(shadows_before == shadows_after, "the race's sun state is identical before and after applying an image profile")
-    _check(env.describe().get("resolved") == "HIGH", "the race's render-quality diagnostics are still intact")
+    _check(env.describe().has("option") and env.describe().has("sun"), "the race's render-quality diagnostics are still intact")
     # Leaving the race: whatever the race stack restored, restore() ends at the pre-race window state.
     race.queue_free()
     await process_frame
@@ -249,6 +284,15 @@ func _live_gl() -> void:
     _check(on > off, "LIVE: 4x MSAA smooths the edge (%d levels vs %d)" % [on, off])
     host.queue_free()
     # Supersampling really enlarges the 3D buffer; ignored modes change nothing visible.
+    var scene := Node3D.new()
+    var camera := Camera3D.new()
+    camera.position = Vector3(0, 0, 4)
+    var quad := MeshInstance3D.new()
+    quad.mesh = QuadMesh.new()
+    scene.add_child(camera)
+    scene.add_child(quad)
+    root.add_child(scene)
+    camera.make_current()
     var memory := {}
     for scale in [1.0, 2.0]:
         IQ.apply_profile(root, IQ.Profile.LOW, "desktop", {"scale": scale, "msaa": 0})
@@ -257,4 +301,5 @@ func _live_gl() -> void:
         await RenderingServer.frame_post_draw
         memory[scale] = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED)
     IQ.restore(root)
+    scene.queue_free()
     _check(memory[2.0] > memory[1.0], "LIVE: scale 2.0 allocates a larger 3D buffer (%d vs %d bytes)" % [memory[2.0], memory[1.0]])

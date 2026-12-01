@@ -126,6 +126,8 @@ func _run() -> void:
     manifest["views"] = views
     if OS.get_environment("HUD") == "1":
         await _hud_shots()
+    if OS.get_environment("RESIZE") == "1":
+        await _resize_check()
     # Restoration: whatever was applied, restore() returns the window to its pre-race state.
     var final_describe := IQ.describe(root)
     IQ.restore(root)
@@ -264,6 +266,30 @@ func _hud_shots() -> void:
         (await _frame(5)).save_png(out.path_join("%s-hud-scale-%s.png" % [track_key, str(scale)]))
     IQ.restore(root)
     _hud(false)
+
+## Live window resize / orientation change inside the race: the module's own size hook must re-decide the
+## scale (desktop ULTRA supersamples only while the 3D buffer fits its budget; a mobile LOW profile is
+## budgeted by pixel count whatever the orientation). A frame is saved at each size.
+func _resize_check() -> void:
+    race.set_camera_mode(0, false)
+    race._snap_cameras()
+    _hud(true)
+    var steps := []
+    var sizes := [Vector2i(1280, 720), Vector2i(540, 1170), Vector2i(1080, 2400), Vector2i(2400, 1080), Vector2i(1280, 720)]
+    for case in [["ULTRA", IQ.Profile.ULTRA, "desktop"], ["LOW", IQ.Profile.LOW, "mobile"]]:
+        IQ.apply_profile(root, int(case[1]), String(case[2]))
+        for size in sizes:
+            root.size = size  # no window manager under Xvfb: Window.size drives the same viewport resize path
+            var image := await _frame(6)
+            var d := IQ.describe(root)
+            steps.append({"profile": case[0], "platform": case[2], "requested_px": [size.x, size.y], "native_px": d.native_px,
+                "canvas_px": d.canvas_size, "render_scale": d.render_scale, "render_3d_px": d.render_3d_px,
+                "msaa_3d": d.msaa_3d, "image_px": [image.get_width(), image.get_height()]})
+            image.save_png(out.path_join("%s-resize-%s-%dx%d.png" % [track_key, case[0], size.x, size.y]))
+        IQ.restore(root)
+    root.size = Vector2i(1280, 720)
+    _hud(false)
+    manifest["resize"] = steps
 
 func _car_rect(camera: Camera3D) -> Array:
     var lo := Vector2(INF, INF)
