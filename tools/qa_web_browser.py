@@ -27,6 +27,13 @@ class BrowserInput:
         self.page.wait_for_timeout(180)
         self.page.mouse.click(x, y, delay=70)
 
+    def confirm_pair(self, x, y):
+        # A screenshot/OCR cycle can outlast Godot's 2.5 s confirmation.
+        # Hover once, then dispatch both real pointer clicks in one call.
+        self.page.mouse.move(x, y)
+        self.page.wait_for_timeout(180)
+        self.page.mouse.dblclick(x, y, delay=70)
+
     def key(self, name, down):
         (self.page.keyboard.down if down else self.page.keyboard.up)(name)
 
