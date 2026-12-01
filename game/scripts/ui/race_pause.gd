@@ -161,7 +161,7 @@ func _build() -> void:
         gb.disabled = true
     if compact:
         stack.add_child(UI.spacer())
-        stack.add_child(UI.hints([["ESC","RESUME"],["ENTER","SELECT"],["ARROWS","NAVIGATE"]],L))
+        stack.add_child(UI.hints([["ESC","BACK TO RACE"],["ENTER","SELECT"],["ARROWS","NAVIGATE"]],L))
     # ---- lighting + sound & style
     var side := UI.vbox(14.0*u,"Pause side")
     side.size_flags_horizontal = Control.SIZE_EXPAND_FILL

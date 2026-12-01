@@ -417,12 +417,12 @@ class RuntimeChecks:
         self.pause()
         for attempt in range(4):
             self.expect("RESUME")
-            _, hy = self.expect(title)
+            tx, hy = self.expect(title)
             time.sleep(.3)
             image = self.capture()
-            paused = find_text(image, "PAUSED")
-            centre = paused[0][0] if paused else image.width // 2
-            row = (max(centre - 240, 0), hy + 4, min(centre + 240, image.width), hy + 66)
+            # v0.1.65: the option row sits under its own left-aligned card title (pause side column), not under the
+            # centred PAUSED heading of the v0.1.64 modal; search a band anchored on the title.
+            row = (max(tx - 200, 0), hy + 4, min(tx + 360, image.width), hy + 96)
             cells = {name: find_text(image, name, row) for name in options}
             missing = [name for name, hit in cells.items() if not hit]
             if missing:
