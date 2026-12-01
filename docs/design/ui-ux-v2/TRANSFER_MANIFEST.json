@@ -1,0 +1,170 @@
+{
+  "references/mobile-chase-hud-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2288203,
+    "sha256": "58970e1df900c34819075f1a01bcb62e20eafee01072e4167df6b1daf3f24e47",
+    "git_blob_sha": "ebf6bbf7a4e9f22d8d34db667217054a4a31d5a1"
+  },
+  "references/mobile-garage-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2149971,
+    "sha256": "f38fd4435606d2d3dcde50288fa2ef4e921316b6883ba0b0c4dde710ef30c561",
+    "git_blob_sha": "49f1c37c007fe61d92a8b0f2020df63369bc70eb"
+  },
+  "references/mobile-main-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2086443,
+    "sha256": "716106685ca985146458f425ea111ec055cad7f0ee0ec2c28f152f00e5a8ed60",
+    "git_blob_sha": "e5daa2a974ef0161708b79695079c917ddeeddc2"
+  },
+  "references/mobile-results-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2243498,
+    "sha256": "0776ef48730618a0f66433499c36f0f4ad17c33261e147edd9c3c79070ccf509",
+    "git_blob_sha": "bc2fb64ab3f8d71036ddd87f64b62c5f3c62b145"
+  },
+  "references/mobile-track-select-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2254521,
+    "sha256": "f75ba4581db58ddfa78577bf5503e34b2029cb40212cc3a9f5c5a5a3c6d08ecb",
+    "git_blob_sha": "0a096115c3c4ac99f4769146c78a7dd2fdecfe3f"
+  },
+  "references/pc-chase-hud.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2333438,
+    "sha256": "b0b89aa884383e5cb322ac607c7b8185e9f5a62d263ca2bac25b820a940c1c96",
+    "git_blob_sha": "8c17d44e281f7c34f7580e3e5159f9eef9171257"
+  },
+  "references/pc-garage.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2326734,
+    "sha256": "9f77c8325667edbb0074f565f2fbb5d066b2e8f5e0babd8d19aced48d5e56c88",
+    "git_blob_sha": "88d784fff82e57868e9206f9d4d539474f1839cf"
+  },
+  "references/pc-main.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2263622,
+    "sha256": "4c82f88e08a4709fe8c428757c19eb1a3a76e8108bec92b19394ad3c0b8ddc2c",
+    "git_blob_sha": "85ab3f562e7f90e3c31e3519d442e5ec5531925d"
+  },
+  "references/pc-results.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2237960,
+    "sha256": "78aef01f77a37ae5e2c26f1ea6bee11d3df584bb354276990c9636fb1bfaa893",
+    "git_blob_sha": "cf8a73ef35861789b3fe9238e52ecbd9e4f191a1"
+  },
+  "references/pc-track-select.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2258842,
+    "sha256": "e8d79a6742597fb386ce994d13bbad5afe6914a1a59136ea63da597aed14a4d7",
+    "git_blob_sha": "7caf225dc3ebb2bb75231a4e477228969aaafc87"
+  },
+  "sprint-01/01-pc-pause.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 1865348,
+    "sha256": "745b0407bf3dd6a1bc685dd404548d709249daa02e4b0f6570282f278bceb824",
+    "git_blob_sha": "adbf0bb01a56d874c23ecc18173e86c931af111d"
+  },
+  "sprint-01/02-mobile-pause.png": {
+    "width": 1832,
+    "height": 858,
+    "bytes": 1668925,
+    "sha256": "5162854404c275fc12e5e085348ac99fed15fd669d7f104bc4d29b84c2831b21",
+    "git_blob_sha": "1774692d1015af0f6750c339df7a91aef342a717"
+  },
+  "sprint-01/03-pc-settings.png": {
+    "width": 1920,
+    "height": 1080,
+    "bytes": 245479,
+    "sha256": "be25ed4a498a6eef4fc5270ccf1a7b5d742a8ac52a3cbc8bac1ae189229c7c7c",
+    "git_blob_sha": "13c9df245e373c922864776dba2c7a6b5cb1933b"
+  },
+  "sprint-01/04-mobile-settings.png": {
+    "width": 2160,
+    "height": 972,
+    "bytes": 249925,
+    "sha256": "1f4166f1d3b9fe3ad94839691057eb6822c2a26c1de84c816ee3592c8d61a6bf",
+    "git_blob_sha": "2a89fb4eef45acd8d6d98c3d44ca853a1f63c116"
+  },
+  "sprint-01/05-pc-loading.png": {
+    "width": 1672,
+    "height": 941,
+    "bytes": 2037661,
+    "sha256": "64cb21fe5a3b0c23ffc55abf02f1c034a7e877443d5e276597e54e561614181e",
+    "git_blob_sha": "e0394c795b27631e0866ea4f94a310cf5588a2c0"
+  },
+  "sprint-01/06-mobile-loading.png": {
+    "width": 1832,
+    "height": 859,
+    "bytes": 2062083,
+    "sha256": "814bf5bfd875f2574b199be4b1ffcd2105d1235ec98bcb43a56220e695607f19",
+    "git_blob_sha": "5b728e1f039d747c11fa4c81d0d7fdceefeadeec"
+  },
+  "sprint-01/07-pc-profile.png": {
+    "width": 1920,
+    "height": 1080,
+    "bytes": 242365,
+    "sha256": "83bda4af77210bb29b839493f55bd816037e709b23f3acee6c707c2515d87aff",
+    "git_blob_sha": "fc535f06c800f860a3418e81c16479a43168a78f"
+  },
+  "sprint-01/08-mobile-profile.png": {
+    "width": 2160,
+    "height": 972,
+    "bytes": 229156,
+    "sha256": "bd0e0b68973617505011dc3a363dcf80a997a88c1ecc42da768ae5664b61ab04",
+    "git_blob_sha": "95c3bd2abf281a3e6b78a280bf002c62eb110f26"
+  },
+  "sprint-03/01-pc-tuning-upgrades.png": {
+    "width": 1920,
+    "height": 1080,
+    "bytes": 940148,
+    "sha256": "787eb175b6e150d670816e03388df443b9589efd2376aa59989282dafd7bb3c4",
+    "git_blob_sha": "01e1a3e2d79c1f10825be6f16d66c391f522cbbb"
+  },
+  "sprint-03/02-mobile-tuning-upgrades.png": {
+    "width": 2160,
+    "height": 972,
+    "bytes": 671984,
+    "sha256": "32c36294554a636546b25489d02101ed6e4de4dab55d5358b1312078460653b9",
+    "git_blob_sha": "f6b13e1fe6d095d51628a4f50d63f3b7ddc44c46"
+  },
+  "sprint-03/03-pc-livery-editor.png": {
+    "width": 1920,
+    "height": 1080,
+    "bytes": 888658,
+    "sha256": "fd8eb34cc039134b9fc2c15d26aabd0d05e490f90855848ed48c53d6de087549",
+    "git_blob_sha": "f2a70c1c267d96378abe8fd71815427ff94941d3"
+  },
+  "sprint-03/04-mobile-livery-editor.png": {
+    "width": 2160,
+    "height": 972,
+    "bytes": 1038466,
+    "sha256": "9a65cdb06257e0be1b1fa707813681428cea59c6793444fc2cab0eaa4a6cfe52",
+    "git_blob_sha": "e2a09d09ab1eddc26cdb58eddcb48757f1e9e245"
+  },
+  "sprint-03/05-pc-track-builder.png": {
+    "width": 1920,
+    "height": 1080,
+    "bytes": 1475917,
+    "sha256": "6189127140332b70e25dc6e5972c7530a9db0f7f1d17a2197512834db8f84ae4",
+    "git_blob_sha": "89ddbcf20dd06668386a8316403e63cf0e14710a"
+  },
+  "sprint-03/06-mobile-track-builder.png": {
+    "width": 2160,
+    "height": 972,
+    "bytes": 1423417,
+    "sha256": "22b4d6c6a480b8702ad247f1533987a33d2086ad3f23a821759a1754836ed392",
+    "git_blob_sha": "e1b7498158af225ec0d3c1d69ed642269862dfb0"
+  }
+}
