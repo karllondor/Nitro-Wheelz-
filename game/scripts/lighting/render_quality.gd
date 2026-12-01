@@ -61,19 +61,33 @@ static func is_flat_layer(mesh: MeshInstance3D) -> bool:
 ## bias/normal_bias: DirectionalLight3D values. msaa: Viewport.MSAA_*. budget: max 3D
 ## render pixels per platform class (0 = native resolution); above it the 3D view is
 ## rendered smaller and scaled up bilinearly, the 2D interface stays native.
+## blend: DirectionalLight3D.directional_shadow_blend_splits (Task 01R). The GLES3 scene
+## shader blends the first cascade with the second over the WHOLE first cascade,
+## pssm_blend = smoothstep(0, split_1, view depth) (scene.glsl, LIGHT_USE_PSSM_BLEND), not
+## over a narrow band at the split. At the chase car (~15 m of a ~32 m first split) about
+## half of the car's shadow therefore came from the ~4x coarser second cascade: the
+## stepped, smeared car and barrier shadows. Unblended, the near cascade alone shades
+## everything in front of the split and the second cascade starts at the split (fewer
+## shadow-pass casters). Measured 01C scene, 4096: car edge 7.39 -> 2.68 px, barrier
+## 22.57 -> 7.16 px, same frame cost (docs/dev/handoffs/v0164-task01r-opus-rendering-challenge.md).
+## The price is a texel-density step at the split instead of a blend. LOW/MEDIUM keep
+## the blend (owner-approved Android default look) until a phone A/B decides. split_blend()
+## applies the flag per camera: chase cameras follow it; the orthographic top-down view
+## keeps the blend while its second cascade is comparable (Club/Pro events) and drops it
+## when that cascade is far coarser (practice races and the Park, 4000 m far plane).
 const PROFILES := {
     Profile.LOW: {"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 70.0, "fade": 0.8, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
-        "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
+        "blend": true, "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
     Profile.MEDIUM: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 100.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
-        "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
+        "blend": true, "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
     Profile.HIGH: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 120.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_2X,
-        "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
+        "blend": false, "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
     Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 140.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_4X,
-        "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
+        "blend": false, "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
 }
 
 static var _mip_cache := {}
@@ -194,9 +208,24 @@ static func restore_viewport(viewport: Viewport) -> void:
     viewport.scaling_3d_mode = d.mode
     viewport.scaling_3d_scale = d.scale
 
+## Task 01R: whether a camera's sun cascades blend. Chase follows the profile. Top-down
+## (orthographic) blends while its second cascade is at most TOP_BLEND_MAX_RATIO times the
+## first: Club/Pro events (camera far 320 m, ratio 1.2-1.7), where the unblended car shadow
+## crawled 11-20 % more (Touge landscape and portrait, Fuji portrait) for a 3-4 % sharper
+## edge. Practice races and the Park keep Camera3D's 4000 m far plane: a ~2 km second
+## cascade (ratio ~20) then supplied 42 % of the top-down car shadow and nearly erased it,
+## so those stay unblended. The flag is a scene-shader specialization (LIGHT_USE_PSSM_BLEND):
+## the first switch between the cameras compiles that variant once.
+const TOP_BLEND_MAX_RATIO := 2.0
+
+static func split_blend(s: Dictionary, ortho: bool, coarse_ratio: float = 1.0) -> bool:
+    if bool(s.get("blend", true)):
+        return true
+    return ortho and coarse_ratio <= TOP_BLEND_MAX_RATIO
+
 static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-    light.directional_shadow_blend_splits = true
+    light.directional_shadow_blend_splits = bool(s.get("blend", true))
     light.directional_shadow_fade_start = float(s.fade)
     light.shadow_bias = float(s.bias)
     light.shadow_normal_bias = float(s.normal_bias)
@@ -208,28 +237,35 @@ static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
 ## so the radii must stay constant while race.gd zooms the lens with speed. Returns
 ## the radii key for the bound camera (computed at the widest lens) and applies the
 ## split distances for the current lens. Blended splits: cascade i spans from the
-## start of cascade i-1 (renderer_scene_cull.cpp).
+## start of cascade i-1 (renderer_scene_cull.cpp). Unblended splits (Task 01R): cascade i
+## spans [d_i, d_i+1], so its radius and end follow from the previous split end.
 static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float, k_widest: float, s: Dictionary, cache: Dictionary) -> void:
     var range_m: float = float(s.get("range", NEAR_RANGE))
     var four: bool = int(s.get("splits", 2)) == 4
-    if not cache.has("r"):
+    var blend: bool = bool(s.get("blend", true))
+    if not cache.has("r") or cache.get("blend", true) != blend:
         var e0 := near + NEAR_SPLIT * (NEAR_RANGE - near)
         var r: Array[float] = []
         if four:
             var e1 := maxf(range_m * FOUR_SPLIT_ENDS[1], e0 + 1.0)
             var e2 := maxf(range_m * FOUR_SPLIT_ENDS[2], e1 + 1.0)
-            r = [slice_radius(near, e0, k_widest), slice_radius(near, e1, k_widest),
-                slice_radius(e0, e2, k_widest), slice_radius(e1, range_m, k_widest)]
+            if blend:
+                r = [slice_radius(near, e0, k_widest), slice_radius(near, e1, k_widest),
+                    slice_radius(e0, e2, k_widest), slice_radius(e1, range_m, k_widest)]
+            else:
+                r = [slice_radius(near, e0, k_widest), slice_radius(e0, e1, k_widest),
+                    slice_radius(e1, e2, k_widest), slice_radius(e2, range_m, k_widest)]
         else:
-            r = [slice_radius(near, e0, k_widest), slice_radius(near, range_m, k_widest)]
+            r = [slice_radius(near, e0, k_widest), slice_radius(near if blend else e0, range_m, k_widest)]
         cache["r"] = r
+        cache["blend"] = blend
     var radii: Array = cache.r
     if four:
         light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
         var d1 := slice_end(near, radii[0], k_now)
-        var d2 := slice_end(near, radii[1], k_now)
-        var d3 := slice_end(d1, radii[2], k_now)
-        var d4 := slice_end(d2, radii[3], k_now)
+        var d2 := slice_end(near if blend else d1, radii[1], k_now)
+        var d3 := slice_end(d1 if blend else d2, radii[2], k_now)
+        var d4 := slice_end(d2 if blend else d3, radii[3], k_now)
         var span := maxf(d4 - near, 0.001)
         light.directional_shadow_max_distance = d4
         light.directional_shadow_split_1 = clampf((d1 - near) / span, 0.0, 1.0)
@@ -238,7 +274,7 @@ static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float
     else:
         light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var d1 := slice_end(near, radii[0], k_now)
-        var far := slice_end(near, radii[1], k_now)
+        var far := slice_end(near if blend else d1, radii[1], k_now)
         light.directional_shadow_max_distance = far
         light.directional_shadow_split_1 = clampf((d1 - near) / maxf(far - near, 0.001), 0.0, 1.0)
 
@@ -442,6 +478,6 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
         d["sun"] = {"name": str(sun.name), "shadow": sun.shadow_enabled, "mode": int(sun.directional_shadow_mode),
             "range": sun.directional_shadow_max_distance, "split_1": sun.directional_shadow_split_1,
             "split_2": sun.directional_shadow_split_2, "split_3": sun.directional_shadow_split_3,
-            "fade_start": sun.directional_shadow_fade_start, "bias": sun.shadow_bias,
+            "fade_start": sun.directional_shadow_fade_start, "blend_splits": sun.directional_shadow_blend_splits, "bias": sun.shadow_bias,
             "normal_bias": sun.shadow_normal_bias, "roll": sun.rotation_degrees.z}
     return d

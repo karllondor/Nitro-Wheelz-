@@ -68,6 +68,16 @@ func _profiles() -> void:
         "AUTO fallback thresholds")
     var low := RQ.settings(RQ.Profile.LOW, "desktop")
     _check(is_equal_approx(float(low.range), 70.0) and low.atlas == 2048, "LOW keeps the v0.1.62 70 m range on a 2048 atlas")
+    # Task 01R: HIGH/ULTRA shade everything before the split from the near cascade only.
+    for where in ["desktop", "mobile", "web", "web_mobile"]:
+        _check(RQ.settings(RQ.Profile.LOW, where).blend and RQ.settings(RQ.Profile.MEDIUM, where).blend
+            and not RQ.settings(RQ.Profile.HIGH, where).blend and not RQ.settings(RQ.Profile.ULTRA, where).blend,
+            "%s: LOW/MEDIUM keep split blending, HIGH/ULTRA do not" % where)
+    var high := RQ.settings(RQ.Profile.HIGH, "mobile")
+    var medium := RQ.settings(RQ.Profile.MEDIUM, "mobile")
+    _check(RQ.split_blend(high, true, 1.7) and not RQ.split_blend(high, true, 20.0) and not RQ.split_blend(high, false)
+        and RQ.split_blend(medium, false) and RQ.split_blend(medium, true, 20.0),
+        "split_blend: chase follows the profile, top-down blends only with a comparable second cascade")
 
 func _render_scale() -> void:
     var vp := SubViewport.new()
@@ -218,6 +228,7 @@ func _race_checks() -> void:
     env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
     _check(is_equal_approx(env._sun.directional_shadow_max_distance, 70.0) and env._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
         "legacy chase range stays 70 m, 2 cascades")
+    _check(env._sun.directional_shadow_blend_splits, "legacy option keeps blended splits")
     race.queue_free()
     await process_frame
     # MEDIUM (Android / Web AUTO): every fix, 100 m.
@@ -243,6 +254,8 @@ func _race_checks() -> void:
     var pavement: Texture2D = (road.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("pavement")
     if pavement != null and pavement.get_image() != null:
         _check(pavement.get_image().has_mipmaps(), "road pavement texture has mipmaps")
+    _check(env._preset_sun.directional_shadow_blend_splits and env._day_light.directional_shadow_blend_splits,
+        "MEDIUM keeps blended splits on both suns")
     _check_fit(race, aspect, 100.0, 2)
     race.queue_free()
     await process_frame
@@ -270,13 +283,34 @@ func _race_checks() -> void:
     # ULTRA (desktop): 140 m. The 4-cascade fit (evaluated, used by no profile) must also
     # keep every cascade's size while the lens zooms; top-down always uses 2.
     race = _start("ULTRA")
+    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
+    var top_depth := rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized())
+    var top_widest: float = race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF)
+    env = race.race_environment
+    # Task 01R: the chase cameras shade from unblended cascades, top-down keeps the blend,
+    # on whichever sun is active (preset and DAY), in both directions of a camera switch.
+    # Top-down blends with the Club/Pro event far plane (320 m), not with Camera3D's 4000 m.
+    var keep_far: float = race.overhead.far
+    for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
+        race._apply_time_of_day(preset)
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        var chase_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 320.0
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var event_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 4000.0
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var open_blend: bool = env._sun.directional_shadow_blend_splits
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        _check(not chase_blend and event_blend and not open_blend and not env._sun.directional_shadow_blend_splits,
+            "ULTRA %s: chase unblended, top-down blended at 320 m and unblended at 4000 m, back to unblended (%s %s %s)" % [
+            TIME.LABELS[preset], chase_blend, event_blend, open_blend])
+    race.overhead.far = keep_far
     _check_fit(race, aspect, 140.0, 2)
     race.race_environment._cfg["splits"] = 4
     race.race_environment._fit = {}
     _check_fit(race, aspect, 140.0, 4)
-    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
-    race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
-        rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized()))
+    race.race_environment.fit_shadows(race.overhead, aspect, top_widest, top_depth)
     _check(race.race_environment._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "top-down uses 2 cascades")
     race.queue_free()
     await process_frame
@@ -312,8 +346,10 @@ func _check_fit(race, aspect: float, range_m: float, splits: int) -> void:
             d.append(near + s * (far - near))
         d.append(far)
         var r := []
+        # Blended: cascade i starts where cascade i-1 starts; unblended (Task 01R): at its own split.
+        var blended := sun.directional_shadow_blend_splits
         for i in splits:
-            r.append(_radius(race.chase, aspect, d[maxi(i - 1, 0)] if i > 0 else d[0], d[i + 1]))
+            r.append(_radius(race.chase, aspect, d[i - 1] if blended and i > 0 else d[i], d[i + 1]))
         radii.append(r)
     _check(sun.directional_shadow_mode == (DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS),
         "%d chase cascades" % splits)

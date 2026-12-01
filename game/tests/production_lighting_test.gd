@@ -186,8 +186,12 @@ func _check_shadow_fit(race) -> void:
         var near: float = race.chase.near
         var far: float = sun.directional_shadow_max_distance
         var split: float = near + sun.directional_shadow_split_1 * (far - near)
-        radii[fov] = Vector2(_cascade_radius(race.chase, aspect, near, split), _cascade_radius(race.chase, aspect, near, far))
-    _check(sun.directional_shadow_blend_splits and absf(radii[83.5].y - radii[75.5].y) < 0.002 * radii[83.5].y
+        # Task 01R: an unblended second cascade starts at the split, a blended one at the lens.
+        var start: float = near if sun.directional_shadow_blend_splits else split
+        radii[fov] = Vector2(_cascade_radius(race.chase, aspect, near, split), _cascade_radius(race.chase, aspect, start, far))
+    var cfg: Dictionary = race.race_environment._cfg
+    var want_blend: bool = cfg.is_empty() or load("res://scripts/lighting/render_quality.gd").split_blend(cfg, false)
+    _check(sun.directional_shadow_blend_splits == want_blend and absf(radii[83.5].y - radii[75.5].y) < 0.002 * radii[83.5].y
         and absf(radii[83.5].x - radii[75.5].x) < 0.002 * radii[83.5].x and absf(radii[80.5].x - radii[78.0].x) < 0.002 * radii[83.5].x,
         "chase sun cascades keep their size while the FOV zooms %s" % radii)
     _check(is_equal_approx(sun.directional_shadow_max_distance, race.race_environment.chase_range()) or race.chase.fov != 83.5,
@@ -199,7 +203,8 @@ func _check_shadow_fit(race) -> void:
         var near: float = race.chase.near
         var far: float = sun.directional_shadow_max_distance
         var split: float = near+sun.directional_shadow_split_1*(far-near)
-        var close_radii := Vector2(_cascade_radius(race.chase,aspect,near,split),_cascade_radius(race.chase,aspect,near,far))
+        var start: float = near if sun.directional_shadow_blend_splits else split
+        var close_radii := Vector2(_cascade_radius(race.chase,aspect,near,split),_cascade_radius(race.chase,aspect,start,far))
         _check(race.get_viewport().get_camera_3d() == race.chase and close_radii.distance_to(radii[83.5]) < 0.4,
             "CHASE CLOSE keeps the calibrated chase cascade sizes at %.1f degrees" % fov)
     race.set_camera_mode(0,false)
