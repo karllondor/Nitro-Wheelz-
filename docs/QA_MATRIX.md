@@ -1,3 +1,18 @@
+## v0.1.64 — Combined rendering and Park candidate
+
+| Scope | Status before latest combined CI |
+| --- | --- |
+| Rendering LAB, receiver, image and pause regressions | PASS at 86dc2808; recheck combined head |
+| 01E / 01F | Independent software results documented; new shared A/B and proxy integration pending final verification |
+| CARGO RUN, ramp landings, paint, LAN layout rev 3 | Sonnet's independent headless PASS; integrated geometry/normal/roof/codec regressions added, combined results pending |
+| Android signed update over v0.1.63 / real GPU / phone and PC owner tests | NOT RUN on combined candidate |
+
+[Integrated handoff](dev/handoffs/v0164-rendering-integration.md) · [Park source handoff](dev/handoffs/park-owner-qa-20261201-claude.md)
+
+## Task 01B · Track shadow receivers
+
+Software GL passed 11 receiver probes and rendered 16 matched Touge/Fuji configurations with tree shadows enabled. Physical Android and hardware GPU timing are pending. [Results and comparison images](dev/handoffs/v0164-task01b-shadow-receivers.md).
+
 ## v0.1.63 unified QA candidate
 
 | Coverage | Status |

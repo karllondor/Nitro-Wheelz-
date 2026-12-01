@@ -256,12 +256,82 @@ class RuntimeChecks:
         self.capture("failure")
         raise AssertionError(f"Clicking {label!r} never reached {arrives!r} in the running {self.profile} game")
 
-    def confirm(self, button):
-        x, y = self.expect(button)
-        self.driver.click(x, y)
-        time.sleep(.28)
-        self.driver.click(x, y)
-        time.sleep(.65)
+    def confirm(self, button, prompt, arrives, timeout=60):
+        """Perform a pause action using its visible state and require navigation.
+
+        A None prompt represents a single-press action in v0.1.64.
+
+        A successful input injection does not prove Godot accepted the click.
+        The two-press prompt expires after 2.5 seconds, so reacquire the current
+        label after a dropped click or an expiry. Dispatch an unarmed action's
+        two clicks without a screenshot/OCR cycle between them: observation on
+        software rendering can take longer than the entire confirmation window.
+        The race HUD remains visible behind pause: an arrival label alone is
+        not evidence that a restart or menu transition actually happened.
+        """
+        started = time.monotonic()
+        stop = started + timeout
+        x, y = self.expect(button, timeout=timeout)
+        image = self.capture()
+        headings = list(text_points(image, "PAUSED"))
+        assert headings, f"{button!r} confirmation must start in the pause menu"
+        assert not list(text_points(image, arrives)), (
+            f"Arrival label {arrives!r} is already visible behind pause; choose a distinct destination")
+        hx, hy = headings[0]
+        half_w, half_h = max(180, image.width // 4), max(22, image.height // 25)
+        area = (max(0, x-half_w), max(0, y-half_h),
+                min(image.width, x+half_w), min(image.height, y+half_h))
+        header = (max(0, hx-160), max(0, hy-28),
+                  min(image.width, hx+160), min(image.height, hy+28))
+        slug = re.sub(r"[^a-z0-9]+", "-", button.lower()).strip("-")
+        record = {"button": button, "prompt": prompt, "arrives": arrives,
+                  "status": "RUNNING", "events": []}
+        self.verdict.setdefault("confirmations", []).append(record)
+        armed_saved = False
+        confirmed = False
+        while time.monotonic() < stop:
+            image = self.capture()
+            paused = bool(list(text_points(image, "PAUSED", header)))
+            if not paused:
+                if confirmed and list(text_points(image, arrives)) and not (
+                        list(text_points(image, button, area)) or (prompt and list(text_points(image, prompt, area)))):
+                    record.update(status="PASS", elapsed_s=round(time.monotonic()-started, 3))
+                    image.save(self.output / f"confirm-{slug}-arrived.png")
+                    return
+            else:
+                # Re-read the changed caption; its centre can differ from the
+                # initial label. Never click when neither action is visible.
+                hits = list(text_points(image, prompt, area)) if prompt else []
+                state = ("armed" if hits else "unarmed") if prompt else "single"
+                if not hits:
+                    hits = list(text_points(image, button, area))
+                if hits and time.monotonic() < stop:
+                    input_started = time.monotonic()
+                    if state == "unarmed":
+                        pair = getattr(self.driver, "confirm_pair", None)
+                        if pair is not None:
+                            pair(*hits[0])
+                        else:
+                            # Native driver: same two real presses, no image
+                            # readback or OCR inserted between them.
+                            self.driver.click(*hits[0])
+                            self.driver.click(*hits[0])
+                    else:
+                        self.driver.click(*hits[0])
+                    confirmed = True
+                    record["events"].append({"state": state, "point": list(hits[0]),
+                                             "presses": 2 if state == "unarmed" else 1,
+                                             "input_s": round(time.monotonic()-input_started, 3),
+                                             "elapsed_s": round(time.monotonic()-started, 3)})
+                    if state == "armed" and not armed_saved:
+                        image.save(self.output / f"confirm-{slug}-armed.png")
+                        armed_saved = True
+            time.sleep(.1)
+        record.update(status="FAIL", elapsed_s=round(time.monotonic()-started, 3))
+        self.capture("failure")
+        self.save()
+        raise AssertionError(f"Confirming {button!r} never reached {arrives!r} with pause closed "
+                             f"in the running {self.profile} game")
 
     def key(self, name, hold=.13):
         self.driver.key(name, True)
@@ -392,10 +462,11 @@ class RuntimeChecks:
         self.resume()
         self.key("r")
         self.pause()
-        self.confirm("RESTART")
+        # CAMERA is hidden during pause; LAP is visible behind the overlay.
+        self.confirm("RESTART", None, "CAMERA")
         self.expect("LAP")
         self.pause()
-        self.confirm("GARAGE MENU")
+        self.confirm("GARAGE MENU", None, "NITRO WHEELZ PARK")
         self.expect("NITRO WHEELZ PARK")
         self.verdict["official_throttle_delta"] = round(delta, 2)
 

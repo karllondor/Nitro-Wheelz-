@@ -22,7 +22,13 @@ extends RefCounted
 ## 4. Flat ground layers (road, shoulder, edge lines, start-line tiles) cast sun shadows
 ##    onto themselves and, spanning the track, are drawn into every cascade.
 
+const SHADOW_CAPS := preload("res://scripts/lighting/shadow_capabilities.gd")
+const IQ := preload("res://scripts/lighting/image_quality.gd")
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
+## One-race developer A/B trials. Same ULTRA lighting and 2x requested AA.
+## Large atlas and supersampling are deliberately tested separately.
+const TRIAL_ATLASES := [0, 4096, 8192, 16384, 4096, 4096]
+const TRIAL_SCALES := [1.0, 1.0, 1.0, 1.0, 1.5, 2.0]
 
 enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
 const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
@@ -50,7 +56,7 @@ const FLAT_MAX_HEIGHT := 0.08
 static func is_flat_layer(mesh: MeshInstance3D) -> bool:
     return FLAT_LAYERS.has(str(mesh.name)) or (mesh.mesh != null and mesh.get_aabb().size.y < FLAT_MAX_HEIGHT)
 
-## Per profile. atlas: directional shadow atlas px (8192 only on desktop builds).
+## Integrated atlas policy: HIGH 4096; ULTRA requests 8192 only with a matching qualification.
 ## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM
 ## to 5-tap PCF, HIGH/ULTRA to 13-tap PCF. splits: chase-camera cascades (top-down always
 ## uses 2: its slices all span the whole screen). 4 chase cascades are supported by the
@@ -61,23 +67,36 @@ static func is_flat_layer(mesh: MeshInstance3D) -> bool:
 ## bias/normal_bias: DirectionalLight3D values. msaa: Viewport.MSAA_*. budget: max 3D
 ## render pixels per platform class (0 = native resolution); above it the 3D view is
 ## rendered smaller and scaled up bilinearly, the 2D interface stays native.
+## blend: DirectionalLight3D.directional_shadow_blend_splits (Task 01R). The GLES3 scene
+## shader blends the first cascade with the second over the WHOLE first cascade,
+## pssm_blend = smoothstep(0, split_1, view depth) (scene.glsl, LIGHT_USE_PSSM_BLEND), not
+## over a narrow band at the split. At the chase car (~15 m of a ~32 m first split) about
+## half of the car's shadow therefore came from the ~4x coarser second cascade: the
+## stepped, smeared car and barrier shadows. Unblended, the near cascade alone shades
+## everything in front of the split and the second cascade starts at the split (fewer
+## shadow-pass casters). Measured 01C scene, 4096: car edge 7.39 -> 2.68 px, barrier
+## 22.57 -> 7.16 px, same frame cost (docs/dev/handoffs/v0164-task01r-opus-rendering-challenge.md).
+## The price is a texel-density step at the split instead of a blend. LOW/MEDIUM keep
+## the blend (owner-approved Android default look) until a phone A/B decides. split_blend()
+## applies the flag per camera: chase cameras follow it; the orthographic top-down view
+## keeps the blend while its second cascade is comparable (Club/Pro events) and drops it
+## when that cascade is far coarser (practice races and the Park, 4000 m far plane).
 const PROFILES := {
     Profile.LOW: {"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 70.0, "fade": 0.8, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
-        "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
+        "blend": true, "budget": {"mobile": 1.6e6, "web": 1.2e6, "desktop": 2.1e6}},
     Profile.MEDIUM: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 100.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
-        "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
+        "blend": true, "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
     Profile.HIGH: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 120.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_2X,
-        "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
+        "blend": false, "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
     Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 140.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_4X,
-        "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
+        "blend": false, "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
 }
 
 static var _mip_cache := {}
-static var _viewport_defaults := {}
 
 ## "mobile" (Android/iOS app), "web_mobile" (phone browser), "web" or "desktop".
 static func platform() -> String:
@@ -117,9 +136,9 @@ static func auto_step(resolved: int, where: String, median_ms: float) -> int:
         return resolved - 1
     return -1
 
-## Effective settings of a profile on this (or the given) platform, unsupported parts
-## clamped: 8192 px atlas and 4 chase cascades only in desktop builds, budgets by class.
-static func settings(profile: int, where: String = "", force_resolved: int = -1) -> Dictionary:
+## Platform selects AUTO and the existing image budget. Shadow promotion is device-specific.
+static func settings(profile: int, where: String = "", force_resolved: int = -1,
+        viewport: Viewport = null, shadow_report: Dictionary = SHADOW_CAPS.load_report()) -> Dictionary:
     if where == "":
         where = platform()
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
@@ -130,9 +149,7 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1)
     s["resolved"] = NAMES[resolved]
     s["resolved_id"] = resolved
     s["platform"] = where
-    if where != "desktop":
-        s["atlas"] = mini(int(s.atlas), 4096)
-        s["splits"] = 2
+    resolve_atlas(s, viewport, shadow_report)
     var cls := "web" if where.begins_with("web") else where
     s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
     if where == "web_mobile":
@@ -142,22 +159,76 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1)
     s["fixes"] = true
     return s
 
+static func trial_settings(mode: int, viewport: Viewport) -> Dictionary:
+    var s := settings(Profile.ULTRA, "", -1, viewport, {})
+    s["trial_mode"] = clampi(mode, 1, TRIAL_ATLASES.size() - 1)
+    s["msaa"] = Viewport.MSAA_2X
+    s["trial_scale_requested"] = TRIAL_SCALES[int(s.trial_mode)]
+    resolve_atlas(s, viewport, SHADOW_CAPS.load_report())
+    return s
+
+static func resolve_atlas(s: Dictionary, viewport: Viewport, report: Dictionary) -> void:
+    var depth_bits := 16 if bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")) else 24
+    var pixels := native_size(viewport) if viewport != null else DisplayServer.window_get_size()
+    var request := int(PROFILES[s.resolved_id].atlas)
+    var mode: int = int(s.get("trial_mode", 0))
+    var limit := SHADOW_CAPS.viewport_limit()
+    if mode == 0:
+        s.merge(SHADOW_CAPS.select(request, s.profile == "AUTO", str(s.resolved),
+            depth_bits, pixels, int(s.msaa), report, limit), true)
+        return
+    request = int(TRIAL_ATLASES[mode])
+    var scale: float = float(TRIAL_SCALES[mode])
+    var baseline := SHADOW_CAPS.select(4096, false, "ULTRA", depth_bits, pixels, int(s.msaa), {}, limit)
+    s.merge(baseline, true)
+    s["atlas_requested_px"] = request
+    s["trial_scale_requested"] = scale
+    s["trial_scale_allowed"] = 1.0
+    var reason := SHADOW_CAPS.trial_rejection(request, scale, str(s.platform),
+        RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(),
+        limit, int(OS.get_memory_info().get("physical", 0)), depth_bits, pixels, report)
+    if DisplayServer.get_name() == "headless" or viewport == null:
+        reason = "no live native GPU viewport"
+    if reason.is_empty():
+        s["atlas"] = request
+        s["atlas_storage_budget_bytes"] = SHADOW_CAPS.storage_budget(request, depth_bits)
+        s["atlas_fallback_reason"] = ""
+        s["trial_scale_allowed"] = scale
+        s["trial_status"] = "accepted for one race; allocation not observed"
+    else:
+        s["atlas_fallback_reason"] = reason
+        s["trial_status"] = "rejected: " + reason
+    s["trial_max_side"] = mini(limit.x, limit.y)
+
+static func submit_atlas(s: Dictionary) -> void:
+    RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
+        bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+    s["atlas_submitted_px"] = int(s.atlas)
+
 ## Renderer-global part: directional atlas + filter (RenderingServer state, as the
 ## v0.1.59 SUN SHADOW QUALITY options already did) and the 3D viewport's MSAA and
 ## render scale. Safe on every platform: GLES3 clamps MSAA to the device maximum and
 ## disables it with a warning where unsupported (render_scene_buffers_gles3.cpp).
 static func apply_global(s: Dictionary, viewport: Viewport) -> void:
     RenderingServer.directional_soft_shadow_filter_set_quality(int(s.filter))
-    RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
-        bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+    submit_atlas(s)
     if viewport == null:
         return
-    _remember_viewport(viewport)
-    viewport.msaa_3d = int(s.msaa) as Viewport.MSAA
-    var scale := render_scale(viewport, float(s.pixel_budget))
-    viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-    viewport.scaling_3d_scale = scale
-    s["render_scale"] = scale
+    # Production keeps ULTRA native until the supersampling experiment is qualified.
+    var overrides := {"super_scales": []}
+    if s.profile == "AUTO" or str(s.platform).begins_with("web"):
+        overrides["pixel_budget"] = float(s.pixel_budget)
+    if int(s.get("trial_mode", 0)) != 0:
+        overrides["msaa"] = Viewport.MSAA_2X
+        overrides["super_scales"] = [float(s.trial_scale_allowed)] if float(s.trial_scale_allowed) > 1.0 else []
+        overrides["super_budget"] = 8.4e6
+        overrides["max_render_side"] = int(s.trial_max_side)
+        overrides["pixel_budget"] = float(s.pixel_budget) if str(s.platform).begins_with("web") else 0.0
+        if str(s.platform).begins_with("web"):
+            overrides["pixel_budget"] = minf(2.1e6, float(s.pixel_budget)) if float(s.pixel_budget) > 0.0 else 2.1e6
+    IQ.apply_profile(viewport, int(s.resolved_id), str(s.platform), overrides)
+    s["msaa"] = int(viewport.msaa_3d)
+    s["render_scale"] = viewport.scaling_3d_scale
 
 ## Native 3D pixels of the viewport (its real render target, not the stretched
 ## canvas_items coordinate size).
@@ -177,26 +248,31 @@ static func render_scale(viewport: Viewport, budget: float) -> float:
     # Keep enough pixels for the HUD-scale 3D readability on small phones.
     return clampf(snappedf(sqrt(budget / pixels), 0.05), 0.5, 1.0)
 
-static func _remember_viewport(viewport: Viewport) -> void:
-    var id := viewport.get_instance_id()
-    if not _viewport_defaults.has(id):
-        _viewport_defaults[id] = {"msaa": viewport.msaa_3d, "mode": viewport.scaling_3d_mode, "scale": viewport.scaling_3d_scale}
-
-## Back to what the viewport had before a profile touched it (legacy options, leaving
-## the race for the menu / garage).
 static func restore_viewport(viewport: Viewport) -> void:
-    if viewport == null:
-        return
-    var d: Dictionary = _viewport_defaults.get(viewport.get_instance_id(), {})
-    if d.is_empty():
-        return
-    viewport.msaa_3d = d.msaa
-    viewport.scaling_3d_mode = d.mode
-    viewport.scaling_3d_scale = d.scale
+    IQ.restore(viewport)
+
+## Drop per-race texture references before the renderer is torn down.
+static func clear_mip_cache() -> void:
+    _mip_cache.clear()
+
+## Task 01R: whether a camera's sun cascades blend. Chase follows the profile. Top-down
+## (orthographic) blends while its second cascade is at most TOP_BLEND_MAX_RATIO times the
+## first: Club/Pro events (camera far 320 m, ratio 1.2-1.7), where the unblended car shadow
+## crawled 11-20 % more (Touge landscape and portrait, Fuji portrait) for a 3-4 % sharper
+## edge. Practice races and the Park keep Camera3D's 4000 m far plane: a ~2 km second
+## cascade (ratio ~20) then supplied 42 % of the top-down car shadow and nearly erased it,
+## so those stay unblended. The flag is a scene-shader specialization (LIGHT_USE_PSSM_BLEND):
+## the first switch between the cameras compiles that variant once.
+const TOP_BLEND_MAX_RATIO := 2.0
+
+static func split_blend(s: Dictionary, ortho: bool, coarse_ratio: float = 1.0) -> bool:
+    if bool(s.get("blend", true)):
+        return true
+    return ortho and coarse_ratio <= TOP_BLEND_MAX_RATIO
 
 static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-    light.directional_shadow_blend_splits = true
+    light.directional_shadow_blend_splits = bool(s.get("blend", true))
     light.directional_shadow_fade_start = float(s.fade)
     light.shadow_bias = float(s.bias)
     light.shadow_normal_bias = float(s.normal_bias)
@@ -208,28 +284,35 @@ static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
 ## so the radii must stay constant while race.gd zooms the lens with speed. Returns
 ## the radii key for the bound camera (computed at the widest lens) and applies the
 ## split distances for the current lens. Blended splits: cascade i spans from the
-## start of cascade i-1 (renderer_scene_cull.cpp).
+## start of cascade i-1 (renderer_scene_cull.cpp). Unblended splits (Task 01R): cascade i
+## spans [d_i, d_i+1], so its radius and end follow from the previous split end.
 static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float, k_widest: float, s: Dictionary, cache: Dictionary) -> void:
     var range_m: float = float(s.get("range", NEAR_RANGE))
     var four: bool = int(s.get("splits", 2)) == 4
-    if not cache.has("r"):
+    var blend: bool = bool(s.get("blend", true))
+    if not cache.has("r") or cache.get("blend", true) != blend:
         var e0 := near + NEAR_SPLIT * (NEAR_RANGE - near)
         var r: Array[float] = []
         if four:
             var e1 := maxf(range_m * FOUR_SPLIT_ENDS[1], e0 + 1.0)
             var e2 := maxf(range_m * FOUR_SPLIT_ENDS[2], e1 + 1.0)
-            r = [slice_radius(near, e0, k_widest), slice_radius(near, e1, k_widest),
-                slice_radius(e0, e2, k_widest), slice_radius(e1, range_m, k_widest)]
+            if blend:
+                r = [slice_radius(near, e0, k_widest), slice_radius(near, e1, k_widest),
+                    slice_radius(e0, e2, k_widest), slice_radius(e1, range_m, k_widest)]
+            else:
+                r = [slice_radius(near, e0, k_widest), slice_radius(e0, e1, k_widest),
+                    slice_radius(e1, e2, k_widest), slice_radius(e2, range_m, k_widest)]
         else:
-            r = [slice_radius(near, e0, k_widest), slice_radius(near, range_m, k_widest)]
+            r = [slice_radius(near, e0, k_widest), slice_radius(near if blend else e0, range_m, k_widest)]
         cache["r"] = r
+        cache["blend"] = blend
     var radii: Array = cache.r
     if four:
         light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
         var d1 := slice_end(near, radii[0], k_now)
-        var d2 := slice_end(near, radii[1], k_now)
-        var d3 := slice_end(d1, radii[2], k_now)
-        var d4 := slice_end(d2, radii[3], k_now)
+        var d2 := slice_end(near if blend else d1, radii[1], k_now)
+        var d3 := slice_end(d1 if blend else d2, radii[2], k_now)
+        var d4 := slice_end(d2 if blend else d3, radii[3], k_now)
         var span := maxf(d4 - near, 0.001)
         light.directional_shadow_max_distance = d4
         light.directional_shadow_split_1 = clampf((d1 - near) / span, 0.0, 1.0)
@@ -238,7 +321,7 @@ static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float
     else:
         light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var d1 := slice_end(near, radii[0], k_now)
-        var far := slice_end(near, radii[1], k_now)
+        var far := slice_end(near if blend else d1, radii[1], k_now)
         light.directional_shadow_max_distance = far
         light.directional_shadow_split_1 = clampf((d1 - near) / maxf(far - near, 0.001), 0.0, 1.0)
 
@@ -431,6 +514,13 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
         "filter": int(s.get("filter", ProjectSettings.get_setting_with_override(SHADOW + "soft_shadow_filter_quality"))),
         "anisotropic_level": int(ProjectSettings.get_setting_with_override("rendering/textures/default_filters/anisotropic_filtering_level")),
     }
+    # The public GLES3 setter is void and there is no atlas getter. A local
+    # qualification describes a prior observed draw, never this allocation.
+    for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
+            "atlas_qualification", "atlas_budget_bytes", "atlas_storage_budget_bytes", "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed"]:
+        if s.has(key):
+            d[key] = s[key]
+    d["atlas_observed_px"] = null
     if viewport != null:
         var px := native_size(viewport)
         d["window_px"] = [px.x, px.y]
@@ -442,6 +532,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
         d["sun"] = {"name": str(sun.name), "shadow": sun.shadow_enabled, "mode": int(sun.directional_shadow_mode),
             "range": sun.directional_shadow_max_distance, "split_1": sun.directional_shadow_split_1,
             "split_2": sun.directional_shadow_split_2, "split_3": sun.directional_shadow_split_3,
-            "fade_start": sun.directional_shadow_fade_start, "bias": sun.shadow_bias,
+            "fade_start": sun.directional_shadow_fade_start, "blend_splits": sun.directional_shadow_blend_splits, "bias": sun.shadow_bias,
             "normal_bias": sun.shadow_normal_bias, "roll": sun.rotation_degrees.z}
+    d["image"] = IQ.describe(viewport)
     return d

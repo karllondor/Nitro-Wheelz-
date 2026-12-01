@@ -137,4 +137,7 @@ static func _emit_patch(st: SurfaceTool, track, i: int, j: int, patch: PackedVec
         for k in range(points.size()):
             st.set_color(color)
             st.set_normal(normals[k])
+            # The shared road shader samples its white fallback for paint.
+            # GLES3 anisotropic sampling needs varying UVs even on a white texel.
+            st.set_uv(Vector2(points[k].x, points[k].z) / 7.0)
             st.add_vertex(points[k])

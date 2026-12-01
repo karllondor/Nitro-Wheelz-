@@ -1,3 +1,15 @@
+# v0.1.64 (versionCode 64) — Rendering integration and Park QA candidate
+
+- Correct kerb winding and paint UVs for shadow receiving (01B).
+- Camera-aware cascade blending and qualification limits; explicit one-race LAB 4096, 8192, 16384 and supersampling 150/200% modes with safe fallback.
+- Native image quality for explicit HIGH/ULTRA and budgeted AUTO/browser.
+- One-press restart, recovery, garage and training-object reset; actual runtime arrival checks.
+- Exact-LOD Lada shadow-only meshes reduce submitted triangles while preserving visible geometry (01E).
+- Road/terrain material and daylight/Golden Hour palette experiments (01F) with independent SURFACE POLISH A/B; hardware cost not accepted yet.
+- Remaining performance and art polish, combined CI and physical QA are tracked in the rendering sprint. [Handoff](docs/dev/handoffs/v0164-rendering-integration.md).
+- Park owner QA (Sonnet 6995fbc): move carton stacks beyond the tested ramp reach, longer landing zones, CARGO RUN container route, drive-under tunnel and nine carton pyramids. LAN layout revision 3; both peers need the new build.
+- Park paint: 0.6 m chase near plane and bounded projection-aware widening. Preserve asphalt normals, lit paint receiving and current camera/AA controls. Real hardware shimmer and new yard performance remain unverified.
+
 # v0.1.63 (versionCode 63) — Unified QA candidate
 
 - Add RENDER QUALITY profiles AUTO, LOW, MEDIUM, HIGH and ULTRA with the five legacy shadow options available for comparison.

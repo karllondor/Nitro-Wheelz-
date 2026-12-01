@@ -1,0 +1,9 @@
+frame,surface,xyxy,identical_rgb,before_mean_rgb,before_mean_luma,before_detail_mad_2px,after_mean_rgb,after_mean_luma,after_detail_mad_2px
+fuji-chase-day,near asphalt,30 345 175 426,False,57.74 63.68 78.95,63.515,0.144,65.90 74.64 90.10,73.895,0.585
+touge-chase-day,near asphalt,34 332 138 438,False,59.09 59.42 70.09,60.123,0.204,66.55 69.10 79.31,69.292,0.623
+fuji-top-day,overhead asphalt,80 44 245 103,False,46.49 50.65 64.93,50.8,0.172,52.57 58.94 73.46,58.632,0.301
+fuji-top-day,grass,720 240 840 330,False,159.63 229.95 97.75,205.455,0.921,152.58 180.42 126.06,170.574,0.899
+fuji-top-dawn,inside scoring paint,365 380 395 391,True,184.00 65.00 142.00,95.859,0.0,184.00 65.00 142.00,95.859,0.0
+fuji-top-day,inside scoring paint,365 380 395 391,True,255.00 170.00 255.00,194.208,0.0,255.00 170.00 255.00,194.208,0.0
+fuji-top-golden-hour,inside scoring paint,365 380 395 391,True,255.00 104.00 122.00,137.402,0.0,255.00 104.00 122.00,137.402,0.0
+fuji-top-night,inside scoring paint,365 380 395 391,True,78.00 34.00 102.00,48.264,0.0,78.00 34.00 102.00,48.264,0.0

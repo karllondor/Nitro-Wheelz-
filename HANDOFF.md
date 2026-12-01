@@ -1,3 +1,11 @@
+# v0.1.64 QA candidate — rendering sprint and Park owner QA
+
+Combined candidate on integration/v0164-rendering-qa, PR #90. [Integrated handoff and known limitations](docs/dev/handoffs/v0164-rendering-integration.md). Do not declare released until the exact combined CI and signed Android artifact are verified. Hardware acceptance remains pending.
+
+## Task 01B · Track shadow receivers
+
+The draft fixes mirrored kerb winding, bevel normals and missing paint UVs. [Handoff, captures and remaining device QA](docs/dev/handoffs/v0164-task01b-shadow-receivers.md).
+
 ## v0.1.63 unified QA candidate
 
 All five task tips are integrated on `integration/v0163-unified-qa` from `qa-channel` v0.1.62. App version 0.1.63, Android versionCode 63. The local software and ENet checks are complete. Owner device review and APK delivery remain pending.

@@ -831,13 +831,14 @@ func _build_kerbs() -> void:
                 var i1: Vector2 = inner[i].lerp(inner[j],t1)
                 var e0: float = lerpf(hy(i),hy(j),t0)
                 var e1: float = lerpf(hy(i),hy(j),t1)
-                _flat_quad(st,o0,o1,i0,i1,top_y,top_y,colour,e0,e1)
+                _kerb_quad(st,o0,o1,i0,i1,top_y,top_y,colour,e0,e1,
+                    road_lighting_normal(i,j,t0),road_lighting_normal(i,j,t1))
                 var l0: Vector2 = lip[i].lerp(lip[j],t0)
                 var l1: Vector2 = lip[i].lerp(lip[j],t1)
-                _flat_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1)
+                _kerb_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1)
                 var b0: Vector2 = back[i].lerp(back[j],t0)
                 var b1: Vector2 = back[i].lerp(back[j],t1)
-                _flat_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1)
+                _kerb_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1)
     var mesh: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -849,16 +850,25 @@ func _build_kerbs() -> void:
     node.mesh = mesh
     add_child(node)
 
-func _flat_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
-        ya: float,yb: float,colour: Color,e0: float = 0.0,e1: float = 0.0) -> void:
-    var p0 := Vector3(a0.x,ya+e0,a0.y)
-    var p1 := Vector3(a1.x,ya+e1,a1.y)
-    var q0 := Vector3(b0.x,yb+e0,b0.y)
-    var q1 := Vector3(b1.x,yb+e1,b1.y)
-    for p in [p0,p1,q0,q0,p1,q1]:
-        st.set_color(colour)
-        st.set_normal(Vector3.UP)
-        st.add_vertex(p)
+## The right strip mirrors the left. Godot flips the lighting normal when
+## a double-sided material is viewed from the back, so wind each face up.
+func _kerb_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
+        ya: float,yb: float,colour: Color,e0: float,e1: float,
+        n0: Vector3 = Vector3.ZERO,n1: Vector3 = Vector3.ZERO) -> void:
+    var vertices: Array[Vector3] = [Vector3(a0.x,ya+e0,a0.y), Vector3(a1.x,ya+e1,a1.y),
+        Vector3(b0.x,yb+e0,b0.y), Vector3(b1.x,yb+e1,b1.y)]
+    var top_normals: Array[Vector3] = [n0,n1,n0,n1]
+    st.set_color(colour)
+    for tri: Array in [[0,1,2], [2,1,3]]:
+        var a := vertices[tri[0]]
+        var front := (vertices[tri[2]]-a).cross(vertices[tri[1]]-a)
+        if front.y < 0.0:
+            tri.reverse()
+            front = -front
+        var face_normal := front.normalized() if front.length_squared() > 1e-12 else Vector3.UP
+        for k: int in tri:
+            st.set_normal(face_normal if n0 == Vector3.ZERO else top_normals[k])
+            st.add_vertex(vertices[k])
 
 # ------------------------------------------------------------- environment
 

@@ -1,0 +1,196 @@
+WorkerThreadPool: 5 threads, 1 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Accessibility: AccessKit driver loaded.
+Xshape 1.1 detected.
+Xinerama 1.1 detected.
+Xrandr 1.6 detected.
+Xrender 0.11 detected.
+Xinput 2.2 detected.
+XInput: Refreshing devices.
+XInput: No touch devices found.
+Input method started.
+Detecting GPUs, set DRI_PRIME in the environment to override GPU detection logic.
+Only one GPU found, using default.
+Accessibility: window 0 adapter created.
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+XcursorGetTheme could not get cursor theme
+Failed loading custom cursor: crossed_circle
+DBus 1.16.2 detected.
+Using "default" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: e1fc4015d45db07fce0346b99c312728ab006030520ec796da1461e1428345c5
+Shader 'SkeletonShaderGLES3' SHA256: e42116215ed2a92dea7085176e3b3f1089edcb71a3405ab67073ce8e77114587
+Shader 'ParticlesShaderGLES3' SHA256: ffb4401639aafac71f9f113685cb6db157587dac2f1a352495327188f37419b2
+Shader 'ParticlesCopyShaderGLES3' SHA256: 826f4c822241d48a5251f5069f9781b034e657d580e0c94bb916da952bee53b5
+Shader 'CopyShaderGLES3' SHA256: 8e9443aa4b684ddd8943bffac4063cca51daba573b73bd6ebb6a15a023b35d42
+Shader 'CubemapFilterShaderGLES3' SHA256: 7d0f7673e184bb74d9f911e0aa90b55d157f7c33b79e4672b4fca4fb3573ac00
+Shader 'GlowShaderGLES3' SHA256: 427cfd9bd0cc4045ecaa4bc4f23055a2a40660411d8e1663897a7c2cd3c80665
+Shader 'PostShaderGLES3' SHA256: d42fe4516c6fdc8d420760c688277f65a0eb2c3ab6939c556404e04b25605697
+Shader 'FeedShaderGLES3' SHA256: 9c5f15371d9ed62661ff3bb3ecc28f82cb15be9a4be89518b1f6fd8d372fbe4b
+Shader 'CanvasShaderGLES3' SHA256: 16f1396f2f5ac39d277138cd33a6d284e2d97309f2a547816c220d0ef0318826
+Shader 'CanvasOcclusionShaderGLES3' SHA256: 6baa8caaecef40c331cf27f156879d8ca7d8bf94ec84f8168903490f61264d2d
+Shader 'SceneShaderGLES3' SHA256: 31a20b10164e4dec5c32d2d55b7815f3753e61e5a14deee17dcbc8ad8ddad8d8
+Shader 'SkyShaderGLES3' SHA256: 018037c76675d5aa479b8d6fab4462587586616124093692f099b74ed4b847ef
+Shader 'TexBlitShaderGLES3' SHA256: 164ea8204afa014fcb0dc8b854e570f311fcde3c83c12332ea81730620f6a63d
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: /workspace/work/task01e/tools/task01e_park_pair.gd remapped: /workspace/work/task01e/tools/task01e_park_pair.gd
+Loading resource: res://scenes/terrain_builder.tscn remapped: res://scenes/terrain_builder.tscn
+Loading resource: res://scripts/ui/terrain_builder.gd remapped: res://scripts/ui/terrain_builder.gd
+Loading resource: res://assets/fonts/Exo2-ExtraBoldItalic.woff2 remapped: res://assets/fonts/Exo2-ExtraBoldItalic.woff2
+Loading resource: res://.godot/imported/Exo2-ExtraBoldItalic.woff2-4bc7fb5b328f6bc7940ba8993dfb8dd5.fontdata remapped: res://.godot/imported/Exo2-ExtraBoldItalic.woff2-4bc7fb5b328f6bc7940ba8993dfb8dd5.fontdata
+Completed load for: 'res://assets/fonts/Exo2-ExtraBoldItalic.woff2' remapped 'res://assets/fonts/Exo2-ExtraBoldItalic.woff2' at thread -1
+Loading resource: res://assets/fonts/Exo2-SemiBoldItalic.woff2 remapped: res://assets/fonts/Exo2-SemiBoldItalic.woff2
+Loading resource: res://.godot/imported/Exo2-SemiBoldItalic.woff2-d07d26d23232cd60813fbc285252581d.fontdata remapped: res://.godot/imported/Exo2-SemiBoldItalic.woff2-d07d26d23232cd60813fbc285252581d.fontdata
+Completed load for: 'res://assets/fonts/Exo2-SemiBoldItalic.woff2' remapped 'res://assets/fonts/Exo2-SemiBoldItalic.woff2' at thread -1
+Loading resource: res://assets/fonts/Exo2-ItalicVF.ttf remapped: res://assets/fonts/Exo2-ItalicVF.ttf
+Loading resource: res://.godot/imported/Exo2-ItalicVF.ttf-67b783f25774c5ab5deed5b9ada7327a.fontdata remapped: res://.godot/imported/Exo2-ItalicVF.ttf-67b783f25774c5ab5deed5b9ada7327a.fontdata
+Completed load for: 'res://assets/fonts/Exo2-ItalicVF.ttf' remapped 'res://assets/fonts/Exo2-ItalicVF.ttf' at thread -1
+Loading resource: res://assets/shaders/terrain_ground.gdshader remapped: res://assets/shaders/terrain_ground.gdshader
+Completed load for: 'res://assets/shaders/terrain_ground.gdshader' remapped 'res://assets/shaders/terrain_ground.gdshader' at thread -1
+Loading resource: res://assets/shaders/terrain_water.gdshader remapped: res://assets/shaders/terrain_water.gdshader
+Completed load for: 'res://assets/shaders/terrain_water.gdshader' remapped 'res://assets/shaders/terrain_water.gdshader' at thread -1
+Loading resource: res://assets/surfaces/cloud_noise.png remapped: res://assets/surfaces/cloud_noise.png
+Loading resource: res://.godot/imported/cloud_noise.png-847f5f09f4fba2edc9ef2dc669a1fe95.ctex remapped: res://.godot/imported/cloud_noise.png-847f5f09f4fba2edc9ef2dc669a1fe95.ctex
+Completed load for: 'res://assets/surfaces/cloud_noise.png' remapped 'res://assets/surfaces/cloud_noise.png' at thread -1
+Loading resource: res://assets/shaders/terrain_vegetation.gdshader remapped: res://assets/shaders/terrain_vegetation.gdshader
+Completed load for: 'res://assets/shaders/terrain_vegetation.gdshader' remapped 'res://assets/shaders/terrain_vegetation.gdshader' at thread -1
+Loading resource: res://assets/shaders/soft_shadow.gdshader remapped: res://assets/shaders/soft_shadow.gdshader
+Completed load for: 'res://assets/shaders/soft_shadow.gdshader' remapped 'res://assets/shaders/soft_shadow.gdshader' at thread -1
+Loading resource: res://assets/shaders/city_facade.gdshader remapped: res://assets/shaders/city_facade.gdshader
+Completed load for: 'res://assets/shaders/city_facade.gdshader' remapped 'res://assets/shaders/city_facade.gdshader' at thread -1
+Loading resource: res://assets/surfaces/asphalt.webp remapped: res://assets/surfaces/asphalt.webp
+Loading resource: res://.godot/imported/asphalt.webp-53831970c0c4c048510f5c7f1e9d9227.ctex remapped: res://.godot/imported/asphalt.webp-53831970c0c4c048510f5c7f1e9d9227.ctex
+Completed load for: 'res://assets/surfaces/asphalt.webp' remapped 'res://assets/surfaces/asphalt.webp' at thread -1
+Loading resource: res://assets/surfaces/grass_night.webp remapped: res://assets/surfaces/grass_night.webp
+Loading resource: res://.godot/imported/grass_night.webp-bb5272487c19bddc40b7c32e2dcde7f4.ctex remapped: res://.godot/imported/grass_night.webp-bb5272487c19bddc40b7c32e2dcde7f4.ctex
+Completed load for: 'res://assets/surfaces/grass_night.webp' remapped 'res://assets/surfaces/grass_night.webp' at thread -1
+Loading resource: res://assets/surfaces/dirt_verge.webp remapped: res://assets/surfaces/dirt_verge.webp
+Loading resource: res://.godot/imported/dirt_verge.webp-f59a9b43d333a6c8701607e4af65ece3.ctex remapped: res://.godot/imported/dirt_verge.webp-f59a9b43d333a6c8701607e4af65ece3.ctex
+Completed load for: 'res://assets/surfaces/dirt_verge.webp' remapped 'res://assets/surfaces/dirt_verge.webp' at thread -1
+Loading resource: res://assets/surfaces/flower_cluster.png remapped: res://assets/surfaces/flower_cluster.png
+Loading resource: res://.godot/imported/flower_cluster.png-bce66597e3d2987cfa023086d7ac4785.ctex remapped: res://.godot/imported/flower_cluster.png-bce66597e3d2987cfa023086d7ac4785.ctex
+Completed load for: 'res://assets/surfaces/flower_cluster.png' remapped 'res://assets/surfaces/flower_cluster.png' at thread -1
+Loading resource: res://assets/shaders/dusk_sky.gdshader remapped: res://assets/shaders/dusk_sky.gdshader
+Completed load for: 'res://assets/shaders/dusk_sky.gdshader' remapped 'res://assets/shaders/dusk_sky.gdshader' at thread -1
+Loading resource: res://assets/shaders/cloud_shadows.gdshader remapped: res://assets/shaders/cloud_shadows.gdshader
+Completed load for: 'res://assets/shaders/cloud_shadows.gdshader' remapped 'res://assets/shaders/cloud_shadows.gdshader' at thread -1
+Loading resource: res://assets/brand/road_logo.png remapped: res://assets/brand/road_logo.png
+Loading resource: res://.godot/imported/road_logo.png-9ad9e00d3ede2aeffdb46d728109505a.ctex remapped: res://.godot/imported/road_logo.png-9ad9e00d3ede2aeffdb46d728109505a.ctex
+Completed load for: 'res://assets/brand/road_logo.png' remapped 'res://assets/brand/road_logo.png' at thread -1
+Loading resource: res://assets/surfaces/barrier_ads.png remapped: res://assets/surfaces/barrier_ads.png
+Loading resource: res://.godot/imported/barrier_ads.png-41bec426208a90e182d6a4475901c8fa.ctex remapped: res://.godot/imported/barrier_ads.png-41bec426208a90e182d6a4475901c8fa.ctex
+Completed load for: 'res://assets/surfaces/barrier_ads.png' remapped 'res://assets/surfaces/barrier_ads.png' at thread -1
+Loading resource: res://assets/surfaces/concrete_slabs.png remapped: res://assets/surfaces/concrete_slabs.png
+Loading resource: res://.godot/imported/concrete_slabs.png-579865f415e78b17c4a33be7da2278de.ctex remapped: res://.godot/imported/concrete_slabs.png-579865f415e78b17c4a33be7da2278de.ctex
+Completed load for: 'res://assets/surfaces/concrete_slabs.png' remapped 'res://assets/surfaces/concrete_slabs.png' at thread -1
+Loading resource: res://assets/shaders/diecast_paint.gdshader remapped: res://assets/shaders/diecast_paint.gdshader
+Completed load for: 'res://assets/shaders/diecast_paint.gdshader' remapped 'res://assets/shaders/diecast_paint.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_paint.gdshader remapped: res://assets/shaders/nitro_car_paint.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_paint.gdshader' remapped 'res://assets/shaders/nitro_car_paint.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_atlas.gdshader remapped: res://assets/shaders/nitro_car_atlas.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_atlas.gdshader' remapped 'res://assets/shaders/nitro_car_atlas.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_glass.gdshader remapped: res://assets/shaders/nitro_car_glass.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_glass.gdshader' remapped 'res://assets/shaders/nitro_car_glass.gdshader' at thread -1
+Completed load for: 'res://scripts/ui/terrain_builder.gd' remapped 'res://scripts/ui/terrain_builder.gd' at thread -1
+Completed load for: 'res://scenes/terrain_builder.tscn' remapped 'res://scenes/terrain_builder.tscn' at thread -1
+Loading resource: res://scenes/race.tscn remapped: res://scenes/race.tscn
+Loading resource: res://scripts/race/race.gd remapped: res://scripts/race/race.gd
+Loading resource: res://assets/shaders/night_vignette.gdshader remapped: res://assets/shaders/night_vignette.gdshader
+Completed load for: 'res://assets/shaders/night_vignette.gdshader' remapped 'res://assets/shaders/night_vignette.gdshader' at thread -1
+Loading resource: res://assets/shaders/road_lighting.gdshader remapped: res://assets/shaders/road_lighting.gdshader
+Completed load for: 'res://assets/shaders/road_lighting.gdshader' remapped 'res://assets/shaders/road_lighting.gdshader' at thread -1
+Loading resource: res://assets/shaders/pavement_paint.gdshader remapped: res://assets/shaders/pavement_paint.gdshader
+Completed load for: 'res://assets/shaders/pavement_paint.gdshader' remapped 'res://assets/shaders/pavement_paint.gdshader' at thread -1
+Loading resource: res://assets/shaders/park_verge.gdshader remapped: res://assets/shaders/park_verge.gdshader
+Completed load for: 'res://assets/shaders/park_verge.gdshader' remapped 'res://assets/shaders/park_verge.gdshader' at thread -1
+Loading resource: res://assets/brand/nitro_wheelz_logo_pavement.png remapped: res://assets/brand/nitro_wheelz_logo_pavement.png
+Loading resource: res://.godot/imported/nitro_wheelz_logo_pavement.png-3be817a5d152098693da19fed1a6db7d.ctex remapped: res://.godot/imported/nitro_wheelz_logo_pavement.png-3be817a5d152098693da19fed1a6db7d.ctex
+Completed load for: 'res://assets/brand/nitro_wheelz_logo_pavement.png' remapped 'res://assets/brand/nitro_wheelz_logo_pavement.png' at thread -1
+Loading resource: res://assets/shaders/park_jump_shadow.gdshader remapped: res://assets/shaders/park_jump_shadow.gdshader
+Completed load for: 'res://assets/shaders/park_jump_shadow.gdshader' remapped 'res://assets/shaders/park_jump_shadow.gdshader' at thread -1
+Loading resource: res://assets/brand/nw_initials_mask.png remapped: res://assets/brand/nw_initials_mask.png
+Loading resource: res://.godot/imported/nw_initials_mask.png-7d2fbf94491c42d0fc83365a22ba0123.ctex remapped: res://.godot/imported/nw_initials_mask.png-7d2fbf94491c42d0fc83365a22ba0123.ctex
+Completed load for: 'res://assets/brand/nw_initials_mask.png' remapped 'res://assets/brand/nw_initials_mask.png' at thread -1
+Loading resource: res://assets/shaders/skid_marks.gdshader remapped: res://assets/shaders/skid_marks.gdshader
+Completed load for: 'res://assets/shaders/skid_marks.gdshader' remapped 'res://assets/shaders/skid_marks.gdshader' at thread -1
+Completed load for: 'res://scripts/race/race.gd' remapped 'res://scripts/race/race.gd' at thread -1
+Completed load for: 'res://scenes/race.tscn' remapped 'res://scenes/race.tscn' at thread -1
+Completed load for: '/workspace/work/task01e/tools/task01e_park_pair.gd' remapped '/workspace/work/task01e/tools/task01e_park_pair.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://scripts/audio/music_player.gd remapped: res://scripts/audio/music_player.gd
+Completed load for: 'res://scripts/audio/music_player.gd' remapped 'res://scripts/audio/music_player.gd' at thread -1
+Loading resource: res://scripts/ui/android_back.gd remapped: res://scripts/ui/android_back.gd
+Completed load for: 'res://scripts/ui/android_back.gd' remapped 'res://scripts/ui/android_back.gd' at thread -1
+Loaded system CA certificates
+Loading resource: res://assets/music/night_drift.ogg remapped: res://assets/music/night_drift.ogg
+Loading resource: res://.godot/imported/night_drift.ogg-cc1e7bd905578f2bbaa1bbbe6a7b5922.oggvorbisstr remapped: res://.godot/imported/night_drift.ogg-cc1e7bd905578f2bbaa1bbbe6a7b5922.oggvorbisstr
+Completed load for: 'res://assets/music/night_drift.ogg' remapped 'res://assets/music/night_drift.ogg' at thread -1
+NITRO_BACK 2026-12-01 17:10:26 APP START v0.1.64
+Loading resource: res://assets/cars/park_damage/white_lada.gltf remapped: res://assets/cars/park_damage/white_lada.gltf
+Loading resource: res://.godot/imported/white_lada.gltf-5d2fb5705db0017d6af1687fd81d5e3a.scn remapped: res://.godot/imported/white_lada.gltf-5d2fb5705db0017d6af1687fd81d5e3a.scn
+Loading resource: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas.png remapped: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas.png
+Loading resource: res://.godot/imported/lada_2106_lada_2106_atlas.png-a2b4958922e9cb3f8b7a8e0d764ddf74.ctex remapped: res://.godot/imported/lada_2106_lada_2106_atlas.png-a2b4958922e9cb3f8b7a8e0d764ddf74.ctex
+Completed load for: 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas.png' remapped 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas.png' at thread -1
+Loading resource: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_orm.png remapped: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_orm.png
+Loading resource: res://.godot/imported/lada_2106_lada_2106_atlas_orm.png-b968a940d146117ecbe98358092a0324.ctex remapped: res://.godot/imported/lada_2106_lada_2106_atlas_orm.png-b968a940d146117ecbe98358092a0324.ctex
+Completed load for: 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_orm.png' remapped 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_orm.png' at thread -1
+Loading resource: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_emission.png remapped: res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_emission.png
+Loading resource: res://.godot/imported/lada_2106_lada_2106_atlas_emission.png-6e6c286f098218487faa68c6a3158e4a.ctex remapped: res://.godot/imported/lada_2106_lada_2106_atlas_emission.png-6e6c286f098218487faa68c6a3158e4a.ctex
+Completed load for: 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_emission.png' remapped 'res://assets/cars/lada_2106/lada_2106_lada_2106_atlas_emission.png' at thread -1
+Completed load for: 'res://assets/cars/park_damage/white_lada.gltf' remapped 'res://assets/cars/park_damage/white_lada.gltf' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_mesh.glb remapped: res://assets/cars/wheels/wheel_lada_mesh.glb
+Loading resource: res://.godot/imported/wheel_lada_mesh.glb-aee1d06679f2d971a5ac01b37cd1b093.scn remapped: res://.godot/imported/wheel_lada_mesh.glb-aee1d06679f2d971a5ac01b37cd1b093.scn
+Loading resource: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas.png remapped: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas.png
+Loading resource: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas.png-52ec25579d174d44794da8b5305ed008.ctex remapped: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas.png-52ec25579d174d44794da8b5305ed008.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas.png' remapped 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas.png' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png remapped: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png
+Loading resource: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png-109d052927518ab0c411830ff763b9ce.ctex remapped: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png-109d052927518ab0c411830ff763b9ce.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png' remapped 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png remapped: res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png
+Loading resource: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png-5720fa30bc72791402304ea07c715e6a.ctex remapped: res://.godot/imported/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png-5720fa30bc72791402304ea07c715e6a.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png' remapped 'res://assets/cars/wheels/wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png' at thread -1
+Completed load for: 'res://assets/cars/wheels/wheel_lada_mesh.glb' remapped 'res://assets/cars/wheels/wheel_lada_mesh.glb' at thread -1
+Loading resource: res://scripts/ui/audio_debug_overlay.gd remapped: res://scripts/ui/audio_debug_overlay.gd
+Completed load for: 'res://scripts/ui/audio_debug_overlay.gd' remapped 'res://scripts/ui/audio_debug_overlay.gd' at thread -1
+NITRO_RENDER {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","anisotropic_level":2,"api":"4.5 (Core Profile) Mesa 25.0.7-2+deb13u1","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":16384,"atlas_live_viewport_max":[16384,16384],"atlas_observed_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"canvas_size":[1280.0,720.0],"filter":4,"flat_casters_off":1,"image":{"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","api":"4.5 (Core Profile) Mesa 25.0.7-2+deb13u1","applied":true,"auto":false,"canvas_size":[1280.0,720.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"hud_native":true,"msaa_3d":1,"msaa_applied_samples":2,"msaa_samples_requested":2,"native_px":[960,540],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[960,540],"render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":56.2601413726807},"msaa_3d":1,"option":"HIGH","os":"Linux","platform":"desktop","profile":"HIGH","render_3d_px":[960,540],"render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"textures_mipmapped":2,"tree_sun_shadows":true,"walls_repaired_triangles":0,"window_px":[960,540]}
+Loading resource: res://assets/cars/lada_2106/lada_2106.glb remapped: res://assets/cars/lada_2106/lada_2106.glb
+Loading resource: res://.godot/imported/lada_2106.glb-b486688d352b74c9b541186208a6542e.scn remapped: res://.godot/imported/lada_2106.glb-b486688d352b74c9b541186208a6542e.scn
+Completed load for: 'res://assets/cars/lada_2106/lada_2106.glb' remapped 'res://assets/cars/lada_2106/lada_2106.glb' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_5spoke.glb remapped: res://assets/cars/wheels/wheel_lada_5spoke.glb
+Loading resource: res://.godot/imported/wheel_lada_5spoke.glb-50c318313242048c8f1eb32a8c770231.scn remapped: res://.godot/imported/wheel_lada_5spoke.glb-50c318313242048c8f1eb32a8c770231.scn
+Loading resource: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png remapped: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png
+Loading resource: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png-c6eb49c45d318f442ed086b34c30bd73.ctex remapped: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png-c6eb49c45d318f442ed086b34c30bd73.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png' remapped 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas.png' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png remapped: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png
+Loading resource: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png-27f145700aa1d348d35580125edab36c.ctex remapped: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png-27f145700aa1d348d35580125edab36c.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png' remapped 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png' at thread -1
+Loading resource: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png remapped: res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png
+Loading resource: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png-13471f2ac14778e40f9a0045fafdad8e.ctex remapped: res://.godot/imported/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png-13471f2ac14778e40f9a0045fafdad8e.ctex
+Completed load for: 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png' remapped 'res://assets/cars/wheels/wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png' at thread -1
+Completed load for: 'res://assets/cars/wheels/wheel_lada_5spoke.glb' remapped 'res://assets/cars/wheels/wheel_lada_5spoke.glb' at thread -1
+RENDER_QUALITY wrote /workspace/work/runs/damage-motion/base/base-park.json
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit.
+   at: clear (core/io/resource.cpp:817)
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.
+Leaked instance: OggPacketSequence:9223372116093568563 - Reference count: 3
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372116211009077 - Reference count: 1
+Leaked instance: OggPacketSequencePlayback:9223372116227786296 - Reference count: 1
+Leaked instance: AudioStreamOggVorbis:9223372116110345816 - Reference count: 1
+Leaked instance: AudioStreamGeneratorPlayback:9223372124498954059 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Resource still in use: res://assets/music/night_drift.ogg::OggPacketSequence_nduct (OggPacketSequence)
+Resource still in use: res://assets/music/night_drift.ogg (AudioStreamOggVorbis)
+Orphan StringName: Master (static: 0, total: 4)
+StringName: 1 unclaimed string names at exit.

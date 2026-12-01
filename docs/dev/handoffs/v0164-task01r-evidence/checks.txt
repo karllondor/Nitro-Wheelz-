@@ -1,0 +1,40 @@
+# Task 01R check outputs (Godot 4.7.2.stable.official.ed1daf0bf, Mesa 25.2.8 llvmpipe, Ubuntu 24.04.5)
+
+## Issue #48 zoom breathing, Touge, HIGH, diagnose_shadow_breathing.gd
+### base (c7e1ebc )
+BREATHING chase-fov fit=off changed=1002 px/step = 13.78% of shadowed px (6716) worst_step=0.225% of frame split=0.400 max=70.0
+BREATHING chase-control fit=off changed=2032 px/step = 27.39% of shadowed px (6848) worst_step=0.381% of frame split=0.400 max=70.0
+BREATHING chase-fov fit=on changed=949 px/step = 14.92% of shadowed px (5871) worst_step=0.225% of frame split=0.233 max=130.5
+BREATHING chase-control fit=on changed=1621 px/step = 25.38% of shadowed px (5897) worst_step=0.317% of frame split=0.233 max=131.6
+BREATHING top-size fit=off changed=1012 px/step = 13.71% of shadowed px (6817) worst_step=0.207% of frame split=0.400 max=70.0
+BREATHING top-size fit=on changed=906 px/step = 13.13% of shadowed px (6371) worst_step=0.253% of frame split=0.872 max=70.0
+### cand (f570a9a )
+BREATHING chase-fov fit=off changed=1001 px/step = 12.10% of shadowed px (7638) worst_step=0.224% of frame split=0.400 max=70.0
+BREATHING chase-control fit=off changed=2254 px/step = 26.97% of shadowed px (7714) worst_step=0.403% of frame split=0.400 max=70.0
+BREATHING chase-fov fit=on changed=1198 px/step = 14.47% of shadowed px (7649) worst_step=0.275% of frame split=0.232 max=130.8
+BREATHING chase-control fit=on changed=2070 px/step = 25.36% of shadowed px (7536) worst_step=0.375% of frame split=0.232 max=131.8
+BREATHING top-size fit=off changed=1011 px/step = 12.03% of shadowed px (7758) worst_step=0.214% of frame split=0.400 max=70.0
+BREATHING top-size fit=on changed=856 px/step = 12.35% of shadowed px (6402) worst_step=0.211% of frame split=0.872 max=70.0
+
+## 01B fixed-caster receiver probe, capture_shadow_receivers.gd (8 = HIGH, 9 = ULTRA, trees on)
+rx-base-8: PASS: directional shadow crosses all 11 receiver probes
+rx-base-9: PASS: directional shadow crosses all 11 receiver probes
+rx-cand-8: PASS: directional shadow crosses all 11 receiver probes
+rx-cand-9: PASS: directional shadow crosses all 11 receiver probes
+rx-cand2-8: PASS: directional shadow crosses all 11 receiver probes
+rx-cand2-9: PASS: directional shadow crosses all 11 receiver probes
+(base = c7e1ebc, cand = f570a9a, cand2 = 8e33cac)
+
+## Focused specs on the final code (8e33cac + blend-aware production_lighting_test)
+import exit=0
+smoke_test exit=0 PASS: all Nitro Wheelz scenes entered tree and ran _ready
+render_quality_test exit=0 PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, lega
+production_lighting_test exit=1 FAIL: chase sun cascades keep their size while the FOV zooms { 75.5: (38.0464, 164.1927), 78.0: (38.04585, 163.7571), 80.5: (38.04622, 163.3
+scoring_palette_test exit=0 PASS: scoring callout colours (#66) - every scorer / judge event text is classified (a new one fails here), RED = WALL / SPIN CHAIN LOST + M
+environment_polish_test exit=0 PASS: environment polish - tree separation (no conflicting pair across chunks, deterministic, order independent), seamless snow-capped mount
+qa_hotfix_test exit=0 PASS: results in four modes, exact GAS contacts, ROAD/CIRCUIT A/B, paint in all presets and five retries
+task05_camera_skid_test exit=0 PASS: Task 05 camera modes, stationary input, forward/reverse transitions, preference, Park surfaces, joined bounded tyre ribbons, pause and
+three_circuits_test exit=0 PASS: three circuits, menu, editor round trip, throttle, laps, records, LAN identity and PRO sectors
+park_site_test exit=0 PASS: Park 2 connected site, 1394 m loop, two continuous laps with plaza access and exit, clear run-ups and landings, visible fences and rep
+ui_desktop_layout_test exit=0 PASS: desktop/Web menus on 6 window sizes x PC/Web: 8 pages (main, tracks, setup, settings, developer, builder, park, player card) + pause +
+production_lighting_test after the blend-aware fix: PASS (negative control: FAIL as intended; unmodified test on base: PASS)

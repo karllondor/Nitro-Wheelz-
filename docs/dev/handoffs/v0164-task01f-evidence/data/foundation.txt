@@ -1,0 +1,19 @@
+test_delete_both_rejected (test_tools.ArtGateTests.test_delete_both_rejected) ... ok
+test_original_passes (test_tools.ArtGateTests.test_original_passes) ... ok
+test_raw_edit_rejected (test_tools.ArtGateTests.test_raw_edit_rejected) ... ok
+test_rehash_bypass_rejected (test_tools.ArtGateTests.test_rehash_bypass_rejected) ... ok
+test_symlink_bypass_rejected (test_tools.ArtGateTests.test_symlink_bypass_rejected) ... ok
+test_unregistered_file_rejected (test_tools.ArtGateTests.test_unregistered_file_rejected) ... ok
+test_semver (test_tools.ToolsTests.test_semver) ... ok
+test_source_package_is_immutable (test_tools.ToolsTests.test_source_package_is_immutable) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.015s
+
+OK
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+NOT RUN: Godot, Xbox hardware and Android; use dedicated checks
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+NOT RUN: Godot, Xbox hardware and Android; use dedicated checks
+PASS: no tracked non-LFS files above 25 MiB
+Checking patch game/scripts/lighting/race_environment.gd...

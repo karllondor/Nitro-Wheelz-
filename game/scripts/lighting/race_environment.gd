@@ -17,9 +17,11 @@ const RQ = preload("res://scripts/lighting/render_quality.gd")
 ## default: Android and desktop-browser Web -> MEDIUM (SOFT + 4096 as chosen by the
 ## owner, 100 m), Linux/Windows -> HIGH, phone browsers -> LOW.
 const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096",
-    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
+    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA",
+    "LAB 4096", "LAB 8192", "LAB 16384", "LAB SS 150%", "LAB SS 200%"]
 const PROFILE_BASE := 5
 const SHADOW_QUALITY_DEFAULT := PROFILE_BASE + RQ.Profile.AUTO
+const TRIAL_BASE := PROFILE_BASE + RQ.Profile.ULTRA + 1
 ## v0.1.62 cascade fit (legacy options): 2 splits, 70 m.
 const LEGACY_FIT := {"splits": 2, "range": 70.0}
 # Artistic afternoon, not a geographical/seasonal solar simulation.
@@ -77,8 +79,13 @@ var _reported := false
 ## AUTO frame-time fallback state (see _govern).
 var _gov := {}
 static var _quality_changed := false
+static var _shadow_owner := 0
+var _trial_mode := 0
+var _surface_polish := true
 
 func bind(track: Node3D) -> void:
+    _surface_polish = surface_polish_enabled()
+    RenderingServer.global_shader_parameter_set(&"nitro_surface_polish", _surface_polish)
     # Terrain tracks can bind twice as their world finishes building.
     if is_instance_valid(_day_light):
         _day_light.free()
@@ -98,13 +105,25 @@ func bind(track: Node3D) -> void:
     _road_lit = false
     _fit = {}
     _track = track
-    _cfg = quality_settings()
     _viewport = track.get_viewport() if track.is_inside_tree() else null
+    # Bind may run twice during terrain construction. Consume the saved
+    # selection only once, and keep the experiment for this race session.
+    if _trial_mode == 0 and shadow_quality() >= TRIAL_BASE:
+        var pending := shadow_quality() - TRIAL_BASE + 1
+        DEV.set_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)
+        var saved := ConfigFile.new()
+        # Never attempt a large allocation unless a fresh read proves the
+        # next launch will start in AUTO, including after a driver/OS kill.
+        if saved.load(DEV.PATH) == OK and int(saved.get_value("developer", "shadow_quality", -1)) == SHADOW_QUALITY_DEFAULT:
+            _trial_mode = pending
+        else:
+            print("NITRO_RENDER trial denied: cannot persist safe next-launch profile")
+    _cfg = RQ.trial_settings(_trial_mode, _viewport) if _trial_mode > 0 else quality_settings(_viewport)
     walls_repaired = 0
     textures_mipmapped = 0
     flat_casters_off = 0
     _reported = false
-    _gov = {"auto": quality_profile() == RQ.Profile.AUTO, "last": 0, "skip_until": 0, "window_us": 0,
+    _gov = {"auto": _cfg.get("profile", "") == "AUTO", "last": 0, "skip_until": 0, "window_us": 0,
         "samples": PackedFloat32Array(), "steps": [], "done": false, "median_ms": 0.0}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
     var suns := track.find_children("*", "DirectionalLight3D", true, false)
@@ -157,8 +176,12 @@ func bind(track: Node3D) -> void:
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
     apply_shadow_quality(_viewport, _cfg)
+    _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
         track.tree_exiting.connect(_restore_viewport, CONNECT_ONE_SHOT)
+    if _viewport != null and (int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE or _trial_mode > 0) and not _gov.auto:
+        if not _viewport.size_changed.is_connected(_resize_shadow_atlas):
+            _viewport.size_changed.connect(_resize_shadow_atlas)
     if tree_shadows():
         for node in track.find_children("*", "MultiMeshInstance3D", true, false):
             var label := str(node.name)
@@ -167,27 +190,41 @@ func bind(track: Node3D) -> void:
             elif label == "Tree shadows":
                 _tree_blobs.append(node)
 
+## Separate A/B setting: do not change shadow tier or AA to compare art cost.
+static func surface_polish_enabled() -> bool:
+    return bool(DEV.get_value("developer", "surface_polish", true))
+
 static func shadow_quality() -> int:
     return clampi(int(DEV.get_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)), 0, SHADOW_QUALITY_NAMES.size() - 1)
 
 ## render_quality.gd profile of the stored option, -1 for the legacy options 0-4.
 static func quality_profile() -> int:
     var q := shadow_quality()
+    if q >= TRIAL_BASE:
+        return RQ.Profile.AUTO # trials only start in bind after persisted recovery
     return q - PROFILE_BASE if q >= PROFILE_BASE else -1
 
 ## Effective profile settings on this platform ({} for the legacy options).
-static func quality_settings() -> Dictionary:
+static func quality_settings(viewport: Viewport = null) -> Dictionary:
     var profile := quality_profile()
-    return {} if profile < 0 else RQ.settings(profile)
+    return {} if profile < 0 else RQ.settings(profile, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
 func describe() -> Dictionary:
     var d := RQ.describe(_viewport, _sun, _cfg)
-    d["option"] = SHADOW_QUALITY_NAMES[shadow_quality()]
+    if _cfg.is_empty():
+        var legacy := _legacy_shadow_settings(shadow_quality())
+        d["filter"] = legacy.filter
+        d["atlas_px"] = legacy.size_px
+        d["atlas_16_bits"] = legacy.use_16_bits
+        d["atlas_requested_px"] = legacy.size_px
+        d["atlas_submitted_px"] = legacy.size_px if _quality_changed else null
+    d["option"] = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else SHADOW_QUALITY_NAMES[shadow_quality()]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
     d["flat_casters_off"] = flat_casters_off
     d["tree_sun_shadows"] = tree_shadows()
+    d["surface_polish"] = _surface_polish
     if not _gov.is_empty() and _gov.auto:
         d["auto_fallback"] = {"steps": _gov.steps, "last_median_ms": _gov.median_ms, "settled": _gov.done}
     return d
@@ -223,7 +260,7 @@ func _govern() -> void:
     if step < 0 or (_gov.steps as Array).size() >= 2:
         _gov.done = true
         return
-    _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step)
+    _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step, _viewport)
     for light in [_preset_sun, _day_light]:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)
@@ -234,8 +271,46 @@ func _govern() -> void:
     _gov.skip_until = now + 1500000
     print("NITRO_RENDER AUTO fallback to %s (median frame %.1f ms)" % [_cfg.resolved, median])
 
+func _resize_shadow_atlas() -> void:
+    if _shadow_owner != get_instance_id() or _cfg.is_empty() or _gov.auto:
+        return
+    var previous := int(_cfg.atlas)
+    RQ.resolve_atlas(_cfg, _viewport, RQ.SHADOW_CAPS.load_report())
+    if _trial_mode > 0:
+        # Re-evaluate both image and atlas after a native window resize.
+        RQ.apply_global(_cfg, _viewport)
+    elif previous != int(_cfg.atlas):
+        RQ.submit_atlas(_cfg)
+    if previous != int(_cfg.atlas) or _trial_mode > 0:
+        _fit = {}
+        print("NITRO_RENDER " + JSON.stringify(describe()))
+
 func _restore_viewport() -> void:
-    RQ.restore_viewport(_viewport)
+    if is_instance_valid(_viewport) and _viewport.size_changed.is_connected(_resize_shadow_atlas):
+        _viewport.size_changed.disconnect(_resize_shadow_atlas)
+    if _shadow_owner == get_instance_id():
+        _shadow_owner = 0
+        if int(_cfg.get("atlas_submitted_px", 0)) > RQ.SHADOW_CAPS.BASELINE:
+            # The atlas is global. Release this race's large depth texture before
+            # the garage draws, unless a newer race already owns the setting.
+            var defaults := _legacy_shadow_settings(0)
+            RenderingServer.directional_shadow_atlas_set_size(defaults.size_px, defaults.use_16_bits)
+            RenderingServer.directional_soft_shadow_filter_set_quality(defaults.filter)
+        RQ.restore_viewport(_viewport)
+        RQ.clear_mip_cache()
+
+## Compact owner QA readout, no GPU queries or disk reads per frame.
+func render_diag_text() -> String:
+    if _cfg.is_empty() or not is_instance_valid(_viewport):
+        return "RENDER LEGACY"
+    var pixels := RQ.native_size(_viewport)
+    var scale := _viewport.scaling_3d_scale
+    var label: String = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else str(_cfg.resolved)
+    var line := "RENDER %s  atlas %s/%s submitted" % [label, _cfg.get("atlas_submitted_px", "?"), _cfg.get("atlas_requested_px", "?")]
+    line += "\n3D %dx%d  scale %.2f  AA %dx req." % [int(pixels.x*scale), int(pixels.y*scale), scale, RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
+        line += "\nFALLBACK: " + str(_cfg.get("atlas_fallback_reason","")).substr(0,72)
+    return line
 
 static func tree_shadows() -> bool:
     return bool(DEV.get_value("developer", "tree_shadows", false))
@@ -246,12 +321,18 @@ static func tree_shadows() -> bool:
 static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}) -> void:
     var quality := shadow_quality()
     if quality >= PROFILE_BASE:
-        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(), viewport)
+        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(viewport), viewport)
         _quality_changed = true
         return
     RQ.restore_viewport(viewport)
     if quality == 0 and not _quality_changed:
         return
+    var legacy := _legacy_shadow_settings(quality)
+    RenderingServer.directional_soft_shadow_filter_set_quality(legacy.filter)
+    RenderingServer.directional_shadow_atlas_set_size(legacy.size_px, legacy.use_16_bits)
+    _quality_changed = true
+
+static func _legacy_shadow_settings(quality: int) -> Dictionary:
     var filter: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "soft_shadow_filter_quality")
     var size: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "size")
     if quality == 4:
@@ -260,14 +341,12 @@ static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}
         filter = maxi(filter, RenderingServer.SHADOW_QUALITY_SOFT_LOW)
     if quality >= 2:
         size = maxi(size, 4096)
-    RenderingServer.directional_soft_shadow_filter_set_quality(filter)
     # Controlled A/B: same filter/size, higher depth precision only. The
     # default stays index 2; no extra GPU cost unless deliberately selected.
     var use_16_bits: bool = bool(ProjectSettings.get_setting_with_override(SHADOW_SETTING + "16_bits"))
     if quality == 3:
         use_16_bits = false
-    RenderingServer.directional_shadow_atlas_set_size(size, use_16_bits)
-    _quality_changed = true
+    return {"filter": filter, "size_px": size, "use_16_bits": use_16_bits}
 
 ## Issue #48 (shadows breathe as the car speeds up / slows down): Godot fits each
 ## sun cascade to the bounding sphere of a slice of the CAMERA frustum and snaps
@@ -300,11 +379,22 @@ func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: fl
     if ortho:
         _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var r0: float = _fit.r0
-        var depth := 2.0 * sqrt(maxf(r0 * r0 - _lens_extent(true, camera.size, aspect), 1.0))
+        var extent := _lens_extent(true, camera.size, aspect)
+        var depth := 2.0 * sqrt(maxf(r0 * r0 - extent, 1.0))
         _sun.directional_shadow_split_1 = clampf(depth / maxf(camera.far - near, 0.001), 0.0, 1.0)
+        # Task 01R: radius of the blended second cascade (the whole near..far slice) at the
+        # widest zoom, like r0, so the decision is constant for the race and cannot flap.
+        var half := 0.5 * (camera.far - near)
+        _set_blend(RQ.split_blend(_cfg, true, sqrt(half * half + _lens_extent(true, widest, aspect)) / maxf(r0, 0.001)))
     else:
+        _set_blend(RQ.split_blend(_cfg, false))
         RQ.fit_perspective(_sun, near, _lens_extent(false, camera.fov, aspect), _lens_extent(false, widest, aspect),
             LEGACY_FIT if _cfg.is_empty() else _cfg, _fit)
+
+## Task 01R: profiles only (legacy options keep their blended splits); set on change only.
+func _set_blend(blend: bool) -> void:
+    if not _cfg.is_empty() and _sun.directional_shadow_blend_splits != blend:
+        _sun.directional_shadow_blend_splits = blend
 
 ## Chase shadow range at the widest lens for the active option (m).
 func chase_range() -> float:
@@ -365,9 +455,13 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
             if lit.albedo_texture != null:
                 lit.albedo_texture = _texture(lit.albedo_texture)
             responsive = lit
-        _surface_states.append({"mesh": mesh, "index": index,
+        var entry := {"mesh": mesh, "index": index,
             "override": mesh.get_surface_override_material(index) if index >= 0 else original,
-            "responsive": responsive, "road": road})
+            "responsive": responsive, "road": road}
+        if _surface_polish and responsive is StandardMaterial3D and mesh.name in ["Blue white kerbs", "Walls from Track DNA edges"]:
+            entry["base_color"] = responsive.albedo_color
+            entry["day_tint"] = Color(0.82, 0.82, 0.82) if mesh.name == "Blue white kerbs" else Color(0.92, 0.94, 0.96)
+        _surface_states.append(entry)
 
 ## Root cause 3 (profiles only): the surface textures are imported without mipmaps.
 func _texture(texture: Texture2D) -> Texture2D:
@@ -403,6 +497,10 @@ func apply(preset: int, headlights: bool) -> void:
             _day_light.light_energy = DAY_SUN_ENERGY
         else:
             var look: Dictionary = LOOKS[preset]
+            if _surface_polish and preset == TIME.Preset.GOLDEN_HOUR:
+                look = look.duplicate()
+                look["sun"] = Color("#ffc58b")
+                look["ambient"] = Color("#c8c0bc")
             art = look.art
             _sky.sky_top_color = look.sky
             _sky.sky_horizon_color = look.horizon
@@ -429,6 +527,8 @@ func apply(preset: int, headlights: bool) -> void:
         for blob in _tree_blobs:
             blob.visible = not sun_trees
     for entry in _surface_states:
+        if change_preset and entry.has("day_tint"):
+            entry.responsive.albedo_color = entry.base_color * entry.day_tint if day else entry.base_color
         # DAY needs the same shadow-receiving materials as the other presets.
         _set_material(entry.mesh, entry.index, entry.responsive)
     if not _reported:

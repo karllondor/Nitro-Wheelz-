@@ -108,7 +108,21 @@ func _run() -> void:
     var marks = race.skid_node
     _check(not marks.sample_surface(race.track,true,0,SITE.STUNT.get_center()).is_empty(),"Park stunt asphalt eligible")
     _check(not marks.sample_surface(race.track,true,0,SITE.LOOP[5]).is_empty(),"Park technical loop asphalt eligible")
-    _check(marks.sample_surface(race.track,true,0,Vector2(340,150)).is_empty(),"Park grass excluded")
+    # Cargo Run expanded the paved yard from z=106 to z=199 and x=331
+    # to x=346. The former grass probe (340,150) is now actual asphalt.
+    _check(SITE.INDUSTRIAL.has_point(Vector2(340,150)) and not marks.sample_surface(race.track,true,0,Vector2(340,150)).is_empty(),
+        "expanded Cargo Run paving eligible")
+    # Probe both sides of the actual new southern pavement edge, inside
+    # the Park world and away from the pad, access roads and stunt area.
+    var yard_edge := Vector2(SITE.INDUSTRIAL.get_center().x,SITE.INDUSTRIAL.end.y)
+    var yard_inside := yard_edge - Vector2(0,0.1)
+    var yard_grass := yard_edge + Vector2(0,0.1)
+    _check(SITE.INDUSTRIAL.has_point(yard_inside) and SITE.BOUNDS.has_point(yard_grass),
+        "Cargo Run edge probes inside the site")
+    for paved in SITE.PAVED:
+        _check(not paved.has_point(yard_grass),"grass probe outside every paved rectangle")
+    _check(not marks.sample_surface(race.track,true,0,yard_inside).is_empty(),"Cargo Run south asphalt edge eligible")
+    _check(marks.sample_surface(race.track,true,0,yard_grass).is_empty(),"Park grass excluded beyond Cargo Run")
     # The rendered pad uses twelve chords per corner. This probe is on the
     # real paving but outside the smaller ten-chord approximation.
     var pad_corner := (LAYOUT.PAD_SIZE * 0.5 - Vector2.ONE * LAYOUT.PAD_CORNER) * Vector2(-1, 1)

@@ -1,0 +1,577 @@
+{
+ "shadow": {
+  "astra8/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.92816091954023,
+   "car_crawl_px": 0.11838480830192566,
+   "car_mass_cv_pct": 0.9000957012176514,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 3.334150969982147,
+   "astra_barrier_width_px": 13.627315759658813,
+   "astra_car_edge_step_px": 0.18411864914620915,
+   "astra_car_mass_cv_pct": 0.9000957012176514
+  },
+  "base/touge/chase-golden-hour": {
+   "car_edge_width_px": 4.617088607594937,
+   "car_crawl_px": 0.14726445078849792,
+   "car_mass_cv_pct": 1.477800965309143,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 7.391352635808289,
+   "astra_barrier_width_px": 22.56671342253685,
+   "astra_car_edge_step_px": 0.17061898801087713,
+   "astra_car_mass_cv_pct": 1.477800965309143
+  },
+  "base8/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.927325581395349,
+   "car_crawl_px": 0.1397702693939209,
+   "car_mass_cv_pct": 1.073897123336792,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 3.6364284604787827,
+   "astra_barrier_width_px": 16.39309474825859,
+   "astra_car_edge_step_px": 0.23684735068430504,
+   "astra_car_mass_cv_pct": 1.073897123336792
+  },
+  "c2/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.5873015873015874,
+   "car_crawl_px": 0.10636156797409058,
+   "car_mass_cv_pct": 0.632612943649292,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 2.677686557173729,
+   "astra_barrier_width_px": 7.161249876022339,
+   "astra_car_edge_step_px": 0.23221691387395063,
+   "astra_car_mass_cv_pct": 0.632612943649292
+  },
+  "cand/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.5873015873015874,
+   "car_crawl_px": 0.10636156797409058,
+   "car_mass_cv_pct": 0.632612943649292,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 2.677686557173729,
+   "astra_barrier_width_px": 7.161249876022339,
+   "astra_car_edge_step_px": 0.23221691387395063,
+   "astra_car_mass_cv_pct": 0.632612943649292
+  },
+  "cand16/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.482233502538071,
+   "car_crawl_px": 0.058311812579631805,
+   "car_mass_cv_pct": 0.4905787408351898,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 1.5764093846082687,
+   "astra_barrier_width_px": 2.1567676663398743,
+   "astra_car_edge_step_px": 0.041755090739267565,
+   "astra_car_mass_cv_pct": 0.4905787408351898
+  },
+  "cand8/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.3756476683937824,
+   "car_crawl_px": 0.1045340895652771,
+   "car_mass_cv_pct": 0.48319166898727417,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 1.5834092125296593,
+   "astra_barrier_width_px": 3.666927207261324,
+   "astra_car_edge_step_px": 0.1882448703593885,
+   "astra_car_mass_cv_pct": 0.48319166898727417
+  },
+  "lbase/touge/chase-golden-hour": {
+   "car_edge_width_px": 4.2215189873417724,
+   "car_crawl_px": 0.20786359906196594,
+   "car_mass_cv_pct": 2.159935235977173,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 7.44951705634594,
+   "astra_barrier_width_px": 20.012889087200165,
+   "astra_car_edge_step_px": 0.6611901918270936,
+   "astra_car_mass_cv_pct": 2.159935235977173
+  },
+  "lcand/touge/chase-golden-hour": {
+   "car_edge_width_px": 4.2215189873417724,
+   "car_crawl_px": 0.20786359906196594,
+   "car_mass_cv_pct": 2.159935235977173,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 7.44951705634594,
+   "astra_barrier_width_px": 20.012889087200165,
+   "astra_car_edge_step_px": 0.6611901918270936,
+   "astra_car_mass_cv_pct": 2.159935235977173
+  },
+  "mbase/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.7457142857142856,
+   "car_crawl_px": 0.1467999368906021,
+   "car_mass_cv_pct": 0.7617625594139099,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 5.196675211191177,
+   "astra_barrier_width_px": 17.459059923887253,
+   "astra_car_edge_step_px": 0.30420855840687483,
+   "astra_car_mass_cv_pct": 0.7617625594139099
+  },
+  "mcand/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.7457142857142856,
+   "car_crawl_px": 0.1467999368906021,
+   "car_mass_cv_pct": 0.7617625594139099,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 5.196675211191177,
+   "astra_barrier_width_px": 17.459059923887253,
+   "astra_car_edge_step_px": 0.30420855840687483,
+   "astra_car_mass_cv_pct": 0.7617625594139099
+  },
+  "mcand2/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.7457142857142856,
+   "car_crawl_px": 0.1467999368906021,
+   "car_mass_cv_pct": 0.7617625594139099,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 5.196675211191177,
+   "astra_barrier_width_px": 17.459059923887253,
+   "astra_car_edge_step_px": 0.30420855840687483,
+   "astra_car_mass_cv_pct": 0.7617625594139099
+  },
+  "pbase/touge/top-golden-hour": {
+   "car_edge_width_px": 11.78125,
+   "car_crawl_px": 0.5106736421585083,
+   "car_mass_cv_pct": 2.198214292526245,
+   "car_plateau": 103.68399810791016
+  },
+  "pbase8/touge/top-golden-hour": {
+   "car_edge_width_px": 10.089887640449438,
+   "car_crawl_px": 0.3973768949508667,
+   "car_mass_cv_pct": 2.161227226257324,
+   "car_plateau": 103.68399810791016
+  },
+  "pc2/touge/top-golden-hour": {
+   "car_edge_width_px": 11.78125,
+   "car_crawl_px": 0.5106736421585083,
+   "car_mass_cv_pct": 2.198214292526245,
+   "car_plateau": 103.68399810791016
+  },
+  "pcand/touge/top-golden-hour": {
+   "car_edge_width_px": 11.36111111111111,
+   "car_crawl_px": 0.61262446641922,
+   "car_mass_cv_pct": 2.280214786529541,
+   "car_plateau": 103.68399810791016
+  },
+  "pcand16/touge/top-golden-hour": {
+   "car_edge_width_px": 8.60969387755102,
+   "car_crawl_px": 0.33348584175109863,
+   "car_mass_cv_pct": 2.2165286540985107,
+   "car_plateau": 103.68399810791016
+  },
+  "pcand8/touge/top-golden-hour": {
+   "car_edge_width_px": 9.63978494623656,
+   "car_crawl_px": 0.368890643119812,
+   "car_mass_cv_pct": 2.1019399166107178,
+   "car_plateau": 103.68399810791016
+  },
+  "pcbase/touge/chase-golden-hour": {
+   "car_edge_width_px": 11.521266968325792,
+   "car_crawl_px": 0.553196907043457,
+   "car_mass_cv_pct": 1.475913166999817,
+   "car_plateau": 103.68399810791016
+  },
+  "pcc2/touge/chase-golden-hour": {
+   "car_edge_width_px": 10.310215946843854,
+   "car_crawl_px": 0.40749824047088623,
+   "car_mass_cv_pct": 0.7876169085502625,
+   "car_plateau": 104.39920043945312
+  },
+  "pccand/touge/chase-golden-hour": {
+   "car_edge_width_px": 10.310215946843854,
+   "car_crawl_px": 0.40749824047088623,
+   "car_mass_cv_pct": 0.7876169085502625,
+   "car_plateau": 104.39920043945312
+  },
+  "pexp50/touge/top-golden-hour": {
+   "car_edge_width_px": 13.734972677595628,
+   "car_crawl_px": 0.46296486258506775,
+   "car_mass_cv_pct": 1.389824390411377,
+   "car_plateau": 103.68399810791016
+  },
+  "pfbase/fuji_speedway_short/top-golden-hour": {
+   "car_edge_width_px": 13.620320855614974,
+   "car_crawl_px": 0.42063283920288086,
+   "car_mass_cv_pct": 0.8647209405899048,
+   "car_plateau": 103.68399810791016
+  },
+  "pfcand/fuji_speedway_short/top-golden-hour": {
+   "car_edge_width_px": 13.22972972972973,
+   "car_crawl_px": 0.4898136556148529,
+   "car_mass_cv_pct": 0.9938284754753113,
+   "car_plateau": 103.68399810791016
+  },
+  "shigh/touge/chase-golden-hour": {
+   "car_edge_width_px": 4.617088607594937,
+   "car_crawl_px": 0.14726445078849792,
+   "car_mass_cv_pct": 1.477800965309143,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 7.391352635808289,
+   "astra_barrier_width_px": 22.56671342253685,
+   "astra_car_edge_step_px": 0.17061898801087713,
+   "astra_car_mass_cv_pct": 1.477800965309143
+  },
+  "sultra/touge/chase-golden-hour": {
+   "car_edge_width_px": 4.006024096385542,
+   "car_crawl_px": 0.1496620923280716,
+   "car_mass_cv_pct": 1.131934404373169,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 3.887528257910162,
+   "astra_barrier_width_px": 18.457850486040115,
+   "astra_car_edge_step_px": 0.24299342683904493,
+   "astra_car_mass_cv_pct": 1.131934404373169
+  },
+  "tbase/touge/top-golden-hour": {
+   "car_edge_width_px": 2.5517241379310347,
+   "car_crawl_px": 0.10910497605800629,
+   "car_mass_cv_pct": 2.62325119972229,
+   "car_plateau": 103.68399810791016
+  },
+  "tc2/touge/top-golden-hour": {
+   "car_edge_width_px": 2.5517241379310347,
+   "car_crawl_px": 0.10910497605800629,
+   "car_mass_cv_pct": 2.62325119972229,
+   "car_plateau": 103.68399810791016
+  },
+  "tcand/touge/top-golden-hour": {
+   "car_edge_width_px": 2.5344827586206895,
+   "car_crawl_px": 0.12126494199037552,
+   "car_mass_cv_pct": 2.790069818496704,
+   "car_plateau": 103.68399810791016
+  },
+  "tcand16/touge/top-golden-hour": {
+   "car_edge_width_px": 2.2241379310344827,
+   "car_crawl_px": 0.06834277510643005,
+   "car_mass_cv_pct": 3.0215163230895996,
+   "car_plateau": 103.68399810791016
+  },
+  "ubase/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.9161849710982657,
+   "car_crawl_px": 0.14900469779968262,
+   "car_mass_cv_pct": 1.048190951347351,
+   "car_plateau": 103.68399810791016,
+   "astra_car_width_px": 3.88587883207947,
+   "astra_barrier_width_px": 18.416745722293854,
+   "astra_car_edge_step_px": 0.23580121563281864,
+   "astra_car_mass_cv_pct": 1.048190951347351
+  },
+  "ucand/touge/chase-golden-hour": {
+   "car_edge_width_px": 3.3756476683937824,
+   "car_crawl_px": 0.1045340895652771,
+   "car_mass_cv_pct": 0.48319166898727417,
+   "car_plateau": 104.39920043945312,
+   "astra_car_width_px": 1.5834092125296593,
+   "astra_barrier_width_px": 3.666927207261324,
+   "astra_car_edge_step_px": 0.1882448703593885,
+   "astra_car_mass_cv_pct": 0.48319166898727417
+  }
+ },
+ "unshadowed_controls": [
+  {
+   "run": "astra8",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "base",
+   "reference": "base8",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "base",
+   "reference": "tbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "base8",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "c2",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "c2",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "c2",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "c2",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand16",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "cand8",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fc2",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "chase-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fc2",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fc2",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fc2",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fcand",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "chase-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fcand",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fcand",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "fcand",
+   "reference": "fbase",
+   "track": "fuji_speedway_short",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "lcand",
+   "reference": "lbase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "lcand",
+   "reference": "lbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "mcand",
+   "reference": "mbase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "mcand2",
+   "reference": "mbase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "mcand2",
+   "reference": "mbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pbase",
+   "reference": "pbase8",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pbase8",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pc2",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pc2",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pcand",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-day",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pcand",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pcand16",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pcand8",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pcc2",
+   "reference": "pcbase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pccand",
+   "reference": "pcbase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "pexp50",
+   "reference": "pbase",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": false
+  },
+  {
+   "run": "pfcand",
+   "reference": "pfbase",
+   "track": "fuji_speedway_short",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "shigh",
+   "reference": "base",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "tbase",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "tc2",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "tcand",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "tcand16",
+   "reference": "base",
+   "track": "touge",
+   "view": "top-golden-hour",
+   "identical_unshadowed": true
+  },
+  {
+   "run": "ucand",
+   "reference": "ubase",
+   "track": "touge",
+   "view": "chase-golden-hour",
+   "identical_unshadowed": true
+  }
+ ]
+}

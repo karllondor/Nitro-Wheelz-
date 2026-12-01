@@ -1,0 +1,318 @@
+{
+  "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+  "adapter_vendor": "Mesa",
+  "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+  "canvas_px": [
+    1280.0,
+    2844.0
+  ],
+  "engine": "4.7.2-stable (official)",
+  "initial_viewport": {
+    "mode": 0,
+    "msaa": 0,
+    "scale": 1.0
+  },
+  "load_ms": 8081,
+  "platform": "desktop",
+  "race_loaded_viewport": {
+    "mode": 0,
+    "msaa": 1,
+    "scale": 1.0
+  },
+  "rendering_driver": "opengl3",
+  "rendering_method": "gl_compatibility",
+  "restore": {
+    "after_describe_applied": false,
+    "before": false,
+    "viewport": {
+      "mode": 0,
+      "msaa": 1,
+      "scale": 2.0
+    }
+  },
+  "shadow": {
+    "bias": 0.100000001490116,
+    "fade_start": 0.699999988079071,
+    "mode": 1,
+    "name": "Afternoon DAY Sun",
+    "normal_bias": 2.5,
+    "range": 120.0,
+    "roll": 90.0,
+    "shadow": true,
+    "split_1": 0.577818930149078,
+    "split_2": 0.200000002980232,
+    "split_3": 0.5
+  },
+  "shadow_profile": "HIGH",
+  "track": "fuji",
+  "views": {
+    "top-day": {
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        425.002859115601,
+        979.016770027374,
+        654.997552871704,
+        1213.15998788268
+      ],
+      "configs": {
+        "base-HIGH": {
+          "applied": {
+            "applied": false,
+            "config": "base-HIGH",
+            "msaa_3d": 1,
+            "pixel_budget": 0.0,
+            "render_scale": 1.0,
+            "source": "render_quality.gd today"
+          },
+          "bench": {
+            "frame_ms_max": 635.572998046875,
+            "frame_ms_median": 548.059020996094,
+            "frame_ms_p90": 632.244018554688,
+            "frame_ms_p95": 635.572998046875,
+            "render_cpu_ms": 531.123896789551,
+            "render_gpu_ms": 531.237599182129,
+            "samples": 20,
+            "shadow_draw_calls": 0,
+            "shadow_primitives": 62964,
+            "texture_mem_mb": 128.312609672546,
+            "video_mem_mb": 148.7660779953,
+            "visible_draw_calls": 80,
+            "visible_primitives": 103738,
+            "warmup_frames": 6
+          },
+          "image_px": [
+            1080,
+            2400
+          ]
+        },
+        "base-MEDIUM": {
+          "applied": {
+            "applied": false,
+            "config": "base-MEDIUM",
+            "msaa_3d": 0,
+            "pixel_budget": 0.0,
+            "render_scale": 1.0,
+            "source": "render_quality.gd today"
+          },
+          "bench": {
+            "frame_ms_max": 238.444000244141,
+            "frame_ms_median": 203.417999267578,
+            "frame_ms_p90": 228.39599609375,
+            "frame_ms_p95": 238.444000244141,
+            "render_cpu_ms": 191.81549987793,
+            "render_gpu_ms": 192.033099365234,
+            "samples": 20,
+            "shadow_draw_calls": 0,
+            "shadow_primitives": 62964,
+            "texture_mem_mb": 88.7618284225464,
+            "video_mem_mb": 109.2152967453,
+            "visible_draw_calls": 80,
+            "visible_primitives": 103738,
+            "warmup_frames": 6
+          },
+          "image_px": [
+            1080,
+            2400
+          ]
+        },
+        "ss15": {
+          "applied": {
+            "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+            "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+            "applied": true,
+            "auto": false,
+            "canvas_size": [
+              1280.0,
+              2844.0
+            ],
+            "capabilities": {
+              "fsr": false,
+              "fxaa": false,
+              "msaa": true,
+              "rendering_method": "gl_compatibility",
+              "scaling_bilinear": true,
+              "supersampling": true,
+              "taa": false
+            },
+            "config": "ss15:msaa=2,scale=1.5",
+            "fallbacks": [],
+            "hud_native": true,
+            "msaa_3d": 2,
+            "msaa_samples_requested": 4,
+            "native_px": [
+              1080,
+              2400
+            ],
+            "pixel_budget": 0.0,
+            "platform": "desktop",
+            "profile": "HIGH",
+            "render_3d_px": [
+              1620,
+              3600
+            ],
+            "render_scale": 1.5,
+            "rendering_driver": "opengl3",
+            "rendering_method": "gl_compatibility",
+            "resolved": "HIGH",
+            "resolved_id": 3,
+            "scaled_down": false,
+            "scaling_mode": 0,
+            "scaling_mode_applied": "BILINEAR",
+            "sharpen": 0.0,
+            "source": "image_quality.gd override",
+            "supersampled": true,
+            "video_mem_mb": 89.4399061203003
+          },
+          "bench": {
+            "frame_ms_max": 1227.05102539062,
+            "frame_ms_median": 1121.78698730469,
+            "frame_ms_p90": 1225.81494140625,
+            "frame_ms_p95": 1227.05102539062,
+            "render_cpu_ms": 1146.9190032959,
+            "render_gpu_ms": 1147.02425231934,
+            "samples": 20,
+            "shadow_draw_calls": 0,
+            "shadow_primitives": 62964,
+            "texture_mem_mb": 291.459582328796,
+            "video_mem_mb": 311.91305065155,
+            "visible_draw_calls": 80,
+            "visible_primitives": 103738,
+            "warmup_frames": 6
+          },
+          "image_px": [
+            1080,
+            2400
+          ]
+        },
+        "ss2m2": {
+          "applied": {
+            "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+            "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+            "applied": true,
+            "auto": false,
+            "canvas_size": [
+              1280.0,
+              2844.0
+            ],
+            "capabilities": {
+              "fsr": false,
+              "fxaa": false,
+              "msaa": true,
+              "rendering_method": "gl_compatibility",
+              "scaling_bilinear": true,
+              "supersampling": true,
+              "taa": false
+            },
+            "config": "ss2m2:msaa=1,scale=2",
+            "fallbacks": [],
+            "hud_native": true,
+            "msaa_3d": 1,
+            "msaa_samples_requested": 2,
+            "native_px": [
+              1080,
+              2400
+            ],
+            "pixel_budget": 0.0,
+            "platform": "desktop",
+            "profile": "HIGH",
+            "render_3d_px": [
+              2160,
+              4800
+            ],
+            "render_scale": 2.0,
+            "rendering_driver": "opengl3",
+            "rendering_method": "gl_compatibility",
+            "resolved": "HIGH",
+            "resolved_id": 3,
+            "scaled_down": false,
+            "scaling_mode": 0,
+            "scaling_mode_applied": "BILINEAR",
+            "sharpen": 0.0,
+            "source": "image_quality.gd override",
+            "supersampled": true,
+            "video_mem_mb": 89.4399061203003
+          },
+          "bench": {
+            "frame_ms_max": 1995.64294433594,
+            "frame_ms_median": 1740.23095703125,
+            "frame_ms_p90": 1923.91101074219,
+            "frame_ms_p95": 1995.64294433594,
+            "render_cpu_ms": 1735.70719604492,
+            "render_gpu_ms": 1735.74274902344,
+            "samples": 20,
+            "shadow_draw_calls": 0,
+            "shadow_primitives": 62964,
+            "texture_mem_mb": 306.291125297546,
+            "video_mem_mb": 326.7445936203,
+            "visible_draw_calls": 80,
+            "visible_primitives": 103738,
+            "warmup_frames": 6
+          },
+          "image_px": [
+            1080,
+            2400
+          ]
+        }
+      },
+      "fov": 75.0,
+      "ortho": true,
+      "pixel_m_at_car": 0.0260869566599528,
+      "reference": {
+        "applied": {
+          "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "api": "4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5",
+          "applied": true,
+          "auto": false,
+          "canvas_size": [
+            1280.0,
+            2844.0
+          ],
+          "capabilities": {
+            "fsr": false,
+            "fxaa": false,
+            "msaa": true,
+            "rendering_method": "gl_compatibility",
+            "scaling_bilinear": true,
+            "supersampling": true,
+            "taa": false
+          },
+          "config": "ss2:msaa=2,scale=2.0",
+          "fallbacks": [],
+          "hud_native": true,
+          "msaa_3d": 2,
+          "msaa_samples_requested": 4,
+          "native_px": [
+            1080,
+            2400
+          ],
+          "pixel_budget": 0.0,
+          "platform": "desktop",
+          "profile": "HIGH",
+          "render_3d_px": [
+            2160,
+            4800
+          ],
+          "render_scale": 2.0,
+          "rendering_driver": "opengl3",
+          "rendering_method": "gl_compatibility",
+          "resolved": "HIGH",
+          "resolved_id": 3,
+          "scaled_down": false,
+          "scaling_mode": 0,
+          "scaling_mode_applied": "BILINEAR",
+          "sharpen": 0.0,
+          "source": "image_quality.gd override",
+          "supersampled": true,
+          "video_mem_mb": 87.5218305587769
+        },
+        "config": "ss2:msaa=2,scale=2.0",
+        "frames": 16
+      },
+      "size": 62.6086959838867
+    }
+  },
+  "window_px": [
+    1080,
+    2400
+  ]
+}

@@ -1,0 +1,5 @@
+view,build,runs,median_of_medians_ms,run_medians_ms,worst_p95_ms,shadow_primitives,visible_draws
+chase-golden-hour,base,3,238.4,238.4 228.4 248.2,269.7,129626,208
+chase-golden-hour,candidate,3,233.0,295.4 226.4 233.0,343.9,103994,200
+top-golden-hour,base,3,135.0,135.0 132.6 150.2,165.7,91408,103
+top-golden-hour,candidate,3,124.7,154.1 124.7 123.8,186.4,54032,79

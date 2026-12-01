@@ -607,11 +607,18 @@ func _dev_page() -> void:
     # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
     var env = load("res://scripts/lighting/race_environment.gd")
     var sq: int = env.shadow_quality()
-    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\nNEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS",func():
+    var quality_hint: String = "ONE RACE • AUTO NEXT LAUNCH • MAY BE REFUSED" if sq >= env.TRIAL_BASE else "NEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS"
+    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\n"+quality_hint,func():
         load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
         show_page("dev"))
     sq_b.name = "Render quality"
     STYLE.style_button(sq_b,ui_unit,sq != 0)
+    var polished: bool = env.surface_polish_enabled()
+    var polish_button: Button = _big("SURFACE POLISH: "+("ON" if polished else "OFF")+"\nNEXT RACE • SAME RENDER QUALITY",func():
+        load("res://scripts/dev_settings.gd").set_value("developer","surface_polish",not polished)
+        show_page("dev"))
+    polish_button.name = "Surface polish"
+    STYLE.style_button(polish_button,ui_unit,polished)
     var ts: bool = env.tree_shadows()
     var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
         load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)

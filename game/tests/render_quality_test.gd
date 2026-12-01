@@ -24,9 +24,14 @@ func _run() -> void:
     var had_option := cfg.has_section_key("developer", "shadow_quality")
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
+    _shadow_limits()
+    _trial_policy()
     _render_scale()
     _mipmaps()
+    _receiver_geometry()
     await _race_checks()
+    await _trial_lifecycle()
+    await _surface_polish_lifecycle()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
     if had_option:
@@ -35,7 +40,7 @@ func _run() -> void:
         cfg.erase_section_key("developer", "shadow_quality")
     cfg.save(DEV.PATH)
     if failures.is_empty():
-        print("PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall normals, sun roll, profile cascade fits, legacy option unchanged")
+        print("PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, legacy option unchanged")
         quit(0)
     else:
         printerr("FAIL: " + "; ".join(failures))
@@ -50,23 +55,107 @@ func _profiles() -> void:
         var s := RQ.settings(RQ.Profile.AUTO, where)
         _check(s.resolved == expect[where], "AUTO on %s -> %s (got %s)" % [where, expect[where], s.resolved])
         for p in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
-            var q := RQ.settings(p, where)
+            var q := RQ.settings(p, where, -1, null, {})
             _check(int(q.atlas) in [2048, 4096, 8192] and int(q.splits) in [2, 4] and float(q.range) >= 70.0
                 and float(q.fade) > 0.0 and float(q.fade) < 1.0 and is_equal_approx(float(q.roll), RQ.SUN_ROLL_DEG),
                 "%s on %s is a complete, valid profile" % [q.resolved, where])
             if where != "desktop":
-                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never asks for an 8192 atlas or 4 cascades" % [q.resolved, where])
+                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never submits unqualified 8192 or 4 cascades" % [q.resolved, where])
     var android := RQ.settings(RQ.Profile.AUTO, "mobile")
     _check(android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and android.atlas == 4096 and android.msaa == Viewport.MSAA_DISABLED,
         "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
-    var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
-    _check(ultra.atlas == 8192 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 2 cascades, MSAA 4x")
+    var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop", -1, null, {})
+    _check(ultra.atlas_requested_px == 8192 and ultra.atlas <= 4096 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "unqualified ULTRA requests 8192, falls back safely, retains MSAA 4x")
     _check(RQ.auto_step(RQ.Profile.HIGH, "desktop", 25.0) == RQ.Profile.MEDIUM and RQ.auto_step(RQ.Profile.HIGH, "desktop", 15.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "web", 60.0) == RQ.Profile.LOW and RQ.auto_step(RQ.Profile.LOW, "desktop", 200.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "mobile", 33.0) == -1 and RQ.auto_step(RQ.Profile.LOW, "web_mobile", 200.0) == -1,
         "AUTO fallback thresholds")
     var low := RQ.settings(RQ.Profile.LOW, "desktop")
     _check(is_equal_approx(float(low.range), 70.0) and low.atlas == 2048, "LOW keeps the v0.1.62 70 m range on a 2048 atlas")
+    # Task 01R: HIGH/ULTRA shade everything before the split from the near cascade only.
+    for where in ["desktop", "mobile", "web", "web_mobile"]:
+        _check(RQ.settings(RQ.Profile.LOW, where).blend and RQ.settings(RQ.Profile.MEDIUM, where).blend
+            and not RQ.settings(RQ.Profile.HIGH, where).blend and not RQ.settings(RQ.Profile.ULTRA, where).blend,
+            "%s: LOW/MEDIUM keep split blending, HIGH/ULTRA do not" % where)
+    var high := RQ.settings(RQ.Profile.HIGH, "mobile")
+    var medium := RQ.settings(RQ.Profile.MEDIUM, "mobile")
+    _check(RQ.split_blend(high, true, 1.7) and not RQ.split_blend(high, true, 20.0) and not RQ.split_blend(high, false)
+        and RQ.split_blend(medium, false) and RQ.split_blend(medium, true, 20.0),
+        "split_blend: chase follows the profile, top-down blends only with a comparable second cascade")
+
+## Synthetic policy tests: no actual GPU qualification or driver evidence.
+func _shadow_limits() -> void:
+    var cap = RQ.SHADOW_CAPS
+    var px := Vector2i(960, 540)
+    var limit := Vector2i(8192, 8192)
+    var trial := {"fbo_complete": true, "width": 8192, "height": 8192, "depth_bits": 16,
+        "window_width": 960, "window_height": 540, "msaa": Viewport.MSAA_4X, "p95_ms": 23.0}
+    var report := {"limits": {"texture": 8192, "viewport_x": 8192, "viewport_y": 8192},
+        "budget_bytes": 128 * 1024 * 1024, "trials": {"ULTRA/8192": trial}}
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 8192,
+        "qualified ULTRA can select 8192")
+    _check(cap.select(8192, true, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "AUTO remains at 4096")
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, {}, limit).atlas == 4096,
+        "fresh device falls back safely")
+    trial.p95_ms = 40.0
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "slow trial does not promote")
+    trial.p95_ms = 23.0
+    trial.fbo_complete = false
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "unverified allocation does not promote")
+    trial.fbo_complete = true
+    _check(cap.select(8192, false, "ULTRA", 16, Vector2i(1920,1080), Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "larger workload needs qualification")
+
+## Native trial guard tests are synthetic. No actual allocation is claimed.
+func _trial_policy() -> void:
+    var cap = RQ.SHADOW_CAPS
+    var lim := Vector2i(16384,16384)
+    var px := Vector2i(1920,1080)
+    var ram: int = 16 * 1024 * 1024 * 1024
+    var gpu := "Synthetic hardware GPU"
+    var backend := "gl_compatibility"
+    _check(cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,ram,16,px,{}).is_empty(), "8K native trial eligible")
+    _check(cap.trial_rejection(16384,1.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "16K desktop trial eligible")
+    _check(not cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,ram,16,px,{}).is_empty(), "16K mobile requires observed prior allocation")
+    _check(not cap.trial_rejection(8192,1.0,"web",backend,gpu,lim,ram,16,px,{}).is_empty(), "browser trial rejected")
+    _check(not cap.trial_rejection(8192,1.0,"desktop",backend,"llvmpipe",lim,ram,16,px,{}).is_empty(), "software GPU trial rejected")
+    _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,Vector2i.ZERO,ram,16,px,{}).is_empty(), "unknown limit rejected")
+    _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,1024*1024*1024,16,px,{}).is_empty(), "insufficient RAM rejected")
+    _check(not cap.trial_rejection(8192,1.0,"desktop",backend,gpu,lim,ram,24,px,{}).is_empty(), "D24 trial rejected")
+    _check(cap.trial_rejection(4096,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "1080p 200% trial eligible")
+    _check(cap.trial_rejection(4096,1.5,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 150% trial eligible")
+    _check(not cap.trial_rejection(4096,2.0,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 200% over pixel budget")
+    _check(not cap.trial_rejection(8192,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "no combined large-atlas and supersample trial")
+    var report := {"limits":{"texture":16384,"viewport_x":16384,"viewport_y":16384},
+        "budget_bytes":512*1024*1024,"trials":{"ULTRA/16384":{"fbo_complete":true,
+        "width":16384,"height":16384,"depth_bits":16,"window_width":1920,"window_height":1080,
+        "msaa":Viewport.MSAA_2X,"p95_ms":23.0}}}
+    _check(cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,ram,16,px,report).is_empty(), "16K mobile with matching synthetic qualification eligible")
+
+func _trial_lifecycle() -> void:
+    var previous := [root.msaa_3d, root.scaling_3d_scale]
+    for mode in range(1, RQ.TRIAL_ATLASES.size()):
+        var option: String = ENV.SHADOW_QUALITY_NAMES[ENV.TRIAL_BASE + mode - 1]
+        var race = _start(option)
+        var env = race.race_environment
+        var d: Dictionary = env.describe()
+        _check(ENV.shadow_quality() == ENV.SHADOW_QUALITY_DEFAULT, "next launch is AUTO before " + option)
+        _check(d.get("trial_mode",0) == mode and d.get("atlas_requested_px",0) == RQ.TRIAL_ATLASES[mode]
+            and is_equal_approx(float(d.get("trial_scale_requested",0)),float(RQ.TRIAL_SCALES[mode])), "requested trial diagnostics " + option)
+        if DisplayServer.get_name() == "headless":
+            _check(int(d.get("atlas_submitted_px",0)) <= 4096 and str(d.get("trial_status","")).begins_with("rejected:"),
+                "headless large allocation safely refused " + option)
+        _check(d.get("atlas_observed_px") == null, "no fabricated allocation observation")
+        race.queue_free()
+        await process_frame
+        _check([root.msaa_3d, root.scaling_3d_scale] == previous, "viewport restored after " + option)
+    var next = _start("AUTO")
+    _check(not next.race_environment._cfg.has("trial_mode"), "next regular race has no trial")
+    next.queue_free()
+    await process_frame
 
 func _render_scale() -> void:
     var vp := SubViewport.new()
@@ -84,6 +173,11 @@ func _render_scale() -> void:
     RQ.apply_global(high, vp)
     _check(vp.msaa_3d == Viewport.MSAA_2X and vp.scaling_3d_scale < 1.0 and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
         "profile sets MSAA and the bilinear 3D scale")
+    var native := RQ.settings(RQ.Profile.HIGH, "mobile")
+    RQ.apply_global(native, vp)
+    _check(is_equal_approx(vp.scaling_3d_scale, 1.0), "native HIGH uses full image resolution")
+    RQ.apply_global(RQ.settings(RQ.Profile.ULTRA, "desktop"), vp)
+    _check(is_equal_approx(vp.scaling_3d_scale, 1.0) and vp.msaa_3d == Viewport.MSAA_4X, "production ULTRA does not force supersampling")
     RQ.restore_viewport(vp)
     _check([vp.msaa_3d, vp.scaling_3d_scale] == before, "leaving the race restores the viewport")
     vp.queue_free()
@@ -104,6 +198,43 @@ func _mipmaps() -> void:
     var a := RQ.mipmapped(asphalt)
     if asphalt.get_image() != null:
         _check(a.get_image().has_mipmaps() and a.get_width() == asphalt.get_width(), "asphalt (imported without mipmaps) gets a mip chain")
+
+## A straight 10% grade makes the expected slope exact on each kerb top and
+## both bevels. The two strips are mirrored and must both face the sky.
+func _receiver_geometry() -> void:
+    var track := NitroDriftTrack.new()
+    track.with_props = false
+    var line: Array[Vector2] = [Vector2(0, 30), Vector2(0, 10), Vector2(0, -10), Vector2(0, -30)]
+    track.build_from_samples(line, 7.0, false, "kerb grade", false, PackedFloat32Array([-3, -1, 1, 3]))
+    var kerbs := track.get_node("Blue white kerbs") as MeshInstance3D
+    var arrays := kerbs.mesh.surface_get_arrays(0)
+    var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var downward := 0
+    var misaligned := 0
+    for i in range(0, v.size(), 3):
+        var front := (v[i+2] - v[i]).cross(v[i+1] - v[i]).normalized()
+        if front.y <= 0.0:
+            downward += 1
+        for j in 3:
+            if front.dot(n[i+j]) < 0.9999:
+                misaligned += 1
+    _check(v.size() > 0 and downward == 0, "both kerbs wind clockwise from above (%d downward triangles)" % downward)
+    _check(misaligned == 0, "stored kerb top and bevel normals follow the grade (%d wrong normals)" % misaligned)
+    track.event_layout = {"zones":[{"a":24.0, "b":36.0, "d":1.0, "band":1.2, "kind":"OUTSIDE"}]}
+    track.EVENT_PAINT.build(track)
+    var paint := track.get_node("Road paint") as MeshInstance3D
+    var patch := paint.mesh.surface_get_arrays(0)
+    var points: PackedVector3Array = patch[Mesh.ARRAY_VERTEX]
+    var uv: PackedVector2Array = patch[Mesh.ARRAY_TEX_UV] if patch[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+    var mapped := not points.is_empty() and uv.size() == points.size()
+    if mapped:
+        for i in points.size():
+            if not uv[i].is_equal_approx(Vector2(points[i].x, points[i].z) / 7.0):
+                mapped = false
+                break
+    _check(mapped, "clipped paint supplies the road shader with world-space UVs")
+    track.free()
 
 func _start(option: String) -> Node:
     DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_NAMES.find(option))
@@ -180,6 +311,7 @@ func _race_checks() -> void:
     env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
     _check(is_equal_approx(env._sun.directional_shadow_max_distance, 70.0) and env._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS,
         "legacy chase range stays 70 m, 2 cascades")
+    _check(env._sun.directional_shadow_blend_splits, "legacy option keeps blended splits")
     race.queue_free()
     await process_frame
     # MEDIUM (Android / Web AUTO): every fix, 100 m.
@@ -205,6 +337,8 @@ func _race_checks() -> void:
     var pavement: Texture2D = (road.get_surface_override_material(0) as ShaderMaterial).get_shader_parameter("pavement")
     if pavement != null and pavement.get_image() != null:
         _check(pavement.get_image().has_mipmaps(), "road pavement texture has mipmaps")
+    _check(env._preset_sun.directional_shadow_blend_splits and env._day_light.directional_shadow_blend_splits,
+        "MEDIUM keeps blended splits on both suns")
     _check_fit(race, aspect, 100.0, 2)
     race.queue_free()
     await process_frame
@@ -232,13 +366,34 @@ func _race_checks() -> void:
     # ULTRA (desktop): 140 m. The 4-cascade fit (evaluated, used by no profile) must also
     # keep every cascade's size while the lens zooms; top-down always uses 2.
     race = _start("ULTRA")
+    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
+    var top_depth := rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized())
+    var top_widest: float = race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF)
+    env = race.race_environment
+    # Task 01R: the chase cameras shade from unblended cascades, top-down keeps the blend,
+    # on whichever sun is active (preset and DAY), in both directions of a camera switch.
+    # Top-down blends with the Club/Pro event far plane (320 m), not with Camera3D's 4000 m.
+    var keep_far: float = race.overhead.far
+    for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
+        race._apply_time_of_day(preset)
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        var chase_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 320.0
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var event_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 4000.0
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var open_blend: bool = env._sun.directional_shadow_blend_splits
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        _check(not chase_blend and event_blend and not open_blend and not env._sun.directional_shadow_blend_splits,
+            "ULTRA %s: chase unblended, top-down blended at 320 m and unblended at 4000 m, back to unblended (%s %s %s)" % [
+            TIME.LABELS[preset], chase_blend, event_blend, open_blend])
+    race.overhead.far = keep_far
     _check_fit(race, aspect, 140.0, 2)
     race.race_environment._cfg["splits"] = 4
     race.race_environment._fit = {}
     _check_fit(race, aspect, 140.0, 4)
-    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
-    race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
-        rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized()))
+    race.race_environment.fit_shadows(race.overhead, aspect, top_widest, top_depth)
     _check(race.race_environment._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "top-down uses 2 cascades")
     race.queue_free()
     await process_frame
@@ -274,8 +429,10 @@ func _check_fit(race, aspect: float, range_m: float, splits: int) -> void:
             d.append(near + s * (far - near))
         d.append(far)
         var r := []
+        # Blended: cascade i starts where cascade i-1 starts; unblended (Task 01R): at its own split.
+        var blended := sun.directional_shadow_blend_splits
         for i in splits:
-            r.append(_radius(race.chase, aspect, d[maxi(i - 1, 0)] if i > 0 else d[0], d[i + 1]))
+            r.append(_radius(race.chase, aspect, d[i - 1] if blended and i > 0 else d[i], d[i + 1]))
         radii.append(r)
     _check(sun.directional_shadow_mode == (DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if splits == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS),
         "%d chase cascades" % splits)
@@ -287,3 +444,33 @@ func _check_fit(race, aspect: float, range_m: float, splits: int) -> void:
             lo = minf(lo, r[i])
             hi = maxf(hi, r[i])
         _check(hi - lo < 0.002 * hi, "cascade %d of %d keeps its size while the lens zooms (%.2f..%.2f)" % [i, splits, lo, hi])
+
+## Verify both visual variants without weakening the existing receiver or image policy.
+func _surface_polish_lifecycle() -> void:
+    var config := ConfigFile.new()
+    config.load(DEV.PATH)
+    var had := config.has_section_key("developer", "surface_polish")
+    var previous: Variant = config.get_value("developer", "surface_polish", true)
+    for enabled in [false, true]:
+        DEV.set_value("developer", "surface_polish", enabled)
+        var race = _start("HIGH")
+        var env = race.race_environment
+        race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
+        var expected := Color("#ffc58b") if enabled else Color("#ffb870")
+        _check(bool(env.describe().get("surface_polish", not enabled)) == enabled and env._sun.light_color.is_equal_approx(expected),
+            "polish flag and Golden Hour palette follow the saved A/B selection")
+        var atlas: int = int(env.describe().get("atlas_submitted_px", 0))
+        var msaa := root.msaa_3d
+        race._apply_time_of_day(TIME.Preset.DAY)
+        _check(env._sun.light_color.is_equal_approx(env.DAY_SUN_COLOR) and int(env.describe().get("atlas_submitted_px",0)) == atlas
+            and root.msaa_3d == msaa, "visual polish does not change the atlas/AA or DAY sun color")
+        race.queue_free()
+        await process_frame
+    config = ConfigFile.new()
+    config.load(DEV.PATH)
+    if had:
+        config.set_value("developer", "surface_polish", previous)
+    elif config.has_section_key("developer", "surface_polish"):
+        config.erase_section_key("developer", "surface_polish")
+    config.save(DEV.PATH)
+    RenderingServer.global_shader_parameter_set(&"nitro_surface_polish", bool(previous))

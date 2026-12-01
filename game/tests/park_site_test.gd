@@ -29,6 +29,46 @@ func _run() -> void:
         if not track.site.has_node(zone):
             _fail("Missing zone: " + zone)
             return
+    # Verify the actual scene preserves the rendering sprint's receiver
+    # assumptions, not just the independent Park branch's geometry.
+    var asphalt := track.site.find_child("Site asphalt", true, false) as MeshInstance3D
+    var lines := track.site.find_child("Circuit and access paint", true, false) as MeshInstance3D
+    if asphalt == null or lines == null or not is_equal_approx(race.chase.near, 0.6):
+        _fail("Park asphalt/paint or perspective depth precision missing")
+        return
+    var normals: PackedVector3Array = asphalt.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+    # RenderingServer stores normals as two uint16 octahedral components,
+    # even without ARRAY_FLAG_COMPRESS_ATTRIBUTES. For UP, truncating 0.5
+    # gives 32767/65535; decoding yields a -1.526e-5 Z component.
+    # Component-wise is_equal_approx rejects that valid round trip.
+    # 1e-4 allows only ~0.006 degrees, not sideways paint metadata.
+    const NORMAL_ROUNDTRIP_TOLERANCE := 0.0001
+    if normals.is_empty():
+        _fail("Park asphalt has no normals")
+        return
+    var max_normal_error := 0.0
+    for normal in normals:
+        if not normal.is_finite() or normal.distance_to(Vector3.UP) > NORMAL_ROUNDTRIP_TOLERANCE:
+            _fail("Park asphalt has invalid normal %s (error %.8f)" % [str(normal), normal.distance_to(Vector3.UP)])
+            return
+        max_normal_error = maxf(max_normal_error, normal.distance_to(Vector3.UP))
+    print("PARK_ASPHALT_NORMALS count=%d max_roundtrip_error=%.8f" % [normals.size(),max_normal_error])
+    # Negative control: actual widened paint retains its across-line input.
+    # Do not let the tolerance hide a missing paint attribute or a sideways road.
+    var paint_normals: PackedVector3Array = lines.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+    var across_count := 0
+    for normal in paint_normals:
+        if absf(normal.y) < NORMAL_ROUNDTRIP_TOLERANCE and Vector2(normal.x,normal.z).length_squared() > 0.99:
+            across_count += 1
+    if across_count == 0:
+        _fail("Park line widening lost its across-line vertex data")
+        return
+    var paint_material := lines.material_override as ShaderMaterial
+    if paint_material == null or paint_material.shader == null or paint_material.shader.code.contains("render_mode unshaded") \
+            or not paint_material.shader.code.contains("PROJECTION_MATRIX[3][3]") \
+            or lines.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+        _fail("Park paint must remain a projection-aware lit receiver, not a caster")
+        return
     var loop := SITE.road(SITE.LOOP, true)
     var entry := SITE.road(SITE.ENTRY_LANE)
     var exit_lane := SITE.road(SITE.EXIT_LANE)
@@ -98,6 +138,39 @@ func _run() -> void:
     if not contact.hit or contact.velocity.y > 0.1:
         _fail("Visible industrial fencing did not stop the vehicle")
         return
+    # CARGO RUN: a clean lap of the container yard, through the 8 m corridor and under the
+    # tunnel, with the real drive model: no wall contact and no carton disturbed.
+    var cargo_checks := _cargo_geometry()
+    if cargo_checks != "":
+        _fail(cargo_checks)
+        return
+    var roof := track.site.find_child("Tunnel roof containers", true, false) as MeshInstance3D
+    if roof == null:
+        _fail("Missing tunnel roof node")
+        return
+    track.site.update_roofs(SITE.TUNNEL_CENTRE, SITE.TUNNEL_CENTRE + Vector2(0,100))
+    if roof.visible:
+        _fail("Tunnel roof obscures a car directly under it")
+        return
+    track.site.update_roofs(Vector2(0,0), Vector2(0,0))
+    if not roof.visible:
+        _fail("Tunnel roof never restores after leaving")
+        return
+    race.model.reset(Vector2(264.3, 150.0), 0.0)
+    race.park.stunts.reset()
+    var walls_before: int = race.wall_collision_count
+    var lap := SITE.road([Vector2(264.3, 150), Vector2(264.3, 100), Vector2(264.3, 66), Vector2(267, 56),
+        Vector2(276, 53.5), Vector2(290, 55), Vector2(310, 55), Vector2(322, 56), Vector2(329, 62),
+        Vector2(330, 76), Vector2(329, 86), Vector2(326, 98), Vector2(322, 110), Vector2(321.5, 125),
+        Vector2(321, 140), Vector2(321, 152), Vector2(326, 160), Vector2(327, 168), Vector2(320, 179),
+        Vector2(308, 181), Vector2(303, 179), Vector2(299, 176), Vector2(292, 174), Vector2(285, 173.5), Vector2(278, 175.5), Vector2(270, 176),
+        Vector2(265, 170), Vector2(264.3, 160)])
+    if not _drive_route(race, lap):
+        return
+    if race.wall_collision_count != walls_before or race.park.stunts.contacts != 0:
+        _fail("CARGO RUN lap touched a container (%d contacts) or a carton (%d)" %
+            [race.wall_collision_count - walls_before, race.park.stunts.contacts])
+        return
     race.queue_free()
     await process_frame
     print("PASS: Park 2 connected site, %.0f m loop, two continuous laps with plaza access and exit, clear run-ups and landings, visible fences and repeatable stop-to-service" %
@@ -137,3 +210,51 @@ func _drive_route(race: Node3D, path: PackedVector2Array) -> bool:
         race._physics_process(DT)
     _fail("Driver did not complete the loop and exit (%d/%d at %s)" % [cursor, path.size(), str(race.model.position)])
     return false
+
+## Container yard invariants: the corridor really is open and drivable, the tunnel really
+## has a roof above a gap, and no container footprint overlaps another or blocks the gate.
+func _cargo_geometry() -> String:
+    var boxes := SITE.yard_containers()
+    var solids: Array[Rect2] = []
+    for c in boxes:
+        if c.solid:
+            solids.append(SITE.container_rect(c))
+    var centre: Vector2 = SITE.TUNNEL_CENTRE
+    for p in [centre, centre + Vector2(0, -40), centre + Vector2(0, 40), centre + Vector2(3, 0), centre + Vector2(-3, 0)]:
+        for r in solids:
+            if r.has_point(p):
+                return "Tunnel corridor is blocked at " + str(p)
+    for c in boxes:
+        if c.lift > 0.0 and not c.solid:
+            var under := false
+            for r in solids:
+                if r.has_point(c.at):
+                    under = true
+            if not under:
+                return "A stacked container floats at " + str(c.at)
+    var roofs := SITE.tunnel_roofs()
+    if roofs.size() != SITE.TUNNEL_ROOFS:
+        return "Tunnel roof missing"
+    var left := Rect2()
+    var right := Rect2()
+    for r in solids:
+        if r.has_point(centre + Vector2(-5.3, 0)):
+            left = r
+        if r.has_point(centre + Vector2(5.3, 0)):
+            right = r
+    if left.size == Vector2.ZERO or right.size == Vector2.ZERO:
+        return "Tunnel supports missing"
+    var gap := right.position.x - left.end.x
+    if gap < 7.0 or gap > 9.0:
+        return "Tunnel gap should be 7-9 m, is %.2f" % gap
+    for roof in roofs:
+        if roof.at.x - SITE.CONTAINER_LEN * 0.5 > left.end.x - 0.5 or roof.at.x + SITE.CONTAINER_LEN * 0.5 < right.position.x + 0.5:
+            return "Tunnel roof does not rest on both walls"
+    # Every carton stack stands on open pavement, away from the containers.
+    for prop in SITE.stunt_props():
+        var at := Vector2(prop.at.x, prop.at.z)
+        if SITE.INDUSTRIAL.has_point(at):
+            for r in solids:
+                if r.grow(0.3).has_point(at):
+                    return "A carton starts inside a container at " + str(at)
+    return ""

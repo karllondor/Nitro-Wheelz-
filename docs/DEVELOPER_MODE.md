@@ -12,7 +12,7 @@ the player file. None of these options is saved into tracks or race results.
 | AUDIO DEBUG OVERLAY | ON / **OFF** | Race overlay with the synth state: engine layout, rpm, gear, load, misfires, tyre squeal, scrape, player mix. | `ui/audio_debug_overlay.gd` |
 | VEGETATION WIND | **DEFAULT** (1.0) / HALF (0.5) / OFF (0.0) (tap cycles) | Issue #20: strength of the foliage sway of terrain-track vegetation (trees sway at most ~0.2 m at the crown; the roadside planting sways ~0.03 m since v0.1.34). OFF = nothing in the scenery moves, which tells a phone test wind from any other movement. Read when a terrain world is set up (reopen the track). | `terrain_scenery.gd set_wind()` |
 | RETAINING WALLS | **ALL** / ESSENTIAL / OFF | On the next generated terrain load, ALL builds the validated CUT/FILL walls, ESSENTIAL keeps tall walls, and OFF grades the slopes without generated CUT/FILL walls. Bridges, piers, road barriers and cliff parapets still apply. | `terrain_world.gd` |
-| RENDER QUALITY | **AUTO** / LOW / MEDIUM / HIGH / ULTRA, plus STANDARD / SOFT / SOFT + 4096 / SOFT + 4096 HIGH PRECISION / HARD + 4096 | The profiles set sun filtering, range, MSAA and 3D resolution for the next race. AUTO starts at HIGH on native desktop, MEDIUM on Android and desktop browsers, and LOW on mobile browsers. It can step down when frames are slow. The five legacy choices keep their original indices and are available for A/B. | `race_environment.gd`, `render_quality.gd` |
+| RENDER QUALITY | **AUTO** / LOW / MEDIUM / HIGH / ULTRA and five LAB trials, plus STANDARD / SOFT / SOFT + 4096 / SOFT + 4096 HIGH PRECISION / HARD + 4096 | The profiles set sun filtering, range, MSAA and 3D resolution for the next race. AUTO starts at HIGH on native desktop, MEDIUM on Android and desktop browsers, and LOW on mobile browsers. It can step down when frames are slow. The five legacy choices keep their original indices and are available for A/B. | `race_environment.gd`, `render_quality.gd` |
 | TREE SUN SHADOWS | **OFF** / ON | Issue #48: terrain-track trees cast real sun shadows (DAY, DAWN, GOLDEN HOUR) instead of the flat blob under each tree. Costs shadow-pass draw time. Applied when the next race starts. | `race_environment.gd bind()` |
 | CAR FACTORY GLB CARS | **ON** / OFF | v0.1.34 (owner decision 2026-11-22, issue #22): ON = the Lada RED / WHITE and the RYU-32 are the Car Factory GLB models, also in the player garage and race (PAINT / WHEELS from `game/cars/car_factory_cosmetics.json`). OFF = the earlier procedural Lada / RYU-32 for comparison (E30 and the FLAME AI test car have no procedural model and stay GLB). Looks only: handling, sound, collisions, saves unchanged. Stored as `legacy_procedural_cars` (the old `factory_test_models` key is ignored). | `car_catalog.gd factory_test_models()` |
 | (removed in v0.1.34) RYU-32 TEST LOOK | — | The RYU-32 stripes are now the PAINT preset "BLUE + STRIPES" in the garage (same GLB, livery on / off). | `car_cosmetics.gd` |
@@ -39,3 +39,21 @@ The owner's "Nitro Dev Lab" proposal — live handling sliders (steering respons
 yaw damping, handbrake grip) with units, RESET per value and saved presets — is not in this build. The handling values
 live in `game/cars/*.json` (`handling`), so such a panel can edit a developer copy of a profile without touching the
 car files. Bugs (map panning, dead touch areas, wheel visuals) are fixed in code, never hidden behind sliders.
+
+## v0.1.64 — One-race rendering LAB
+
+DEVELOPER > RENDER QUALITY cycles through the existing profiles and five appended trial modes. Enable TOUCH DIAGNOSTICS, choose a trial, and enter a race. Restart within that race session retains the trial. Leaving and re-entering a race (or restarting the app) returns to AUTO unless a new trial is selected.
+
+| Trial | Directional atlas submitted if eligible | Linear 3D scale | Requested AA |
+|---|---:|---:|---|
+| LAB 4096 | 4096 | 1.0 | MSAA 2x |
+| LAB 8192 | 8192 | 1.0 | MSAA 2x |
+| LAB 16384 | 16384 | 1.0 | MSAA 2x |
+| LAB SS 150% | 4096 | 1.5 | MSAA 2x |
+| LAB SS 200% | 4096 | 2.0 | MSAA 2x |
+
+All use the same ULTRA lighting and per-camera blend rule. Large atlas and supersampling are deliberately not combined. Native Compatibility only, D16, identified non-software adapter, reported viewport bounds, RAM guard (6 GiB for larger atlas/SS, 16 GiB for desktop 16K); mobile 16K additionally needs independent GL allocation qualification of this combined policy. These guards do NOT prove allocation or available VRAM. SS remains inside 8.4 MP and render target side bounds; 1080x2400 at 200% exceeds the proposed budget. Failed selection reports a fallback and never claims the requested setting was observed. A fresh read of the developer config must prove AUTO was saved before allocation. NITRO_RENDER and touch diagnostics show requested/submitted atlas, actual viewport properties and fallback. Headless/browser trials are refused. Actual mobile GPU stability, motion and allocation still require real QA. Do not fabricate a qualification record.
+
+### 01F A/B — SURFACE POLISH
+
+ON (QA default) uses the 01F road grain, terrain tint and optional DAY kerb/concrete + Golden Hour palette. OFF restores the original material and palette calculation on the next race, without changing render quality, tree shadows, shadow blend policy or MSAA. Compare ON/OFF with the same scene, camera, profile and exposure. The software renderer measured a cost increase in 3/4 repeated views; hardware cost and visual acceptance remain pending. OFF is a comparison/fallback, not a guarantee of byte-identical frame time. The diagnostics report surface_polish. The option is a coordinator addition, not part of the original independent 01F result.

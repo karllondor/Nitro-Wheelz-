@@ -67,7 +67,8 @@ static func track_fingerprint(path: String) -> String:
     if path == PARK_PATH:
         var layout_bytes := var_to_bytes([PARK_SITE.LAN_LAYOUT_REVISION, PARK_SITE.BOUNDS,
             PARK_SITE.LOOP, PARK_SITE.ENTRY_LANE, PARK_SITE.EXIT_LANE, PARK_SITE.STUNT_ACCESS,
-            PARK_SITE.PAVED, PARK_SITE.RAMPS, PARK_SITE.REPAIR, PARK_LAYOUT.cones(), PARK_SITE.stunt_props()])
+            PARK_SITE.PAVED, PARK_SITE.RAMPS, PARK_SITE.REPAIR, PARK_LAYOUT.cones(), PARK_SITE.stunt_props(),
+            PARK_SITE.yard_containers(), PARK_SITE.tunnel_roofs()])
         var hash_context := HashingContext.new()
         hash_context.start(HashingContext.HASH_SHA256)
         hash_context.update(FileAccess.get_file_as_bytes(path))
@@ -266,7 +267,7 @@ static func unpack_park_objects(b: PackedByteArray) -> Dictionary:
         var rot := Vector3(b.decode_s16(at+7),b.decode_s16(at+9),b.decode_s16(at+11))/8192.0
         if id >= PARK_SITE.STUNT_PROP_CAP or seen.has(id) or maxf(absf(rot.x),maxf(absf(rot.y),absf(rot.z))) > PI+0.001:
             return {}
-        if pos != Vector3(0,-8,0) and (pos.y < -0.55 or pos.y > 28.0 or not PARK_SITE.STUNT.grow(16.0).has_point(Vector2(pos.x,pos.z))):
+        if pos != Vector3(0,-8,0) and (pos.y < -0.55 or pos.y > 28.0 or not PARK_SITE.in_prop_zone(Vector2(pos.x,pos.z),16.0)):
             return {}
         seen[id] = true
         poses.append({"id":id,"position":pos,"rotation":rot})
