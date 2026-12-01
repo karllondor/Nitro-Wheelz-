@@ -16,6 +16,11 @@ const STYLE = preload("res://scripts/ui/hud_style.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const NET_SESSION = preload("res://scripts/net/net_session.gd")
 const DRIVER = preload("res://scripts/player/driver_profile.gd")
+## v0.1.65 UI/UX 2.0: shared tokens / theme (carbon panels, orange action, gold reward, brand violet glow). The board
+## layout, record rules (local only; multiplayer / diagnostic / events never saved), three stars and data are unchanged.
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 ## Column order of the TOP RUNS table (owner decision 2026-11-22, issue #23).
 const TOP_RUN_COLUMNS: Array[String] = ["#","DRIVER","CAR","STARS","TIME","POINTS"]
 const GOOD := Color(0.36,0.95,0.58)
@@ -235,9 +240,12 @@ func _show_board(on_replay: Callable, on_menu: Callable) -> void:
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var s: Vector2 = get_viewport_rect().size
     var sc: float = clampf(s.x/720.0,0.85,1.85)
-    theme = STYLE.screen_theme(sc)
+    var lay0: Dictionary = layout(s)
+    theme = THEME_V2.build(float(lay0["u"])*0.72,s.y > s.x)
+    if not data.has("event"):
+        add_child(BACKDROP.new("plain" if s.x >= s.y else "mobile"))
     var shade := ColorRect.new()
-    shade.color = Color(0.008,0.010,0.018,0.84 if data.has("event") else 0.96)
+    shade.color = Color(T.CARBON.r,T.CARBON.g,T.CARBON.b,0.84 if data.has("event") else 0.35)
     shade.mouse_filter = Control.MOUSE_FILTER_STOP
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(shade)
@@ -281,7 +289,8 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
     button.position = rect.position
     button.size = rect.size
     button.add_theme_font_size_override("font_size",int(26.0*u*font_scale))
-    STYLE.style_button(button,u,primary)
+    button.theme_type_variation = "NWPrimary" if primary else ""
+    button.focus_mode = Control.FOCUS_ALL
     button.pressed.connect(callback)
     add_child(button)
     button.size = rect.size
@@ -386,14 +395,14 @@ func _title(r: Rect2, k: float, u: float) -> void:
 
 func _hero(r: Rect2, k: float, u: float) -> void:
     var c: Control = canvas
-    STYLE.panel(c,r,u,22.0,0.0,true,1.4)
+    _panel(c,r,k,true)
     var score: int = int(data["score"])
     STYLE.text(c,Vector2(r.position.x,r.position.y+62.0*k),"DRIFT POINTS",30.0*k,STYLE.MUTED,
         HORIZONTAL_ALIGNMENT_CENTER,r.size.x,false)
     var big: String = points(score)
     var size: float = STYLE.fit_size(big,190.0*k,r.size.x*0.9)
     # Soft accent glow behind the main number.
-    var glow := Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.028)
+    var glow := Color(T.BRAND.r,T.BRAND.g,T.BRAND.b,0.05)
     for g in range(4):
         c.draw_circle(Vector2(r.get_center().x,r.position.y+175.0*k),(190.0-40.0*float(g))*k,glow)
     STYLE.text(c,Vector2(r.position.x,r.position.y+238.0*k),big,size,STYLE.WHITE,
@@ -404,13 +413,13 @@ func _hero(r: Rect2, k: float, u: float) -> void:
     var event_run := data.has("event")
     if event_run:
         delta_txt = "BANKED SCORE"
-        delta_col = STYLE.PINK_SOFT
+        delta_col = T.ACTION_HOT
     elif multiplayer_run:
         delta_txt = "LOCAL MULTIPLAYER"
         delta_col = STYLE.MUTED
     elif bool(data["first_run"]):
         delta_txt = "FIRST RUN ON THIS TRACK  •  SET THE BENCHMARK"
-        delta_col = STYLE.PINK_SOFT
+        delta_col = T.ACTION_HOT
     elif bool(data["new_best"]):
         delta_txt = "▲ +%s PTS  •  NEW PERSONAL BEST" % points(score-int(data["prior_best_score"]))
         delta_col = STYLE.GOLD
@@ -449,9 +458,22 @@ func _hero(r: Rect2, k: float, u: float) -> void:
         if i > 0:
             c.draw_line(Vector2(x,yl+18.0*k),Vector2(x,yl+122.0*k),Color(1,1,1,0.08),2.0*k)
 
+## v0.1.65 panel: carbon / panel fill, neutral edge, an orange top accent on the hero card. Flat (no glow pass).
+func _panel(c: Control, r: Rect2, k: float, hero: bool, skew: float = 0.0) -> void:
+    var box := StyleBoxFlat.new()
+    box.bg_color = Color(T.PANEL, 0.94)
+    box.border_color = Color(T.BORDER, 0.85) if not hero else Color(T.ACTION, 0.9)
+    box.set_border_width_all(maxi(1, roundi(2.0 * k)))
+    if hero:
+        box.border_width_top = maxi(2, roundi(6.0 * k))
+    box.set_corner_radius_all(roundi(18.0 * k))
+    box.skew = Vector2(skew, 0.0)
+    box.anti_aliasing = true
+    c.draw_style_box(box, r)
+
 func _section(r: Rect2, title: String, note: String, k: float) -> float:
     var c: Control = canvas
-    c.draw_rect(Rect2(r.position.x,r.position.y+8.0*k,8.0*k,34.0*k),STYLE.PINK)
+    c.draw_rect(Rect2(r.position.x,r.position.y+8.0*k,8.0*k,34.0*k),T.ACTION)
     STYLE.text(c,Vector2(r.position.x+24.0*k,r.position.y+38.0*k),title,36.0*k,STYLE.WHITE)
     if not note.is_empty():
         STYLE.text(c,Vector2(r.position.x,r.position.y+38.0*k),note,22.0*k,STYLE.DIM,
@@ -463,7 +485,7 @@ func _laps(r: Rect2, k: float, u: float) -> void:
     var laps: Array = data["laps"]
     var y: float = _section(r,"LAPS","TIME  •  POINTS",k)
     var box := Rect2(r.position.x,y,r.size.x,r.end.y-y)
-    STYLE.panel(c,box,u,18.0,0.0,false,0.0)
+    _panel(c,box,k,false)
     if laps.is_empty():
         STYLE.text(c,Vector2(box.position.x,box.get_center().y+12.0*k),"LAP SPLITS NOT RECORDED FOR THIS RUN",
             26.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,box.size.x,false)
@@ -494,7 +516,7 @@ func _laps(r: Rect2, k: float, u: float) -> void:
         c.draw_rect(bar,Color(1,1,1,0.07))
         var f: float = clampf(float(l["score"])/float(max_pts),0.0,1.0)
         if f > 0.0:
-            c.draw_rect(Rect2(bar.position,Vector2(bw*f,bh)),STYLE.PINK)
+            c.draw_rect(Rect2(bar.position,Vector2(bw*f,bh)),T.ACTION)
             c.draw_rect(Rect2(bar.position,Vector2(bw*f,bh*0.35)),Color(1,1,1,0.22))
         STYLE.text(c,Vector2(box.end.x-190.0*k,cy+14.0*k),points(int(l["score"])),36.0*k,STYLE.WHITE,
             HORIZONTAL_ALIGNMENT_RIGHT,170.0*k)
@@ -504,7 +526,7 @@ func _event_summary(r: Rect2, k: float, u: float) -> void:
     var practice: bool = event.mode == "practice"
     var y: float = _section(r,"EVENT SECTORS","",k)
     var box := Rect2(r.position.x,y,r.size.x,r.end.y-y)
-    STYLE.panel(canvas,box,u,18.0,0.0,false,0.0)
+    _panel(canvas,box,k,false)
     if practice:
         STYLE.text(canvas,Vector2(box.position.x,box.get_center().y+12.0*k),
             "FREE PRACTICE  •  SECTORS OFF",39.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,box.size.x)
@@ -535,7 +557,7 @@ func _chips(r: Rect2, k: float, u: float) -> void:
     var w: float = (r.size.x-gap*2.0)/3.0
     for i in range(3):
         var chip := Rect2(r.position.x+(w+gap)*float(i),r.position.y,w,r.size.y)
-        STYLE.panel(c,chip,u,16.0,STYLE.SKEW,i == 0,0.5)
+        _panel(c,chip,k,i == 0,T.SKEW)
         var ch: Array = chips[i]
         STYLE.text(c,Vector2(chip.position.x,chip.position.y+66.0*k),str(ch[1]),54.0*k,ch[2],
             HORIZONTAL_ALIGNMENT_CENTER,chip.size.x)
@@ -567,7 +589,7 @@ func _top_runs(r: Rect2, k: float, u: float) -> void:
     var c: Control = canvas
     var y: float = _section(r,"TOP RUNS","THIS TRACK  •  LOCAL  •  BY POINTS",k)
     var box := Rect2(r.position.x,y,r.size.x,r.end.y-y)
-    STYLE.panel(c,box,u,18.0,0.0,false,0.0)
+    _panel(c,box,k,false)
     # Compact mobile ranking, owner's column order (2026-11-22, issue #23):
     # DRIVER, CAR, STARS, TIME, POINTS. POINTS sit flush right (owner, v0.1.35),
     # TIME right-aligned next to it, and DRIVER / CAR share all the room that is

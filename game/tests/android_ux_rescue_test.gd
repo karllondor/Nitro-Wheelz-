@@ -99,7 +99,8 @@ func _checks() -> String:
         await _frames()
         var back: Button = null
         for c in footer.get_children():
-            if c is Button and (c as Button).text.begins_with("◀"):
+            # v0.1.65: BACK carries the nw_back marker and a vector chevron (no glyph in the caption)
+            if c is Button and (c as Button).has_meta("nw_back"):
                 back = c
         if back == null or not back.is_visible_in_tree():
             return "page %s: BACK must sit in the footer" % pg

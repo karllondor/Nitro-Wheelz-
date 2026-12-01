@@ -64,7 +64,8 @@ func _run() -> void:
             _check(false,id+" missing DRIVE entry")
             continue
         pick.pressed.emit()
-        var launch := menu.page.get_node_or_null("Setup drive") as Button
+        # v0.1.65: DRIVE is the sticky footer action of YOUR RACE (no longer a direct child of the page)
+        var launch := menu.find_child("Setup drive",true,false) as Button
         if launch == null:
             _check(false,id+" missing race setup")
             continue

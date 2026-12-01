@@ -11,6 +11,8 @@ const ICON_PATHS := [
 static var _icons: Array[Texture2D] = []
 var _buttons: Array[Button] = []
 var _scale := 1.0
+## v0.1.65 UI/UX 2.0: true = shared NWTheme states (orange selection, white focus) instead of the v0.1 glass style.
+var v2 := false
 
 func configure(options: Array, selected: int, on_chosen: Callable, ui_scale: float, show_icons := false) -> void:
     _scale = ui_scale
@@ -53,6 +55,9 @@ func select(value: int) -> void:
         var button := _buttons[index]
         var active := index == value
         button.set_pressed_no_signal(active)
+        if v2:
+            button.theme_type_variation = "NWSelected" if active else ""
+            continue
         STYLE.style_button(button, _scale * 0.75, active)
         if button.disabled:
             button.add_theme_color_override("font_disabled_color", STYLE.WHITE if active else STYLE.DIM)

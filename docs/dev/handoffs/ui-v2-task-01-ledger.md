@@ -1,0 +1,31 @@
+# UI/UX 2.0 Task 01 — checkpoint ledger (Claude Code, Opus 5.5 high)
+
+Branch `feat/v0165-ui-v2-main-experience`, base `49a888eaec43a7689fd55853491ec5d61917da88` (qa-channel v0.1.64).
+Claim: issue #91 comment 7324271469. Draft PR target: `qa-channel` (owner session instruction). No merge, no APK, no
+version stamp (VERSION / project.godot stay 0.1.64).
+
+Owner session instruction 2026-12-01 (supersedes the task file's "mobile landscape" line): **mobile is portrait-only**
+(720x1280, 1080x1920, 1080x2160, 1080x2400, 1440x3200); desktop landscape (1280x720, 1920x1080, 2560x1440, 3440x1440).
+Layout mode = viewport aspect (portrait → phone layout), see `game/scripts/ui/v2/nw_tokens.gd`.
+
+## Checkpoints
+
+| # | Slice | State |
+|---|---|---|
+| 0 | Preflight: QA base verified (49a888e = origin/qa-channel, VERSION 0.1.64), Godot 4.7.2.stable matches `.godot-version`, gh auth OK, design branch 3bb0b24 read in a separate worktree, owner ZIP references inspected (pc-main/garage/track-select/results, mobile portrait main/garage/track-select/results, S01/S02/S03 concepts) | done |
+| 1 | Foundation: `scripts/ui/v2/` tokens, theme, components, data adapter, backdrop, track map, nav tile; 33 new vector icons; hero art tool + 5 car heroes / thumbs from the in-game models | done |
+| A | Main menu (desktop + portrait), YOUR RACE, header / profile chip, footer key hints, sticky DRIVE | done, captured |
+| B | Track Select (cards from compiled geometry, inspector), My Tracks actions, Track Trash; Garage v2 (live preview, livery, facts with provenance, collection cards) | implemented, capture pending |
+| C | Pause v2, Settings tabs (sound/style, graphics = existing dev keys, controls overview), Loading (no permanent bar), Results restyle, Player card, Leaderboards page | implemented, capture pending |
+| D | Lobby v2 (menu tiles, roster cards with car thumbs, session panel, actions) | implemented, capture pending |
+| R | Unified review, full regression, evidence, handoff, draft PR | pending |
+
+## Resume commands
+
+```bash
+cd "/home/karll/NITRO Wheelz/dev-v0165/game"
+# isolated user data (never the owner's saves)
+X=$(mktemp -d); XDG_DATA_HOME=$X godot --headless --path . --editor --import
+XDG_DATA_HOME=$X OUT_DIR=/abs/out TAG=v2 FIXTURE=1 xvfb-run -a -s "-screen 0 3440x3200x24" \
+  godot --path . --rendering-driver opengl3 --resolution 1280x720 --script res://tests/capture_ui_v2.gd
+```

@@ -11,6 +11,9 @@ const LIGHTING_SELECTOR = preload("res://scripts/ui/lighting_selector.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 
 var _on_resume: Callable
 var _on_restart: Callable
@@ -67,112 +70,137 @@ func _build() -> void:
     mouse_filter = Control.MOUSE_FILTER_STOP
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var s: Vector2 = get_viewport_rect().size
-    var sc: float = clampf(minf(s.x/700.0, s.y/700.0),0.72,1.45)
-    compact = STYLE.platform_profile() != "mobile"
+    # v0.1.65 UI/UX 2.0 (sprint-01 pause concept): shared tokens / theme; PC = actions left, lighting + sound right over
+    # the dimmed race frame; phone (portrait) = one full-width column. Same callbacks, park options, single-press
+    # actions (v0.1.64), lighting rows and SOUND & STYLE fold as before.
+    var L: Dictionary = T.layout(get_viewport())
+    compact = not bool(L.mobile)
+    var u: float = float(L.u)
+    _unit = u
     _cm = 1.0
-    _z = STYLE.stretch_scale(get_viewport())
-    var mm: Dictionary = {}
-    if compact:
-        mm = STYLE.menu_metrics(s,_z)
-        sc = float(mm["unit"])
-        _cm = 0.74
-    _unit = sc
-    theme = STYLE.desktop_theme(sc) if compact else STYLE.screen_theme(sc)
+    _z = float(L.z)
+    var sc: float = u*(1.0 if compact else 1.45)
+    theme = THEME_V2.build(u,not compact)
     var shade := ColorRect.new()
-    shade.color = Color(0.005,0.006,0.011,0.67)
+    shade.name = "Pause shade"
+    shade.color = Color(0.03,0.035,0.06,0.72)
     shade.mouse_filter = Control.MOUSE_FILTER_STOP
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(shade)
-    var centre := CenterContainer.new()
-    centre.mouse_filter = Control.MOUSE_FILTER_PASS
-    centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    add_child(centre)
-    var panel := PanelContainer.new()
-    panel.custom_minimum_size = Vector2(minf(s.x*0.84,s.y*1.1),0)
-    if compact:
-        panel.custom_minimum_size = Vector2(minf(float(mm["panel_w"]),s.x*0.94),0)
-    panel.add_theme_stylebox_override("panel",STYLE.modal_box(sc))
-    var scroll := ScrollContainer.new()
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    margin.mouse_filter = Control.MOUSE_FILTER_PASS
+    margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
+    margin.add_theme_constant_override("margin_right",roundi(float(L.margin_r)))
+    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t)))
+    margin.add_theme_constant_override("margin_bottom",roundi(float(L.margin_b)))
+    add_child(margin)
+    var scroll: ScrollContainer = load("res://scripts/ui/touch_scroll.gd").new()
     scroll.name = "Pause options"
+    scroll.set("unit",u)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-    scroll.custom_minimum_size = Vector2(panel.custom_minimum_size.x, 0)
     scroll.follow_focus = true
-    centre.add_child(scroll)
-    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    scroll.add_child(panel)
-    var resize_scroll := _fit_pause_scroll.bind(weakref(scroll), weakref(panel), s.y)
-    panel.minimum_size_changed.connect(resize_scroll)
-    var margin := MarginContainer.new()
-    var p: int = int(20.0*sc*(1.0 if not compact else 0.8))
-    for side in ["margin_left","margin_right","margin_top","margin_bottom"]:
-        margin.add_theme_constant_override(side,p)
-    panel.add_child(margin)
-    var stack := VBoxContainer.new()
-    stack.add_theme_constant_override("separation",int(12.0*sc*(1.0 if not compact else 0.7)))
-    margin.add_child(stack)
-    var head := Label.new()
-    head.text = "PAUSED"
-    head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    head.add_theme_color_override("font_color",STYLE.WHITE)
-    head.add_theme_font_override("font",STYLE.BOLD)
-    head.add_theme_font_size_override("font_size",int((34.0 if not compact else 27.0)*sc))
+    margin.add_child(scroll)
+    var row: BoxContainer = UI.hbox(36.0*u,"Pause layout") if compact else UI.vbox(18.0*u,"Pause layout")
+    row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.add_child(row)
+    # ---- actions
+    var stack := UI.vbox(12.0*u,"Pause actions")
+    stack.custom_minimum_size.x = 400.0*u if compact else 0.0
+    stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    row.add_child(stack)
+    if compact:
+        stack.add_child(UI.spacer())
+    var head := HBoxContainer.new()
+    head.add_theme_constant_override("separation",roundi(12.0*u))
+    var title := UI.label("PAUSED","NWTitle")
+    title.name = "Pause title"
+    title.add_theme_font_size_override("font_size",roundi((54.0 if compact else 60.0)*u))
+    head.add_child(title)
+    var bars := UI.label("//","NWTitle")
+    bars.add_theme_color_override("font_color",T.ACTION)
+    bars.add_theme_font_size_override("font_size",roundi((54.0 if compact else 60.0)*u))
+    head.add_child(bars)
     stack.add_child(head)
-    # v0.1.27 layout: big primary RESUME, RESTART | EDIT TRACK side by side,
-    # GARAGE / MENU, then SOUND & STYLE folded away.
-    var resume: Button = _menu_button(stack,"RESUME" if compact else "▶  RESUME",_on_resume,sc,68.0,26.0,true)
+    var resume: Button = _menu_button(stack,"RESUME",_on_resume,sc,0.0,0.0,true)
     resume.name = "RESUME"
     _icon(resume,"play")
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation",int(10.0*sc*_cm))
-    stack.add_child(row)
-    # v0.1.64: frequent pause actions execute on one deliberate press.
-    var restart_label: String = _park_options.get("restart","RESTART" if compact else "↻  RESTART")
-    var rb: Button = _menu_button(row,restart_label,Callable(),sc,60.0,21.0)
+    var restart_label: String = _park_options.get("restart","RESTART")
+    var rb: Button = _menu_button(stack,restart_label,Callable(),sc,0.0,0.0)
     rb.name = _park_options.get("restart","RESTART")
-    if not _park_options.has("restart"):
-        _icon(rb,"restart")
+    _icon(rb,"restart")
     if _on_restart.is_valid():
         rb.pressed.connect(_on_restart)
     else:
         rb.text = "RESTART UNAVAILABLE"
         rb.disabled = true
+        rb.tooltip_text = "No restart in this mode"
     if _on_edit.is_valid():
-        var edit_b: Button = _menu_button(row,"EDIT TRACK" if compact else "✎  EDIT TRACK",_on_edit,sc,60.0,21.0)
+        var edit_b: Button = _menu_button(stack,"EDIT TRACK",_on_edit,sc,0.0,0.0)
         edit_b.name = "EDIT TRACK"
         _icon(edit_b,"edit")
     if _on_extra.is_valid() and extra_label != "":
-        _menu_button(stack,extra_label,_on_extra,sc,60.0,19.0).name = "Park tutorial toggle"
+        var ex: Button = _menu_button(stack,extra_label,_on_extra,sc,0.0,0.0)
+        ex.name = "Park tutorial toggle"
+        _icon(ex,"cone")
     var reset_action: Callable = _park_options.get("reset",Callable())
     if reset_action.is_valid():
-        var reset: Button = _menu_button(stack,"RESET TRAINING OBJECTS",Callable(),sc,60.0,19.0)
+        var reset: Button = _menu_button(stack,"RESET TRAINING OBJECTS",Callable(),sc,0.0,0.0)
         reset.name = "RESET TRAINING OBJECTS"
         reset.pressed.connect(reset_action)
+        _icon(reset,"restart")
     var leave_label: String = _park_options.get("leave","GARAGE / MENU")
-    var gb: Button = _menu_button(stack,leave_label,Callable(),sc,60.0,21.0)
+    var gb: Button = _menu_button(stack,leave_label,Callable(),sc,0.0,0.0)
     gb.name = leave_label
+    _icon(gb,"exit")
     if _on_garage.is_valid():
         gb.pressed.connect(_on_garage)
     else:
         gb.disabled = true
-    if _lighting.has("set_mode"):
-        _lighting_row(stack, "VEHICLE LIGHTS", LAMPS.MODE_LABELS, int(_lighting.get("mode",0)), _lighting.set_mode, sc)
+    if compact:
+        stack.add_child(UI.spacer())
+        stack.add_child(UI.hints([["ESC","RESUME"],["ENTER","SELECT"],["ARROWS","NAVIGATE"]],L))
+    # ---- lighting + sound & style
+    var side := UI.vbox(14.0*u,"Pause side")
+    side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    if compact:
+        side.custom_minimum_size.x = 380.0*u
+        side.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+        row.add_child(UI.spacer(false))
+    row.add_child(side)
     if _lighting.has("time"):
-        _time_picker = _lighting_row(stack, "TIME OF DAY", TIME.LABELS, int(_lighting.time), _lighting.get("set_time",Callable()), sc, true)
-    var fold: Button = _menu_button(stack,("SOUND & STYLE" if compact else ("▾  SOUND & STYLE" if settings_open else "▸  SOUND & STYLE")),
+        var tp: PanelContainer = UI.card("TIME OF DAY",L,"sun","NWGlass","Time panel")
+        side.add_child(tp)
+        _time_picker = _lighting_row(UI.body(tp), "TIME OF DAY", TIME.LABELS, int(_lighting.time), _lighting.get("set_time",Callable()), sc, true)
+    if _lighting.has("set_mode"):
+        var lp: PanelContainer = UI.card("VEHICLE LIGHTS",L,"lights","NWGlass","Lights panel")
+        side.add_child(lp)
+        _lighting_row(UI.body(lp), "VEHICLE LIGHTS", LAMPS.MODE_LABELS, int(_lighting.get("mode",0)), _lighting.set_mode, sc)
+    var sp: PanelContainer = UI.card("",L,"","NWGlass","Sound panel")
+    side.add_child(sp)
+    var fold: Button = _menu_button(UI.body(sp),"SOUND & STYLE",
         func() -> void:
             settings_open = not settings_open
-            call_deferred("_build"),sc,48.0,17.0)
+            call_deferred("_build"),sc,0.0,0.0)
     fold.name = "Settings fold"
+    fold.theme_type_variation = "NWGhost"
+    fold.alignment = HORIZONTAL_ALIGNMENT_LEFT
     _icon(fold,"chevron_down" if settings_open else "chevron_right")
     settings = SETTINGS.new()
     settings.name = "Settings panel"
-    stack.add_child(settings)
-    settings.build(sc,true,0.82 if compact else 1.0)
+    settings.v2 = true
+    UI.body(sp).add_child(settings)
+    settings.build(sc*0.9,false,1.0)
     settings.visible = settings_open
     # A new accent rebuilds this panel so its own buttons recolour too.
     settings.accent_changed.connect(func(_a: String) -> void: call_deferred("_build"))
-    resize_scroll.call_deferred()
+    if not compact:
+        side.add_child(UI.spacer())
+    (func() -> void:
+        if is_instance_valid(resume) and resume.is_inside_tree():
+            resume.grab_focus()).call_deferred()
 
 func _fit_pause_scroll(scroll_ref: WeakRef, panel_ref: WeakRef, viewport_height: float) -> void:
     var scroll: ScrollContainer = scroll_ref.get_ref()
@@ -184,14 +212,9 @@ func _lighting_row(parent: Control, title: String, options: Array, value: int, o
     var column := VBoxContainer.new()
     column.add_theme_constant_override("separation", 3)
     parent.add_child(column)
-    var label := Label.new()
-    label.text = title
-    label.add_theme_font_override("font", STYLE.BOLD)
-    label.add_theme_font_size_override("font_size", roundi(14.0 * sc * (1.0 if not compact else 0.95)))
-    label.add_theme_color_override("font_color", STYLE.MUTED)
-    column.add_child(label)
     var row := LIGHTING_SELECTOR.new()
     row.name = title
+    row.v2 = true
     column.add_child(row)
     var key := "time" if icons else "mode"
     var action := Callable()
@@ -199,7 +222,7 @@ func _lighting_row(parent: Control, title: String, options: Array, value: int, o
         action = func(index: int):
             _lighting[key] = index
             on_chosen.call(index)
-    row.configure(options, value, action, sc*(0.85 if compact else 1.0), icons)
+    row.configure(options, value, action, sc*(0.9 if compact else 1.0), icons)
     return row
 
 func show_time_of_day(value: int) -> void:
@@ -212,20 +235,20 @@ func _menu_button(parent: Control, text: String, cb: Callable, sc: float, h: flo
         primary: bool = false) -> Button:
     var btn := Button.new()
     btn.text = text
-    btn.custom_minimum_size.y = h*sc*_cm
+    btn.focus_mode = Control.FOCUS_ALL
+    btn.theme_type_variation = "NWPrimary" if primary else ""
+    btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    btn.custom_minimum_size.y = ((64.0 if primary else 52.0) if compact else (112.0 if primary else 92.0))*_unit
     btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    btn.add_theme_font_override("font",STYLE.BOLD)
-    btn.add_theme_font_size_override("font_size",int(fs*sc*_cm))
-    STYLE.style_button(btn,sc,primary)
     if cb.is_valid():
         btn.pressed.connect(cb)
     parent.add_child(btn)
     return btn
 
-## Compact only: vector icon next to the (glyph-free) caption.
+## Vector icon next to the (glyph-free) caption, every platform (v0.1.65).
 func _icon(button: Button, icon: String) -> void:
-    if compact:
-        ICONS.apply(button,icon,18.0*_unit,_z)
+    button.icon = ICONS.texture(icon,(24.0 if compact else 34.0)*_unit,_z)
+    button.expand_icon = true
 
 ## Kept for callers/tests: same actions as the panel buttons.
 func _toggle_sound() -> void:

@@ -15,6 +15,16 @@ const STYLE = preload("res://scripts/ui/hud_style.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const DRIVER = preload("res://scripts/player/driver_profile.gd")
 const CONFIG: String = "user://nitro_local_mp.cfg"
+## v0.1.65 UI/UX 2.0 (sprint-02 lobby concept): shared tokens, theme and components. Visual layer only: the session,
+## protocol, host authority, readiness / fingerprint gating, Park-only collisions and node names are unchanged.
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const DATA = preload("res://scripts/ui/v2/nw_data.gd")
+const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
+var L: Dictionary = {}
+var compact: bool = false
+var _column: VBoxContainer
 
 var ui_unit: float = 1.0
 var page: VBoxContainer
@@ -35,39 +45,52 @@ var _ping_clock: float = 0.0
 func _ready() -> void:
     add_to_group("own_go_back") # Android BACK is handled in _notification below (android_back.gd leaves it alone).
     STYLE.ensure_settings()
-    var s: Vector2 = get_viewport_rect().size
-    var portrait: bool = s.y > s.x
-    ui_unit = clampf(s.x/700.0,1.0,2.2) if portrait else 1.0
-    theme = STYLE.screen_theme(ui_unit)
-    var background := ColorRect.new()
-    background.color = Color(0.016,0.014,0.024)
-    add_child(background)
-    background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var center := CenterContainer.new()
-    add_child(center)
-    center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    L = T.layout(get_viewport())
+    compact = not bool(L.mobile)
+    ui_unit = float(L.u)
+    theme = THEME_V2.build(ui_unit,not compact)
+    add_child(BACKDROP.new("plain" if compact else "mobile"))
+    var margin := MarginContainer.new()
+    margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
+    margin.add_theme_constant_override("margin_right",roundi(float(L.margin_r)))
+    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t)))
+    margin.add_theme_constant_override("margin_bottom",roundi(float(L.margin_b)))
+    add_child(margin)
+    var frame := UI.vbox(14.0*ui_unit,"Lobby frame")
+    margin.add_child(frame)
+    # no profile chip here: leaving the lobby from the header would drop a live session
+    frame.add_child(UI.top_bar(L,Callable(),"LOCAL MULTIPLAYER  •  LAN / 2 PLAYERS" if compact else "",false))
+    var scroll: ScrollContainer = load("res://scripts/ui/touch_scroll.gd").new()
+    scroll.name = "Lobby scroll"
+    scroll.set("unit",ui_unit)
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    scroll.follow_focus = true
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    frame.add_child(scroll)
+    var center := HBoxContainer.new()
+    center.alignment = BoxContainer.ALIGNMENT_CENTER
+    center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(center)
     var column := VBoxContainer.new()
-    column.custom_minimum_size = Vector2(s.x*(0.88 if portrait else 0.46),0)
-    column.add_theme_constant_override("separation",int(10*ui_unit))
+    _column = column
+    column.custom_minimum_size = Vector2(760.0*ui_unit if compact else 0.0,0)
+    column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not compact else Control.SIZE_SHRINK_CENTER
+    column.add_theme_constant_override("separation",int(12*ui_unit))
     center.add_child(column)
     page = VBoxContainer.new()
     page.name = "Lobby page"
-    page.add_theme_constant_override("separation",int(10*ui_unit))
+    page.add_theme_constant_override("separation",int((12 if compact else 16)*ui_unit))
     column.add_child(page)
     status = Label.new()
     status.name = "Status"
     status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    status.add_theme_font_size_override("font_size",int(19*ui_unit))
-    status.add_theme_color_override("font_color",Color(1.0,0.55,0.5))
-    status.custom_minimum_size.y = 56.0*ui_unit
+    status.theme_type_variation = "NWError"
     column.add_child(status)
-    var stamp := Label.new()
-    stamp.text = "NITRO WHEELZ v%s  •  PROTOCOL %d  •  NO INTERNET NEEDED" % [P.game_version(),P.PROTOCOL_VERSION]
+    var stamp := UI.label("NITRO WHEELZ v%s  •  PROTOCOL %d  •  NO INTERNET NEEDED" % [P.game_version(),P.PROTOCOL_VERSION],"NWSmall")
     stamp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    stamp.add_theme_font_size_override("font_size",int(14*ui_unit))
-    stamp.add_theme_color_override("font_color",STYLE.DIM)
-    column.add_child(stamp)
+    frame.add_child(stamp)
     var waiting := SESSION.current
     if waiting != null and waiting.returning_to_lobby:
         session = waiting
@@ -83,10 +106,17 @@ func _label(txt: String, size: float, col: Color, bold: bool = false) -> Label:
     l.text = txt
     l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    if bold:
-        l.add_theme_font_override("font",STYLE.BOLD)
-    l.add_theme_font_size_override("font_size",int(size*ui_unit))
-    l.add_theme_color_override("font_color",col)
+    l.add_theme_font_override("font",T.FONT_BOLD if bold else T.FONT_SEMI)
+    l.add_theme_font_size_override("font_size",int(size*ui_unit*(1.0 if compact else 1.25)))
+    # v0.1.65 palette: gold highlights use the reward token, dim text the muted token
+    var c: Color = col
+    if col == STYLE.GOLD_LIGHT or col == STYLE.GOLD:
+        c = T.REWARD
+    elif col == STYLE.DIM:
+        c = T.DISABLED
+    elif col == STYLE.MUTED:
+        c = T.MUTED
+    l.add_theme_color_override("font_color",c)
     page.add_child(l)
     return l
 
@@ -94,9 +124,9 @@ func _big(caption: String, action: Callable, primary: bool = false) -> Button:
     var b := Button.new()
     b.text = caption
     b.name = caption
-    b.custom_minimum_size.y = 72.0*ui_unit
-    b.add_theme_font_size_override("font_size",int(25.0*ui_unit))
-    STYLE.style_button(b,ui_unit,primary)
+    b.focus_mode = Control.FOCUS_ALL
+    b.theme_type_variation = "NWPrimary" if primary else ""
+    b.custom_minimum_size.y = (56.0 if compact else 100.0)*ui_unit
     b.pressed.connect(action)
     page.add_child(b)
     return b
@@ -105,9 +135,14 @@ func _small(caption: String, action: Callable, parent: Node = null) -> Button:
     var b := Button.new()
     b.text = caption
     b.name = caption
-    b.custom_minimum_size = Vector2(110.0,56.0)*ui_unit
-    b.add_theme_font_size_override("font_size",int(20.0*ui_unit))
-    STYLE.style_button(b,ui_unit)
+    b.focus_mode = Control.FOCUS_ALL
+    b.custom_minimum_size = Vector2((64.0 if compact else 110.0)*ui_unit,(48.0 if compact else 96.0)*ui_unit)
+    if caption == "<" or caption == ">":
+        b.text = ""
+        b.icon = UI.icon_tex("back" if caption == "<" else "forward",UI.icon_px(L),L)
+        b.expand_icon = true
+        b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        b.tooltip_text = "Previous track" if caption == "<" else "Next track"
     b.pressed.connect(action)
     (parent if parent != null else page).add_child(b)
     return b
@@ -350,18 +385,22 @@ func _refresh() -> void:
         _menu_page()
 
 func _title(txt: String) -> void:
-    _label(txt,32,STYLE.WHITE,true)
+    var h: Control = UI.heading(txt,"",L,true)
+    page.add_child(h)
+    _column.custom_minimum_size.x = (1080.0 if txt in ["READY ROOM","PARK FREE ROAM"] else 760.0)*ui_unit if compact else 0.0
 
 func _menu_page() -> void:
     _title("LOCAL MULTIPLAYER")
     _label("2 PLAYERS  •  NO INTERNET, NO ACCOUNT, NO MOBILE DATA",17,STYLE.MUTED)
     _label("NO WI-FI? NO PROBLEM.\nONE PHONE'S HOTSPOT IS ENOUGH.",22,STYLE.GOLD_LIGHT,true).name = "Hotspot hint"
     _label("YOU DRIVE:  %s\nPLAYER:  %s" % [car_text(CARS.selected()),_my_name()],18,STYLE.WHITE)
-    _big("HOST GAME",host_game,true)
-    _big("HOST PARK",host_game.bind(P.PARK_PATH))
-    _big("JOIN GAME",join_game)
-    _big("NO WI-FI? HOTSPOT HOW-TO",show_howto)
-    _big("BACK",back_to_menu)
+    for item in [["HOST GAME","people",host_game,true],["HOST PARK","cone",host_game.bind(P.PARK_PATH),false],
+            ["JOIN GAME","lan",join_game,false],["NO WI-FI? HOTSPOT HOW-TO","info",show_howto,false]]:
+        var t: Button = UI.nav(str(item[0]),str(item[1]),item[2],L,bool(item[3]),str(item[0]))
+        page.add_child(t)
+    var back: Button = _big("BACK",back_to_menu)
+    back.icon = UI.icon_tex("back",UI.icon_px(L),L)
+    back.expand_icon = true
     _label("CHANGE YOUR CAR IN THE GARAGE, YOUR NAME IN THE PLAYER CARD.\nSCORES OF A MULTIPLAYER DRIVE ARE NOT SAVED.",14,STYLE.DIM)
 
 ## Step by step for two phones without any router: one phone's hotspot is the network.
@@ -416,21 +455,8 @@ func _join_page() -> void:
     _label("NO INTERNET NEEDED. IF IT FAILS: SAME WI-FI OR THE HOST'S HOTSPOT? HOST ALREADY PRESSED HOST GAME?",14,STYLE.DIM)
 
 func _style_input(le: LineEdit) -> void:
-    var normal := StyleBoxFlat.new()
-    normal.bg_color = Color(0.07,0.06,0.11)
-    normal.border_color = STYLE.PINK_SOFT
-    normal.set_border_width_all(maxi(2,int(2.0*ui_unit)))
-    normal.set_corner_radius_all(int(12.0*ui_unit))
-    normal.content_margin_left = 14.0*ui_unit
-    normal.content_margin_right = 14.0*ui_unit
-    le.add_theme_stylebox_override("normal",normal)
-    var focus: StyleBoxFlat = normal.duplicate()
-    focus.border_color = STYLE.PINK
-    le.add_theme_stylebox_override("focus",focus)
-    le.add_theme_color_override("font_color",STYLE.WHITE)
-    le.add_theme_color_override("font_placeholder_color",STYLE.DIM)
-    le.add_theme_color_override("caret_color",STYLE.PINK)
-    le.add_theme_font_override("font",STYLE.BOLD)
+    # v0.1.65: the shared theme styles the field (dark well, white focus ring, orange caret)
+    le.add_theme_font_override("font",T.FONT_BOLD)
 
 func _connecting_page() -> void:
     _title("CONNECTING")
@@ -440,53 +466,78 @@ func _connecting_page() -> void:
 
 func _lobby_page() -> void:
     _title("PARK FREE ROAM" if session.is_park() else "READY ROOM")
+    var u: float = ui_unit
     var other_name: String = str(session.other.get("name","PLAYER"))
-    _player_card("YOU  •  %s" % ("HOST" if session.is_host else "GUEST"),str(session.me["name"]),str(session.me["car"]),bool(session.me["ready"]))
-    _player_card("OTHER PLAYER",other_name,str(session.other.get("car","red")),bool(session.other.get("ready",false)))
+    var roster: BoxContainer = UI.hbox(14.0*u,"Roster") if compact else UI.vbox(12.0*u,"Roster")
+    page.add_child(roster)
+    _player_card("YOU  •  %s" % ("HOST" if session.is_host else "GUEST"),str(session.me["name"]),str(session.me["car"]),bool(session.me["ready"]),roster)
+    _player_card("OTHER PLAYER  •  %s" % ("GUEST" if session.is_host else "HOST"),other_name,str(session.other.get("car","red")),bool(session.other.get("ready",false)),roster)
+    var sess: PanelContainer = UI.card("SESSION  •  "+("HOST DECIDES" if session.is_host else "SET BY THE HOST"),L,"flag","NWGlass","Session panel")
+    page.add_child(sess)
+    var sb: VBoxContainer = UI.body(sess)
+    var saved_page: VBoxContainer = page
+    page = sb
     _track_row()
+    page = saved_page
     var selector := LIGHTING_SELECTOR.new()
     selector.name = "Time of day"
-    page.add_child(selector)
-    selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), ui_unit, true)
+    selector.v2 = true
+    sb.add_child(UI.label("TIME OF DAY","NWCaps"))
+    sb.add_child(selector)
+    selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), u*(1.0 if compact else 1.5), true)
     var fp_ok: bool = bool(session.other.get("fp_ok",false)) if session.is_host else true
     if session.is_host and not fp_ok:
         _label("THE OTHER PHONE HAS NOT CONFIRMED THIS TRACK YET",15,Color(1.0,0.78,0.4))
+    var actions: BoxContainer = UI.hbox(12.0*u,"Lobby actions") if compact else UI.vbox(12.0*u,"Lobby actions")
+    page.add_child(actions)
     var ready_caption: String = "NOT READY" if bool(session.me["ready"]) else "READY"
-    _big(ready_caption,ready_toggle,not bool(session.me["ready"])).name = "READY"
+    var rb: Button = _big(ready_caption,ready_toggle,not bool(session.me["ready"]))
+    rb.name = "READY"
+    rb.icon = UI.icon_tex("check",UI.icon_px(L),L)
+    rb.expand_icon = true
+    _move(rb,actions)
     if session.is_host:
         var start: Button = _big("OPEN PARK" if session.is_park() else "START",start_game,true)
+        start.icon = UI.icon_tex("flag",UI.icon_px(L),L)
+        start.expand_icon = true
         start.disabled = not session.can_start()
+        _move(start,actions)
         if start.disabled:
+            start.tooltip_text = "Both players ready and the track confirmed"
             _label("START IS ENABLED WHEN BOTH PLAYERS ARE READY",14,STYLE.DIM)
     else:
         _label("WAITING FOR THE HOST TO START...",18,STYLE.MUTED)
-    _big("LEAVE",leave_session)
+    var leave: Button = _big("LEAVE",leave_session)
+    leave.theme_type_variation = "NWDanger"
+    _move(leave,actions)
+    for c in actions.get_children():
+        (c as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
     ping_label = _label("",14,STYLE.DIM)
+    ping_label.name = "Connection"
 
-func _player_card(role: String, who: String, car: String, ready: bool) -> void:
-    var panel := PanelContainer.new()
-    panel.add_theme_stylebox_override("panel",STYLE.modal_box(ui_unit*0.6))
-    var box := VBoxContainer.new()
-    panel.add_child(box)
-    page.add_child(panel)
-    var a := Label.new()
-    a.text = role
-    a.add_theme_font_size_override("font_size",int(14*ui_unit))
-    a.add_theme_color_override("font_color",STYLE.DIM)
-    a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+func _move(c: Control, parent: Node) -> void:
+    c.get_parent().remove_child(c)
+    parent.add_child(c)
+
+func _player_card(role: String, who: String, car: String, ready: bool, parent: Node = null) -> void:
+    var u: float = ui_unit
+    var panel: PanelContainer = UI.card("",L,"","NWCardSelected" if ready else "NWCard","Player "+who)
+    panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    (parent if parent != null else page).add_child(panel)
+    var box: VBoxContainer = UI.body(panel)
+    var a := UI.label(role,"NWCaps")
     box.add_child(a)
-    var b := Label.new()
-    b.text = "%s  •  %s" % [who,car_text(car)]
-    b.add_theme_font_override("font",STYLE.BOLD)
-    b.add_theme_font_size_override("font_size",int(22*ui_unit))
-    b.add_theme_color_override("font_color",STYLE.WHITE)
-    b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var art := TextureRect.new()
+    art.texture = DATA.car_thumb(CARS.valid(car))
+    art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    art.custom_minimum_size.y = (120.0 if compact else 170.0)*u
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    box.add_child(art)
+    var b := UI.label("%s  •  %s" % [who,car_text(car)],"NWData",true)
     box.add_child(b)
-    var c := Label.new()
-    c.text = "READY" if ready else "NOT READY"
-    c.add_theme_font_size_override("font_size",int(16*ui_unit))
-    c.add_theme_color_override("font_color",Color(0.36,0.95,0.58) if ready else STYLE.DIM)
-    c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var c := UI.label("READY" if ready else "NOT READY","NWCaps")
+    c.add_theme_color_override("font_color",T.SUCCESS if ready else T.DISABLED)
     box.add_child(c)
 
 ## Host: TRACK < name >; the joiner only reads it (the host decides, both must press READY again after a change).
@@ -508,9 +559,7 @@ func _track_row() -> void:
         var l := Label.new()
         l.text = "TRACK: "+name_text
         l.name = "Track name"
-        l.add_theme_font_override("font",STYLE.BOLD)
-        l.add_theme_font_size_override("font_size",int(22*ui_unit))
-        l.add_theme_color_override("font_color",STYLE.WHITE)
+        l.theme_type_variation = "NWData"
         l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         row.add_child(l)

@@ -1,6 +1,10 @@
 extends Control
 ## Nitro Wheelz garage: collectible-card style studio preview of the
 ## die-cast Lada 2106 drift spec on a slowly turning (draggable) platform.
+## v0.1.65 UI/UX 2.0 (Task 01, reference pc-garage.png / mobile-garage-portrait.png): one live preview of the ACTUAL
+## car node (car_catalog.make) in a darker brand studio, livery presets left, car facts with provenance right, the car
+## collection as cards below, BACK / TRACK / DRIVE in the footer. Same selection, cosmetics (autosaved per car),
+## routes and node names as v0.1.64; nothing here changes handling, ownership or unlocks.
 const CAR = preload("res://scripts/vehicles/lada_lowpoly.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
@@ -9,6 +13,11 @@ const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const BACKDROP_SHADER = preload("res://assets/shaders/studio_backdrop.gdshader")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const DATA = preload("res://scripts/ui/v2/nw_data.gd")
+const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 var preview: SubViewport
 var car: Node3D
 var turntable: Node3D
@@ -26,155 +35,44 @@ var _swatch_variant: String = ""
 var title_label: Label
 var info_label: Label
 var ui_unit: float = 1.0
-## v0.1.63 (owner QA: overlapping garage controls on desktop): desktop / Web uses a container layout (preview left, controls
-## right; stacked on a narrow window) from the compact metrics; the phone layout below keeps its fractions of the screen.
+## true = desktop / Web landscape composition, false = portrait phone (NWTokens.layout).
 var compact: bool = false
-var mm: Dictionary = {}
+var L: Dictionary = {}
 var _swatch_side: float = -1.0
 var _backdrop_mat: ShaderMaterial
 var studio_env: Environment
 var studio_key: DirectionalLight3D
 var studio_fill: DirectionalLight3D
 var camera: Camera3D
+var _stats_box: VBoxContainer
+var _layout_root: Control
+var _relayout_queued: bool = false
 
 func _ready() -> void:
-    var s: Vector2 = get_viewport_rect().size
-    compact = STYLE.platform_profile() != "mobile"
-    if compact:
-        _ready_compact(s)
-        get_viewport().size_changed.connect(_queue_relayout)
-        return
-    var sc: float = clampf(s.x/700.0,0.85,1.7)
-    ui_unit = sc
-    theme = STYLE.screen_theme(sc)
-    # Same source as the race: this session's choice, else the saved one.
     active_variant = CARS.selected()
-    var back := ColorRect.new()
-    back.color = Color(0.018,0.016,0.026)
-    back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    add_child(back)
-
-    var brand := TextureRect.new()
-    brand.texture = LOGO
-    brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    brand.position = Vector2(s.x*0.21,s.y*0.015)
-    brand.size = Vector2(s.x*0.58,s.y*0.095)
-    brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    add_child(brand)
-
-    var title := Label.new()
-    title.name = "Garage title"
-    title_label = title
-    title.position = Vector2(s.x*0.05,s.y*0.122)
-    title.size = Vector2(s.x*0.90,s.y*0.045)
-    title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_override("font",STYLE.BOLD)
-    title.add_theme_font_size_override("font_size",int(24.0*sc))
-    title.add_theme_color_override("font_color",STYLE.WHITE)
-    add_child(title)
-
-    # Card frame with the HUD's pink neon edge.
-    var card := Panel.new()
-    card.position = Vector2(s.x*0.045,s.y*0.175)
-    card.size = Vector2(s.x*0.91,s.y*0.355)
-    card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    var frame := StyleBoxFlat.new()
-    frame.bg_color = Color(0.05,0.045,0.07)
-    frame.border_color = STYLE.PINK
-    frame.set_border_width_all(int(maxf(2.0,2.0*sc)))
-    frame.set_corner_radius_all(int(20.0*sc))
-    frame.shadow_color = Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.28)
-    frame.shadow_size = int(14.0*sc)
-    card.add_theme_stylebox_override("panel",frame)
-    add_child(card)
-
     display = SubViewportContainer.new()
-    display.position = card.position+Vector2(6,6)*sc
-    display.size = card.size-Vector2(12,12)*sc
+    display.name = "Preview display"
     display.stretch = true
-    add_child(display)
     preview = SubViewport.new()
     preview.name = "Realtime car model preview"
-    preview.size = Vector2i(maxi(512,int(display.size.x)),maxi(320,int(display.size.y)))
+    preview.size = Vector2i(640,400)
     preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     preview.own_world_3d = true
     # No MSAA here: multisampled SubViewports render black on some Android
     # GL Compatibility drivers (garage showed an empty card on device).
     display.add_child(preview)
+    _build_ui(display)   # the preview must be in the tree before the car is framed
     _build_studio()
     _build_turntable()
     _spawn_car()
+    display.resized.connect(_on_display_resized)
+    get_viewport().size_changed.connect(_queue_relayout)
+    visibility_changed.connect(_on_visibility)
 
-    var info := Label.new()
-    info_label = info
-    info.position = Vector2(s.x*0.05,s.y*0.534)
-    info.size = Vector2(s.x*0.90,s.y*0.032)
-    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    info.add_theme_font_size_override("font_size",int(16.0*sc))
-    info.add_theme_color_override("font_color",STYLE.MUTED)
-    add_child(info)
-
-    version_label = Label.new()
-    version_label.position = Vector2(s.x*0.05,s.y*0.566)
-    version_label.size = Vector2(s.x*0.90,s.y*0.036)
-    version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    version_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    version_label.add_theme_font_override("font",STYLE.BOLD)
-    version_label.add_theme_font_size_override("font_size",int(20.0*sc))
-    version_label.add_theme_color_override("font_color",STYLE.PINK_SOFT)
-    add_child(version_label)
-
-    swatch_row = HBoxContainer.new()
-    swatch_row.name = "Paint swatches"
-    swatch_row.position = Vector2(s.x*0.05,s.y*0.606)
-    swatch_row.size = Vector2(s.x*0.90,s.y*0.050)
-    swatch_row.alignment = BoxContainer.ALIGNMENT_CENTER
-    swatch_row.add_theme_constant_override("separation",int(10.0*sc))
-    add_child(swatch_row)
-    swatch_note = Label.new()
-    swatch_note.name = "Paint note"
-    swatch_note.position = swatch_row.position
-    swatch_note.size = swatch_row.size
-    swatch_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    swatch_note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    swatch_note.add_theme_font_size_override("font_size",int(18.0*sc))
-    swatch_note.add_theme_color_override("font_color",STYLE.MUTED)
-    add_child(swatch_note)
-
-    # One button per car in the collection.
-    var n: int = CARS.ORDER.size()
-    var gap: float = 0.02
-    var bw: float = (0.90-gap*float(n-1))/float(n)
-    for i in range(n):
-        var v: String = CARS.ORDER[i]
-        # two lines (model / version) so the names stay readable with five cars on a phone
-        paint_buttons[v] = _action(str(CARS.info(v)["short"]).replace(" • ","\n"),0.05+float(i)*(bw+gap),0.663,bw,0.068,
-            _choose.bind(v),sc)
-        paint_buttons[v].name = "Car "+v
-        paint_buttons[v].add_theme_font_size_override("font_size",int((22.0 if n <= 3 else (19.0 if n == 4 else 17.0))*sc))
-    # Car Factory cosmetics (prototype): SIGNATURE resets to the authentic
-    # look, PAINT and WHEELS cycle presets. Cosmetic only: never physics.
-    cosmetic_buttons["signature"] = _action("SIGNATURE",0.05,0.738,0.26,0.068,Callable(self,"_signature"),sc)
-    cosmetic_buttons["paint"] = _action("PAINT",0.33,0.738,0.30,0.068,Callable(self,"_next_paint"),sc)
-    cosmetic_buttons["wheels"] = _action("WHEELS",0.65,0.738,0.30,0.068,Callable(self,"_next_wheels"),sc)
-    for key in cosmetic_buttons.keys():
-        cosmetic_buttons[key].name = "Cosmetic "+key
-        cosmetic_buttons[key].add_theme_font_size_override("font_size",int(19.0*sc))
-        cosmetic_buttons[key].clip_text = true
-    # v0.1.35: the track is choosable from the garage (owner: "from the garage
-    # you cannot pick a track"). The button shows the track DRIVE will use.
-    track_button = _action("TRACK  ▸  "+BOOT.track_label(BOOT.current_track()),0.05,0.812,0.90,0.062,Callable(self,"_pick_track"),sc)
-    track_button.name = "Garage track"
-    _action("BACK",0.05,0.885,0.43,0.072,Callable(self,"_back"),sc).name = "Garage back"
-    _action("DRIVE",0.52,0.885,0.43,0.072,Callable(self,"_drive"),sc).name = "Garage drive"
-    _set_status()
-
-# --------------------------------------------------------- compact (desktop / Web) layout
-
-var _layout_root: Control
-var _relayout_queued: bool = false
+## Hidden (e.g. covered by a scene that keeps it alive): the one preview viewport stops rendering.
+func _on_visibility() -> void:
+    if preview != null:
+        preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 func _queue_relayout() -> void:
     if not _relayout_queued:
@@ -190,28 +88,7 @@ func _relayout() -> void:
     keep_display.get_parent().remove_child(keep_display)
     _layout_root.queue_free()
     _layout_root = null
-    _build_compact_ui(get_viewport_rect().size,keep_display)
-
-func _ready_compact(s: Vector2) -> void:
-    active_variant = CARS.selected()
-    var back := ColorRect.new()
-    back.color = Color(0.018,0.016,0.026)
-    back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    add_child(back)
-    display = SubViewportContainer.new()
-    display.stretch = true
-    preview = SubViewport.new()
-    preview.name = "Realtime car model preview"
-    preview.size = Vector2i(640,400)
-    preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-    preview.own_world_3d = true
-    display.add_child(preview)
-    _build_compact_ui(s,display)   # the preview must be in the tree before the car is framed
-    _build_studio()
-    _build_turntable()
-    _spawn_car()
-    display.resized.connect(_on_display_resized)
+    _build_ui(keep_display)
 
 ## The card changed size (window resized): the backdrop aspect and the lens fit follow it.
 func _on_display_resized() -> void:
@@ -220,135 +97,240 @@ func _on_display_resized() -> void:
     if camera != null and car != null and is_inside_tree():
         call_deferred("_apply_zoom")
 
-func _compact_button(parent: Control, caption: String, fn: Callable, node_name: String, font: float = -1.0, height: float = -1.0) -> Button:
-    var b := Button.new()
-    b.name = node_name
-    b.text = caption
-    b.custom_minimum_size.y = height if height > 0.0 else float(mm["small_h"])
-    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.clip_text = true
-    b.add_theme_font_size_override("font_size",int(font if font > 0.0 else float(mm["label_font"])))
-    STYLE.style_button(b,ui_unit)
-    b.pressed.connect(fn)
-    parent.add_child(b)
-    return b
-
-func _compact_label(parent: Control, font: float, colour: Color, bold: bool = false) -> Label:
-    var l := Label.new()
-    l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    l.add_theme_font_size_override("font_size",int(font))
-    l.add_theme_color_override("font_color",colour)
-    if bold:
-        l.add_theme_font_override("font",STYLE.BOLD)
-    parent.add_child(l)
-    return l
-
-func _build_compact_ui(s: Vector2, preview_display: SubViewportContainer) -> void:
-    mm = STYLE.menu_metrics(s,STYLE.stretch_scale(get_viewport()))
-    var u: float = float(mm["unit"])
+func _build_ui(preview_display: SubViewportContainer) -> void:
+    L = T.layout(get_viewport())
+    compact = not bool(L.mobile)
+    var u: float = float(L.u)
     ui_unit = u
-    theme = STYLE.desktop_theme(u)
+    theme = THEME_V2.build(u,not compact)
     paint_buttons.clear()
     cosmetic_buttons.clear()
     _swatch_variant = ""
-    _swatch_side = 30.0*u
-    var wide: bool = s.x >= s.y*1.15
+    _swatch_side = (34.0 if compact else 64.0)*u
+    var root := Control.new()
+    root.name = "Garage layout"
+    root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(root)
+    _layout_root = root
+    root.add_child(BACKDROP.new("garage" if compact else "mobile"))
     var margin := MarginContainer.new()
-    margin.name = "Garage layout"
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    for side in ["margin_left","margin_right","margin_top","margin_bottom"]:
-        margin.add_theme_constant_override(side,int(18.0*u))
-    add_child(margin)
-    _layout_root = margin
-    var flow: BoxContainer = HBoxContainer.new() if wide else VBoxContainer.new()
-    flow.add_theme_constant_override("separation",int(16.0*u))
-    margin.add_child(flow)
-    # ---- preview: title above the card, spec line under it
-    var left := VBoxContainer.new()
-    left.name = "Garage preview column"
-    left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    left.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    left.size_flags_stretch_ratio = 1.55
-    left.add_theme_constant_override("separation",int(8.0*u))
-    flow.add_child(left)
-    title_label = _compact_label(left,float(mm["title_font"]),STYLE.WHITE,true)
+    margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
+    margin.add_theme_constant_override("margin_right",roundi(float(L.margin_r)))
+    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t)))
+    margin.add_theme_constant_override("margin_bottom",roundi(float(L.margin_b)))
+    root.add_child(margin)
+    var frame := UI.vbox((12.0 if compact else 16.0)*u,"Garage frame")
+    margin.add_child(frame)
+    frame.add_child(UI.top_bar(L,_open_profile,"GARAGE  /  CAR SELECT" if compact else ""))
+    # ---- preview stage: title + live viewport + facts line
+    var stage := UI.vbox(6.0*u,"Garage preview column")
+    stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    title_label = UI.label("","NWTitle" if compact else "NWSection")
     title_label.name = "Garage title"
+    title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    title_label.clip_text = true
+    version_label = UI.label("","NWKicker",true)
+    version_label.name = "Garage version"
     var card := PanelContainer.new()
+    card.name = "Preview card"
+    card.theme_type_variation = "NWInset"
     card.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    card.custom_minimum_size = Vector2(240.0*u,200.0*u)
-    var frame := StyleBoxFlat.new()
-    frame.bg_color = Color(0.05,0.045,0.07)
-    frame.border_color = STYLE.PINK
-    frame.set_border_width_all(int(maxf(2.0,2.0*u)))
-    frame.set_corner_radius_all(int(16.0*u))
-    frame.shadow_color = Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.28)
-    frame.shadow_size = int(12.0*u)
-    frame.set_content_margin_all(5.0*u)
-    card.add_theme_stylebox_override("panel",frame)
-    left.add_child(card)
+    card.custom_minimum_size = Vector2(240.0*u,(200.0 if compact else 470.0)*u)
     preview_display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preview_display.size_flags_vertical = Control.SIZE_EXPAND_FILL
     card.add_child(preview_display)
     display = preview_display
-    info_label = _compact_label(left,float(mm["hint_font"]),STYLE.MUTED)
-    # ---- controls
-    var right := VBoxContainer.new()
-    right.name = "Garage controls"
-    right.custom_minimum_size.x = float(mm["panel_w"]) if wide else 0.0
-    right.size_flags_horizontal = Control.SIZE_EXPAND_FILL if not wide else Control.SIZE_SHRINK_END
-    right.add_theme_constant_override("separation",int(8.0*u))
-    right.alignment = BoxContainer.ALIGNMENT_CENTER
-    flow.add_child(right)
-    var brand := TextureRect.new()
-    brand.texture = LOGO
-    brand.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    brand.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    brand.custom_minimum_size.y = float(mm["logo_h"])*0.55
-    brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    right.add_child(brand)
-    version_label = _compact_label(right,float(mm["label_font"]),STYLE.PINK_SOFT,true)
+    info_label = UI.label("","NWSmall",true)
+    info_label.name = "Garage facts"
+    var drag_hint := UI.label("DRAG TO ROTATE THE CAR","NWSmall")
+    drag_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+    var facts_row := UI.vbox(2.0*u,"Garage facts row")
+    info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    drag_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+    facts_row.add_child(info_label)
+    facts_row.add_child(drag_hint)
+    # ---- livery (presets of the selected car, Signature reset)
+    var livery: PanelContainer = UI.card("LIVERY  •  PRESETS",L,"paint","NWGlass","Livery panel")
+    var lb: VBoxContainer = UI.body(livery)
     swatch_row = HBoxContainer.new()
     swatch_row.name = "Paint swatches"
-    swatch_row.alignment = BoxContainer.ALIGNMENT_CENTER
     swatch_row.custom_minimum_size.y = _swatch_side
     swatch_row.add_theme_constant_override("separation",int(10.0*u))
-    right.add_child(swatch_row)
-    swatch_note = _compact_label(right,float(mm["hint_font"]),STYLE.MUTED)
+    lb.add_child(swatch_row)
+    swatch_note = UI.label("","NWMuted",true)
     swatch_note.name = "Paint note"
-    # one button per car, up to three per row, two lines (model / version) so the names stay readable
-    var n: int = CARS.ORDER.size()
-    var cars := GridContainer.new()
+    lb.add_child(swatch_note)
+    cosmetic_buttons["paint"] = _garage_button(lb,"PAINT",Callable(self,"_next_paint"),"Cosmetic paint","paint")
+    cosmetic_buttons["wheels"] = _garage_button(lb,"WHEELS",Callable(self,"_next_wheels"),"Cosmetic wheels","wheel")
+    cosmetic_buttons["signature"] = _garage_button(lb,"SIGNATURE",Callable(self,"_signature"),"Cosmetic signature","restart")
+    lb.add_child(UI.label("Cosmetic only: handling, sound and collisions never change. Saved per car.","NWSmall",true))
+    # ---- facts with provenance
+    var stats: PanelContainer = UI.card("CAR FACTS",L,"stats","NWGlass","Stats panel")
+    _stats_box = UI.body(stats)
+    # ---- collection
+    var cars: GridContainer = GridContainer.new()
     cars.name = "Cars"
-    cars.columns = mini(n,3)
-    cars.add_theme_constant_override("h_separation",int(8.0*u))
-    cars.add_theme_constant_override("v_separation",int(8.0*u))
-    right.add_child(cars)
+    cars.columns = CARS.ORDER.size() if compact else 3
+    cars.add_theme_constant_override("h_separation",int(12.0*u))
+    cars.add_theme_constant_override("v_separation",int(12.0*u))
     for v in CARS.ORDER:
-        var b: Button = _compact_button(cars,str(CARS.info(v)["short"]).replace(" • ","\n"),_choose.bind(v),"Car "+v,
-            float(mm["two_line_font"]),float(mm["two_line_h"]))
+        var b: Button = _car_card(v)
+        cars.add_child(b)
         paint_buttons[v] = b
-    # Car Factory cosmetics: SIGNATURE resets to the authentic look, PAINT and WHEELS cycle presets (never physics).
-    var cos := HBoxContainer.new()
-    cos.add_theme_constant_override("separation",int(8.0*u))
-    right.add_child(cos)
-    cosmetic_buttons["signature"] = _compact_button(cos,"SIGNATURE",Callable(self,"_signature"),"Cosmetic signature")
-    cosmetic_buttons["paint"] = _compact_button(cos,"PAINT",Callable(self,"_next_paint"),"Cosmetic paint")
-    cosmetic_buttons["paint"].size_flags_stretch_ratio = 1.7
-    cosmetic_buttons["wheels"] = _compact_button(right,"WHEELS",Callable(self,"_next_wheels"),"Cosmetic wheels")
-    track_button = _compact_button(right,"TRACK:  "+BOOT.track_label(BOOT.current_track()),Callable(self,"_pick_track"),"Garage track")
-    var foot := HBoxContainer.new()
-    foot.add_theme_constant_override("separation",int(10.0*u))
-    right.add_child(foot)
-    var back_b: Button = _compact_button(foot,"BACK",Callable(self,"_back"),"Garage back",float(mm["back_font"]),float(mm["back_size"].y))
-    ICONS.apply(back_b,"back",float(mm["icon"]),STYLE.stretch_scale(get_viewport()))
-    var drive_b: Button = _compact_button(foot,"DRIVE",Callable(self,"_drive"),"Garage drive",float(mm["back_font"]),float(mm["back_size"].y))
-    STYLE.style_button(drive_b,u,true)
-    ICONS.apply(drive_b,"play",float(mm["icon"]),STYLE.stretch_scale(get_viewport()))
+    var track_text: String = "TRACK:  "+BOOT.track_label(BOOT.current_track())
+    track_button = UI.button(track_text,Callable(self,"_pick_track"),L,"","tracks","Garage track")
+    track_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    var foot := UI.hbox(14.0*u,"Garage footer")
+    var back_b: Button = UI.button("BACK",Callable(self,"_back"),L,"","back","Garage back")
+    back_b.custom_minimum_size = Vector2((200.0 if compact else 260.0)*u,(48.0 if compact else 96.0)*u)
+    back_b.set_meta("nw_back",true)
+    var drive_b: Button = UI.nav("DRIVE","flag",Callable(self,"_drive"),L,true,"Garage drive")
+    drive_b.custom_minimum_size = Vector2((340.0 if compact else 0.0)*u,(60.0 if compact else 96.0)*u)
+    drive_b.size_flags_horizontal = Control.SIZE_SHRINK_END if compact else Control.SIZE_EXPAND_FILL
     drive_b.set_meta("primary",true)
+    foot.add_child(back_b)
+    if compact:
+        foot.add_child(UI.spacer(false))
+        foot.add_child(UI.hints([["DRAG","ROTATE CAR"],["ENTER","SELECT"],["ESC","BACK"]],L))
+    foot.add_child(drive_b)
+    if compact:
+        var body := UI.hbox(20.0*u,"Garage body")
+        body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        frame.add_child(body)
+        var left := UI.vbox(12.0*u,"Garage controls")
+        left.custom_minimum_size.x = 280.0*u
+        left.add_child(livery)
+        left.add_child(UI.spacer())
+        left.add_child(track_button)
+        body.add_child(left)
+        var head := UI.hbox(10.0*u)
+        var slash := UI.label("//","NWTitle")
+        slash.add_theme_color_override("font_color",T.ACTION)
+        head.add_child(slash)
+        title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        head.add_child(title_label)
+        stage.add_child(head)
+        stage.add_child(version_label)
+        stage.add_child(card)
+        stage.add_child(facts_row)
+        body.add_child(stage)
+        stats.custom_minimum_size.x = 290.0*u
+        stats.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+        body.add_child(stats)
+        frame.add_child(cars)
+        frame.add_child(foot)
+    else:
+        stage.size_flags_vertical = Control.SIZE_FILL
+        stage.add_child(title_label)
+        stage.add_child(version_label)
+        stage.add_child(card)
+        stage.add_child(facts_row)
+        frame.add_child(stage)
+        # the controls scroll below the preview (the preview itself never scrolls: dragging it turns the car)
+        var scroll: ScrollContainer = load("res://scripts/ui/touch_scroll.gd").new()
+        scroll.name = "Garage scroll"
+        scroll.set("unit",u)
+        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+        scroll.follow_focus = true
+        scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        frame.add_child(scroll)
+        var col := UI.vbox(16.0*u,"Garage controls")
+        col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        scroll.add_child(col)
+        col.add_child(cars)
+        col.add_child(livery)
+        col.add_child(stats)
+        col.add_child(track_button)
+        frame.add_child(foot)
     _set_status()
-    # the preview column keeps the card as tall as the controls allow
-    left.custom_minimum_size.y = 0.0
+    _focus_selected.call_deferred()
+
+func _focus_selected() -> void:
+    # keyboard / controller focus on the selected car (desktop); a phone opens at the top of its control list
+    if not compact:
+        return
+    if paint_buttons.has(active_variant) and is_inside_tree() and (paint_buttons[active_variant] as Button).is_inside_tree():
+        (paint_buttons[active_variant] as Button).grab_focus()
+
+func _open_profile() -> void:
+    ProjectSettings.set_setting("nitro/boot_page","profile")
+    _goto("res://scenes/boot.tscn")
+
+func _garage_button(parent: Control, caption: String, fn: Callable, node_name: String, icon_name: String) -> Button:
+    var b: Button = UI.button(caption,fn,L,"",icon_name,node_name)
+    b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    b.add_theme_font_size_override("font_size",roundi((15.0 if compact else 24.0)*ui_unit))
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(b)
+    return b
+
+## One collection card: hero thumbnail of the in-game model, short name, paint. Selected = orange edge + check.
+func _car_card(v: String) -> Button:
+    var u: float = ui_unit
+    var info: Dictionary = CARS.info(v)
+    var b := Button.new()
+    b.name = "Car "+v
+    b.text = str(info["short"]).replace(" • ","\n")
+    b.focus_mode = Control.FOCUS_ALL
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    b.custom_minimum_size.y = (104.0 if compact else 190.0)*u
+    b.theme_type_variation = "NWCardButton"
+    for k in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color"]:
+        b.add_theme_color_override(k,Color(0,0,0,0))
+    b.pressed.connect(_choose.bind(v))
+    var col := UI.vbox(2.0*u)
+    col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    col.offset_left = 10.0*u
+    col.offset_right = -10.0*u
+    col.offset_top = 6.0*u
+    col.offset_bottom = -8.0*u
+    col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    b.add_child(col)
+    var art := TextureRect.new()
+    art.texture = DATA.car_thumb(v)
+    art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    col.add_child(art)
+    var n := UI.label(str(info["short"]),"NWBody")
+    n.add_theme_font_override("font",T.FONT_BOLD)
+    n.clip_text = true
+    col.add_child(n)
+    var p := UI.label(str(info["paint"]),"NWSmall")
+    p.clip_text = true
+    col.add_child(p)
+    var check := UI.icon("check",L,0.9,T.ACTION)
+    check.name = "Selected check"
+    check.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    check.position = Vector2(-30.0*u,6.0*u)
+    b.add_child(check)
+    return b
+
+## Car facts with provenance (NWData.car_stats: profile JSON, ADR-010); never invented performance ratings.
+func _fill_stats() -> void:
+    if _stats_box == null:
+        return
+    for c in _stats_box.get_children():
+        if c.name != "Caption CAR FACTS":
+            _stats_box.remove_child(c)
+            c.queue_free()
+    var info: Dictionary = CARS.info(active_variant)
+    var name_l := UI.label(str(info["name"]),"NWData",true)
+    _stats_box.add_child(name_l)
+    _stats_box.add_child(UI.label(str(info["note"]),"NWCaps",true))
+    _stats_box.add_child(UI.rule(L))
+    for s in DATA.car_stats(active_variant):
+        var sd: Dictionary = s
+        _stats_box.add_child(UI.stat_row(str(sd.icon),str(sd.label),str(sd.value),str(sd.tag),L))
+    var src := UI.label(DATA.car_source(active_variant),"NWSmall",true)
+    src.name = "Stats source"
+    src.max_lines_visible = 4
+    _stats_box.add_child(src)
 
 func _build_studio() -> void:
     # Soft studio matching the approved model sheets: light grey for the red
@@ -375,7 +357,8 @@ func _apply_studio() -> void:
     # Neutral grey studio for both paints (owner: not too dark, not too
     # light, grey gradient like the poster reference).
     var white: bool = active_variant == "white"
-    studio_env.background_color = Color(0.36,0.36,0.375)
+    # v0.1.65: darker graphite / brand-violet studio behind the car (the car's own key / fill light is unchanged)
+    studio_env.background_color = Color(0.10,0.10,0.14)
     studio_env.ambient_light_color = Color(0.90,0.90,0.93)
     studio_env.ambient_light_energy = 0.70 if white else 0.80
     studio_key.light_color = Color(1.0,0.98,0.96)
@@ -499,6 +482,9 @@ func _build_turntable() -> void:
     backdrop.mesh = quad
     var mat := ShaderMaterial.new()
     mat.shader = BACKDROP_SHADER
+    mat.set_shader_parameter("centre_colour",Color(0.30,0.27,0.40))
+    mat.set_shader_parameter("edge_colour",Color(0.075,0.078,0.11))
+    mat.set_shader_parameter("ring_strength",0.10)
     var card: Vector2 = Vector2(preview.size)
     mat.set_shader_parameter("aspect",card.x/maxf(card.y,1.0))
     _backdrop_mat = mat
@@ -578,15 +564,19 @@ func _set_status() -> void:
     _build_swatches(prof,factory)
     for key in cosmetic_buttons.keys():
         cosmetic_buttons[key].disabled = not factory
-        STYLE.style_button(cosmetic_buttons[key],ui_unit,false)
-        cosmetic_buttons[key].modulate.a = 1.0 if factory else 0.55
+        cosmetic_buttons[key].tooltip_text = "" if factory else "This car has its factory paint only"
     if title_label != null:
-        title_label.text = "GARAGE  /  "+str(info["name"])
+        title_label.text = str(info["name"])
     if info_label != null:
         info_label.text = "BODY %.3f m   •   WHEELBASE %.3f m   •   %s" % [float(info["length"]),
             float(info["wheelbase"]),str(info.get("body","WIDEBODY"))]
     for key in paint_buttons.keys():
-        STYLE.style_button(paint_buttons[key],ui_unit,key == active_variant)
+        var on: bool = key == active_variant
+        (paint_buttons[key] as Button).theme_type_variation = "NWCardSelected" if on else "NWCardButton"
+        var chk: Node = (paint_buttons[key] as Node).get_node_or_null("Selected check")
+        if chk != null:
+            (chk as CanvasItem).visible = on
+    _fill_stats()
 
 ## One swatch per paint preset of the selected car; the chosen one is ringed. A car without a palette (the R32
 ## FLAME AI test car) says so in words instead of showing dead buttons.
@@ -622,12 +612,13 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
             box.bg_color = col
             box.set_corner_radius_all(int(10.0*ui_unit))
             var on: bool = i == current
-            box.border_color = STYLE.WHITE if on else (STYLE.PINK if state != "normal" else Color(1,1,1,0.25))
+            box.border_color = T.TEXT if on else (T.ACTION if state != "normal" else Color(1,1,1,0.25))
             box.set_border_width_all(int((5.0 if on else 2.0)*ui_unit))
             if str(p.get("livery_id","clean")) != "clean":
                 box.border_width_bottom = int(9.0*ui_unit) # livery preset: thicker lower edge
             b.add_theme_stylebox_override(state,box)
     swatch_note.visible = list.is_empty()
+    swatch_row.visible = not list.is_empty()
     swatch_note.text = "" if factory else "THIS CAR HAS ITS FACTORY PAINT ONLY"
 
 func _choose_paint(index: int) -> void:

@@ -7,10 +7,14 @@ const BOOT = preload("res://scenes/boot.tscn")
 func _initialize() -> void:
     call_deferred("_run")
 
+## v0.1.65 UI/UX 2.0: the main page is a composition (angled nav rail + real-data cards), not one flat button list.
+## The navigation rail order is the reference order (DRIFT NOW first); the node names are the v0.1.64 ones.
 func _names(menu: Node) -> Array[String]:
     var out: Array[String] = []
-    var page: Node = menu.find_child("Menu page",true,false)
-    for child in page.get_children():
+    var nav: Node = menu.find_child("Main navigation",true,false)
+    if nav == null:
+        nav = menu.find_child("Menu page",true,false)
+    for child in nav.get_children():
         if child is Button:
             out.append(str(child.name))
     return out
@@ -20,9 +24,41 @@ func _run() -> void:
     root.add_child(menu)
     await process_frame
     var main: Array[String] = _names(menu)
-    if main != ["DRIVE","PARK","LOCAL MULTIPLAYER","GARAGE","TRACK BUILDER","SETTINGS"]:
-        _fail("Main page must be DRIVE / PARK / LOCAL MULTIPLAYER / GARAGE / TRACK BUILDER / SETTINGS, got "+str(main))
+    if main != ["DRIVE","GARAGE","TRACKS","LOCAL MULTIPLAYER","TRACK BUILDER","SETTINGS"]:
+        _fail("Main navigation must be DRIFT NOW / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS, got "+str(main))
         return
+    var drift: Button = menu.find_child("DRIVE",true,false) as Button
+    if drift == null or drift.text != "DRIFT NOW" or drift.theme_type_variation != "NWNavPrimary" or not drift.has_focus():
+        _fail("DRIFT NOW must be the focused primary (orange) action")
+        return
+    # Park stays one click away (bottom card on desktop), next to the real selected car and personal best cards.
+    for n in ["PARK","Main car","Main best","PROFILE","DEVELOPER"]:
+        if not (menu.find_child(n,true,false) is Button):
+            _fail("Main page is missing "+n)
+            return
+    # Each entry keeps its v0.1.64 route.
+    menu.set("navigate_enabled",false)
+    (menu.find_child("PARK",true,false) as Button).pressed.emit()
+    if str(menu.get("page_name")) != "park":
+        _fail("PARK must open the Park page")
+        return
+    menu.call("show_page","main")
+    (menu.find_child("TRACKS",true,false) as Button).pressed.emit()
+    if str(menu.get("page_name")) != "drive" or str(ProjectSettings.get_setting("nitro/track_return","")) != "setup":
+        _fail("TRACKS must open the track list that returns to YOUR RACE")
+        return
+    menu.call("show_page","main")
+    (menu.find_child("LOCAL MULTIPLAYER",true,false) as Button).pressed.emit()
+    if not str(menu.get("last_scene")).ends_with("multiplayer_lobby.tscn"):
+        _fail("MULTIPLAYER must open the lobby scene")
+        return
+    menu.call("show_page","main")
+    (menu.find_child("PROFILE",true,false) as Button).pressed.emit()
+    if str(menu.get("page_name")) != "profile":
+        _fail("The profile chip must open the player card")
+        return
+    menu.call("show_page","main")
+    await process_frame
     if menu.find_child("Diagnostics",true,false) != null:
         _fail("Developer tools must not be on the main page")
         return
@@ -92,7 +128,7 @@ func _run() -> void:
         return
     menu.queue_free()
     await process_frame
-    print("PASS: main menu DRIVE / GARAGE / TRACK BUILDER / SETTINGS, track list, builder tools, settings panel, developer section")
+    print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
     print("NOT RUN: thumb reach and readability on the owner's phone")
     quit(0)
 
