@@ -27,7 +27,7 @@ func _run() -> void:
         quit(1)
         return
     var changes := {}
-    for key in ["ATLAS", "A16", "MSAA", "FILTER", "ROLL", "SPLITS", "RANGE", "NBIAS", "BIAS", "FADE", "BLEND", "MAXD"]:
+    for key in ["ATLAS", "A16", "MSAA", "FILTER", "ROLL", "SPLITS", "RANGE", "NBIAS", "BIAS", "FADE", "BLEND", "MAXD", "TOP_DIST"]:
         if OS.get_environment(key) != "":
             changes[key] = OS.get_environment(key)
     manifest["experimental_overrides"] = changes
@@ -37,6 +37,26 @@ func _run() -> void:
         "vendor": RenderingServer.get_video_adapter_vendor(), "adapter": RenderingServer.get_video_adapter_name(),
         "api": RenderingServer.get_video_adapter_api_version()}
     await super._run()
+
+## Experiment only (TOP_DIST=<m>, not a production change): an orthographic camera's image
+## does not depend on its distance along the view axis, but Godot's cascade sphere encloses
+## the frustum slice from the camera's near plane, i.e. the whole air column above the
+## track. Moving the top-down camera closer shrinks that sphere. Any clipping or fog change
+## shows up as a difference in the unshadowed frame against the normal camera distance.
+func _overrides() -> void:
+    super._overrides()
+    var dist := OS.get_environment("TOP_DIST")
+    if dist == "" or root.get_camera_3d() != race.overhead:
+        return
+    var cam: Camera3D = race.overhead
+    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
+    var depth := rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized())
+    manifest["top_dist_m"] = float(dist)
+    # The parent calls this right after race._snap_cameras() resets the rig, so move once.
+    cam.global_position += -cam.global_basis.z * (depth - float(dist))
+    var view := root.get_visible_rect().size
+    var base_size: float = race.OVERHEAD_BASE_PORTRAIT if view.y > view.x else race.OVERHEAD_BASE_LANDSCAPE
+    race.race_environment.fit_shadows(cam, view.x / view.y, base_size / race._zoom_factor_for_speed(INF), float(dist))
 
 func _pair(key: String) -> void:
     await super._pair(key)

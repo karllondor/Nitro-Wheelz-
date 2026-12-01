@@ -71,7 +71,10 @@ static func is_flat_layer(mesh: MeshInstance3D) -> bool:
 ## shadow-pass casters). Measured 01C scene, 4096: car edge 7.39 -> 2.68 px, barrier
 ## 22.57 -> 7.16 px, same frame cost (docs/dev/handoffs/v0164-task01r-opus-rendering-challenge.md).
 ## The price is a texel-density step at the split instead of a blend. LOW/MEDIUM keep
-## the blend (owner-approved Android default look) until a phone A/B decides.
+## the blend (owner-approved Android default look) until a phone A/B decides. The flag
+## applies to the perspective chase cameras only (split_blend): in the orthographic
+## top-down view the split lies beyond all visible ground, the coarse share at the car is
+## smaller and the measured crawl got worse unblended, so top-down keeps the blend.
 const PROFILES := {
     Profile.LOW: {"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 70.0, "fade": 0.8, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
@@ -204,6 +207,14 @@ static func restore_viewport(viewport: Viewport) -> void:
     viewport.msaa_3d = d.msaa
     viewport.scaling_3d_mode = d.mode
     viewport.scaling_3d_scale = d.scale
+
+## Task 01R: whether a camera's sun cascades blend. Top-down (orthographic) always blends:
+## at 4096 the unblended top-down car shadow crawled 11-20 % more (Touge landscape and
+## portrait, Fuji portrait) for a 3-4 % sharper edge. Chase follows the profile. The flag
+## is a scene-shader specialization (LIGHT_USE_PSSM_BLEND), so the first switch between the
+## cameras compiles that variant once (GLES3 then keeps it in its program cache).
+static func split_blend(s: Dictionary, ortho: bool) -> bool:
+    return ortho or bool(s.get("blend", true))
 
 static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

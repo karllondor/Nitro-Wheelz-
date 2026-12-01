@@ -297,6 +297,11 @@ func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: fl
         else:
             _fit = {"key": key}
     var near := camera.near
+    if not _cfg.is_empty():
+        # Task 01R: unblended cascades only behind the perspective chase cameras.
+        var blend := RQ.split_blend(_cfg, ortho)
+        if _sun.directional_shadow_blend_splits != blend:
+            _sun.directional_shadow_blend_splits = blend
     if ortho:
         _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var r0: float = _fit.r0

@@ -73,6 +73,9 @@ func _profiles() -> void:
         _check(RQ.settings(RQ.Profile.LOW, where).blend and RQ.settings(RQ.Profile.MEDIUM, where).blend
             and not RQ.settings(RQ.Profile.HIGH, where).blend and not RQ.settings(RQ.Profile.ULTRA, where).blend,
             "%s: LOW/MEDIUM keep split blending, HIGH/ULTRA do not" % where)
+    var high := RQ.settings(RQ.Profile.HIGH, "mobile")
+    _check(RQ.split_blend(high, true) and not RQ.split_blend(high, false) and RQ.split_blend(RQ.settings(RQ.Profile.MEDIUM, "mobile"), false),
+        "split_blend: top-down always blends, chase follows the profile")
 
 func _render_scale() -> void:
     var vp := SubViewport.new()
@@ -278,17 +281,27 @@ func _race_checks() -> void:
     # ULTRA (desktop): 140 m. The 4-cascade fit (evaluated, used by no profile) must also
     # keep every cascade's size while the lens zooms; top-down always uses 2.
     race = _start("ULTRA")
-    _check(not race.race_environment._preset_sun.directional_shadow_blend_splits and not race.race_environment._day_light.directional_shadow_blend_splits,
-        "ULTRA: unblended splits on the preset and DAY suns")
+    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
+    var top_depth := rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized())
+    var top_widest: float = race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF)
+    env = race.race_environment
+    # Task 01R: the chase cameras shade from unblended cascades, top-down keeps the blend,
+    # on whichever sun is active (preset and DAY), in both directions of a camera switch.
+    for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
+        race._apply_time_of_day(preset)
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        var chase_blend: bool = env._sun.directional_shadow_blend_splits
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var top_blend: bool = env._sun.directional_shadow_blend_splits
+        env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
+        _check(not chase_blend and top_blend and not env._sun.directional_shadow_blend_splits,
+            "ULTRA %s: chase unblended, top-down blended, back to unblended (%s %s)" % [TIME.LABELS[preset], chase_blend, top_blend])
     _check_fit(race, aspect, 140.0, 2)
     race.race_environment._cfg["splits"] = 4
     race.race_environment._fit = {}
     _check_fit(race, aspect, 140.0, 4)
-    var rig := Vector2(race.OVERHEAD_BACK, race.OVERHEAD_UP)
-    race.race_environment.fit_shadows(race.overhead, aspect, race.OVERHEAD_BASE_LANDSCAPE / race._zoom_factor_for_speed(INF),
-        rig.dot(Vector2(race.OVERHEAD_BACK + race.OVERHEAD_LOOK_AHEAD, race.OVERHEAD_UP).normalized()))
+    race.race_environment.fit_shadows(race.overhead, aspect, top_widest, top_depth)
     _check(race.race_environment._sun.directional_shadow_mode == DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, "top-down uses 2 cascades")
-    _check(not race.race_environment._sun.directional_shadow_blend_splits, "top-down ULTRA stays unblended")
     race.queue_free()
     await process_frame
 
