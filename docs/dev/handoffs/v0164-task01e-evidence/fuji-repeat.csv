@@ -1,0 +1,17 @@
+view,workload,order,arm,median_ms,p95_ms,p99_ms
+chase-day,stationary,1,base,302.92999999999995,310.227,327.601
+chase-day,stationary,2,candidate,324.701,468.146,496.331
+chase-day,stationary,3,candidate,309.899,332.764,339.971
+chase-day,stationary,4,base,309.323,373.657,437.854
+chase-day,driving,1,base,310.363,378.252,380.048
+chase-day,driving,2,candidate,376.103,452.472,475.917
+chase-day,driving,3,candidate,312.47749999999996,381.865,382.889
+chase-day,driving,4,base,304.82349999999997,345.642,357.122
+chase-golden-hour,stationary,1,candidate,265.85249999999996,294.431,301.229
+chase-golden-hour,stationary,2,base,284.25300000000004,313.506,483.927
+chase-golden-hour,stationary,3,base,265.663,319.113,322.651
+chase-golden-hour,stationary,4,candidate,262.472,271.956,300.678
+chase-golden-hour,driving,1,candidate,255.21949999999998,276.324,279.876
+chase-golden-hour,driving,2,base,280.8195,371.844,380.262
+chase-golden-hour,driving,3,base,263.7825,274.973,288.511
+chase-golden-hour,driving,4,candidate,261.3935,303.547,388.529
