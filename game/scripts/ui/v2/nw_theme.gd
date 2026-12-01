@@ -47,7 +47,11 @@ static func _button_styles(theme: Theme, type: StringName, unit: float,
         normal_fill = T.DANGER_FILL
         normal_edge = T.DANGER
     var hover_fill: Color = normal_fill.lerp(T.TEXT,0.09)
-    var pressed_fill: Color = T.PRESSED_FILL if role != "danger" else T.DANGER_FILL.darkened(0.2)
+    var pressed_fill: Color = T.ACTION_FILL
+    if role == "primary":
+        pressed_fill = T.PRESSED_FILL
+    elif role == "danger":
+        pressed_fill = T.DANGER_FILL.darkened(0.2)
     var pressed_edge: Color = T.DANGER if role == "danger" else T.ACTION
     var states := {
         "normal":box(normal_fill,normal_edge,unit,T.CONTROL_RADIUS,2),

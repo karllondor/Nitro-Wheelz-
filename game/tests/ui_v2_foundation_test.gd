@@ -101,11 +101,17 @@ func _run() -> void:
     if not is_instance_valid(modal) or not modal.is_in_group("nitro_modal"):
         _fail("confirmation not opened")
         return
-    modal.cancel()
+    if primary.focus_mode != Control.FOCUS_NONE:
+        _fail("background focus is not suppressed")
+        return
+    modal.call("cancel")
     await process_frame
     await process_frame
     if scene.get("_modal") != null or get_nodes_in_group("nitro_modal").size() != 0:
         _fail("cancel did not close overlay")
+        return
+    if primary.focus_mode != Control.FOCUS_ALL:
+        _fail("focus mode not restored")
         return
     if int(scene.get("_activation_count")) != 2:
         _fail("cancel callback")

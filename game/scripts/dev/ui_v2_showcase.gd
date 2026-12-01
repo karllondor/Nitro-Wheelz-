@@ -25,7 +25,7 @@ var _actions: Array[Control] = []
 var _swatches: Array[ColorRect] = []
 var _first: Button
 var _tween: Tween
-var _modal: Control
+var _modal: MODAL
 var _activation_count: int = 0
 
 func _ready() -> void:
@@ -136,11 +136,12 @@ func _build() -> void:
         var line := HBoxContainer.new()
         palette.add_child(line)
         var sw := ColorRect.new()
-        sw.color = pair[1]
+        var swatch_color: Color = pair[1]
+        sw.color = swatch_color
         sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
         line.add_child(sw)
         _swatches.append(sw)
-        line.add_child(C.label("%s  #%s" % [pair[0],(pair[1] as Color).to_html(false).to_upper()],TH.MUTED))
+        line.add_child(C.label("%s  #%s" % [pair[0],swatch_color.to_html(false).to_upper()],TH.MUTED))
     _demo = C.card(_grid,"04  PANELS & MOTION")
     _demo.add_child(C.label("CURRENT DRIFT",TH.MUTED))
     _demo.add_child(C.label("1,280  x2.4",TH.DATA))

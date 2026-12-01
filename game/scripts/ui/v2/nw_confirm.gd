@@ -10,6 +10,7 @@ var _host: Control
 var _host_mode: Node.ProcessMode
 var _previous_focus: Control
 var _done: bool = false
+var _host_focus_modes: Dictionary = {}
 var _cancel_button: Button
 var _confirm_button: Button
 
@@ -17,6 +18,13 @@ func setup(host: Control, metrics: Dictionary, title: String, message: String, a
     _host = host
     _host_mode = host.process_mode
     _previous_focus = get_viewport().gui_get_focus_owner()
+    # Explicitly exclude the obscured controls from keyboard / D-pad focus,
+    # as well as disabling their processing. The overlay consumes pointer input.
+    for node in host.find_children("*","Control",true,false):
+        var c := node as Control
+        if c.focus_mode != Control.FOCUS_NONE:
+            _host_focus_modes[c] = c.focus_mode
+            c.focus_mode = Control.FOCUS_NONE
     host.process_mode = Node.PROCESS_MODE_DISABLED
     mouse_filter = Control.MOUSE_FILTER_STOP
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -50,7 +58,8 @@ func setup(host: Control, metrics: Dictionary, title: String, message: String, a
     col.add_child(_confirm_button)
     C.fit_action(_cancel_button,metrics)
     C.fit_action(_confirm_button,metrics)
-    C.tab_order([_cancel_button,_confirm_button])
+    var order: Array[Control] = [_cancel_button,_confirm_button]
+    C.tab_order(order)
     for b in [_cancel_button,_confirm_button]:
         var other: Button = _confirm_button if b == _cancel_button else _cancel_button
         for property in ["focus_neighbor_left","focus_neighbor_right","focus_neighbor_top","focus_neighbor_bottom"]:
@@ -73,9 +82,22 @@ func _close(accepted: bool) -> void:
     _done = true
     remove_from_group("nitro_modal")
     hide()
-    if is_instance_valid(_host):
-        _host.process_mode = _host_mode
-    if is_instance_valid(_previous_focus):
-        _previous_focus.grab_focus.call_deferred()
+    _restore_host()
     resolved.emit(accepted)
     queue_free()
+
+func _restore_host() -> void:
+    if is_instance_valid(_host):
+        _host.process_mode = _host_mode
+    for c in _host_focus_modes:
+        if is_instance_valid(c):
+            c.focus_mode = _host_focus_modes[c]
+    _host_focus_modes.clear()
+    if is_instance_valid(_previous_focus) and _previous_focus.is_inside_tree():
+        _previous_focus.grab_focus.call_deferred()
+
+func _exit_tree() -> void:
+    # External teardown must not leave a live host disabled.
+    if not _done:
+        _done = true
+        _restore_host()
