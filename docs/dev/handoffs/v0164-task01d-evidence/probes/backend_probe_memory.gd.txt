@@ -1,0 +1,52 @@
+extends SceneTree
+func _initialize() -> void:
+    call_deferred("_run")
+func _frame() -> Image:
+    for i in 4: await process_frame
+    await RenderingServer.frame_post_draw
+    return root.get_texture().get_image()
+func _levels(img: Image) -> int:
+    var s := {}
+    for y in range(img.get_height()/4, img.get_height()*3/4):
+        for x in range(img.get_width()/4, img.get_width()*3/4):
+            s[int(img.get_pixel(x,y).r*255)] = true
+    return s.size()
+func _vmem() -> float:
+    return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0
+func _run() -> void:
+    var mi := MeshInstance3D.new()
+    var q := QuadMesh.new(); q.size = Vector2(4,4)
+    mi.mesh = q
+    var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color.WHITE; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mi.material_override = m
+    mi.rotation_degrees = Vector3(0,0,17)
+    root.add_child(mi)
+    var cam := Camera3D.new(); cam.position = Vector3(0,0,4); root.add_child(cam)
+    var env := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; env.environment = e; root.add_child(env)
+    var base := 0.0
+    for cfg in [[0,1.0],[0,0.5],[0,0.75],[0,1.5],[0,2.0],[1,1.0],[2,1.0],[3,1.0],[2,2.0],[0,1.0]]:
+        root.msaa_3d = cfg[0]
+        root.scaling_3d_scale = cfg[1]
+        var img := await _frame()
+        img = await _frame()
+        var t0 := Time.get_ticks_usec()
+        for i in 10: await process_frame
+        var ms := (Time.get_ticks_usec()-t0)/10000.0
+        print("CFG msaa=", cfg[0], " scale=", cfg[1], " vmem_MB=", snappedf(_vmem(),0.01), " levels=", _levels(img), " frame_ms=", snappedf(ms,0.1))
+    # sub viewport msaa probe
+    for req in [0,1,2,3]:
+        var sv := SubViewport.new(); sv.size = Vector2i(128,128); sv.msaa_3d = req; sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+        var m2 := mi.duplicate(); var c2 := Camera3D.new(); c2.position = Vector3(0,0,4)
+        var w2 := World3D.new(); sv.own_world_3d = true
+        sv.add_child(m2); sv.add_child(c2)
+        root.add_child(sv)
+        for i in 3: await process_frame
+        await RenderingServer.frame_post_draw
+        var im := sv.get_texture().get_image()
+        var s := {}
+        for y in im.get_height():
+            for x in im.get_width():
+                s[int(im.get_pixel(x,y).r*255)] = true
+        print("SUBVIEWPORT msaa req=", req, " levels=", s.size())
+        sv.queue_free()
+    quit(0)

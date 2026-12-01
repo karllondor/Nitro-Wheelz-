@@ -1,0 +1,66 @@
+{
+ "track": "touge",
+ "views": {
+  "top-golden-hour": {
+   "reference_frames": 16,
+   "configs": {
+    "base-HIGH": {
+     "mae_all": 0.35172057151794434,
+     "mae_edge": 4.554510593414307,
+     "rmse_edge": 9.021485328674316,
+     "edge_grad": 1.0183446407318115,
+     "edge_px": 106291,
+     "frame_ms_median": 414.757995605469,
+     "frame_ms_p90": 453.647003173828,
+     "frame_ms_p95": 460.890014648438,
+     "video_mem_mb": 140.306074142456,
+     "draw_calls": 81,
+     "render_scale": 1.0,
+     "msaa_3d": 1
+    },
+    "base-MEDIUM": {
+     "mae_all": 0.6465193033218384,
+     "mae_edge": 10.936458587646484,
+     "rmse_edge": 22.42485809326172,
+     "edge_grad": 1.0518734455108643,
+     "edge_px": 106291,
+     "frame_ms_median": 185.458999633789,
+     "frame_ms_p90": 213.559005737305,
+     "frame_ms_p95": 222.850006103516,
+     "video_mem_mb": 100.755292892456,
+     "draw_calls": 81,
+     "render_scale": 1.0,
+     "msaa_3d": 0
+    },
+    "ss15": {
+     "mae_all": 0.23526515066623688,
+     "mae_edge": 2.8458549976348877,
+     "rmse_edge": 6.136930465698242,
+     "edge_grad": 1.009208083152771,
+     "edge_px": 106291,
+     "frame_ms_median": 825.961975097656,
+     "frame_ms_p90": 899.955993652344,
+     "frame_ms_p95": 934.482971191406,
+     "video_mem_mb": 303.453046798706,
+     "draw_calls": 81,
+     "render_scale": 1.5,
+     "msaa_3d": 2
+    },
+    "ss2m2": {
+     "mae_all": 0.25499388575553894,
+     "mae_edge": 3.158665895462036,
+     "rmse_edge": 6.399233818054199,
+     "edge_grad": 1.0119878053665161,
+     "edge_px": 106291,
+     "frame_ms_median": 1187.68603515625,
+     "frame_ms_p90": 1300.42504882812,
+     "frame_ms_p95": 1309.98901367188,
+     "video_mem_mb": 318.284589767456,
+     "draw_calls": 81,
+     "render_scale": 2.0,
+     "msaa_3d": 1
+    }
+   }
+  }
+ }
+}
