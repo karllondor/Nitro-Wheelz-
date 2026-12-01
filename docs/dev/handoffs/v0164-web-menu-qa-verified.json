@@ -1,0 +1,240 @@
+{
+  "model": "GPT-6 Astra Pro",
+  "verified_at": "2026-12-01",
+  "tested_head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+  "base_sha": "c7e1ebcb96659e44da8bee48c31e1bb0d998f06a",
+  "pull_request": 84,
+  "workflow_runs": [
+    {
+      "id": 46648735641,
+      "name": "Foundation checks",
+      "head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46648735518,
+      "name": "Android Debug APK",
+      "head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46648735503,
+      "name": "Native desktop builds (Linux and Windows)",
+      "head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46648735643,
+      "name": "Godot pinned import and smoke",
+      "head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46648735551,
+      "name": "Playable Web preview",
+      "head_sha": "a17ad6931d892d80d357eb0edc75978011e730e7",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": {
+    "web": {
+      "id": 15488569990,
+      "sha256": "8e06b5675fb56ac63d5453ce8fc99befaf99c32a5c4ab71cae3d8e926f727a79"
+    },
+    "linux": {
+      "id": 15488978567,
+      "sha256": "14f8e9b671a8a04acb0fba2bff4116372bab86d021e3a14a70af5df855f075df"
+    }
+  },
+  "limits": [
+    "One successful hosted Web run of the final candidate",
+    "Software-rendered CI; not hardware performance acceptance",
+    "Windows interactive runtime NOT RUN",
+    "Physical Android device QA NOT RUN",
+    "No merge, version bump or APK publication"
+  ],
+  "runtime_summaries": {
+    "linux": {
+      "confirmations": [
+        {
+          "button": "RESTART",
+          "prompt": "TAP AGAIN TO RESTART",
+          "arrives": "CAMERA",
+          "status": "PASS",
+          "events": [
+            {
+              "state": "unarmed",
+              "point": [
+                651,
+                331
+              ],
+              "presses": 2,
+              "input_s": 0.642,
+              "elapsed_s": 8.444
+            }
+          ],
+          "elapsed_s": 13.833
+        },
+        {
+          "button": "GARAGE MENU",
+          "prompt": "TAP AGAIN TO LEAVE THE RUN",
+          "arrives": "NITRO WHEELZ PARK",
+          "status": "PASS",
+          "events": [
+            {
+              "state": "unarmed",
+              "point": [
+                639,
+                378
+              ],
+              "presses": 2,
+              "input_s": 0.642,
+              "elapsed_s": 8.959
+            }
+          ],
+          "elapsed_s": 13.468
+        }
+      ],
+      "official_throttle_delta": 25.15,
+      "camera_cycle_deltas": {
+        "TOP-DOWN>CHASE": 16.91,
+        "CHASE>CHASE CLOSE": 12.66,
+        "CHASE CLOSE>TOP-DOWN": 14.99
+      },
+      "preset_transition_deltas": [
+        53.5,
+        36.3,
+        27.49
+      ],
+      "park_camera_delta": 16.91,
+      "night_beam_pixels_gain": 15487,
+      "red_pixels_released_handbrake_combined_brake": [
+        2488,
+        2583,
+        2623,
+        2551
+      ],
+      "rear_lens_red_excess": [
+        [
+          49.46,
+          48.87
+        ],
+        [
+          143.37,
+          133.93
+        ],
+        [
+          165.07,
+          159.09
+        ],
+        [
+          152.77,
+          152
+        ]
+      ],
+      "mixed_runtime_engine_samples": {
+        "median_ms": 66.67,
+        "p95_ms": 71.43,
+        "fps_from_median": 15,
+        "samples": 25
+      }
+    },
+    "web": {
+      "confirmations": [
+        {
+          "button": "RESTART",
+          "prompt": "TAP AGAIN TO RESTART",
+          "arrives": "CAMERA",
+          "status": "PASS",
+          "events": [
+            {
+              "state": "unarmed",
+              "point": [
+                651,
+                331
+              ],
+              "presses": 2,
+              "input_s": 2.709,
+              "elapsed_s": 20.475
+            }
+          ],
+          "elapsed_s": 29.558
+        },
+        {
+          "button": "GARAGE MENU",
+          "prompt": "TAP AGAIN TO LEAVE THE RUN",
+          "arrives": "NITRO WHEELZ PARK",
+          "status": "PASS",
+          "events": [
+            {
+              "state": "unarmed",
+              "point": [
+                639,
+                378
+              ],
+              "presses": 2,
+              "input_s": 2.894,
+              "elapsed_s": 20.916
+            }
+          ],
+          "elapsed_s": 25.498
+        }
+      ],
+      "official_throttle_delta": 20.01,
+      "camera_cycle_deltas": {
+        "TOP-DOWN>CHASE": 16.94,
+        "CHASE>CHASE CLOSE": 12.93,
+        "CHASE CLOSE>TOP-DOWN": 14.75
+      },
+      "preset_transition_deltas": [
+        53.46,
+        36.28,
+        27.45
+      ],
+      "park_camera_delta": 16.94,
+      "night_beam_pixels_gain": 15466,
+      "red_pixels_released_handbrake_combined_brake": [
+        2476,
+        2572,
+        2599,
+        2466
+      ],
+      "rear_lens_red_excess": [
+        [
+          49.44,
+          50.89
+        ],
+        [
+          141.86,
+          135.16
+        ],
+        [
+          165.45,
+          163.62
+        ],
+        [
+          122.37,
+          113.87
+        ]
+      ],
+      "browser": "158.0.8127.36",
+      "webgl2": true,
+      "browser_raf_frame_cadence": {
+        "median_ms": 350,
+        "p95_ms": 366.7,
+        "fps_from_median": 2.9,
+        "samples": 64
+      },
+      "narrow_camera_delta": 11.98,
+      "narrow_camera_cycle_deltas": [
+        11.98,
+        27.73
+      ]
+    }
+  }
+}

@@ -64,3 +64,9 @@ Store results in `docs/dev/handoffs/v0164-task01d-image-quality.md` and `docs/de
 Commit/push only your named branch and open one draft PR against the stated base. No merge, version bump, APK/release publication, changes to Astra's files, work on the coordinator's Web blocker, or expansion into 01E optimization/01F visual polish.
 
 Final report: MODEL/EFFORT | BASE/HEAD/BRANCH | IMPLEMENTED | PROFILE TABLE | FILES | TESTS PASS/FAIL/NOT RUN | LIVE-SCENE EVIDENCE | ACTUAL BACKEND/DEVICE | MEASURED COST | INTEGRATION PATCH | BLOCKERS | COORDINATOR NEXT STEP.
+
+## Coordinator Web verification update, 2026-12-01
+
+The coordinator's stacked draft [PR #84](https://github.com/karllondor/Nitro-Wheelz-/pull/84), head `a17ad6931d892d80d357eb0edc75978011e730e7`, passed all five hosted workflows, including the complete Web and Linux runtime scenarios. See [the verified report](../handoffs/v0164-web-menu-qa-verified.md).
+
+Your task code base remains `c7e1ebcb96659e44da8bee48c31e1bb0d998f06a`. Do not merge PR #84 or edit its QA paths; the coordinator will integrate it. If the older harness fails on your branch, record the exact failure and link the known fix instead of duplicating this work. Physical-device graphics/performance acceptance remains separate.

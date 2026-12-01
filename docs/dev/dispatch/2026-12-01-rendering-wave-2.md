@@ -68,3 +68,9 @@ The owner requested implementation work and reviewable task results. Workers may
 Every handoff records exact model (unknown if not exposed), base/head SHA, changed files, reproduction, tests PASS/FAIL/NOT RUN, actual renderer/device, evidence links, requested versus observed settings, remaining blockers, and exact integration instructions.
 
 Full executable briefs: [Astra 01C](TASK-01C-ASTRA.md), [Claude 01D](TASK-01D-CLAUDE.md).
+
+## Coordinator Web verification update, 2026-12-01
+
+The coordinator's stacked draft [PR #84](https://github.com/karllondor/Nitro-Wheelz-/pull/84), head `a17ad6931d892d80d357eb0edc75978011e730e7`, passed all five hosted workflows, including the complete Web and Linux runtime scenarios. See [the verified report](../handoffs/v0164-web-menu-qa-verified.md).
+
+Your task code base remains `c7e1ebcb96659e44da8bee48c31e1bb0d998f06a`. Do not merge PR #84 or edit its QA paths; the coordinator will integrate it. If the older harness fails on your branch, record the exact failure and link the known fix instead of duplicating this work. Physical-device graphics/performance acceptance remains separate.

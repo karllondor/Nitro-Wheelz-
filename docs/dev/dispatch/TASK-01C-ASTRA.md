@@ -66,3 +66,9 @@ Claude owns 01D in a separate image-quality module. Preserve current `msaa`, `bu
 Run relevant existing checks and the new meaningful regression checks once the candidate is stable. Report all failures honestly. Commit/push only the named feature branch and open one draft PR against the stated base. Do not merge, publish APKs/releases, bump versions or start 01D/01E/01F/01G.
 
 Final report: MODEL | BASE/HEAD/BRANCH | ROOT CAUSE | IMPLEMENTED POLICY | FILES | TESTS PASS/FAIL/NOT RUN | ACTUAL DEVICE/RENDERER | EVIDENCE LINKS | 8192/16384 STATUS | COST | BLOCKERS | COORDINATOR NEXT STEP.
+
+## Coordinator Web verification update, 2026-12-01
+
+The coordinator's stacked draft [PR #84](https://github.com/karllondor/Nitro-Wheelz-/pull/84), head `a17ad6931d892d80d357eb0edc75978011e730e7`, passed all five hosted workflows, including the complete Web and Linux runtime scenarios. See [the verified report](../handoffs/v0164-web-menu-qa-verified.md).
+
+Your task code base remains `c7e1ebcb96659e44da8bee48c31e1bb0d998f06a`. Do not merge PR #84 or edit its QA paths; the coordinator will integrate it. If the older harness fails on your branch, record the exact failure and link the known fix instead of duplicating this work. Physical-device graphics/performance acceptance remains separate.
