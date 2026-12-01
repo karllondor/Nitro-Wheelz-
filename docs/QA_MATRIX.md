@@ -1,3 +1,7 @@
+## Task 01B · Track shadow receivers
+
+Software GL passed 11 receiver probes and rendered 16 matched Touge/Fuji configurations with tree shadows enabled. Physical Android and hardware GPU timing are pending. [Results and comparison images](dev/handoffs/v0164-task01b-shadow-receivers.md).
+
 ## v0.1.63 unified QA candidate
 
 | Coverage | Status |

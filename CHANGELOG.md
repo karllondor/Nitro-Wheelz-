@@ -1,3 +1,7 @@
+## Unreleased · Task 01B
+
+Correct blue-and-white kerb lighting on both road edges and restore directional shadows on drift paint and centre dashes. [Comparison and measurements](docs/dev/handoffs/v0164-task01b-shadow-receivers.md).
+
 # v0.1.63 (versionCode 63) — Unified QA candidate
 
 - Add RENDER QUALITY profiles AUTO, LOW, MEDIUM, HIGH and ULTRA with the five legacy shadow options available for comparison.
