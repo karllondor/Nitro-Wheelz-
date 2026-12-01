@@ -25,10 +25,12 @@ func _run() -> void:
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
     _shadow_limits()
+    _trial_policy()
     _render_scale()
     _mipmaps()
     _receiver_geometry()
     await _race_checks()
+    await _trial_lifecycle()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
     if had_option:
@@ -105,6 +107,54 @@ func _shadow_limits() -> void:
     trial.fbo_complete = true
     _check(cap.select(8192, false, "ULTRA", 16, Vector2i(1920,1080), Viewport.MSAA_4X, report, limit).atlas == 4096,
         "larger workload needs qualification")
+
+## Native trial guard tests are synthetic. No actual allocation is claimed.
+func _trial_policy() -> void:
+    var cap = RQ.SHADOW_CAPS
+    var lim := Vector2i(16384,16384)
+    var px := Vector2i(1920,1080)
+    var ram: int = 16 * 1024 * 1024 * 1024
+    var gpu := "Synthetic hardware GPU"
+    var backend := "gl_compatibility"
+    _check(cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,ram,16,px,{}).is_empty(), "8K native trial eligible")
+    _check(cap.trial_rejection(16384,1.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "16K desktop trial eligible")
+    _check(not cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,ram,16,px,{}).is_empty(), "16K mobile requires observed prior allocation")
+    _check(not cap.trial_rejection(8192,1.0,"web",backend,gpu,lim,ram,16,px,{}).is_empty(), "browser trial rejected")
+    _check(not cap.trial_rejection(8192,1.0,"desktop",backend,"llvmpipe",lim,ram,16,px,{}).is_empty(), "software GPU trial rejected")
+    _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,Vector2i.ZERO,ram,16,px,{}).is_empty(), "unknown limit rejected")
+    _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,1024*1024*1024,16,px,{}).is_empty(), "insufficient RAM rejected")
+    _check(not cap.trial_rejection(8192,1.0,"desktop",backend,gpu,lim,ram,24,px,{}).is_empty(), "D24 trial rejected")
+    _check(cap.trial_rejection(4096,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "1080p 200% trial eligible")
+    _check(cap.trial_rejection(4096,1.5,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 150% trial eligible")
+    _check(not cap.trial_rejection(4096,2.0,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 200% over pixel budget")
+    _check(not cap.trial_rejection(8192,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "no combined large-atlas and supersample trial")
+    var report := {"limits":{"texture":16384,"viewport_x":16384,"viewport_y":16384},
+        "budget_bytes":512*1024*1024,"trials":{"ULTRA/16384":{"fbo_complete":true,
+        "width":16384,"height":16384,"depth_bits":16,"window_width":1920,"window_height":1080,
+        "msaa":Viewport.MSAA_2X,"p95_ms":23.0}}}
+    _check(cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,ram,16,px,report).is_empty(), "16K mobile with matching synthetic qualification eligible")
+
+func _trial_lifecycle() -> void:
+    var previous := [root.msaa_3d, root.scaling_3d_scale]
+    for mode in range(1, RQ.TRIAL_ATLASES.size()):
+        var option: String = ENV.SHADOW_QUALITY_NAMES[ENV.TRIAL_BASE + mode - 1]
+        var race = _start(option)
+        var env = race.race_environment
+        var d: Dictionary = env.describe()
+        _check(ENV.shadow_quality() == ENV.SHADOW_QUALITY_DEFAULT, "next launch is AUTO before " + option)
+        _check(d.get("trial_mode",0) == mode and d.get("atlas_requested_px",0) == RQ.TRIAL_ATLASES[mode]
+            and is_equal_approx(float(d.get("trial_scale_requested",0)),float(RQ.TRIAL_SCALES[mode])), "requested trial diagnostics " + option)
+        if DisplayServer.get_name() == "headless":
+            _check(int(d.get("atlas_submitted_px",0)) <= 4096 and str(d.get("trial_status","")).begins_with("rejected:"),
+                "headless large allocation safely refused " + option)
+        _check(d.get("atlas_observed_px") == null, "no fabricated allocation observation")
+        race.queue_free()
+        await process_frame
+        _check([root.msaa_3d, root.scaling_3d_scale] == previous, "viewport restored after " + option)
+    var next = _start("AUTO")
+    _check(not next.race_environment._cfg.has("trial_mode"), "next regular race has no trial")
+    next.queue_free()
+    await process_frame
 
 func _render_scale() -> void:
     var vp := SubViewport.new()

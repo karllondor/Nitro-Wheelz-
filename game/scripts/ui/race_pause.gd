@@ -126,15 +126,14 @@ func _build() -> void:
     var row := HBoxContainer.new()
     row.add_theme_constant_override("separation",int(10.0*sc*_cm))
     stack.add_child(row)
-    # v0.1.32 (owner QA): RESTART and GARAGE / MENU end the run, so they ask
-    # for a second tap (the label says so for 2.5 s) instead of a popup.
+    # v0.1.64: frequent pause actions execute on one deliberate press.
     var restart_label: String = _park_options.get("restart","RESTART" if compact else "↻  RESTART")
     var rb: Button = _menu_button(row,restart_label,Callable(),sc,60.0,21.0)
     rb.name = _park_options.get("restart","RESTART")
     if not _park_options.has("restart"):
         _icon(rb,"restart")
     if _on_restart.is_valid():
-        rb.pressed.connect(_confirm.bind(rb,"TAP AGAIN TO RECOVER" if _park_options.has("restart") else "TAP AGAIN TO RESTART",_on_restart))
+        rb.pressed.connect(_on_restart)
     else:
         rb.text = "RESTART UNAVAILABLE"
         rb.disabled = true
@@ -148,11 +147,14 @@ func _build() -> void:
     if reset_action.is_valid():
         var reset: Button = _menu_button(stack,"RESET TRAINING OBJECTS",Callable(),sc,60.0,19.0)
         reset.name = "RESET TRAINING OBJECTS"
-        reset.pressed.connect(_confirm.bind(reset,"TAP AGAIN TO RESET OBJECTS",reset_action))
+        reset.pressed.connect(reset_action)
     var leave_label: String = _park_options.get("leave","GARAGE / MENU")
     var gb: Button = _menu_button(stack,leave_label,Callable(),sc,60.0,21.0)
     gb.name = leave_label
-    gb.pressed.connect(_confirm.bind(gb,"TAP AGAIN TO RETURN" if _park_options.has("leave") else "TAP AGAIN TO LEAVE THE RUN",_on_garage))
+    if _on_garage.is_valid():
+        gb.pressed.connect(_on_garage)
+    else:
+        gb.disabled = true
     if _lighting.has("set_mode"):
         _lighting_row(stack, "VEHICLE LIGHTS", LAMPS.MODE_LABELS, int(_lighting.get("mode",0)), _lighting.set_mode, sc)
     if _lighting.has("time"):
@@ -224,29 +226,6 @@ func _menu_button(parent: Control, text: String, cb: Callable, sc: float, h: flo
 func _icon(button: Button, icon: String) -> void:
     if compact:
         ICONS.apply(button,icon,18.0*_unit,_z)
-
-## Two-tap confirmation for actions that throw the current run away.
-func _confirm(btn: Button, prompt: String, action: Callable) -> void:
-    if btn.has_meta("armed") and Time.get_ticks_msec()-int(btn.get_meta("armed")) < 2500:
-        btn.remove_meta("armed")
-        action.call()
-        return
-    var label: String = btn.text
-    btn.set_meta("armed",Time.get_ticks_msec())
-    btn.text = prompt
-    STYLE.style_button(btn,_style_unit(btn),true)
-    get_tree().create_timer(2.5).timeout.connect(_restore_confirmation.bind(weakref(btn), label))
-
-## The unit a button was styled with (its font size / 21 on the phone layout, the compact unit on the desktop layout).
-func _style_unit(btn: Button) -> float:
-    return _unit if compact else float(btn.get_theme_font_size("font_size"))/21.0
-
-func _restore_confirmation(button_ref: WeakRef, label: String) -> void:
-    var button: Button = button_ref.get_ref()
-    if button != null and button.has_meta("armed"):
-        button.remove_meta("armed")
-        button.text = label
-        STYLE.style_button(button,_style_unit(button),false)
 
 ## Kept for callers/tests: same actions as the panel buttons.
 func _toggle_sound() -> void:

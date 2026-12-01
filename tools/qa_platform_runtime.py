@@ -257,7 +257,9 @@ class RuntimeChecks:
         raise AssertionError(f"Clicking {label!r} never reached {arrives!r} in the running {self.profile} game")
 
     def confirm(self, button, prompt, arrives, timeout=60):
-        """Confirm a pause action using its visible state and require navigation.
+        """Perform a pause action using its visible state and require navigation.
+
+        A None prompt represents a single-press action in v0.1.64.
 
         A successful input injection does not prove Godot accepted the click.
         The two-press prompt expires after 2.5 seconds, so reacquire the current
@@ -292,15 +294,15 @@ class RuntimeChecks:
             paused = bool(list(text_points(image, "PAUSED", header)))
             if not paused:
                 if confirmed and list(text_points(image, arrives)) and not (
-                        list(text_points(image, button, area)) or list(text_points(image, prompt, area))):
+                        list(text_points(image, button, area)) or (prompt and list(text_points(image, prompt, area)))):
                     record.update(status="PASS", elapsed_s=round(time.monotonic()-started, 3))
                     image.save(self.output / f"confirm-{slug}-arrived.png")
                     return
             else:
                 # Re-read the changed caption; its centre can differ from the
                 # initial label. Never click when neither action is visible.
-                hits = list(text_points(image, prompt, area))
-                state = "armed" if hits else "unarmed"
+                hits = list(text_points(image, prompt, area)) if prompt else []
+                state = ("armed" if hits else "unarmed") if prompt else "single"
                 if not hits:
                     hits = list(text_points(image, button, area))
                 if hits and time.monotonic() < stop:
@@ -461,10 +463,10 @@ class RuntimeChecks:
         self.key("r")
         self.pause()
         # CAMERA is hidden during pause; LAP is visible behind the overlay.
-        self.confirm("RESTART", "TAP AGAIN TO RESTART", "CAMERA")
+        self.confirm("RESTART", None, "CAMERA")
         self.expect("LAP")
         self.pause()
-        self.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", "NITRO WHEELZ PARK")
+        self.confirm("GARAGE MENU", None, "NITRO WHEELZ PARK")
         self.expect("NITRO WHEELZ PARK")
         self.verdict["official_throttle_delta"] = round(delta, 2)
 
