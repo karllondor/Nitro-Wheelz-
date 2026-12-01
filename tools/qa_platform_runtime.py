@@ -2,37 +2,148 @@
 import csv
 import io
 import json
+import os
 import re
 import subprocess
 import time
 from statistics import median
 
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageOps, ImageStat
 
 
-def text_points(image, target, area=None):
-    x, y = area[:2] if area else (0, 0)
-    crop = image.crop(area) if area else image
+# Tesseract is trained on dark text over a light page. The shipped UI is white
+# Exo 2 italic on near-black glass, and the legacy white-on-black preprocessing
+# read the compact responsive "YOUR RACE" heading as "YGUR RACE". Every variant
+# therefore inverts the polarity. Matching stays exact: a label is accepted only
+# when its words appear consecutively on one OCR line, character for character.
+# (scale, binarise threshold or None, tesseract page-segmentation mode)
+# The 190 thresholds keep only near-white glyphs, which isolates the light text
+# of the accent-filled selected option from its glow and border.
+OCR_VARIANTS = (
+    (1, None, 11),
+    (2, 128, 11),
+    (3, 190, 11),
+    (3, 190, 6),
+    (2, None, 6),
+    (3, None, 11),
+    (2, 96, 12),
+)
+
+
+def _prepare(crop, scale, threshold):
+    gray = crop.convert("L")
+    if scale > 1:
+        gray = gray.resize((gray.width * scale, gray.height * scale), Image.LANCZOS)
+    if threshold is not None:
+        gray = gray.point(lambda value: 255 if value > threshold else 0)
+    # Dark glyphs on a light page, with a margin so edge glyphs are not clipped.
+    return ImageOps.expand(ImageOps.invert(gray), 16 * scale, 255)
+
+
+def _ocr_words(crop, scale, threshold, psm):
     stream = io.BytesIO()
-    gray = crop.convert("L").point(lambda value: 255 if value > 150 else 0)
-    gray.resize((crop.width * 2, crop.height * 2)).save(stream, "PNG")
+    _prepare(crop, scale, threshold).save(stream, "PNG")
     data = subprocess.run(
-        ["tesseract", "stdin", "stdout", "--psm", "11", "tsv"],
-        input=stream.getvalue(), capture_output=True, check=True, timeout=30,
+        ["tesseract", "stdin", "stdout", "--psm", str(psm), "tsv"],
+        input=stream.getvalue(), capture_output=True, check=True, timeout=120,
+        # One OpenMP thread: the game, or a software-rendered browser, already saturates every core.
+        env={**os.environ, "OMP_THREAD_LIMIT": "1"},
     ).stdout.decode()
+    pad = 16 * scale
     lines = {}
     for word in csv.DictReader(io.StringIO(data), delimiter="\t"):
         clean = re.sub("[^A-Z0-9.]", "", (word.get("text") or "").upper())
         if clean:
             key = tuple(word[k] for k in ("block_num", "par_num", "line_num"))
-            lines.setdefault(key, []).append((clean, *(int(word[k]) for k in ("left", "top", "width", "height"))))
-    target = target.upper().split()
-    for words in lines.values():
-        for i in range(len(words) - len(target) + 1):
-            selected = words[i:i + len(target)]
-            if [w[0] for w in selected] == target:
-                first, last = selected[0], selected[-1]
-                yield x + round((first[1] + last[1] + last[3]) / 4), y + round((first[2] + first[4] / 2) / 2)
+            left, top = int(word["left"]) - pad, int(word["top"]) - pad
+            lines.setdefault(key, []).append((clean, left / scale, top / scale,
+                                              int(word["width"]) / scale, int(word["height"]) / scale))
+    return list(lines.values())
+
+
+def _overlap(a, b):
+    """Intersection over union of two (left, top, right, bottom) boxes: a rival reading must fill the same space."""
+    width = min(a[2], b[2]) - max(a[0], b[0])
+    height = min(a[3], b[3]) - max(a[1], b[1])
+    if width <= 0 or height <= 0:
+        return 0.0
+    inter = width * height
+    return inter / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter)
+
+
+def _verdict(hits, readings, wanted, final):
+    clusters = []
+    for index, box in hits:
+        for cluster in clusters:
+            if _overlap(cluster["box"], box) > .4:
+                cluster["votes"][index] = box
+                break
+        else:
+            clusters.append({"box": box, "votes": {index: box}})
+    accepted = []
+    for cluster in clusters:
+        votes = len(cluster["votes"])
+        against = sum(1 for index, windows in enumerate(readings) if index not in cluster["votes"]
+                      and any(words != wanted and _overlap(cluster["box"], box) > .4 for words, box in windows))
+        if (votes >= 3 and against == 0) or (final and votes >= 2 and votes > against):
+            boxes = list(cluster["votes"].values())
+            accepted.append(tuple(sum(b[k] for b in boxes) / len(boxes) for k in range(4)))
+    return accepted
+
+
+def find_text(image, target, area=None, variants=OCR_VARIANTS):
+    """Return the centres of `target`, accepted only on a consensus of independent OCR readings.
+
+    Matching is exact: the words must be read as that text, consecutively on one
+    OCR line. A single preprocessing variant is not trusted on its own, because a
+    threshold can turn a G into an O. A location is accepted when at least two
+    variants read the target there and they outnumber the variants that read other
+    words in the same place (a genuinely different label such as "YGUR RACE" is
+    read as such by most variants and is rejected). `area` is (x0, y0, x1, y1).
+    """
+    x, y = area[:2] if area else (0, 0)
+    crop = image.crop(area) if area else image
+    wanted = target.upper().split()
+    count = len(wanted)
+    readings = []   # per variant: the windows of `count` words as (words, box)
+    hits = []       # (variant index, box)
+    for index, (scale, threshold, psm) in enumerate(variants):
+        windows = []
+        for words in _ocr_words(crop, scale, threshold, psm):
+            for i in range(len(words) - count + 1):
+                span = words[i:i + count]
+                box = (min(w[1] for w in span), min(w[2] for w in span),
+                       max(w[1] + w[3] for w in span), max(w[2] + w[4] for w in span))
+                windows.append(([w[0] for w in span], box))
+                if [w[0] for w in span] == wanted:
+                    hits.append((index, box))
+        readings.append(windows)
+        # Three agreeing readings and no dissent: no need to run the remaining variants.
+        if len({i for i, _ in hits}) >= 3 and _verdict(hits, readings, wanted, False):
+            break
+    accepted = _verdict(hits, readings, wanted, True)
+    return [(x + round((box[0] + box[2]) / 2), y + round((box[1] + box[3]) / 2)) for box in accepted]
+
+
+def text_points(image, target, area=None):
+    yield from find_text(image, target, area)
+
+
+def desktop_buttons(width, height, profile):
+    """Real-pixel CAMERA and PAUSE rectangles of the desktop / Web race HUD.
+
+    Port of NitroHudStyle.desktop_metrics: the project stretches a 1280x720 base
+    with canvas_items/expand, and every desktop control is laid out in design
+    pixels of k = clamp(window_height / 1080, 0.88, 1.6) real pixels each.
+    """
+    k = min(1.6, max(0.88, height / 1080))
+    w, h = width / k, height / k
+    edge = min(26.0, max(12.0, min(w, h) * .020))
+    if profile == "web":
+        edge = max(edge, 16.0)
+    pause = (w - edge - 104.0, edge, 104.0, 44.0)
+    camera = (pause[0] - 10.0 - 118.0, edge, 118.0, 44.0)
+    return {name: tuple(round(v * k, 1) for v in rect) for name, rect in (("camera", camera), ("pause", pause))}
 
 
 def image_delta(a, b, box):
@@ -84,6 +195,15 @@ def rear_lens_signal(image):
     return values
 
 
+def pink_fraction(image, box):
+    """Share of accent-filled pixels in `box`: the selected pause option is the only one drawn in the accent fill."""
+    pixels = list(image.crop(box).convert("RGB").getdata())
+    return sum(1 for r, g, b in pixels if r > 45 and r > g + 25) / max(len(pixels), 1)
+
+
+CAMERA_VIEWS = ("TOP-DOWN", "CHASE", "CHASE CLOSE")
+
+
 class RuntimeChecks:
     def __init__(self, driver, output, profile):
         self.driver = driver
@@ -113,6 +233,29 @@ class RuntimeChecks:
         self.driver.click(*self.expect(label, area))
         time.sleep(.5)
 
+    def go(self, label, arrives, area=None, timeout=60, patience=1.6):
+        """Click `label` until the `arrives` text is on screen.
+
+        Real pointer clicks are occasionally dropped while a software-rendered
+        frame is still being drawn. A navigating button disappears once it
+        worked, so clicking it again after `patience` seconds is harmless and the
+        destination is always asserted from the actual pixels.
+        """
+        stop = time.monotonic() + timeout
+        last_click = 0.0
+        while time.monotonic() < stop:
+            image = self.capture()
+            if list(text_points(image, arrives)):
+                return
+            if time.monotonic() - last_click >= patience:
+                hits = list(text_points(image, label, area))
+                if hits:
+                    self.driver.click(*hits[0])
+                    last_click = time.monotonic()
+            time.sleep(.2)
+        self.capture("failure")
+        raise AssertionError(f"Clicking {label!r} never reached {arrives!r} in the running {self.profile} game")
+
     def confirm(self, button):
         x, y = self.expect(button)
         self.driver.click(x, y)
@@ -126,88 +269,127 @@ class RuntimeChecks:
         self.driver.key(name, False)
         time.sleep(.4)
 
-    def action(self, camera):
-        # PR #36 actions are positioned in Godot's 1280x720 stretch/expand space.
-        w, h = self.capture().size
-        scale = min(w / 1280, h / 720)
-        vw, vh = w / scale, h / scale
-        edge = min(19, max(14 if self.profile == "web" else 9, min(vw, vh) * .018))
-        gap = min(14, max(7, vw * .009))
-        button = min(86, max(61, vw * .059))
-        height = min(43, max(35, vh * .062))
-        distance = button * 1.5 + gap if camera else button / 2
-        self.driver.click(round((vw - edge - distance) * scale), round((edge + height / 2) * scale))
+    # ---- race HUD buttons -------------------------------------------------
+    def hud_button(self, name):
+        """Click the CAMERA or PAUSE button at the centre of its current-layout rectangle.
+
+        The rectangle is derived from the live window size (see desktop_buttons).
+        When the label is legible, it must lie inside that rectangle, so a layout
+        drift between the game and this harness is reported rather than hidden.
+        """
+        image = self.capture()
+        x, y, w, h = desktop_buttons(*image.size, self.profile)[name]
+        label = name.upper()
+        found = find_text(image, label, (int(x) - 8, int(y) - 6, int(x + w) + 8, int(y + h) + 6))
+        read = bool(found)
+        if found:
+            assert x <= found[0][0] <= x + w and y <= found[0][1] <= y + h, (
+                f"{label} label at {found[0]} is outside the layout rectangle {(x, y, w, h)}")
+        self.driver.click(round(x + w / 2), round(y + h / 2))
         time.sleep(.72)
+        return read
+
+    def action(self, camera):
+        return self.hud_button("camera" if camera else "pause")
+
+    def camera_mode(self):
+        """Saved camera mode (the game persists every user camera change), if the driver can read it."""
+        reader = getattr(self.driver, "camera_mode", None)
+        return reader() if reader else None
 
     def pause(self):
-        self.action(camera=False)
-        self.expect("PAUSED")
+        stop = time.monotonic() + 45
+        while time.monotonic() < stop:
+            self.action(camera=False)
+            deadline = time.monotonic() + 2.4
+            while time.monotonic() < deadline:
+                if list(text_points(self.capture(), "PAUSED")):
+                    return
+                time.sleep(.2)
+        self.capture("failure")
+        raise AssertionError("The PAUSE button never opened the pause menu")
 
     def resume(self):
-        self.select("RESUME")
-        if self.capture().width >= 1280:
-            self.expect("CAMERA")
-            return
-        # The small Web canvas can render CAMERA below reliable OCR size.
-        # PAUSED is a large, unambiguous indicator that the modal is still open.
-        stop = time.monotonic() + 12
+        stop = time.monotonic() + 45
         while time.monotonic() < stop:
-            if not list(text_points(self.capture(), "PAUSED")):
+            image = self.capture()
+            if not list(text_points(image, "PAUSED")):
+                self.expect("CAMERA", self._camera_area(image))
                 return
-            time.sleep(.25)
+            hits = list(text_points(image, "RESUME"))
+            if hits:
+                self.driver.click(*hits[0])
+                time.sleep(1.2)
         self.capture("failure")
-        raise AssertionError("RESUME did not close the pause menu in the narrow canvas")
+        raise AssertionError("RESUME did not close the pause menu")
 
-    def pause_option(self, label, options, vertical):
+    def _camera_area(self, image):
+        x, y, w, h = desktop_buttons(*image.size, self.profile)["camera"]
+        return int(x) - 8, int(y) - 6, int(x + w) + 8, int(y + h) + 6
+
+    # ---- pause options ----------------------------------------------------
+    def pause_option(self, title, label, options):
+        """Click `label` in the pause-menu row headed `title`, then require it to show as selected.
+
+        The row is found from its heading and every option from its own label
+        pixels, so the check follows the current compact menu on any window size
+        and never relies on fixed coordinates. The accent fill of the chosen
+        cell must replace the previous selection.
+        """
         self.pause()
-        self.expect("RESUME")
-        w, h = self.capture().size
-        assert (w, h) == (1280, 720), "lighting interaction uses the 1280x720 reference viewport"
-        # The small stylised buttons can defeat OCR, especially inactive heads.
-        # Use the real pointer on the equal-width rows of this reference view.
-        panel = min(w * .84, h * 1.1)
-        start = (w - panel) / 2 + 19
-        end = (w + panel) / 2 - 31
-        slot = options.index(label) + .5
-        x = round(start + (end - start) * slot / len(options))
-        for attempt in range(2):
-            self.driver.click(x, round(h * vertical))
-            time.sleep(.55)
-            # On virtual X11 a queued resume can be rendered after the next
-            # click was submitted. Re-open once if the current frame is already driving.
-            frame = self.capture()
-            if list(text_points(frame, "RESUME")):
+        for attempt in range(4):
+            self.expect("RESUME")
+            _, hy = self.expect(title)
+            time.sleep(.3)
+            image = self.capture()
+            paused = find_text(image, "PAUSED")
+            centre = paused[0][0] if paused else image.width // 2
+            row = (max(centre - 240, 0), hy + 4, min(centre + 240, image.width), hy + 66)
+            cells = {name: find_text(image, name, row) for name in options}
+            missing = [name for name, hit in cells.items() if not hit]
+            if missing:
+                self.capture("failure")
+                raise AssertionError(f"Pause row {title!r} is missing options {missing}")
+            self.driver.click(*cells[label][0])
+            time.sleep(.7)
+            now = self.capture()
+            if not list(text_points(now, "RESUME")):
+                self.pause()  # a queued click resumed the game under slow software frames
+                continue
+            shares = {name: pink_fraction(now, (hit[0][0] - 24, hit[0][1] - 6, hit[0][0] + 24, hit[0][1] + 6))
+                      for name, hit in cells.items()}
+            if shares[label] > .35 and all(share < .15 for name, share in shares.items() if name != label):
                 self.resume()
-                return
-            self.expect("CAMERA")
-            if attempt == 0:
-                self.pause()
-                self.expect("RESUME")
+                return shares[label]
         self.capture("failure")
-        raise AssertionError(f"No stable pause menu while selecting {label}")
+        raise AssertionError(f"{label!r} did not become the selected {title!r} option: {shares}")
 
     def switch_time(self, label):
-        self.pause_option(label, ("DAWN", "DAY", "GOLDEN HOUR", "NIGHT"), .855)
+        return self.pause_option("TIME OF DAY", label, ("DAWN", "DAY", "GOLDEN HOUR", "NIGHT"))
 
     def switch_lamps(self, label):
-        self.pause_option(label, ("AUTO", "ON", "OFF"), .73)
+        return self.pause_option("VEHICLE LIGHTS", label, ("AUTO", "ON", "OFF"))
 
+    # ---- scripted sessions --------------------------------------------------
     def official(self):
         self.expect("WELCOME")
         self.capture("01-welcome")
         self.driver.type("PLATFORM QA")
         self.key("Enter")
-        self.select("DRIVE")
-        self.expect("YOUR RACE")
+        self.expect("NITRO WHEELZ PARK")
+        self.capture("01b-main-menu")
+        self.go("DRIVE", "YOUR RACE")
         self.capture("02-race-setup")
         self.expect("GOLDEN HOUR")
-        self.select("DRIVE")
-        self.expect("LAP")
+        self.go("DRIVE", "LAP")
         start = self.capture("03-circuit-top-down")
         self.key("w", 1.65)
         moved = self.capture("04-keyboard-throttle")
         delta = image_delta(start, moved, foreground(start))
         assert delta > 3, f"Throttle did not alter the circuit view: {delta}"
+        self.pause()
+        self.capture("04b-race-pause")
+        self.resume()
         self.key("r")
         self.pause()
         self.confirm("RESTART")
@@ -217,18 +399,47 @@ class RuntimeChecks:
         self.expect("NITRO WHEELZ PARK")
         self.verdict["official_throttle_delta"] = round(delta, 2)
 
+    def cycle_cameras(self):
+        """Mouse CAMERA and keyboard C through TOP-DOWN -> CHASE -> CHASE CLOSE -> TOP-DOWN, twice."""
+        views = {"TOP-DOWN": self.capture("05-park-top-down")}
+        deltas = {}
+        order = []
+
+        def step(trigger, expected, label):
+            if trigger == "mouse":
+                self.action(camera=True)
+            else:
+                self.key("c")
+            frame = self.capture(label)
+            previous = order[-1] if order else "TOP-DOWN"
+            change = image_delta(views[previous], frame, foreground(frame))
+            assert change > 8, f"{trigger} {expected} did not change the Park view from {previous}: {change}"
+            saved = self.camera_mode()
+            assert saved in (None, CAMERA_VIEWS.index(expected)), f"{expected}: camera preference holds {saved}"
+            deltas[f"{previous}>{expected}"] = round(change, 2)
+            views.setdefault(expected, frame)
+            order.append(expected)
+            return frame
+
+        step("mouse", "CHASE", "06-park-chase")
+        step("mouse", "CHASE CLOSE", "06b-park-chase-close")
+        back = step("key", "TOP-DOWN", "06c-park-top-down-again")
+        # The loop must return to the original top-down framing, not a new view.
+        returned = image_delta(views["TOP-DOWN"], back, foreground(back))
+        assert returned < min(deltas.values()), f"C did not return to the Top-down view: {returned} vs {deltas}"
+        step("key", "CHASE", "06d-key-chase")
+        step("key", "CHASE CLOSE", "06e-key-chase-close")
+        step("key", "TOP-DOWN", "06f-key-top-down")
+        close_vs_chase = image_delta(views["CHASE"], views["CHASE CLOSE"], foreground(views["CHASE"]))
+        assert close_vs_chase > 8, f"CHASE and CHASE CLOSE look the same: {close_vs_chase}"
+        self.verdict["camera_cycle_deltas"] = deltas
+        return deltas
+
     def park(self):
-        self.select("NITRO WHEELZ PARK")
-        self.select("FREE DRIVE")
-        self.expect("CAMERA")
-        before = self.capture("05-park-top-down")
-        self.action(camera=True)
-        chase = self.capture("06-park-chase")
-        delta = image_delta(before, chase, foreground(before))
-        assert delta > 8, f"Camera click did not switch the Park view: {delta}"
-        self.key("c")
-        down = self.capture()
-        assert image_delta(down, chase, foreground(down)) > 8, "Keyboard C did not return to Top-down"
+        self.go("NITRO WHEELZ PARK", "FREE DRIVE")
+        self.go("FREE DRIVE", "CAMERA")
+        deltas = self.cycle_cameras()
+        delta = deltas["TOP-DOWN>CHASE"]
         self.key("Escape")
         self.expect("PAUSED")
         self.resume()
@@ -249,6 +460,7 @@ class RuntimeChecks:
         assert lamp_gain(manual, off) > 80, "Manual ON did not relight asphalt"
         self.switch_lamps("AUTO")
         self.action(camera=True)
+        assert self.camera_mode() in (None, 1), "Mouse CAMERA from TOP-DOWN must select CHASE"
         self.capture("11-night-chase-position")
         self.switch_time("DAY")
         self.switch_lamps("OFF")

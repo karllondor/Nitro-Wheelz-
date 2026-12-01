@@ -1,0 +1,45 @@
+{
+  "official_throttle_delta": 23.13,
+  "camera_cycle_deltas": {
+    "TOP-DOWN>CHASE": 16.92,
+    "CHASE>CHASE CLOSE": 12.23,
+    "CHASE CLOSE>TOP-DOWN": 14.9
+  },
+  "preset_transition_deltas": [
+    53.5,
+    36.3,
+    27.49
+  ],
+  "park_camera_delta": 16.92,
+  "night_beam_pixels_gain": 15487,
+  "red_pixels_released_handbrake_combined_brake": [
+    2488,
+    2584,
+    2592,
+    2561
+  ],
+  "rear_lens_red_excess": [
+    [
+      49.46,
+      48.87
+    ],
+    [
+      143.36,
+      133.93
+    ],
+    [
+      149.94,
+      140.18
+    ],
+    [
+      163.3,
+      160.62
+    ]
+  ],
+  "mixed_runtime_engine_samples": {
+    "median_ms": 45.45,
+    "p95_ms": 52.63,
+    "fps_from_median": 22.0,
+    "samples": 25
+  }
+}
