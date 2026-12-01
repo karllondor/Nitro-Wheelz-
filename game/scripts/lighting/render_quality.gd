@@ -223,7 +223,9 @@ static func apply_global(s: Dictionary, viewport: Viewport) -> void:
         overrides["super_scales"] = [float(s.trial_scale_allowed)] if float(s.trial_scale_allowed) > 1.0 else []
         overrides["super_budget"] = 8.4e6
         overrides["max_render_side"] = int(s.trial_max_side)
-        overrides["pixel_budget"] = 0.0
+        overrides["pixel_budget"] = float(s.pixel_budget) if str(s.platform).begins_with("web") else 0.0
+        if str(s.platform).begins_with("web"):
+            overrides["pixel_budget"] = minf(2.1e6, float(s.pixel_budget)) if float(s.pixel_budget) > 0.0 else 2.1e6
     IQ.apply_profile(viewport, int(s.resolved_id), str(s.platform), overrides)
     s["msaa"] = int(viewport.msaa_3d)
     s["render_scale"] = viewport.scaling_3d_scale

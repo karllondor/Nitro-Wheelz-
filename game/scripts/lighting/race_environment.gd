@@ -301,7 +301,7 @@ func render_diag_text() -> String:
     var line := "RENDER %s  atlas %s/%s submitted" % [label, _cfg.get("atlas_submitted_px", "?"), _cfg.get("atlas_requested_px", "?")]
     line += "\n3D %dx%d  scale %.2f  AA %dx req." % [int(pixels.x*scale), int(pixels.y*scale), scale, RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
     if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
-        line += "\nATLAS / TRIAL FALLBACK (see NITRO_RENDER)"
+        line += "\nFALLBACK: " + str(_cfg.get("atlas_fallback_reason","")).substr(0,72)
     return line
 
 static func tree_shadows() -> bool:

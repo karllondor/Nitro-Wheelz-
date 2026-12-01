@@ -29,7 +29,14 @@ func _run() -> void:
             names.append("RESET TRAINING OBJECTS")
             expected.append("reset")
         for i in names.size():
-            var button := menu.find_child(names[i],true,false) as Button
+            var button: Button = null
+            for child in menu.find_children("*","Button",true,false):
+                var candidate := child as Button
+                # Godot sanitises slash characters in node names. The visible
+                # GARAGE / MENU label is authoritative, as are the other IDs.
+                if str(candidate.name) == names[i] or candidate.text == names[i]:
+                    button = candidate
+                    break
             _check(button != null and not button.disabled,"visible enabled "+names[i])
             if button == null:
                 continue
