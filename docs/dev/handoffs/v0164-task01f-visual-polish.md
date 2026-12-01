@@ -17,9 +17,9 @@ The production asphalt now shows a subdued metre-scale variation and a finer min
 
 ## Materials and lighting
 
-- **Asphalt.** The 256 px source has RGB standard deviations of 0.75, 0.97 and 0.98 on a 0–255 scale. The road shader retains its anisotropic pavement sample and its world UVs. Two continuous noise fields add aggregate at 1 m and 19 cm spacing in the 7 m tile. The pixel footprint fades both bands toward their mean as they recede. A brighter, slightly cooler binder lifts the road out of the black rubber. The shader still samples just one texture. There are no new texture assets.
+- **Asphalt.** The 256 px source has RGB standard deviations of 0.75, 0.97 and 0.98 on a 0–255 scale. The road shader retains its anisotropic pavement sample and its world UVs. Two continuous noise fields add aggregate at 1 m and 19 cm spacing in the 7 m tile. The pixel footprint fades both bands toward their mean as they recede. A brighter, slightly cooler binder lifts the road out of the black rubber. The shader still samples just one texture. The training pad and site asphalt also use this existing shader. There are no new texture assets.
 - **Scoring paint and rubber.** Drift zones and centre dashes share the road shader and sample white. The surface treatment has zero weight there. The existing slope normals, receiver lighting function, paint lift and tyre ribbon geometry remain in use. In the fixed Fuji scoring-paint region every RGB pixel matched across revisions in all four presets. [Native crop measurements](v0164-task01f-evidence/matched/surfaces.csv)
-- **Environmental colour.** Both generated race environments use `terrain_ground.gdshader`. Its new tint targets green-dominant terrain before the city, rock and snow finishing steps. The sampled Fuji DAY grass went from mean RGB 160/230/98 to 153/180/126. Existing terrain detail and shadows still modulate it. `park_verge.gdshader` serves the training plaza and `pavement_paint.gdshader` draws its approved logo. Neither supplies the circuit terrain or event markings. The source asphalt, slab texture, logos and art registry are intact.
+- **Environmental colour.** Both circuits and the other terrain-builder regions use the shared `terrain_ground.gdshader`. Its new tint targets green-dominant terrain before the city, rock and snow finishing steps. The sampled Fuji DAY grass went from mean RGB 160/230/98 to 153/180/126. Existing terrain detail and shadows still modulate it. `park_verge.gdshader` serves the training plaza and `pavement_paint.gdshader` draws its approved logo. Neither supplies the circuit terrain or event markings. The source asphalt, slab texture, logos and art registry are intact.
 - **Kerbs, concrete and sky light.** The base binds the kerbs and barrier walls as standard lit materials in the coordinator-owned environment script. The optional patch applies the daylight tint to those live material instances and restores their original albedo on preset changes. Golden Hour uses a less orange key and cooler ambient fill with the original sun angles and energies. The patch applies cleanly to the pinned base and was rendered in a separate copy. All eight DAWN and NIGHT optional stills exactly match the shader-only frames. [Patch](../integration/task01f-visual-hook.patch) · [Optional race captures](v0164-task01f-evidence/optional/)
 
 ## What the captures establish
@@ -34,7 +34,16 @@ The production asphalt now shows a subdued metre-scale variation and a finer min
 
 ## Cost and verification
 
-The first 20-frame pass put the median of the 16 per-view medians at 245.5 ms on the base and 308.0 ms with the shaders. Individual views moved in both directions. This is a software-renderer wall-time regression in the initial sweep. The repeat harness swaps the two shader sources in one loaded race and alternates their order to test how much of the difference repeats. [Full matrix](v0164-task01f-evidence/matched/cost.csv)
+**FAIL for software frame-time parity in three of four repeated views.** Draw calls, primitives and reported texture allocation held steady. In the initial 16-view sweep, the median of the per-view median frame intervals rose from 245.5 to 308.0 ms. The repeat ran both versions in the same loaded scene, in ABBA then BAAB order. Each batch used ten warm-up frames and twenty timed frames. The table gives the median of four batch medians for wall time and, separately, the median of the four batch-average renderer timings. The latter comes from Mesa's GPU timer running on the CPU. [Initial sweep](v0164-task01f-evidence/matched/cost.csv) · [All 32 repeat batches](v0164-task01f-evidence/data/repeated-cost.csv)
+
+| Track and view | Base frame ms | Branch frame ms | Change | Mesa render ms, base → branch |
+| --- | ---: | ---: | ---: | ---: |
+| Fuji CHASE · Golden Hour | 378.9 | 418.8 | +10.5% | 418.8 → 397.1 |
+| Fuji TOP · Night | 119.8 | 126.7 | +5.8% | 111.9 → 115.3 |
+| Touge CHASE · Golden Hour | 306.4 | 320.3 | +4.6% | 318.0 → 343.3 |
+| Touge TOP · Night | 122.7 | 120.7 | −1.7% | 116.0 → 117.2 |
+
+The widest repeat increase was Fuji CHASE. Its individual base batch medians ranged from 288 to 502 ms and its branch batches from 357 to 462 ms. Device GPU cost and frame pacing still need measurement before accepting the trade-off for integration.
 
 **PASS** for pinned import, the complete local Godot check script (85 import/test stages and the race, Park and damage two-peer runs), eight Python foundation tests, and the approved-art gate against both the dispatched SHA and `origin/main`. The headless suite exited successfully and logged ObjectDB shutdown warnings. All eleven receiver checks ran on real GL in addition to the headless suite. [Godot log](v0164-task01f-evidence/data/godot-checks.log) · [Foundation and patch checks](v0164-task01f-evidence/data/foundation.txt) · [Capture verification](v0164-task01f-evidence/data/verification.txt)
 
