@@ -71,10 +71,10 @@ static func is_flat_layer(mesh: MeshInstance3D) -> bool:
 ## shadow-pass casters). Measured 01C scene, 4096: car edge 7.39 -> 2.68 px, barrier
 ## 22.57 -> 7.16 px, same frame cost (docs/dev/handoffs/v0164-task01r-opus-rendering-challenge.md).
 ## The price is a texel-density step at the split instead of a blend. LOW/MEDIUM keep
-## the blend (owner-approved Android default look) until a phone A/B decides. The flag
-## applies to the perspective chase cameras only (split_blend): in the orthographic
-## top-down view the split lies beyond all visible ground, the coarse share at the car is
-## smaller and the measured crawl got worse unblended, so top-down keeps the blend.
+## the blend (owner-approved Android default look) until a phone A/B decides. split_blend()
+## applies the flag per camera: chase cameras follow it; the orthographic top-down view
+## keeps the blend while its second cascade is comparable (Club/Pro events) and drops it
+## when that cascade is far coarser (practice races and the Park, 4000 m far plane).
 const PROFILES := {
     Profile.LOW: {"atlas": 2048, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 70.0, "fade": 0.8, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,

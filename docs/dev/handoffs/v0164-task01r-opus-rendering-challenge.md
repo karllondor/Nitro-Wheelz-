@@ -284,7 +284,8 @@ Later, and separately, a **desktop Forward+ build** is the most promising altern
 | `production_lighting_test` | **FAIL at first, then PASS.** Its chase check hard-coded `blend_splits == true` and measured the second cascade from the lens. It now expects the split rule and measures an unblended cascade from the split. Negative control (old blended-slice fit with the chase unblended): **FAIL as intended**, the second cascade drifts 157.0 → 158.3 m while zooming. The unmodified test still passes on the base. |
 | `tools/check_project.py` against the 01B base and against `origin/main` | **PASS** (Godot/Android items NOT RUN there) |
 | Python: 8 foundation and 14 release-channel unit tests | **PASS** |
-| Full `tools/run_godot_checks.sh` suite | **NOT RUN** locally; the hosted Godot workflow on the draft PR is the record |
+| Full `tools/run_godot_checks.sh` suite, local, pinned 4.7.2, code of `3ae8215` (a later commit only rewords a comment) | **PASS**: 82 specs plus the two-process network rounds, exit 0, no failure, no process killed after its PASS line |
+| Hosted CI on draft PR #88 at `3ae8215` | **PASS**, all five workflows: [Foundation](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46669627010), [Godot pinned import and smoke](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46669627067), [Android debug build](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46669627023), [Linux/Windows desktop](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46669627001), [Web export and browser runtime](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46669627466). Software renderers only; not device acceptance. |
 | Android device, hardware WebGL2, Windows GPU, Linux GPU, device motion, first-camera-switch hitch on a phone | **NOT RUN** |
 
 ## 10. Recommendation to the Technical Lead
@@ -308,3 +309,31 @@ Later, and separately, a **desktop Forward+ build** is the most promising altern
 * **Tests:** `game/tests/render_quality_test.gd` (blend and split-rule assertions, blend-aware fit check), `game/tests/production_lighting_test.gd` (blend-aware chase cascade check) and the new `game/tests/task01r_shadow_capture.gd` (+ `.uid`).
 * **Evidence:** this handoff and `docs/dev/handoffs/v0164-task01r-evidence/`.
 * **Not touched:** receivers, assets, UI, workflows, project settings, version, CHANGELOG / HANDOFF / QA matrix, WORK_STATE, other agents' branches.
+
+## Handoff template (docs/dev/HANDOFF_TEMPLATE.md)
+
+```text
+ISSUE / CLAIM / OWNER: Task 01R (owner-dispatched rendering challenge), refs #48. No issue comment or claim was
+  posted; the brief assigned the branch. Owner Karll; Technical Lead integrates.
+MODEL / TOOL VERSIONS: Claude Opus 5.5 (claude-opus-5-5), session effort record xhigh (High requested); Claude Code
+  2.1.333; Godot 4.7.2.stable.official.ed1daf0bf; Mesa 25.2.8 llvmpipe; Python 3 with NumPy 2.5.3, Pillow 13.0.0.
+BASE BRANCH + SHA: fix/v0164-shadow-receivers @ c7e1ebcb96659e44da8bee48c31e1bb0d998f06a (01B, PR #83)
+WORK BRANCH + HEAD SHA: experiment/v0164-opus-rendering-challenge; final candidate code 8e33cac; see PR #88 for the head.
+OTHER OPEN PRs REVIEWED: #83, #84, #85, #86 (read only; #86 PROFILES conflicts textually, #85 hook applies cleanly);
+  #15, #30, #32, #35, #36, #38 touch no file changed here.
+PATHS TOUCHED: game/scripts/lighting/{render_quality,race_environment}.gd, game/tests/{render_quality_test,
+  production_lighting_test,task01r_shadow_capture}.gd (+ .uid), this handoff and its evidence folder.
+PATHS NOT TOUCHED: receivers, assets, UI, workflows, project.godot, VERSION, CHANGELOG, HANDOFF.md, QA matrix, WORK_STATE.
+WHY THIS FIX / USER EVIDENCE: owner v0.1.63 stills (stepped/smeared car shadows) and the brief's HIGH/ULTRA goal;
+  root cause in scene.glsl PSSM2 blend from depth 0 (section 1).
+IMPLEMENTATION + EXACT FILE/FUNCTION: render_quality.gd PROFILES.blend, split_blend(), fit_perspective(), describe();
+  race_environment.gd fit_shadows() + _set_blend().
+TESTS: PASS / FAIL / NOT RUN: section 9.
+ANDROID / WEB / DESKTOP DEVICE PROOF: NOT RUN (software GL only).
+APP VERSION / ARTIFACT LINK: none; v0.1.63 stamp unchanged, no APK.
+REGRESSION RISKS / APPROVED LOOK & CONTROLS PRESERVED: LOW/MEDIUM and event top-down byte-identical to the base;
+  risks: split step ~32 m ahead in chase, first-camera-switch shader compile, crisper texel staircase.
+WHAT REMAINS / WHY: device A/B and motion, automatic tier qualification, camera-aware top-down fit, MEDIUM decision
+  for practice/Park top-down (owner approval).
+NEXT SAFE ACTION FOR THE NEXT AGENT: section 10, items 1, 2 and 5.
+```
