@@ -6,7 +6,9 @@ Needs Pillow and tesseract, so it runs in the desktop export job next to the run
 """
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -98,6 +100,112 @@ class LayoutMetricTests(unittest.TestCase):
                      "var pause_r := Rect2(w-edge-button_w,edge,button_w,button_h)",
                      "var camera_r := Rect2(pause_r.position.x-gap-camera_w,edge,camera_w,button_h)"):
             self.assertIn(line, source, f"hud_style.gd changed: {line}")
+
+
+class ConfirmationTests(unittest.TestCase):
+    """Two-press UI contract with dropped input and a real expiry deadline.
+
+    Image matching is separately covered above. This fixture models the UI's
+    response, including a HUD label visible through pause, without a browser or
+    real sleeps. Pointer acceptance, not the helper's loop, drives navigation.
+    """
+
+    def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
+                         moved_prompt=False, destination="NITRO WHEELZ PARK"):
+        clock = [0.0]
+
+        def advance(seconds):
+            clock[0] += seconds
+
+        class Driver:
+            armed = None
+            left = False
+            clicks = 0
+            expired = False
+
+            def image(self):
+                advance(.06)
+                if expire_once and self.armed is not None and not self.expired:
+                    advance(2.6)
+                    self.expired = True
+                if self.armed is not None and clock[0]-self.armed >= 2.5:
+                    self.armed = None
+                image = Image.new("RGB", (1280, 720))
+                image.info["state"] = "arrived" if self.left else "armed" if self.armed is not None else "unarmed"
+                return image
+
+            def click(self, x, y):
+                advance(.05)
+                self.clicks += 1
+                if self.clicks in drops:
+                    return
+                expected_x = 690 if moved_prompt and self.armed is not None else 640
+                if (x, y) != (expected_x, 378):
+                    return  # a stale coordinate cannot press the moved control
+                if self.armed is not None and clock[0]-self.armed < 2.5:
+                    self.armed = None
+                    if not broken:
+                        self.left = True
+                else:
+                    self.armed = clock[0]
+
+        def readings(image, target, area=None):
+            advance(.04)
+            state = image.info["state"]
+            if target == "PAUSED":
+                return [(640, 238)] if state != "arrived" else []
+            if target == "GARAGE MENU":
+                return [(640, 378)] if state == "unarmed" else []
+            if target == "TAP AGAIN TO LEAVE THE RUN":
+                return [(690 if moved_prompt else 640, 378)] if state == "armed" else []
+            if target == destination:
+                # LAP is already in the HUD behind the pause overlay.
+                return [(40, 60)] if state == "arrived" or destination == "LAP" else []
+            return []
+
+        driver = Driver()
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.object(qa.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(qa.time, "sleep", side_effect=advance), \
+                patch.object(qa, "text_points", side_effect=readings):
+            checks = qa.RuntimeChecks(driver, Path(directory), "web")
+            if broken:
+                with self.assertRaisesRegex(AssertionError, "with pause closed"):
+                    checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=5)
+                self.assertFalse(driver.left)
+                self.assertEqual(checks.verdict["confirmations"][0]["status"], "FAIL")
+                self.assertLess(clock[0], 6, "broken navigation must fail within the finite deadline")
+                self.assertTrue((Path(directory) / "qa_summary.json").exists())
+            else:
+                checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=8)
+                self.assertTrue(driver.left)
+                self.assertEqual(checks.verdict["confirmations"][0]["status"], "PASS")
+                self.assertTrue((Path(directory) / "confirm-garage-menu-armed.png").exists())
+            return driver.clicks, checks.verdict
+
+    def test_recovers_when_first_click_is_dropped(self):
+        clicks, _ = self.run_confirmation(drops=(1,))
+        self.assertEqual(clicks, 3)
+
+    def test_recovers_when_confirmation_click_is_dropped(self):
+        clicks, _ = self.run_confirmation(drops=(2,))
+        self.assertEqual(clicks, 3)
+
+    def test_rearms_after_confirmation_expires(self):
+        clicks, report = self.run_confirmation(expire_once=True)
+        self.assertEqual(clicks, 3)
+        self.assertEqual([e["state"] for e in report["confirmations"][0]["events"]],
+                         ["unarmed", "unarmed", "armed"])
+
+    def test_reacquires_the_changed_prompt_position(self):
+        clicks, _ = self.run_confirmation(moved_prompt=True)
+        self.assertEqual(clicks, 2)
+
+    def test_broken_navigation_cannot_pass(self):
+        self.run_confirmation(broken=True)
+
+    def test_hud_behind_pause_cannot_satisfy_arrival(self):
+        self.run_confirmation(broken=True, destination="LAP")
 
 
 if __name__ == "__main__":
