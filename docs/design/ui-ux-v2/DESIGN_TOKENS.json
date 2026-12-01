@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "status": "proposed",
+  "direction": "Underground Motorsport",
+  "base_viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "colors": {
+    "carbon": "#10121B",
+    "panel": "#191C28",
+    "graphite": "#292D38",
+    "brand": "#8438F5",
+    "action": "#FF8200",
+    "action_fill": "#63300C",
+    "reward": "#FFC542",
+    "text": "#F8F9FC",
+    "muted": "#C0C6D2",
+    "disabled": "#9299AB",
+    "danger": "#E95555",
+    "border": "#535968"
+  },
+  "typography": {
+    "display_family": "Exo 2 ExtraBold Italic",
+    "label_family": "Exo 2 SemiBold Italic",
+    "title": 36,
+    "section": 26,
+    "data": 24,
+    "button": 20,
+    "body": 16,
+    "label": 14,
+    "min_secondary": 13,
+    "body_upright": "proposal; verify available font"
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48
+  ],
+  "radius": {
+    "panel": 12,
+    "control": 8
+  },
+  "border": {
+    "default": 1,
+    "focus": 3
+  },
+  "touch": {
+    "minimum_dp": 48,
+    "gap_dp": 8,
+    "safe_area": "platform insets + layout padding"
+  },
+  "desktop": {
+    "aspect": "16:9",
+    "row_height_min": 36,
+    "row_height_max": 44
+  },
+  "mobile": {
+    "orientation": "landscape",
+    "target_aspects": [
+      "19.5:9",
+      "20:9",
+      "16:9"
+    ]
+  },
+  "states": {
+    "default": {
+      "fill": "#222633",
+      "edge": "#606879"
+    },
+    "selected": {
+      "fill": "#63300C",
+      "edge": "#FF8200"
+    },
+    "pressed": {
+      "face_offset_units": 2,
+      "hitbox_moves": false
+    },
+    "focused": {
+      "edge": "#F8F9FC",
+      "width": 3
+    },
+    "disabled": {
+      "fill": "#191C25",
+      "edge": "#343846",
+      "text": "#9299AB"
+    },
+    "danger": {
+      "edge": "#E95555"
+    }
+  },
+  "motion": {
+    "input_ms": [
+      80,
+      120
+    ],
+    "transition_ms": [
+      150,
+      200
+    ],
+    "reduced_motion": "proposed"
+  },
+  "handbrake": {
+    "activation": "hold, binary, pointer ID capture",
+    "pressed_visual_travel_fraction": 0.06,
+    "hitbox_moves": false
+  },
+  "assets": {
+    "logo": "game/assets/brand/nitro_wheelz_logo.svg",
+    "fonts": "game/assets/fonts/",
+    "respect_locked_assets": true
+  }
+}
