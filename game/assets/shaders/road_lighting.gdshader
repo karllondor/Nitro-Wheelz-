@@ -5,8 +5,37 @@ render_mode cull_disabled, specular_disabled;
 
 uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
+// Four neighbouring mineral samples per cell. Integer hashing keeps the pattern
+// anchored at negative track coordinates too. No noise textures or extra passes.
+float aggregate(vec2 p) {
+    uvec2 cell = uvec2(ivec2(floor(p)));
+    uvec4 h = (cell.x + uvec4(0u, 1u, 0u, 1u)) * 1597334677u
+            ^ (cell.y + uvec4(0u, 0u, 1u, 1u)) * 3812015801u;
+    h ^= h >> uvec4(16u);
+    h *= 2246822519u;
+    h ^= h >> uvec4(13u);
+    vec4 corners = vec4(h >> uvec4(24u)) / 255.0 - 0.5;
+    vec2 f = fract(p);
+    vec2 w = f * f * (3.0 - 2.0 * f);
+    return mix(mix(corners.x, corners.y, w.x), mix(corners.z, corners.w, w.x), w.y);
+}
+
 void fragment() {
-    ALBEDO = texture(pavement, UV).rgb * COLOR.rgb;
+    vec3 surface = texture(pavement, UV).rgb;
+    vec2 footprint = fwidth(UV);
+    // The same shader receives drift zones and dashes. Their unbound sampler
+    // is white. Weight from the sampled binder leaves that white exactly alone.
+    float binder = 1.0 - smoothstep(0.45, 0.9, surface.g);
+    if (binder > 0.0) {
+        // Track UVs repeat every 7 m. Two scales read as broad compaction and
+        // fine exposed stones. Fade each to its mean before it goes subpixel.
+        float span = max(footprint.x, footprint.y);
+        float coarse = aggregate(UV * 7.0) * (1.0 - smoothstep(0.25, 0.75, span * 7.0));
+        float grit = aggregate(UV * 37.0) * (1.0 - smoothstep(0.25, 0.75, span * 37.0));
+        vec3 mineral = surface * vec3(1.12, 1.16, 1.16) * (1.0 + 0.12 * coarse + 0.25 * grit);
+        surface = mix(surface, mineral, binder);
+    }
+    ALBEDO = surface * COLOR.rgb;
     ROUGHNESS = 0.96;
 }
 

@@ -116,6 +116,11 @@ void fragment() {
 	float b = texture(detail, wpos.xz / 9.0).r;
 	float m = texture(detail, wpos.xz / 330.0 + vec2(0.37, 0.11)).r;
 	vec3 col = COLOR.rgb;
+	// The yellow-green ground can outshine the road in direct sun. Pull
+	// vegetation toward sage, preserving the baked soil, rock and snow hues.
+	float grass = smoothstep(0.015, 0.10, col.g - col.b) * smoothstep(0.0, 0.06, col.g - col.r);
+	float green_luma = dot(col, vec3(0.299, 0.587, 0.114));
+	col = mix(col, mix(col, vec3(green_luma), 0.33) * vec3(0.90, 0.84, 0.96), grass);
 	// Large-scale variation (meadows, patches).
 	col *= 1.0 - macro_strength * 0.5 + macro_strength * m;
 	// Rock strata on steep faces: bands along height, broken by noise.

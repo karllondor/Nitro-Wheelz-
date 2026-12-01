@@ -1,0 +1,28 @@
+--- a/game/scripts/lighting/race_environment.gd
++++ b/game/scripts/lighting/race_environment.gd
+@@ -39,4 +39,4 @@
+     TIME.Preset.GOLDEN_HOUR: {
+-        "angle": Vector2(-17, -64), "sun": Color("#ffb870"), "energy": 1.03,
+-        "ambient": Color("#d5bcab"), "ambient_energy": 0.57,
++        "angle": Vector2(-17, -64), "sun": Color("#ffc58b"), "energy": 1.03,
++        "ambient": Color("#c8c0bc"), "ambient_energy": 0.57,
+         "sky": Color("#675f8a"), "horizon": Color("#e2a06e"), "haze": Color("#ac816f"),
+@@ -449,5 +449,9 @@
+             responsive = lit
+-        _surface_states.append({"mesh": mesh, "index": index,
++        var entry := {"mesh": mesh, "index": index,
+             "override": mesh.get_surface_override_material(index) if index >= 0 else original,
+-            "responsive": responsive, "road": road})
++            "responsive": responsive, "road": road}
++        if responsive is StandardMaterial3D and mesh.name in ["Blue white kerbs", "Walls from Track DNA edges"]:
++            entry.base_color = responsive.albedo_color
++            entry.day_tint = Color(0.82, 0.82, 0.82) if mesh.name == "Blue white kerbs" else Color(0.92, 0.94, 0.96)
++        _surface_states.append(entry)
+
+@@ -513,2 +517,6 @@
+     for entry in _surface_states:
++        # Reserve highlight headroom under the hotter DAY sun. Restore the
++        # authored albedo for the other looks, including the NIGHT low beams.
++        if change_preset and entry.has("day_tint"):
++            entry.responsive.albedo_color = entry.base_color * entry.day_tint if day else entry.base_color
+         # DAY needs the same shadow-receiving materials as the other presets.
