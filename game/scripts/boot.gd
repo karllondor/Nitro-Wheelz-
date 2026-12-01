@@ -2,6 +2,9 @@ extends Control
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const LIGHTING_SELECTOR = preload("res://scripts/ui/lighting_selector.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+const NW_THEME = preload("res://scripts/ui/v2/nw_theme.gd")
+const NW_TOKENS = preload("res://scripts/ui/v2/nw_tokens.gd")
+const NW_MENU_ART = preload("res://assets/brand/loading_screen.jpg")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
 const DNA = preload("res://scripts/world/track_dna.gd")
 const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
@@ -59,6 +62,9 @@ var page: VBoxContainer
 var page_scroll: NitroTouchScroll
 var footer: HBoxContainer
 var _column: VBoxContainer
+var _dashboard: HBoxContainer
+var _hero: TextureRect
+var _background: ColorRect
 var _logo: TextureRect
 var page_name: String = ""
 var status_label: Label
@@ -84,7 +90,9 @@ func _ready() -> void:
     var portrait: bool = s.y > s.x
     theme = _make_theme()
     var background := ColorRect.new()
+    _background = background
     background.color = Color(0.016,0.014,0.024)
+    background.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(background)
     background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var center := CenterContainer.new()
@@ -96,7 +104,20 @@ func _ready() -> void:
     if compact:
         column.custom_minimum_size = Vector2(float(mm["column_w"]),0)
     column.add_theme_constant_override("separation",int(12*ui_unit))
-    center.add_child(column)
+    _dashboard = HBoxContainer.new()
+    _dashboard.name = "UI V2 Dashboard"
+    _dashboard.alignment = BoxContainer.ALIGNMENT_CENTER
+    center.add_child(_dashboard)
+    _hero = TextureRect.new()
+    _hero.name = "UI V2 Hero"
+    _hero.texture = NW_MENU_ART
+    _hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    _hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    _hero.clip_contents = true
+    _hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _hero.hide()
+    _dashboard.add_child(_hero)
+    _dashboard.add_child(column)
     # Brand artwork derived from user-supplied graffiti logo.
     var logo := TextureRect.new()
     logo.name = "Nitro Wheelz Graffiti Crown Logo"
@@ -144,8 +165,7 @@ func _ready() -> void:
         start = "welcome"
     show_page(start)
     # A resizable desktop window / browser tab: rebuild the menu with the metrics of the new size.
-    if compact:
-        get_viewport().size_changed.connect(_queue_relayout)
+    get_viewport().size_changed.connect(_queue_relayout)
     if OS.has_feature("debug") and OS.has_feature("android") and FileAccess.file_exists("user://qa-workshop.once"):
         DirAccess.remove_absolute("user://qa-workshop.once")
         get_tree().root.add_child.call_deferred(preload("res://tests/android_workshop_capture.gd").new())
@@ -170,7 +190,12 @@ func _ready() -> void:
         DirAccess.remove_absolute("user://qa-uxrescue.once")
         get_tree().root.add_child.call_deferred(load("res://tests/android_ux_checks.gd").new())
 
+func _is_v2_page() -> bool:
+    return page_name in ["main","setup"]
+
 func _make_theme() -> Theme:
+    if _is_v2_page():
+        return NW_THEME.build(ui_unit)
     return STYLE.desktop_theme(ui_unit) if compact else STYLE.screen_theme(ui_unit)
 
 func _queue_relayout() -> void:
@@ -196,12 +221,32 @@ func _relayout() -> void:
 
 ## Compact layout: how wide the page column is and how large the logo is for the page being shown.
 func _apply_page_layout(which: String) -> void:
-    if not compact:
-        return
-    var key: String = "wide_w" if ["drive","dev","profile","track_trash"].has(which) else ("panel_w" if which == "setup" else "column_w")
-    _column.custom_minimum_size.x = float(mm[key])
-    var lh: float = float(mm["logo_h"])*(1.0 if (which == "main" or which == "welcome") else (0.42 if which == "dev" else 0.58))
-    _logo.custom_minimum_size = Vector2(lh*2.6,lh)
+    var s: Vector2 = get_viewport_rect().size
+    var portrait: bool = s.y > s.x
+    var z: float = STYLE.stretch_scale(get_viewport())
+    var preview: bool = which in ["main","setup"]
+    var wide: bool = preview and not portrait and s.x*z >= 960.0 and s.x/s.y >= 1.48
+    _background.color = NW_TOKENS.CARBON if preview else Color(0.016,0.014,0.024)
+    _dashboard.add_theme_constant_override("separation",roundi(24.0*ui_unit))
+    _hero.visible = wide
+    _hero.custom_minimum_size = Vector2(s.x*0.34,s.y*0.79) if wide else Vector2.ZERO
+    _column.add_theme_constant_override("separation",int(8*ui_unit) if preview and compact else int(12*ui_unit))
+    page.add_theme_constant_override("separation",int(8*ui_unit) if preview and compact else int(12*ui_unit))
+    if compact:
+        var key: String = "wide_w" if ["drive","dev","profile","track_trash"].has(which) else ("panel_w" if which == "setup" else "column_w")
+        _column.custom_minimum_size.x = float(mm[key])
+        var lh: float = float(mm["logo_h"])*(1.0 if (which == "main" or which == "welcome") else (0.42 if which == "dev" else 0.58))
+        _logo.custom_minimum_size = Vector2(lh*2.6,lh)
+    else:
+        _column.custom_minimum_size.x = s.x*(0.83 if portrait else 0.42)
+        _logo.custom_minimum_size = Vector2(s.x*0.70,s.y*(0.17 if portrait else 0.22))
+    if wide:
+        _column.custom_minimum_size.x = s.x*0.49
+        # Only one source artwork, no new viewport, shader or texture generation.
+        var logo_h: float = minf(s.y*0.115,96.0*ui_unit)
+        _logo.custom_minimum_size = Vector2(logo_h*2.6,logo_h)
+    _stamp.text = ("UI 2.0 PREVIEW  /  " if preview else "")+"NITRO WHEELZ v"+str(ProjectSettings.get_setting("application/config/version","unknown"))
+    _stamp.add_theme_color_override("font_color",NW_TOKENS.MUTED if preview else STYLE.DIM)
 
 func _clear_page() -> void:
     for holder in [page,footer]:
@@ -278,6 +323,7 @@ func disarm_exit() -> void:
 func show_page(which: String) -> void:
     _clear_page()
     page_name = which
+    theme = _make_theme()
     _apply_page_layout(which)
     page_scroll.scroll_vertical = 0
     match which:
@@ -307,6 +353,8 @@ func _main_page() -> void:
     _profile_chip()
     var drive: Button = _big("DRIVE",func(): show_page("setup"),true)
     drive.name = "DRIVE"
+    if compact:
+        _icon(drive,"play")
     _big("NITRO WHEELZ PARK",func(): show_page("park")).name = "PARK"
     _big("LOCAL MULTIPLAYER",func(): _go("res://scenes/multiplayer_lobby.tscn")).name = "LOCAL MULTIPLAYER"
     _big("GARAGE",func(): _open_garage("main")).name = "GARAGE"
@@ -1067,7 +1115,11 @@ func _big(caption: String, action: Callable, primary: bool = false) -> Button:
         b.custom_minimum_size.y = float(mm["two_line_h"] if two_lines else mm["button_h"])
         b.add_theme_font_size_override("font_size",int(float(mm["two_line_font"] if two_lines else mm["button_font"])))
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    STYLE.style_button(b,ui_unit,primary)
+    if _is_v2_page():
+        if primary:
+            b.theme_type_variation = NW_THEME.PRIMARY
+    else:
+        STYLE.style_button(b,ui_unit,primary)
     b.pressed.connect(action)
     (_into if _into != null else page).add_child(b)
     return b
@@ -1080,7 +1132,8 @@ func _small(caption: String, action: Callable) -> Button:
     if compact:
         b.custom_minimum_size = Vector2(120.0*ui_unit,float(mm["small_h"]))
         b.add_theme_font_size_override("font_size",int(float(mm["small_font"])))
-    STYLE.style_button(b,ui_unit)
+    if not _is_v2_page():
+        STYLE.style_button(b,ui_unit)
     b.pressed.connect(action)
     if caption.begins_with("◀"):
         # BACK sits in the footer under the scrolling page: always on screen, thumb size.
