@@ -314,7 +314,7 @@ func _pause_button(label: String) -> void:
     var button: Button = race.find_child(label,true,false)
     if not _check(button != null,"pause button "+label):
         return
-    button.pressed.emit()
+    # v0.1.64: one deliberate pause action; retain the exact shared revision and prop assertions.
     button.pressed.emit()
 
 var _progress_before: Dictionary = {}
