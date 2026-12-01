@@ -261,8 +261,9 @@ class RuntimeChecks:
 
         A successful input injection does not prove Godot accepted the click.
         The two-press prompt expires after 2.5 seconds, so reacquire the current
-        label after a dropped click or an expiry instead of clicking stale
-        coordinates twice. Small OCR crops keep observation inside that window.
+        label after a dropped click or an expiry. Dispatch an unarmed action's
+        two clicks without a screenshot/OCR cycle between them: observation on
+        software rendering can take longer than the entire confirmation window.
         The race HUD remains visible behind pause: an arrival label alone is
         not evidence that a restart or menu transition actually happened.
         """
@@ -303,9 +304,22 @@ class RuntimeChecks:
                 if not hits:
                     hits = list(text_points(image, button, area))
                 if hits and time.monotonic() < stop:
-                    self.driver.click(*hits[0])
-                    confirmed = confirmed or state == "armed"
+                    input_started = time.monotonic()
+                    if state == "unarmed":
+                        pair = getattr(self.driver, "confirm_pair", None)
+                        if pair is not None:
+                            pair(*hits[0])
+                        else:
+                            # Native driver: same two real presses, no image
+                            # readback or OCR inserted between them.
+                            self.driver.click(*hits[0])
+                            self.driver.click(*hits[0])
+                    else:
+                        self.driver.click(*hits[0])
+                    confirmed = True
                     record["events"].append({"state": state, "point": list(hits[0]),
+                                             "presses": 2 if state == "unarmed" else 1,
+                                             "input_s": round(time.monotonic()-input_started, 3),
                                              "elapsed_s": round(time.monotonic()-started, 3)})
                     if state == "armed" and not armed_saved:
                         image.save(self.output / f"confirm-{slug}-armed.png")

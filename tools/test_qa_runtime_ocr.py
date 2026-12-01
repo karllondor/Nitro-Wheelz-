@@ -112,7 +112,7 @@ class ConfirmationTests(unittest.TestCase):
 
     def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
                          moved_prompt=False, destination="NITRO WHEELZ PARK",
-                         miss_pause_heading=False, always_expire=False):
+                         miss_pause_heading=False, always_expire=False, observation_s=.06):
         clock = [0.0]
 
         def advance(seconds):
@@ -125,8 +125,8 @@ class ConfirmationTests(unittest.TestCase):
             expired = False
 
             def image(self):
-                advance(.06)
-                if self.armed is not None and (always_expire or expire_once and not self.expired):
+                advance(observation_s)
+                if self.armed is not None and expire_once and not self.expired:
                     advance(2.6)
                     self.expired = True
                 if self.armed is not None and clock[0]-self.armed >= 2.5:
@@ -136,7 +136,7 @@ class ConfirmationTests(unittest.TestCase):
                 return image
 
             def click(self, x, y):
-                advance(.05)
+                advance(2.6 if always_expire else .05)
                 self.clicks += 1
                 if self.clicks in drops:
                     return
@@ -185,10 +185,11 @@ class ConfirmationTests(unittest.TestCase):
                                 "broken navigation must fail within the deadline plus one slow observation")
                 self.assertTrue((Path(directory) / "qa_summary.json").exists())
             else:
-                checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=8)
+                checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination,
+                               timeout=30 if observation_s > 1 else 8)
                 self.assertTrue(driver.left)
                 self.assertEqual(checks.verdict["confirmations"][0]["status"], "PASS")
-                self.assertTrue((Path(directory) / "confirm-garage-menu-armed.png").exists())
+                self.assertTrue((Path(directory) / "confirm-garage-menu-arrived.png").exists())
             return driver.clicks, checks.verdict
 
     def test_recovers_when_first_click_is_dropped(self):
@@ -200,14 +201,14 @@ class ConfirmationTests(unittest.TestCase):
         self.assertEqual(clicks, 3)
 
     def test_rearms_after_confirmation_expires(self):
-        clicks, report = self.run_confirmation(expire_once=True)
-        self.assertEqual(clicks, 3)
+        clicks, report = self.run_confirmation(drops=(2,), expire_once=True)
+        self.assertEqual(clicks, 4)
         self.assertEqual([e["state"] for e in report["confirmations"][0]["events"]],
-                         ["unarmed", "unarmed", "armed"])
+                         ["unarmed", "unarmed"])
 
     def test_reacquires_the_changed_prompt_position(self):
         clicks, _ = self.run_confirmation(moved_prompt=True)
-        self.assertEqual(clicks, 2)
+        self.assertEqual(clicks, 3)  # recover the second press when the control moved
 
     def test_broken_navigation_cannot_pass(self):
         self.run_confirmation(broken=True)
@@ -221,8 +222,13 @@ class ConfirmationTests(unittest.TestCase):
     def test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed(self):
         self.run_confirmation(destination="LAP", miss_pause_heading=True)
 
-    def test_persistently_slow_observation_fails_instead_of_claiming_recovery(self):
+    def test_persistently_slow_input_fails_instead_of_claiming_recovery(self):
         self.run_confirmation(always_expire=True)
+
+    def test_slow_observation_is_kept_outside_the_confirmation_pair(self):
+        clicks, report = self.run_confirmation(observation_s=3.3)
+        self.assertEqual(clicks, 2)
+        self.assertEqual(report["confirmations"][0]["events"][0]["presses"], 2)
 
 
 if __name__ == "__main__":
