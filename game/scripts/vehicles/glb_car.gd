@@ -16,6 +16,18 @@ const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const WHEEL_NODES: Array[String] = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"]
 
+# The ordinary and split-bumper Ladas have distinct body meshes. Wheels and
+# detachable bumpers retain their own animated casters.
+const BODY_SHADOWS := {
+    "res://assets/cars/lada_2106/lada_2106.glb": {
+        1: "res://scripts/vehicles/shadow_meshes/red.res",
+        2: "res://scripts/vehicles/shadow_meshes/white.res",
+    },
+    "res://assets/cars/park_damage/white_lada.gltf": {
+        2: "res://scripts/vehicles/shadow_meshes/park_white.res",
+    },
+}
+
 var variant: String = ""
 var profile: Dictionary = {}
 var cosmetic: Dictionary = {}
@@ -53,8 +65,33 @@ func _ready() -> void:
     body.name = "Factory body"
     add_child(body)
     _convert_materials(body)
+    _install_body_shadow(model)
     _mount_wheels(model)
     _make_shadow(model)
+
+func _install_body_shadow(model: Dictionary) -> void:
+    var variants: Dictionary = BODY_SHADOWS.get(model.get("glb", ""), {})
+    if not variants.has(variant_slot):
+        return
+    var source := body.find_child("Lada_2106_Body", true, false) as MeshInstance3D
+    if source == null or not source.mesh is ArrayMesh or source.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+        return
+    var depth_mesh := load(variants[variant_slot]) as ArrayMesh
+    if depth_mesh == null:
+        return
+    var proxy := MeshInstance3D.new()
+    # The factory vertex shaders mask variants, so GLES3 bypasses ArrayMesh.shadow_mesh.
+    proxy.name = "Body shadow"
+    proxy.mesh = depth_mesh
+    for i in depth_mesh.get_surface_count():
+        var index := (source.mesh as ArrayMesh).surface_find_by_name(depth_mesh.surface_get_name(i))
+        if index == -1:
+            proxy.free()
+            return
+        proxy.set_surface_override_material(i, source.get_active_material(index))
+    proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+    source.add_child(proxy, false, Node.INTERNAL_MODE_BACK)
+    source.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 static func _scene(path: String) -> PackedScene:
     if not _scenes.has(path):
