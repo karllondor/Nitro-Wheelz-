@@ -141,6 +141,10 @@ static func stat_row(icon_name: String, title: String, value: String, tag: Strin
     row.add_child(icon(icon_name, L, 0.85, T.MUTED))
     var t := label(title, "NWCaps")
     t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    # the row never widens its panel: the title shrinks (ellipsis) before the value or the provenance tag
+    t.clip_text = true
+    t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    t.tooltip_text = title
     row.add_child(t)
     if tag != "":
         var g := label(tag, "NWSmall")
@@ -148,7 +152,7 @@ static func stat_row(icon_name: String, title: String, value: String, tag: Strin
         row.add_child(g)
     var v := label(value, "NWData")
     v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-    v.custom_minimum_size.x = 110.0 * float(L.u)
+    v.custom_minimum_size.x = 96.0 * float(L.u)
     row.add_child(v)
     return row
 

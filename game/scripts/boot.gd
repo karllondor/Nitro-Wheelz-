@@ -482,8 +482,13 @@ func _main_cards() -> Array:
     var park: Vector2i = DATA.park_progress()
     var c1: Button = _card_button("PARK",func(): show_page("park"))
     var b1: VBoxContainer = _card_body(c1)
-    b1.add_child(UI.caption("NITRO WHEELZ PARK",L,"cone"))
-    b1.add_child(UI.label("FREE DRIVE • TUTORIAL","NWBody"))
+    b1.add_child(UI.caption("OPEN PAVEMENT  •  LESSONS",L,"cone"))
+    # the title is the Park's name (runtime OCR checks click it); no second "DRIVE" caption on the main page
+    var pt := UI.label("NITRO WHEELZ PARK","NWBody")
+    pt.add_theme_font_override("font",T.FONT_BOLD)
+    pt.add_theme_font_size_override("font_size",roundi(T.BUTTON*u))
+    pt.clip_text = true
+    b1.add_child(pt)
     var prog := UI.hbox(10.0*u)
     var m: Control = UI.meter(float(park.x)/maxf(1.0,float(park.y)),L)
     m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
