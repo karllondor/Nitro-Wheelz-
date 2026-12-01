@@ -3,6 +3,9 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
+// QA A/B: retain the original material response when polish is disabled.
+global uniform bool nitro_surface_polish;
+
 uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
 // Four neighbouring mineral samples per cell. Integer hashing keeps the pattern
@@ -26,7 +29,7 @@ void fragment() {
     // The same shader receives drift zones and dashes. Their unbound sampler
     // is white. Weight from the sampled binder leaves that white exactly alone.
     float binder = 1.0 - smoothstep(0.45, 0.9, surface.g);
-    if (binder > 0.0) {
+    if (nitro_surface_polish && binder > 0.0) {
         // Track UVs repeat every 7 m. Two scales read as broad compaction and
         // fine exposed stones. Fade each to its mean before it goes subpixel.
         float span = max(footprint.x, footprint.y);

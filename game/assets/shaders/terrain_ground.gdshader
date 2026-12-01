@@ -15,6 +15,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+global uniform bool nitro_surface_polish;
+
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
 uniform float detail_strength : hint_range(0.0, 1.0) = 0.36;
 uniform float macro_strength : hint_range(0.0, 1.0) = 0.22;
@@ -118,9 +120,11 @@ void fragment() {
 	vec3 col = COLOR.rgb;
 	// The yellow-green ground can outshine the road in direct sun. Pull
 	// vegetation toward sage, preserving the baked soil, rock and snow hues.
-	float grass = smoothstep(0.015, 0.10, col.g - col.b) * smoothstep(0.0, 0.06, col.g - col.r);
-	float green_luma = dot(col, vec3(0.299, 0.587, 0.114));
-	col = mix(col, mix(col, vec3(green_luma), 0.33) * vec3(0.90, 0.84, 0.96), grass);
+	if (nitro_surface_polish) {
+		float grass = smoothstep(0.015, 0.10, col.g - col.b) * smoothstep(0.0, 0.06, col.g - col.r);
+		float green_luma = dot(col, vec3(0.299, 0.587, 0.114));
+		col = mix(col, mix(col, vec3(green_luma), 0.33) * vec3(0.90, 0.84, 0.96), grass);
+	}
 	// Large-scale variation (meadows, patches).
 	col *= 1.0 - macro_strength * 0.5 + macro_strength * m;
 	// Rock strata on steep faces: bands along height, broken by noise.

@@ -4,6 +4,8 @@
 - Camera-aware cascade blending and qualification limits; explicit one-race LAB 4096, 8192, 16384 and supersampling 150/200% modes with safe fallback.
 - Native image quality for explicit HIGH/ULTRA and budgeted AUTO/browser.
 - One-press restart, recovery, garage and training-object reset; actual runtime arrival checks.
+- Exact-LOD Lada shadow-only meshes reduce submitted triangles while preserving visible geometry (01E).
+- Road/terrain material and daylight/Golden Hour palette experiments (01F) with independent SURFACE POLISH A/B; hardware cost not accepted yet.
 - Remaining performance and art polish, combined CI and physical QA are tracked in the rendering sprint. [Handoff](docs/dev/handoffs/v0164-rendering-integration.md).
 
 # v0.1.63 (versionCode 63) — Unified QA candidate

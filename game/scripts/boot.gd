@@ -613,6 +613,12 @@ func _dev_page() -> void:
         show_page("dev"))
     sq_b.name = "Render quality"
     STYLE.style_button(sq_b,ui_unit,sq != 0)
+    var polished: bool = env.surface_polish_enabled()
+    var polish_button: Button = _big("SURFACE POLISH: "+("ON" if polished else "OFF")+"\nNEXT RACE • SAME RENDER QUALITY",func():
+        load("res://scripts/dev_settings.gd").set_value("developer","surface_polish",not polished)
+        show_page("dev"))
+    polish_button.name = "Surface polish"
+    STYLE.style_button(polish_button,ui_unit,polished)
     var ts: bool = env.tree_shadows()
     var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
         load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)

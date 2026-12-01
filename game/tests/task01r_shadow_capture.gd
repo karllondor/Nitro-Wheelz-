@@ -80,7 +80,7 @@ func _pair(key: String) -> void:
     var casters := {}
     for child in car.find_children("*", "GeometryInstance3D", true, false):
         var geometry := child as GeometryInstance3D
-        if geometry.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+        if geometry.is_visible_in_tree() and geometry.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
             casters[geometry] = geometry.cast_shadow
     assert(not casters.is_empty())
     for i in MOTION_FRAMES:
@@ -90,10 +90,15 @@ func _pair(key: String) -> void:
         var stem := "%s-drive%02d" % [key, i]
         _save(await _frame(1), stem + "-lit")
         for geometry in casters:
-            geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            if casters[geometry] == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+                geometry.hide()
+            else:
+                geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         _save(await _frame(1), stem + "-no-car-shadow")
         for geometry in casters:
             geometry.cast_shadow = casters[geometry]
+            if casters[geometry] == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+                geometry.show()
     car.global_position = car_origin
     camera.global_position = camera_origin
     manifest["motion"] = {"view": key, "poses": MOTION_FRAMES, "step_m": 0.04,

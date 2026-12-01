@@ -81,8 +81,11 @@ var _gov := {}
 static var _quality_changed := false
 static var _shadow_owner := 0
 var _trial_mode := 0
+var _surface_polish := true
 
 func bind(track: Node3D) -> void:
+    _surface_polish = surface_polish_enabled()
+    RenderingServer.global_shader_parameter_set(&"nitro_surface_polish", _surface_polish)
     # Terrain tracks can bind twice as their world finishes building.
     if is_instance_valid(_day_light):
         _day_light.free()
@@ -187,6 +190,10 @@ func bind(track: Node3D) -> void:
             elif label == "Tree shadows":
                 _tree_blobs.append(node)
 
+## Separate A/B setting: do not change shadow tier or AA to compare art cost.
+static func surface_polish_enabled() -> bool:
+    return bool(DEV.get_value("developer", "surface_polish", true))
+
 static func shadow_quality() -> int:
     return clampi(int(DEV.get_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)), 0, SHADOW_QUALITY_NAMES.size() - 1)
 
@@ -217,6 +224,7 @@ func describe() -> Dictionary:
     d["textures_mipmapped"] = textures_mipmapped
     d["flat_casters_off"] = flat_casters_off
     d["tree_sun_shadows"] = tree_shadows()
+    d["surface_polish"] = _surface_polish
     if not _gov.is_empty() and _gov.auto:
         d["auto_fallback"] = {"steps": _gov.steps, "last_median_ms": _gov.median_ms, "settled": _gov.done}
     return d
@@ -447,9 +455,13 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
             if lit.albedo_texture != null:
                 lit.albedo_texture = _texture(lit.albedo_texture)
             responsive = lit
-        _surface_states.append({"mesh": mesh, "index": index,
+        var entry := {"mesh": mesh, "index": index,
             "override": mesh.get_surface_override_material(index) if index >= 0 else original,
-            "responsive": responsive, "road": road})
+            "responsive": responsive, "road": road}
+        if _surface_polish and responsive is StandardMaterial3D and mesh.name in ["Blue white kerbs", "Walls from Track DNA edges"]:
+            entry["base_color"] = responsive.albedo_color
+            entry["day_tint"] = Color(0.82, 0.82, 0.82) if mesh.name == "Blue white kerbs" else Color(0.92, 0.94, 0.96)
+        _surface_states.append(entry)
 
 ## Root cause 3 (profiles only): the surface textures are imported without mipmaps.
 func _texture(texture: Texture2D) -> Texture2D:
@@ -485,6 +497,10 @@ func apply(preset: int, headlights: bool) -> void:
             _day_light.light_energy = DAY_SUN_ENERGY
         else:
             var look: Dictionary = LOOKS[preset]
+            if _surface_polish and preset == TIME.Preset.GOLDEN_HOUR:
+                look = look.duplicate()
+                look["sun"] = Color("#ffc58b")
+                look["ambient"] = Color("#c8c0bc")
             art = look.art
             _sky.sky_top_color = look.sky
             _sky.sky_horizon_color = look.horizon
@@ -511,6 +527,8 @@ func apply(preset: int, headlights: bool) -> void:
         for blob in _tree_blobs:
             blob.visible = not sun_trees
     for entry in _surface_states:
+        if change_preset and entry.has("day_tint"):
+            entry.responsive.albedo_color = entry.base_color * entry.day_tint if day else entry.base_color
         # DAY needs the same shadow-receiving materials as the other presets.
         _set_material(entry.mesh, entry.index, entry.responsive)
     if not _reported:

@@ -31,6 +31,7 @@ func _run() -> void:
     _receiver_geometry()
     await _race_checks()
     await _trial_lifecycle()
+    await _surface_polish_lifecycle()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
     if had_option:
@@ -443,3 +444,33 @@ func _check_fit(race, aspect: float, range_m: float, splits: int) -> void:
             lo = minf(lo, r[i])
             hi = maxf(hi, r[i])
         _check(hi - lo < 0.002 * hi, "cascade %d of %d keeps its size while the lens zooms (%.2f..%.2f)" % [i, splits, lo, hi])
+
+## Verify both visual variants without weakening the existing receiver or image policy.
+func _surface_polish_lifecycle() -> void:
+    var config := ConfigFile.new()
+    config.load(DEV.PATH)
+    var had := config.has_section_key("developer", "surface_polish")
+    var previous: Variant = config.get_value("developer", "surface_polish", true)
+    for enabled in [false, true]:
+        DEV.set_value("developer", "surface_polish", enabled)
+        var race = _start("HIGH")
+        var env = race.race_environment
+        race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
+        var expected := Color("#ffc58b") if enabled else Color("#ffb870")
+        _check(bool(env.describe().get("surface_polish", not enabled)) == enabled and env._sun.light_color.is_equal_approx(expected),
+            "polish flag and Golden Hour palette follow the saved A/B selection")
+        var atlas: int = int(env.describe().get("atlas_submitted_px", 0))
+        var msaa := root.msaa_3d
+        race._apply_time_of_day(TIME.Preset.DAY)
+        _check(env._sun.light_color.is_equal_approx(env.DAY_SUN_COLOR) and int(env.describe().get("atlas_submitted_px",0)) == atlas
+            and root.msaa_3d == msaa, "visual polish does not change the atlas/AA or DAY sun color")
+        race.queue_free()
+        await process_frame
+    config = ConfigFile.new()
+    config.load(DEV.PATH)
+    if had:
+        config.set_value("developer", "surface_polish", previous)
+    elif config.has_section_key("developer", "surface_polish"):
+        config.erase_section_key("developer", "surface_polish")
+    config.save(DEV.PATH)
+    RenderingServer.global_shader_parameter_set(&"nitro_surface_polish", bool(previous))
