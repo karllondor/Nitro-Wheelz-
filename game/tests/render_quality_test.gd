@@ -24,6 +24,7 @@ func _run() -> void:
     var had_option := cfg.has_section_key("developer", "shadow_quality")
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
+    _shadow_limits()
     _render_scale()
     _mipmaps()
     _receiver_geometry()
@@ -48,26 +49,83 @@ func _profiles() -> void:
     _check(ENV.SHADOW_QUALITY_NAMES[ENV.SHADOW_QUALITY_DEFAULT] == "AUTO", "AUTO is the default option")
     var expect := {"mobile": "MEDIUM", "web": "MEDIUM", "web_mobile": "LOW", "desktop": "HIGH"}
     for where in expect:
-        var s := RQ.settings(RQ.Profile.AUTO, where)
+        var s := RQ.settings(RQ.Profile.AUTO, where, -1, null, {})
         _check(s.resolved == expect[where], "AUTO on %s -> %s (got %s)" % [where, expect[where], s.resolved])
         for p in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
-            var q := RQ.settings(p, where)
-            _check(int(q.atlas) in [2048, 4096, 8192] and int(q.splits) in [2, 4] and float(q.range) >= 70.0
+            var q := RQ.settings(p, where, -1, null, {})
+            _check(int(q.atlas) in [2048, 4096] and int(q.splits) in [2, 4] and float(q.range) >= 70.0
                 and float(q.fade) > 0.0 and float(q.fade) < 1.0 and is_equal_approx(float(q.roll), RQ.SUN_ROLL_DEG),
                 "%s on %s is a complete, valid profile" % [q.resolved, where])
-            if where != "desktop":
-                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never asks for an 8192 atlas or 4 cascades" % [q.resolved, where])
-    var android := RQ.settings(RQ.Profile.AUTO, "mobile")
+            if p >= RQ.Profile.HIGH:
+                _check(q.atlas_requested_px == (8192 if p == RQ.Profile.HIGH else 16384) and q.atlas == 4096
+                    and q.resolved_id == p and q.filter == RenderingServer.SHADOW_QUALITY_SOFT_HIGH
+                    and not q.atlas_fallback_reason.is_empty(), "unqualified %s keeps its profile and explains the atlas fallback on %s" % [q.resolved, where])
+    var android := RQ.settings(RQ.Profile.AUTO, "mobile", -1, null, {})
     _check(android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and android.atlas == 4096 and android.msaa == Viewport.MSAA_DISABLED,
         "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
     var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
-    _check(ultra.atlas == 8192 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 2 cascades, MSAA 4x")
+    _check(ultra.atlas_requested_px == 16384 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "ULTRA requests 16384 and retains two cascades and MSAA 4x")
     _check(RQ.auto_step(RQ.Profile.HIGH, "desktop", 25.0) == RQ.Profile.MEDIUM and RQ.auto_step(RQ.Profile.HIGH, "desktop", 15.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "web", 60.0) == RQ.Profile.LOW and RQ.auto_step(RQ.Profile.LOW, "desktop", 200.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "mobile", 33.0) == -1 and RQ.auto_step(RQ.Profile.LOW, "web_mobile", 200.0) == -1,
         "AUTO fallback thresholds")
     var low := RQ.settings(RQ.Profile.LOW, "desktop")
     _check(is_equal_approx(float(low.range), 70.0) and low.atlas == 2048, "LOW keeps the v0.1.62 70 m range on a 2048 atlas")
+
+## Synthetic evidence exercises the normal profile resolver, including the old
+## non-desktop cap. Only the independent GL capture tests an actual allocation.
+func _shadow_limits() -> void:
+    var vp := SubViewport.new()
+    vp.size = Vector2i(960, 540)
+    var trial := {"fbo_complete": true, "width": 8192, "height": 8192, "depth_bits": 16,
+        "window_width": 960, "window_height": 540, "msaa": Viewport.MSAA_2X, "p95_ms": 23.0}
+    var report := {"limits": {"texture": 16384, "viewport_x": 16384, "viewport_y": 16384,
+        "renderbuffer": 4096}, "budget_bytes": 512 * 1024 * 1024, "trials": {"HIGH/8192": trial}}
+    var smaller := trial.duplicate()
+    smaller.msaa = Viewport.MSAA_4X
+    var largest := smaller.duplicate()
+    largest.width = 16384
+    largest.height = 16384
+    report.trials["ULTRA/8192"] = smaller
+    report.trials["ULTRA/16384"] = largest
+    for where in ["desktop", "mobile", "web", "web_mobile"]:
+        var medium := RQ.settings(RQ.Profile.MEDIUM, where, -1, vp, report)
+        var high := RQ.settings(RQ.Profile.HIGH, where, -1, vp, report)
+        var ultra := RQ.settings(RQ.Profile.ULTRA, where, -1, vp, report)
+        _check([medium.atlas, high.atlas, ultra.atlas] == [4096, 8192, 16384] and ultra.atlas_fallback_reason == "",
+            "qualified 4K/8K/16K ladder on " + where)
+        _check(RQ.settings(RQ.Profile.AUTO, where, -1, vp, report).atlas <= 4096, "AUTO stays conservative on " + where)
+    var reduced := RQ.SHADOW_CAPS.select(16384, false, "ULTRA", 16, vp.size, Viewport.MSAA_4X, report, Vector2i(8192, 8192))
+    _check(reduced.atlas == 8192 and reduced.atlas_limit_px == 8192, "a smaller live viewport limit overrides prior 16K evidence")
+    var no_file := RQ.SHADOW_CAPS.select(4096, false, "MEDIUM", 16, vp.size, Viewport.MSAA_DISABLED, {}, Vector2i(2048, 4096))
+    _check(no_file.atlas == 2048, "fresh installs respect the live viewport ceiling")
+    var light := DirectionalLight3D.new()
+    var high_fit := RQ.settings(RQ.Profile.HIGH, "mobile", -1, vp, report)
+    RQ.fit_perspective(light, 0.1, 2.5, 2.5, high_fit, {})
+    _check(is_equal_approx(0.1 + light.directional_shadow_split_1 * (light.directional_shadow_max_distance - 0.1), 36.0)
+        and is_equal_approx(light.directional_shadow_max_distance, 120.0), "qualified HIGH uses the measured 36 m split and retains full range")
+    light.free()
+    largest.p95_ms = 35.0
+    var s := RQ.settings(RQ.Profile.ULTRA, "mobile", -1, vp, report)
+    _check(s.atlas == 8192 and s.atlas_fallback_reason.contains("p95") and s.resolved_id == RQ.Profile.ULTRA, "slow 16K falls back to measured 8K within ULTRA")
+    largest.p95_ms = 20.0
+    report.budget_bytes = 128 * 1024 * 1024
+    _check(RQ.settings(RQ.Profile.ULTRA, "web", -1, vp, report).atlas == 8192, "enforce the depth storage budget")
+    smaller.fbo_complete = false
+    _check(RQ.settings(RQ.Profile.ULTRA, "desktop", -1, vp, report).atlas == 4096, "incomplete FBO rejects 8K despite dimensions and spare bytes")
+    smaller.fbo_complete = true
+    trial.depth_bits = 24
+    _check(RQ.settings(RQ.Profile.HIGH, "desktop", -1, vp, report).atlas == 4096, "different depth storage is unqualified")
+    trial.depth_bits = 16
+    vp.size = Vector2i(1920, 1080)
+    _check(RQ.settings(RQ.Profile.HIGH, "desktop", -1, vp, report).atlas == 4096, "a smaller test window cannot qualify a larger race")
+    vp.size = Vector2i(960, 540)
+    report.limits.viewport_y = 6144
+    _check(RQ.settings(RQ.Profile.HIGH, "mobile", -1, vp, report).atlas == 4096, "non-power-of-two viewport bound rounds down")
+    report.limits = {"texture": 2048}
+    _check(RQ.settings(RQ.Profile.MEDIUM, "desktop", -1, vp, report).atlas == 2048, "a known small texture limit applies even with other fields missing")
+    _check(RQ.SHADOW_CAPS.storage_budget(16384, 24) == 1024 * 1024 * 1024, "reserve a four-byte word for D24")
+    vp.free()
 
 func _render_scale() -> void:
     var vp := SubViewport.new()

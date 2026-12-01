@@ -22,6 +22,7 @@ extends RefCounted
 ## 4. Flat ground layers (road, shoulder, edge lines, start-line tiles) cast sun shadows
 ##    onto themselves and, spanning the track, are drawn into every cascade.
 
+const SHADOW_CAPS := preload("res://scripts/lighting/shadow_capabilities.gd")
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
 
 enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
@@ -31,9 +32,13 @@ const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
 const SUN_ROLL_DEG := 90.0
 ## The near (car) cascade ends where the v0.1.57 fit put it at the widest chase lens:
 ## near + 0.4 x (70 m - near). Every profile keeps that size (texel density, snap grid
-## and bias stay as tested); only the farther cascades and the range change.
+## and bias stay as tested), except the measured HIGH/8192 fit below.
 const NEAR_SPLIT := 0.4
 const NEAR_RANGE := 70.0
+## PSSM2 blends both maps from camera depth zero. At HIGH/8192 a 36 m first
+## split reduces the coarse map's share at the chase car. The 4096 motion
+## sequence regressed with the same change. Both fits keep the far radius.
+const HIGH_8192_NEAR_END := 36.0
 ## Four-cascade split ends as fractions of the range at the widest chase lens.
 const FOUR_SPLIT_ENDS: Array[float] = [0.2, 0.45, 0.7]
 ## Wall meshes built with UP normals for unshaded rendering (drift_track.gd).
@@ -50,7 +55,8 @@ const FLAT_MAX_HEIGHT := 0.08
 static func is_flat_layer(mesh: MeshInstance3D) -> bool:
     return FLAT_LAYERS.has(str(mesh.name)) or (mesh.mesh != null and mesh.get_aabb().size.y < FLAT_MAX_HEIGHT)
 
-## Per profile. atlas: directional shadow atlas px (8192 only on desktop builds).
+## Requested atlas dimension per explicit profile. Larger tiers require a measured
+## qualification for the active device, driver, depth format and image workload.
 ## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM
 ## to 5-tap PCF, HIGH/ULTRA to 13-tap PCF. splits: chase-camera cascades (top-down always
 ## uses 2: its slices all span the whole screen). 4 chase cascades are supported by the
@@ -68,10 +74,10 @@ const PROFILES := {
     Profile.MEDIUM: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_LOW, "splits": 2,
         "range": 100.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.0, "msaa": Viewport.MSAA_DISABLED,
         "budget": {"mobile": 3.7e6, "web": 2.1e6, "desktop": 0.0}},
-    Profile.HIGH: {"atlas": 4096, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
+    Profile.HIGH: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 120.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_2X,
         "budget": {"mobile": 3.7e6, "web": 3.7e6, "desktop": 0.0}},
-    Profile.ULTRA: {"atlas": 8192, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
+    Profile.ULTRA: {"atlas": 16384, "filter": RenderingServer.SHADOW_QUALITY_SOFT_HIGH, "splits": 2,
         "range": 140.0, "fade": 0.7, "bias": 0.1, "normal_bias": 2.5, "msaa": Viewport.MSAA_4X,
         "budget": {"mobile": 0.0, "web": 0.0, "desktop": 0.0}},
 }
@@ -117,9 +123,9 @@ static func auto_step(resolved: int, where: String, median_ms: float) -> int:
         return resolved - 1
     return -1
 
-## Effective settings of a profile on this (or the given) platform, unsupported parts
-## clamped: 8192 px atlas and 4 chase cascades only in desktop builds, budgets by class.
-static func settings(profile: int, where: String = "", force_resolved: int = -1) -> Dictionary:
+## Platform selects AUTO and the existing image budget. Shadow promotion is device-specific.
+static func settings(profile: int, where: String = "", force_resolved: int = -1,
+        viewport: Viewport = null, shadow_report: Dictionary = SHADOW_CAPS.load_report()) -> Dictionary:
     if where == "":
         where = platform()
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
@@ -130,9 +136,7 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1)
     s["resolved"] = NAMES[resolved]
     s["resolved_id"] = resolved
     s["platform"] = where
-    if where != "desktop":
-        s["atlas"] = mini(int(s.atlas), 4096)
-        s["splits"] = 2
+    resolve_atlas(s, viewport, shadow_report)
     var cls := "web" if where.begins_with("web") else where
     s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
     if where == "web_mobile":
@@ -142,14 +146,25 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1)
     s["fixes"] = true
     return s
 
+static func resolve_atlas(s: Dictionary, viewport: Viewport, report: Dictionary) -> void:
+    var depth_bits := 16 if bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")) else 24
+    var pixels := native_size(viewport) if viewport != null else DisplayServer.window_get_size()
+    var request := int(PROFILES[s.resolved_id].atlas)
+    s.merge(SHADOW_CAPS.select(request, s.profile == "AUTO", str(s.resolved),
+        depth_bits, pixels, int(s.msaa), report, SHADOW_CAPS.viewport_limit()), true)
+
+static func submit_atlas(s: Dictionary) -> void:
+    RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
+        bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+    s["atlas_submitted_px"] = int(s.atlas)
+
 ## Renderer-global part: directional atlas + filter (RenderingServer state, as the
 ## v0.1.59 SUN SHADOW QUALITY options already did) and the 3D viewport's MSAA and
 ## render scale. Safe on every platform: GLES3 clamps MSAA to the device maximum and
 ## disables it with a warning where unsupported (render_scene_buffers_gles3.cpp).
 static func apply_global(s: Dictionary, viewport: Viewport) -> void:
     RenderingServer.directional_soft_shadow_filter_set_quality(int(s.filter))
-    RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
-        bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+    submit_atlas(s)
     if viewport == null:
         return
     _remember_viewport(viewport)
@@ -214,6 +229,8 @@ static func fit_perspective(light: DirectionalLight3D, near: float, k_now: float
     var four: bool = int(s.get("splits", 2)) == 4
     if not cache.has("r"):
         var e0 := near + NEAR_SPLIT * (NEAR_RANGE - near)
+        if not four and s.get("resolved_id") == Profile.HIGH and s.get("atlas") == 8192:
+            e0 = HIGH_8192_NEAR_END
         var r: Array[float] = []
         if four:
             var e1 := maxf(range_m * FOUR_SPLIT_ENDS[1], e0 + 1.0)
@@ -431,6 +448,13 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
         "filter": int(s.get("filter", ProjectSettings.get_setting_with_override(SHADOW + "soft_shadow_filter_quality"))),
         "anisotropic_level": int(ProjectSettings.get_setting_with_override("rendering/textures/default_filters/anisotropic_filtering_level")),
     }
+    # The public GLES3 setter is void and there is no atlas getter. A local
+    # qualification describes a prior observed draw, never this allocation.
+    for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
+            "atlas_qualification", "atlas_budget_bytes", "atlas_storage_budget_bytes"]:
+        if s.has(key):
+            d[key] = s[key]
+    d["atlas_observed_px"] = null
     if viewport != null:
         var px := native_size(viewport)
         d["window_px"] = [px.x, px.y]

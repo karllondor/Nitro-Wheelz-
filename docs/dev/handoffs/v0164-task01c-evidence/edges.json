@@ -1,0 +1,50 @@
+{
+  "measured": {
+    "car_width_px": 7.391352635808289,
+    "barrier_width_px": 22.56671342253685,
+    "car_edge_step_px": 0.17061898801087713,
+    "car_mass_cv_pct": 1.4682050943374634
+  },
+  "near26": {
+    "car_width_px": 7.742521986365318,
+    "barrier_width_px": 23.298088431358337,
+    "car_edge_step_px": 0.2557471245139216,
+    "car_mass_cv_pct": 1.7386064529418945
+  },
+  "near36": {
+    "car_width_px": 6.732204352505505,
+    "barrier_width_px": 21.157914586365223,
+    "car_edge_step_px": 0.3773354587998862,
+    "car_mass_cv_pct": 1.2816425561904907
+  },
+  "near36a8": {
+    "car_width_px": 3.334150969982147,
+    "barrier_width_px": 13.627315759658813,
+    "car_edge_step_px": 0.18411864914620915,
+    "car_mass_cv_pct": 0.9239532947540283
+  },
+  "repeat16384": {
+    "car_width_px": 2.0157620906829834,
+    "barrier_width_px": 7.504498362541199,
+    "car_edge_step_px": 0.11281762546908188,
+    "car_mass_cv_pct": 0.7260732650756836
+  },
+  "repeat4096": {
+    "car_width_px": 7.391352635808289,
+    "barrier_width_px": 22.56671342253685,
+    "car_edge_step_px": 0.17061898801087713,
+    "car_mass_cv_pct": 1.4682050943374634
+  },
+  "repeat8192": {
+    "car_width_px": 3.6364284604787827,
+    "barrier_width_px": 16.39309474825859,
+    "car_edge_step_px": 0.23684735068430504,
+    "car_mass_cv_pct": 1.1024702787399292
+  },
+  "trial8": {
+    "car_width_px": 3.334150969982147,
+    "barrier_width_px": 13.627315759658813,
+    "car_edge_step_px": 0.18411864914620915,
+    "car_mass_cv_pct": 0.9239532947540283
+  }
+}
