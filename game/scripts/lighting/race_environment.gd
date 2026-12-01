@@ -77,6 +77,7 @@ var _reported := false
 ## AUTO frame-time fallback state (see _govern).
 var _gov := {}
 static var _quality_changed := false
+static var _shadow_owner := 0
 
 func bind(track: Node3D) -> void:
     # Terrain tracks can bind twice as their world finishes building.
@@ -98,8 +99,8 @@ func bind(track: Node3D) -> void:
     _road_lit = false
     _fit = {}
     _track = track
-    _cfg = quality_settings()
     _viewport = track.get_viewport() if track.is_inside_tree() else null
+    _cfg = quality_settings(_viewport)
     walls_repaired = 0
     textures_mipmapped = 0
     flat_casters_off = 0
@@ -157,8 +158,12 @@ func bind(track: Node3D) -> void:
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
     apply_shadow_quality(_viewport, _cfg)
+    _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
         track.tree_exiting.connect(_restore_viewport, CONNECT_ONE_SHOT)
+    if _viewport != null and int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE and not _gov.auto:
+        if not _viewport.size_changed.is_connected(_resize_shadow_atlas):
+            _viewport.size_changed.connect(_resize_shadow_atlas)
     if tree_shadows():
         for node in track.find_children("*", "MultiMeshInstance3D", true, false):
             var label := str(node.name)
@@ -176,13 +181,20 @@ static func quality_profile() -> int:
     return q - PROFILE_BASE if q >= PROFILE_BASE else -1
 
 ## Effective profile settings on this platform ({} for the legacy options).
-static func quality_settings() -> Dictionary:
+static func quality_settings(viewport: Viewport = null) -> Dictionary:
     var profile := quality_profile()
-    return {} if profile < 0 else RQ.settings(profile)
+    return {} if profile < 0 else RQ.settings(profile, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
 func describe() -> Dictionary:
     var d := RQ.describe(_viewport, _sun, _cfg)
+    if _cfg.is_empty():
+        var legacy := _legacy_shadow_settings(shadow_quality())
+        d["filter"] = legacy.filter
+        d["atlas_px"] = legacy.size_px
+        d["atlas_16_bits"] = legacy.use_16_bits
+        d["atlas_requested_px"] = legacy.size_px
+        d["atlas_submitted_px"] = legacy.size_px if _quality_changed else null
     d["option"] = SHADOW_QUALITY_NAMES[shadow_quality()]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
@@ -223,7 +235,7 @@ func _govern() -> void:
     if step < 0 or (_gov.steps as Array).size() >= 2:
         _gov.done = true
         return
-    _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step)
+    _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step, _viewport)
     for light in [_preset_sun, _day_light]:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)
@@ -234,7 +246,27 @@ func _govern() -> void:
     _gov.skip_until = now + 1500000
     print("NITRO_RENDER AUTO fallback to %s (median frame %.1f ms)" % [_cfg.resolved, median])
 
+func _resize_shadow_atlas() -> void:
+    if _shadow_owner != get_instance_id() or _cfg.is_empty() or _gov.auto:
+        return
+    var previous := int(_cfg.atlas)
+    RQ.resolve_atlas(_cfg, _viewport, RQ.SHADOW_CAPS.load_report())
+    if previous != int(_cfg.atlas):
+        _fit = {}
+        RQ.submit_atlas(_cfg)
+        print("NITRO_RENDER " + JSON.stringify(describe()))
+
 func _restore_viewport() -> void:
+    if _viewport.size_changed.is_connected(_resize_shadow_atlas):
+        _viewport.size_changed.disconnect(_resize_shadow_atlas)
+    if _shadow_owner == get_instance_id():
+        _shadow_owner = 0
+        if int(_cfg.get("atlas_submitted_px", 0)) > RQ.SHADOW_CAPS.BASELINE:
+            # The atlas is global. Release this race's large depth texture before
+            # the garage draws, unless a newer race already owns the setting.
+            var defaults := _legacy_shadow_settings(0)
+            RenderingServer.directional_shadow_atlas_set_size(defaults.size_px, defaults.use_16_bits)
+            RenderingServer.directional_soft_shadow_filter_set_quality(defaults.filter)
     RQ.restore_viewport(_viewport)
 
 static func tree_shadows() -> bool:
@@ -246,12 +278,18 @@ static func tree_shadows() -> bool:
 static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}) -> void:
     var quality := shadow_quality()
     if quality >= PROFILE_BASE:
-        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(), viewport)
+        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(viewport), viewport)
         _quality_changed = true
         return
     RQ.restore_viewport(viewport)
     if quality == 0 and not _quality_changed:
         return
+    var legacy := _legacy_shadow_settings(quality)
+    RenderingServer.directional_soft_shadow_filter_set_quality(legacy.filter)
+    RenderingServer.directional_shadow_atlas_set_size(legacy.size_px, legacy.use_16_bits)
+    _quality_changed = true
+
+static func _legacy_shadow_settings(quality: int) -> Dictionary:
     var filter: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "soft_shadow_filter_quality")
     var size: int = ProjectSettings.get_setting_with_override(SHADOW_SETTING + "size")
     if quality == 4:
@@ -260,14 +298,12 @@ static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}
         filter = maxi(filter, RenderingServer.SHADOW_QUALITY_SOFT_LOW)
     if quality >= 2:
         size = maxi(size, 4096)
-    RenderingServer.directional_soft_shadow_filter_set_quality(filter)
     # Controlled A/B: same filter/size, higher depth precision only. The
     # default stays index 2; no extra GPU cost unless deliberately selected.
     var use_16_bits: bool = bool(ProjectSettings.get_setting_with_override(SHADOW_SETTING + "16_bits"))
     if quality == 3:
         use_16_bits = false
-    RenderingServer.directional_shadow_atlas_set_size(size, use_16_bits)
-    _quality_changed = true
+    return {"filter": filter, "size_px": size, "use_16_bits": use_16_bits}
 
 ## Issue #48 (shadows breathe as the car speeds up / slows down): Godot fits each
 ## sun cascade to the bounding sphere of a slice of the CAMERA frustum and snaps
