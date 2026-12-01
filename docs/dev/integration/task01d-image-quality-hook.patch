@@ -1,0 +1,181 @@
+diff --git a/game/scripts/lighting/render_quality.gd b/game/scripts/lighting/render_quality.gd
+index a51ef22..d38cb90 100644
+--- a/game/scripts/lighting/render_quality.gd
++++ b/game/scripts/lighting/render_quality.gd
+@@ -23,6 +23,9 @@ extends RefCounted
+ ##    onto themselves and, spanning the track, are drawn into every cascade.
+ 
+ const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
++## v0.1.64 Task 01D: the viewport image (MSAA, 3D resolution) is applied, restored and
++## described by image_quality.gd; this file keeps the shadow policy and the diagnostics.
++const IQ = preload("res://scripts/lighting/image_quality.gd")
+ 
+ enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
+ const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
+@@ -77,7 +80,6 @@ const PROFILES := {
+ }
+ 
+ static var _mip_cache := {}
+-static var _viewport_defaults := {}
+ 
+ ## "mobile" (Android/iOS app), "web_mobile" (phone browser), "web" or "desktop".
+ static func platform() -> String:
+@@ -152,12 +154,13 @@ static func apply_global(s: Dictionary, viewport: Viewport) -> void:
+         bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")))
+     if viewport == null:
+         return
+-    _remember_viewport(viewport)
+-    viewport.msaa_3d = int(s.msaa) as Viewport.MSAA
+-    var scale := render_scale(viewport, float(s.pixel_budget))
+-    viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+-    viewport.scaling_3d_scale = scale
+-    s["render_scale"] = scale
++    # Image part (MSAA, 3D resolution, restoration, resize): image_quality.gd. The legacy
++    # diagnostic fields follow what it actually applied.
++    var image := IQ.apply_profile(viewport, int(s.resolved_id), str(s.platform))
++    s["msaa"] = int(image.get("msaa_3d", viewport.msaa_3d))
++    s["pixel_budget"] = float(image.get("pixel_budget", 0.0))
++    s["render_scale"] = float(image.get("render_scale", viewport.scaling_3d_scale))
++    s["image"] = image
+ 
+ ## Native 3D pixels of the viewport (its real render target, not the stretched
+ ## canvas_items coordinate size).
+@@ -177,22 +180,10 @@ static func render_scale(viewport: Viewport, budget: float) -> float:
+     # Keep enough pixels for the HUD-scale 3D readability on small phones.
+     return clampf(snappedf(sqrt(budget / pixels), 0.05), 0.5, 1.0)
+ 
+-static func _remember_viewport(viewport: Viewport) -> void:
+-    var id := viewport.get_instance_id()
+-    if not _viewport_defaults.has(id):
+-        _viewport_defaults[id] = {"msaa": viewport.msaa_3d, "mode": viewport.scaling_3d_mode, "scale": viewport.scaling_3d_scale}
+-
+ ## Back to what the viewport had before a profile touched it (legacy options, leaving
+ ## the race for the menu / garage).
+ static func restore_viewport(viewport: Viewport) -> void:
+-    if viewport == null:
+-        return
+-    var d: Dictionary = _viewport_defaults.get(viewport.get_instance_id(), {})
+-    if d.is_empty():
+-        return
+-    viewport.msaa_3d = d.msaa
+-    viewport.scaling_3d_mode = d.mode
+-    viewport.scaling_3d_scale = d.scale
++    IQ.restore(viewport)
+ 
+ static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
+     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+@@ -438,6 +429,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
+         d["render_scale"] = viewport.scaling_3d_scale
+         d["render_3d_px"] = [int(px.x * viewport.scaling_3d_scale), int(px.y * viewport.scaling_3d_scale)]
+         d["msaa_3d"] = int(viewport.msaa_3d)
++        d["image"] = IQ.describe(viewport)
+     if sun != null:
+         d["sun"] = {"name": str(sun.name), "shadow": sun.shadow_enabled, "mode": int(sun.directional_shadow_mode),
+             "range": sun.directional_shadow_max_distance, "split_1": sun.directional_shadow_split_1,
+diff --git a/game/tests/render_quality_test.gd b/game/tests/render_quality_test.gd
+index 4914fae..c9ffae9 100644
+--- a/game/tests/render_quality_test.gd
++++ b/game/tests/render_quality_test.gd
+@@ -81,10 +81,15 @@ func _render_scale() -> void:
+     vp.size = Vector2i(7680, 4320)
+     _check(is_equal_approx(RQ.render_scale(vp, 1.2e6), 0.5), "render scale never drops below 0.5")
+     var before := [vp.msaa_3d, vp.scaling_3d_scale]
++    # Task 01D: a fixed HIGH is native (image_quality.gd); the pixel budget now belongs to LOW / MEDIUM / AUTO.
+     var high := RQ.settings(RQ.Profile.HIGH, "web")
+     RQ.apply_global(high, vp)
+-    _check(vp.msaa_3d == Viewport.MSAA_2X and vp.scaling_3d_scale < 1.0 and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
+-        "profile sets MSAA and the bilinear 3D scale")
++    _check(vp.msaa_3d == Viewport.MSAA_2X and is_equal_approx(vp.scaling_3d_scale, 1.0) and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
++        "HIGH sets MSAA and keeps the native 3D resolution")
++    _check(is_equal_approx(float(high.render_scale), 1.0) and int(high.msaa) == Viewport.MSAA_2X, "the legacy diagnostic fields follow what was applied")
++    var medium := RQ.settings(RQ.Profile.MEDIUM, "web")
++    RQ.apply_global(medium, vp)
++    _check(vp.scaling_3d_scale < 1.0 and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR, "MEDIUM still scales the 3D view down to its budget")
+     RQ.restore_viewport(vp)
+     _check([vp.msaa_3d, vp.scaling_3d_scale] == before, "leaving the race restores the viewport")
+     vp.queue_free()
+diff --git a/game/tests/task01d_integration_test.gd b/game/tests/task01d_integration_test.gd
+new file mode 100644
+index 0000000..4cefdd9
+--- /dev/null
++++ b/game/tests/task01d_integration_test.gd
+@@ -0,0 +1,79 @@
++extends SceneTree
++## v0.1.64 Task 01D: acceptance test of the production connection (added together with the hook that
++## delegates render_quality.gd's viewport image handling to image_quality.gd). It enters a real race,
++## checks that the race's own diagnostics show the image module's result, switches to a legacy option
++## and leaves the race WITHOUT calling image_quality.gd directly: the window must return by itself.
++## Fails on a checkout where the hook is not applied (negative control).
++const IQ = preload("res://scripts/lighting/image_quality.gd")
++const RQ = preload("res://scripts/lighting/render_quality.gd")
++const ENV = preload("res://scripts/lighting/race_environment.gd")
++const DEV = preload("res://scripts/dev_settings.gd")
++const RACE = preload("res://scenes/race.tscn")
++const TRACK := "res://tracks/testandori_raceway.json"
++var failures := PackedStringArray()
++
++func _initialize() -> void:
++    call_deferred("_run")
++
++func _check(ok: bool, message: String) -> void:
++    if not ok:
++        failures.append(message)
++
++func _enter(option: int) -> Node:
++    DEV.set_value("developer", "shadow_quality", option)
++    ProjectSettings.set_setting("nitro/selected_track", TRACK)
++    ProjectSettings.set_setting("nitro/car_variant", "white")
++    var race := RACE.instantiate()
++    root.add_child(race)
++    current_scene = race
++    for i in 10:
++        await process_frame
++    while not race.track.pending_terrain.is_empty() or not race.is_physics_processing():
++        await process_frame
++    return race
++
++func _leave(race: Node) -> void:
++    race.queue_free()
++    await process_frame
++    await process_frame
++
++func _run() -> void:
++    var cfg := ConfigFile.new()
++    cfg.load(DEV.PATH)
++    var had_option := cfg.has_section_key("developer", "shadow_quality")
++    var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
++    var initial := [root.msaa_3d, root.scaling_3d_mode, root.scaling_3d_scale]
++    _check((RQ as GDScript).get_script_constant_map().has("IQ"), "render_quality.gd delegates to image_quality.gd (hook applied)")
++    if not failures.is_empty():
++        printerr("FAIL: " + "; ".join(failures))
++        quit(1)
++        return
++    for profile in [RQ.Profile.HIGH, RQ.Profile.ULTRA, RQ.Profile.LOW]:
++        var race := await _enter(ENV.PROFILE_BASE + profile)
++        var d: Dictionary = race.race_environment.describe()
++        var expect := IQ.settings(profile, RQ.platform())
++        _check(d.has("image") and d.image.get("applied", false) and d.image.resolved == IQ.NAMES[profile], "%s: the race reports the image module's diagnostics" % IQ.NAMES[profile])
++        var want: int = expect.super_msaa if root.scaling_3d_scale > 1.0 else expect.msaa
++        _check(root.msaa_3d == want, "%s: window MSAA is the image profile's (%d vs %d, scale %s)" % [IQ.NAMES[profile], root.msaa_3d, want, root.scaling_3d_scale])
++        _check(int(d.msaa_3d) == root.msaa_3d and is_equal_approx(float(d.render_scale), root.scaling_3d_scale), "%s: legacy diagnostic fields match the viewport" % IQ.NAMES[profile])
++        _check(d.has("sun") and d.sun.shadow == true, "%s: the sun diagnostics are still reported" % IQ.NAMES[profile])
++        await _leave(race)
++        _check([root.msaa_3d, root.scaling_3d_mode, root.scaling_3d_scale] == initial, "%s: leaving the race restores the window by itself (%s vs %s)" % [IQ.NAMES[profile], [root.msaa_3d, root.scaling_3d_mode, root.scaling_3d_scale], initial])
++        _check(not root.has_meta(IQ.META), "%s: no image record is left on the window" % IQ.NAMES[profile])
++    # Legacy option (0-4): the race must not keep any image profile.
++    var legacy := await _enter(1)
++    _check([root.msaa_3d, root.scaling_3d_scale] == [initial[0], initial[2]] and not legacy.race_environment.describe().image.applied, "a legacy option keeps the project image settings")
++    await _leave(legacy)
++    cfg = ConfigFile.new()
++    cfg.load(DEV.PATH)
++    if had_option:
++        cfg.set_value("developer", "shadow_quality", old_option)
++    elif cfg.has_section_key("developer", "shadow_quality"):
++        cfg.erase_section_key("developer", "shadow_quality")
++    cfg.save(DEV.PATH)
++    if failures.is_empty():
++        print("PASS: image_quality.gd is connected to the race: diagnostics, native HIGH/ULTRA, budgeted LOW, legacy option untouched, restoration on leaving")
++        quit(0)
++    else:
++        printerr("FAIL: " + "; ".join(failures))
++        quit(1)

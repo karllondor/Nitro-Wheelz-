@@ -1,0 +1,54 @@
+extends SceneTree
+# Backend audit: what does Compatibility honor?
+var cam: Camera3D
+func _initialize() -> void:
+    call_deferred("_run")
+func _frame() -> Image:
+    for i in 3: await process_frame
+    await RenderingServer.frame_post_draw
+    return root.get_texture().get_image()
+func _levels(img: Image) -> int:
+    # count distinct luminance levels along a crop containing the diagonal edge
+    var s := {}
+    for y in range(img.get_height()/4, img.get_height()*3/4):
+        for x in range(img.get_width()/4, img.get_width()*3/4):
+            s[int(img.get_pixel(x,y).r*255)] = true
+    return s.size()
+func _run() -> void:
+    print("ENGINE ", Engine.get_version_info().string, " ", RenderingServer.get_current_rendering_method(), " ", RenderingServer.get_current_rendering_driver_name(), " ", RenderingServer.get_video_adapter_name())
+    print("window ", DisplayServer.window_get_size(), " root size ", root.size, " visible ", root.get_visible_rect().size)
+    var mi := MeshInstance3D.new()
+    var q := QuadMesh.new(); q.size = Vector2(4,4)
+    mi.mesh = q
+    var m := StandardMaterial3D.new(); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color.WHITE; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mi.material_override = m
+    mi.rotation_degrees = Vector3(0,0,17)
+    root.add_child(mi)
+    cam = Camera3D.new(); cam.position = Vector3(0,0,4); root.add_child(cam)
+    var env := WorldEnvironment.new(); var e := Environment.new(); e.background_mode = Environment.BG_COLOR; e.background_color = Color.BLACK; env.environment = e; root.add_child(env)
+    for msaa in [0,1,2,3]:
+        root.msaa_3d = msaa
+        var img := await _frame()
+        print("MSAA req ", msaa, " readback ", root.msaa_3d, " img ", img.get_size(), " levels ", _levels(img))
+    root.msaa_3d = 0
+    for mode in [0,1,2]:
+        root.scaling_3d_mode = mode
+        root.scaling_3d_scale = 0.5
+        var img := await _frame()
+        print("SCALE mode req ", mode, " readback ", root.scaling_3d_mode, " scale ", root.scaling_3d_scale, " img ", img.get_size(), " levels ", _levels(img))
+        if mode == 0: img.save_png("user://probe_mode0.png")
+    root.scaling_3d_mode = 0
+    root.scaling_3d_scale = 1.0
+    root.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+    var img := await _frame()
+    print("FXAA readback ", root.screen_space_aa, " levels ", _levels(img))
+    root.screen_space_aa = 0
+    root.use_taa = true
+    img = await _frame()
+    print("TAA readback ", root.use_taa, " levels ", _levels(img))
+    root.use_taa = false
+    for s in [1.5, 2.0]:
+        root.scaling_3d_scale = s
+        img = await _frame()
+        print("SUPERSAMPLE scale ", s, " readback ", root.scaling_3d_scale, " levels ", _levels(img), " img ", img.get_size())
+    quit(0)

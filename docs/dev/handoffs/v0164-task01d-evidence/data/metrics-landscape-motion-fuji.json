@@ -1,0 +1,86 @@
+{
+ "track": "fuji",
+ "views": {
+  "top-day": {
+   "reference_frames": 16,
+   "configs": {
+    "base-HIGH": {
+     "mae_all": 0.7801753282546997,
+     "mae_edge": 5.811175346374512,
+     "rmse_edge": 10.008720397949219,
+     "edge_grad": 1.050459384918213,
+     "edge_px": 90726,
+     "motion": {
+      "pop": 0.02873158560344533,
+      "flicker": 4.3117780685424805,
+      "edge_px": 29257
+     },
+     "frame_ms_median": 237.973007202148,
+     "frame_ms_p90": 274.171997070312,
+     "frame_ms_p95": 286.298004150391,
+     "video_mem_mb": 93.1178121566772,
+     "draw_calls": 85,
+     "render_scale": 1.0,
+     "msaa_3d": 1
+    },
+    "base-MEDIUM": {
+     "mae_all": 1.4793405532836914,
+     "mae_edge": 12.346905708312988,
+     "rmse_edge": 21.36312484741211,
+     "edge_grad": 1.1236435174942017,
+     "edge_px": 90726,
+     "motion": {
+      "pop": 0.044349264622566685,
+      "flicker": 12.90216064453125,
+      "edge_px": 29418
+     },
+     "frame_ms_median": 126.323997497559,
+     "frame_ms_p90": 157.516006469727,
+     "frame_ms_p95": 167.378005981445,
+     "video_mem_mb": 79.0553121566772,
+     "draw_calls": 85,
+     "render_scale": 1.0,
+     "msaa_3d": 0
+    },
+    "ss15": {
+     "mae_all": 0.5369849801063538,
+     "mae_edge": 3.831623077392578,
+     "rmse_edge": 6.986673355102539,
+     "edge_grad": 1.030998706817627,
+     "edge_px": 90726,
+     "motion": {
+      "pop": 0.027067014795474326,
+      "flicker": 5.5969414710998535,
+      "edge_px": 29108
+     },
+     "frame_ms_median": 412.523010253906,
+     "frame_ms_p90": 431.671997070312,
+     "frame_ms_p95": 431.872985839844,
+     "video_mem_mb": 151.125624656677,
+     "draw_calls": 85,
+     "render_scale": 1.5,
+     "msaa_3d": 2
+    },
+    "ss2m2": {
+     "mae_all": 0.5952083468437195,
+     "mae_edge": 4.217312812805176,
+     "rmse_edge": 7.350179672241211,
+     "edge_grad": 1.0474426746368408,
+     "edge_px": 90726,
+     "motion": {
+      "pop": 0.024742758175705506,
+      "flicker": 3.6166670322418213,
+      "edge_px": 29447
+     },
+     "frame_ms_median": 619.206970214844,
+     "frame_ms_p90": 651.89501953125,
+     "frame_ms_p95": 665.909973144531,
+     "video_mem_mb": 156.399062156677,
+     "draw_calls": 85,
+     "render_scale": 2.0,
+     "msaa_3d": 1
+    }
+   }
+  }
+ }
+}
