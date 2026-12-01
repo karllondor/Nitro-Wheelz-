@@ -52,7 +52,8 @@ func _draw() -> void:
         out.append(off + (p2 - lo) * k)
     if _closed:
         out.append(out[0])
-    draw_polyline(out, Color(T.BRAND, 0.55), line_width * 2.6, true)
+    # the soft brand halo is a plain (non-antialiased) wide line: half the geometry of an AA polyline
+    draw_polyline(out, Color(T.BRAND, 0.45), line_width * 2.6, false)
     draw_polyline(out, line_colour, line_width, true)
     draw_circle(out[0], line_width * 1.9, T.ACTION)
     if not _closed:

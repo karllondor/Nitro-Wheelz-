@@ -15,10 +15,10 @@ Layout mode = viewport aspect (portrait → phone layout), see `game/scripts/ui/
 | 0 | Preflight: QA base verified (49a888e = origin/qa-channel, VERSION 0.1.64), Godot 4.7.2.stable matches `.godot-version`, gh auth OK, design branch 3bb0b24 read in a separate worktree, owner ZIP references inspected (pc-main/garage/track-select/results, mobile portrait main/garage/track-select/results, S01/S02/S03 concepts) | done |
 | 1 | Foundation: `scripts/ui/v2/` tokens, theme, components, data adapter, backdrop, track map, nav tile; 33 new vector icons; hero art tool + 5 car heroes / thumbs from the in-game models | done |
 | A | Main menu (desktop + portrait), YOUR RACE, header / profile chip, footer key hints, sticky DRIVE | done, captured |
-| B | Track Select (cards from compiled geometry, inspector), My Tracks actions, Track Trash; Garage v2 (live preview, livery, facts with provenance, collection cards) | implemented, capture pending |
-| C | Pause v2, Settings tabs (sound/style, graphics = existing dev keys, controls overview), Loading (no permanent bar), Results restyle, Player card, Leaderboards page | implemented, capture pending |
-| D | Lobby v2 (menu tiles, roster cards with car thumbs, session panel, actions) | implemented, capture pending |
-| R | Unified review, full regression, evidence, handoff, draft PR | pending |
+| B | Track Select (cards from compiled geometry, inspector), My Tracks actions, Track Trash; Garage v2 (live preview, livery, facts with provenance, collection cards) | done, captured |
+| C | Pause v2, Settings tabs (sound/style, graphics = existing dev keys, controls overview), Loading (no permanent bar), Results restyle, Player card, Leaderboards page, confirmation modal | done, captured |
+| D | Lobby v2 (menu tiles, roster cards with car thumbs, session panel, actions), session results | done, captured (ready room needs two peers: NOT captured) |
+| R | Unified review, full regression, evidence (121 captures, 15 comparisons, perf), handoff, draft PR | done (see handoff) |
 
 ## Resume commands
 

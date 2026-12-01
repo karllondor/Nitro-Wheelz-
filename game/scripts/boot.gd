@@ -259,6 +259,7 @@ func _clear_page() -> void:
     _into = null
     _inspector = null
     _footer_tail = null
+    page.add_theme_constant_override("separation",roundi((14.0 if compact else 18.0)*ui_unit))
     _exit_armed_ms = -100000
 
 ## v0.1.65: page_scroll fills the body (SIZE_EXPAND_FILL), so BACK in the footer is always on screen; kept for callers.
@@ -418,9 +419,10 @@ func _main_desktop() -> void:
 ## Phones (portrait, mobile-main-portrait.png): logo, hero of the selected car, DRIFT NOW, full-width angled tiles.
 func _main_mobile() -> void:
     var u: float = ui_unit
+    page.add_theme_constant_override("separation",roundi(12.0*u))
     var stage := Control.new()
     stage.name = "Hero stage"
-    stage.custom_minimum_size.y = 200.0*u
+    stage.custom_minimum_size.y = 150.0*u
     stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
     stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
     page.add_child(stage)
@@ -451,7 +453,7 @@ func _main_mobile() -> void:
     page.add_child(park_b)
     var tools := UI.hbox(14.0*u,"Main tools")
     var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(300.0*u,float(L.target))
+    dev.custom_minimum_size = Vector2(300.0*u,float(L.target)*0.8)
     tools.add_child(dev)
     tools.add_child(UI.spacer(false))
     tools.add_child(_stamp_label())
@@ -601,14 +603,18 @@ func _drive_page() -> void:
         page.add_child(_inspector)
         _inspect(_current_track())
         list = _scroll_list(page)
+    # columns follow the room the list really has (window width minus rail, inspector, margins and gaps)
+    var avail: float = float(L.size.x)-float(L.margin_l)-float(L.margin_r)-(270.0+330.0+2.0*22.0+16.0)*u
+    var cols: int = clampi(int(avail/(185.0*u)),1,3)
+    var own_cols: int = clampi(int(avail/(270.0*u)),1,3)
     _section(list,"CIRCUITS")
-    var circuits: Container = _grid(list,3)
+    var circuits: Container = _grid(list,cols)
     for t in TRACKS:
         var b: Button = _track_card(str(t[0]),str(t[1]),str(t[2]),true)
         b.name = "Track "+str(t[2])
         circuits.add_child(b)
     _section(list,"MY TRACKS" if not mine.is_empty() else "MY TRACKS • none yet: TRACK BUILDER")
-    var own: Container = _grid(list,3)
+    var own: Container = _grid(list,own_cols)
     for t in mine:
         var holder := UI.vbox(6.0*u,"My track "+str(t["id"]))
         holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL

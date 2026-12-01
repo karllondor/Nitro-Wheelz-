@@ -307,7 +307,9 @@ func layout(s: Vector2) -> Dictionary:
         # Designed on a 1000-unit wide column, 2140 units tall.
         var k: float = minf(s.x*0.94/1000.0,s.y*0.97/2140.0)
         var x0: float = (s.x-1000.0*k)*0.5
-        var y0: float = maxf((s.y-2140.0*k)*0.5,s.y*0.02)
+        # v0.1.65: never under the status bar / cutout (NWTokens safe area)
+        var safe_top: float = float((T.layout(get_viewport()).safe as Vector4).y) if is_inside_tree() else 0.0
+        var y0: float = maxf((s.y-2140.0*k)*0.5,maxf(s.y*0.02,safe_top+8.0))
         var R := func(x: float,y: float,w: float,h: float) -> Rect2:
             return Rect2(x0+x*k,y0+y*k,w*k,h*k)
         lay = {"title":R.call(0,40,1000,150),"hero":R.call(0,215,1000,470),

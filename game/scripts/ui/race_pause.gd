@@ -83,7 +83,7 @@ func _build() -> void:
     theme = THEME_V2.build(u,not compact)
     var shade := ColorRect.new()
     shade.name = "Pause shade"
-    shade.color = Color(0.03,0.035,0.06,0.72)
+    shade.color = Color(0.03,0.035,0.06,0.72 if compact else 0.86)
     shade.mouse_filter = Control.MOUSE_FILTER_STOP
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(shade)

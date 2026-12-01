@@ -135,7 +135,7 @@ static func track_geometry(path: String) -> Dictionary:
         if bool(c.get("ok", false)):
             var pts := PackedVector2Array()
             var src: Array = c["centerline"]
-            var step: int = maxi(1, src.size() / 160)
+            var step: int = maxi(1, src.size() / 110)
             for i in range(0, src.size(), step):
                 pts.append(src[i])
             if not bool(c["closed"]) and (src.size() - 1) % step != 0:

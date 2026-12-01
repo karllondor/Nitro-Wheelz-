@@ -14,6 +14,8 @@ const LOBBY = preload("res://scenes/multiplayer_lobby.tscn")
 const RACE = preload("res://scenes/race.tscn")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
+const STORE = preload("res://scripts/world/player_track_store.gd")
+const BUSY = preload("res://scripts/ui/busy_overlay.gd")
 
 var out_dir: String = "user://ui_v2/"
 var tag: String = "v2"
@@ -43,8 +45,64 @@ func _fixture() -> void:
         {"track_id":"shin_kawa_v2","seconds":101.7,"score":8020,"stars":1,"date":"2026-11-28T19:00:00"},
         {"track_id":"benchmark_oval","seconds":59.0,"score":4000,"stars":3,"date":"2026-11-22T12:00:00","driver":"Karll QA","car":"e30"},
         {"track_id":"driftwood_circuit","seconds":131.2,"score":6240,"stars":1,"date":"2026-11-27T12:00:00","driver":"Karll QA","car":"white"}]
+    # two saved player tracks (copies of built-in layouts under player names) and one in the Track Trash
+    var made: Array = []
+    for pair in [["res://tracks/benchmark_sweepers.json", "Night Loop"], ["res://tracks/driftwood_circuit.json", "Tech Circuit"],
+            ["res://tracks/benchmark_oval.json", "Old Practice"]]:
+        var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(str(pair[0])))
+        var res: Dictionary = STORE.create(raw, str(pair[1]))
+        made.append(res)
+    var night: Dictionary = made[0]
+    if night.has("path"):
+        runs.append({"track_id": str((night.data as Dictionary).get("id", "")), "seconds": 74.6, "score": 9310, "stars": 2,
+            "date": "2026-11-30T21:00:00", "driver": "Karll QA", "car": "blue"})
+    var old: Dictionary = made[2]
+    if old.has("path"):
+        STORE.trash(str(old.path), FileAccess.get_sha256(str(old.path)))
     var f := FileAccess.open(RESULTS.STORAGE, FileAccess.WRITE)
     f.store_string(JSON.stringify(runs))
+    f.close()
+
+## Frame cost of the menu and the garage over 240 frames (renderer counters + process time) -> perf.json.
+func _perf() -> void:
+    var report: Dictionary = {}
+    for target in ["menu_main", "garage", "menu_drive"]:
+        var node: Control
+        if target == "garage":
+            node = GARAGE.instantiate()
+            node.set("navigate_enabled", false)
+            root.add_child(node)
+        else:
+            node = BOOT.instantiate()
+            node.set("navigate_enabled", false)
+            root.add_child(node)
+            await process_frame
+            node.call("show_page", target.trim_prefix("menu_"))
+        for i in range(30):
+            await process_frame
+        var frames: Array[float] = []
+        var draws: int = 0
+        var prims: int = 0
+        var t_prev: int = Time.get_ticks_usec()
+        for i in range(240):
+            await process_frame
+            var t: int = Time.get_ticks_usec()
+            frames.append(float(t - t_prev) / 1000.0)
+            t_prev = t
+            draws = maxi(draws, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)))
+            prims = maxi(prims, int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME)))
+        frames.sort()
+        report[target] = {"frame_ms_p50": frames[frames.size() / 2], "frame_ms_p95": frames[int(frames.size() * 0.95)],
+            "process_ms": Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+            "draw_calls_max": draws, "primitives_max": prims,
+            "texture_mem_mb": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+            "nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT))}
+        print("PERF ", target, " ", JSON.stringify(report[target]))
+        root.remove_child(node)
+        node.free()
+        await process_frame
+    var f := FileAccess.open(out_dir + tag + "_perf.json", FileAccess.WRITE)
+    f.store_string(JSON.stringify(report, "  "))
     f.close()
 
 func _run() -> void:
@@ -79,6 +137,17 @@ func _run() -> void:
         await _shot("menu_" + page)
         root.remove_child(menu)
         menu.free()
+    if _wanted("loading"):
+        var holder := Control.new()
+        holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        root.add_child(holder)
+        var busy = BUSY.open(holder, "LOADING TRACK", false, true)
+        busy.call("set_text", "LOADING TRACK", "SHIN-KAWA  •  CIRCUIT")
+        await _shot("loading", 20)
+        holder.queue_free()
+        await process_frame
+    if _wanted("perf"):
+        await _perf()
     if _wanted("garage"):
         var garage: Control = GARAGE.instantiate()
         garage.set("navigate_enabled", false)
