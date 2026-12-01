@@ -26,6 +26,7 @@ func _run() -> void:
     _profiles()
     _render_scale()
     _mipmaps()
+    _kerb_normals()
     await _race_checks()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
@@ -35,7 +36,7 @@ func _run() -> void:
         cfg.erase_section_key("developer", "shadow_quality")
     cfg.save(DEV.PATH)
     if failures.is_empty():
-        print("PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall normals, sun roll, profile cascade fits, legacy option unchanged")
+        print("PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, legacy option unchanged")
         quit(0)
     else:
         printerr("FAIL: " + "; ".join(failures))
@@ -104,6 +105,30 @@ func _mipmaps() -> void:
     var a := RQ.mipmapped(asphalt)
     if asphalt.get_image() != null:
         _check(a.get_image().has_mipmaps() and a.get_width() == asphalt.get_width(), "asphalt (imported without mipmaps) gets a mip chain")
+
+## A straight 10% grade makes the expected slope exact on each kerb top and
+## both bevels. The two strips are mirrored and must both face the sky.
+func _kerb_normals() -> void:
+    var track := NitroDriftTrack.new()
+    track.with_props = false
+    var line: Array[Vector2] = [Vector2(0, 30), Vector2(0, 10), Vector2(0, -10), Vector2(0, -30)]
+    track.build_from_samples(line, 7.0, false, "kerb grade", false, PackedFloat32Array([-3, -1, 1, 3]))
+    var kerbs := track.get_node("Blue white kerbs") as MeshInstance3D
+    var arrays := kerbs.mesh.surface_get_arrays(0)
+    var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+    var n: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+    var downward := 0
+    var misaligned := 0
+    for i in range(0, v.size(), 3):
+        var front := (v[i+2] - v[i]).cross(v[i+1] - v[i]).normalized()
+        if front.y <= 0.0:
+            downward += 1
+        for j in 3:
+            if front.dot(n[i+j]) < 0.9999:
+                misaligned += 1
+    _check(v.size() > 0 and downward == 0, "both kerbs wind clockwise from above (%d downward triangles)" % downward)
+    _check(misaligned == 0, "stored kerb top and bevel normals follow the grade (%d wrong normals)" % misaligned)
+    track.free()
 
 func _start(option: String) -> Node:
     DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_NAMES.find(option))
