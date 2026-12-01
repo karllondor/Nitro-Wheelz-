@@ -272,6 +272,8 @@ class RuntimeChecks:
         image = self.capture()
         headings = list(text_points(image, "PAUSED"))
         assert headings, f"{button!r} confirmation must start in the pause menu"
+        assert not list(text_points(image, arrives)), (
+            f"Arrival label {arrives!r} is already visible behind pause; choose a distinct destination")
         hx, hy = headings[0]
         half_w, half_h = max(180, image.width // 4), max(22, image.height // 25)
         area = (max(0, x-half_w), max(0, y-half_h),
@@ -283,11 +285,13 @@ class RuntimeChecks:
                   "status": "RUNNING", "events": []}
         self.verdict.setdefault("confirmations", []).append(record)
         armed_saved = False
+        confirmed = False
         while time.monotonic() < stop:
             image = self.capture()
             paused = bool(list(text_points(image, "PAUSED", header)))
             if not paused:
-                if list(text_points(image, arrives)):
+                if confirmed and list(text_points(image, arrives)) and not (
+                        list(text_points(image, button, area)) or list(text_points(image, prompt, area))):
                     record.update(status="PASS", elapsed_s=round(time.monotonic()-started, 3))
                     image.save(self.output / f"confirm-{slug}-arrived.png")
                     return
@@ -300,6 +304,7 @@ class RuntimeChecks:
                     hits = list(text_points(image, button, area))
                 if hits and time.monotonic() < stop:
                     self.driver.click(*hits[0])
+                    confirmed = confirmed or state == "armed"
                     record["events"].append({"state": state, "point": list(hits[0]),
                                              "elapsed_s": round(time.monotonic()-started, 3)})
                     if state == "armed" and not armed_saved:
@@ -441,7 +446,8 @@ class RuntimeChecks:
         self.resume()
         self.key("r")
         self.pause()
-        self.confirm("RESTART", "TAP AGAIN TO RESTART", "LAP")
+        # CAMERA is hidden during pause; LAP is visible behind the overlay.
+        self.confirm("RESTART", "TAP AGAIN TO RESTART", "CAMERA")
         self.expect("LAP")
         self.pause()
         self.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", "NITRO WHEELZ PARK")

@@ -111,7 +111,8 @@ class ConfirmationTests(unittest.TestCase):
     """
 
     def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
-                         moved_prompt=False, destination="NITRO WHEELZ PARK"):
+                         moved_prompt=False, destination="NITRO WHEELZ PARK",
+                         miss_pause_heading=False, always_expire=False):
         clock = [0.0]
 
         def advance(seconds):
@@ -125,7 +126,7 @@ class ConfirmationTests(unittest.TestCase):
 
             def image(self):
                 advance(.06)
-                if expire_once and self.armed is not None and not self.expired:
+                if self.armed is not None and (always_expire or expire_once and not self.expired):
                     advance(2.6)
                     self.expired = True
                 if self.armed is not None and clock[0]-self.armed >= 2.5:
@@ -153,6 +154,8 @@ class ConfirmationTests(unittest.TestCase):
             advance(.04)
             state = image.info["state"]
             if target == "PAUSED":
+                if miss_pause_heading and area is not None:
+                    return []
                 return [(640, 238)] if state != "arrived" else []
             if target == "GARAGE MENU":
                 return [(640, 378)] if state == "unarmed" else []
@@ -169,12 +172,17 @@ class ConfirmationTests(unittest.TestCase):
                 patch.object(qa.time, "sleep", side_effect=advance), \
                 patch.object(qa, "text_points", side_effect=readings):
             checks = qa.RuntimeChecks(driver, Path(directory), "web")
-            if broken:
+            if destination == "LAP":
+                with self.assertRaisesRegex(AssertionError, "already visible behind pause"):
+                    checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=5)
+                self.assertEqual(driver.clicks, 0)
+            elif broken or always_expire:
                 with self.assertRaisesRegex(AssertionError, "with pause closed"):
                     checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=5)
                 self.assertFalse(driver.left)
                 self.assertEqual(checks.verdict["confirmations"][0]["status"], "FAIL")
-                self.assertLess(clock[0], 6, "broken navigation must fail within the finite deadline")
+                self.assertLess(clock[0], 9 if always_expire else 6,
+                                "broken navigation must fail within the deadline plus one slow observation")
                 self.assertTrue((Path(directory) / "qa_summary.json").exists())
             else:
                 checks.confirm("GARAGE MENU", "TAP AGAIN TO LEAVE THE RUN", destination, timeout=8)
@@ -206,6 +214,15 @@ class ConfirmationTests(unittest.TestCase):
 
     def test_hud_behind_pause_cannot_satisfy_arrival(self):
         self.run_confirmation(broken=True, destination="LAP")
+
+    def test_missed_pause_heading_cannot_satisfy_arrival(self):
+        self.run_confirmation(broken=True, miss_pause_heading=True)
+
+    def test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed(self):
+        self.run_confirmation(destination="LAP", miss_pause_heading=True)
+
+    def test_persistently_slow_observation_fails_instead_of_claiming_recovery(self):
+        self.run_confirmation(always_expire=True)
 
 
 if __name__ == "__main__":

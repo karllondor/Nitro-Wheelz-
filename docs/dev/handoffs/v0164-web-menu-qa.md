@@ -19,7 +19,7 @@ The exact CI Web artifact was recovered from the previous review workspace and a
 - Observe the action's initial caption or its exact confirmation caption in a narrow OCR crop.
 - Reacquire the current label's position before clicking. Retry only while that action and the pause menu remain visible.
 - Recover from missing presses and expired confirmation within a finite deadline.
-- Require the destination label and the absence of the pause heading. In particular, LAP behind the pause overlay cannot pass a restart check.
+- Require an observed armed confirmation attempt, a distinct destination label, and absence of both the pause heading and action captions. Reject an arrival label already visible in the initial pause frame. Restart uses CAMERA, which the game hides while paused; LAP behind the pause overlay is not accepted as its destination.
 - Save an armed frame, an arrived frame and a confirmation event trace; preserve failure evidence and assertions.
 - Run the existing OCR/layout suite, including the new confirmation negative controls, in the Web CI job as well as desktop.
 
@@ -27,7 +27,9 @@ Production game, receiver/shadow code, render profiles, input rules and version 
 
 ## Validation
 
-Focused Python suite: PASS, 16 tests. Coverage includes dropped first/second presses, expired confirmation, a moved confirmation caption, broken navigation and the HUD-visible-through-pause false positive. Existing exact OCR and layout negative controls remain enabled. Foundation unit tests: PASS, 8 tests. Project metadata/asset hashes and diff whitespace checks: PASS locally.
+Focused Python suite: PASS, 19 tests, including three additional negative controls added after review. Coverage includes dropped first/second presses, expired confirmation, a moved confirmation caption, broken navigation, missed pause-heading OCR, ambiguous HUD arrival and persistent slow-frame expiry. Existing exact OCR and layout negative controls remain enabled. Foundation unit tests: PASS, 8 tests. Project metadata/asset hashes and diff whitespace checks: PASS locally.
+
+The helper cannot guarantee recovery when every observation/input cycle exceeds the application's 2.5-second confirmation window. It must time out with evidence in that case; the negative control exercises this limit. Hosted runtime traces, not the unit fixture alone, determine whether recovery works on the actual CI renderer.
 
 Hosted Web runtime and desktop runtime: pending at draft creation. A successful export alone is not acceptance. No phone/hardware-GPU validation is claimed.
 
