@@ -266,7 +266,7 @@ static func unpack_park_objects(b: PackedByteArray) -> Dictionary:
         var rot := Vector3(b.decode_s16(at+7),b.decode_s16(at+9),b.decode_s16(at+11))/8192.0
         if id >= PARK_SITE.STUNT_PROP_CAP or seen.has(id) or maxf(absf(rot.x),maxf(absf(rot.y),absf(rot.z))) > PI+0.001:
             return {}
-        if pos != Vector3(0,-8,0) and (pos.y < -0.55 or pos.y > 28.0 or not PARK_SITE.STUNT.grow(16.0).has_point(Vector2(pos.x,pos.z))):
+        if pos != Vector3(0,-8,0) and (pos.y < -0.55 or pos.y > 28.0 or not PARK_SITE.in_prop_zone(Vector2(pos.x,pos.z),16.0)):
             return {}
         seen[id] = true
         poses.append({"id":id,"position":pos,"rotation":rot})

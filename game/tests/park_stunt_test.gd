@@ -25,7 +25,7 @@ func _run() -> void:
     race.set_physics_process(false)
     await process_frame
     var world: Node = race.park.stunts
-    if not _check(world.pool.size()==world.MAX_ACTIVE and world.fixtures.size()==33,"fixed pool and placements"):
+    if not _check(world.pool.size()==world.MAX_ACTIVE and world.fixtures.size()==SITE.stunt_props().size() and world.fixtures.size()>=33+27,"fixed pool and placements"):
         return
     if not _check(_packet_codec(),"Park pose packet bounds, precision and retired-object marker"):
         return
@@ -36,6 +36,22 @@ func _run() -> void:
         heights.append(_last_peak)
     if not _check(heights[0]<heights[1] and heights[1]<heights[2],"different ramps give different flight profiles"):
         return
+
+    # Owner QA 2026-12-01: boxes sat 8-14 m behind the lip and fast jumps flew over them.
+    # Any speed must land short of the nearest carton stack of its own lane.
+    for ramp in SITE.RAMPS:
+        var lip_z: float = float(ramp.start.y)-float(ramp.run)
+        var nearest := INF
+        for prop in SITE.stunt_props():
+            if prop.group >= 0 or not prop.barrier:
+                if absf(prop.at.x-float(ramp.start.x)) < float(ramp.landing.size.x)*0.5+3.0 and prop.at.z < lip_z:
+                    nearest = minf(nearest,lip_z-prop.at.z)
+        for speed in [22.0,34.0,45.0,55.0]:
+            if not _ramp(ramp,speed):
+                return
+            if not _check(_last_distance <= SITE.MAX_JUMP_M+3.0 and _last_distance < nearest-6.0,
+                    "%s ramp at %.0f km/h lands %.1f m from the lip, boxes start %.1f m"%[ramp.id,speed*3.6,_last_distance,nearest]):
+                return
 
     var large: Dictionary = SITE.RAMPS[2]
     race.model.reset(Vector2(large.start.x,large.start.y-large.run-8),PI)
@@ -64,6 +80,25 @@ func _run() -> void:
     if not _check(max_displacement>0.40,"wall cardboard moved under real engine physics"):
         return
     print("Stunt wall: %d direct contacts, %.2f m maximum box displacement" % [world.contacts,max_displacement])
+
+    # Container yard cartons: a drift through the first stack wakes the whole pyramid, which
+    # lands on the yard floor and stays inside the yard (it never slides through a container).
+    world.reset()
+    var yard_first := 33
+    var yard_at: Vector3 = world.fixtures[yard_first].at
+    world.contact(yard_at+Vector3(-6,0,0),yard_at+Vector3(4,0,0),PI*0.5,Vector2(16,0),Vector2(2.6,1.0))
+    if not _check(world.active.size()==6,"yard pyramid woke as one stack of six"):
+        return
+    for i in 150:
+        await physics_frame
+    var settled := true
+    for index in range(yard_first,yard_first+6):
+        var pos: Vector3 = world.visuals[index].position
+        if pos.y < -0.2 or not SITE.INDUSTRIAL.has_point(Vector2(pos.x,pos.z)):
+            settled = false
+    if not _check(settled and world.visuals[yard_first].position.distance_to(yard_at)>0.3,"yard cartons moved and stayed on the yard floor"):
+        return
+    world.reset()
 
     world.reset()
     var barrier: Vector3 = world.fixtures[30].at
@@ -110,6 +145,7 @@ func _run() -> void:
     quit(0)
 
 var _last_peak := 0.0
+var _last_distance := 0.0
 func _ramp(ramp: Dictionary, speed: float) -> bool:
     race.park._reset_air()
     race.park.stunts.reset()
@@ -143,6 +179,7 @@ func _ramp(ramp: Dictionary, speed: float) -> bool:
     print("Stunt %s %.0f km/h: apex %.2f m, airtime %.2f s, landing %.1f m from lip" %
         [ramp.id,speed*3.6,peak,flight_ticks*DT,distance])
     _last_peak = peak
+    _last_distance = distance
     return _check(flight and race.park.air.launches==launches+1 and race.park.air.landings==total+1 and
         distance>=0 and distance<=ramp.landing.size.y and peak<6.0 and race.car_y==0 and
         race.model.speed_mps()>0.8 and absf(race.model.heading)<0.15,"stable single launch/landing: "+str(ramp.id))

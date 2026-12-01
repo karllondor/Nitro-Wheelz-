@@ -410,6 +410,12 @@ func _make_cameras() -> void:
         # The overhead camera only needs local scenery; chase keeps its horizon.
         overhead.far = 320.0
         chase.near = 0.6
+    elif track.has_method("is_park") and track.is_park():
+        # Park paint is ~58 mm above the asphalt: with the default 0.05 m near
+        # plane the 24-bit depth buffer cannot separate them beyond ~70 m and
+        # the lane lines shimmer while driving. 0.6 m keeps them stable out to
+        # the far plane; the chase camera never needs anything closer.
+        chase.near = 0.6
     chase.current = false
     add_child(chase)
     _update_camera(1.0)

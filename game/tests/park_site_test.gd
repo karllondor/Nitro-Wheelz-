@@ -98,6 +98,27 @@ func _run() -> void:
     if not contact.hit or contact.velocity.y > 0.1:
         _fail("Visible industrial fencing did not stop the vehicle")
         return
+    # CARGO RUN: a clean lap of the container yard, through the 8 m corridor and under the
+    # tunnel, with the real drive model: no wall contact and no carton disturbed.
+    var cargo_checks := _cargo_geometry()
+    if cargo_checks != "":
+        _fail(cargo_checks)
+        return
+    race.model.reset(Vector2(264.3, 150.0), 0.0)
+    race.park.stunts.reset()
+    var walls_before: int = race.wall_collision_count
+    var lap := SITE.road([Vector2(264.3, 150), Vector2(264.3, 100), Vector2(264.3, 66), Vector2(267, 56),
+        Vector2(276, 53.5), Vector2(290, 55), Vector2(310, 55), Vector2(322, 56), Vector2(329, 62),
+        Vector2(330, 76), Vector2(329, 86), Vector2(326, 98), Vector2(322, 110), Vector2(321.5, 125),
+        Vector2(321, 140), Vector2(321, 152), Vector2(326, 160), Vector2(327, 168), Vector2(320, 179),
+        Vector2(308, 181), Vector2(303, 179), Vector2(299, 176), Vector2(292, 174), Vector2(285, 173.5), Vector2(278, 175.5), Vector2(270, 176),
+        Vector2(265, 170), Vector2(264.3, 160)])
+    if not _drive_route(race, lap):
+        return
+    if race.wall_collision_count != walls_before or race.park.stunts.contacts != 0:
+        _fail("CARGO RUN lap touched a container (%d contacts) or a carton (%d)" %
+            [race.wall_collision_count - walls_before, race.park.stunts.contacts])
+        return
     race.queue_free()
     await process_frame
     print("PASS: Park 2 connected site, %.0f m loop, two continuous laps with plaza access and exit, clear run-ups and landings, visible fences and repeatable stop-to-service" %
@@ -137,3 +158,51 @@ func _drive_route(race: Node3D, path: PackedVector2Array) -> bool:
         race._physics_process(DT)
     _fail("Driver did not complete the loop and exit (%d/%d at %s)" % [cursor, path.size(), str(race.model.position)])
     return false
+
+## Container yard invariants: the corridor really is open and drivable, the tunnel really
+## has a roof above a gap, and no container footprint overlaps another or blocks the gate.
+func _cargo_geometry() -> String:
+    var boxes := SITE.yard_containers()
+    var solids: Array[Rect2] = []
+    for c in boxes:
+        if c.solid:
+            solids.append(SITE.container_rect(c))
+    var centre: Vector2 = SITE.TUNNEL_CENTRE
+    for p in [centre, centre + Vector2(0, -40), centre + Vector2(0, 40), centre + Vector2(3, 0), centre + Vector2(-3, 0)]:
+        for r in solids:
+            if r.has_point(p):
+                return "Tunnel corridor is blocked at " + str(p)
+    for c in boxes:
+        if c.lift > 0.0 and not c.solid:
+            var under := false
+            for r in solids:
+                if r.has_point(c.at):
+                    under = true
+            if not under:
+                return "A stacked container floats at " + str(c.at)
+    var roofs := SITE.tunnel_roofs()
+    if roofs.size() != SITE.TUNNEL_ROOFS:
+        return "Tunnel roof missing"
+    var left := Rect2()
+    var right := Rect2()
+    for r in solids:
+        if r.has_point(centre + Vector2(-5.3, 0)):
+            left = r
+        if r.has_point(centre + Vector2(5.3, 0)):
+            right = r
+    if left.size == Vector2.ZERO or right.size == Vector2.ZERO:
+        return "Tunnel supports missing"
+    var gap := right.position.x - left.end.x
+    if gap < 7.0 or gap > 9.0:
+        return "Tunnel gap should be 7-9 m, is %.2f" % gap
+    for roof in roofs:
+        if roof.at.x - SITE.CONTAINER_LEN * 0.5 > left.end.x - 0.5 or roof.at.x + SITE.CONTAINER_LEN * 0.5 < right.position.x + 0.5:
+            return "Tunnel roof does not rest on both walls"
+    # Every carton stack stands on open pavement, away from the containers.
+    for prop in SITE.stunt_props():
+        var at := Vector2(prop.at.x, prop.at.z)
+        if SITE.INDUSTRIAL.has_point(at):
+            for r in solids:
+                if r.grow(0.3).has_point(at):
+                    return "A carton starts inside a container at " + str(at)
+    return ""
