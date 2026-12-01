@@ -100,5 +100,11 @@
     "height": 972,
     "bytes": 229156,
     "sha256": "bd0e0b68973617505011dc3a363dcf80a997a88c1ecc42da768ae5664b61ab04"
+  },
+  "references/mobile-track-select-portrait.png": {
+    "width": 941,
+    "height": 1672,
+    "bytes": 2254521,
+    "sha256": "f75ba4581db58ddfa78577bf5503e34b2029cb40212cc3a9f5c5a5a3c6d08ecb"
   }
 }

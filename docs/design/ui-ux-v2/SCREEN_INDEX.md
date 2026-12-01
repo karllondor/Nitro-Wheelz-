@@ -35,3 +35,17 @@ Eight individual PNG concepts. PC 16:9, mobile 20:9 landscape. Method: precise p
 [HUD and records](sprint-02/HUD_SPECIFICATION.md) · [Signature handbrake](sprint-02/HANDBRAKE_SPECIFICATION.md) · [Multiplayer](sprint-02/MULTIPLAYER_UX.md) · [My Tracks](sprint-02/MY_TRACKS_UX.md) · [Review](sprint-02/REVIEW.md) · [Binary manifest](sprint-02/ASSET_MANIFEST.json)
 
 Sprint 03 remains gated on owner review. No implementation work.
+
+## Sprint 03 — Garage & Creative Tools
+Six standalone corrected ImageGen-art composites; all are concepts. PC 1920×1080, mobile 2160×972 (20:9).
+
+| ID | Screen | PNG |
+|---|---|---|
+| S03-01 | pc tuning upgrades | [View](sprint-03/01-pc-tuning-upgrades.png) |
+| S03-02 | mobile tuning upgrades | [View](sprint-03/02-mobile-tuning-upgrades.png) |
+| S03-03 | pc livery editor | [View](sprint-03/03-pc-livery-editor.png) |
+| S03-04 | mobile livery editor | [View](sprint-03/04-mobile-livery-editor.png) |
+| S03-05 | pc track builder | [View](sprint-03/05-pc-track-builder.png) |
+| S03-06 | mobile track builder | [View](sprint-03/06-mobile-track-builder.png) |
+
+Recovered tenth reference: [mobile track select portrait](references/mobile-track-select-portrait.png), style only. Remaining 17 original local PNGs pending upload; do not overwrite. Total 22 sprint screens (14 GitHub, 8 local), 10 original references (1 GitHub, 9 local). See FINAL_DESIGN_REVIEW.md and GODOT_IMPLEMENTATION_PLAN.md. Owner approval required before implementation.

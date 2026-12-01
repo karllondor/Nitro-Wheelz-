@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "qa_base": "a3ff84149e0383101ad64260f8218088cb9bc43a",
+  "starting_design_commit": "f0e1ea615ff611b8e0ef7e6ed928d1da0d5975f9",
+  "method": "ImageGen artwork + corrected precision UI composition",
+  "assets": {
+    "01-pc-tuning-upgrades.png": {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 940148,
+      "git_blob_sha": "01e1a3e2d79c1f10825be6f16d66c391f522cbbb",
+      "sha256": "787eb175b6e150d670816e03388df443b9589efd2376aa59989282dafd7bb3c4"
+    },
+    "02-mobile-tuning-upgrades.png": {
+      "width": 2160,
+      "height": 972,
+      "bytes": 671984,
+      "git_blob_sha": "f6b13e1fe6d095d51628a4f50d63f3b7ddc44c46",
+      "sha256": "32c36294554a636546b25489d02101ed6e4de4dab55d5358b1312078460653b9"
+    },
+    "03-pc-livery-editor.png": {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 888658,
+      "git_blob_sha": "f2a70c1c267d96378abe8fd71815427ff94941d3",
+      "sha256": "fd8eb34cc039134b9fc2c15d26aabd0d05e490f90855848ed48c53d6de087549"
+    },
+    "04-mobile-livery-editor.png": {
+      "width": 2160,
+      "height": 972,
+      "bytes": 1038466,
+      "git_blob_sha": "e2a09d09ab1eddc26cdb58eddcb48757f1e9e245",
+      "sha256": "9a65cdb06257e0be1b1fa707813681428cea59c6793444fc0eaa4a6cfe52"
+    },
+    "05-pc-track-builder.png": {
+      "width": 1920,
+      "height": 1080,
+      "bytes": 1475917,
+      "git_blob_sha": "89ddbcf20dd06668386a8316403e63cf0e14710a",
+      "sha256": "6189127140332b70e25dc6e5972c7530a9db0f7f1d17a2197512834db8f84ae4"
+    },
+    "06-mobile-track-builder.png": {
+      "width": 2160,
+      "height": 972,
+      "bytes": 1423417,
+      "git_blob_sha": "e1b7498158af225ec0d3c1d69ed642269862dfb0",
+      "sha256": "22b4d6c6a480b8702ad247f1533987a33d2086ad3f23a821759a1754836ed392"
+    }
+  }
+}
