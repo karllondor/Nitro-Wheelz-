@@ -37,10 +37,32 @@ func _run() -> void:
         _fail("Park asphalt/paint or perspective depth precision missing")
         return
     var normals: PackedVector3Array = asphalt.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+    # RenderingServer stores normals as two uint16 octahedral components,
+    # even without ARRAY_FLAG_COMPRESS_ATTRIBUTES. For UP, truncating 0.5
+    # gives 32767/65535; decoding yields a -1.526e-5 Z component.
+    # Component-wise is_equal_approx rejects that valid round trip.
+    # 1e-4 allows only ~0.006 degrees, not sideways paint metadata.
+    const NORMAL_ROUNDTRIP_TOLERANCE := 0.0001
+    if normals.is_empty():
+        _fail("Park asphalt has no normals")
+        return
+    var max_normal_error := 0.0
     for normal in normals:
-        if not normal.is_equal_approx(Vector3.UP):
-            _fail("Asphalt inherited paint expansion metadata instead of UP normals")
+        if not normal.is_finite() or normal.distance_to(Vector3.UP) > NORMAL_ROUNDTRIP_TOLERANCE:
+            _fail("Park asphalt has invalid normal %s (error %.8f)" % [str(normal), normal.distance_to(Vector3.UP)])
             return
+        max_normal_error = maxf(max_normal_error, normal.distance_to(Vector3.UP))
+    print("PARK_ASPHALT_NORMALS count=%d max_roundtrip_error=%.8f" % [normals.size(),max_normal_error])
+    # Negative control: actual widened paint retains its across-line input.
+    # Do not let the tolerance hide a missing paint attribute or a sideways road.
+    var paint_normals: PackedVector3Array = lines.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+    var across_count := 0
+    for normal in paint_normals:
+        if absf(normal.y) < NORMAL_ROUNDTRIP_TOLERANCE and Vector2(normal.x,normal.z).length_squared() > 0.99:
+            across_count += 1
+    if across_count == 0:
+        _fail("Park line widening lost its across-line vertex data")
+        return
     var paint_material := lines.material_override as ShaderMaterial
     if paint_material == null or paint_material.shader == null or paint_material.shader.code.contains("render_mode unshaded") \
             or not paint_material.shader.code.contains("PROJECTION_MATRIX[3][3]") \
