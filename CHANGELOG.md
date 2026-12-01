@@ -1,5 +1,12 @@
 ## Unreleased · Task 01B
 
+## v0.1.64 — Rendering integration candidate (QA pending)
+
+- Combine receiver geometry fixes, camera-aware cascades, qualified shadow atlas selection and native image quality.
+- Preserve conservative AUTO and browser pixel budgets. Keep supersampling and 16K outside the shipping policy.
+- Include Web input/navigation harness fixes; verify combined build and saved-data upgrade before delivery.
+
+
 Correct blue-and-white kerb lighting on both road edges and restore directional shadows on drift paint and centre dashes. [Comparison and measurements](docs/dev/handoffs/v0164-task01b-shadow-receivers.md).
 
 # v0.1.63 (versionCode 63) — Unified QA candidate
