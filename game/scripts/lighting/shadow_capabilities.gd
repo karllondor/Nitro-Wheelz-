@@ -3,7 +3,7 @@ extends RefCounted
 ## qualification pairs GL attachment observations with measured race timings.
 ## The shipping race reads it on bind. Without a matching trial it retains the
 ## baseline size and reports the reason in NITRO_RENDER.
-const PATH := "user://nitro_shadow_qualification.json"
+const PATH := "user://nitro_shadow_qualification_v0164.json"
 const BASELINE := 4096
 # A sustained 30 fps is the floor for promoting an explicit developer profile.
 const MAX_P95_MS := 1000.0 / 30.0
@@ -34,7 +34,7 @@ static func load_report(path: String = PATH) -> Dictionary:
     var device := context()
     if device.method != "gl_compatibility" or device.adapter == "":
         return {}
-    if data is Dictionary and data.get("schema") == 1 and data.get("context") == device:
+    if data is Dictionary and data.get("schema") == 2 and data.get("policy") == "camera-aware-native-v0164" and data.get("context") == device:
         return data
     return {}
 
