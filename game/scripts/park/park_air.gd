@@ -49,8 +49,9 @@ func ground_step(previous: Vector2, model: NitroDriveModel) -> void:
     if progress >= ramp.run:
         height = ramp.rise
         var forward_speed := maxf(1.0, -model.velocity.y)
-        # At road speed, cap airtime to the measured clear run-out.
-        var time_budget: float = (ramp.landing.size.y - 4.0) / forward_speed
+        # At road speed, cap airtime to the clear run-out (never beyond MAX_JUMP_M).
+        var reach: float = minf(float(ramp.landing.size.y) - 4.0, SITE.MAX_JUMP_M)
+        var time_budget: float = reach / forward_speed
         var lift_budget := maxf(0.0, (0.5 * GRAVITY * time_budget * time_budget - height) / time_budget)
         _launch(model, minf(forward_speed * float(ramp.rise) / float(ramp.run) * 0.82, minf(MAX_LIFT, lift_budget)))
         return

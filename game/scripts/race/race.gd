@@ -417,6 +417,10 @@ func _make_cameras() -> void:
         # The overhead camera only needs local scenery; chase keeps its horizon.
         overhead.far = 320.0
         chase.near = 0.6
+    elif track.has_method("is_park") and track.is_park():
+        # Improve perspective depth precision for Park paint; keep the horizon
+        # and all three camera modes from the integrated rendering branch.
+        chase.near = 0.6
     chase.current = false
     add_child(chase)
     set_camera_mode(_load_camera_preference(), false)

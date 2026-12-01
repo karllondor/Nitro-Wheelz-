@@ -48,9 +48,9 @@ func _roads() -> void:
         var width := SITE.CIRCUIT_WIDTH if index == 0 else 12.5
         asphalt.strip(line, width, 0.0, 0.043, PAVEMENT, index == 0)
         for side in [-1.0, 1.0]:
-            paint.strip(line, 0.29, side * (width * 0.5 - 0.55), PAINT, WHITE, index == 0, false, gaps)
+            paint.strip(line, 0.29, side * (width * 0.5 - 0.55), PAINT, WHITE, index == 0, false, gaps, true)
         if index in [0, 3]:
-            paint.strip(line, 0.22, 0.0, PAINT, YELLOW, index == 0, true, gaps)
+            paint.strip(line, 0.22, 0.0, PAINT, YELLOW, index == 0, true, gaps, true)
         for i in range(22, line.size() - 1, 49):
             _arrow(paint, line[i], (line[i + 1] - line[i]).normalized(), WHITE)
     _arrow(paint, Vector2(-151, -113), Vector2(-1, -1).normalized(), YELLOW)
@@ -67,7 +67,7 @@ func _roads() -> void:
     _board(zone, signs, Vector2(-172, -119), "CIRCUIT IN   /   入口", YELLOW, 9.2)
     _board(zone, signs, Vector2(185, -133), "CIRCUIT OUT   /   出口", WHITE, 9.2)
     asphalt.commit(zone, "Site asphalt", ASPHALT, false)
-    paint.commit(zone, "Circuit and access paint", null, false)
+    paint.commit(zone, "Circuit and access paint", null, false, true)
     signs.commit(zone, "Circuit sign supports")
 
 func _stunts() -> void:
@@ -101,10 +101,15 @@ func _stunts() -> void:
     _outline(paint, SITE.CARDBOARD, PINK, 0.32)
     _text_on_ground(zone, SITE.CARDBOARD.get_center(), "OBSTACLE PAD", PINK, 2.25)
     _text_on_ground(zone, Vector2(-32, -504), "LANDING ZONES", YELLOW, 2.4)
+    for ramp in SITE.RAMPS:
+        var lip_z: float = float(ramp.start.y) - float(ramp.run)
+        for metres in [20.0, 40.0, 60.0]:
+            _text_on_ground(zone, Vector2(ramp.start.x, lip_z - metres), "%d m" % int(metres), WHITE, 1.3)
+        _text_on_ground(zone, Vector2(ramp.start.x, lip_z - SITE.BOX_REACH_M + 7.0), "BOXES ↑", PINK, 1.5)
     _board(zone, signs, Vector2(74, -365), "STUNT AREA   /   THREE JUMP LANES", YELLOW, 14.5)
     decks.commit(zone, "Modular ramp decks")
     signs.commit(zone, "Stunt signs")
-    paint.commit(zone, "Approach and landing paint", null, false)
+    paint.commit(zone, "Approach and landing paint", null, false, true)
 
 func _parking() -> void:
     var zone := _zone("Car Park")
@@ -125,7 +130,7 @@ func _parking() -> void:
     _lamp(props, Vector2(-303, -11))
     _lamp(props, Vector2(-303, 54))
     _lamp(props, Vector2(-208, 56))
-    paint.commit(zone, "Parking spaces", null, false)
+    paint.commit(zone, "Parking spaces", null, false, true)
     cars.commit(zone, "Parked cars")
     props.commit(zone, "Paddock furniture")
 
@@ -175,7 +180,7 @@ func _service() -> void:
     _arrow(paint, Vector2(273, -10), Vector2.UP, YELLOW)
     _text_on_ground(zone, Vector2(273, -3), "STOP IN BAY", YELLOW, 1.7)
     _text_on_ground(zone, Vector2(227, 0), "SERVICE", WHITE, 2.4)
-    paint.commit(zone, "Forecourt and repair paint", null, false)
+    paint.commit(zone, "Forecourt and repair paint", null, false, true)
     walls.commit(zone, "Workshop walls and canopy posts")
     equipment.commit(zone, "Fuel pumps and workshop fixtures")
     var canopy_node: MeshInstance3D = canopy.commit(zone, "Canopy roof")
@@ -186,26 +191,65 @@ func _service() -> void:
 func _industrial() -> void:
     var zone := _zone("Industrial Yard")
     var cargo = MESH.new()
+    var roofs = MESH.new()
     var fence = MESH.new()
     var paint = MESH.new()
-    for i in range(9):
-        var at := Vector2(188.0 + i * 15.1, 46.0 if i < 5 else 60.0)
-        var tint: Color = [BLACK, PURPLE, YELLOW][i % 3]
-        _container(zone, cargo, at, tint, 0.0, i in [1, 2, 5, 7])
-        if i in [0, 1, 6, 7]:
-            _container(zone, cargo, at, tint.darkened(0.15), 2.65, false)
-    _fence(fence, Vector2(175, 33), Vector2(328, 33))
-    _fence(fence, Vector2(328, 33), Vector2(328, 105))
-    _fence(fence, Vector2(211, 105), Vector2(321, 105))
-    for i in range(8):
-        _arrow(paint, Vector2(192 + i * 16.0, 80), Vector2.RIGHT, YELLOW, 0.73)
-    _board(zone, fence, Vector2(222, 93), "CONTAINER YARD   /   倉庫", PURPLE, 14.4)
-    _text_on_ground(zone, Vector2(266, 92), "CARGO 01", WHITE, 3.0)
-    _lamp(fence, Vector2(258, 100))
-    _lamp(fence, Vector2(316, 100))
+    var tints: Array[Color] = [BLACK, PURPLE, YELLOW]
+    var solids: Array[Rect2] = []
+    for c in SITE.yard_containers():
+        _container(zone, cargo, c.at, tints[int(c.tint)].darkened(0.15 if c.lift > 0.0 else 0.0), c.lift,
+            c.branded, c.vertical)
+        if c.solid:
+            solids.append(SITE.container_rect(c))
+            _solid(SITE.container_rect(c))
+    # The tunnel: four containers laid across the two corridor walls. Hidden while the car is under them.
+    for c in SITE.tunnel_roofs():
+        _container(zone, roofs, c.at, tints[int(c.tint)], c.lift, false, false, false)
+    # Perimeter fence: open at the north-west gate.
+    var yard := SITE.INDUSTRIAL
+    _fence(fence, Vector2(yard.position.x + 1.0, 33), Vector2(yard.end.x - 1.0, 33))
+    _fence(fence, Vector2(yard.end.x - 1.0, 33), Vector2(yard.end.x - 1.0, yard.end.y - 1.0))
+    _fence(fence, Vector2(yard.end.x - 1.0, yard.end.y - 1.0), Vector2(yard.position.x + 1.0, yard.end.y - 1.0))
+    _fence(fence, Vector2(yard.position.x + 1.0, yard.end.y - 1.0), Vector2(yard.position.x + 1.0, 118))
+    _lamp(fence, Vector2(182, 150))
+    _lamp(fence, Vector2(341, 75))
+    _lamp(fence, Vector2(341, 165))
+    _lamp(fence, Vector2(182, 128))
+    # Painted lap: arrows along the one-way line, clear of containers and cartons.
+    var lap: Array = [[Vector2(264.3, 166), Vector2(264.3, 62)], [Vector2(264.3, 51), Vector2(326.2, 51)],
+        [Vector2(326.2, 51), Vector2(326.2, 177.3)], [Vector2(326.2, 177.3), Vector2(264.3, 177.3)]]
+    for leg in lap:
+        var from: Vector2 = leg[0]
+        var to: Vector2 = leg[1]
+        var dir := (to - from).normalized()
+        var steps := int(from.distance_to(to) / 17.0)
+        for i in range(steps + 1):
+            var at := from + dir * (17.0 * i + 4.0)
+            if at.distance_to(to) < 3.0 or _blocked(at, solids, 3.2):
+                continue
+            _arrow(paint, at, dir, YELLOW, 0.9)
+    # Gate approach from the west.
+    for i in range(5):
+        _arrow(paint, Vector2(204.0 + i * 11.0, 47.5), Vector2.RIGHT, WHITE, 0.8)
+    _text_on_ground(zone, Vector2(228, 54.5), "CARGO RUN  →", YELLOW, 2.0)
+    _text_on_ground(zone, Vector2(264.3, 150), "TUNNEL ↑", PURPLE.lightened(0.45), 2.1)
+    _text_on_ground(zone, Vector2(264.3, 80), "8 m", WHITE, 1.3)
+    _text_on_ground(zone, Vector2(322, 66), "CARTONS", PINK, 1.4)
+    _text_on_ground(zone, Vector2(183, 80), "CARGO ↓", PURPLE.lightened(0.35), 1.9)
+    _outline(paint, Rect2(TUNNEL_PAINT.position, TUNNEL_PAINT.size), PURPLE.lightened(0.3), 0.22)
     cargo.commit(zone, "Corrugated purple, yellow and black containers")
+    var roof_node: MeshInstance3D = roofs.commit(zone, "Tunnel roof containers")
+    _roofs[Rect2(SITE.TUNNEL_CENTRE - Vector2(6.0, 8.5), Vector2(12.0, 17.0))] = roof_node
     fence.commit(zone, "Industrial fences and fixtures")
-    paint.commit(zone, "Cargo access paint", null, false)
+    paint.commit(zone, "Cargo access paint", null, false, true)
+
+const TUNNEL_PAINT := Rect2(260.4, 107.5, 7.8, 13.0)
+
+func _blocked(at: Vector2, solids: Array[Rect2], margin: float) -> bool:
+    for rect in solids:
+        if rect.grow(margin).has_point(at):
+            return true
+    return false
 
 func _landscape() -> void:
     var zone := _zone("Japanese Landscape")
@@ -231,7 +275,7 @@ func _landscape() -> void:
         Vector2(-193, -49), Vector2(-177, -42), Vector2(-185, 78), Vector2(-184, 94),
         Vector2(-130, -157), Vector2(-108, -145), Vector2(-71, -141), Vector2(20, -144),
         Vector2(63, -137), Vector2(109, -138), Vector2(156, -141), Vector2(167, -154),
-        Vector2(157, 121), Vector2(195, 116), Vector2(227, 117), Vector2(209, 22),
+        Vector2(157, 121), Vector2(209, 22),
         Vector2(239, 22), Vector2(268, 23), Vector2(300, 24), Vector2(-303, 90),
         Vector2(-266, 91), Vector2(-232, 89), Vector2(-203, 87), Vector2(-306, -214),
         Vector2(-305, -247), Vector2(307, -217), Vector2(306, -257),
@@ -334,23 +378,24 @@ func _mountain(mesh, centre: Vector2, size: Vector3, seed: int, snow: bool) -> v
         mesh.triangle(rows[4][i], rows[4][(i + 1) % 22], _point(centre, size.y), Vector3.UP,
             Color("#c8ccd9") if snow else Color("#8391ac"))
 
-func _container(zone: Node3D, mesh, at: Vector2, tint: Color, lift: float, branded: bool) -> void:
+func _container(zone: Node3D, mesh, at: Vector2, tint: Color, lift: float, branded: bool,
+        vertical := false, solid := true) -> void:
+    var basis := Basis(Vector3.UP, PI * 0.5) if vertical else Basis.IDENTITY
     var c := _point(at, 1.39 + lift)
-    mesh.box(c, Vector3(12.16, 2.65, 2.53), tint)
+    mesh.box(c, Vector3(12.16, 2.65, 2.53), tint, basis)
     for i in range(20):
-        mesh.box(c + Vector3(-5.74 + i * 0.604, 0, 0), Vector3(0.13, 2.37, 2.67), tint.darkened(0.18))
+        mesh.box(c + basis * Vector3(-5.74 + i * 0.604, 0, 0), Vector3(0.13, 2.37, 2.67), tint.darkened(0.18), basis)
     for end in [-1.0, 1.0]:
-        mesh.box(c + Vector3(0, end * 1.26, 0), Vector3(12.25, 0.13, 2.73), tint.lightened(0.09))
-        mesh.box(c + Vector3(end * 6.04, 0, 0), Vector3(0.12, 2.56, 2.73), tint.darkened(0.27))
-    if is_zero_approx(lift):
-        _solid(Rect2(at - Vector2(6.13, 1.37), Vector2(12.26, 2.74)))
+        mesh.box(c + basis * Vector3(0, end * 1.26, 0), Vector3(12.25, 0.13, 2.73), tint.lightened(0.09), basis)
+        mesh.box(c + basis * Vector3(end * 6.04, 0, 0), Vector3(0.12, 2.56, 2.73), tint.darkened(0.27), basis)
     if branded:
         var decal := Sprite3D.new()
         decal.name = "Nitro Wheelz container livery"
         decal.texture = LOGO
         decal.pixel_size = 0.0034
         decal.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
-        decal.position = c + Vector3(0, 0.04, 1.37)
+        decal.position = c + basis * Vector3(0, 0.04, 1.37)
+        decal.rotation.y = PI * 0.5 if vertical else 0.0
         zone.add_child(decal)
 
 func _parked_car(mesh, at: Vector2, tint: Color, reverse: bool) -> void:
@@ -412,10 +457,10 @@ func _text_on_ground(zone: Node3D, at: Vector2, text: String, tint: Color, size:
 func _outline(mesh, rect: Rect2, tint: Color, width: float) -> void:
     var a := rect.position
     var b := rect.end
-    mesh.rect(Rect2(a, Vector2(rect.size.x, width)), PAINT, tint)
-    mesh.rect(Rect2(a.x, b.y - width, rect.size.x, width), PAINT, tint)
-    mesh.rect(Rect2(a, Vector2(width, rect.size.y)), PAINT, tint)
-    mesh.rect(Rect2(b.x - width, a.y, width, rect.size.y), PAINT, tint)
+    mesh.line_rect(Rect2(a, Vector2(rect.size.x, width)), PAINT, tint)
+    mesh.line_rect(Rect2(a.x, b.y - width, rect.size.x, width), PAINT, tint)
+    mesh.line_rect(Rect2(a, Vector2(width, rect.size.y)), PAINT, tint)
+    mesh.line_rect(Rect2(b.x - width, a.y, width, rect.size.y), PAINT, tint)
 
 func _arrow(mesh, at: Vector2, dir: Vector2, tint: Color, size := 1.0) -> void:
     var side := Vector2(-dir.y, dir.x) * size
@@ -498,4 +543,4 @@ static func _separate(pos: Vector2, forward: Vector2, right: Vector2,
 func update_roofs(player: Vector2, camera: Vector2) -> void:
     var sightline := player.lerp(camera, 0.21)
     for rect: Rect2 in _roofs:
-        _roofs[rect].visible = not rect.has_point(sightline)
+        _roofs[rect].visible = not (rect.has_point(player) or rect.has_point(sightline))
