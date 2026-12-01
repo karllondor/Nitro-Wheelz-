@@ -159,7 +159,8 @@ func _exercise(boot: Node) -> void:
     _check(PROGRESS.total_stars(PROGRESS.rows(boot._known_tracks(true))) == stars,
         "Moving a track to trash reduced profile stars")
     await _press(boot,"TRACK TRASH")
-    await _press(boot,"RESTORE  ▸  "+tag+" Renamed")
+    # phone: "RESTORE  ▸  name"; desktop / Web: the arrow glyph is not in the shipped fonts, so the caption uses a bullet
+    await _press(boot,("RESTORE  ▸  " if _button(boot,"RESTORE  ▸  "+tag+" Renamed") != null else "RESTORE  •  ")+tag+" Renamed")
     _check(STORE.read(legacy).get("id") == id and RESULTS.track_runs(id).size() == 1
         and FileAccess.get_sha256(RESULTS.STORAGE) == runs_hash,"Restore or rename lost stars/PB")
     _check(STORE.replace(legacy,{"control_points":[]},FileAccess.get_sha256(legacy)).has("error"),

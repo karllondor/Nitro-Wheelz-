@@ -208,6 +208,7 @@ func _paint_and_retries(race) -> void:
     race.car_y = frame.y
     race._update_visuals()
     race._snap_cameras()
+    race.set_camera_mode(0,false)
     for preset in [TIME.Preset.DAWN,TIME.Preset.DAY,TIME.Preset.GOLDEN_HOUR,TIME.Preset.NIGHT]:
         race._apply_time_of_day(preset)
         # Issue #48: the paint is lit with the asphalt (sun, cast shadows, headlights)
@@ -217,25 +218,40 @@ func _paint_and_retries(race) -> void:
                 and (lit_paint as ShaderMaterial).get_shader_parameter("pavement") == null
         _check(paint.mesh == mesh and with_asphalt,"preset mutated scoring paint or left it unlit")
         await _shot("paint-%d" % preset)
-        race._toggle_camera()
+        race.set_camera_mode(1,false)
         await _shot("chase-paint-%d" % preset)
-        race._toggle_camera()
+        race.set_camera_mode(0,false)
     race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
     for attempt in range(5):
         race.scorer.chain_points = 45.0
         race.scorer.in_chain = true
         race.scorer.multiplier = 2.0
         race.combo = 2.0
-        var position: Vector2 = race.model.position
-        race.skid_segments.assign([PackedVector2Array([position,position+race.model.forward()])])
-        race.skid_heights.assign([race.road_y])
-        race._refresh_skid_mesh()
-        _check(is_equal_approx(race.SKID_HALF_WIDTH * 2.0, 0.30), "tyre mark footprint is not 30 cm")
-        _check(is_equal_approx(float(race.skid_material.get_shader_parameter("strength")), 0.45)
-            and is_equal_approx(float(race.skid_material.get_shader_parameter("core")), 0.85),
-            "tyre mark opacity or edge feather changed")
-        _check(race.skid_mesh.get_surface_count() > 0 and race.scorer.pending_total() > 0,
-            "retry fixture lacks a live skid and chain")
+        var marks = race.skid_node
+        var middle: float = (z.a+z.b)*0.5
+        for arc: float in [middle-0.5,middle,middle+0.5]:
+            var section: Dictionary = race.track._road_at_arc(arc)
+            var across: Vector2 = section.across
+            var point: Vector2 = section.centre+across*float(z.d)
+            var hint: int = race.track.sample_info(point)["index"]
+            _check(marks.sample_pair(race.track,false,hint,point,point-across*0.5),
+                "could not project tyre ribbon onto the event zone")
+        _check(marks.triangle_count() == 8 and marks.get_child_count() == 1
+            and race.scorer.pending_total() > 0, "retry fixture lacks both tyre ribbons and a live chain")
+        if marks.get_child_count() == 1:
+            var chunk: MeshInstance3D = marks.get_child(0)
+            var material := chunk.material_override as ShaderMaterial
+            var vertices: PackedVector3Array = marks.active_vertices
+            _check(chunk.mesh.get_surface_count() == 1 and vertices.size() == 24,
+                "event tyre ribbons did not submit geometry")
+            if vertices.size() == 24:
+                var edge := vertices[2]-vertices[0]
+                _check(is_equal_approx(Vector2(edge.x,edge.z).length(),0.30), "tyre mark footprint is not 30 cm")
+                _check(vertices[0].y > race.track.road_height_at(Vector2(vertices[0].x,vertices[0].z))+0.081,
+                    "tyre ribbon should sit above event paint")
+            _check(material != null and is_equal_approx(float(material.get_shader_parameter("strength")),0.45)
+                and is_equal_approx((1.0-float(material.get_shader_parameter("core")))*0.5,0.15),
+                "tyre mark opacity or per-edge feather changed")
         var view: NitroRaceResults = await _finish(race,"pro",attempt==0)
         if view == null:
             break
@@ -244,7 +260,8 @@ func _paint_and_retries(race) -> void:
         _check(race.results_layer == null and not race.results_open and not race.finished
             and race.scorer.total == 0 and race.scorer.pending_total() == 0 and race.combo == 1.0
             and race.judge.technical == 0.0 and race.lap == 1 and race.time_elapsed == 0.0
-            and race.skid_mesh.get_surface_count() == 0, "Drive Again reset %d" % attempt)
+            and marks.triangle_count() == 0 and marks.get_child_count() == 0 and marks.chunks.is_empty()
+            and marks.active_mesh == null and not race.had_skid, "Drive Again reset %d" % attempt)
         _check(race.track.get_node_or_null("Road paint") == paint
             and race.track.find_children("Road paint","MeshInstance3D",false,false).size() == 1,
             "repeat allocated duplicate paint")

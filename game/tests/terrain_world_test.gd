@@ -199,6 +199,12 @@ func _run() -> void:
     if float(wc.structure_counts().get("cliff_wall_m",0.0)) < 20.0:
         _fail("Cliff-side road needs a stone cliff wall (got %s)" % [wc.structure_counts()])
         return
+    var cliff_m: float = wc.structure_counts()["cliff_wall_m"]
+    wc.wall_mode = "off"
+    wc.set_road(cc,hwc,compc["heights"],false)
+    if wc.structure_counts()["cliff_wall_m"] != cliff_m or wc.structure_counts()["retaining_wall_triangles"] != 0:
+        _fail("Retaining walls OFF must preserve the cliff safety wall")
+        return
     print("PASS: terrain world - 8 archetypes x 10 seeds deterministic + distinct (buildable tiles worst seed: %s), loops on all 8 within grade targets (%s), closed loops periodic, Tatry/Touge climb, open routes in 3 countries, Irish cliff-edge road (centre 24 m from the drop, 300 m, %s) keeps full width + verge on land (min %.1f m, centre %.1f m from the drop) with %d m of cliff wall, %d edge tiles refused - %.1f s" % [
         ", ".join(report),", ".join(grades),found,min_land,nearest_centre,int(float(wc.structure_counts()["cliff_wall_m"])),edge_refused,
         float(Time.get_ticks_msec()-t_start)/1000.0])

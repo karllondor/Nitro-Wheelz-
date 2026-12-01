@@ -5,6 +5,7 @@ class_name NitroRaceDesktopActions
 ## Neither the desktop overlay nor its parent captures gameplay mouse input.
 
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+const ICONS = preload("res://scripts/ui/ui_icons.gd")
 
 signal camera_requested
 signal pause_requested
@@ -28,37 +29,40 @@ func _make_button(node_name: String, label: String, hint: String) -> Button:
     button.text = label
     button.tooltip_text = hint
     button.mouse_filter = Control.MOUSE_FILTER_STOP
+    # Keyboard players use C and Esc during a race; Space / Enter must never click these by accident.
     button.focus_mode = Control.FOCUS_NONE
     add_child(button)
-    _style_button(button)
     return button
 
-func _style_button(button: Button) -> void:
-    STYLE.style_button(button,1.0)
-    # Retain the existing Nitro Wheelz accent and Exo type, but allow more
-    # of the racing line to show through the smaller desktop controls.
+## Glass buttons in the HUD language (accent edge, Exo 2, translucent) sized from the live desktop metrics, so they are the
+## same real size on every window of one height and always match the hit rectangles the metrics describe.
+func _style_button(button: Button, u: float) -> void:
     for state in ["normal","hover","focus","pressed"]:
-        var box: StyleBoxFlat = STYLE.button_box(1.0,state)
-        box.bg_color.a = 0.74 if state == "normal" else 0.87
-        box.shadow_size = 0 if state == "normal" else 4
-        box.set_corner_radius_all(7)
-        box.content_margin_left = 4.0
-        box.content_margin_right = 4.0
+        var box: StyleBoxFlat = STYLE.button_box(maxf(u,0.4),state)
+        box.bg_color.a = 0.61 if state == "normal" else 0.87
+        box.shadow_size = 0 if state == "normal" else int(4.0*u)
+        box.set_corner_radius_all(maxi(4,int(8.0*u)))
+        box.content_margin_left = 8.0*u
+        box.content_margin_right = 8.0*u
+        box.content_margin_top = 2.0*u
+        box.content_margin_bottom = 2.0*u
         button.add_theme_stylebox_override(state,box)
-    button.add_theme_font_size_override("font_size",13)
+    button.add_theme_font_override("font",STYLE.BOLD)
+    button.add_theme_font_size_override("font_size",maxi(9,int(15.0*u)))
 
 func _refresh_geometry() -> void:
     if camera_button == null or pause_button == null:
         return
-    var size_px: Vector2 = get_viewport_rect().size
-    var profile: String = STYLE.platform_profile()
-    var m: Dictionary = STYLE.metrics(size_px,profile)
+    var m: Dictionary = STYLE.live_metrics(get_viewport())
     var camera_r: Rect2 = m["camera"]
     var pause_r: Rect2 = m["pause"]
     camera_button.position = camera_r.position
     camera_button.size = camera_r.size
     pause_button.position = pause_r.position
     pause_button.size = pause_r.size
-    var font_px: int = int(clampf(camera_r.size.y*0.34,11.0,14.0))
-    camera_button.add_theme_font_size_override("font_size",font_px)
-    pause_button.add_theme_font_size_override("font_size",font_px)
+    var u: float = float(m["unit"])
+    var z: float = STYLE.stretch_scale(get_viewport())
+    for entry in [[camera_button,"camera"],[pause_button,"pause"]]:
+        var button: Button = entry[0]
+        _style_button(button,u)
+        ICONS.apply(button,str(entry[1]),17.0*u,z)

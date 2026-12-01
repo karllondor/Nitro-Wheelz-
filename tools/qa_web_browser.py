@@ -22,7 +22,10 @@ class BrowserInput:
         return Image.open(io.BytesIO(self.page.screenshot(timeout=20000)))
 
     def click(self, x, y):
-        self.page.mouse.click(x, y)
+        # Godot only presses the control it has already seen hovered: move, settle, press, release.
+        self.page.mouse.move(x, y)
+        self.page.wait_for_timeout(180)
+        self.page.mouse.click(x, y, delay=70)
 
     def key(self, name, down):
         (self.page.keyboard.down if down else self.page.keyboard.up)(name)
@@ -71,11 +74,18 @@ def run(directory, output):
                 prior = qa.capture("16-web-800x600")
                 qa.action(camera=True)
                 later = qa.capture("17-web-800x600-camera")
-                # Include the horizon that disappears on the switch to Top-down.
+                # Include the horizon of the chase views that disappears on the switch to Top-down.
                 # The middle of the dark Park alone changes little in small canvases.
-                camera_delta = image_delta(prior, later, (160,36,640,300))
+                region = (160,36,640,300)
+                camera_delta = image_delta(prior, later, region)
                 assert camera_delta > 6, f"800x600 CAMERA target did not change the view: {camera_delta}"
                 qa.verdict["narrow_camera_delta"] = round(camera_delta, 2)
+                # Three views now: the Park was left in CHASE, so the next clicks are CHASE CLOSE then TOP-DOWN.
+                qa.action(camera=True)
+                top_down = qa.capture("17b-web-800x600-camera-top-down")
+                camera_delta_next = image_delta(later, top_down, region)
+                assert camera_delta_next > 6, f"800x600 CAMERA did not continue the cycle: {camera_delta_next}"
+                qa.verdict["narrow_camera_cycle_deltas"] = [round(camera_delta, 2), round(camera_delta_next, 2)]
                 qa.pause()
                 qa.capture("18-web-800x600-pause")
                 qa.resume()

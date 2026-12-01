@@ -13,8 +13,12 @@ var sc: float = 1.0
 var sound_button: Button
 var sliders: Dictionary = {}
 
-func build(scale: float, show_header: bool = true) -> void:
+## `row_scale` < 1 gives the compact desktop / Web rows (v0.1.63); 1.0 is the unchanged phone layout.
+var row_scale: float = 1.0
+
+func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
     sc = scale
+    row_scale = rows
     STYLE.ensure_settings()
     for child in get_children():
         remove_child(child)
@@ -33,7 +37,7 @@ func build(scale: float, show_header: bool = true) -> void:
         head.free()
     sound_button = Button.new()
     sound_button.name = "Sound toggle"
-    sound_button.custom_minimum_size.y = 46.0*sc
+    sound_button.custom_minimum_size.y = 46.0*sc*row_scale
     sound_button.add_theme_font_size_override("font_size",int(19.0*sc))
     sound_button.pressed.connect(toggle_sound)
     add_child(sound_button)
@@ -51,7 +55,7 @@ func build(scale: float, show_header: bool = true) -> void:
     var driver_input := LineEdit.new()
     driver_input.name = "Driver input"
     driver_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    driver_input.custom_minimum_size.y = 46.0*sc
+    driver_input.custom_minimum_size.y = 46.0*sc*row_scale
     driver_input.max_length = DRIVER.MAX_LENGTH
     driver_input.text = DRIVER.get_driver_name()
     driver_input.placeholder_text = "DRIVER NAME"
@@ -77,7 +81,7 @@ func build(scale: float, show_header: bool = true) -> void:
         var sw := Button.new()
         sw.name = "Accent "+accent
         sw.tooltip_text = accent.to_upper()
-        sw.custom_minimum_size = Vector2(50.0,50.0)*sc
+        sw.custom_minimum_size = Vector2(50.0,50.0)*sc*row_scale
         var selected: bool = accent == STYLE.accent_name
         for state in ["normal","hover","pressed","focus"]:
             sw.add_theme_stylebox_override(state,_swatch_box(STYLE.ACCENTS[accent],selected))
@@ -121,7 +125,7 @@ func _volume_row(group: String, title: String) -> Control:
     slider.value = round(volume(group)*100.0)
     slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-    slider.custom_minimum_size.y = 40.0*sc
+    slider.custom_minimum_size.y = 40.0*sc*row_scale
     _style_slider(slider)
     row.add_child(slider)
     var pct := Label.new()

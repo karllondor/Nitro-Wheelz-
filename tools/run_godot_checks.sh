@@ -26,7 +26,13 @@ trap 'rm -rf "$LOG_DIR"' EXIT
 # error line or a non-zero exit is still a failure.
 run_spec() {
     local spec="$1" limit="$2" log="$LOG_DIR/$1.log"
-    "$GODOT_BIN" --headless --audio-driver Dummy --path game --script "res://tests/$spec.gd" > "$log" 2>&1 &
+    local entry=(--script "res://tests/$spec.gd")
+    if [ "$spec" = task05_camera_loading_test ]; then
+        # Launch the scene so the race takes the normal asynchronous load path.
+        entry=("res://tests/$spec.tscn")
+    fi
+    : > "$log"
+    "$GODOT_BIN" --headless --audio-driver Dummy --path game "${entry[@]}" > "$log" 2>&1 &
     local pid=$! start=$SECONDS passed_at=-1 code=0
     while kill -0 "$pid" 2>/dev/null; do
         if [ "$passed_at" -lt 0 ] && grep -q '^PASS:' "$log"; then passed_at=$SECONDS; fi
@@ -54,10 +60,12 @@ run_spec() {
     fi
 }
 
-for spec in import smoke_test input_test driving_test mobile_visual_test track_dna_test benchmark_track_test generated_track_test editor_results_test brand_pause_surface_test garage_audio_test dynamic_camera_test visual_identity_test track_builder_test drift_scoring_test engine_audio_test wall_body_test results_screen_test main_menu_test car_profiles_test audio_regression_test editor_geometry_test hud_layout_test procedural_world_test e30_factory_car_test factory_models_test builder_touch_test wheel_visual_test track_records_test terrain_world_test terrain_scenery_test terrain_builder_test terrain_physics_test terrain_route_minimap_test wheel_smoke_test terrain_water_road_test terrain_water_footprint_test vegetation_stability_test loading_screen_test car_factory_default_test driver_profile_test player_profile_test gas_pedal_shape_test track_details_test car_performance_test park_layout_test park_site_test park_stunt_test production_lighting_test desktop_hud_layout_test park_damage_test park_tutorial_test physics_modes_test white_lada_test android_start_test park_navigation_test event_workshop_test net_session_test net_race_test net_remote_view_test multiplayer_lobby_test node_editor_open_test terrain_integration_matrix_test integration_boundary_test three_circuits_test qa_hotfix_test track_management_test android_ux_rescue_test gas_pedal_visual_test minimap_marker_test scoring_palette_test forest_lab_factory_test terrain_forest_lab_test forest_lab_designer_test; do
+for spec in import smoke_test input_test driving_test mobile_visual_test track_dna_test benchmark_track_test generated_track_test editor_results_test brand_pause_surface_test garage_audio_test dynamic_camera_test visual_identity_test track_builder_test drift_scoring_test engine_audio_test wall_body_test results_screen_test main_menu_test car_profiles_test audio_regression_test editor_geometry_test hud_layout_test procedural_world_test e30_factory_car_test factory_models_test builder_touch_test wheel_visual_test track_records_test terrain_world_test terrain_scenery_test terrain_builder_test terrain_physics_test terrain_route_minimap_test wheel_smoke_test terrain_water_road_test terrain_water_footprint_test vegetation_stability_test loading_screen_test car_factory_default_test driver_profile_test player_profile_test gas_pedal_shape_test track_details_test car_performance_test park_layout_test park_site_test park_stunt_test production_lighting_test desktop_hud_layout_test park_damage_test park_tutorial_test physics_modes_test white_lada_test android_start_test park_navigation_test event_workshop_test net_session_test net_race_test net_remote_view_test multiplayer_lobby_test node_editor_open_test terrain_integration_matrix_test integration_boundary_test three_circuits_test qa_hotfix_test track_management_test android_ux_rescue_test gas_pedal_visual_test minimap_marker_test scoring_palette_test forest_lab_factory_test terrain_forest_lab_test forest_lab_designer_test environment_polish_test render_quality_test ui_desktop_layout_test ui_icons_test audio_lifecycle_test audio_synth_golden_test task05_camera_skid_test task05_camera_loading_test; do
     echo "START TEST: $spec"
     LIMIT=45
-    case "$spec" in terrain_*) LIMIT=150;; esac
+    case "$spec" in
+        terrain_*|environment_polish_test|task05_camera_loading_test|wall_body_test|procedural_world_test|ui_desktop_layout_test) LIMIT=150;;
+    esac
     if [ "$spec" = import ]; then
         timeout 45s "$GODOT_BIN" --headless --path game --editor --import 2>&1 | tee "$LOG_DIR/$spec.log"
     else

@@ -24,6 +24,8 @@ const FILES: Array[String] = ["user://nitro_dev.cfg","user://nitro_garage.cfg"]
 
 var saved: Dictionary = {}
 
+const STYLE_PROFILE = preload("res://scripts/ui/hud_style.gd")
+
 func _initialize() -> void:
     call_deferred("_run")
 
@@ -36,8 +38,11 @@ func _run() -> void:
         saved[f] = FileAccess.get_file_as_bytes(f) if FileAccess.file_exists(f) else null
     var selected: String = CARS.selected()
     root.size = Vector2i(1080,2340)
+    # This test is about the ANDROID menu: a headless Linux run would otherwise pick the desktop profile (compact menu).
+    STYLE_PROFILE.profile_override = "mobile"
     await _frames()
     var err: String = await _checks()
+    STYLE_PROFILE.profile_override = ""
     for f in FILES:
         if saved[f] == null:
             if FileAccess.file_exists(f):

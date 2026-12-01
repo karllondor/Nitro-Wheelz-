@@ -17,9 +17,7 @@ const HUD = preload("res://scripts/ui/race_hud.gd")
 const HUD_STYLE = preload("res://scripts/ui/hud_style.gd")
 const DESKTOP_ACTIONS = preload("res://scripts/ui/race_desktop_actions.gd")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
-const SKID_SHADER = preload("res://assets/shaders/skid_marks.gdshader")
-## Restore the owner-approved 30 cm tyre footprint with a narrow feathered edge.
-const SKID_HALF_WIDTH: float = 0.15
+const SKID_RIBBONS = preload("res://scripts/race/tyre_mark_ribbons.gd")
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 const PAUSE_VIEW = preload("res://scripts/ui/race_pause.gd")
 const LADA = preload("res://scripts/vehicles/lada_lowpoly.gd")
@@ -50,6 +48,8 @@ var hud: NitroRaceHUD
 var pause_layer: CanvasLayer
 var results_layer: CanvasLayer
 var results_open: bool = false
+const CAMERA_NAMES: Array[String] = ["TOP-DOWN", "CHASE", "CHASE CLOSE"]
+const CAMERA_SETTINGS_PATH := "user://nitro_camera.cfg"
 var camera_mode: int = 0
 var time_elapsed: float = 0.0
 var race_started: bool = false
@@ -76,6 +76,7 @@ var camera_shake_strength: float = 0.0
 var camera_shake_phase: float = 0.0
 var camera_velocity_lead: Vector3 = Vector3.ZERO
 var drone_direction: Vector3 = Vector3(0.0,0.0,-1.0)
+var chase_direction: Vector3 = Vector3(0.0,0.0,-1.0)
 var chase_occlusion_point: Vector3 = Vector3.ZERO
 var chase_is_blocked: bool = false
 const CAMERA_LOOKAHEAD_SECONDS: float = 0.45
@@ -115,15 +116,12 @@ var route_mode: bool = false
 var laps_total: int = 3
 var tyre_smoke: Array[CPUParticles3D] = []
 
-var skid_mesh: ImmediateMesh
-var skid_node: MeshInstance3D
-var skid_material: ShaderMaterial
-var skid_segments: Array[PackedVector2Array] = []
-var skid_heights: Array[float] = []
-var last_left: Vector2 = Vector2.ZERO
-var last_right: Vector2 = Vector2.ZERO
+var skid_node: SKID_RIBBONS
+# External Park recovery uses had_skid=false as a discontinuity signal.
 var had_skid: bool = false
 var skid_clock: float = 0.0
+var skid_last_tick: Vector2 = Vector2.INF
+var skid_last_sample: Vector2 = Vector2.INF
 
 func _ready() -> void:
     (load("res://scripts/ui/hud_style.gd")).ensure_settings()
@@ -155,11 +153,10 @@ func _ready() -> void:
     _make_car()
     sfx = AUDIO.new()
     sfx.name = "Car audio"
+    sfx.auto_activate = false
     add_child(sfx)
     # Engine sound follows the car's profile (Lada I4 / RYU-32 V8).
-    if sfx.synth != null:
-        var car_variant: String = CARS.selected()
-        sfx.synth.apply_profile(CARS.engine(car_variant))
+    sfx.configure_engine(CARS.engine(CARS.selected()))
     # DEVELOPER audio diagnostics overlay (off by default, not part of the HUD).
     if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
         var dbg_layer := CanvasLayer.new()
@@ -200,6 +197,7 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    sfx.activate()
     if net != null:
         net.report_scene_ready()
 
@@ -211,7 +209,10 @@ func _snap_cameras() -> void:
         return
     var f: Vector2 = model.forward()
     drone_direction = Vector3(f.x,0.0,f.y).normalized()
+    chase_direction = drone_direction
+    chase_is_blocked = false
     camera_velocity_lead = Vector3.ZERO
+    _break_skid_stroke()
     if overhead != null and chase != null:
         _update_camera_view(10.0)
 
@@ -418,20 +419,15 @@ func _make_cameras() -> void:
         chase.near = 0.6
     chase.current = false
     add_child(chase)
+    set_camera_mode(_load_camera_preference(), false)
     _update_camera(1.0)
 
 func _make_tyre_marks() -> void:
-    skid_mesh = ImmediateMesh.new()
-    skid_material = ShaderMaterial.new()
-    skid_material.shader = SKID_SHADER
-    skid_material.set_shader_parameter("strength", 0.45)
-    skid_material.set_shader_parameter("core", 0.85)
-    var marks := MeshInstance3D.new()
-    marks.name = "Persistent skid marks"
-    marks.mesh = skid_mesh
-    marks.material_override = skid_material
-    add_child(marks)
-    skid_node = marks
+    skid_node = SKID_RIBBONS.new()
+    skid_node.name = "Persistent skid marks"
+    add_child(skid_node)
+    if track.has_method("is_park") and track.is_park():
+        skid_node.cache_park_surface(track)
 
 func _local_best_score(id: String) -> int:
     var best: int = -1
@@ -488,7 +484,7 @@ func _make_ui() -> void:
     touch.visible = HUD_STYLE.platform_profile() == "mobile"
     # Keep input processing active for synthetic touch / Park tutorials even
     # on desktop. Visibility controls drawing, not touchscreen event routing.
-    touch.camera_requested.connect(_toggle_camera)
+    touch.camera_requested.connect(_on_camera_requested)
     touch.pause_requested.connect(_toggle_pause)
     touch.restart_requested.connect(_restart)
     touch.menu_requested.connect(func():get_tree().change_scene_to_file("res://scenes/boot.tscn"))
@@ -499,16 +495,19 @@ func _make_ui() -> void:
     touch_layer.add_child(desktop_actions)
     desktop_actions.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     desktop_actions.visible = HUD_STYLE.platform_profile() != "mobile"
-    desktop_actions.camera_requested.connect(_toggle_camera)
+    desktop_actions.camera_requested.connect(_on_camera_requested)
     desktop_actions.pause_requested.connect(_toggle_pause)
 
 func _physics_process(delta: float) -> void:
     _read_lamps()
     if paused or finished:
+        _break_skid_stroke()
         return
     if park != null and park.freezes():
+        _break_skid_stroke()
         return        # a Park lesson schematic is up: the car stands still
     if net != null and net.freezes():
+        _break_skid_stroke()
         return        # LOCAL MULTIPLAYER countdown: the car stands still until GO
     collision_cooldown = maxf(0.0,collision_cooldown-delta)
 
@@ -557,7 +556,7 @@ func _physics_process(delta: float) -> void:
         model.yaw_rate = model.yaw_rate*0.35+float(collision.get("yaw_impulse",0.0))
         model.slide_hold = 0.0
         model.rear_traction = maxf(model.rear_traction,0.80)
-        had_skid = false
+        _break_skid_stroke()
         if park != null:
             park.damage.wall_impact(collision)
         if float(collision["impact_speed"]) > 1.2:
@@ -581,7 +580,7 @@ func _physics_process(delta: float) -> void:
         car_y_vel = 0.0
     _update_chase_occlusion()
     if shared_park:
-        _record_marks(delta)
+        _record_marks(delta,info,previous_position,bool(collision["hit"]))
         _update_visuals()
         return
     _lap_logic(float(info["progress"]),Vector2(info["tangent"]),delta)
@@ -602,7 +601,7 @@ func _physics_process(delta: float) -> void:
         combo=scorer.multiplier
     else:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
-    _record_marks(delta)
+    _record_marks(delta,info,previous_position,bool(collision["hit"]))
     _update_visuals()
     if finished and not results_open:
         _show_results()
@@ -734,58 +733,51 @@ func _drift_scoring(dt: float, edge_distance: float) -> void:
     active_drift_points = scorer.chain_score()
     combo = scorer.multiplier
 
-func _record_marks(dt: float) -> void:
-    if park != null and park.air.height > 0.04:
-        had_skid = false
+func _break_skid_stroke() -> void:
+    had_skid = false
+    skid_clock = 0.0
+    skid_last_tick = Vector2.INF
+    skid_last_sample = Vector2.INF
+    if is_instance_valid(skid_node):
+        skid_node.break_stroke()
+
+func _clear_tyre_marks() -> void:
+    _break_skid_stroke()
+    if is_instance_valid(skid_node):
+        skid_node.clear_marks()
+
+func _record_marks(dt: float, info: Dictionary,
+        previous_position: Vector2, collided: bool) -> void:
+    # Check eligibility every physics tick, not just when emitting geometry.
+    if collided or offroad or model.speed_mps() < 0.25 or not sfx.is_tyre_slipping():
+        _break_skid_stroke()
         return
+    if park != null and (park.air.airborne or park.air.height > 0.04 or park.air.deck >= 0):
+        _break_skid_stroke()
+        return
+    if park == null and float(info["distance"]) > float(info["width"]):
+        _break_skid_stroke()
+        return
+    # A reset between ticks, or an implausible movement inside this tick,
+    # must never connect old rubber to the new position.
+    if (skid_last_tick.is_finite() and previous_position.distance_to(skid_last_tick) > 0.25) or model.position.distance_to(previous_position) > maxf(1.0,model.speed_mps()*dt*2.0):
+        _break_skid_stroke()
+    if not had_skid:
+        skid_node.break_stroke()
+    skid_last_tick = model.position
     skid_clock += dt
-    if skid_clock < 0.07:
+    var first := not skid_last_sample.is_finite()
+    var distance: float = 0.0 if first else skid_last_sample.distance_to(model.position)
+    if not first and distance < 0.40 and (skid_clock < 0.05 or distance < 0.15):
         return
     skid_clock = 0.0
-    if not model.is_drifting() or offroad:
-        had_skid = false
-        return
+    skid_last_sample = model.position
     var p: Vector2 = model.position-model.forward()*1.22*RACE_CAR_SCALE
     var left_p: Vector2 = p-model.right()*0.80*RACE_CAR_SCALE
     var right_p: Vector2 = p+model.right()*0.80*RACE_CAR_SCALE
-    if had_skid:
-        skid_segments.append(PackedVector2Array([last_left,left_p]))
-        skid_segments.append(PackedVector2Array([last_right,right_p]))
-        skid_heights.append(road_y)
-        skid_heights.append(road_y)
-        while skid_segments.size()>700:
-            skid_segments.pop_front()
-            skid_heights.pop_front()
-        _refresh_skid_mesh()
-    last_left = left_p
-    last_right = right_p
-    had_skid = true
-
-func _refresh_skid_mesh() -> void:
-    skid_mesh.clear_surfaces()
-    if skid_segments.is_empty():
-        return
-    skid_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES,skid_material)
-    for si in range(skid_segments.size()):
-        var line: PackedVector2Array = skid_segments[si]
-        var sy: float = 0.08+(skid_heights[si] if si < skid_heights.size() else 0.0)
-        var a: Vector2 = line[0]
-        var b: Vector2 = line[1]
-        var delta: Vector2 = b-a
-        if delta.length_squared() < 0.0001:
-            continue
-        var n: Vector2 = Vector2(-delta.y,delta.x).normalized()*SKID_HALF_WIDTH
-        # The oldest marks are a little lighter (they wear off); u runs across.
-        var age: float = float(si)/float(maxi(skid_segments.size()-1,1))
-        var tone := Color(1,1,1,lerpf(0.85,1.0,age))
-        var corners: Array = [[a-n,0.0],[b-n,0.0],[a+n,1.0],[a+n,1.0],[b-n,0.0],[b+n,1.0]]
-        for corner in corners:
-            var p: Vector2 = corner[0]
-            skid_mesh.surface_set_normal(Vector3.UP)
-            skid_mesh.surface_set_uv(Vector2(float(corner[1]),0.0))
-            skid_mesh.surface_set_color(tone)
-            skid_mesh.surface_add_vertex(Vector3(p.x,sy,p.y))
-    skid_mesh.surface_end()
+    had_skid = skid_node.sample_pair(track,park != null,int(info["index"]),left_p,right_p)
+    if not had_skid:
+        _break_skid_stroke()
 
 func _update_visuals() -> void:
     if car_root == null:
@@ -832,7 +824,7 @@ func _update_visuals() -> void:
         hud.bank_progress = clampf(scorer.idle_time/scorer.CHAIN_GRACE,0.0,1.0) \
             if scorer.in_chain and scorer.idle_time > 0.0 else 0.0
         hud.score_events = scorer.events
-        hud.mode = "TOP-DOWN" if camera_mode == 0 else "CHASE"
+        hud.mode = CAMERA_NAMES[camera_mode]
         hud.paused = paused
         hud.finished = finished
         hud.road_status = "OFF TRACK" if offroad else "ON TRACK"
@@ -890,10 +882,10 @@ func _process(delta: float) -> void:
 func _update_chase_occlusion() -> void:
     # Physics direct-space queries belong in _physics_process only.
     var car: Vector3 = Vector3(model.position.x,car_y,model.position.y)
-    var direction2: Vector2 = model.forward()
-    var f: Vector3 = Vector3(direction2.x,0.0,direction2.y)
-    var speed_t: float = clampf(model.speed_kmh()/120.0,0.0,1.0)
-    var desired: Vector3 = car-f*lerpf(16.0,22.0,speed_t) + Vector3.UP*lerpf(9.0,12.0,speed_t)
+    var rig := _chase_rig(clampf(model.speed_kmh()/120.0,0.0,1.0))
+    var desired: Vector3 = car-chase_direction*rig.x+camera_velocity_lead*0.22+Vector3.UP*rig.y
+    if bool(dev.get("camera_pitch",true)):
+        desired.y -= heading_grade*rig.x
     var q := PhysicsRayQueryParameters3D.create(car+Vector3.UP*1.4,desired)
     var wall: Dictionary = get_world_3d().direct_space_state.intersect_ray(q)
     chase_is_blocked = not wall.is_empty()
@@ -927,16 +919,34 @@ func _update_camera(delta: float) -> void:
             and not view_cam.is_position_behind(car_root.global_position):
         hud.car_screen = view_cam.unproject_position(car_root.global_position)
 
+## Continuous heading weight; crossing a speed threshold cannot snap the target.
+func _camera_travel_direction() -> Vector3:
+    var forward_dir: Vector2 = model.forward()
+    var weight: float = 0.25*smoothstep(2.0,5.0,model.signed_forward_speed_mps())*smoothstep(5.0,8.0,model.speed_mps())
+    var view_dir: Vector2 = forward_dir.lerp(model.velocity.normalized(),weight).normalized()
+    return Vector3(view_dir.x,0.0,view_dir.y)
+
+func _camera_direction_step(current: Vector3, target: Vector3, alpha: float) -> Vector3:
+    var a: float = atan2(current.x,-current.z)
+    var b: float = atan2(target.x,-target.z)
+    var angle: float = lerp_angle(a,b,alpha)
+    return Vector3(sin(angle),0.0,-cos(angle))
+
+func _chase_look_distance(signed_speed: float) -> float:
+    return lerpf(8.0,2.0,smoothstep(0.5,4.0,-signed_speed))
+
+## x = follow distance, y = height, z = vertical FOV.
+## CHASE CLOSE shares the existing chase camera, occlusion and shadow path.
+func _chase_rig(speed_t: float) -> Vector3:
+    if camera_mode == 2:
+        return Vector3(lerpf(9.5,14.0,speed_t),lerpf(5.5,7.5,speed_t),lerpf(69.0,77.0,speed_t*speed_t))
+    return Vector3(lerpf(13.5,19.0,speed_t),lerpf(7.0,9.5,speed_t),lerpf(75.5,CHASE_FOV_WIDEST,speed_t*speed_t))
+
 func _update_camera_view(delta: float) -> void:
     if model == null or overhead == null or chase == null:
         return
     var car_position: Vector3 = Vector3(model.position.x,car_y,model.position.y)
-    var forward_dir: Vector2 = model.forward()
-    # Chase direction does not instantly flip when selecting reverse.
-    var view_dir: Vector2 = forward_dir
-    if model.signed_forward_speed_mps() > 2.0 and model.speed_mps() > 5.0:
-        view_dir = forward_dir.lerp(model.velocity.normalized(),0.25).normalized()
-    var f: Vector3 = Vector3(view_dir.x,0.0,view_dir.y)
+    var f: Vector3 = _camera_travel_direction()
     var portrait: bool = get_viewport().get_visible_rect().size.y > get_viewport().get_visible_rect().size.x
     # v0.1.13: closer framing (approved gameplay reference) so the car reads
     # as a collectible model; speed-responsive zoom still widens the view.
@@ -953,7 +963,7 @@ func _update_camera_view(delta: float) -> void:
     # Drone follow: tilted ~25 degrees off vertical, damped rotation,
     # and extra forward track preview; keeps the car lower in the frame.
     var drone_alpha: float = 1.0-exp(-4.5*maxf(delta,0.0))
-    drone_direction = drone_direction.lerp(f,drone_alpha).normalized()
+    drone_direction = _camera_direction_step(drone_direction,f,drone_alpha)
     var overhead_target: Vector3 = focus-drone_direction*OVERHEAD_BACK+Vector3.UP*OVERHEAD_UP
     var pan_alpha: float = 1.0-exp(-5.0*maxf(delta,0.0))
     overhead.position = overhead.position.lerp(overhead_target,pan_alpha)
@@ -964,10 +974,16 @@ func _update_camera_view(delta: float) -> void:
     # v0.1.27 speed feel: closer and lower behind the car (road texture,
     # kerbs and roadside posts stream past), pulling back a little and
     # widening the lens with speed.
-    var chase_back: float = lerpf(13.5,19.0,speed_lerp)
-    var chase_height: float = lerpf(7.0,9.5,speed_lerp)
+    var rig_settings := _chase_rig(speed_lerp)
+    var chase_back: float = rig_settings.x
+    var chase_height: float = rig_settings.y
+    chase_direction = _camera_direction_step(chase_direction,f,drone_alpha)
+    f = chase_direction
     var chase_target: Vector3 = car_position-f*chase_back+camera_velocity_lead*0.22+Vector3.UP*chase_height
-    var look_target: Vector3 = car_position+f*(2.0 if model.is_reversing() else 8.0)+camera_velocity_lead*0.32+Vector3.UP*0.8
+    var look_distance: float = _chase_look_distance(model.signed_forward_speed_mps())
+    if camera_mode == 2:
+        look_distance *= 0.75
+    var look_target: Vector3 = car_position+f*look_distance+camera_velocity_lead*0.32+Vector3.UP*0.8
     if bool(dev.get("camera_pitch",true)) and heading_grade != 0.0:
         # Follow the road grade: behind the car the road is lower uphill.
         chase_target.y -= heading_grade*chase_back
@@ -975,7 +991,7 @@ func _update_camera_view(delta: float) -> void:
     # A nearby wall must not snap the camera to the bumper.
     if chase_is_blocked:
         var candidate: Vector3 = chase_occlusion_point+Vector3.UP*3.5
-        if candidate.distance_to(car_position) > 12.0:
+        if candidate.distance_to(car_position) > (8.0 if camera_mode == 2 else 12.0):
             chase_target = candidate
         else:
             chase_target = car_position-f*chase_back+Vector3.UP*(chase_height+8.0)
@@ -994,8 +1010,11 @@ func _update_camera_view(delta: float) -> void:
         # Terrain clearance: never inside a cut slope or hillside.
         var ground: float = track.terrain.height_at(chase.position.x,chase.position.z)
         chase.position.y = maxf(chase.position.y,ground+2.5)
-    chase.look_at(look_target,Vector3.UP)
-    chase.fov = lerpf(chase.fov,lerpf(75.5,CHASE_FOV_WIDEST,speed_lerp*speed_lerp),zoom_alpha)
+    var sight: Vector3 = look_target-chase.position
+    if sight.length_squared() > 0.0001 and absf(sight.normalized().dot(Vector3.UP)) < 0.999:
+        var desired_basis := Basis.looking_at(sight,Vector3.UP)
+        chase.basis = chase.basis.orthonormalized().slerp(desired_basis,1.0-exp(-8.0*maxf(delta,0.0))).orthonormalized()
+    chase.fov = lerpf(chase.fov,rig_settings.z,zoom_alpha)
 
     # Portrait framing: lift the car out of the pedal/handbrake area while the
     # velocity lookahead still opens the view ahead of it.
@@ -1005,26 +1024,54 @@ func _update_camera_view(delta: float) -> void:
     chase.h_offset = sin(camera_shake_phase)*camera_shake_strength*0.38
     chase.v_offset = cos(camera_shake_phase*1.3)*camera_shake_strength*0.22
     var view: Vector2 = get_viewport().get_visible_rect().size
-    if camera_mode == 1:
+    if camera_mode != 0:
         race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0)
     else:
         var rig := Vector2(OVERHEAD_BACK,OVERHEAD_UP)
         race_environment.fit_shadows(overhead,view.x/maxf(view.y,1.0),base_size/_zoom_factor_for_speed(INF),
             rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()))
 
-func _toggle_camera() -> void:
-    camera_mode = 1-camera_mode
-    overhead.current = camera_mode == 0
-    chase.current = camera_mode == 1
+func set_camera_mode(mode: int, persist: bool = true) -> void:
+    camera_mode = clampi(mode,0,CAMERA_NAMES.size()-1)
+    if overhead != null and chase != null:
+        if camera_mode == 0:
+            overhead.make_current()
+        else:
+            chase.make_current()
+    if hud != null:
+        hud.mode = CAMERA_NAMES[camera_mode]
+    if persist:
+        var err := _save_camera_preference(camera_mode)
+        if err != OK:
+            push_warning("Camera preference save failed: "+str(err))
+
+func _load_camera_preference(path: String = CAMERA_SETTINGS_PATH) -> int:
+    var cfg := ConfigFile.new()
+    if cfg.load(path) == OK:
+        return clampi(int(cfg.get_value("camera","mode",0)),0,CAMERA_NAMES.size()-1)
+    return 0
+
+func _save_camera_preference(mode: int,path: String = CAMERA_SETTINGS_PATH) -> Error:
+    var cfg := ConfigFile.new()
+    cfg.set_value("camera","mode",clampi(mode,0,CAMERA_NAMES.size()-1))
+    return cfg.save(path)
+
+func _toggle_camera(persist: bool = false) -> void:
+    set_camera_mode((camera_mode+1)%CAMERA_NAMES.size(),persist)
+
+## Only user actions persist the selection. Programmatic camera changes in
+## gameplay/capture/test tools need not pollute a player's preference.
+func _on_camera_requested() -> void:
+    _toggle_camera(true)
 
 func _toggle_pause() -> void:
     if finished:
         return
     paused = not paused
     if sfx != null:
-        # Freeze and continue the sound exactly where it was (no reset).
         sfx.pause_audio(paused)
     if paused:
+        _break_skid_stroke()
         if touch != null:
             touch.release_all()
             touch.visible = false
@@ -1126,6 +1173,7 @@ func _park_toggle_tutorial() -> void:
 func _restart() -> void:
     if park != null and net != null:
         park.recover_vehicle()
+        _clear_tyre_marks()
         if paused:
             _toggle_pause()
         _update_visuals()
@@ -1180,11 +1228,7 @@ func _reset_run() -> void:
     paused = false
     finished = false
     offroad = false
-    skid_segments.clear()
-    skid_heights.clear()
-    skid_mesh.clear_surfaces()
-    skid_clock = 0.0
-    had_skid = false
+    _clear_tyre_marks()
     collision_cooldown = 0.0
     camera_shake_strength = 0.0
     camera_velocity_lead = Vector3.ZERO
@@ -1196,7 +1240,7 @@ func _reset_run() -> void:
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("camera_toggle"):
         get_viewport().set_input_as_handled()
-        _toggle_camera()
+        _on_camera_requested()
     elif event.is_action_pressed("game_pause") or event.is_action_pressed("ui_cancel"):
         get_viewport().set_input_as_handled()
         _toggle_pause()

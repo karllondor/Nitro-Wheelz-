@@ -1,3 +1,12 @@
+# v0.1.63 (versionCode 63) — Unified QA candidate
+
+- Add RENDER QUALITY profiles AUTO, LOW, MEDIUM, HIGH and ULTRA with the five legacy shadow options available for comparison.
+- Add ALL, ESSENTIAL and OFF retaining wall settings. Improve procedural tree spacing, Japanese mountain geometry, Driftwood ground coverage and centre-dash clearance over event paint.
+- Start engine audio when the track is ready. Keep a shared tyre-slip signal and use a 150 ms Web output latency setting to reduce gaps on slow frames.
+- Add CHASE CLOSE with a saved camera preference. Use bounded, joined tyre ribbons that follow the road and Park paving and clear on restart.
+- Fit compact desktop and Web menus and the analogue racing HUD to the window. Preserve the mobile layout and large results panel.
+- See the [integration handoff](docs/dev/handoffs/v0163-task06-integration.md) for software validation and pending owner QA.
+
 # v0.1.62 (versionCode 62) — Afternoon DAY sun and shadows (QA candidate)
 
 - DAY now uses a fresh directional sun at 45-degree elevation and neutral afternoon light, with real sun shadows. Only one of the two preset lights is active at a time.

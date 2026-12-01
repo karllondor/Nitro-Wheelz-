@@ -184,7 +184,7 @@ func _checks() -> String:
         return "Garage must show the factory WHITE Lada when the switch is ON"
     if not str((garage.get("version_label") as Label).text).contains("WHEELS"):
         return "Garage must show factory paint and wheel choices"
-    if (garage.get_node("Cosmetic paint") as Button).disabled or (garage.get_node("Cosmetic wheels") as Button).disabled:
+    if (garage.find_child("Cosmetic paint",true,false) as Button).disabled or (garage.find_child("Cosmetic wheels",true,false) as Button).disabled:
         return "Lada factory GLB needs PAINT and WHEELS in the player garage"
     garage.queue_free()
     await process_frame
