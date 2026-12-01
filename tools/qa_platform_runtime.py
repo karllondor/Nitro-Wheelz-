@@ -243,12 +243,20 @@ class RuntimeChecks:
         """
         stop = time.monotonic() + timeout
         last_click = 0.0
+        last_hit = None
         while time.monotonic() < stop:
             image = self.capture()
             if list(text_points(image, arrives)):
                 return
             if time.monotonic() - last_click >= patience:
                 hits = list(text_points(image, label, area))
+                if hits:
+                    last_hit = hits[0]
+                elif last_hit is not None and time.monotonic() - last_click >= 2 * patience:
+                    # v0.1.65: a release-build window can drop the first release after a keyboard page change and
+                    # leave the button drawn pressed (darker), which OCR may not read; the destination has not
+                    # appeared, so the same control is still there: press it again at the point that was found.
+                    hits = [last_hit]
                 if hits:
                     self.driver.click(*hits[0])
                     last_click = time.monotonic()

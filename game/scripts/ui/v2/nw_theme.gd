@@ -149,7 +149,8 @@ static func _button(th: Theme, type: String, u: float, fill: Color, edge: Color,
     hover.bg_color = fill.lightened(0.10)
     hover.border_color = edge.lightened(0.25) if edge.a > 0.0 else Color(T.EDGE, 0.6)
     var pressed: StyleBoxFlat = normal.duplicate()
-    pressed.bg_color = fill.darkened(0.22)
+    # darker face, but keep caption contrast (white on the pressed orange stays readable for people and OCR checks)
+    pressed.bg_color = fill.darkened(0.12)
     # pressed face sinks 2 units; the hit rectangle does not move
     pressed.content_margin_top = normal.content_margin_top + 2.0 * u
     pressed.content_margin_bottom = maxf(0.0, normal.content_margin_bottom - 2.0 * u)
