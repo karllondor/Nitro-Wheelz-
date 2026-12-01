@@ -64,7 +64,7 @@ The first watchdog stopped the barrier-body, procedural-world and desktop layout
 
 Task 06B finished the validation hotfix that a previous agent started and could not push. That session's local edits were not in GitHub and were not assumed. Everything below was re-verified from the CI artifacts and the real exported builds.
 
-- **Candidate validated** Validator commit `aae11baaa5d6e6db1761bb16b15333de7f8dd057` on top of `61d36687ed0572a57387466704bf9db5b22bb1e1`. This handoff is committed after it. Only Python validators, one workflow line, the new validator test and this evidence changed. No game code, assets, version metadata, channels or signing changed.
+- **Candidate validated** Validator commit `aae11baaa5d6e6db1761bb16b15333de7f8dd057` on top of `61d36687ed0572a57387466704bf9db5b22bb1e1`. Hosted CI passed on the following handoff commit `c24900c476f3345ae77487712800a955d688d469`; this note is committed after that. Only Python validators, one workflow line, the new validator test and this evidence changed. No game code, assets, version metadata, channels or signing changed.
 - **Agent** One Claude agent, no subagents. The model and effort are in the session report. Token usage was not available.
 - **Tools** Godot `4.7.2.stable.official.ed1daf0bf` exported builds. Tesseract 5.3.4 (the Ubuntu 24.04 package used by CI), Pillow 13.0.0, Playwright 1.65.2 with Google Chrome for Testing 158.0.8127.36 (software WebGL2), Xvfb 1280x720.
 - **Binaries under test** The Linux and Web artifacts that CI exported from `61d3668` (run 46529613651 artifact 15431925562, run 46529613589 artifact 15433402200). Their `SHA256SUMS.txt` verified before use. The application is unchanged, so they are identical to what the workflows rebuild. They were reused rather than re-exported.
@@ -104,7 +104,7 @@ The evidence is in `evidence/v0163-task06b/`: the CI failure screenshot, contact
 
 ### Remaining limitations
 
-- The GitHub run of the pushed commit is the final proof for the hosted runners. The local runs used the same scripts, the same exported binaries, Ubuntu 24.04 tesseract 5.3.4 and a Chrome of the same family. CI frame rates will differ.
+- Hosted-runner proof: on PR #82 at `c24900c476f3345ae77487712800a955d688d469`, Native desktop builds ([run 46548560578](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46548560578)) passed, including the validator tests and a 6 m 12 s Linux runtime step. Playable Web preview ([run 46548560617](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46548560617)) passed with an 11 m 58 s Web runtime step. Foundation checks, Godot pinned import and smoke, and the Android debug build also passed. The hosted Web step is the slowest part of the job: about 12 minutes of a 25 minute limit.
 - Camera identity on Web is inferred from pairwise pixel change (the saved mode lives in browser storage). Linux additionally checks the saved index.
 - The Web run is slow (9 minutes at 3 fps). It fits the 25 minute job limit with about 1.5 minutes of setup, but a much slower runner could approach it.
 - OCR reads shipped labels, so a label rename needs a harness update. Windows, macOS, a real GPU and a handset are still not covered by these checks.
