@@ -6,7 +6,7 @@ MODEL / TOOL VERSIONS: Claude Opus 5.5 (claude-opus-5-5), effort "high" as set b
   Claude Code 2.1.333; Godot 4.7.2.stable.official.ed1daf0bf (matches .godot-version 4.7.2-stable); Python 3 + Pillow 10.2;
   no subagents, no workflows.
 BASE BRANCH + SHA: qa-channel 49a888eaec43a7689fd55853491ec5d61917da88 (QA v0.1.64 "unified rendering and Drift Park").
-WORK BRANCH + HEAD SHA: feat/v0165-ui-v2-main-experience — see the PR head (commits listed in the PR).
+WORK BRANCH + HEAD SHA: feat/v0165-ui-v2-main-experience — code head 9472ed0 (all CI green); this handoff commit on top.
 OTHER OPEN PRs REVIEWED: #84-#88 (v0.1.64 rendering / web QA drafts: renderer, shadows, web menu QA — no overlap with
   the menu scripts changed here except #84 web-menu QA runtime checks, which drive the menu by node names that are kept),
   #36/#38/#35/#32/#30/#15 (older drafts; not touched). Rejected preview 6547e00 NOT used; foundation 4668cf8 not cherry-
@@ -105,9 +105,27 @@ Unsupported mockup content was NOT built: XP, currency, levels, daily challenges
 | Focused UI tests: main_menu, player_profile, brand_pause_surface, pause_single_press, multiplayer_lobby, loading_screen, results_screen, ui_icons, ui_desktop_layout (6 window sizes × PC/Web, incl. saved-track fixture), android_ux_rescue, track_management, net_race | PASS |
 | Remaining 70 tests of `run_godot_checks.sh`, run individually with isolated user dirs | PASS |
 | `tools/run_godot_checks.sh` full sequential run #1 | FAIL at ui_desktop_layout_test (800x600 track select overflow with saved tracks) → fixed (adaptive grid columns), re-verified |
-| `tools/run_godot_checks.sh` full sequential run #2 (after the fix) | see PR comment / below |
-| GitHub CI on the PR head | see PR checks |
+| `tools/run_godot_checks.sh` local run #2 | NOT VALID (ui_desktop_layout_test hit its 150 s limit while three other Godot processes ran in parallel); superseded by CI |
+| CI "Godot pinned import and smoke" (full sequential run_godot_checks.sh + net rounds) | first FAIL (800x600 garage header with the RYU-32 left selected by an earlier test → stat-row fix, negative control reproduced locally), then audio_lifecycle_test time budget on the runner (not reproduced locally); **PASS** on 9472ed0 |
+| CI Android debug APK build, Foundation checks | PASS |
+| CI native desktop export + exported Linux runtime OCR QA | **PASS** on 9472ed0 (re-run; first attempt failed once on an intermittent engine log line, see below) |
 | Physical Android (portrait phone), Xbox controller hardware, Web browser build | **NOT RUN** |
+
+## Exported runtime QA (tools/qa_linux_runtime.py, CI)
+
+The OCR-driven check of the shipped Linux build encoded v0.1.64 captions and layout; three harness updates were needed
+(all in `tools/qa_platform_runtime.py`, documented in the commits): click DRIFT NOW (not DRIVE) on the main menu;
+re-press the last found point when a pressed control's caption becomes unreadable (a release-build quirk drops the
+first click's release after the welcome page — reproduced with XTest locally on BOTH the v0.1.64 base export and this
+branch); look for pause options under their own card title (right column) instead of under the centred PAUSED heading.
+The UI side removed a second OCR match ("ESC RESUME" hint → "ESC BACK TO RACE") and the Park card's "FREE DRIVE" line.
+With these, every scripted flow passes (welcome, DRIFT NOW → YOUR RACE → race, throttle, HUD pause / resume, restart,
+GARAGE / MENU, Park, camera cycle, four time-of-day presets, headlights AUTO / ON / OFF, brake lamps).
+The run on 9472ed0 then failed its final log scan on one engine error line: "Attempt to disconnect a nonexistent
+connection from root Window, signal focus_entered / tree_exited, callable ''" (the pattern of a Popup — e.g. a
+tooltip — torn down during a scene change). It never appears in the 11 base runs; it was NOT reproduced locally with
+the exported release build replaying the same clicks at full speed or at --max-fps 8. A re-run of the same job on the
+same commit **passed** with no such line, so it is intermittent; recorded as a follow-up (watch for it in Task 03/04 runs).
 
 ## Known limitations / deviations
 
