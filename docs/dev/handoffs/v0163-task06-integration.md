@@ -60,6 +60,55 @@ The first watchdog stopped the barrier-body, procedural-world and desktop layout
 
 [Validation log](evidence/v0163-task06/validation.txt) · [Camera and rubber captures](evidence/v0163-task06/tyre-ribbons.jpg) · [Touge render A/B](evidence/v0163-task06/touge-render-quality.jpg) · [Close-camera renderer data](evidence/v0163-task06/render-close.json) · [Desktop and Chromium UI](evidence/v0163-task06/desktop-web-ui.jpg).
 
+## Task 06B exported-runtime validation (recovery)
+
+Task 06B finished the validation hotfix that a previous agent started and could not push. That session's local edits were not in GitHub and were not assumed. Everything below was re-verified from the CI artifacts and the real exported builds.
+
+- **Candidate validated** Validator commit `aae11baaa5d6e6db1761bb16b15333de7f8dd057` on top of `61d36687ed0572a57387466704bf9db5b22bb1e1`. This handoff is committed after it. Only Python validators, one workflow line, the new validator test and this evidence changed. No game code, assets, version metadata, channels or signing changed.
+- **Agent** One Claude agent, no subagents. The model and effort are in the session report. Token usage was not available.
+- **Tools** Godot `4.7.2.stable.official.ed1daf0bf` exported builds. Tesseract 5.3.4 (the Ubuntu 24.04 package used by CI), Pillow 13.0.0, Playwright 1.65.2 with Google Chrome for Testing 158.0.8127.36 (software WebGL2), Xvfb 1280x720.
+- **Binaries under test** The Linux and Web artifacts that CI exported from `61d3668` (run 46529613651 artifact 15431925562, run 46529613589 artifact 15433402200). Their `SHA256SUMS.txt` verified before use. The application is unchanged, so they are identical to what the workflows rebuild. They were reused rather than re-exported.
+
+### Confirmed root causes
+
+1. **OCR polarity.** The failure screenshots of both retries show the game already on YOUR RACE. The legacy matcher binarised white text on black and scaled it, which tesseract read as `YGUR RACE`. The unchanged validator reproduced `YOUR RACE -> []` on the CI screenshots locally. Dark-on-white input reads `YOUR RACE` in every scale and threshold tried.
+2. **Stale PR #36 interaction assumptions.** The old CAMERA and PAUSE arithmetic still lands inside the buttons at 1280x720, but only by coincidence of the retired layout. At 800x600 the old CAMERA click (x 711) lands on PAUSE (x 694-786), so the Web narrow-canvas step would have opened the pause menu instead of changing the camera. The harness also cycled two cameras where the game has three. The lighting rows were clicked at fixed coordinates computed for a 792 px wide menu (DAWN at 356, 616). The current menu is 435 px wide, spans y 128-592 and is centred, so those clicks miss it entirely.
+3. **Dropped first clicks.** A press without a prior hover, or sent while a software frame is still drawing, is sometimes ignored. The harness had no retry after a navigation click.
+4. **Tesseract oversubscription.** Its OpenMP threads competed with the software-rendered browser. In one Web run a 30 s OCR call timed out.
+
+No application defect was found or changed.
+
+### Harness changes
+
+- **Matching stays exact.** Words must be read as the target text, consecutively on one OCR line. Seven preprocessing variants run (1x, 2x and 3x scale, inverted polarity, plain and bright-text thresholds, three page modes). A label is accepted only when at least two variants read it at the same place and they outnumber the variants that read different words in that box; three agreeing and no dissent stops early. A first version accepted the first variant that matched and let a threshold turn a G into an O (`YGUR RACE` passed in a negative control). Consensus fixed that.
+- **Layout.** CAMERA and PAUSE are clicked at the centre of rectangles computed from the current `desktop_metrics` (a port, guarded by a test against `hud_style.gd`). When the label is legible it must lie inside that rectangle. The measured rectangles match the live frame.
+- **Cameras.** Mouse CAMERA and keyboard C run the full TOP-DOWN, CHASE, CHASE CLOSE cycle, twice. Each step must change the view, the loop must return to the original top-down framing, and CHASE must differ from CHASE CLOSE. On Linux the game's saved camera mode is read from the isolated profile after every step, which proves the index without calling any game method. Both mouse and C persist. The 800x600 Web check now continues the cycle with a second click (previously one click was all that was asserted).
+- **Pause menu.** The VEHICLE LIGHTS and TIME OF DAY rows are found from their headings and each option from its own label. The clicked option must then show the accent fill and the previous one must lose it. This replaces fixed coordinates and adds a selection check that did not exist.
+- **Pointer.** Hover, settle, press, release on both drivers. PAUSE, RESUME and every menu navigation retry until the destination text is on screen.
+- **Added coverage.** A race pause and resume before the restart, and an explicit main-menu capture. Nothing was removed, and no threshold was changed: throttle, camera, preset, headlight-gain (80 px) and brake-lamp (+8.0 red excess in both clusters) assertions are unchanged.
+- **Isolation.** The Linux run uses a temporary `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME`.
+- **Negative controls.** `tools/test_qa_runtime_ocr.py` (10 tests) renders Exo 2 text and rejects `YGUR RACE`, `YOUR RACING`, `YOUR RACER`, `TOUR RACE`, a partial or reordered label, a blank screen and a different screen. It accepts the exact heading and the light text of a selected accent button, and it checks the layout port against the numbers in `hud_style.gd`. The desktop export job runs it before the runtime check. It is not in the Foundation job because that job has no Pillow or tesseract.
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| Linux shipped binary, X11 pointer and keyboard, `tools/qa_linux_runtime.py` under `xvfb-run -s "-screen 0 1280x720x24"` | PASS in 4 m 57 s. No script errors in the engine log. Throttle delta 23.1, camera deltas 16.9 / 12.2 / 14.9, preset deltas 53.5 / 36.3 / 27.5, night beam gain 15,487 px, rear lamp red excess 49.5/48.9 released against 143-163 braking. |
+| Web shipped export, Chrome with software WebGL2, `tools/qa_web_browser.py` | PASS in 9 m 14 s. No page errors or fatal console lines. Throttle delta 18.7, camera deltas 16.9 / 12.9 / 14.8, preset deltas 53.5 / 36.3 / 27.5, beam gain 15,466 px, 800x600 camera deltas 15.2 / 29.7, rear lamp red excess 49.4/50.9 against 142-145. The browser renders at about 3 fps in this software setup. |
+| Sequence covered on both | Welcome and driver name, main menu, YOUR RACE, race start, keyboard throttle, race pause and resume, restart, return to the menu, Park free drive, mouse CAMERA, TOP-DOWN, CHASE and CHASE CLOSE, keyboard C, Escape pause, DAWN, DAY, GOLDEN HOUR, NIGHT, headlights AUTO, ON and OFF, daylight brake and handbrake lamps. |
+| Validator unit tests | `tools/test_qa_runtime_ocr.py` 10 of 10. The repository tests 8 of 8 and the release-channel tests 14 of 14 pass. |
+| Protected art and project gate | PASS against `origin/qa-channel` and `origin/main`. No large files. |
+| Godot regression | NOT RUN. No game code, scene, asset or setting changed, so no focused Godot test applies. |
+
+The evidence is in `evidence/v0163-task06b/`: the CI failure screenshot, contact sheets of the Linux and Web sequences, both summaries, the Linux engine log and the Web console.
+
+### Remaining limitations
+
+- The GitHub run of the pushed commit is the final proof for the hosted runners. The local runs used the same scripts, the same exported binaries, Ubuntu 24.04 tesseract 5.3.4 and a Chrome of the same family. CI frame rates will differ.
+- Camera identity on Web is inferred from pairwise pixel change (the saved mode lives in browser storage). Linux additionally checks the saved index.
+- The Web run is slow (9 minutes at 3 fps). It fits the 25 minute job limit with about 1.5 minutes of setup, but a much slower runner could approach it.
+- OCR reads shipped labels, so a label rename needs a harness update. Windows, macOS, a real GPU and a handset are still not covered by these checks.
+
 ## Owner QA
 
 [Combined owner checklist](../owner-qa/v0.1.63.md). The local results cover software rendering, synthetic inputs, loopback and source-level save migration. Physical Android upgrade, handset controls, paired Wi-Fi/hotspot, GPU performance, listening, Windows and other browsers are pending.
