@@ -24,6 +24,7 @@ func _run() -> void:
     var had_option := cfg.has_section_key("developer", "shadow_quality")
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
+    _shadow_limits()
     _render_scale()
     _mipmaps()
     _receiver_geometry()
@@ -51,17 +52,17 @@ func _profiles() -> void:
         var s := RQ.settings(RQ.Profile.AUTO, where)
         _check(s.resolved == expect[where], "AUTO on %s -> %s (got %s)" % [where, expect[where], s.resolved])
         for p in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
-            var q := RQ.settings(p, where)
+            var q := RQ.settings(p, where, -1, null, {})
             _check(int(q.atlas) in [2048, 4096, 8192] and int(q.splits) in [2, 4] and float(q.range) >= 70.0
                 and float(q.fade) > 0.0 and float(q.fade) < 1.0 and is_equal_approx(float(q.roll), RQ.SUN_ROLL_DEG),
                 "%s on %s is a complete, valid profile" % [q.resolved, where])
             if where != "desktop":
-                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never asks for an 8192 atlas or 4 cascades" % [q.resolved, where])
+                _check(int(q.atlas) <= 4096 and int(q.splits) == 2, "%s on %s never submits unqualified 8192 or 4 cascades" % [q.resolved, where])
     var android := RQ.settings(RQ.Profile.AUTO, "mobile")
     _check(android.filter == RenderingServer.SHADOW_QUALITY_SOFT_LOW and android.atlas == 4096 and android.msaa == Viewport.MSAA_DISABLED,
         "Android AUTO keeps the owner's SOFT + 4096 and adds no MSAA cost")
-    var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop")
-    _check(ultra.atlas == 8192 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "desktop ULTRA: 8192, 2 cascades, MSAA 4x")
+    var ultra := RQ.settings(RQ.Profile.ULTRA, "desktop", -1, null, {})
+    _check(ultra.atlas_requested_px == 8192 and ultra.atlas <= 4096 and ultra.splits == 2 and ultra.msaa == Viewport.MSAA_4X, "unqualified ULTRA requests 8192, falls back safely, retains MSAA 4x")
     _check(RQ.auto_step(RQ.Profile.HIGH, "desktop", 25.0) == RQ.Profile.MEDIUM and RQ.auto_step(RQ.Profile.HIGH, "desktop", 15.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "web", 60.0) == RQ.Profile.LOW and RQ.auto_step(RQ.Profile.LOW, "desktop", 200.0) == -1
         and RQ.auto_step(RQ.Profile.MEDIUM, "mobile", 33.0) == -1 and RQ.auto_step(RQ.Profile.LOW, "web_mobile", 200.0) == -1,
@@ -79,6 +80,32 @@ func _profiles() -> void:
         and RQ.split_blend(medium, false) and RQ.split_blend(medium, true, 20.0),
         "split_blend: chase follows the profile, top-down blends only with a comparable second cascade")
 
+## Synthetic policy tests: no actual GPU qualification or driver evidence.
+func _shadow_limits() -> void:
+    var cap = RQ.SHADOW_CAPS
+    var px := Vector2i(960, 540)
+    var limit := Vector2i(8192, 8192)
+    var trial := {"fbo_complete": true, "width": 8192, "height": 8192, "depth_bits": 16,
+        "window_width": 960, "window_height": 540, "msaa": Viewport.MSAA_4X, "p95_ms": 23.0}
+    var report := {"limits": {"texture": 8192, "viewport_x": 8192, "viewport_y": 8192},
+        "budget_bytes": 128 * 1024 * 1024, "trials": {"ULTRA/8192": trial}}
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 8192,
+        "qualified ULTRA can select 8192")
+    _check(cap.select(8192, true, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "AUTO remains at 4096")
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, {}, limit).atlas == 4096,
+        "fresh device falls back safely")
+    trial.p95_ms = 40.0
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "slow trial does not promote")
+    trial.p95_ms = 23.0
+    trial.fbo_complete = false
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "unverified allocation does not promote")
+    trial.fbo_complete = true
+    _check(cap.select(8192, false, "ULTRA", 16, Vector2i(1920,1080), Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "larger workload needs qualification")
+
 func _render_scale() -> void:
     var vp := SubViewport.new()
     vp.size = Vector2i(2400, 1080)
@@ -95,6 +122,11 @@ func _render_scale() -> void:
     RQ.apply_global(high, vp)
     _check(vp.msaa_3d == Viewport.MSAA_2X and vp.scaling_3d_scale < 1.0 and vp.scaling_3d_mode == Viewport.SCALING_3D_MODE_BILINEAR,
         "profile sets MSAA and the bilinear 3D scale")
+    var native := RQ.settings(RQ.Profile.HIGH, "mobile")
+    RQ.apply_global(native, vp)
+    _check(is_equal_approx(vp.scaling_3d_scale, 1.0), "native HIGH uses full image resolution")
+    RQ.apply_global(RQ.settings(RQ.Profile.ULTRA, "desktop"), vp)
+    _check(is_equal_approx(vp.scaling_3d_scale, 1.0) and vp.msaa_3d == Viewport.MSAA_4X, "production ULTRA does not force supersampling")
     RQ.restore_viewport(vp)
     _check([vp.msaa_3d, vp.scaling_3d_scale] == before, "leaving the race restores the viewport")
     vp.queue_free()
