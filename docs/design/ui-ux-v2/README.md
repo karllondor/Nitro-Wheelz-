@@ -8,3 +8,7 @@ The eight full-resolution PNGs and nine available original references are in the
 Use [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), [DESIGN_TOKENS.json](DESIGN_TOKENS.json), [SCREEN_INDEX.md](SCREEN_INDEX.md), [UX specification](sprint-01/UX_SPECIFICATION.md) and [review](sprint-01/REVIEW.md).
 All screenshots are design concepts, not runtime captures. Four selected standalone ImageGen screens (pause/loading), four full-resolution precision-composited UI mockups (settings/profile, with generated art). Rejected collage outputs are not deliverables.
 Sprint 02 starts only after owner approval. Preserve the existing handbrake mechanism and separately confirm the five-star migration.
+
+## Sprint 02 — continuation (2026-12-01)
+
+The owner requested Sprint 02. Design system 0.1 and Sprint 01 tokens remain unchanged. Eight separate binary PNG mockups are included in the Sprint 02 directory and indexed in SCREEN_INDEX.md. The actual runtime reference remains QA v0.1.63 at a3ff84149e0383101ad64260f8218088cb9bc43a; starting design commit 42b38e7a26e31b8b3e5247fcacf567c0ff520983. ImageGen is unavailable in this session: these are deterministic design compositions, not new cinematic ImageGen renders. Read [Sprint 02 review](sprint-02/REVIEW.md) before implementation. Sprint 01 original images/references remain a separate verified local ZIP, not in GitHub; do not infer their upload from Sprint 02 success. No release, APK, merge, gameplay or network modifications. Await owner approval for Sprint 03.

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "method": "deterministic raster composition; no ImageGen",
+  "qa_base": "a3ff84149e0383101ad64260f8218088cb9bc43a",
+  "starting_design_commit": "42b38e7a26e31b8b3e5247fcacf567c0ff520983",
+  "assets": {
+    "01-pc-leaderboards.png": {
+      "width": 1600,
+      "height": 900,
+      "bytes": 222232,
+      "git_blob_sha": "3b05fb9c353b2b3ffac4d5a11e670fdc315c527b",
+      "mime": "image/png"
+    },
+    "02-mobile-leaderboards.png": {
+      "width": 2000,
+      "height": 900,
+      "bytes": 199054,
+      "git_blob_sha": "dad6095a26c6c1536b6464f45765edcf425ea53f",
+      "mime": "image/png"
+    },
+    "03-pc-multiplayer-lobby.png": {
+      "width": 1600,
+      "height": 900,
+      "bytes": 330803,
+      "git_blob_sha": "d4c7aa959cf7cc6cdc61a18dbe148d24a01afb73",
+      "mime": "image/png"
+    },
+    "04-mobile-multiplayer-lobby.png": {
+      "width": 2000,
+      "height": 900,
+      "bytes": 466134,
+      "git_blob_sha": "3bbda89dd2c99bf4fe082b51f4027dcc80e16c3f",
+      "mime": "image/png"
+    },
+    "05-pc-my-tracks.png": {
+      "width": 1600,
+      "height": 900,
+      "bytes": 221384,
+      "git_blob_sha": "4658789f2b2dd4ba6154eb4392e3389b8b3cde08",
+      "mime": "image/png"
+    },
+    "06-mobile-my-tracks.png": {
+      "width": 2000,
+      "height": 900,
+      "bytes": 227798,
+      "git_blob_sha": "aaecba840c0547a97b62f9fdf1fe1b2834cdc783",
+      "mime": "image/png"
+    },
+    "07-pc-top-down-hud.png": {
+      "width": 1600,
+      "height": 900,
+      "bytes": 755844,
+      "git_blob_sha": "af328eb4f5c0931dda2d30e248936853e0bb4ba5",
+      "mime": "image/png"
+    },
+    "08-mobile-top-down-hud.png": {
+      "width": 2000,
+      "height": 900,
+      "bytes": 945304,
+      "git_blob_sha": "639a91bf4f7a9b9ca35f41bb0430358f38f8a47b",
+      "mime": "image/png"
+    }
+  }
+}
