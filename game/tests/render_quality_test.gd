@@ -74,8 +74,10 @@ func _profiles() -> void:
             and not RQ.settings(RQ.Profile.HIGH, where).blend and not RQ.settings(RQ.Profile.ULTRA, where).blend,
             "%s: LOW/MEDIUM keep split blending, HIGH/ULTRA do not" % where)
     var high := RQ.settings(RQ.Profile.HIGH, "mobile")
-    _check(RQ.split_blend(high, true) and not RQ.split_blend(high, false) and RQ.split_blend(RQ.settings(RQ.Profile.MEDIUM, "mobile"), false),
-        "split_blend: top-down always blends, chase follows the profile")
+    var medium := RQ.settings(RQ.Profile.MEDIUM, "mobile")
+    _check(RQ.split_blend(high, true, 1.7) and not RQ.split_blend(high, true, 20.0) and not RQ.split_blend(high, false)
+        and RQ.split_blend(medium, false) and RQ.split_blend(medium, true, 20.0),
+        "split_blend: chase follows the profile, top-down blends only with a comparable second cascade")
 
 func _render_scale() -> void:
     var vp := SubViewport.new()
@@ -287,15 +289,23 @@ func _race_checks() -> void:
     env = race.race_environment
     # Task 01R: the chase cameras shade from unblended cascades, top-down keeps the blend,
     # on whichever sun is active (preset and DAY), in both directions of a camera switch.
+    # Top-down blends with the Club/Pro event far plane (320 m), not with Camera3D's 4000 m.
+    var keep_far: float = race.overhead.far
     for preset in [TIME.Preset.GOLDEN_HOUR, TIME.Preset.DAY]:
         race._apply_time_of_day(preset)
         env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
         var chase_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 320.0
         env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
-        var top_blend: bool = env._sun.directional_shadow_blend_splits
+        var event_blend: bool = env._sun.directional_shadow_blend_splits
+        race.overhead.far = 4000.0
+        env.fit_shadows(race.overhead, aspect, top_widest, top_depth)
+        var open_blend: bool = env._sun.directional_shadow_blend_splits
         env.fit_shadows(race.chase, aspect, race.CHASE_FOV_WIDEST, 0.0)
-        _check(not chase_blend and top_blend and not env._sun.directional_shadow_blend_splits,
-            "ULTRA %s: chase unblended, top-down blended, back to unblended (%s %s)" % [TIME.LABELS[preset], chase_blend, top_blend])
+        _check(not chase_blend and event_blend and not open_blend and not env._sun.directional_shadow_blend_splits,
+            "ULTRA %s: chase unblended, top-down blended at 320 m and unblended at 4000 m, back to unblended (%s %s %s)" % [
+            TIME.LABELS[preset], chase_blend, event_blend, open_blend])
+    race.overhead.far = keep_far
     _check_fit(race, aspect, 140.0, 2)
     race.race_environment._cfg["splits"] = 4
     race.race_environment._fit = {}

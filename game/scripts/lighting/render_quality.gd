@@ -208,13 +208,20 @@ static func restore_viewport(viewport: Viewport) -> void:
     viewport.scaling_3d_mode = d.mode
     viewport.scaling_3d_scale = d.scale
 
-## Task 01R: whether a camera's sun cascades blend. Top-down (orthographic) always blends:
-## at 4096 the unblended top-down car shadow crawled 11-20 % more (Touge landscape and
-## portrait, Fuji portrait) for a 3-4 % sharper edge. Chase follows the profile. The flag
-## is a scene-shader specialization (LIGHT_USE_PSSM_BLEND), so the first switch between the
-## cameras compiles that variant once (GLES3 then keeps it in its program cache).
-static func split_blend(s: Dictionary, ortho: bool) -> bool:
-    return ortho or bool(s.get("blend", true))
+## Task 01R: whether a camera's sun cascades blend. Chase follows the profile. Top-down
+## (orthographic) blends while its second cascade is at most TOP_BLEND_MAX_RATIO times the
+## first: Club/Pro events (camera far 320 m, ratio 1.2-1.7), where the unblended car shadow
+## crawled 11-20 % more (Touge landscape and portrait, Fuji portrait) for a 3-4 % sharper
+## edge. Practice races and the Park keep Camera3D's 4000 m far plane: a ~2 km second
+## cascade (ratio ~20) then supplied 42 % of the top-down car shadow and nearly erased it,
+## so those stay unblended. The flag is a scene-shader specialization (LIGHT_USE_PSSM_BLEND):
+## the first switch between the cameras compiles that variant once.
+const TOP_BLEND_MAX_RATIO := 2.0
+
+static func split_blend(s: Dictionary, ortho: bool, coarse_ratio: float = 1.0) -> bool:
+    if bool(s.get("blend", true)):
+        return true
+    return ortho and coarse_ratio <= TOP_BLEND_MAX_RATIO
 
 static func configure_sun(light: DirectionalLight3D, s: Dictionary) -> void:
     light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if int(s.splits) == 4 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

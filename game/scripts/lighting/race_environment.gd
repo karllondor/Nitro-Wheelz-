@@ -297,19 +297,25 @@ func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: fl
         else:
             _fit = {"key": key}
     var near := camera.near
-    if not _cfg.is_empty():
-        # Task 01R: unblended cascades only behind the perspective chase cameras.
-        var blend := RQ.split_blend(_cfg, ortho)
-        if _sun.directional_shadow_blend_splits != blend:
-            _sun.directional_shadow_blend_splits = blend
     if ortho:
         _sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
         var r0: float = _fit.r0
-        var depth := 2.0 * sqrt(maxf(r0 * r0 - _lens_extent(true, camera.size, aspect), 1.0))
+        var extent := _lens_extent(true, camera.size, aspect)
+        var depth := 2.0 * sqrt(maxf(r0 * r0 - extent, 1.0))
         _sun.directional_shadow_split_1 = clampf(depth / maxf(camera.far - near, 0.001), 0.0, 1.0)
+        # Task 01R: radius of the blended second cascade (the whole near..far slice) at the
+        # widest zoom, like r0, so the decision is constant for the race and cannot flap.
+        var half := 0.5 * (camera.far - near)
+        _set_blend(RQ.split_blend(_cfg, true, sqrt(half * half + _lens_extent(true, widest, aspect)) / maxf(r0, 0.001)))
     else:
+        _set_blend(RQ.split_blend(_cfg, false))
         RQ.fit_perspective(_sun, near, _lens_extent(false, camera.fov, aspect), _lens_extent(false, widest, aspect),
             LEGACY_FIT if _cfg.is_empty() else _cfg, _fit)
+
+## Task 01R: profiles only (legacy options keep their blended splits); set on change only.
+func _set_blend(blend: bool) -> void:
+    if not _cfg.is_empty() and _sun.directional_shadow_blend_splits != blend:
+        _sun.directional_shadow_blend_splits = blend
 
 ## Chase shadow range at the widest lens for the active option (m).
 func chase_range() -> float:
