@@ -171,6 +171,8 @@ static func apply_profile(viewport: Viewport, profile: int, where: String = "", 
     for key in ["pixel_budget", "super_scales", "super_budget"]:
         if overrides.has(key):
             s[key] = overrides[key]
+    if overrides.has("max_render_side"):
+        s["max_render_side"] = clampi(int(overrides.max_render_side), 1, MAX_RENDER_SIDE)
     if overrides.has("msaa"):
         s["msaa"] = clampi(int(overrides.msaa), 0, 3)
         s["msaa_samples"] = msaa_samples(int(s.msaa))

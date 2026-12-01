@@ -12,6 +12,10 @@ const MAX_P95_MS := 1000.0 / 30.0
 ## before any user window constraints. An off-tree Window has updates disabled
 ## and never creates a native window. This reads GL_MAX_VIEWPORT_DIMS on GLES3.
 static func viewport_limit() -> Vector2i:
+    # A dummy renderer has no meaningful native limits; avoid allocating a
+    # throw-away viewport texture in headless network/regression tests.
+    if DisplayServer.get_name() == "headless":
+        return Vector2i.ZERO
     var window := Window.new()
     var dimensions := window.max_size
     window.free()
@@ -37,6 +41,45 @@ static func load_report(path: String = PATH) -> Dictionary:
     if data is Dictionary and data.get("schema") == 2 and data.get("policy") == "camera-aware-native-v0164" and data.get("context") == device:
         return data
     return {}
+
+## Bounds for an explicitly requested, one-race experiment. These do not
+## establish GL allocation success or free VRAM. 16K on mobile additionally
+## requires independent measured allocation evidence for the current policy.
+## Performance is measured during QA, not used to silently erase the choice.
+static func trial_rejection(atlas: int, scale: float, where: String, method: String,
+        adapter: String, limit: Vector2i, physical: int, depth_bits: int,
+        pixels: Vector2i, report: Dictionary) -> String:
+    if where not in ["desktop", "mobile"] or method != "gl_compatibility":
+        return "developer trial requires native Compatibility"
+    if atlas not in [4096, 8192, 16384] or scale not in [1.0, 1.5, 2.0]:
+        return "invalid trial setting"
+    if atlas > 4096 and scale > 1.0:
+        return "test atlas and supersampling separately"
+    var name := adapter.to_lower()
+    if name.is_empty() or "llvmpipe" in name or "softpipe" in name or "swiftshader" in name or "lavapipe" in name or "software" in name or "dummy" in name:
+        return "real GPU not identified"
+    if depth_bits != 16:
+        return "trial requires D16 depth format"
+    if mini(limit.x, limit.y) < atlas:
+        return "live viewport dimension limit unknown or below atlas request"
+    if (atlas >= 8192 or scale > 1.0) and physical < 6 * 1024 * 1024 * 1024:
+        return "at least 6 GiB reported physical RAM required"
+    if atlas == 16384:
+        if where == "desktop":
+            if physical < 16 * 1024 * 1024 * 1024:
+                return "16K desktop trial requires 16 GiB reported RAM"
+        else:
+            var proof := select(16384, false, "ULTRA", depth_bits, pixels, Viewport.MSAA_2X, report, limit)
+            if int(proof.atlas) != 16384:
+                return "16K mobile needs current independent GL allocation qualification"
+    if scale > 1.0:
+        if pixels.x <= 0 or pixels.y <= 0:
+            return "native image dimensions unknown"
+        if float(pixels.x) * float(pixels.y) * scale * scale > 8.4e6:
+            return "supersampling exceeds 8.4 MP experiment budget"
+        if maxi(pixels.x, pixels.y) * scale > mini(8192, mini(limit.x, limit.y)):
+            return "supersampling exceeds render target side limit"
+    return ""
 
 ## Tests and the capture tool use the same selector as a race. A dimension limit
 ## is an upper bound. Only a complete, measured attachment admits a larger tier.

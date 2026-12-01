@@ -607,7 +607,8 @@ func _dev_page() -> void:
     # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
     var env = load("res://scripts/lighting/race_environment.gd")
     var sq: int = env.shadow_quality()
-    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\nNEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS",func():
+    var quality_hint: String = "ONE RACE • AUTO NEXT LAUNCH • MAY BE REFUSED" if sq >= env.TRIAL_BASE else "NEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS"
+    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\n"+quality_hint,func():
         load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
         show_page("dev"))
     sq_b.name = "Render quality"

@@ -17,9 +17,11 @@ const RQ = preload("res://scripts/lighting/render_quality.gd")
 ## default: Android and desktop-browser Web -> MEDIUM (SOFT + 4096 as chosen by the
 ## owner, 100 m), Linux/Windows -> HIGH, phone browsers -> LOW.
 const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096",
-    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
+    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA",
+    "LAB 4096", "LAB 8192", "LAB 16384", "LAB SS 150%", "LAB SS 200%"]
 const PROFILE_BASE := 5
 const SHADOW_QUALITY_DEFAULT := PROFILE_BASE + RQ.Profile.AUTO
+const TRIAL_BASE := PROFILE_BASE + RQ.Profile.ULTRA + 1
 ## v0.1.62 cascade fit (legacy options): 2 splits, 70 m.
 const LEGACY_FIT := {"splits": 2, "range": 70.0}
 # Artistic afternoon, not a geographical/seasonal solar simulation.
@@ -78,6 +80,7 @@ var _reported := false
 var _gov := {}
 static var _quality_changed := false
 static var _shadow_owner := 0
+var _trial_mode := 0
 
 func bind(track: Node3D) -> void:
     # Terrain tracks can bind twice as their world finishes building.
@@ -100,12 +103,24 @@ func bind(track: Node3D) -> void:
     _fit = {}
     _track = track
     _viewport = track.get_viewport() if track.is_inside_tree() else null
-    _cfg = quality_settings(_viewport)
+    # Bind may run twice during terrain construction. Consume the saved
+    # selection only once, and keep the experiment for this race session.
+    if _trial_mode == 0 and shadow_quality() >= TRIAL_BASE:
+        var pending := shadow_quality() - TRIAL_BASE + 1
+        DEV.set_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)
+        var saved := ConfigFile.new()
+        # Never attempt a large allocation unless a fresh read proves the
+        # next launch will start in AUTO, including after a driver/OS kill.
+        if saved.load(DEV.PATH) == OK and int(saved.get_value("developer", "shadow_quality", -1)) == SHADOW_QUALITY_DEFAULT:
+            _trial_mode = pending
+        else:
+            print("NITRO_RENDER trial denied: cannot persist safe next-launch profile")
+    _cfg = RQ.trial_settings(_trial_mode, _viewport) if _trial_mode > 0 else quality_settings(_viewport)
     walls_repaired = 0
     textures_mipmapped = 0
     flat_casters_off = 0
     _reported = false
-    _gov = {"auto": quality_profile() == RQ.Profile.AUTO, "last": 0, "skip_until": 0, "window_us": 0,
+    _gov = {"auto": _cfg.get("profile", "") == "AUTO", "last": 0, "skip_until": 0, "window_us": 0,
         "samples": PackedFloat32Array(), "steps": [], "done": false, "median_ms": 0.0}
     var worlds := track.find_children("*", "WorldEnvironment", true, false)
     var suns := track.find_children("*", "DirectionalLight3D", true, false)
@@ -161,7 +176,7 @@ func bind(track: Node3D) -> void:
     _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
         track.tree_exiting.connect(_restore_viewport, CONNECT_ONE_SHOT)
-    if _viewport != null and int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE and not _gov.auto:
+    if _viewport != null and (int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE or _trial_mode > 0) and not _gov.auto:
         if not _viewport.size_changed.is_connected(_resize_shadow_atlas):
             _viewport.size_changed.connect(_resize_shadow_atlas)
     if tree_shadows():
@@ -178,6 +193,8 @@ static func shadow_quality() -> int:
 ## render_quality.gd profile of the stored option, -1 for the legacy options 0-4.
 static func quality_profile() -> int:
     var q := shadow_quality()
+    if q >= TRIAL_BASE:
+        return RQ.Profile.AUTO # trials only start in bind after persisted recovery
     return q - PROFILE_BASE if q >= PROFILE_BASE else -1
 
 ## Effective profile settings on this platform ({} for the legacy options).
@@ -195,7 +212,7 @@ func describe() -> Dictionary:
         d["atlas_16_bits"] = legacy.use_16_bits
         d["atlas_requested_px"] = legacy.size_px
         d["atlas_submitted_px"] = legacy.size_px if _quality_changed else null
-    d["option"] = SHADOW_QUALITY_NAMES[shadow_quality()]
+    d["option"] = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else SHADOW_QUALITY_NAMES[shadow_quality()]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
     d["flat_casters_off"] = flat_casters_off
@@ -251,9 +268,13 @@ func _resize_shadow_atlas() -> void:
         return
     var previous := int(_cfg.atlas)
     RQ.resolve_atlas(_cfg, _viewport, RQ.SHADOW_CAPS.load_report())
-    if previous != int(_cfg.atlas):
-        _fit = {}
+    if _trial_mode > 0:
+        # Re-evaluate both image and atlas after a native window resize.
+        RQ.apply_global(_cfg, _viewport)
+    elif previous != int(_cfg.atlas):
         RQ.submit_atlas(_cfg)
+    if previous != int(_cfg.atlas) or _trial_mode > 0:
+        _fit = {}
         print("NITRO_RENDER " + JSON.stringify(describe()))
 
 func _restore_viewport() -> void:
@@ -267,7 +288,21 @@ func _restore_viewport() -> void:
             var defaults := _legacy_shadow_settings(0)
             RenderingServer.directional_shadow_atlas_set_size(defaults.size_px, defaults.use_16_bits)
             RenderingServer.directional_soft_shadow_filter_set_quality(defaults.filter)
-    RQ.restore_viewport(_viewport)
+        RQ.restore_viewport(_viewport)
+        RQ.clear_mip_cache()
+
+## Compact owner QA readout, no GPU queries or disk reads per frame.
+func render_diag_text() -> String:
+    if _cfg.is_empty() or not is_instance_valid(_viewport):
+        return "RENDER LEGACY"
+    var pixels := RQ.native_size(_viewport)
+    var scale := _viewport.scaling_3d_scale
+    var label: String = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else str(_cfg.resolved)
+    var line := "RENDER %s  atlas %s/%s submitted" % [label, _cfg.get("atlas_submitted_px", "?"), _cfg.get("atlas_requested_px", "?")]
+    line += "\n3D %dx%d  scale %.2f  AA %dx req." % [int(pixels.x*scale), int(pixels.y*scale), scale, RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
+        line += "\nATLAS / TRIAL FALLBACK (see NITRO_RENDER)"
+    return line
 
 static func tree_shadows() -> bool:
     return bool(DEV.get_value("developer", "tree_shadows", false))

@@ -25,6 +25,10 @@ extends RefCounted
 const SHADOW_CAPS := preload("res://scripts/lighting/shadow_capabilities.gd")
 const IQ := preload("res://scripts/lighting/image_quality.gd")
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
+## One-race developer A/B trials. Same ULTRA lighting and 2x requested AA.
+## Large atlas and supersampling are deliberately tested separately.
+const TRIAL_ATLASES := [0, 4096, 8192, 16384, 4096, 4096]
+const TRIAL_SCALES := [1.0, 1.0, 1.0, 1.0, 1.5, 2.0]
 
 enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
 const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
@@ -155,12 +159,46 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     s["fixes"] = true
     return s
 
+static func trial_settings(mode: int, viewport: Viewport) -> Dictionary:
+    var s := settings(Profile.ULTRA, "", -1, viewport, {})
+    s["trial_mode"] = clampi(mode, 1, TRIAL_ATLASES.size() - 1)
+    s["msaa"] = Viewport.MSAA_2X
+    s["trial_scale_requested"] = TRIAL_SCALES[int(s.trial_mode)]
+    resolve_atlas(s, viewport, SHADOW_CAPS.load_report())
+    return s
+
 static func resolve_atlas(s: Dictionary, viewport: Viewport, report: Dictionary) -> void:
     var depth_bits := 16 if bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")) else 24
     var pixels := native_size(viewport) if viewport != null else DisplayServer.window_get_size()
     var request := int(PROFILES[s.resolved_id].atlas)
-    s.merge(SHADOW_CAPS.select(request, s.profile == "AUTO", str(s.resolved),
-        depth_bits, pixels, int(s.msaa), report, SHADOW_CAPS.viewport_limit()), true)
+    var mode: int = int(s.get("trial_mode", 0))
+    var limit := SHADOW_CAPS.viewport_limit()
+    if mode == 0:
+        s.merge(SHADOW_CAPS.select(request, s.profile == "AUTO", str(s.resolved),
+            depth_bits, pixels, int(s.msaa), report, limit), true)
+        return
+    request = int(TRIAL_ATLASES[mode])
+    var scale: float = float(TRIAL_SCALES[mode])
+    var baseline := SHADOW_CAPS.select(4096, false, "ULTRA", depth_bits, pixels, int(s.msaa), {}, limit)
+    s.merge(baseline, true)
+    s["atlas_requested_px"] = request
+    s["trial_scale_requested"] = scale
+    s["trial_scale_allowed"] = 1.0
+    var reason := SHADOW_CAPS.trial_rejection(request, scale, str(s.platform),
+        RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(),
+        limit, int(OS.get_memory_info().get("physical", 0)), depth_bits, pixels, report)
+    if DisplayServer.get_name() == "headless" or viewport == null:
+        reason = "no live native GPU viewport"
+    if reason.is_empty():
+        s["atlas"] = request
+        s["atlas_storage_budget_bytes"] = SHADOW_CAPS.storage_budget(request, depth_bits)
+        s["atlas_fallback_reason"] = ""
+        s["trial_scale_allowed"] = scale
+        s["trial_status"] = "accepted for one race; allocation not observed"
+    else:
+        s["atlas_fallback_reason"] = reason
+        s["trial_status"] = "rejected: " + reason
+    s["trial_max_side"] = mini(limit.x, limit.y)
 
 static func submit_atlas(s: Dictionary) -> void:
     RenderingServer.directional_shadow_atlas_set_size(int(s.atlas),
@@ -180,6 +218,12 @@ static func apply_global(s: Dictionary, viewport: Viewport) -> void:
     var overrides := {"super_scales": []}
     if s.profile == "AUTO" or str(s.platform).begins_with("web"):
         overrides["pixel_budget"] = float(s.pixel_budget)
+    if int(s.get("trial_mode", 0)) != 0:
+        overrides["msaa"] = Viewport.MSAA_2X
+        overrides["super_scales"] = [float(s.trial_scale_allowed)] if float(s.trial_scale_allowed) > 1.0 else []
+        overrides["super_budget"] = 8.4e6
+        overrides["max_render_side"] = int(s.trial_max_side)
+        overrides["pixel_budget"] = 0.0
     IQ.apply_profile(viewport, int(s.resolved_id), str(s.platform), overrides)
     s["msaa"] = int(viewport.msaa_3d)
     s["render_scale"] = viewport.scaling_3d_scale
@@ -204,6 +248,10 @@ static func render_scale(viewport: Viewport, budget: float) -> float:
 
 static func restore_viewport(viewport: Viewport) -> void:
     IQ.restore(viewport)
+
+## Drop per-race texture references before the renderer is torn down.
+static func clear_mip_cache() -> void:
+    _mip_cache.clear()
 
 ## Task 01R: whether a camera's sun cascades blend. Chase follows the profile. Top-down
 ## (orthographic) blends while its second cascade is at most TOP_BLEND_MAX_RATIO times the
@@ -467,7 +515,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
     # The public GLES3 setter is void and there is no atlas getter. A local
     # qualification describes a prior observed draw, never this allocation.
     for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
-            "atlas_qualification", "atlas_budget_bytes", "atlas_storage_budget_bytes"]:
+            "atlas_qualification", "atlas_budget_bytes", "atlas_storage_budget_bytes", "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed"]:
         if s.has(key):
             d[key] = s[key]
     d["atlas_observed_px"] = null

@@ -852,7 +852,7 @@ func diag_text() -> String:
     var iso: String = "" if isolated_layer == "off" else "\nLAYER HIDDEN: %s" % isolated_layer.to_upper()
     return "PHYSICS MODE %s%s\nRACE wheels (deg vs body): %s\nsteer %.1f deg  drift %.1f deg  %.0f km/h  run %.1f s%s" % [
         physics_mode_text(),"" if model.real == null else "  "+model.real.status_text(model.speed_mps()),
-        "  ".join(parts),rad_to_deg(model.steering_angle),float(model.drift_angle),model.speed_kmh(),time_elapsed,iso]
+        "  ".join(parts),rad_to_deg(model.steering_angle),float(model.drift_angle),model.speed_kmh(),time_elapsed,iso] + "\n" + race_environment.render_diag_text()
 
 ## ACTIVE PHYSICS MODE for developer overlays (never shown in the player HUD).
 func physics_mode_text() -> String:
