@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Task 01D image metrics for the frames written by game/tests/task01d_capture.gd.
 
-usage: task01d_metrics.py RUN_DIR TRACK [--crops crops.json --evidence DIR]
+usage: task01d_metrics.py RUN_DIR TRACK [--crops crops.json --evidence DIR [--only cfgA,cfgB]]
 
 Per view and config the frame is compared with the REFERENCE: the 16 jittered frames
 (2.0x supersampled, 4x MSAA) averaged in the output colour space, i.e. 256 samples per pixel.
@@ -131,13 +131,13 @@ def main():
             print(f"{label:12} {r['mae_all']:8.3f} {r['mae_edge']:9.2f} {r['edge_grad']:9.3f} {r['frame_ms_median']:8.1f} {r['frame_ms_p95']:8.1f} {r['video_mem_mb']:8.1f}{extra}")
 
 
-def crops(run, track, spec_path, evidence):
+def crops(run, track, spec_path, evidence, only=None):
     """spec: {"view": {"name": [x, y, w, h], ...}, ...}; writes 1:1 strips (+ labelled 4x nearest zoom)."""
     spec = json.load(open(spec_path))
     os.makedirs(evidence, exist_ok=True)
     manifest = json.load(open(os.path.join(run, f"{track}.json")))
     for view, regions in spec.items():
-        labels = list(manifest["views"][view]["configs"].keys())
+        labels = [c for c in manifest["views"][view]["configs"].keys() if only is None or c in only]
         for name, (x, y, w, h) in regions.items():
             for zoom in (1, 4):
                 sheet = Image.new("RGB", (len(labels) * (w * zoom + 4), h * zoom + 14), (24, 24, 24))
@@ -157,6 +157,7 @@ def crops(run, track, spec_path, evidence):
 if __name__ == "__main__":
     if "--crops" in sys.argv:
         run, track = sys.argv[1], sys.argv[2]
-        crops(run, track, sys.argv[sys.argv.index("--crops") + 1], sys.argv[sys.argv.index("--evidence") + 1])
+        only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
+        crops(run, track, sys.argv[sys.argv.index("--crops") + 1], sys.argv[sys.argv.index("--evidence") + 1], only)
     else:
         main()
