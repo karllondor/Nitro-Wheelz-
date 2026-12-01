@@ -22,7 +22,9 @@ Read AGENTS.md, current coordination instructions, open PRs and issue #48. Inspe
 - `game/tests/render_quality_test.gd`
 - `game/tests/capture_rendering_quality.gd` and `capture_shadow_receivers.gd` (read-only references).
 
-The owner's latest phone attachments are not included in this handoff. Use repository evidence and identify its source accurately; do not stop just to ask for already-linked materials.
+Owner baseline screenshots and the existing video contact sheet are now available here:
+https://github.com/karllondor/Nitro-Wheelz-/blob/f019c4b946312e0bccbe77f596c00ad1be8fff17/docs/dev/owner-qa/evidence/v0.1.63-2026-12-01/README.md
+Read the evidence README, inspect the actual images and record their provenance. Fetch the documentation ref/commit into a separate read-only workspace if needed; do not merge it into the code branch. Per-file HIGH/ULTRA/SOFT assignments remain uncertain. The original video is linked as an authorized ChatGPT attachment but is not in GitHub; do not claim to have inspected it if inaccessible. Continue with controlled reproduction and mark any missing motion validation NOT RUN. Do not ask the owner to reattach already-published screenshots.
 
 ## Mission
 

@@ -15,6 +15,12 @@ Current QA is v0.1.63 at `a3ff84149e0383101ad64260f8218088cb9bc43a`.
 
 Read AGENTS.md, coordination instructions, open PRs and the wave-2 dispatch. Inspect working-tree state and exact SHA before editing. Read the 01B/01A handoffs and repository evidence, existing `render_quality.gd`, `race_environment.gd`, `render_quality_test.gd`, `capture_rendering_quality.gd`, and `game/project.godot`. The current menu/camera Web failure belongs to the coordinator; do not fix or mask it.
 
+## Owner evidence available in the repository
+
+https://github.com/karllondor/Nitro-Wheelz-/blob/f019c4b946312e0bccbe77f596c00ad1be8fff17/docs/dev/owner-qa/evidence/v0.1.63-2026-12-01/README.md
+
+Inspect the eight unchanged Nitro screenshots and the existing video contact sheet, plus the separately labelled Drift It visual reference. These are v0.1.63 baseline observations. Per-file profile assignments remain uncertain. Fetch the documentation ref/commit into a separate read-only workspace if needed; do not merge it into the code branch. The original recording is linked as an authorized ChatGPT attachment, not included video bytes. Do not claim motion review from the contact sheet or from an inaccessible recording.
+
 ## Mission
 
 Improve real image clarity and stable edge quality in the existing Godot 4.7.2 Compatibility renderer: effective 3D resolution, supported anti-aliasing, and restraint in sharpening. The owner expects HIGH/ULTRA to look distinctly better. Do not silently downscale those explicit choices to fit the old coarse platform budget. Keep AUTO/LOW/MEDIUM practical and show any actual hardware limitation honestly.

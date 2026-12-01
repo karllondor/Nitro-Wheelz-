@@ -45,6 +45,11 @@ Each worker creates its own capture/test filenames and handoff/evidence folder. 
 
 ## Evidence available without chat attachments
 
+Owner screenshots and the existing video contact sheet are now published in a pinned evidence bundle:
+https://github.com/karllondor/Nitro-Wheelz-/blob/f019c4b946312e0bccbe77f596c00ad1be8fff17/docs/dev/owner-qa/evidence/v0.1.63-2026-12-01/README.md
+
+Fetch `docs/v0164-rendering-dispatch` and inspect evidence commit `f019c4b946312e0bccbe77f596c00ad1be8fff17` without merging this documentation branch into the task code. It contains eight unchanged Nitro WebP screenshots, one Drift It reference and one contact sheet. The original video has an authorized attachment link; the video bytes are not included in the repository bundle. Per-file profile assignments remain uncertain.
+
 - `docs/dev/handoffs/v0164-task01b-shadow-receivers.md`
 - `docs/dev/handoffs/v0164-task01b-evidence/fixed-caster.png`
 - `docs/dev/handoffs/v0164-task01b-evidence/race-comparison.jpg`
@@ -54,7 +59,7 @@ Each worker creates its own capture/test filenames and handoff/evidence folder. 
 - `docs/dev/owner-qa/v0.1.63.md`
 - GitHub issue #48 and PR #83, including current checks.
 
-01B's captures are reproductions, not the owner's latest phone captures. Do not claim unavailable original attachments were reviewed.
+01B's captures are reproductions. The newly linked owner images are v0.1.63 baseline observations, not physical-device acceptance of 01B/01C/01D. Do not claim continuous-motion review from a contact sheet or claim to have reviewed an inaccessible video.
 
 ## Delivery authorization and boundaries
 
