@@ -26,7 +26,7 @@ func _run() -> void:
     _profiles()
     _render_scale()
     _mipmaps()
-    _kerb_normals()
+    _receiver_geometry()
     await _race_checks()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
@@ -108,7 +108,7 @@ func _mipmaps() -> void:
 
 ## A straight 10% grade makes the expected slope exact on each kerb top and
 ## both bevels. The two strips are mirrored and must both face the sky.
-func _kerb_normals() -> void:
+func _receiver_geometry() -> void:
     var track := NitroDriftTrack.new()
     track.with_props = false
     var line: Array[Vector2] = [Vector2(0, 30), Vector2(0, 10), Vector2(0, -10), Vector2(0, -30)]
@@ -128,6 +128,19 @@ func _kerb_normals() -> void:
                 misaligned += 1
     _check(v.size() > 0 and downward == 0, "both kerbs wind clockwise from above (%d downward triangles)" % downward)
     _check(misaligned == 0, "stored kerb top and bevel normals follow the grade (%d wrong normals)" % misaligned)
+    track.event_layout = {"zones":[{"a":24.0, "b":36.0, "d":1.0, "band":1.2, "kind":"OUTSIDE"}]}
+    track.EVENT_PAINT.build(track)
+    var paint := track.get_node("Road paint") as MeshInstance3D
+    var patch := paint.mesh.surface_get_arrays(0)
+    var points: PackedVector3Array = patch[Mesh.ARRAY_VERTEX]
+    var uv: PackedVector2Array = patch[Mesh.ARRAY_TEX_UV] if patch[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+    var mapped := not points.is_empty() and uv.size() == points.size()
+    if mapped:
+        for i in points.size():
+            if not uv[i].is_equal_approx(Vector2(points[i].x, points[i].z) / 7.0):
+                mapped = false
+                break
+    _check(mapped, "clipped paint supplies the road shader with world-space UVs")
     track.free()
 
 func _start(option: String) -> Node:

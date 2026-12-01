@@ -4,13 +4,9 @@ shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
 uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform bool vertex_paint = false;
 
 void fragment() {
-    ALBEDO = COLOR.rgb;
-    if (!vertex_paint) {
-        ALBEDO *= texture(pavement, UV).rgb;
-    }
+    ALBEDO = texture(pavement, UV).rgb * COLOR.rgb;
     ROUGHNESS = 0.96;
 }
 

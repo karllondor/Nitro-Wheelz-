@@ -346,16 +346,15 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
         # Issue #48: event Road paint (drift zones, centre dashes; vertex colours,
         # shared slope normals like the asphalt) lies 31 mm over the asphalt and
         # now shares its lighting: sun, cast shadows, ambient and the headlight
-        # response. Paint has vertex colours and no UVs or pavement texture.
+        # response, switched together with it. With no pavement texture the
+        # shader's sampler is white, so the zone colours come from the vertices.
         var paint := mesh.has_meta("fixed_paint_palette")
         var road := paint or ROAD_NAMES.has(str(mesh.name))
         var responsive: Material
         if road:
             var physical := ShaderMaterial.new()
             physical.shader = ROAD_SHADER
-            if paint:
-                physical.set_shader_parameter("vertex_paint", true)
-            else:
+            if not paint:
                 physical.set_shader_parameter("pavement", _texture(original.albedo_texture))
             responsive = physical
         else:

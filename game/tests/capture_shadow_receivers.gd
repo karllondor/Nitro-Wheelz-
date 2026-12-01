@@ -53,6 +53,7 @@ func _run() -> void:
     root.add_child(camera)
     camera.projection = Camera3D.PROJECTION_ORTHOGONAL
     camera.size = 15.0
+    camera.far = 45.0
     camera.position = Vector3(0, 20, 0)
     camera.look_at(Vector3.ZERO, Vector3.FORWARD)
     camera.current = true

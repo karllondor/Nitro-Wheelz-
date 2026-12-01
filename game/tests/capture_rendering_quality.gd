@@ -25,6 +25,8 @@ extends SceneTree
 ## Optional: TREES=1 (tree sun shadows), PROFILE=<RENDER QUALITY option name or index>,
 ## QUICK=1 (reference views only), BENCH_FRAMES (default 24),
 ## CAMS=top,chase,chase-close (the default captures chase and top).
+## KERB_ARC_M parks at a station on the right edge, 2.25 m inside the track
+## edge; the generated Touge then uses its CIRCUIT surface so it has kerbs.
 const BUILDER = preload("res://scenes/terrain_builder.tscn")
 const TT = preload("res://scripts/world/terrain/terrain_track.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
@@ -117,6 +119,14 @@ func _run() -> void:
     elif race.hud != null and race.hud.has_method("hide"):
         race.hud.hide()
     _freeze_animation(race)
+    var kerb_arc := OS.get_environment("KERB_ARC_M")
+    if kerb_arc != "":
+        if not kerb_arc.is_valid_float() or not race.track.has_node("Blue white kerbs"):
+            printerr("FAIL: KERB_ARC_M requires a numeric station and a circuit with kerbs")
+            quit(1)
+            return
+        _park_at_kerb(float(kerb_arc))
+        manifest["kerb_arc_m"] = float(kerb_arc)
     manifest["label"] = label
     manifest["track"] = track_key
     manifest["engine"] = Engine.get_version_info().string
@@ -161,7 +171,8 @@ func _run() -> void:
             info["car_rect"] = _car_rect(race.chase if mode != 0 else race.overhead)
             await _pair(key)
             info["bench"] = await _bench()
-            await _far(key, mode)
+            if kerb_arc == "" or not quick:
+                await _far(key, mode)
             if not quick:
                 await _nudges(key, mode)
                 if preset == TIME.Preset.GOLDEN_HOUR:
@@ -230,11 +241,24 @@ func _build_touge() -> void:
     b._enter_build()
     TT.generate_loop(b.grid, b.world.field, b.descriptor(), 7)
     b.route_start = TT.route_order(b.grid)["order"][0]
-    b.road_style = "road"
+    b.road_style = "circuit" if OS.get_environment("KERB_ARC_M") != "" else "road"
     b._after_edit()
     b._write(TOUGE_PATH, "RENDER QUALITY TOUGE", "player_terrain_track")
     root.remove_child(b)
     b.free()
+
+func _park_at_kerb(arc: float) -> void:
+    var track: NitroDriftTrack = race.track
+    var at := track._road_at_arc(arc)
+    var across: Vector2 = at.across
+    var forward := Vector2(across.y, -across.x)
+    var half_width: float = track.sample_info(at.centre).width
+    var p: Vector2 = at.centre + across * (half_width-2.25)
+    race.model.reset(p, atan2(forward.x, -forward.y))
+    race.road_y = track.road_height_at(p)
+    race.car_y = race.road_y
+    race._update_visuals()
+    race._snap_cameras()
 
 ## Vegetation sway and cloud drift run on shader TIME; freeze them so LIT and FLAT
 ## frames rendered ~0.5 s apart see the same geometry.
