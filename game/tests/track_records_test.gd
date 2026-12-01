@@ -99,7 +99,7 @@ func _checks() -> String:
     if not bool(hud.chase_label()["beating"]):
         return "Beyond every star and the best the pill must celebrate"
     hud.free()
-    # Pause menu: RESTART / GARAGE need a second tap (they end the run).
+    # v0.1.64: deliberate pause actions must execute exactly once on the first press.
     var layer := CanvasLayer.new()
     root.add_child(layer)
     var pause: Control = load("res://scripts/ui/race_pause.gd").new()
@@ -111,12 +111,8 @@ func _checks() -> String:
     var gb: Button = pause.find_child("GARAGE*",true,false)   # "/" is not allowed in node names
     rb.pressed.emit()
     gb.pressed.emit()
-    if hits != [0,0] or not rb.text.begins_with("TAP AGAIN") or not gb.text.begins_with("TAP AGAIN"):
-        return "RESTART / GARAGE must ask for a second tap first (%s, %s / %s)" % [str(hits),rb.text,gb.text]
-    rb.pressed.emit()
-    gb.pressed.emit()
-    if hits != [1,1]:
-        return "The second tap must restart / leave (%s)" % str(hits)
+    if hits != [1,1] or rb.text.begins_with("TAP AGAIN") or gb.text.begins_with("TAP AGAIN"):
+        return "RESTART / GARAGE must execute exactly once on the first press (%s, %s / %s)" % [str(hits),rb.text,gb.text]
     layer.queue_free()
     await process_frame
     return ""
