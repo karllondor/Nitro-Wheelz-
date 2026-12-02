@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="172" viewBox="0 0 40 172">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#252831"/><stop offset=".18" stop-color="#404550"/>
+      <stop offset=".38" stop-color="#656a75"/><stop offset=".52" stop-color="#505562"/>
+      <stop offset=".82" stop-color="#323640"/><stop offset="1" stop-color="#22252d"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#steel)" fill-rule="evenodd" d="M0 0 H40 V172 H0 Z
+      M12 16 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z
+      M12 44 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z
+      M12 72 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z
+      M12 100 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z
+      M12 128 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z
+      M12 156 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/>
+</svg>
