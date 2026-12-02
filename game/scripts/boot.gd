@@ -805,6 +805,8 @@ func _track_card(title: String, path: String, id: String, builtin: bool) -> Butt
     lay.add_child(info)
     var name_l := UI.label(title,"NWBody" if compact else "NWData",true)
     name_l.name = "Track title"
+    if selected:
+        name_l.add_theme_color_override("font_color", T.SELECTED_TEXT)
     name_l.add_theme_font_override("font",T.FONT_BOLD)
     name_l.max_lines_visible = 2
     info.add_child(name_l)

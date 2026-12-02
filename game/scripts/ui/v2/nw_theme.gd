@@ -84,6 +84,16 @@ static func build(u: float, mobile: bool) -> Theme:
     for v in ["NWCard", "NWGlass", "NWBar", "NWInset", "NWModal"]:
         th.set_type_variation(v, "PanelContainer")
     th.set_stylebox("panel", "Panel", _panel(u, Color(T.PANEL, 0.94), Color(T.BORDER, 0.75), T.RADIUS_PANEL, 0.0, 0.0))
+    var menu: StyleBoxFlat = th.get_stylebox("panel", "NWInset").duplicate()
+    menu.bg_color = Color("#191B28")
+    th.set_stylebox("panel", "PopupMenu", menu)
+    var hover: StyleBoxFlat = menu.duplicate()
+    hover.bg_color = T.SELECTED_MID
+    hover.set_border_width_all(0)
+    th.set_stylebox("hover", "PopupMenu", hover)
+    th.set_color("font_color", "PopupMenu", T.TEXT)
+    th.set_color("font_hover_color", "PopupMenu", T.SELECTED_TEXT)
+    th.set_font("font", "PopupMenu", T.FONT_SEMI)
     # ---------------------------------------------------------- labels
     th.set_color("font_color", "Label", T.TEXT)
     th.set_font("font", "Label", T.FONT_SEMI)

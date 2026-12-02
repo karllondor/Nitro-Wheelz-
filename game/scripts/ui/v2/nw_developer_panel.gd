@@ -194,14 +194,6 @@ func _choice(title: String, summary: String, names: Array, selected: int, apply:
     control.item_selected.connect(apply)
     var popup: PopupMenu = control.get_popup()
     popup.theme = theme
-    var menu_skin: StyleBoxFlat = theme.get_stylebox("panel", "NWInset").duplicate()
-    menu_skin.bg_color = Color("#191B28")
-    popup.add_theme_stylebox_override("panel", menu_skin)
-    var hover: StyleBoxFlat = menu_skin.duplicate()
-    hover.bg_color = T.SELECTED_MID
-    hover.set_border_width_all(0)
-    popup.add_theme_stylebox_override("hover", hover)
-    popup.add_theme_color_override("font_hover_color", T.TEXT)
     popup.add_theme_font_size_override("font_size", roundi((16.0 if not _mobile else 20.0) * _unit))
     popup.add_theme_constant_override("v_separation", roundi((12.0 if not _mobile else 40.0) * _unit))
     popup.max_size.y = roundi(float(_layout.size.y) * (0.52 if _mobile else 0.64))
