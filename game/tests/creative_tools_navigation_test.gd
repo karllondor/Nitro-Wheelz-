@@ -1,0 +1,150 @@
+extends SceneTree
+## Normal boot scene, native button input, file/race round trip and Garage routes.
+const PROFILE = preload("res://scripts/player/driver_profile.gd")
+const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
+const NODE_EDITOR = preload("res://scripts/ui/track_editor.gd")
+const STORE = preload("res://scripts/world/player_track_store.gd")
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _frames(count: int = 4) -> void:
+    for i in range(count):
+        await process_frame
+
+func _fail(reason: String) -> void:
+    printerr("FAIL: ", reason)
+    quit(1)
+
+func _click(name: String) -> bool:
+    if current_scene == null:
+        _fail("Missing scene while looking for " + name)
+        return false
+    var target: Button = current_scene.find_child(name, true, false)
+    return await _click_button(target, name)
+
+func _click_button(target: Button, description: String) -> bool:
+    if target == null or not target.is_visible_in_tree() or target.disabled:
+        _fail("Cannot click " + description + " in " + current_scene.scene_file_path)
+        return false
+    var ancestor: Node = target.get_parent()
+    while ancestor != null:
+        if ancestor is ScrollContainer:
+            ancestor.ensure_control_visible(target)
+            await _frames()
+            break
+        ancestor = ancestor.get_parent()
+    var point := target.get_global_rect().get_center()
+    for down in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+        event.position = point
+        event.global_position = point
+        event.pressed = down
+        root.push_input(event, true)
+        await process_frame
+    await _frames()
+    return true
+
+func _scene(path: String) -> bool:
+    for i in range(240):
+        await process_frame
+        if current_scene != null and current_scene.scene_file_path == path:
+            await _frames()
+            return true
+    _fail("Scene did not open: " + path)
+    return false
+
+func _cancel() -> void:
+    for down in [true, false]:
+        var action := InputEventAction.new()
+        action.action = "ui_cancel"
+        action.pressed = down
+        root.push_input(action, true)
+        await process_frame
+    await _frames()
+
+func _run() -> void:
+    root.size = Vector2i(1280, 720)
+    var mode := OS.get_environment("PERSIST_CHECK")
+    if mode == "read":
+        var look: Dictionary = COSMETICS.current("blue", CARS.cosmetic_profile("blue"))
+        if look.livery_id != "stripes" or not COSMETICS.is_signature(COSMETICS.current("e30", CARS.cosmetic_profile("e30")), CARS.cosmetic_profile("e30")):
+            _fail("Restart did not restore the saved per-car appearance")
+            return
+        print("PASS: RYU-32 stripes restored after process restart; E30 Signature unchanged")
+        quit()
+        return
+
+    PROFILE.set_driver_name("Creative QA")
+    NODE_EDITOR.set_help_hidden(true)
+    CARS.select("blue")
+    change_scene_to_file("res://scenes/boot.tscn")
+    if not await _scene("res://scenes/boot.tscn"):
+        return
+    if not await _click("TRACK BUILDER") or not await _click("Editor nodes"):
+        return
+    if not await _scene("res://scenes/track_editor.tscn"):
+        return
+    if not await _click("Save as"):
+        return
+    if current_scene.name_input == null:
+        _fail("Save As did not open the in-game name field")
+        return
+    current_scene.name_input.text = "Creative navigation circuit"
+    var save_buttons: Array[Node] = current_scene.dialog_overlay.find_children("*", "Button", true, false)
+    var save: Button
+    for button in save_buttons:
+        if button.text == "SAVE":
+            save = button
+    if not await _click_button(save, "Save As confirmation"):
+        return
+    var saved: String = current_scene.last_saved_path
+    if not STORE.owned_path(saved):
+        _fail("Save As did not create a player track")
+        return
+    if not await _click("Open"):
+        return
+    if not await _click("Open " + saved.get_file().get_basename()):
+        return
+    if not await _click("Drive") or not await _click("Confirm"):
+        return
+    if not await _scene("res://scenes/race.tscn"):
+        return
+    await _cancel()
+    if not await _click("EDIT TRACK") or not await _scene("res://scenes/track_editor.tscn"):
+        return
+    if current_scene.last_saved_path != saved:
+        _fail("Test Drive did not return to the same player track")
+        return
+    if not await _click("BACK") or not await _scene("res://scenes/boot.tscn"):
+        return
+    if not await _click("TRACK BUILDER") or not await _click("Terrain builder"):
+        return
+    if not await _scene("res://scenes/terrain_builder.tscn"):
+        return
+    if not await _click("DRAW ROAD ▶") or current_scene.stage != "build":
+        _fail("Terrain setup did not enter the road workspace")
+        return
+    await _cancel()
+    if current_scene.stage != "setup":
+        _fail("Back did not return to Terrain Builder setup")
+        return
+    await _cancel()
+    if not await _scene("res://scenes/boot.tscn"):
+        return
+    if current_scene.page_name != "main":
+        await _cancel()
+    if not await _click("GARAGE") or not await _scene("res://scenes/garage.tscn"):
+        return
+    if not await _click("LIVERY EDITOR") or not await _click("Livery preset 1"):
+        return
+    await _cancel()
+    if not await _click("TUNING & UPGRADES") or not await _click("STEERING"):
+        return
+    if not await _click("Tuning test drive") or not await _scene("res://scenes/race.tscn"):
+        return
+    print("PASS: normal Main Menu > Builder > Node Save As, Open, Drive and Edit Track return; Terrain setup and Back; Garage > Livery > Tuning > Test Drive via native input")
+    quit()
