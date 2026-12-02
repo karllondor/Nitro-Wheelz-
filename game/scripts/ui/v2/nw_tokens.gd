@@ -23,19 +23,21 @@ const ACTION := Color("#FF8200")
 const ACTION_FILL := Color("#63300C")
 const ACTION_HOT := Color("#FFA640")
 const REWARD := Color("#FFC542")
-const TEXT := Color("#F8F9FC")
+const TEXT := Color("#F1F2F5")
 const MUTED := Color("#C0C6D2")
-const DISABLED := Color("#9299AB")
+const DISABLED := Color("#686D79")
 const DANGER := Color("#E95555")
 const SUCCESS := Color("#4FD18B")
 const BORDER := Color("#535968")
 ## Interaction states (DESIGN_TOKENS.json "states").
 const FACE := Color("#222633")
 const EDGE := Color("#606879")
-const DISABLED_FILL := Color("#191C25")
+const DISABLED_FILL := Color("#1B1E27")
 const DISABLED_EDGE := Color("#343846")
 const FOCUS := TEXT
-const BUTTON_FOCUS := Color("#FFB863")
+const BUTTON_FOCUS := Color("#BEB8CC")
+const SELECTED_TEXT := Color("#EBC576")
+const PRESSED_TEXT := Color("#F2D18B")
 const BUTTON_OPACITY: float = 0.80
 const SELECTED_EDGE := Color("#30170F")
 const SELECTED_ACCENT := Color("#A85D32")
@@ -59,8 +61,8 @@ const FOCUS_W: float = 3.0
 ## replaced skewed StyleBoxFlat buttons (drawn outside their rect, clipped by scroll areas) with NWSlantBox.
 const SKEW: float = 0.16
 ## Owner polish 2026-12-01 — stronger lean, drawn inside the rect (NWSlantBox): horizontal run per px of face height.
-const LEAN: float = 0.30
-const LEAN_NAV: float = 0.36
+const LEAN: float = 0.11
+const LEAN_NAV: float = 0.14
 const LEAN_CARD: float = 0.14
 ## Upper bound of the lean run (design units) so tall tiles keep the angle without losing width.
 const LEAN_MAX: float = 40.0
@@ -69,18 +71,18 @@ const LEAN_MAX_CARD: float = 22.0
 const INSET: float = 4.0
 const INSET_GLOW: float = 8.0
 const GLOW: float = 7.0
-const PRIMARY_TOP := Color("#803E17")
-const PRIMARY_MID := Color("#6F3214")
-const PRIMARY_BOTTOM := Color("#52220D")
+const PRIMARY_TOP := Color("#844C27")
+const PRIMARY_MID := Color("#75401F")
+const PRIMARY_BOTTOM := Color("#60351C")
 const PRIMARY_HOVER_TOP := Color("#87421B")
 const PRIMARY_HOVER_MID := Color("#783718")
 const PRIMARY_HOVER_BOTTOM := Color("#60290F")
 const PRIMARY_PRESSED_TOP := Color("#6A2E12")
 const PRIMARY_PRESSED_MID := Color("#57240E")
 const PRIMARY_PRESSED_BOTTOM := Color("#46200C")
-const SELECTED_TOP := Color("#703717")
-const SELECTED_MID := Color("#602D14")
-const SELECTED_BOTTOM := Color("#482113")
+const SELECTED_TOP := Color("#854C27")
+const SELECTED_MID := Color("#75401F")
+const SELECTED_BOTTOM := Color("#63361B")
 ## Desktop rows 36-44 design units; mobile >= 48 dp. On a 411 dp-wide phone 48 dp = 84 design units of the 720 frame;
 ## every mobile hit target uses at least MOBILE_TARGET (88).
 const DESKTOP_ROW: float = 44.0

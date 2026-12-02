@@ -33,7 +33,7 @@ func _ready() -> void:
         if primary:
             skin.edge = Color("#FFD18C")
             skin.edge_w = maxf(2.0, 2.9 * u)
-            skin.glow = Color(1.0, 0.39, 0.08, 0.98 if state == "hover" else 0.90)
+            skin.glow = Color(1.0, 0.39, 0.08, 0.36 if state == "hover" else 0.22)
         else:
             skin.edge = Color("#7F8595")
         add_theme_stylebox_override(state, skin)

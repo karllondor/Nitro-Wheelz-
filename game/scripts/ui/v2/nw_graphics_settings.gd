@@ -22,7 +22,23 @@ static func build(content: VBoxContainer, L: Dictionary, refresh: Callable) -> v
     content.add_child(_chips(range(profile_base, profile_base + 5), names, sq, L, refresh, "Render profile "))
     content.add_child(UI.label("AUTO picks HIGH on desktop, MEDIUM on Android / desktop browsers, LOW on phone browsers, and steps down on slow frames.", "NWSmall", true))
     content.add_child(UI.label("LEGACY RENDER PROFILES  •  ALTERNATIVES OF THE SAME SETTING","NWCaps"))
-    content.add_child(_chips(range(0, profile_base), names, sq, L, refresh, "Legacy profile "))
+    if L.mobile:
+        var legacy := OptionButton.new()
+        legacy.name = "Legacy render profiles"
+        legacy.accessibility_name = "Legacy render profile"
+        for idx in profile_base:
+            legacy.add_item(str(names[idx]), idx)
+        legacy.select(sq if sq >= 0 and sq < profile_base else -1)
+        if legacy.selected == -1:
+            legacy.text = "CHOOSE LEGACY PROFILE"
+        legacy.custom_minimum_size.y = L.target
+        legacy.get_popup().max_size.y = roundi(L.size.y * 0.45)
+        legacy.item_selected.connect(func(idx: int):
+            DEV.set_value("developer", "shadow_quality", idx)
+            refresh.call())
+        content.add_child(legacy)
+    else:
+        content.add_child(_chips(range(0, profile_base), names, sq, L, refresh, "Legacy profile "))
     if trial:
         content.add_child(UI.label("A developer LAB trial (%s) is active for one race; see DEVELOPER." % str(names[sq]), "NWKicker", true))
     content.add_child(UI.rule(L))

@@ -182,7 +182,7 @@ func _build_ui() -> void:
     var root := Control.new()
     root.name = "Builder UI"
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.theme = STYLE.screen_theme(ui_unit)
+    root.theme = preload("res://scripts/ui/v2/creative/workspace.gd").editor_theme(NWTokens.layout(get_viewport()))
     ui_layer.add_child(root)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     # Compact floating title / status bar (owner brief: world full screen).
@@ -193,7 +193,7 @@ func _build_ui() -> void:
     header.mouse_filter = Control.MOUSE_FILTER_STOP
     header.position = header_rect.position
     header.size = header_rect.size
-    var hb: StyleBoxFlat = STYLE.modal_box(ui_unit)
+    var hb: StyleBoxFlat = root.theme.get_stylebox("panel", "NWGlass").duplicate()
     hb.bg_color.a = 0.72
     header.add_theme_stylebox_override("panel",hb)
     root.add_child(header)
@@ -219,7 +219,6 @@ func _build_ui() -> void:
     fit.position = Vector2(header_rect.end.x-header_rect.size.y*1.55,header_rect.position.y+header_rect.size.y*0.12)
     fit.size = Vector2(header_rect.size.y*1.45,header_rect.size.y*0.76)
     fit.add_theme_font_size_override("font_size",int(15.0*ui_unit))
-    STYLE.style_button(fit,ui_unit)
     fit.pressed.connect(func(): _fit_camera(false))
     root.add_child(fit)
     hint_label = Label.new()
@@ -257,7 +256,6 @@ func _build_ui() -> void:
             button.size = Vector2(bw,s.y*0.070)
             button.add_theme_font_size_override("font_size",int(19.0*ui_unit))
             button.pressed.connect(Callable(self,str(item[1])))
-            STYLE.style_button(button,ui_unit)
             root.add_child(button)
             buttons[str(item[0])] = button
     # Paintable area: everything between the bar and the buttons (the world
@@ -267,9 +265,9 @@ func _build_ui() -> void:
     _refresh_mode_buttons()
 
 func _refresh_mode_buttons() -> void:
-    STYLE.style_button(buttons["DRAW"],ui_unit,mode == "draw")
-    STYLE.style_button(buttons["ERASE"],ui_unit,mode == "erase")
-    STYLE.style_button(buttons["DRIVE"],ui_unit,loop_ok)
+    buttons["DRAW"].theme_type_variation = "NWSelected" if mode == "draw" else &""
+    buttons["ERASE"].theme_type_variation = "NWSelected" if mode == "erase" else &""
+    buttons["DRIVE"].theme_type_variation = "NWSelected" if loop_ok else &""
 
 func _on_resize() -> void:
     _fit_camera(true)

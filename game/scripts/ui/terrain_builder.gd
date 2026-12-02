@@ -109,6 +109,7 @@ var buttons: Dictionary = {}
 var workspace_layout: Dictionary
 var landscape_buttons: Rect2
 var build_details: Label
+var tool_group := ""
 var terrain_details_open: bool = false
 var _file_gate: String = ""
 var _last_fog: float = -1.0
@@ -410,7 +411,7 @@ func _build_ui() -> void:
     ui_root = Control.new()
     ui_root.name = "Terrain builder UI"
     ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    ui_root.theme = THEME_V2.build(ui_unit, mobile)
+    ui_root.theme = WORK.editor_theme(layout)
     layer.add_child(ui_root)
     ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var bounds: Rect2 = WORK.bounds(layout)
@@ -455,7 +456,7 @@ func _build_ui() -> void:
     WORK.place(setup_box, dim_rect, map_rect_setup)
     pending_panel = Panel.new()
     pending_panel.name = "Pending generation"
-    pending_panel.add_theme_stylebox_override("panel", STYLE.modal_box(ui_unit))
+    pending_panel.theme_type_variation = "NWModal"
     pending_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
     var notice_size := Vector2(map_rect_setup.size.x * 0.84, 116.0 * ui_unit)
     WORK.place(setup_box, pending_panel, Rect2(map_rect_setup.get_center() - notice_size * 0.5, notice_size))
@@ -473,45 +474,32 @@ func _build_ui() -> void:
     var extra_items: Array = [["EVENT","_cycle_event",null],["SURFACE","_toggle_surface",null],["FIT","_fit",null]]
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
-    var status_rect: Rect2
-    if mobile:
-        var tools_y: float = bounds.end.y - (4.0 * step + row)
-        var status_h: float = (298.0 if terrain_details_open else 102.0) * ui_unit
-        map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - status_h - top)
-        WORK.plate(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout)
-        status_rect = Rect2(left, map_rect_build.end.y + 5.0 * ui_unit, width - 214.0 * ui_unit, 94.0 * ui_unit)
-        _button(build_box, "HIDE" if terrain_details_open else "DETAILS", "_toggle_details",
-            Rect2(bounds.end.x - 210.0 * ui_unit, status_rect.position.y, 200.0 * ui_unit, row), "DETAILS")
-        _row(build_box, tool_items.slice(0, 3) + [extra_items[2]], tools_y, row, left, width, "")
-        _row(build_box, tool_items.slice(3), tools_y + step, row, left, width, "")
-        _row(build_box, fit_items, tools_y + 2.0 * step, row, left, width, "b_")
-        _row(build_box, extra_items.slice(0, 2), tools_y - step, row, left, width, "")
-        buttons["EVENT"].visible = terrain_details_open
-        buttons["SURFACE"].visible = terrain_details_open
-        _row(build_box, files.slice(0, 3), tools_y + 3.0 * step, row, left, width, "b_")
-        _row(build_box, files.slice(3), tools_y + 4.0 * step, row, left, width, "b_")
-    else:
-        var rail_w: float = 208.0 * ui_unit
-        var body_height: float = bounds.end.y - step - top
-        var rail := Rect2(bounds.position.x, top, rail_w, body_height)
-        var right := Rect2(bounds.end.x - rail_w, top, rail_w, body_height)
-        map_rect_build = Rect2(rail.end.x + gap, top, right.position.x - rail.end.x - 2.0 * gap, body_height)
-        WORK.plate(build_box, rail, layout)
-        WORK.plate(build_box, right, layout, T.ACTION)
-        WORK.place(build_box, UI.label("ROAD TOOLS", "NWKicker"), Rect2(rail.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
-        var rail_y: float = top + 42.0 * ui_unit
-        for i in range(3):
-            _row(build_box, [tool_items[i]], rail_y + i * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
-        _row(build_box, tool_items.slice(3, 5), rail_y + 3.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
-        _row(build_box, [tool_items[5]], rail_y + 4.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
-        WORK.place(build_box, UI.label("ROAD PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
-        for i in range(extra_items.size()):
-            _row(build_box, [extra_items[i]], rail_y + i * step, row, right.position.x + inset, rail_w - 2.0 * inset, "")
-        _row(build_box, [fit_items[0]], rail_y + 3.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        _row(build_box, [fit_items[1]], rail_y + 4.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        _row(build_box, fit_items.slice(2), rail_y + 5.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        status_rect = Rect2(right.position.x + inset, rail_y + 6.0 * step, rail_w - 2.0 * inset, 106.0 * ui_unit)
-        _row(build_box, files, bounds.end.y - row, row, bounds.position.x, bounds.size.x, "b_")
+    var tabs := WORK.toolbar(bounds, layout, bounds.end.y)
+    var tools := WORK.toolbar(bounds, layout, tabs.position.y - 5.0 * ui_unit)
+    var panel := WORK.toolbar(bounds, layout, tools.position.y - 5.0 * ui_unit)
+    var end_y := tools.position.y if tool_group.is_empty() else panel.position.y
+    var status_h: float = (40.0 if mobile else 30.0) * ui_unit
+    map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, end_y - top - status_h)
+    var status_rect := Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, status_h)
+    WORK.plate(build_box, Rect2(status_rect.position, Vector2(bounds.size.x, bounds.end.y - status_rect.position.y)), layout)
+    _row(build_box, tool_items.slice(0, 3) + [tool_items[3], extra_items[2]], tools.position.y, row, tools.position.x, tools.size.x, "")
+    for i in 3:
+        var group: String = ["ROUTE", "FILES", "DETAILS"][i]
+        var tab := WORK.button(build_box, WORK.cell(tabs, gap, 3, i), layout, group, _select_group.bind(group),
+            group, "NWSelected" if group == tool_group else "")
+        buttons[group] = tab
+    _row(build_box, fit_items, panel.position.y, row, panel.position.x, panel.size.x * 0.64, "b_")
+    _row(build_box, tool_items.slice(4), panel.position.y, row, panel.position.x + panel.size.x*0.65, panel.size.x*0.35, "")
+    _row(build_box, files, panel.position.y, row, panel.position.x, panel.size.x, "b_")
+    _row(build_box, extra_items.slice(0, 2), panel.position.y, row, panel.position.x + panel.size.x*0.50, panel.size.x*0.50, "")
+    for item in fit_items:
+        buttons["b_" + str(item[0])].visible = tool_group == "ROUTE"
+    for key in ["↷ REDO", "CLEAR"]:
+        buttons[key].visible = tool_group == "ROUTE"
+    for item in files:
+        buttons["b_" + str(item[0])].visible = tool_group == "FILES"
+    for key in ["EVENT","SURFACE"]:
+        buttons[key].visible = terrain_details_open
     title_label = UI.label("", "NWSmall")
     title_label.name = "Title"
     title_label.clip_text = true
@@ -521,20 +509,18 @@ func _build_ui() -> void:
     status_label = UI.label("", "NWSmall", true)
     status_label.name = "Status"
     WORK.place(build_box, status_label, status_rect)
-    if mobile:
-        build_details = UI.label("", "NWSmall", true)
-        build_details.name = "Terrain details"
-        WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 108.0 * ui_unit))
-    else:
-        build_details = null
+    build_details = UI.label("", "NWSmall", true)
+    build_details.name = "Terrain details"
+    WORK.place(build_box, build_details, Rect2(panel.position, Vector2(panel.size.x * 0.49, row)))
     _sync_map_rect()
     _enter_setup_ui_only()
     _refresh_titles()
 
-func _toggle_details() -> void:
-    terrain_details_open = not terrain_details_open
+func _select_group(key: String) -> void:
+    tool_group = "" if tool_group == key else key
+    terrain_details_open = tool_group == "DETAILS"
     _on_resize(false)
-    (buttons["DETAILS"] as Button).grab_focus()
+    (buttons[key] as Button).grab_focus()
 
 func _sync_map_rect() -> void:
     map_rect = map_rect_build if stage == "build" else map_rect_setup
@@ -1768,7 +1754,8 @@ func _modal(title: String, height: float) -> VBoxContainer:
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.add_child(shade)
     var panel := PanelContainer.new()
-    panel.add_theme_stylebox_override("panel",STYLE.modal_box(ui_unit))
+    panel.theme = ui_root.theme
+    panel.theme_type_variation = "NWModal"
     panel.position = Vector2(s.x*0.06,s.y*0.12)
     panel.size = Vector2(s.x*0.88,height)
     root.add_child(panel)
@@ -1800,7 +1787,7 @@ func _dialog_button(parent: Control, text: String, cb: Callable, primary: bool =
     b.custom_minimum_size = Vector2(0,int(58*ui_unit))
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.add_theme_font_size_override("font_size",int(19*ui_unit))
-    STYLE.style_button(b,ui_unit,primary)
+    b.theme_type_variation = "NWPrimary" if primary else &""
     b.pressed.connect(cb)
     parent.add_child(b)
     return b

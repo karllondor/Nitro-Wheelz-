@@ -49,3 +49,19 @@ static func button(parent: Control, rect: Rect2, layout: Dictionary, caption: St
 static func cell(row: Rect2, gap: float, count: int, index: int) -> Rect2:
     var width: float = (row.size.x - gap * (count - 1)) / count
     return Rect2(row.position + Vector2((width + gap) * index, 0.0), Vector2(width, row.size.y))
+
+## Editor buttons have the same palette as the menus and a rectangular tool face.
+static func editor_theme(layout: Dictionary) -> Theme:
+    var result := NWTheme.build(layout.u, layout.mobile)
+    for type in ["Button", "NWSelected", "NWPrimary"]:
+        for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+            var face := result.get_stylebox(state, type) as NWSlantBox
+            face.slant = 0.0
+            face.corner_radius = 4.0 * layout.u
+            face.content_margin_left = 5.0 * layout.u
+            face.content_margin_right = 5.0 * layout.u
+    return result
+
+static func toolbar(bounds_rect: Rect2, layout: Dictionary, bottom: float) -> Rect2:
+    var width := minf(bounds_rect.size.x, (1080.0 if layout.mobile else 850.0) * layout.u)
+    return Rect2(bounds_rect.get_center().x - width * 0.5, bottom - layout.target, width, layout.target)

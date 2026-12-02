@@ -56,6 +56,7 @@ var header_name: Label
 var help_check: CheckBox
 var workspace: Control
 var workspace_layout: Dictionary
+var tool_group := ""
 var inspector_open: bool = false
 var inspector_details: Label
 var file_actions: Array[Button] = []
@@ -248,129 +249,79 @@ func _make_ui() -> void:
     var u: float = layout.u
     var mobile: bool = layout.mobile
     var bounds: Rect2 = WORK.bounds(layout)
-    var gap: float = (14.0 if mobile else 8.0) * u
+    var gap: float = 6.0 * u
     var row: float = layout.target
-    var step: float = row + gap
-    var heading: float = (92.0 if mobile else 66.0) * u
-    var body_y: float = bounds.position.y + heading + gap
-    var files_y: float = bounds.end.y - row - (step if mobile else 0.0)
-    var tool_y: float = files_y - 3.0 * step
-    var details_h: float = (126.0 if inspector_open else 0.0) * u
-    var center := Rect2(bounds.position.x, body_y, bounds.size.x, files_y - body_y - gap)
-    var left: Rect2
-    var right: Rect2
-    if mobile:
-        center.end.y = tool_y - 64.0 * u - details_h - gap
-    else:
-        left = Rect2(bounds.position.x, body_y, 178.0 * u, center.size.y)
-        right = Rect2(bounds.end.x - 262.0 * u, body_y, 262.0 * u, center.size.y)
-        center.position.x = left.end.x + gap
-        center.end.x = right.position.x - gap
-    canvas = Rect2(center.position + Vector2(0, 42) * u, center.size - Vector2(0, 42) * u)
+    var heading := row
+    var top := bounds.position.y + heading + gap
+    var tabs := WORK.toolbar(bounds, layout, bounds.end.y)
+    var tools := WORK.toolbar(bounds, layout, tabs.position.y - gap)
+    var panel := WORK.toolbar(bounds, layout, tools.position.y - gap)
+    var body_end := tools.position.y if tool_group.is_empty() else panel.position.y
+    canvas = Rect2(bounds.position.x, top, bounds.size.x, body_end - gap - top)
     workspace = Control.new()
     workspace.name = "Node workspace"
     workspace.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    theme = THEME_V2.build(u, mobile)
+    theme = WORK.editor_theme(layout)
     add_child(workspace)
     move_child(workspace, 0)
     workspace.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     file_actions.clear()
     WORK.plate(workspace, Rect2(bounds.position, Vector2(bounds.size.x, heading)), layout)
-    WORK.title(workspace, Rect2(bounds.position + Vector2(8.0, 2.0) * u,
-        Vector2(bounds.size.x - 155.0 * u, heading - 4.0 * u)), layout, "NODE EDITOR", "TRACK BUILDER")
-    _workspace_button("BACK", Callable(self, "_back"),
-        Rect2(bounds.end.x - 132.0 * u, bounds.position.y + (heading - row) * 0.5, 132.0 * u, row))
-    WORK.plate(workspace, center, layout)
-    header_name = UI.label("", "NWKicker")
+    WORK.title(workspace, Rect2(bounds.position, Vector2(bounds.size.x * 0.44, row)), layout, "NODE EDITOR")
+    header_name = UI.label("", "NWSmall")
     header_name.name = "Saved track name"
     header_name.clip_text = true
-    header_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    WORK.place(workspace, header_name, Rect2(center.position + Vector2(12.0, 9.0) * u,
-        Vector2(center.size.x - 24.0 * u, 30.0 * u)))
+    WORK.place(workspace, header_name, Rect2(bounds.position + Vector2(0, row * 0.56), Vector2(bounds.size.x * 0.44, row * 0.44)))
+    _workspace_button("BACK", _back, Rect2(bounds.end.x - 110*u, bounds.position.y, 110*u, row))
+    WORK.plate(workspace, canvas, layout)
     map_view = Control.new()
     map_view.name = "Clipped edit window"
     map_view.clip_contents = true
     map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
     map_view.draw.connect(_draw_map)
     WORK.place(workspace, map_view, canvas)
-    var tool_rect: Rect2
-    var status_rect: Rect2
-    if mobile:
-        tool_rect = Rect2(bounds.position.x, tool_y, bounds.size.x, row)
-        status_rect = Rect2(bounds.position.x, canvas.end.y + gap, bounds.size.x, 64.0 * u)
-    else:
-        WORK.plate(workspace, left, layout)
-        WORK.plate(workspace, right, layout, T.ACTION)
-        WORK.place(workspace, UI.label("EDIT TOOLS", "NWKicker"), Rect2(left.position + Vector2(10, 8) * u, Vector2(left.size.x - 20.0 * u, 28.0 * u)))
-        tool_rect = Rect2(left.position + Vector2(8, 35) * u, Vector2(left.size.x - 16.0 * u, row))
-        WORK.place(workspace, UI.label("PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(12, 10) * u, Vector2(right.size.x - 24.0 * u, 30.0 * u)))
-        status_rect = Rect2(right.position + Vector2(12, 44) * u, Vector2(right.size.x - 24.0 * u, 86.0 * u))
-    message_label = UI.label("", "NWBody", true)
+    message_label = UI.label("", "NWSmall", true)
     message_label.name = "Validation line"
-    WORK.place(workspace, message_label, status_rect)
-    var tools: Array = [
-        ["ADD NODE", "_add_point"], ["DELETE NODE", "_delete_point"], ["SET START", "_set_start", "Set start"],
-        ["REVERSE", "_reverse", "Reverse"], ["AUTO-SMOOTH", "_auto_smooth", "Auto smooth"], ["UNDO", "_undo"],
-        ["FIT", "_fit_all"], ["ZOOM −", "_zoom_out"], ["ZOOM +", "_zoom_in"]]
-    for i in range(tools.size()):
-        var item: Array = tools[i]
-        var rect := tool_rect
-        if mobile:
-            rect.position.y += floori(float(i) / 3.0) * step
-            rect = WORK.cell(rect, gap, 3, i % 3)
-        elif i >= 7:
-            rect.position.y += 7.0 * step
-            rect = WORK.cell(rect, 4.0 * u, 2, i - 7)
-            item[0] = "-" if i == 7 else "+"
-        else:
-            rect.position.y += i * step
-        var control := _workspace_button(item[0], Callable(self, item[1]), rect, item[2] if item.size() > 2 else "")
-        if not mobile:
-            control.add_theme_font_size_override("font_size", roundi(14.0 * u))
-        if i >= 7:
-            control.tooltip_text = "Zoom out" if i == 7 else "Zoom in"
-        if item[1] == "_auto_smooth":
-            smooth_button = control
+    WORK.place(workspace, message_label, Rect2(bounds.position + Vector2(bounds.size.x * 0.44, 0),
+        Vector2(bounds.size.x * 0.56 - 116*u, row)))
+    var primary := [["ADD NODE", "_add_point"], ["DELETE NODE", "_delete_point"], ["UNDO", "_undo"], ["FIT", "_fit_all"]]
+    for i in primary.size():
+        _workspace_button(primary[i][0], Callable(self, primary[i][1]), WORK.cell(tools, gap, primary.size(), i))
+    var sections := ["ROUTE", "FILES", "DETAILS"]
+    for i in sections.size():
+        var key: String = sections[i]
+        _workspace_button(key, _select_group.bind(key), WORK.cell(tabs, gap, 3, i),
+            "Node properties" if key == "DETAILS" else key, "NWSelected" if tool_group == key else "")
+    var route := [["SET START", "_set_start", "Set start"], ["REVERSE", "_reverse", "Reverse"],
+        ["SMOOTH", "_auto_smooth", "Auto smooth"], ["ZOOM −", "_zoom_out", "Zoom out"], ["ZOOM +", "_zoom_in", "Zoom in"]]
+    var files := [["OPEN", "_request_open", "Open"], ["SAVE", "_request_save", "SAVE"],
+        ["SAVE AS", "_request_save_as", "Save as"], ["NEW", "_request_new", "START NEW"],
+        ["RENAME", "_request_rename", "RENAME"], ["DRIVE", "_drive", "Drive"]]
+    for group in ["ROUTE", "FILES"]:
+        var items: Array = route if group == "ROUTE" else files
+        for i in items.size():
+            var item: Array = items[i]
+            var control := _workspace_button(item[0], Callable(self, item[1]), WORK.cell(panel, gap, items.size(), i), item[2])
+            control.visible = tool_group == group
+            match item[1]:
+                "_auto_smooth": smooth_button = control
+                "_request_rename": rename_button = control
+                "_request_save", "_request_save_as", "_drive": file_actions.append(control)
     inspector_details = null
-    var actions: Array = [["OPEN...", "_request_open", "Open"], ["SAVE", "_request_save"],
-        ["SAVE AS...", "_request_save_as", "Save as"], ["START NEW", "_request_new"], ["RENAME", "_request_rename"], ["DRIVE", "_drive", "Drive"]]
-    var files := Rect2(bounds.position.x, files_y, bounds.size.x, row)
-    for i in range(actions.size()):
-        var item: Array = actions[i]
-        var rect := files
-        if mobile and i >= 3:
-            rect.position.y += step
-        rect = WORK.cell(rect, gap, 3 if mobile else actions.size(), i % 3 if mobile else i)
-        var control := _workspace_button(item[0], Callable(self, item[1]), rect, item[2] if item.size() > 2 else "",
-            "NWPrimary" if item[1] == "_drive" else "")
-        if item[1] in ["_request_save", "_request_save_as", "_drive"]:
-            file_actions.append(control)
-        if item[1] == "_request_rename":
-            rename_button = control
-    var help := func() -> void: _show_dialog("help")
-    if mobile:
-        var inspector_row := Rect2(status_rect.end.x - 222.0 * u, status_rect.position.y, 222.0 * u, row)
-        message_label.size.x -= 236.0 * u
-        var toggle := _workspace_button("DETAILS", _toggle_inspector, inspector_row, "Node properties", "NWSelected" if inspector_open else "")
-        toggle.tooltip_text = "Track and selected node properties"
-        if inspector_open:
-            inspector_details = UI.label("", "NWSmall", true)
-            WORK.place(workspace, inspector_details, Rect2(status_rect.position + Vector2(0, 70) * u,
-                Vector2(bounds.size.x - 170.0 * u, 106.0 * u)))
-            _workspace_button("HELP", help, Rect2(bounds.end.x - 156.0 * u, status_rect.position.y + row + gap, 156.0 * u, row))
-    else:
-        inspector_details = UI.label("", "NWMuted", true)
-        WORK.place(workspace, inspector_details, Rect2(status_rect.position + Vector2(0.0, 94.0) * u, Vector2(status_rect.size.x, 180.0 * u)))
-        _workspace_button("HELP", help, Rect2(right.position.x + 12.0 * u, right.end.y - row - 10.0 * u, right.size.x - 24.0 * u, row))
+    if inspector_open:
+        inspector_details = UI.label("", "NWSmall", true)
+        WORK.place(workspace, inspector_details, Rect2(panel.position, Vector2(panel.size.x * 0.77, row)))
+        _workspace_button("HELP", func(): _show_dialog("help"), WORK.cell(panel, gap, 5, 4))
     _fit_view()
 
 func _workspace_button(text: String, action: Callable, rect: Rect2, node_name: String = "", variation: String = "") -> Button:
     return WORK.button(workspace, rect, workspace_layout, text, action, node_name, variation)
 
-func _toggle_inspector() -> void:
-    inspector_open = not inspector_open
+func _select_group(key: String) -> void:
+    tool_group = "" if tool_group == key else key
+    inspector_open = tool_group == "DETAILS"
     _resize_workspace()
-    workspace.get_node("Node properties").grab_focus()
+    workspace.get_node("Node properties" if key == "DETAILS" else key).grab_focus()
 
 func _zoom_in() -> void:
     _zoom(1.25)
@@ -392,7 +343,7 @@ func _refresh_workspace_state() -> void:
         var point: Vector2 = _node_position(selected)
         node += "  •  %.1f, %.1f m" % [point.x, point.y]
     var length := "%.0f m" % last_length if ready_to_play else "Pending validation"
-    inspector_details.text = "SELECTED NODE   %s\nLOOP   %s  •  %.1f m wide\nAutomatic terrain fitting\nOrange: selected   White: inactive   Red: invalid" % [node, length, float(data.get("width_m", 0.0))]
+    inspector_details.text = "SELECTED NODE   %s\nLOOP   %s  •  %.1f m wide\nAutomatic terrain fitting" % [node, length, float(data.get("width_m", 0.0))]
 
 func _save_undo_snapshot() -> void:
     undo_stack.append({
@@ -976,7 +927,7 @@ func _request_open() -> void:
     panel.position = Vector2(s.x*0.045,s.y*0.07)
     panel.size = Vector2(s.x*0.91,s.y*0.86)
     panel.custom_minimum_size = panel.size
-    panel.add_theme_stylebox_override("panel",STYLE.modal_box(sc))
+    panel.theme_type_variation = "NWModal"
     dialog_overlay.add_child(panel)
     var margin := MarginContainer.new()
     for side in ["margin_left","margin_right","margin_top","margin_bottom"]:
@@ -1019,7 +970,6 @@ func _request_open() -> void:
         b.clip_text = true
         b.custom_minimum_size.y = 76.0*sc
         b.add_theme_font_size_override("font_size",int(19.0*sc))
-        STYLE.style_button(b,sc)
         var path: String = str(entry["path"])
         var builtin_name: String = str(entry["name"]) if bool(entry["builtin"]) else ""
         b.pressed.connect(func(): _load_path(path,builtin_name))

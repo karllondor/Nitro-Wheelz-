@@ -76,8 +76,8 @@ func _recipes() -> String:
                         return "%s: states %s and %s look the same" % [type,a,b]
         var f: StyleBox = th.get_stylebox("focus",type)
         if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.BUTTON_FOCUS \
-                or (f as SLANT).focus_mark_length <= 0.0:
-            return "%s: focus must use warm corner marks without obscuring selection" % type
+                or (f as SLANT).edge_w < 2.0:
+            return "%s: focus must use continuous outline without obscuring selection" % type
     return ""
 
 # ------------------------------------------------------------------ 2. in-rect drawing

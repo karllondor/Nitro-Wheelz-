@@ -18,7 +18,6 @@ enum Shape { SLANT, CHAMFER }
 @export var draw_face: bool = true
 @export var edge: Color = Color("#606879")
 @export var edge_w: float = 1.0
-@export var focus_mark_length: float = 0.0
 @export var face_art: Texture2D
 @export var art_strength: float = 0.0
 @export var corner_radius: float = 0.0
@@ -152,15 +151,6 @@ func _draw(ci: RID, rect: Rect2) -> void:
         line_col = Color(fill_mid, fill_mid.a * 0.9)
         line_w = 1.0
     if line_col.a > 0.0 and line_w > 0.0:
-        if focus_mark_length > 0.0:
-            for index in [0, pts.size() >> 1]:
-                var corner: Vector2 = pts[index]
-                var previous: Vector2 = pts[(index + pts.size() - 1) % pts.size()]
-                var next: Vector2 = pts[(index + 1) % pts.size()]
-                var mark := PackedVector2Array([corner.move_toward(previous, minf(focus_mark_length, corner.distance_to(previous) * 0.36)),
-                    corner, corner.move_toward(next, minf(focus_mark_length, corner.distance_to(next) * 0.36))])
-                rs.canvas_item_add_polyline(ci, mark, PackedColorArray([line_col]), line_w, true)
-            return
         var loop := pts.duplicate()
         loop.append(pts[0])
         rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)

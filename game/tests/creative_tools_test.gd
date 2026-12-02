@@ -1,6 +1,8 @@
 extends SceneTree
 ## Task 02 focused test and optional viewport evidence.
 ## OUT_DIR=/isolated/captures godot --path game --resolution 1280x720 --script res://tests/creative_tools_test.gd
+const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
+const BUSY = preload("res://scripts/ui/busy_overlay.gd")
 const NODE = preload("res://scenes/track_editor.tscn")
 const TERRAIN = preload("res://scenes/terrain_builder.tscn")
 const GARAGE = preload("res://scenes/garage.tscn")
@@ -62,6 +64,8 @@ func _node_editor() -> void:
     await _capture("node-help")
     node._close_dialog()
     _check_editor_buttons(node.workspace, node.canvas, float(node.workspace_layout.target))
+    _check(node.canvas.get_area() >= 0.65 * WORK.bounds(node.workspace_layout).get_area(),
+        "collapsed Node tools leave too little room for editing")
     var point: Vector2 = node._screen_point(node._node_position(0))
     var outside: Vector2 = node.workspace.get_node("BACK").get_global_rect().get_center()
     _touch(node, "_input", 1, point, true)
@@ -118,6 +122,8 @@ func _terrain_builder() -> void:
     (terrain.buttons["DRAW ROAD ▶"] as Button).pressed.emit()
     await _frame()
     _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
+    _check(terrain.map_rect.get_area() >= 0.65 * WORK.bounds(terrain.workspace_layout).get_area(),
+        "collapsed Terrain tools leave too little room for editing")
     var drive: Button = terrain.buttons["b_DRIVE"]
     _check(drive.disabled and not drive.tooltip_text.is_empty(), "empty terrain enables Drive")
     var control: Vector2 = (terrain.buttons["MOVE"] as Button).get_global_rect().get_center()
@@ -240,6 +246,13 @@ func _garage_workspaces() -> void:
         "selected swatch has no dark outline or selection check")
     _check(str(garage.version_label.text).contains("TEAL + STRIPES"), "the selected palette color is unnamed")
     await _capture("livery-palette")
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+        var loading := BUSY.open(garage, "LOADING TRACK", false, true)
+        _check(loading._custom_still, "loading did not use the current customised Garage car")
+        await _capture("custom-loading")
+        loading.close()
+        await _frame()
     (garage.find_child("PRESETS", true, false) as Button).pressed.emit()
     paint.pressed.emit()
     var wheel: Button = garage.find_child("Creative wheels", true, false)

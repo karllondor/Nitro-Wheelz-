@@ -1016,9 +1016,10 @@ func _build_page() -> void:
 ## nitro_dev.cfg, next race) and a read-only controls overview. No invented options.
 static var settings_tab: String = "sound"
 func _settings_page() -> void:
-    _title("SETTINGS","SOUND • STYLE • GRAPHICS • CONTROLS")
+    _title("SETTINGS")
+    page.add_theme_constant_override("separation", roundi(4 * ui_unit))
     var u: float = ui_unit
-    var row: BoxContainer = UI.hbox(22.0*u,"Settings layout") if compact else UI.vbox(16.0*u,"Settings layout")
+    var row: BoxContainer = UI.hbox(14.0*u,"Settings layout") if compact else UI.vbox(4.0*u,"Settings layout")
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     page.add_child(row)
     var tabs: BoxContainer = UI.vbox(10.0*u,"Settings tabs") if compact else UI.hbox(8.0*u,"Settings tabs")
@@ -1045,7 +1046,7 @@ func _settings_page() -> void:
     if not compact:
         scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     box.add_child(scroll)
-    var content := UI.vbox(12.0*u,"Settings body")
+    var content := UI.vbox(5.0*u,"Settings body")
     content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(content)
     match settings_tab:
@@ -1061,7 +1062,7 @@ func _settings_page() -> void:
             panel.name = "Settings panel"
             panel.v2 = true
             content.add_child(panel)
-            panel.build(ui_unit*(1.0 if compact else 1.35),false)
+            panel.build(ui_unit*(1.0 if compact else 1.15),false)
             panel.accent_changed.connect(func(_a: String) -> void:
                 call_deferred("show_page","settings"))
     _small("◀  BACK",func(): show_page("main"))
@@ -1081,6 +1082,7 @@ func _controls_overview(content: VBoxContainer) -> void:
 
 func _dev_page() -> void:
     _title("DEVELOPER")
+    page.add_theme_constant_override("separation", roundi(4 * ui_unit))
     var panel := DEVELOPER_PANEL.new()
     panel.name = "Developer panel"
     panel.theme = theme

@@ -9,7 +9,7 @@ class_name NWTheme
 ##                   | NWInset (recessed well) | NWModal
 ##   Label:          NWTitle | NWSection | NWData | NWDataGold | NWDataOrange | NWBody | NWMuted | NWCaps | NWKicker
 ##                   | NWError | NWSmall   (label and button variation names never collide: a Label draws "normal")
-## Warm corner marks indicate focus independently of a selected button's dark outline.
+## Continuous outlines indicate focus independently of a selected button's dark outline.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
@@ -196,7 +196,7 @@ static func recipe(kind: String, state: String) -> Dictionary:
             r = {"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0),
                 "w": 0.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
         _:
-            r = {"top": Color("#2E3445"), "mid": Color("#262B38"), "bottom": Color("#1C2029"), "edge": T.EDGE, "w": 1.0,
+            r = {"top": Color("#2E3445"), "mid": Color("#252A35"), "bottom": Color("#1C2029"), "edge": T.EDGE, "w": 1.0,
                 "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.10}
     if state == "hover" and not ["primary", "selected", "card_on", "clear"].has(kind):
         r.merge({"top": (r.top as Color).lightened(0.10), "mid": (r.mid as Color).lightened(0.08),
@@ -208,6 +208,8 @@ static func recipe(kind: String, state: String) -> Dictionary:
             "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
         if kind == "clear":
             r.merge({"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0)}, true)
+    if state == "pressed" and kind not in ["danger", "clear"]:
+        r.merge({"top": Color("#9D6036"), "mid": Color("#945429"), "bottom": Color("#814823")}, true)
     if kind != "clear":
         for stop in ["top", "mid", "bottom"]:
             r[stop] = Color(r[stop], T.BUTTON_OPACITY)
@@ -244,7 +246,7 @@ static func face(u: float, kind: String, state: String, lean: float, nominal_h: 
     b.content_margin_bottom = b.inset + 4.0 * u
     return b
 
-## Short focus accents leave the dark selection outline and the caption visible.
+## Continuous focus outlines leave the dark selection outline and the caption visible.
 static func focus_ring(u: float, normal: SLANT) -> SLANT:
     var f: SLANT = normal.duplicate()
     f.draw_face = false
@@ -253,13 +255,14 @@ static func focus_ring(u: float, normal: SLANT) -> SLANT:
     f.sheen = Color(0, 0, 0, 0)
     f.edge = T.BUTTON_FOCUS
     f.edge_w = maxf(2.0, T.FOCUS_W * u)
-    f.focus_mark_length = 18.0 * u
     f.inset = minf(normal.inset, f.edge_w * 0.5 + 1.0)
     return f
 
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.
 static func _button(th: Theme, type: String, u: float, kind: String, font: Color, size: float, lean: float,
         nominal_h: float, wide: int = -1) -> void:
+    if kind in ["primary", "selected", "card_on"]:
+        font = T.SELECTED_TEXT
     var normal: SLANT = face(u, kind, "normal", lean, nominal_h, wide)
     var hover: SLANT = face(u, kind, "hover", lean, nominal_h, wide)
     var pressed: SLANT = face(u, kind, "pressed", lean, nominal_h, wide)
@@ -274,10 +277,10 @@ static func _button(th: Theme, type: String, u: float, kind: String, font: Color
     th.set_stylebox("disabled", type, disabled)
     th.set_stylebox("focus", type, focus_ring(u, normal))
     th.set_color("font_color", type, font)
-    th.set_color("font_hover_color", type, T.TEXT)
-    th.set_color("font_pressed_color", type, T.TEXT)
-    th.set_color("font_hover_pressed_color", type, T.TEXT)
-    th.set_color("font_focus_color", type, T.TEXT if font != T.MUTED else font.lightened(0.3))
+    th.set_color("font_hover_color", type, font)
+    th.set_color("font_pressed_color", type, T.PRESSED_TEXT)
+    th.set_color("font_hover_pressed_color", type, T.PRESSED_TEXT)
+    th.set_color("font_focus_color", type, font)
     th.set_color("font_disabled_color", type, T.DISABLED)
     th.set_color("icon_normal_color", type, font)
     th.set_color("icon_hover_color", type, T.TEXT)

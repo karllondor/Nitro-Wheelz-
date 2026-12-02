@@ -7,6 +7,7 @@ extends Control
 ## routes and node names as v0.1.64; nothing here changes handling, ownership or unlocks.
 const CAR = preload("res://scripts/vehicles/lada_lowpoly.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const PORTRAIT = preload("res://scripts/ui/v2/creative/loading_portrait.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const BOOT = preload("res://scripts/boot.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
@@ -20,6 +21,8 @@ const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 const TUNING = preload("res://scripts/ui/v2/creative/tuning_panel.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
+signal portrait_ready(still: Image)
+var loading_portrait_only := false
 var creative_page: String = ""
 var tuning_category: String = "differential"
 var creative_inspector: Label
@@ -78,6 +81,17 @@ var _relayout_queued: bool = false
 
 func _ready() -> void:
     active_variant = CARS.selected()
+    if loading_portrait_only:
+        preview = SubViewport.new()
+        preview.own_world_3d = true
+        preview.size = Vector2i(720, 440)
+        preview.transparent_bg = true
+        preview.render_target_update_mode = SubViewport.UPDATE_ONCE
+        add_child(preview)
+        _build_studio()
+        _build_turntable()
+        _spawn_car()
+        return
     display = SubViewportContainer.new()
     display.name = "Preview display"
     display.stretch = true
@@ -676,6 +690,9 @@ func _car_card(v: String) -> Button:
     b.focus_mode = Control.FOCUS_ALL
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.custom_minimum_size.y = (104.0 if compact else 190.0)*u
+    b.flat = true
+    for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+        b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
     b.theme_type_variation = "NWCardButton"
     for k in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color"]:
         b.add_theme_color_override(k,Color(0,0,0,0))
@@ -694,9 +711,12 @@ func _car_card(v: String) -> Button:
     col.add_child(art)
     var n := UI.label(str(info["short"]),"NWBody")
     n.add_theme_font_override("font",T.FONT_BOLD)
+    n.name = "Car caption"
+    n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     n.clip_text = true
     col.add_child(n)
     var p := UI.label(str(info["paint"]),"NWSmall")
+    p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     p.clip_text = true
     col.add_child(p)
     var check := UI.icon("check",L,0.9,T.ACTION)
@@ -1069,6 +1089,8 @@ func _set_status() -> void:
     for key in paint_buttons.keys():
         var on: bool = key == active_variant
         (paint_buttons[key] as Button).theme_type_variation = "NWCardSelected" if on else "NWCardButton"
+        var caption := (paint_buttons[key] as Button).find_child("Car caption", true, false) as Label
+        caption.add_theme_color_override("font_color", T.SELECTED_TEXT if on else T.TEXT)
         var chk: Node = (paint_buttons[key] as Node).get_node_or_null("Selected check")
         if chk != null:
             (chk as CanvasItem).visible = on
@@ -1159,6 +1181,7 @@ func _apply_cosmetic(choice: Dictionary) -> void:
             _fit_preview()
         _refresh_reflection()
     _set_status()
+    _queue_portrait()
 
 func _spawn_car() -> void:
     if car != null:
@@ -1175,6 +1198,27 @@ func _spawn_car() -> void:
     _reset_preview_pose()
     _collect_car_corners()
     _fit_preview()
+    _queue_portrait()
+
+func _queue_portrait() -> void:
+    var key := PORTRAIT.identity(active_variant)
+    if key.is_empty() or PORTRAIT.matches(active_variant, key) or DisplayServer.get_name() == "headless":
+        return
+    if not RenderingServer.frame_post_draw.is_connected(_capture_portrait):
+        RenderingServer.frame_post_draw.connect(_capture_portrait, CONNECT_ONE_SHOT)
+
+func _capture_portrait() -> void:
+    if not is_visible_in_tree() or preview == null or not preview.transparent_bg:
+        return
+    var key := PORTRAIT.identity(active_variant)
+    if not key.is_empty():
+        var image := preview.get_texture().get_image()
+        if image != null:
+            var still := PORTRAIT.store(active_variant, key, image)
+            if still != null and loading_portrait_only:
+                portrait_ready.emit(still)
+    if loading_portrait_only:
+        queue_free()
 
 func _choose(chosen: String) -> void:
     if chosen == active_variant:
