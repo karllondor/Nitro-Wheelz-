@@ -4,6 +4,45 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · portrait scoreboard and perforated controls
+
+The owner requested the original portrait stat order and the original bank and impact callouts. Driving code for this pass is at `252a11788d730a0e7b3b762782fea5cfed2adc98`. Before frames use `75e43f0b074a351b27ee1dde99c401c8e664df79`. The event reference and handbrake housing dimensions come directly from the approved pre-UX base `650760cd585efb0309b6bcb65b61f2440a2524ef`.
+
+| Review | Actual Godot frames |
+| --- | --- |
+| Portrait and PC at the same bank of 19,750 on Shin-Kawa | [Phone before/after](evidence/ui-v2/task-03/owner-fit/mobile-przed-po.jpg) · [PC before/after](evidence/ui-v2/task-03/owner-fit/pc-przed-po.jpg) |
+| CHASE alongside the original design image | [Phone](evidence/ui-v2/task-03/owner-fit/mobile-wzorzec-gra.jpg) · [PC](evidence/ui-v2/task-03/owner-fit/pc-wzorzec-gra.jpg) |
+| Controls and scoring events | [Idle and pulled handbrake](evidence/ui-v2/task-03/owner-fit/reczny.jpg) · [Pedal faces](evidence/ui-v2/task-03/owner-fit/pedaly.jpg) · [PC callouts against pre-UX](evidence/ui-v2/task-03/owner-fit/komunikaty-pc.jpg) |
+| Measurements and reproduction | [Runtime results](evidence/ui-v2/task-03/owner-fit/runtime.json) · [Touch traces](evidence/ui-v2/task-03/owner-fit/geometry-and-input.json) · [Shin-Kawa capture script](evidence/ui-v2/task-03/heading-up/capture.gd) |
+
+The portrait strip places LAP on the left, track and timer in the middle, and the gold bank value at the right inset. The earned stars, thresholds and progress bar sit below the value. NEXT is removed. Genuine route and multiplayer cues retain space under the lap. At 720 × 1280 the gauge moved down 28.8 screen pixels. At 1280 × 720 the native PC right card grew from 217.60 × 66.88 to 239.36 × 73.57 pixels. The map and speedometer both have a vertical centre of 567.68 px. The rightmost gold pixel is identical for 0 and 19,750 on each profile (x = 695 on the phone, x = 1250 on PC). Web retains its own card geometry and clickable controls. The heading-up projection, fixed arrow and all three camera modes use the same driving data as before.
+
+The shaft is centred on both the grip and the housing. Six openings span the visible metal and the shaft ends at the top of the base. The housing covers the original 90% of the drift target width and 28.5% of its height. The gas and brake use evenly spaced, round-ended openings through both their face and backing plate. The pedal UVs share the moving face origin throughout depression. A rendered test sampled 120 points across two background colours and both input states. The old artwork failed the same test. All 55 baseline pointer transitions and all protected steering, pedal and lever hit areas matched on five portrait sizes.
+
+BANKED and WALL use the pre-UX font, baseline, pop, rise, stack spacing and semantic colours. At matched scorer ages, bright glyph bounds were identical to pre-UX on both PC and phone. The check used a real bank, a subsequent wall impact, and the original render from the approved base.
+
+The isolated sessions ran on Linux, Godot 4.7.2 stable, OpenGL Compatibility and Mesa llvmpipe. Phone results are simulated portrait windows including safe-area cases. The local tests cover the active race, Park, open routes, loopback LAN and real exported Linux and Chromium controls. Physical Android, controller and two-device LAN acceptance belong to Task 04. The output is a draft for owner review.
+
+The paired benchmark used the idle CHASE view on Benchmark Oval. Each run used the same Godot build, scene settings and software renderer. Times are in milliseconds for the full frame and microseconds for the HUD draw callback.
+
+| Run order | Frame p50 / p95 (ms) | Median draw calls | PC HUD draw p50 / p95 (µs) | Portrait HUD draw p50 / p95 (µs) |
+| --- | --- | --- | --- | --- |
+| 1 · Before | 132.0 / 162.1 | 149 | 520 / 712 | 405 / 646 |
+| 2 · Current | 124.2 / 141.8 | 149 | 408 / 506 | 386 / 570 |
+| 3 · Current | 127.3 / 163.6 | 149 | 432 / 796 | 398 / 753 |
+| 4 · Before | 127.4 / 145.5 | 149 | 413 / 618 | 410 / 516 |
+
+Reproduce on an imported checkout with the pinned editor. The framebuffer test requires a display and an active renderer.
+
+```sh
+godot --headless --path game --editor --import
+godot --headless --path game --script res://tests/ui_v2_hud_contract.gd
+godot --path game --fixed-fps 60 --resolution 720x1280 --script res://tests/ui_v2_hardware_apertures.gd
+mkdir -p /tmp/nitro-hud-review
+OUT_DIR=/tmp/nitro-hud-review godot --path game --fixed-fps 60 --script "$(pwd)/docs/dev/handoffs/evidence/ui-v2/task-03/heading-up/capture.gd"
+python3 docs/dev/handoffs/evidence/ui-v2/task-03/verify_touch.py
+```
+
 ## Owner revision · fixed cursor, score milestones and open hydraulic lever
 
 Gameplay revision `292dfb5ea9808c713cde5a246c698445711950ec` follows review `a8ce490e8fa0f159b25ae3ab70957ada7b70f8de`. All three race cameras and PC, Web and portrait use a heading-up perspective map. The arrow stays vertical at 36% of the radius below centre. Vehicle yaw drives the projection even at fixed track progress, so drifting or reversing preserves the direction of the car's nose. Movement translates the authored centreline and its true timing gates. The compass and frame trim have been removed. Native PC increases both instrument diameters by 20%. At 1280×720 the map is 211.68 px across and the dial is 216 px.

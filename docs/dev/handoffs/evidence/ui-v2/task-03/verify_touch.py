@@ -29,7 +29,7 @@ def method(source, name):
 
 def main():
     baseline = portrait(HERE / "baseline/geometry-and-input.json")
-    current = portrait(HERE / "heading-up/geometry-and-input.json")
+    current = portrait(HERE / "owner-fit/geometry-and-input.json")
     assert set(baseline) == set(current) and len(current) == 5
     for size, before in baseline.items():
         after = current[size]
