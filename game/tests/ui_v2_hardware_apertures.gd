@@ -47,6 +47,8 @@ func run() -> void:
             await RenderingServer.frame_post_draw
             var frame := root.get_texture().get_image()
             var background := frame.get_pixel(0,0)
+            if background.to_rgba32() != tint.to_rgba32():
+                failures.append("background did not switch to "+tint.to_html())
             var drift := Rect2(g.drift)
             var grip_end := 0.386+(0.06 if pressed else 0.0)
             for y in [16,44,72,100,128,156]:

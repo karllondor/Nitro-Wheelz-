@@ -97,7 +97,7 @@ func run() -> void:
             if negative == "semantic" and pair[0].begins_with("TRANSITION"):
                 colour = Palette.RED
             verify(colour == pair[1], "wrong scoring colour: "+str(pair[0]))
-            verify(Palette.contrast_ratio(colour,Color.WHITE.lerp(Color(0.015,0.018,0.026),0.96)) >= 4.5,"callout contrast")
+            verify(Palette.contrast_ratio(colour,Color.WHITE.lerp(Color.BLACK,HUD.CALLOUT_OUTLINE_ALPHA)) >= 4.5,"callout contrast")
     hud.closed_loop = false
     hud.track_points = PackedVector2Array([Vector2.ZERO,Vector2(0,10),Vector2(10,0)])
     var bounds := Rect2(0,0,100,100)

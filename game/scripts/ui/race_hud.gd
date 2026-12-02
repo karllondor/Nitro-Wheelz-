@@ -635,6 +635,8 @@ func callout_anchor(m: Dictionary, s: Vector2) -> Vector2:
 func callout_color(event: Dictionary) -> Color:
     return PALETTE.color_for(event)
 
+const CALLOUT_OUTLINE_ALPHA := 0.96
+
 func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
     var size: float = minf(s.x,s.y)*0.062
     if STYLE.platform_profile() != "mobile":
@@ -651,9 +653,8 @@ func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
         col.a = alpha
         var px: float = size*pop
         var pos := Vector2(0.0,y-age*18.0*u)
-        # Dark outline for readability over kerbs, sky and grass.
-        for o in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]:
-            draw_string(STYLE.BOLD,pos+o*u,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),Color(0,0,0,PALETTE.OUTLINE_ALPHA*alpha))
+        draw_string_outline(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),
+            maxi(1,roundi(2.0*u)),Color(0,0,0,CALLOUT_OUTLINE_ALPHA*alpha))
         draw_string(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),col)
         y -= size*1.35
 
