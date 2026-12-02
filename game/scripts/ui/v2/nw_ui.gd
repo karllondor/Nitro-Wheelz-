@@ -85,7 +85,9 @@ static func pad_to_face(c: Control, th: Theme, variation: String, u: float) -> v
 static func nav(text: String, icon_name: String, cb: Callable, L: Dictionary, primary: bool = false, node_name: String = "") -> Button:
     var b: Button = NAV.new(text, primary, float(L.u))
     b.name = node_name if node_name != "" else text
-    if not icon_name.is_empty():
+    if icon_name == "flag":
+        b.icon = preload("res://assets/ui/v2/menu_icons/start-flag.svg")
+    elif not icon_name.is_empty():
         b.icon = ICONS.texture(icon_name, icon_px(L, 1.5), float(L.z))
     var h: float = (58.0 if not bool(L.mobile) else 88.0) * float(L.u)
     if primary:
@@ -279,6 +281,8 @@ static func top_bar(L: Dictionary, on_profile: Callable, crumb: String = "", sho
     var mobile: bool = bool(L.mobile)
     var bar := hbox(18.0 * u, "Top bar")
     bar.custom_minimum_size.y = ((76.0 if mobile else 52.0) if show_chip else 0.0) * u
+    if show_chip:
+        bar.add_child(profile_chip(L, on_profile))
     if crumb != "":
         var c := label(crumb, "NWCaps")
         c.name = "Breadcrumb"
@@ -287,9 +291,30 @@ static func top_bar(L: Dictionary, on_profile: Callable, crumb: String = "", sho
         bar.add_child(c)
     else:
         bar.add_child(spacer(false))
-    if show_chip:
-        bar.add_child(profile_chip(L, on_profile))
     return bar
+
+static func developer_shortcut(L: Dictionary, action: Callable) -> Button:
+    var b := Button.new()
+    b.name = "DEVELOPER"
+    b.accessibility_name = "Developer"
+    b.tooltip_text = "Developer tools"
+    b.icon = preload("res://assets/ui/v2/developer/tools.svg")
+    b.expand_icon = true
+    b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    var side: float = L.target
+    b.custom_minimum_size = Vector2.ONE * side
+    b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    b.add_theme_constant_override("icon_max_width", roundi(side * 0.44))
+    for state in ["normal", "hover", "pressed", "focus"]:
+        var skin := StyleBoxFlat.new()
+        skin.set_corner_radius_all(ceil(side * 0.5))
+        skin.bg_color = T.SELECTED_MID if state == "pressed" else T.GRAPHITE
+        skin.border_color = T.FOCUS if state == "focus" else T.BORDER
+        skin.set_border_width_all(maxi(1, roundi(L.u * (2.0 if state == "focus" else 1.0))))
+        skin.draw_center = state != "focus"
+        b.add_theme_stylebox_override(state, skin)
+    b.pressed.connect(action)
+    return b
 
 static func profile_chip(L: Dictionary, on_profile: Callable) -> Button:
     var u: float = float(L.u)

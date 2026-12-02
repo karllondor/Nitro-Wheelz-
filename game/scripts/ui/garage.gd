@@ -194,7 +194,6 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
         var links := _creative_links()
         links.custom_minimum_size.x = 350.0 * u
         top.add_child(links)
-        top.move_child(links, top.get_child_count() - 2)
     frame.add_child(top)
     # ---- preview stage: title + live viewport + facts line
     var stage := UI.vbox(6.0*u,"Garage preview column")
@@ -296,7 +295,9 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     var back_b: Button = UI.button("BACK",Callable(self,"_back"),L,"","back","Garage back")
     back_b.custom_minimum_size = Vector2((200.0 if compact else 260.0)*u,(48.0 if compact else 96.0)*u)
     back_b.set_meta("nw_back",true)
-    var drive_b: Button = UI.nav("DRIVE","flag",Callable(self,"_drive"),L,true,"Garage drive")
+    var confirm := str(ProjectSettings.get_setting("nitro/garage_return", "main")) in ["setup", "park"]
+    var drive_b: Button = UI.nav("SELECT" if confirm else "DRIFT", "check" if confirm else "flag",
+        _back if confirm else _drive, L, true, "Garage drive")
     drive_b.custom_minimum_size = Vector2((340.0 if compact else 0.0)*u,(60.0 if compact else 96.0)*u)
     drive_b.size_flags_horizontal = Control.SIZE_SHRINK_END if compact else Control.SIZE_EXPAND_FILL
     drive_b.set_meta("primary",true)
@@ -667,6 +668,7 @@ func _focus_selected() -> void:
         (paint_buttons[active_variant] as Button).grab_focus()
 
 func _open_profile() -> void:
+    ProjectSettings.set_setting("nitro/profile_return", "garage")
     ProjectSettings.set_setting("nitro/boot_page","profile")
     _goto("res://scenes/boot.tscn")
 

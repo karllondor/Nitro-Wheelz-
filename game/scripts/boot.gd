@@ -368,23 +368,38 @@ func show_page(which: String) -> void:
 
 ## Global header for navigation context and the editable driver profile.
 func _build_top(which: String) -> void:
-    var crumbs := {"setup":"PLAY  /  YOUR RACE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
+    var crumbs := {"setup":"PLAY  /  FREESTYLE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
         "park":"PLAY  /  NITRO WHEELZ PARK","profile":"DRIVER  /  PLAYER CARD","records":"DRIVER  /  LEADERBOARDS",
         "build":"CREATE  /  TRACK BUILDER","settings":"SETTINGS","dev":"SETTINGS  /  DEVELOPER","elev":"DEVELOPER  /  ELEVATION PHYSICS"}
-    var bar: Control = UI.top_bar(L,func(): show_page("profile"),str(crumbs.get(which,"")) if compact else "",which != "welcome")
+    var bar: Control = UI.top_bar(L,_open_player_card,str(crumbs.get(which,"")) if compact else "",which != "welcome")
     bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _top.custom_minimum_size.y = bar.custom_minimum_size.y
     _top.add_child(bar)
-    if which == "main" and not compact:
-        bar.move_child(bar.get_node("PROFILE"), 0)
+    if which == "main":
+        bar.add_child(UI.developer_shortcut(L, show_page.bind("dev")))
+
+func _open_player_card() -> void:
+    if page_name == "profile":
+        return
+    if page_name != "records":
+        ProjectSettings.set_setting("nitro/profile_return", page_name)
+    show_page("profile")
+
+func _leave_player_card() -> void:
+    var origin := str(ProjectSettings.get_setting("nitro/profile_return", "main"))
+    ProjectSettings.set_setting("nitro/profile_return", "main")
+    if origin == "garage":
+        _go("res://scenes/garage.tscn")
+    else:
+        show_page(origin)
 
 # ------------------------------------------------------------------ MAIN
 
 const MAIN_PADDOCK = preload("res://assets/ui/v2/menu_art/dusk-paddock.jpg")
 const MAIN_ILLUSTRATIONS := [
     preload("res://assets/ui/v2/menu_art/drift.webp"),
-    preload("res://assets/ui/v2/menu_art/garage.webp"),
     preload("res://assets/ui/v2/menu_art/tracks.webp"),
+    preload("res://assets/ui/v2/menu_art/garage.webp"),
     preload("res://assets/ui/v2/menu_art/people.webp"),
     preload("res://assets/ui/v2/menu_art/builder.webp"),
     preload("res://assets/ui/v2/menu_art/settings.webp"),
@@ -392,8 +407,8 @@ const MAIN_ILLUSTRATIONS := [
 
 const MAIN_ICONS := [
     preload("res://assets/ui/v2/menu_icons/start-flag.svg"),
+    preload("res://assets/ui/v2/menu_icons/park.svg"),
     preload("res://assets/ui/v2/menu_icons/garage.svg"),
-    preload("res://assets/ui/v2/menu_icons/tracks.svg"),
     preload("res://assets/ui/v2/menu_icons/multiplayer.svg"),
     preload("res://assets/ui/v2/menu_icons/builder.svg"),
     preload("res://assets/ui/v2/menu_icons/settings.svg"),
@@ -420,10 +435,6 @@ func _main_desktop() -> void:
     nav.add_child(UI.spacer())
     var tools := UI.hbox(12.0*u,"Main tools")
     nav.add_child(tools)
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(0.0,44.0*u)
-    dev.clip_text = false
-    tools.add_child(dev)
     if not OS.has_feature("mobile"):
         var quit: Button = UI.button("QUIT",func(): get_tree().quit(),L,"NWGhost","exit","QUIT")
         quit.custom_minimum_size = Vector2(0.0,44.0*u)
@@ -470,24 +481,12 @@ func _main_mobile() -> void:
 
     var inset := MarginContainer.new()
     inset.name = "Portrait menu gutters"
-    inset.add_theme_constant_override("margin_left", roundi(32.0 * u))
-    inset.add_theme_constant_override("margin_right", roundi(32.0 * u))
+    inset.add_theme_constant_override("margin_left", roundi(40.0 * u))
+    inset.add_theme_constant_override("margin_right", roundi(40.0 * u))
     page.add_child(inset)
-    var nav := UI.vbox(1.0 * u, "Main navigation")
+    var nav := UI.vbox(3.0 * u, "Main navigation")
     inset.add_child(nav)
     _add_main_navigation(nav)
-    var quick := UI.hbox(12.0 * u, "Main tools")
-    nav.add_child(quick)
-    var park: Vector2i = DATA.park_progress()
-    var park_button := UI.button("PARK  %d / %d" % [park.x, park.y], show_page.bind("park"), L, "", "cone", "PARK")
-    var dev_button := UI.button("DEVELOPER", show_page.bind("dev"), L, "", "", "DEVELOPER")
-    dev_button.icon = preload("res://assets/ui/v2/developer/tools.svg")
-    dev_button.expand_icon = true
-    for button in [park_button, dev_button]:
-        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        button.add_theme_constant_override("icon_max_width", roundi(25.0 * u))
-        UI.portrait_face(button, L, 48.0, 22.0, theme)
-        quick.add_child(button)
 
 func _place_mobile_hero(stage: Control, hero: TextureRect) -> void:
     if not is_instance_valid(stage) or not is_instance_valid(hero):
@@ -513,17 +512,17 @@ func _add_main_navigation(parent: Container) -> void:
             button.custom_minimum_size.y = float(L.target)
             button.add_theme_constant_override("icon_max_width", roundi((32.0 if button.primary else 29.0) * ui_unit))
             button.add_theme_constant_override("h_separation", roundi(23.0 * ui_unit))
-            button.ready.connect(UI.portrait_face.bind(button, L, 63.0 if button.primary else 56.0, 33.0 if button.primary else 27.0))
+            button.ready.connect(UI.portrait_face.bind(button, L, 76.0 if button.primary else 72.0, 33.0 if button.primary else 27.0))
         parent.add_child(button)
 
 ## Caption, action, primary and stable node name.
 func _nav_items() -> Array:
     return [
         ["DRIFT NOW", show_page.bind("setup"), true, "DRIVE"],
+        ["DRIFT PARK", show_page.bind("park"), false, "PARK"],
         ["GARAGE", _open_garage.bind("main"), false, "GARAGE"],
-        ["TRACKS", _open_track_list.bind("setup"), false, "TRACKS"],
         ["MULTIPLAYER", _go.bind("res://scenes/multiplayer_lobby.tscn"), false, "LOCAL MULTIPLAYER"],
-        ["BUILDER", show_page.bind("build"), false, "TRACK BUILDER"],
+        ["TRACK BUILDER", show_page.bind("build"), false, "TRACK BUILDER"],
         ["SETTINGS", show_page.bind("settings"), false, "SETTINGS"]]
 
 func _stamp_label() -> Label:
@@ -537,7 +536,7 @@ func _main_cards() -> Array:
     var u: float = ui_unit
     var out: Array = []
     var park: Vector2i = DATA.park_progress()
-    var c1: Button = _card_button("PARK",func(): show_page("park"))
+    var c1: Button = _card_button("Park progress",func(): show_page("park"))
     var b1: VBoxContainer = _card_body(c1)
     b1.add_child(_card_caption("PARK LESSONS","cone"))
     # the title is the Park's name (runtime OCR checks click it); no second "DRIVE" caption on the main page
@@ -1005,6 +1004,7 @@ func _move(node: Control, parent: Node) -> Control:
     return node
 func _build_page() -> void:
     _title("TRACK BUILDER")
+    _big("MY TRACKS  •  MANAGE TRACKS", _open_track_list.bind("build")).name = "Manage tracks"
     _big("TERRAIN BUILDER\nCOUNTRY • LANDSCAPE • ROAD",func(): _go("res://scenes/terrain_builder.tscn"),true).name = "Terrain builder"
     _big("BUILD • 3D TILES\nTAP TO LAY ROAD",func(): _go("res://scenes/track_builder.tscn")).name = "Builder 3D"
     _big("EDIT NODES\nSHAPE ANY CIRCUIT",func():
@@ -1176,14 +1176,14 @@ func _after_track_pick() -> void:
     if back == "garage":
         _go("res://scenes/garage.tscn")
     else:
-        show_page("setup")
+        show_page("build" if back == "build" else "setup")
 func _leave_track_list() -> void:
     var back: String = str(ProjectSettings.get_setting("nitro/track_return","setup"))
     ProjectSettings.set_setting("nitro/track_return","setup")
     if back == "garage":
         _go("res://scenes/garage.tscn")
     else:
-        show_page("setup")
+        show_page("build" if back == "build" else "setup")
 func _open_garage(from_page: String) -> void:
     ProjectSettings.set_setting("nitro/garage_return",from_page)
     _go("res://scenes/garage.tscn")
@@ -1194,7 +1194,7 @@ func _open_track_list(from: String) -> void:
 ## YOUR RACE (v0.1.35 RACE SETUP, v0.1.65 composition): the real track preview (compiled outline, kind, length, best,
 ## stars), the selected car (hero render of its in-game model, paint, note), the existing time-of-day choice and DRIVE.
 func _setup_page() -> void:
-    _title("YOUR RACE","TRACK  •  CAR  •  TIME OF DAY")
+    _title("FREESTYLE","TRACK  •  CAR  •  TIME OF DAY")
     var u: float = ui_unit
     var path: String = _current_track()
     var info: Dictionary = _track_info(path)
@@ -1268,7 +1268,7 @@ func _setup_page() -> void:
     selector.configure(TIME.LABELS, TIME.selected(), TIME.select, ui_unit*(1.0 if compact else 1.5), true)
     _small("◀  BACK",func(): show_page("main")).name = "Back"
     # DRIVE is the sticky primary action of the footer (always on screen, never scrolled away on a phone)
-    var go: Button = UI.nav("DRIVE","flag",_race.bind(path),L,true,"Setup drive")
+    var go: Button = UI.nav("DRIFT","flag",_race.bind(path),L,true,"Setup drive")
     go.custom_minimum_size = Vector2((360.0 if compact else 0.0)*u,(60.0 if compact else 96.0)*u)
     go.size_flags_horizontal = Control.SIZE_SHRINK_END if compact else Control.SIZE_EXPAND_FILL
     footer.add_child(go)
@@ -1407,7 +1407,7 @@ func _profile_page() -> void:
             show_page("records"),L,"NWGhost","trophy","Records "+id)
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
         line.add_child(rb)
-    _small("◀  BACK",func(): show_page("main")).name = "Back"
+    _small("◀  BACK",_leave_player_card).name = "Back"
 
 func _update_avatar(preview: NitroAvatar, part: String) -> void:
     var look: Dictionary = PROFILE.cycle_avatar(part)
@@ -1511,7 +1511,7 @@ func _col(l: Label, w: float, right: bool) -> void:
 
 ## FIRST LAUNCH: the player card starts with a name.
 func _welcome_page() -> void:
-    _title("WELCOME, DRIVER")
+    _title("WELCOME DRIVE!")
     var q := Label.new()
     q.text = "WHAT SHOULD WE CALL YOU?"
     q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
