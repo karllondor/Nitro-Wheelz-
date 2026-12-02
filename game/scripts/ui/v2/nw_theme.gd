@@ -27,8 +27,8 @@ static func build(u: float, mobile: bool) -> Theme:
     var hero_h: float = (76.0 if not mobile else 120.0) * u
     var card_h: float = (176.0 if not mobile else 150.0) * u
     _button(th, "Button", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
-    _button(th, "NWNav", u, "nav", T.TEXT, (T.DATA if not mobile else 30.0) * u, T.LEAN_NAV, nav_h)
-    _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 40.0) * u, T.LEAN_NAV, hero_h)
+    _button(th, "NWNav", u, "nav", T.TEXT, (T.DATA if not mobile else 34.0) * u, T.LEAN_NAV, nav_h)
+    _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 49.0) * u, T.LEAN_NAV, hero_h)
     # DRIFT NOW: a wider word space (0.35 em) keeps the two words apart for the exported-build OCR check
     # (tools/qa_platform_runtime.py); with the tight bold-italic default it read "DRIFTNOW" or nothing at 1280x720
     var hero_font := FontVariation.new()
@@ -58,7 +58,8 @@ static func build(u: float, mobile: bool) -> Theme:
     th.set_constant("h_separation", "Button", roundi(12.0 * u))
     th.set_constant("icon_max_width", "Button", roundi((22.0 if not mobile else 30.0) * u))
     for v in ["NWNav", "NWNavPrimary"]:
-        th.set_constant("icon_max_width", v, roundi((34.0 if not mobile else 46.0) * u))
+        var icon_size: float = 34.0 if not mobile else (62.0 if v == "NWNavPrimary" else 54.0)
+        th.set_constant("icon_max_width", v, roundi(icon_size * u))
         th.set_constant("h_separation", v, roundi(34.0 * u))
     th.set_type_variation("NWNav", "Button")
     for v in ["NWNavPrimary", "NWPrimary", "NWSelected", "NWGhost", "NWDanger", "NWChip", "NWTab", "NWTabOn", "NWSegment", "NWSegmentOn",

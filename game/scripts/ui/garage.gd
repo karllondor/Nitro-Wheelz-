@@ -67,6 +67,7 @@ var _backdrop_mat: ShaderMaterial
 var studio_env: Environment
 var studio_key: DirectionalLight3D
 var studio_fill: DirectionalLight3D
+var studio_practical: OmniLight3D
 var _floor_surface: TextureRect
 var _reflection_view: SubViewport
 var _reflection_camera: Camera3D
@@ -746,9 +747,15 @@ func _build_studio() -> void:
     studio_key.rotation_degrees = Vector3(-50.0,35.0,0.0)
     preview.add_child(studio_key)
     studio_fill = DirectionalLight3D.new()
-    studio_fill.name = "Fill light"
-    studio_fill.rotation_degrees = Vector3(-25.0,205.0,0.0)
+    studio_fill.name = "Violet ceiling light"
+    studio_fill.rotation_degrees = Vector3(-38.0, -72.0, 0.0)
     preview.add_child(studio_fill)
+    studio_practical = OmniLight3D.new()
+    studio_practical.name = "Amber doorway light"
+    studio_practical.position = Vector3(3.4, 1.55, 2.7)
+    studio_practical.omni_range = 6.5
+    studio_practical.omni_attenuation = 1.6
+    preview.add_child(studio_practical)
     _apply_studio()
 
 ## Per-paint exposure of the garage preview (owner polish 2026-12-01: light paints were washed out / clipped).
@@ -768,13 +775,21 @@ func _apply_studio() -> void:
     studio_env.background_mode = Environment.BG_COLOR
     studio_env.background_color = Color(0.06,0.05,0.10,0.0) if over_plate else Color(0.10,0.10,0.14)
     studio_env.ambient_light_color = Color(0.80,0.82,0.92)
-    studio_env.ambient_light_energy = 0.42
+    studio_env.ambient_light_energy = 0.38
     studio_env.tonemap_mode = Environment.TONE_MAPPER_AGX
     studio_env.tonemap_exposure = float(STUDIO_EXPOSURE.get(active_variant,1.0))
-    studio_key.light_color = Color(1.0,0.96,0.92)
-    studio_key.light_energy = 1.55
-    studio_fill.light_color = Color(0.78,0.80,1.0)
-    studio_fill.light_energy = 0.55
+    studio_key.light_color = Color(0.94, 0.94, 1.0)
+    studio_key.light_energy = 1.48
+    studio_fill.light_color = Color("#B168FF")
+    studio_fill.light_energy = 1.10
+    studio_practical.light_color = Color("#FFAD71")
+    studio_practical.light_energy = 2.9
+
+func _polish_preview_paint() -> void:
+    if car is NitroGlbCar:
+        var material: ShaderMaterial = car.paint_material
+        material.set_shader_parameter("roughness", float(material.get_shader_parameter("roughness")) * 0.74)
+        material.set_shader_parameter("gloss", float(material.get_shader_parameter("gloss")) * 1.10)
 
 const HOME_YAW: float = -122.0 * PI / 180.0
 const GARAGE_FILL: float = 0.87
@@ -1137,6 +1152,7 @@ func _apply_cosmetic(choice: Dictionary) -> void:
     if car != null and car.has_method("apply_paint"):
         var wheels_changed: bool = _preview_wheels != str(choice.get("wheel_asset_id", ""))
         car.call("apply_paint", CARS.visual_choice(active_variant, choice))
+        _polish_preview_paint()
         if wheels_changed:
             car.call("apply_wheels", choice)
             _preview_wheels = str(choice.get("wheel_asset_id", ""))
@@ -1154,6 +1170,7 @@ func _spawn_car() -> void:
     car.set("shadow_height",0.012)
     car.name = str(CARS.info(active_variant)["name"])+" "+active_variant
     turntable.add_child(car)
+    _polish_preview_paint()
     var choice: Dictionary = COSMETICS.current(active_variant, CARS.cosmetic_profile(active_variant))
     _preview_wheels = str(choice.get("wheel_asset_id", ""))
     _reset_preview_pose()

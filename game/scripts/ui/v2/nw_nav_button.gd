@@ -4,9 +4,11 @@ class_name NWNavButton
 ## touch, disabled all stock) whose text stays in Button.text; _draw only adds the slanted divider after the icon and,
 ## on the primary tile, the >> chevrons. The hit rectangle is the plain Control rect (never shrunk to the skewed art).
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
 var primary: bool = false
 var u: float = 1.0
+var illustration: Texture2D
 
 func _init(caption: String = "", is_primary: bool = false, unit: float = 1.0) -> void:
     text = caption
@@ -20,6 +22,22 @@ func _init(caption: String = "", is_primary: bool = false, unit: float = 1.0) ->
     focus_mode = Control.FOCUS_ALL
     clip_text = true
 
+func _ready() -> void:
+    if illustration == null:
+        return
+    for state in ["normal", "hover", "pressed", "hover_pressed"]:
+        var skin: SLANT = get_theme_stylebox(state).duplicate()
+        skin.face_art = illustration
+        skin.art_strength = 0.86 if state == "hover" else 0.76
+        skin.corner_radius = (12.0 if primary else 9.0) * u
+        if primary:
+            skin.edge = Color("#FFD18C")
+            skin.edge_w = maxf(2.0, 2.9 * u)
+            skin.glow = Color(1.0, 0.39, 0.08, 0.98 if state == "hover" else 0.90)
+        else:
+            skin.edge = Color("#7F8595")
+        add_theme_stylebox_override(state, skin)
+
 func _draw() -> void:
     var box: StyleBox = get_theme_stylebox("normal")
     var left: float = box.content_margin_left if box != null else 16.0 * u
@@ -27,7 +45,7 @@ func _draw() -> void:
     var sep: float = float(get_theme_constant("h_separation"))
     var x: float = left + iw + sep * 0.5
     var h: float = size.y
-    var col: Color = Color(T.TEXT, 0.55 if not disabled else 0.25)
+    var col: Color = Color(T.BUTTON_FOCUS if primary and illustration != null else T.TEXT, 0.55 if not disabled else 0.25)
     if icon != null:
         draw_line(Vector2(x + h * 0.12, h * 0.26), Vector2(x - h * 0.06, h * 0.74), col, maxf(1.5, 2.0 * u), true)
     if primary:

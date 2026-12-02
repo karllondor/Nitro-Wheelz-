@@ -222,6 +222,14 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
         menu.call("show_page",pg)
         await _frames(4)
         _audit(menu,tag0+" "+pg)
+        if pg == "main":
+            for item in ["DRIVE", "GARAGE", "TRACKS", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
+                var tile := menu.find_child(item, true, false) as Button
+                var face := tile.get_theme_stylebox("normal") as SLANT if tile != null else null
+                if face == null or face.face_art == null or face.corner_radius <= 0.0:
+                    _note(tag0 + " main: missing illustrated face on " + item)
+                elif item == "DRIVE" and (face.glow.a <= 0.0 or face.edge == T.SELECTED_EDGE):
+                    _note(tag0 + " main: DRIFT NOW lost its illuminated amber outline")
         # the exported-build OCR check (tools/qa_platform_runtime.py, 1280x720) reads the Park card title as ONE line
         if pg == "main" and size.x >= 1280 and size.x > size.y:
             var pt: Label = menu.find_child("Park title",true,false) as Label
