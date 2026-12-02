@@ -1,6 +1,6 @@
 ## Unreleased · Task C rendering
 
-Keep uphill tree casters in the near cascade and stabilize the RYU-32 projected roof and wheel arches. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md).
+Keep uphill tree casters in the near cascade, stabilize the RYU-32 projected roof and wheel arches, and set Dawn to 25° and Golden Hour to 30°. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md).
 
 ## Pending v0.1.65 integration
 

@@ -1,6 +1,6 @@
 ## Task C · Shadow stability
 
-Task C is stacked on Task B. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md). Physical Android acceptance is pending.
+Task C is stacked on Task B. The verified 4096 C1 checkpoint precedes the Dawn 25° and Golden Hour 30° change. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md). Physical Android acceptance is pending.
 
 # v0.1.65 Task B draft
 

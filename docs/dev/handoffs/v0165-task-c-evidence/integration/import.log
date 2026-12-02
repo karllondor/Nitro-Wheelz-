@@ -1,0 +1,693 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started Project initialization (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Scanning file structure...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | Loading global class names...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | Verifying GDExtensions...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | Creating autoload scripts...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | Initializing plugins...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | Starting file scan...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started Registering global classes... (293 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | NitroAudioPerf[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | NitroDriveAudio[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | NitroEngineSynth[39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   1% ] [90m[1mupdate_scripts_classes[22m | NitroDriveModel[39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | NitroRealPower[39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   2% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   3% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   4% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   5% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | NitroMultiplayerLobby[39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   6% ] [90m[1mupdate_scripts_classes[22m | NitroNetProtocol[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | NitroNetRace[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | NitroNetRemoteView[39m[0m
+[   7% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | NitroNetSession[39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   8% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | NitroParkCones[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | NitroParkController[39m[0m
+[   9% ] [90m[1mupdate_scripts_classes[22m | NitroParkDetectors[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | NitroParkGhost[39m[0m
+[  10% ] [90m[1mupdate_scripts_classes[22m | NitroParkGuide[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | NitroParkLayout[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | NitroParkProgress[39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  12% ] [90m[1mupdate_scripts_classes[22m | NitroParkTrack[39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | NitroParkTutorial[39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  13% ] [90m[1mupdate_scripts_classes[22m | NitroDriverProfile[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | NitroPlayerProgress[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | NitroDriftScorer[39m[0m
+[  14% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  15% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  16% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  17% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | NWBackdrop[39m[0m
+[  18% ] [90m[1mupdate_scripts_classes[22m | NWData[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | NWGraphicsSettings[39m[0m
+[  19% ] [90m[1mupdate_scripts_classes[22m | NWNavButton[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | NWSlantBox[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | NWTheme[39m[0m
+[  20% ] [90m[1mupdate_scripts_classes[22m | NWTokens[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | NWTrackMap[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | NWUI[39m[0m
+[  21% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | NitroAudioDebugOverlay[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | NitroAvatar[39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | NitroBusy[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | NitroHudStyle[39m[0m
+[  23% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | NitroMobileModal[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | NitroRaceDesktopActions[39m[0m
+[  24% ] [90m[1mupdate_scripts_classes[22m | NitroRaceHUD[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | NitroPauseMenu[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | NitroRaceResults[39m[0m
+[  25% ] [90m[1mupdate_scripts_classes[22m | NitroRaceTouch[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | NitroScoringPalette[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | NitroSettingsPanel[39m[0m
+[  26% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | NitroTouchDiag[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | NitroTouchScroll[39m[0m
+[  27% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  28% ] [90m[1mupdate_scripts_classes[22m | NitroUiIcons[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | NitroCarCatalog[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | NitroCarCosmetics[39m[0m
+[  29% ] [90m[1mupdate_scripts_classes[22m | NitroCoupeLowPoly[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | NitroGlbCar[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | NitroLadaLowPoly[39m[0m
+[  30% ] [90m[1mupdate_scripts_classes[22m | NitroMeshKit[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | NitroForestLabCamera[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | NitroForestLabDesigner[39m[0m
+[  31% ] [90m[1mupdate_scripts_classes[22m | NitroForestLabScatter[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | NitroForestLabSettings[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | NitroTreeFactory[39m[0m
+[  32% ] [90m[1mupdate_scripts_classes[22m | NitroPhysicsDev[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | NitroRoadProfile[39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | NitroTerrainCatalog[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | NitroTerrainField[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | NitroTerrainScenery[39m[0m
+[  34% ] [90m[1mupdate_scripts_classes[22m | NitroTerrainTrack[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | NitroTerrainWorld[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | NitroTreeSpacing[39m[0m
+[  35% ] [90m[1mupdate_scripts_classes[22m | NitroDriftTrack[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | NitroProceduralWorld[39m[0m
+[  36% ] [90m[1mupdate_scripts_classes[22m | NitroSceneryModules[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | NitroSceneryRules[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | NitroSteps[39m[0m
+[  37% ] [90m[1mupdate_scripts_classes[22m | NitroTrackDNA[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | NitroTrackEditTools[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | NitroTrackGenerator[39m[0m
+[  38% ] [90m[1mupdate_scripts_classes[22m | NitroTrackGrid[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | NitroDevSettings[39m[0m
+[  39% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  40% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  41% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  42% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  43% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  45% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  46% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  47% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  48% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  49% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  50% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  51% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  52% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  53% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  54% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  56% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  57% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  58% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  59% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  60% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  61% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  62% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  63% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  64% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  65% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  67% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  68% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  69% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  70% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  71% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  72% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  73% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  74% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  75% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  76% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  78% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  79% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  80% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  81% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  82% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  83% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  84% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  85% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  86% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  87% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  88% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  89% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  90% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  91% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  92% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  93% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  94% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  95% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  96% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  97% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  98% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  99% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started Scanning actions... (100 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | android_splash_icon.png[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | app_icon.png[39m[0m
+[   1% ] [90m[1m_update_scan_actions[22m | app_icon_192.png[39m[0m
+[   2% ] [90m[1m_update_scan_actions[22m | app_icon_bg_432.png[39m[0m
+[   3% ] [90m[1m_update_scan_actions[22m | app_icon_fg_432.png[39m[0m
+[   4% ] [90m[1m_update_scan_actions[22m | boot_splash.png[39m[0m
+[   5% ] [90m[1m_update_scan_actions[22m | loading_screen.jpg[39m[0m
+[   6% ] [90m[1m_update_scan_actions[22m | nitro_wheelz_logo.svg[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | nitro_wheelz_logo_pavement.png[39m[0m
+[   8% ] [90m[1m_update_scan_actions[22m | nw_initials.png[39m[0m
+[   9% ] [90m[1m_update_scan_actions[22m | nw_initials_mask.png[39m[0m
+[  10% ] [90m[1m_update_scan_actions[22m | road_logo.png[39m[0m
+[  11% ] [90m[1m_update_scan_actions[22m | e30_blessed.glb[39m[0m
+[  12% ] [90m[1m_update_scan_actions[22m | e30_blessed_e30_blessed_atlas.png[39m[0m
+[  13% ] [90m[1m_update_scan_actions[22m | e30_blessed_e30_blessed_atlas_emission.png[39m[0m
+[  14% ] [90m[1m_update_scan_actions[22m | e30_blessed_e30_blessed_atlas_orm.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | lada_2106.glb[39m[0m
+[  16% ] [90m[1m_update_scan_actions[22m | lada_2106_lada_2106_atlas.png[39m[0m
+[  17% ] [90m[1m_update_scan_actions[22m | lada_2106_lada_2106_atlas_emission.png[39m[0m
+[  18% ] [90m[1m_update_scan_actions[22m | lada_2106_lada_2106_atlas_orm.png[39m[0m
+[  19% ] [90m[1m_update_scan_actions[22m | white_lada.gltf[39m[0m
+[  20% ] [90m[1m_update_scan_actions[22m | ryu32.glb[39m[0m
+[  21% ] [90m[1m_update_scan_actions[22m | ryu32_livery_provisional.png[39m[0m
+[  22% ] [90m[1m_update_scan_actions[22m | ryu32_ryu32_atlas.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | ryu32_ryu32_atlas_emission.png[39m[0m
+[  24% ] [90m[1m_update_scan_actions[22m | ryu32_ryu32_atlas_orm.png[39m[0m
+[  25% ] [90m[1m_update_scan_actions[22m | ryu32_ai.glb[39m[0m
+[  26% ] [90m[1m_update_scan_actions[22m | ryu32_ai_ryu_basecolor.jpg[39m[0m
+[  27% ] [90m[1m_update_scan_actions[22m | ryu32_ai_ryu_rm.jpg[39m[0m
+[  28% ] [90m[1m_update_scan_actions[22m | wheel_lada_5spoke.glb[39m[0m
+[  29% ] [90m[1m_update_scan_actions[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png[39m[0m
+[  31% ] [90m[1m_update_scan_actions[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png[39m[0m
+[  32% ] [90m[1m_update_scan_actions[22m | wheel_lada_mesh.glb[39m[0m
+[  33% ] [90m[1m_update_scan_actions[22m | wheel_lada_mesh_wheel_lada_mesh_atlas.png[39m[0m
+[  34% ] [90m[1m_update_scan_actions[22m | wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png[39m[0m
+[  35% ] [90m[1m_update_scan_actions[22m | wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png[39m[0m
+[  36% ] [90m[1m_update_scan_actions[22m | wheel_nw_deep_dish.glb[39m[0m
+[  37% ] [90m[1m_update_scan_actions[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas_emission.png[39m[0m
+[  39% ] [90m[1m_update_scan_actions[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas_orm.png[39m[0m
+[  40% ] [90m[1m_update_scan_actions[22m | wheel_ryu_5spoke.glb[39m[0m
+[  41% ] [90m[1m_update_scan_actions[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas.png[39m[0m
+[  42% ] [90m[1m_update_scan_actions[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas_emission.png[39m[0m
+[  43% ] [90m[1m_update_scan_actions[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas_orm.png[39m[0m
+[  44% ] [90m[1m_update_scan_actions[22m | wheel_signature_e30.glb[39m[0m
+[  45% ] [90m[1m_update_scan_actions[22m | wheel_signature_e30_wheel_signature_e30_atlas.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | wheel_signature_e30_wheel_signature_e30_atlas_emission.png[39m[0m
+[  47% ] [90m[1m_update_scan_actions[22m | wheel_signature_e30_wheel_signature_e30_atlas_orm.png[39m[0m
+[  48% ] [90m[1m_update_scan_actions[22m | Exo2-ExtraBoldItalic.woff2[39m[0m
+[  49% ] [90m[1m_update_scan_actions[22m | Exo2-ItalicVF.ttf[39m[0m
+[  50% ] [90m[1m_update_scan_actions[22m | Exo2-SemiBoldItalic.woff2[39m[0m
+[  51% ] [90m[1m_update_scan_actions[22m | night_drift.ogg[39m[0m
+[  52% ] [90m[1m_update_scan_actions[22m | asphalt.webp[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | barrier_ads.png[39m[0m
+[  54% ] [90m[1m_update_scan_actions[22m | blossom_leaf.png[39m[0m
+[  55% ] [90m[1m_update_scan_actions[22m | cloud_noise.png[39m[0m
+[  56% ] [90m[1m_update_scan_actions[22m | concrete_slabs.png[39m[0m
+[  57% ] [90m[1m_update_scan_actions[22m | dirt_verge.webp[39m[0m
+[  58% ] [90m[1m_update_scan_actions[22m | flower_cluster.png[39m[0m
+[  59% ] [90m[1m_update_scan_actions[22m | grass_night.webp[39m[0m
+[  60% ] [90m[1m_update_scan_actions[22m | sand.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | garage_background.png[39m[0m
+[  62% ] [90m[1m_update_scan_actions[22m | diagnostics.svg[39m[0m
+[  63% ] [90m[1m_update_scan_actions[22m | graphics.svg[39m[0m
+[  64% ] [90m[1m_update_scan_actions[22m | tools.svg[39m[0m
+[  65% ] [90m[1m_update_scan_actions[22m | vehicle.svg[39m[0m
+[  66% ] [90m[1m_update_scan_actions[22m | car_blue.png[39m[0m
+[  67% ] [90m[1m_update_scan_actions[22m | car_blue_thumb.png[39m[0m
+[  68% ] [90m[1m_update_scan_actions[22m | car_e30.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | car_e30_thumb.png[39m[0m
+[  70% ] [90m[1m_update_scan_actions[22m | car_flame.png[39m[0m
+[  71% ] [90m[1m_update_scan_actions[22m | car_flame_thumb.png[39m[0m
+[  72% ] [90m[1m_update_scan_actions[22m | car_red.png[39m[0m
+[  73% ] [90m[1m_update_scan_actions[22m | car_red_thumb.png[39m[0m
+[  74% ] [90m[1m_update_scan_actions[22m | car_white.png[39m[0m
+[  75% ] [90m[1m_update_scan_actions[22m | car_white_thumb.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | brake_apertures.svg[39m[0m
+[  77% ] [90m[1m_update_scan_actions[22m | gas_apertures.svg[39m[0m
+[  78% ] [90m[1m_update_scan_actions[22m | hydraulic_shaft.svg[39m[0m
+[  79% ] [90m[1m_update_scan_actions[22m | builder.webp[39m[0m
+[  80% ] [90m[1m_update_scan_actions[22m | drift.webp[39m[0m
+[  81% ] [90m[1m_update_scan_actions[22m | dusk-paddock.jpg[39m[0m
+[  82% ] [90m[1m_update_scan_actions[22m | garage.webp[39m[0m
+[  83% ] [90m[1m_update_scan_actions[22m | people.webp[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | settings.webp[39m[0m
+[  85% ] [90m[1m_update_scan_actions[22m | tracks.webp[39m[0m
+[  86% ] [90m[1m_update_scan_actions[22m | builder.svg[39m[0m
+[  87% ] [90m[1m_update_scan_actions[22m | garage.svg[39m[0m
+[  88% ] [90m[1m_update_scan_actions[22m | multiplayer.svg[39m[0m
+[  89% ] [90m[1m_update_scan_actions[22m | settings.svg[39m[0m
+[  90% ] [90m[1m_update_scan_actions[22m | start-flag.svg[39m[0m
+[  91% ] [90m[1m_update_scan_actions[22m | tracks.svg[39m[0m
+[  92% ] [90m[1m_update_scan_actions[22m | benchmark_oval.jpg[39m[0m
+[  93% ] [90m[1m_update_scan_actions[22m | benchmark_sweepers.jpg[39m[0m
+[  94% ] [90m[1m_update_scan_actions[22m | driftwood_circuit.jpg[39m[0m
+[  95% ] [90m[1m_update_scan_actions[22m | fuji_speedway_short.jpg[39m[0m
+[  96% ] [90m[1m_update_scan_actions[22m | shin_kawa_full_circuit.jpg[39m[0m
+[  97% ] [90m[1m_update_scan_actions[22m | shin_kawa_v2.jpg[39m[0m
+[  98% ] [90m[1m_update_scan_actions[22m | testandori_raceway.jpg[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (97 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   1% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   2% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   3% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   4% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   5% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   6% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   7% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   8% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   9% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  10% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  11% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  12% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  13% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  14% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  15% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  16% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  17% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  18% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  19% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  20% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  21% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  22% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  23% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  24% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  25% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  26% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  27% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  28% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  29% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  30% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  31% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  32% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  33% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  34% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  35% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  36% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  37% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  38% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  39% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  40% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  41% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  42% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  43% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  44% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  45% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  46% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  47% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  48% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  50% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  51% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  52% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  53% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  54% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  55% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  56% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  57% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  58% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  59% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  60% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  61% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  62% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  63% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  64% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  65% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  66% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  67% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  68% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  69% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  70% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  71% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  72% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  73% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  74% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  75% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  76% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  77% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  78% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  79% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  80% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  81% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  82% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  83% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  84% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  85% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  86% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  87% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  88% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  89% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  90% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  91% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  92% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  93% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  94% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  95% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  96% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[  97% ] [90m[1mreimport[22m | Preparing files to reimport...[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing pre-reimport operations...[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Started Preparing scenes for reload (1 steps)[39m[0m
+[   0% ] [90m[1mpreload_reimporting_scene[22m | Analyzing scene [empty][39m[0m
+[  50% ] [90m[1mpreload_reimporting_scene[22m | Preparation done.[39m[0m
+[92m[ DONE ][39m [1mpreload_reimporting_scene[22m
+[0m
+[   0% ] [90m[1mreimport[22m | night_drift.ogg[39m[0m
+[   1% ] [90m[1mreimport[22m | night_drift.ogg[39m[0m
+[   2% ] [90m[1mreimport[22m | car_white.png[39m[0m
+[   3% ] [90m[1mreimport[22m | car_red_thumb.png[39m[0m
+[   3% ] [90m[1mreimport[22m | car_red_thumb.png[39m[0m
+[   4% ] [90m[1mreimport[22m | car_red.png[39m[0m
+[   5% ] [90m[1mreimport[22m | car_flame_thumb.png[39m[0m
+[   6% ] [90m[1mreimport[22m | car_flame.png[39m[0m
+[   7% ] [90m[1mreimport[22m | car_e30_thumb.png[39m[0m
+[   8% ] [90m[1mreimport[22m | car_e30.png[39m[0m
+[   9% ] [90m[1mreimport[22m | car_blue_thumb.png[39m[0m
+[  10% ] [90m[1mreimport[22m | car_blue.png[39m[0m
+[  11% ] [90m[1mreimport[22m | vehicle.svg[39m[0m
+[  12% ] [90m[1mreimport[22m | tools.svg[39m[0m
+[  12% ] [90m[1mreimport[22m | tools.svg[39m[0m
+[  13% ] [90m[1mreimport[22m | graphics.svg[39m[0m
+[  14% ] [90m[1mreimport[22m | diagnostics.svg[39m[0m
+[  15% ] [90m[1mreimport[22m | garage_background.png[39m[0m
+[  16% ] [90m[1mreimport[22m | sand.webp[39m[0m
+[  17% ] [90m[1mreimport[22m | grass_night.webp[39m[0m
+[  18% ] [90m[1mreimport[22m | flower_cluster.png[39m[0m
+[  19% ] [90m[1mreimport[22m | dirt_verge.webp[39m[0m
+[  20% ] [90m[1mreimport[22m | concrete_slabs.png[39m[0m
+[  21% ] [90m[1mreimport[22m | cloud_noise.png[39m[0m
+[  22% ] [90m[1mreimport[22m | blossom_leaf.png[39m[0m
+[  23% ] [90m[1mreimport[22m | barrier_ads.png[39m[0m
+[  24% ] [90m[1mreimport[22m | asphalt.webp[39m[0m
+[  25% ] [90m[1mreimport[22m | testandori_raceway.jpg[39m[0m
+[  26% ] [90m[1mreimport[22m | shin_kawa_v2.jpg[39m[0m
+[  27% ] [90m[1mreimport[22m | shin_kawa_full_circuit.jpg[39m[0m
+[  28% ] [90m[1mreimport[22m | fuji_speedway_short.jpg[39m[0m
+[  29% ] [90m[1mreimport[22m | driftwood_circuit.jpg[39m[0m
+[  30% ] [90m[1mreimport[22m | benchmark_sweepers.jpg[39m[0m
+[  31% ] [90m[1mreimport[22m | benchmark_oval.jpg[39m[0m
+[  32% ] [90m[1mreimport[22m | tracks.svg[39m[0m
+[  33% ] [90m[1mreimport[22m | start-flag.svg[39m[0m
+[  34% ] [90m[1mreimport[22m | settings.svg[39m[0m
+[  35% ] [90m[1mreimport[22m | multiplayer.svg[39m[0m
+[  36% ] [90m[1mreimport[22m | garage.svg[39m[0m
+[  37% ] [90m[1mreimport[22m | builder.svg[39m[0m
+[  38% ] [90m[1mreimport[22m | tracks.webp[39m[0m
+[  39% ] [90m[1mreimport[22m | settings.webp[39m[0m
+[  40% ] [90m[1mreimport[22m | people.webp[39m[0m
+[  41% ] [90m[1mreimport[22m | garage.webp[39m[0m
+[  42% ] [90m[1mreimport[22m | dusk-paddock.jpg[39m[0m
+[  43% ] [90m[1mreimport[22m | drift.webp[39m[0m
+[  44% ] [90m[1mreimport[22m | builder.webp[39m[0m
+[  45% ] [90m[1mreimport[22m | hydraulic_shaft.svg[39m[0m
+[  46% ] [90m[1mreimport[22m | gas_apertures.svg[39m[0m
+[  47% ] [90m[1mreimport[22m | brake_apertures.svg[39m[0m
+[  48% ] [90m[1mreimport[22m | car_white_thumb.png[39m[0m
+[  50% ] [90m[1mreimport[22m | ryu32_ryu32_atlas_orm.png[39m[0m
+[  51% ] [90m[1mreimport[22m | ryu32_ryu32_atlas_emission.png[39m[0m
+[  52% ] [90m[1mreimport[22m | ryu32_ryu32_atlas.png[39m[0m
+[  53% ] [90m[1mreimport[22m | ryu32_livery_provisional.png[39m[0m
+[  54% ] [90m[1mreimport[22m | lada_2106_lada_2106_atlas_orm.png[39m[0m
+[  55% ] [90m[1mreimport[22m | lada_2106_lada_2106_atlas_emission.png[39m[0m
+[  56% ] [90m[1mreimport[22m | lada_2106_lada_2106_atlas.png[39m[0m
+[  57% ] [90m[1mreimport[22m | e30_blessed_e30_blessed_atlas_orm.png[39m[0m
+[  58% ] [90m[1mreimport[22m | e30_blessed_e30_blessed_atlas_emission.png[39m[0m
+[  59% ] [90m[1mreimport[22m | e30_blessed_e30_blessed_atlas.png[39m[0m
+[  60% ] [90m[1mreimport[22m | road_logo.png[39m[0m
+[  61% ] [90m[1mreimport[22m | nw_initials_mask.png[39m[0m
+[  62% ] [90m[1mreimport[22m | nw_initials.png[39m[0m
+[  63% ] [90m[1mreimport[22m | nitro_wheelz_logo_pavement.png[39m[0m
+[  64% ] [90m[1mreimport[22m | nitro_wheelz_logo.svg[39m[0m
+[  65% ] [90m[1mreimport[22m | loading_screen.jpg[39m[0m
+[  66% ] [90m[1mreimport[22m | boot_splash.png[39m[0m
+[  67% ] [90m[1mreimport[22m | app_icon_fg_432.png[39m[0m
+[  67% ] [90m[1mreimport[22m | app_icon_fg_432.png[39m[0m
+[  68% ] [90m[1mreimport[22m | app_icon_bg_432.png[39m[0m
+[  69% ] [90m[1mreimport[22m | app_icon_192.png[39m[0m
+[  70% ] [90m[1mreimport[22m | app_icon.png[39m[0m
+[  71% ] [90m[1mreimport[22m | android_splash_icon.png[39m[0m
+[  72% ] [90m[1mreimport[22m | wheel_signature_e30_wheel_signature_e30_atlas_orm.png[39m[0m
+[  73% ] [90m[1mreimport[22m | wheel_signature_e30_wheel_signature_e30_atlas_emission.png[39m[0m
+[  74% ] [90m[1mreimport[22m | wheel_signature_e30_wheel_signature_e30_atlas.png[39m[0m
+[  75% ] [90m[1mreimport[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas_orm.png[39m[0m
+[  76% ] [90m[1mreimport[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas_emission.png[39m[0m
+[  77% ] [90m[1mreimport[22m | wheel_ryu_5spoke_wheel_ryu_5spoke_atlas.png[39m[0m
+[  78% ] [90m[1mreimport[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas_orm.png[39m[0m
+[  79% ] [90m[1mreimport[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas_emission.png[39m[0m
+[  80% ] [90m[1mreimport[22m | wheel_nw_deep_dish_wheel_nw_deep_dish_atlas.png[39m[0m
+[  81% ] [90m[1mreimport[22m | wheel_lada_mesh_wheel_lada_mesh_atlas_orm.png[39m[0m
+[  82% ] [90m[1mreimport[22m | wheel_lada_mesh_wheel_lada_mesh_atlas_emission.png[39m[0m
+[  83% ] [90m[1mreimport[22m | wheel_lada_mesh_wheel_lada_mesh_atlas.png[39m[0m
+[  84% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas_orm.png[39m[0m
+[  85% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas_emission.png[39m[0m
+[  86% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  86% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  86% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  86% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  86% ] [90m[1mreimport[22m | wheel_lada_5spoke_wheel_lada_5spoke_atlas.png[39m[0m
+[  87% ] [90m[1mreimport[22m | ryu32_ai_ryu_rm.jpg[39m[0m
+[  87% ] [90m[1mreimport[22m | ryu32_ai_ryu_rm.jpg[39m[0m
+[  87% ] [90m[1mreimport[22m | ryu32_ai_ryu_rm.jpg[39m[0m
+[  87% ] [90m[1mreimport[22m | ryu32_ai_ryu_rm.jpg[39m[0m
+[  88% ] [90m[1mreimport[22m | lada_2106.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  89% ] [90m[1mreimport[22m | wheel_lada_mesh.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  90% ] [90m[1mreimport[22m | e30_blessed.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  91% ] [90m[1mreimport[22m | wheel_nw_deep_dish.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  92% ] [90m[1mreimport[22m | white_lada.gltf[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  93% ] [90m[1mreimport[22m | wheel_ryu_5spoke.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  94% ] [90m[1mreimport[22m | ryu32.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  95% ] [90m[1mreimport[22m | wheel_lada_5spoke.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  96% ] [90m[1mreimport[22m | wheel_signature_e30.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  97% ] [90m[1mreimport[22m | ryu32_ai.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started Import Scene (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | Importing Scene...[39m[0m
+[   1% ] [90m[1mimport[22m | Running Custom Script...[39m[0m
+[  99% ] [90m[1mimport[22m | Saving...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  98% ] [90m[1mreimport[22m | Finalizing Asset Import...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started (Re)Importing Assets (97 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | Executing post-reimport operations...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started Loading editor (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Loading editor layout...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | Loading docks...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m

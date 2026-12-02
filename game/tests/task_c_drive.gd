@@ -68,4 +68,7 @@ func _run() -> void:
     f.close()
     (await _frame(1)).save_png(out.path_join("finish.png"))
     print("DRIVE ", camera.name, " ", race.model.position, " ", race.model.speed_kmh(), " km/h")
+    race.queue_free()
+    await process_frame
+    await process_frame
     quit()

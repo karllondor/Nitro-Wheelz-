@@ -1,6 +1,6 @@
 ## Task C · Shadow continuity
 
-Pinned software GL reproduced the Touge cedar dropout and the RYU-32 roof error. The fixed-ray, caster-isolation and arch controls passed. Physical Android and hardware GPU performance are NOT RUN. [Results and reproduction](dev/handoffs/v0165-task-c.md).
+Pinned software GL reproduced the Touge cedar dropout and the RYU-32 roof error. The fixed-ray, caster-isolation, arch and four-preset direction controls passed. Matched old/new elevations and motion cover both circuits. Physical Android and hardware GPU performance are NOT RUN. [Results and reproduction](dev/handoffs/v0165-task-c.md).
 
 ## v0.1.65 Task B — Rendering LAB and hardware
 

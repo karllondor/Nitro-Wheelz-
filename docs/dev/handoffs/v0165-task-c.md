@@ -1,6 +1,6 @@
 # Task C · Directional shadow continuity and low sun
 
-Task C is stacked on Task B PR #100 at `e04f511ef9c53167fc27687d5d2331a55c8b04d8`. The v0.1.64 reference is `qa-channel` at `49a888eaec43a7689fd55853491ec5d61917da88`. Codex identifies itself as GPT-6. The exact model variant and effort are unavailable. No subagents participated. [Owner assignment](https://github.com/karllondor/Nitro-Wheelz-/issues/48#issuecomment-7346433853) · [Task B claim release](https://github.com/karllondor/Nitro-Wheelz-/issues/96#issuecomment-7348207786) · [Recovered owner QA report](https://github.com/karllondor/Nitro-Wheelz-/blob/892bf215825e8f861da19913767ffd579d14b399/docs/dev/owner-qa/v0164-mobile-quality-20261201/README.md)
+[Task C draft PR #101](https://github.com/karllondor/Nitro-Wheelz-/pull/101) is stacked on [Task B PR #100](https://github.com/karllondor/Nitro-Wheelz-/pull/100) at `e04f511ef9c53167fc27687d5d2331a55c8b04d8`. The v0.1.64 reference is `qa-channel` at `49a888eaec43a7689fd55853491ec5d61917da88`. Codex identifies itself as GPT-6. The exact model variant and effort are unavailable. No subagents participated. [Owner assignment](https://github.com/karllondor/Nitro-Wheelz-/issues/48#issuecomment-7346433853) · [Task B claim release](https://github.com/karllondor/Nitro-Wheelz-/issues/96#issuecomment-7348207786) · [Recovered owner QA report](https://github.com/karllondor/Nitro-Wheelz-/blob/892bf215825e8f861da19913767ffd579d14b399/docs/dev/owner-qa/v0164-mobile-quality-20261201/README.md)
 
 ## C1 · Tree shadows
 
@@ -47,3 +47,54 @@ The 4096 matrix covers 54 track, car, camera and preset combinations per primary
 | C1, complementary | [Motion](v0165-task-c-evidence/cross-c1/fuji-motion.mp4) | [Motion](v0165-task-c-evidence/cross-c1/touge-motion.mp4) |
 
 [54 matched station differences](v0165-task-c-evidence/c1/matched-stations.csv) · [C1 measurements](v0165-task-c-evidence/c1/measurements.csv) · [C1 native logs, poses, frame intervals and hashes](v0165-task-c-evidence/c1/logs)
+
+## C2 · Owner-selected elevations
+
+C1 verification ended at `ae756460583366e21b2a7a8efcd2d7e1b45024f3`. C2 followed in `c897645bb406cbd43095fbfa7a2d5639e2b05d01`. A source comparison against C1 found exactly two changed production literals. Dawn went from 10° to 25° at azimuth +38°. Golden Hour went from 17° to 30° at azimuth −64°. DAY remains 45° at −50°, and NIGHT retains its 48° light at −21° and disabled directional shadows. The live Park regression switches through all four and checks each light’s physical direction. Light colours, energies, environment resources, fog, sky settings and materials retain their C1 values.
+
+| Matched C1 → C2 captures | Fuji Speedway Short | Touge Circuit |
+| --- | --- | --- |
+| Stationary TOP and CHASE at both elevations | [Before and after](v0165-task-c-evidence/angles/fuji-stills.webp) | [Before and after](v0165-task-c-evidence/angles/touge-stills.webp) |
+| Stationary yaw, slow CHASE and fast CHASE / CHASE CLOSE | [Paired motion](v0165-task-c-evidence/angles/fuji-matched.mp4) | [Paired motion](v0165-task-c-evidence/angles/touge-matched.mp4) |
+
+The [24 original native PNGs](v0165-task-c-evidence/angles/native-stills) contain the full 384 × 640 TOP, CHASE and CHASE CLOSE views at both elevations on both tracks.
+
+**Length and scene depth.** On a flat receiver, one metre of caster height projects 5.67 → 2.14 m at Dawn and 3.27 → 1.73 m at Golden Hour. The actual receiver, road camber and occluding geometry affect the visible tip. In the kerb captures, the median down-sun tip of the car-only mask moved inward by 35.8 native pixels at Fuji and 42.0 at Touge at Dawn across sixteen headings. The Golden Hour kerb medians were +0.22 and −0.01 px. These kerb measurements alone cannot demonstrate a Golden Hour length reduction. The paired Touge images show the large foreground tree bands receding off the road at the raised elevations. The nearer trees and the mountain remain distinguishable, and the cool Dawn and warm evening palettes remain visible. The physical change in the incidence of light alters the brightness of slopes. [Kerb shadow-tip measurements](v0165-task-c-evidence/angles/projected-tip.csv)
+
+**Road-centre control.** With the same RYU, lens, light azimuths and track stations, the vehicle was moved from the kerb to the road centre. At Fuji the median tip moved inward by 35.0 px at Dawn and 16.5 px at Golden Hour. At Touge it moved by 44.2 and 17.0 px. All 64 combinations of track, preset and heading shortened. The upper rows show rendered crops and the lower rows isolate the car’s contribution by disabling only its shadow casters for the control. Set `ROAD_CENTRE=1` for this capture and pass `--road-centre` to the comparison tool. [Fuji paired body masks](v0165-task-c-evidence/angles/centre/fuji-body-masks.webp) · [Touge paired body masks](v0165-task-c-evidence/angles/centre/touge-body-masks.webp) · [All road-centre headings](v0165-task-c-evidence/angles/centre/projected-tip.csv)
+
+Across all three cars, the full C1/C2 capture manifests matched 1,494 camera/vehicle poses and associated camera and cascade settings. All 498 DAY PNGs, including moving, rotating and caster-control frames, were byte-identical. [All six comparisons](v0165-task-c-evidence/angles/matrix-controls.csv)
+
+**Edges and continuity.** At 384 × 640, the median 80%–20% edge transition at Fuji measured 2.55 → 2.41 px at Dawn and 2.00 → 2.12 px at Golden Hour. Touge measured 2.74 → 2.43 px and 1.89 → 2.16 px respectively. These are paired-scene measurements of real visible edges with stable luminance plateaus; different silhouettes yield different numbers of accepted samples. Every heading retained a measurable car-only mask. The dedicated cedar regression keeps the original 17° light, so that the angle change cannot conceal the C1 defect. [Transition widths and sample counts](v0165-task-c-evidence/angles/edge-width.csv) · [Measurement source](../../../tools/task_c_compare_captures.py)
+
+Run `python3 tools/task_c_compare_captures.py /path/to/c1 /path/to/c2 /path/to/results` on matched raw capture roots. The script verifies the RYU poses, compares DAY screenshots and measures the projected 98th percentile and edge transitions. Native samples, logs and stills for the other two cars are in the [C2 matrix](v0165-task-c-evidence/c2).
+
+## Dependency rehearsal
+
+Task B #100 and UI foundation #95 both target the v0.1.64 QA reference. Task C #101 targets B. The creative and gameplay UI PRs #98 and #99 both target #95. A disposable checkout combined #98 (`bcb6cc37`) and #99 (`c876eaba`) over #95 (`650760cd`), followed by B and C2. Two conflicts needed an explicit resolution.
+
+* In `tools/test_qa_runtime_ocr.py`, preserve both the #98 exit-during-retry check and #99’s delayed scene transition. The combined fixture accepts both arguments, blocks scheduling when exit-during-retry is active and retains both tests.
+* In `docs/DEVELOPER_MODE.md`, retain the #98 menu location **Developer > Graphics > Render Quality** and Task B’s verified application-session LAB semantics. Leaving and re-entering a race retains LAB. Restarting the app restores AUTO.
+
+There were no conflicts in the production rendering files. On the disposable combined sources all 27 OCR tests, pinned Godot import, the RYU ray regression and the live production lighting test passed. The local rehearsal did not update any integration branch. Recheck heads when preparing the single owner-approved QA candidate and run the complete platform suite on that candidate. [Rehearsal logs](v0165-task-c-evidence/integration)
+
+## Performance and owner acceptance
+
+The native observer recorded a complete 4096 × 4096 D16 directional framebuffer in all six C1 and six C2 primary runs. Mesa selected 4× multisampling for the requested 2× mode. The matrix has 24 stationary samples per view. Other capture processes shared the host for parts of the matrix, so use the following isolated gameplay measurements to compare costs. Task B’s 8192/16384 qualifications missed the 33.3 ms limit on this software adapter. No larger production atlas qualified. [Native GL record](v0165-task-c-evidence/c2/logs/fuji-blue.log) · [Task B qualification evidence](v0165-task-b-hardware-quality-lab.md)
+
+The normal race physics, input, collisions and camera callbacks ran at fixed 60 Hz simulation, with wall time measured uncapped after eight warm-up frames and without readbacks during the sample. The RYU entered Fuji TOP at 3 m/s under Dawn and Touge CHASE at 30 m/s under Golden Hour. The 4096 native HIGH profile ran at 384 × 640. For each track two 60-frame runs per stage were ordered B, C1, C2, C2, C1, B, with no competing game or capture process. The six trajectories per track agreed within 1 cm and recorded zero collisions. FPS is frames divided by elapsed wall time. The software GPU timer reports driver work on the CPU. It cannot measure handset GPU time, power or thermal behavior.
+
+| Circuit | Stage | FPS | Median ms | p95 ms | Visible draws (range) | Median shadow primitives | Median engine GPU ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fuji | B | 6.44 | 143.4 | 223.7 | 89–91 | 91,816 | 128.3 |
+| Fuji | C1 | 6.76 | 143.7 | 169.6 | 89–91 | 103,444 | 130.2 |
+| Fuji | C2 | 6.22 | 154.3 | 237.5 | 82–84 | 96,074 | 137.6 |
+| Touge | B | 4.96 | 183.9 | 323.1 | 171–176 | 107,964 | 164.4 |
+| Touge | C1 | 5.26 | 180.3 | 251.1 | 171–176 | 99,292 | 164.2 |
+| Touge | C2 | 5.09 | 174.2 | 298.9 | 162–166 | 94,420 | 158.9 |
+
+At fixed old angles, C1 kept the visible draw range stable on both routes. Its median shadow primitives increased by 11,628 on Fuji TOP and decreased by 8,672 in Touge CHASE relative to B. The C2 Fuji median wall frame was 10.6 ms slower than C1, while Touge was 6.1 ms faster. P95 increased on both from C1 to C2. The run-to-run timing spread is substantial on this software host. Two of the twelve completed runs (B and C2 on Fuji) reported two resources still in use during Godot shutdown after their last timing sample and screenshot. A follow-up Fuji run explicitly freed the race scene after sampling and exited cleanly. [Teardown rerun](v0165-task-c-evidence/checks/drive-teardown.log)
+
+**FAIL** against the 33.3 ms wall-frame budget on llvmpipe. **NOT RUN** on physical Android, a hardware GPU or an Android emulator. Local hardware acceleration and an attached handset were unavailable. The PR’s Android check builds the candidate. Device acceptance still needs a physical 4096 replay of each circuit, a sustained performance check and the owner’s original two out-of-track locations. [Per-run FPS, frame times and draw statistics](v0165-task-c-evidence/drive/gameplay.csv) · [Raw frame records and engine logs](v0165-task-c-evidence/drive) · [Stationary C2 matrix](v0165-task-c-evidence/c2/measurements.csv)
+
+To repeat the driving checks, use the same XDG isolation, native resolution, fixed simulation cadence and graphics flags as the capture command, and replace the script with `res://tests/task_c_drive.gd`. Set `TRACK=fuji` or `TRACK=touge`. The harness records 60 intervals per process in `OUT_DIR/drive.json`. Owner QA should check the uphill Touge cedar through the chase handover, the Fuji roof during a stationary yaw, the open underside at both approved elevations and the location of any suspected detached off-road shadow.

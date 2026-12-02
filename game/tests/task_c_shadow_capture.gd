@@ -7,6 +7,7 @@ var station: float
 var variant: String
 var io_error := false
 var poses := {}
+var road_centre := false
 
 func _run() -> void:
     track_key = OS.get_environment("TRACK")
@@ -20,6 +21,7 @@ func _run() -> void:
         quit(1)
         return
     station = STATIONS[track_key]
+    road_centre = OS.get_environment("ROAD_CENTRE") == "1"
     seed(1)
     DEV.set_value("developer", "tree_shadows", true)
     DEV.set_value("developer", "shadow_quality", 8) # HIGH, using the normal qualification path
@@ -51,8 +53,12 @@ func _run() -> void:
         quit(1)
         return
     for camera in ["top", "chase", "chase-close"]:
+        if road_centre and camera != "top":
+            continue
         race.set_camera_mode(["top", "chase", "chase-close"].find(camera), false)
         for preset in [TIME.Preset.DAY, TIME.Preset.DAWN, TIME.Preset.GOLDEN_HOUR]:
+            if road_centre and preset == TIME.Preset.DAY:
+                continue
             race._apply_time_of_day(preset)
             sun = race.race_environment._sun
             _park_at_kerb(station)
@@ -61,7 +67,7 @@ func _run() -> void:
             info["car_rect"] = _car_rect(root.get_camera_3d())
             await _shot(key + "-station")
             var complementary := OS.get_environment("CROSS_MOTION") == "1"
-            if not complementary:
+            if not complementary and not road_centre:
                 info["timing"] = await _measure()
             if (camera == "top") != complementary:
                 await _yaw(key)
@@ -78,6 +84,16 @@ func _run() -> void:
     f.store_string(JSON.stringify(manifest, "  "))
     f.close()
     quit(1 if io_error else 0)
+
+func _park_at_kerb(arc: float) -> void:
+    super._park_at_kerb(arc)
+    if road_centre:
+        var section: Dictionary = race.track._road_at_arc(arc)
+        race.model.reset(section.centre, race.model.heading)
+        race.road_y = race.track.road_height_at(race.model.position)
+        race.car_y = race.road_y
+        race._update_visuals()
+        race._snap_cameras()
 
 func _shot(key: String) -> void:
     var camera := root.get_camera_3d()

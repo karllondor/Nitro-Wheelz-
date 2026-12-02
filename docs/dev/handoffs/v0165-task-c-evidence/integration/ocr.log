@@ -1,0 +1,7 @@
+......................../workspace/work/integration-rehearsal/tools/qa_platform_runtime.py:210: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(image.crop(box).convert("RGB").getdata())
+...
+----------------------------------------------------------------------
+Ran 27 tests in 71.408s
+
+OK
