@@ -19,6 +19,7 @@ Layout mode = viewport aspect (portrait → phone layout), see `game/scripts/ui/
 | C | Pause v2, Settings tabs (sound/style, graphics = existing dev keys, controls overview), Loading (no permanent bar), Results restyle, Player card, Leaderboards page, confirmation modal | done, captured |
 | D | Lobby v2 (menu tiles, roster cards with car thumbs, session panel, actions), session results | done, captured (ready room needs two peers: NOT captured) |
 | R | Unified review, full regression, evidence (121 captures, 15 comparisons, perf), handoff, draft PR | done (see handoff) |
+| P | Owner polish (decisions of 2026-12-01, review commit 56c6a53): owner assets committed (9/9 SHA OK), 17 original references imported to design/ui-ux-v2 (62b986d), NWSlantBox faces drawn inside their rect, approved primary gradient, approved garage plate + layered in-game car, hero / garage overexposure fixed (own SubViewport environments only), real track previews, Results recomposed (PC + portrait), clipping audit `ui_v2_polish_test` (0 vs 173 on 56c6a53), 133 captures + 36 comparisons | done — [handoff](issue-91-20261202-claude-ui-v2-task-01-owner-polish.md), owner acceptance pending |
 
 ## Resume commands
 

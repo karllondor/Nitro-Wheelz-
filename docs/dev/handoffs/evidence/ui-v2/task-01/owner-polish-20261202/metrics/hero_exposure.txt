@@ -1,0 +1,13 @@
+Hero art (game/assets/ui/v2/hero/car_<v>.png), opaque car pixels (alpha >= 200). BEFORE = owner-review heroes (56c6a53),
+AFTER = owner polish re-render (render_ui_v2_art.gd). Measured with Pillow on the PNG files.
+
+red    BEFORE clipped(any ch>=250)  22.0%  blown(all>=245)  3.35%  mean_luma  47.9  yellow-hue 20 deg  px 312380
+red    AFTER  clipped(any ch>=250)   6.2%  blown(all>=245)  4.77%  mean_luma  55.3  yellow-hue 43 deg  px 210289
+white  BEFORE clipped(any ch>=250)  24.2%  blown(all>=245) 23.07%  mean_luma  96.8  yellow-hue -  px 312300
+white  AFTER  clipped(any ch>=250)  12.7%  blown(all>=245)  7.92%  mean_luma 121.1  yellow-hue -  px 208874
+blue   BEFORE clipped(any ch>=250)  14.1%  blown(all>=245)  1.59%  mean_luma  50.8  yellow-hue 14 deg  px 314212
+blue   AFTER  clipped(any ch>=250)   4.3%  blown(all>=245)  1.86%  mean_luma  57.9  yellow-hue 50 deg  px 226120
+e30    BEFORE clipped(any ch>=250)  20.5%  blown(all>=245)  1.28%  mean_luma  83.2  yellow-hue 60 deg  px 310473
+e30    AFTER  clipped(any ch>=250)  17.8%  blown(all>=245)  1.80%  mean_luma  96.4  yellow-hue 39 deg  px 207504
+flame  BEFORE clipped(any ch>=250)  28.2%  blown(all>=245)  3.39%  mean_luma  75.3  yellow-hue 60 deg  px 285482
+flame  AFTER  clipped(any ch>=250)  20.2%  blown(all>=245)  2.83%  mean_luma  90.6  yellow-hue 36 deg  px 198435

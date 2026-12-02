@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 00:45:55 APP START v0.1.64
+PASS: Car Factory GLB cars are the default (also with the old opt-in key left at false), DEVELOPER switch OFF = procedural Lada / RYU-32 (E30 / FLAME stay GLB), presets + SIGNATURE for Lada RED / WHITE / RYU-32 / E30 and none for FLAME, PAINT / WHEELS saved per car and worn by the next car built, RYU-32 stripes = a PAINT preset, handling + engine profiles untouched
