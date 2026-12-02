@@ -1,8 +1,6 @@
 extends Control
 class_name NitroRaceDesktopActions
-## Mouse-first CAMERA and PAUSE on Linux/Windows/macOS/Web.
-## These used to exist only in NitroRaceTouch (hidden on PC/Web).
-## Neither the desktop overlay nor its parent captures gameplay mouse input.
+## Clickable Web race controls. Native PC uses the race keyboard/gamepad bindings.
 
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
@@ -15,6 +13,8 @@ var pause_button: Button
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_IGNORE
+    if STYLE.platform_profile() != "web":
+        return
     STYLE.ensure_settings()
     camera_button = _make_button("Camera", "CAMERA", "C: switch camera")
     pause_button = _make_button("Pause", "PAUSE", "Esc: pause game")

@@ -19,6 +19,7 @@ func run() -> void:
     var hud := HUD.new()
     var touch := Touch.new()
     root.add_child(hud)
+    touch.hide()
     root.add_child(touch)
     for profile in ["pc","web","mobile"]:
         Style.profile_override = profile
@@ -29,9 +30,16 @@ func run() -> void:
         for window: Vector2i in sizes:
             root.size = window
             await process_frame
+            touch.visible = profile == "mobile"
             var m := hud._instrument_layout()
             var safe := Style.safe_play_rect(root)
-            var regions := ["header","bank_panel","map_panel","pause","camera","score","speed"]
+            var regions := ["header","bank_panel","map_panel","score","speed"]
+            if profile != "pc":
+                regions.append_array(["camera","pause"])
+                for action in ["camera","pause"]:
+                    verify(Rect2(m[action]).position.y >= Rect2(m.bank_panel).end.y, profile+" "+action+" above score")
+            else:
+                verify(m.camera == Rect2() and m.pause == Rect2(),"PC action space")
             for i in regions.size():
                 var r: Rect2 = m[regions[i]]
                 if negative == "clip" and regions[i] == "header":

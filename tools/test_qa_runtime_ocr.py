@@ -79,16 +79,16 @@ class MatcherTests(unittest.TestCase):
 
 class LayoutMetricTests(unittest.TestCase):
     def test_buttons_match_the_measured_1280x720_layout(self):
-        # Rectangles measured on the exported Linux and Web builds at 1280x720.
-        buttons = qa.desktop_buttons(1280, 720, "pc")
-        self.assertEqual(buttons["pause"][:2], (1174.1, 14.4))
-        self.assertEqual(buttons["camera"][:2], (1061.4, 14.4))
+        self.assertEqual(qa.desktop_buttons(1280, 720, "pc"), {})
+        buttons = qa.desktop_buttons(1280, 720, "web")
+        self.assertEqual(buttons["pause"][:2], (1174.1, 90.1))
+        self.assertEqual(buttons["camera"][:2], (1061.4, 90.1))
         for x, y, w, h in buttons.values():
             self.assertTrue(0 <= x and x + w <= 1280 and 0 <= y and y + h <= 720)
 
     def test_web_profile_insets_small_windows(self):
-        pc, web = qa.desktop_buttons(800, 600, "pc"), qa.desktop_buttons(800, 600, "web")
-        self.assertGreater(web["pause"][1], pc["pause"][1])
+        web = qa.desktop_buttons(800, 600, "web")
+        self.assertEqual(web["pause"][1], 89.8)
         self.assertLess(web["camera"][0] + web["camera"][2], web["pause"][0])
 
     def test_constants_still_match_the_game_source(self):
@@ -97,8 +97,9 @@ class LayoutMetricTests(unittest.TestCase):
         for line in ("var button_w: float = 104.0", "var button_h: float = 44.0", "var camera_w: float = 118.0",
                      "var gap: float = 10.0", "var edge: float = clampf(minf(w,h)*0.020,12.0,26.0)",
                      "edge = maxf(edge,16.0)", "return clampf(window_px.y/1080.0,0.88,1.6)",
-                     "var pause_r := Rect2(w-edge-button_w,edge,button_w,button_h)",
-                     "var camera_r := Rect2(pause_r.position.x-gap-camera_w,edge,camera_w,button_h)"):
+                     "var bank_h: float = 76.0", "var row_y := bank_r.end.y+gap",
+                     "pause_r = Rect2(bank_r.end.x-button_w,row_y,button_w,button_h)",
+                     "camera_r = Rect2(pause_r.position.x-gap-camera_w,row_y,camera_w,button_h)"):
             self.assertIn(line, source, f"hud_style.gd changed: {line}")
 
 

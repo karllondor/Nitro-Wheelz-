@@ -255,7 +255,7 @@ static func menu_metrics(s: Vector2, z: float) -> Dictionary:
 
 ## Desktop / Web racing HUD in design pixels (see fitted_metrics for the viewport units). The approved desktop layout:
 ##   top left      track name, LAP x/3, lap time, three-segment lap progress
-##   top right     BANKED SCORE card, CAMERA, PAUSE
+##   top right     BANKED SCORE card; Web puts CAMERA and PAUSE underneath
 ##   bottom left   minimap
 ##   bottom right  analogue speedometer (digital speed + drift angle), strip reserved below it for the future NITRO bar
 ## The rects are shared with the separate mouse-action control layer (race_desktop_actions.gd).
@@ -266,12 +266,6 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     if profile == "web":
         edge = maxf(edge,16.0)  # extra browser-canvas inset
     var gap: float = 10.0
-    # --- top right: PAUSE | CAMERA | BANKED SCORE card (right to left)
-    var button_w: float = 104.0
-    var button_h: float = 44.0
-    var pause_r := Rect2(w-edge-button_w,edge,button_w,button_h)
-    var camera_w: float = 118.0
-    var camera_r := Rect2(pause_r.position.x-gap-camera_w,edge,camera_w,button_h)
     # --- top left: track card
     var header_w: float = clampf(w*0.20,250.0,350.0)
     var header_h: float = 106.0
@@ -286,18 +280,26 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var progress_r := Rect2(header.position.x+pad,header.end.y-13.0,inner_w,5.0)
     var bank_w: float = clampf(w*0.135,206.0,250.0)
     var bank_h: float = 76.0
-    var bank_r := Rect2(camera_r.position.x-gap-bank_w,edge,bank_w,bank_h)
-    # Narrow windows: the banked card moves to a second row under CAMERA / PAUSE.
-    if bank_r.position.x < header.end.x+gap:
-        bank_r.position = Vector2(w-edge-bank_w,edge+button_h+gap)
+    var bank_r := Rect2(w-edge-bank_w,edge,bank_w,bank_h)
+    var camera_r := Rect2()
+    var pause_r := Rect2()
+    if profile == "web":
+        var button_w: float = 104.0
+        var button_h: float = 44.0
+        var camera_w: float = 118.0
+        var row_y := bank_r.end.y+gap
+        pause_r = Rect2(bank_r.end.x-button_w,row_y,button_w,button_h)
+        camera_r = Rect2(pause_r.position.x-gap-camera_w,row_y,camera_w,button_h)
     var total_label_r := Rect2(bank_r.position.x+pad,bank_r.position.y+8.0,bank_w*0.55,16.0)
     var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*pad-total_label_r.size.x,16.0)
     var total_r := Rect2(bank_r.position.x+pad,bank_r.position.y+bank_h*0.275,bank_w-2.0*pad,bank_h*0.47)
     var chain_w: float = clampf(w*0.20,200.0,260.0)
     var chain_h: float = 58.0
     var chain_r := Rect2(w*0.5-chain_w*0.5,edge,chain_w,chain_h)
-    if chain_r.intersects(header.grow(gap)) or chain_r.intersects(bank_r.grow(gap)) or chain_r.intersects(camera_r.grow(gap)):
+    if chain_r.intersects(header.grow(gap)) or chain_r.intersects(bank_r.grow(gap)):
         chain_r.position.y = maxf(header.end.y,bank_r.end.y)+gap
+        if profile == "web" and chain_r.intersects(camera_r.merge(pause_r).grow(gap)):
+            chain_r.position.y = pause_r.end.y+gap
     # --- bottom left: minimap card
     var map_w: float = clampf(w*0.155,210.0,300.0)
     var map_h: float = map_w*0.70
