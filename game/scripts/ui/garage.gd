@@ -146,7 +146,13 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     var breadcrumb := "GARAGE  /  CAR SELECT"
     if creative_page != "":
         breadcrumb = "LIVERY EDITOR" if creative_page == "livery" else "TUNING & UPGRADES"
-    frame.add_child(UI.top_bar(L, _open_profile, breadcrumb if compact or creative_page != "" else "", creative_page == ""))
+    var top: Control = UI.top_bar(L, _open_profile, breadcrumb if compact or creative_page != "" else "", creative_page == "")
+    if compact and creative_page == "":
+        var links := _creative_links()
+        links.custom_minimum_size.x = 350.0 * u
+        top.add_child(links)
+        top.move_child(links, top.get_child_count() - 2)
+    frame.add_child(top)
     # ---- preview stage: title + live viewport + facts line
     var stage := UI.vbox(6.0*u,"Garage preview column")
     stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -254,7 +260,6 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
         var left := UI.vbox(12.0*u,"Garage controls")
         left.custom_minimum_size.x = 280.0*u
         left.add_child(livery)
-        left.add_child(_creative_links())
         left.add_child(UI.spacer())
         left.add_child(track_button)
         body.add_child(left)
@@ -337,12 +342,13 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
     inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(inspector)
     var rail: VBoxContainer
-    if compact:
+    var show_rail: bool = compact and (creative_page == "tuning" or L.size.x / ui_unit >= 1120.0)
+    if show_rail:
         rail = UI.vbox(10.0 * ui_unit, "Creative tools")
         rail.custom_minimum_size.x = 162.0 * ui_unit
     if creative_page == "livery":
         _build_livery(stage, inspector)
-        if compact:
+        if show_rail:
             rail.add_child(UI.caption("CUSTOMISE", L, "paint"))
             var presets := UI.button("PRESETS", _focus_presets, L, "NWSelected")
             rail.add_child(presets)
@@ -370,7 +376,8 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
     if compact:
         var main := UI.hbox(14.0 * ui_unit, "Creative body")
         main.size_flags_vertical = Control.SIZE_EXPAND_FILL
-        main.add_child(rail)
+        if show_rail:
+            main.add_child(rail)
         main.add_child(stage)
         scroll.custom_minimum_size.x = 340.0 * ui_unit
         main.add_child(scroll)

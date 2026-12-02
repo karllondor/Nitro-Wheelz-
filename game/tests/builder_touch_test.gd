@@ -77,13 +77,20 @@ func _checks(b: Node) -> String:
         return "A control takes touches in the map strip: %s" % who
     if not who_btn.begins_with("MOVE"):
         return "The MOVE button must take its own touches (got %s)" % who_btn
-    # DRAW mode: one finger in the strip starts a stroke.
+    # The layout owns the lower edge even when the fitted terrain stops before it.
+    # Find the nearest displayed buildable tile and exercise the same DRAW path.
     b.pan_mode = false
-    _touch(b,0,p,true)
+    var draw_position := p
+    for row in range(12):
+        draw_position = Vector2(mr.get_center().x, mr.end.y - (row + 1) * mr.size.y / 24.0)
+        var tile: Vector2i = b.pick(draw_position)
+        if b.grid.in_bounds(tile) and int(b.build_map[tile].state) < 2:
+            break
+    _touch(b,0,draw_position,true)
     var drew: bool = b.stroke_active
-    _touch(b,0,p,false)
+    _touch(b,0,draw_position,false)
     if not drew:
-        return "One finger in the strip above the buttons must draw in DRAW mode"
+        return "One finger on a visible terrain tile must start a stroke in DRAW mode"
     if b.grid.tile_count() > 0 and not b.undo_stack.is_empty():
         b._undo()
     # MOVE mode: the ground point under the finger stays under the finger.
