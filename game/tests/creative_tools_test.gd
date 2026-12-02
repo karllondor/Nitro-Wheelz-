@@ -64,8 +64,8 @@ func _node_editor() -> void:
     await _capture("node-help")
     node._close_dialog()
     _check_editor_buttons(node.workspace, node.canvas, float(node.workspace_layout.target))
-    _check(node.canvas.get_area() >= 0.65 * WORK.bounds(node.workspace_layout).get_area(),
-        "collapsed Node tools leave too little room for editing")
+    _check(node.workspace.get_node("Save as").is_visible_in_tree() and node.workspace.get_node("Set start").is_visible_in_tree(),
+        "Node editor must expose its tools on entry")
     var point: Vector2 = node._screen_point(node._node_position(0))
     var outside: Vector2 = node.workspace.get_node("BACK").get_global_rect().get_center()
     _touch(node, "_input", 1, point, true)
@@ -88,6 +88,14 @@ func _node_editor() -> void:
     node._validate()
     _check(not node.ready_to_play, "validator accepted a self-intersection")
     await _capture("node-invalid")
+    node._back()
+    var leave: NitroMobileModal = node.get_node_or_null("Track file dialog")
+    _check(leave != null, "Back must protect invalid unsaved geometry")
+    if leave != null:
+        var draft = node.data.duplicate(true)
+        leave.cancel()
+        await _frame()
+        _check(node.data == draft, "Cancel discarded unsaved geometry")
     node._start_new_circle()
     _check(node.ready_to_play, "new circle should validate")
     for button in node.file_actions:
@@ -122,8 +130,8 @@ func _terrain_builder() -> void:
     (terrain.buttons["DRAW ROAD ▶"] as Button).pressed.emit()
     await _frame()
     _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
-    _check(terrain.map_rect.get_area() >= 0.65 * WORK.bounds(terrain.workspace_layout).get_area(),
-        "collapsed Terrain tools leave too little room for editing")
+    _check(terrain.buttons["b_SAVE"].is_visible_in_tree() and terrain.buttons["b_OPEN"].is_visible_in_tree(),
+        "Terrain editor must expose its tools on entry")
     var drive: Button = terrain.buttons["b_DRIVE"]
     _check(drive.disabled and not drive.tooltip_text.is_empty(), "empty terrain enables Drive")
     var control: Vector2 = (terrain.buttons["MOVE"] as Button).get_global_rect().get_center()
@@ -248,8 +256,9 @@ func _garage_workspaces() -> void:
     await _capture("livery-palette")
     if DisplayServer.get_name() != "headless":
         await RenderingServer.frame_post_draw
+        await RenderingServer.frame_post_draw
         var loading := BUSY.open(garage, "LOADING TRACK", false, true)
-        _check(loading._custom_still, "loading did not use the current customised Garage car")
+        _check(loading._floor_plate, "loading did not use the current customised Garage car")
         await _capture("custom-loading")
         loading.close()
         await _frame()

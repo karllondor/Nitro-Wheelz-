@@ -24,8 +24,8 @@ func _run() -> void:
     root.add_child(menu)
     await process_frame
     var main: Array[String] = _names(menu)
-    if main != ["DRIVE","GARAGE","TRACKS","LOCAL MULTIPLAYER","TRACK BUILDER","SETTINGS"]:
-        _fail("Main navigation must be DRIFT NOW / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS, got "+str(main))
+    if main != ["DRIVE","PARK","GARAGE","LOCAL MULTIPLAYER","TRACK BUILDER","SETTINGS"]:
+        _fail("Main navigation must be DRIFT NOW / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS, got "+str(main))
         return
     var drift: Button = menu.find_child("DRIVE",true,false) as Button
     if drift == null or drift.text != "DRIFT NOW" or drift.theme_type_variation != "NWNavPrimary" or not drift.has_focus():
@@ -43,7 +43,8 @@ func _run() -> void:
         _fail("PARK must open the Park page")
         return
     menu.call("show_page","main")
-    (menu.find_child("TRACKS",true,false) as Button).pressed.emit()
+    (menu.find_child("DRIVE",true,false) as Button).pressed.emit()
+    (menu.find_child("Setup track",true,false) as Button).pressed.emit()
     if str(menu.get("page_name")) != "drive" or str(ProjectSettings.get_setting("nitro/track_return","")) != "setup":
         _fail("TRACKS must open the track list that returns to YOUR RACE")
         return
@@ -133,7 +134,7 @@ func _run() -> void:
         return
     menu.queue_free()
     await process_frame
-    print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
+    print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
     print("NOT RUN: thumb reach and readability on the owner's phone")
     quit(0)
 

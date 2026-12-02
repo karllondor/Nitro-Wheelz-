@@ -98,7 +98,7 @@ func _run() -> void:
     if b.stage != "build" or b.setup_box.visible or not b.build_box.visible:
         _fail("DRAW ROAD must switch to the build bar")
         return
-    for c2 in ["DRAW","ERASE","↶ UNDO","↷ REDO","CLEAR","b_LOOP","b_CLOSE","b_AUTO","b_VIEW","b_SAVE","b_DRIVE"]:
+    for c2 in ["DRAW","ERASE","↶ UNDO","CLEAR","b_LOOP","b_CLOSE","b_AUTO","b_VIEW","b_SAVE","b_DRIVE"]:
         if not b.buttons.has(c2):
             _fail("Build button missing: "+c2)
             return

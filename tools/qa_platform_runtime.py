@@ -195,10 +195,10 @@ def rear_lens_signal(image):
     return values
 
 
-def pink_fraction(image, box):
+def warm_selection_fraction(image, box):
     """Share of accent-filled pixels in `box`: the selected pause option is the only one drawn in the accent fill."""
     pixels = list(image.crop(box).convert("RGB").getdata())
-    return sum(1 for r, g, b in pixels if r > 45 and r > g + 25) / max(len(pixels), 1)
+    return sum(1 for r, g, b in pixels if r > 40 and r > g + 11 and g > b + 5) / max(len(pixels), 1)
 
 
 CAMERA_VIEWS = ("TOP-DOWN", "CHASE", "CHASE CLOSE")
@@ -436,7 +436,7 @@ class RuntimeChecks:
             if not list(text_points(now, "RESUME")):
                 self.pause()  # a queued click resumed the game under slow software frames
                 continue
-            shares = {name: pink_fraction(now, (hit[0][0] - 24, hit[0][1] - 6, hit[0][0] + 24, hit[0][1] + 6))
+            shares = {name: warm_selection_fraction(now, (hit[0][0] - 24, hit[0][1] - 6, hit[0][0] + 24, hit[0][1] + 6))
                       for name, hit in cells.items()}
             if shares[label] > .35 and all(share < .15 for name, share in shares.items() if name != label):
                 self.resume()
@@ -458,11 +458,13 @@ class RuntimeChecks:
         self.key("Enter")
         self.expect("NITRO WHEELZ PARK")
         self.capture("01b-main-menu")
-        # v0.1.65 UI/UX 2.0: the main menu's primary action reads DRIFT NOW (YOUR RACE keeps its DRIVE button)
-        self.go("DRIFT NOW", "YOUR RACE")
-        self.capture("02-race-setup")
+        # Freestyle is distinct from the tutorial Park.
+        self.go("DRIFT NOW", "FREESTYLE")
+        setup = self.capture("02-race-setup")
         self.expect("GOLDEN HOUR")
-        self.go("DRIVE", "LAP")
+        # The car name also contains DRIFT. Only the footer launches a session.
+        width, height = setup.size
+        self.go("DRIFT", "LAP", area=(width // 2, int(height * .82), width, height))
         start = self.capture("03-circuit-top-down")
         self.key("w", 1.65)
         moved = self.capture("04-keyboard-throttle")
@@ -518,7 +520,7 @@ class RuntimeChecks:
         return deltas
 
     def park(self):
-        self.go("NITRO WHEELZ PARK", "FREE DRIVE")
+        self.go("DRIFT PARK", "FREE DRIVE")
         self.go("FREE DRIVE", "CAMERA")
         deltas = self.cycle_cameras()
         delta = deltas["TOP-DOWN>CHASE"]

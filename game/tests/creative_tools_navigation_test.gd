@@ -96,7 +96,7 @@ func _run() -> void:
     if focused == null or focused == add or not current_scene.workspace.is_ancestor_of(focused):
         _fail("Directional focus did not move between Node Editor tools")
         return
-    if not await _click("FILES") or not await _click("Save as"):
+    if not await _click("Save as"):
         return
     if current_scene.name_input == null:
         _fail("Save As did not open the in-game name field")
@@ -129,7 +129,10 @@ func _run() -> void:
         return
     if not await _click("BACK") or not await _scene("res://scenes/boot.tscn"):
         return
-    if not await _click("TRACK BUILDER") or not await _click("Terrain builder"):
+    if current_scene.page_name != "build":
+        _fail("Node Editor Back did not restore Track Builder")
+        return
+    if not await _click("Terrain builder"):
         return
     if not await _scene("res://scenes/terrain_builder.tscn"):
         return

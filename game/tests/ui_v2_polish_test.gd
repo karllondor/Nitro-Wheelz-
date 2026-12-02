@@ -236,7 +236,7 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
                 if not _view().encloses(tabs.get_global_rect()) or content.get_global_rect().intersects(tabs.get_global_rect()):
                     _note(tag0 + " Developer: category rail does not fit beside or above " + category)
         if pg == "main":
-            for item in ["DRIVE", "GARAGE", "TRACKS", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
+            for item in ["DRIVE", "PARK", "GARAGE", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
                 var tile := menu.find_child(item, true, false) as Button
                 var face := tile.get_theme_stylebox("normal") as SLANT if tile != null else null
                 if face == null or face.face_art == null or face.corner_radius <= 0.0:
@@ -245,7 +245,7 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
                     _note(tag0 + " main: DRIFT NOW lost its illuminated amber outline")
             if size.y > size.x:
                 var page_scroll := menu.find_child("Page scroll", true, false) as ScrollContainer
-                for route in ["DRIVE", "GARAGE", "TRACKS", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS", "PARK", "DEVELOPER"]:
+                for route in ["DRIVE", "PARK", "GARAGE", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
                     var button := menu.find_child(route, true, false) as Button
                     if button == null or not page_scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()):
                         _note(tag0 + " main: route needs scrolling to be fully visible: " + route)

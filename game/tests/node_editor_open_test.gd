@@ -315,28 +315,39 @@ func _run() -> void:
         return
     # ---- layout: the workspace owns the tools, distinct from the interactive canvas
     var view: Vector2 = editor.get_viewport_rect().size
-    var seen := {}
-    for section in ["", "ROUTE", "FILES", "DETAILS"]:
-        if section != "":
-            (editor.workspace.get_node("Node properties" if section == "DETAILS" else section) as Button).pressed.emit()
-            await process_frame
-        var occupied := [editor.canvas, editor.message_label.get_global_rect()]
-        for button: Button in editor.workspace.find_children("*", "Button", true, false):
-            if not button.is_visible_in_tree():
-                continue
-            var rect := button.get_global_rect()
-            if not Rect2(Vector2.ZERO, view).encloses(rect) or rect.size.y < editor.workspace_layout.target - 1:
-                _fail("Off-screen or undersized control: " + button.text)
+    var canvas: Rect2 = editor.get("canvas")
+    var label: Label = editor.get("message_label")
+    var rects: Array = []
+    var workspace: Control = editor.get("workspace")
+    var minimum: float = float(editor.get("workspace_layout").target)
+    for b in workspace.find_children("*","Button",true,false):
+        var bb: Button = b
+        if not bb.is_visible_in_tree():
+            continue
+        var r := bb.get_global_rect()
+        rects.append([bb.text,r])
+    if rects.size() < 11:
+        _fail("expected the editor workspace actions, got %d" % rects.size())
+        return
+    for i in range(rects.size()):
+        var ri: Rect2 = rects[i][1]
+        if ri.position.x < 0.0 or ri.end.x > view.x or ri.end.y > view.y or ri.size.y < minimum - 1.0:
+            _fail("button '%s' off screen or too small" % str(rects[i][0]))
+            return
+        if ri.intersects(label.get_global_rect()) or ri.intersects(canvas):
+            _fail("button '%s' overlaps the validation line or the map" % str(rects[i][0]))
+            return
+        for j in range(i+1,rects.size()):
+            if ri.intersects(rects[j][1]):
+                _fail("buttons '%s' and '%s' overlap" % [str(rects[i][0]),str(rects[j][0])])
                 return
-            for other: Rect2 in occupied:
-                if rect.intersects(other):
-                    _fail("Overlapping control: " + button.text)
-                    return
-            occupied.append(rect)
-            seen[button.text] = true
-    for caption in ["SET START", "REVERSE", "OPEN", "SAVE AS", "NEW", "BACK", "DRIVE", "ADD NODE", "DELETE NODE", "SMOOTH"]:
-        if not seen.has(caption):
-            _fail("Missing tool: " + caption)
+    for caption in ["SET START","REVERSE","OPEN...","SAVE AS...","START NEW","BACK","DRIVE","ADD NODE","DELETE NODE","AUTO-SMOOTH"]:
+        var seen: bool = false
+        for r2 in rects:
+            if str(r2[0]).ends_with(caption):
+                seen = true
+        if not seen:
+            _fail("missing button "+caption)
             return
     editor.queue_free()
     await process_frame
