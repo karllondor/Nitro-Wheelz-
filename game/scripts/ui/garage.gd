@@ -18,6 +18,15 @@ const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
+const TUNING = preload("res://scripts/ui/v2/creative/tuning_panel.gd")
+const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
+var creative_page: String = ""
+var tuning_category: String = "differential"
+var creative_inspector: Label
+var comparison_holder: VBoxContainer
+var tuning_categories: Dictionary = {}
+var creative_back: Button
+var preview_pointer: int = -1
 var preview: SubViewport
 var car: Node3D
 var turntable: Node3D
@@ -29,7 +38,7 @@ var dragging: bool = false
 var paint_buttons: Dictionary = {}
 var cosmetic_buttons: Dictionary = {}
 ## v0.1.52 (issue #65): the paint palette of the selected car as colour swatches (tap = choose that paint).
-var swatch_row: HBoxContainer
+var swatch_row: Container
 var swatch_note: Label
 var _swatch_variant: String = ""
 var title_label: Label
@@ -89,6 +98,7 @@ func _relayout() -> void:
         return
     var keep_display: SubViewportContainer = display
     keep_display.get_parent().remove_child(keep_display)
+    _layout_root.hide()
     _layout_root.queue_free()
     _layout_root = null
     _build_ui(keep_display)
@@ -108,6 +118,12 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     theme = THEME_V2.build(u,not compact)
     paint_buttons.clear()
     cosmetic_buttons.clear()
+    swatch_row = null
+    swatch_note = null
+    _stats_box = null
+    creative_inspector = null
+    comparison_holder = null
+    tuning_categories.clear()
     _swatch_variant = ""
     _swatch_side = (34.0 if compact else 64.0)*u
     var root := Control.new()
@@ -116,7 +132,8 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
     _layout_root = root
-    root.add_child(BACKDROP.new("garage" if compact else "mobile"))
+    var backdrop_style: String = "garage" if compact else ("mobile" if creative_page == "" else "mobile_plain")
+    root.add_child(BACKDROP.new(backdrop_style))
     var margin := MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
@@ -126,7 +143,10 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     root.add_child(margin)
     var frame := UI.vbox((12.0 if compact else 16.0)*u,"Garage frame")
     margin.add_child(frame)
-    frame.add_child(UI.top_bar(L,_open_profile,"GARAGE  /  CAR SELECT" if compact else ""))
+    var breadcrumb := "GARAGE  /  CAR SELECT"
+    if creative_page != "":
+        breadcrumb = "LIVERY EDITOR" if creative_page == "livery" else "TUNING & UPGRADES"
+    frame.add_child(UI.top_bar(L, _open_profile, breadcrumb if compact or creative_page != "" else "", creative_page == ""))
     # ---- preview stage: title + live viewport + facts line
     var stage := UI.vbox(6.0*u,"Garage preview column")
     stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -178,6 +198,11 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     drag_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
     facts_row.add_child(info_label)
     facts_row.add_child(drag_hint)
+    if creative_page != "":
+        _build_creative(frame, stage, card, facts_row)
+        _set_status()
+        _focus_creative.call_deferred()
+        return
     # ---- livery (presets of the selected car, Signature reset)
     var livery: PanelContainer = UI.card("LIVERY  •  PRESETS",L,"paint","NWGlass","Livery panel")
     var lb: VBoxContainer = UI.body(livery)
@@ -229,6 +254,7 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
         var left := UI.vbox(12.0*u,"Garage controls")
         left.custom_minimum_size.x = 280.0*u
         left.add_child(livery)
+        left.add_child(_creative_links())
         left.add_child(UI.spacer())
         left.add_child(track_button)
         body.add_child(left)
@@ -267,12 +293,182 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
         col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         scroll.add_child(col)
         col.add_child(cars)
+        col.add_child(_creative_links())
         col.add_child(livery)
         col.add_child(stats)
         col.add_child(track_button)
         frame.add_child(foot)
     _set_status()
     _focus_selected.call_deferred()
+
+func _creative_links() -> Control:
+    var row := UI.hbox(10.0 * ui_unit, "Creative workspaces")
+    for entry in [["LIVERY EDITOR", "livery"], ["TUNING & UPGRADES", "tuning"]]:
+        var target: String = entry[1]
+        var button := UI.button(entry[0], _open_creative.bind(target), L, "NWTab")
+        button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        button.add_theme_font_size_override("font_size", roundi((15.0 if compact else 24.0) * ui_unit))
+        row.add_child(button)
+    return row
+
+func _open_creative(page: String) -> void:
+    creative_page = page
+    dragging = false
+    preview_pointer = -1
+    _relayout()
+
+func _focus_creative() -> void:
+    if creative_page != "" and is_instance_valid(creative_back):
+        creative_back.grab_focus()
+
+func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelContainer, facts: VBoxContainer) -> void:
+    var mobile: bool = not compact
+    stage.add_child(title_label)
+    stage.add_child(version_label)
+    stage.add_child(card)
+    stage.add_child(facts)
+    card.custom_minimum_size.y = ((380.0 if creative_page == "livery" else 320.0) if mobile else 240.0) * ui_unit
+    var scroll := TOUCH_SCROLL.new()
+    scroll.name = "Creative inspector scroll"
+    scroll.unit = ui_unit
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    var inspector := UI.vbox(12.0 * ui_unit, "Creative inspector")
+    inspector.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    scroll.add_child(inspector)
+    var rail: VBoxContainer
+    if compact:
+        rail = UI.vbox(10.0 * ui_unit, "Creative tools")
+        rail.custom_minimum_size.x = 162.0 * ui_unit
+    if creative_page == "livery":
+        _build_livery(stage, inspector)
+        if compact:
+            rail.add_child(UI.caption("CUSTOMISE", L, "paint"))
+            var presets := UI.button("PRESETS", _focus_presets, L, "NWSelected")
+            rail.add_child(presets)
+    else:
+        var categories: BoxContainer = UI.hbox(10.0 * ui_unit) if mobile else rail
+        categories.name = "Tuning categories"
+        if compact:
+            rail.add_child(UI.caption("SYSTEMS", L, "wrench"))
+        for spec in [["DIFFERENTIAL", "differential"], ["STEERING", "steering"]]:
+            var key: String = spec[1]
+            var control := UI.button(spec[0], _choose_tuning_category.bind(key), L, "NWTab")
+            control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            control.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            tuning_categories[key] = control
+            categories.add_child(control)
+        if mobile:
+            inspector.add_child(categories)
+        comparison_holder = UI.vbox(0.0, "Tuning comparison")
+        inspector.add_child(comparison_holder)
+        if mobile:
+            inspector.add_child(TUNING.profile(active_variant, L))
+        else:
+            stage.add_child(TUNING.profile(active_variant, L))
+        _choose_tuning_category(tuning_category)
+    if compact:
+        var main := UI.hbox(14.0 * ui_unit, "Creative body")
+        main.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        main.add_child(rail)
+        main.add_child(stage)
+        scroll.custom_minimum_size.x = 340.0 * ui_unit
+        main.add_child(scroll)
+        frame.add_child(main)
+    else:
+        stage.size_flags_vertical = Control.SIZE_FILL
+        frame.add_child(stage)
+        frame.add_child(scroll)
+    var footer := UI.hbox(14.0 * ui_unit, "Creative footer")
+    creative_back = UI.button("GARAGE", _back, L, "", "back", "Creative back")
+    creative_back.set_meta("nw_back", true)
+    footer.add_child(creative_back)
+    if compact:
+        footer.add_child(UI.spacer(false))
+    else:
+        creative_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    if creative_page == "tuning":
+        var unavailable := UI.button("APPLY", Callable(), L, "", "", "Tuning apply")
+        unavailable.disabled = true
+        unavailable.tooltip_text = "Upgrade installation is unavailable."
+        if mobile:
+            unavailable.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        footer.add_child(unavailable)
+        var drive := UI.button("TEST DRIVE", _drive, L, "NWPrimary", "flag", "Tuning test drive")
+        if mobile:
+            drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        footer.add_child(drive)
+    frame.add_child(footer)
+
+func _focus_presets() -> void:
+    var first := UI.first_focusable(swatch_row)
+    if first != null:
+        first.grab_focus()
+
+func _build_livery(stage: VBoxContainer, inspector: VBoxContainer) -> void:
+    var palette := UI.card("PAINT PRESETS", L, "paint", "NWGlass")
+    var options := UI.body(palette)
+    swatch_row = GridContainer.new()
+    swatch_row.name = "Livery paint swatches"
+    swatch_row.columns = 3 if compact else 2
+    swatch_row.add_theme_constant_override("h_separation", roundi(10.0 * ui_unit))
+    swatch_row.add_theme_constant_override("v_separation", roundi(8.0 * ui_unit))
+    options.add_child(swatch_row)
+    swatch_note = UI.label("", "NWMuted", true)
+    options.add_child(swatch_note)
+    if compact:
+        stage.add_child(palette)
+    else:
+        inspector.add_child(palette)
+    var details := UI.card("CURRENT PRESET", L, "paint", "NWGlass")
+    var body := UI.body(details)
+    creative_inspector = UI.label("", "NWBody", true)
+    creative_inspector.name = "Livery selection"
+    body.add_child(creative_inspector)
+    cosmetic_buttons["wheels"] = _garage_button(body, "WHEELS", _next_wheels, "Creative wheels", "wheel")
+    cosmetic_buttons["signature"] = _garage_button(body, "SIGNATURE RESET", _signature, "Creative signature", "restart")
+    body.add_child(UI.label("Paint and wheel presets save immediately for this car.", "NWMuted", true))
+    inspector.add_child(details)
+
+func _choose_tuning_category(key: String) -> void:
+    tuning_category = key
+    for id in tuning_categories.keys():
+        (tuning_categories[id] as Button).theme_type_variation = "NWTabOn" if id == key else "NWTab"
+    for child in comparison_holder.get_children():
+        comparison_holder.remove_child(child)
+        child.queue_free()
+    comparison_holder.add_child(TUNING.comparison(active_variant, L, key))
+
+func _build_livery_swatches(presets: Array, current: int) -> void:
+    if _swatch_variant != active_variant or swatch_row.get_child_count() != presets.size():
+        _swatch_variant = active_variant
+        for child in swatch_row.get_children():
+            swatch_row.remove_child(child)
+            child.queue_free()
+        for i in range(presets.size()):
+            var preset: Dictionary = presets[i]
+            var item := UI.button(str(preset.name), _choose_paint.bind(i), L, "", "", "Livery preset %d" % i)
+            item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            item.add_theme_font_size_override("font_size", roundi((16.0 if compact else 22.0) * ui_unit))
+            item.icon = _paint_chip(preset)
+            item.add_theme_constant_override("icon_max_width", roundi((24.0 if compact else 32.0) * ui_unit))
+            swatch_row.add_child(item)
+    for i in range(swatch_row.get_child_count()):
+        var item := swatch_row.get_child(i) as Button
+        item.theme_type_variation = "NWSelected" if i == current else ""
+        item.tooltip_text = "%s • %s" % [str(presets[i].name), str(presets[i].get("finish", "")).capitalize()]
+    swatch_row.visible = not presets.is_empty()
+    swatch_note.visible = presets.is_empty()
+    swatch_note.text = "This car has its factory paint only."
+
+static func _paint_chip(preset: Dictionary) -> Texture2D:
+    var image := Image.create(32, 20, false, Image.FORMAT_RGB8)
+    image.fill(Color.html(str(preset.hex)) if Color.html_is_valid(str(preset.hex)) else Color.GRAY)
+    if str(preset.get("livery_id", "clean")) == "stripes":
+        image.fill_rect(Rect2i(10, 0, 4, 20), T.TEXT)
+        image.fill_rect(Rect2i(17, 0, 4, 20), T.TEXT)
+    return ImageTexture.create_from_image(image)
 
 func _focus_selected() -> void:
     # keyboard / controller focus on the selected car (desktop); a phone opens at the top of its control list
@@ -539,18 +735,24 @@ func _process(delta: float) -> void:
     _frame_camera(1.0-exp(-2.5*delta))
 
 func _input(event: InputEvent) -> void:
-    # Drag anywhere over the card to spin the car.
-    if display == null:
+    if display == null or not display.is_visible_in_tree():
         return
-    var inside: bool = false
-    if event is InputEventScreenTouch or event is InputEventMouseButton:
-        var pos: Vector2 = event.position
-        inside = display.get_global_rect().has_point(pos)
-        dragging = event.pressed and inside
-    elif dragging and event is InputEventScreenDrag:
-        turntable.rotation.y += (event as InputEventScreenDrag).relative.x*0.008
-    elif dragging and event is InputEventMouseMotion:
-        turntable.rotation.y += (event as InputEventMouseMotion).relative.x*0.008
+    if event is InputEventScreenTouch:
+        _preview_press(event.index, event.position, event.pressed)
+    elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
+        _preview_press(-2, event.position, event.pressed)
+    elif event is InputEventScreenDrag and dragging and preview_pointer == event.index:
+        turntable.rotation.y += event.relative.x * 0.008
+    elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and dragging and preview_pointer == -2:
+        turntable.rotation.y += event.relative.x * 0.008
+
+func _preview_press(index: int, position: Vector2, pressed: bool) -> void:
+    if pressed and not dragging and display.get_global_rect().has_point(position):
+        preview_pointer = index
+        dragging = true
+    elif not pressed and preview_pointer == index:
+        preview_pointer = -1
+        dragging = false
 
 func _choose_red() -> void:
     _choose("red")
@@ -570,6 +772,13 @@ func _goto(scene: String) -> void:
 
 ## BACK returns to where the garage was opened from (main menu or RACE SETUP).
 func _back() -> void:
+    if creative_page != "":
+        var last: String = creative_page
+        _open_creative("")
+        var route: Button = _layout_root.find_child("LIVERY EDITOR" if last == "livery" else "TUNING & UPGRADES", true, false)
+        if route != null:
+            route.grab_focus.call_deferred()
+        return
     var from_page: String = str(ProjectSettings.get_setting("nitro/garage_return","main"))
     ProjectSettings.set_setting("nitro/garage_return","main")
     ProjectSettings.set_setting("nitro/boot_page",from_page)
@@ -596,11 +805,22 @@ func _set_status() -> void:
         var choice: Dictionary = COSMETICS.current(active_variant,prof)
         version_label.text = "%s  •  %s  •  %s" % [COSMETICS.paint_name(choice,prof),
             COSMETICS.wheel_name(choice)+" WHEELS","ORIGINAL" if COSMETICS.is_signature(choice,prof) else "CUSTOM"]
-        cosmetic_buttons["paint"].text = "PAINT: "+COSMETICS.paint_name(choice,prof)
-        cosmetic_buttons["wheels"].text = "WHEELS: "+COSMETICS.wheel_name(choice)
+        if cosmetic_buttons.has("paint"):
+            cosmetic_buttons["paint"].text = "PAINT: " + COSMETICS.paint_name(choice, prof)
+        if cosmetic_buttons.has("wheels"):
+            cosmetic_buttons["wheels"].text = "WHEELS: " + COSMETICS.wheel_name(choice)
+        if creative_inspector != null:
+            creative_inspector.text = "%s\n%s finish  •  %s wheels\n%s wheel finish  •  %s" % [
+                COSMETICS.paint_name(choice, prof), str(choice.get("paint_finish", "")).capitalize(),
+                COSMETICS.wheel_name(choice), str(choice.get("wheel_finish", "")).capitalize(),
+                "Signature" if COSMETICS.is_signature(choice, prof) else "Custom preset"]
     else:
-        cosmetic_buttons["paint"].text = "PAINT: ORIGINAL"
-        cosmetic_buttons["wheels"].text = "WHEELS: ORIGINAL"
+        if cosmetic_buttons.has("paint"):
+            cosmetic_buttons["paint"].text = "PAINT: ORIGINAL"
+        if cosmetic_buttons.has("wheels"):
+            cosmetic_buttons["wheels"].text = "WHEELS: ORIGINAL"
+        if creative_inspector != null:
+            creative_inspector.text = "Factory paint and wheels"
     _build_swatches(prof,factory)
     for key in cosmetic_buttons.keys():
         cosmetic_buttons[key].disabled = not factory
@@ -625,6 +845,9 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
         return
     var list: Array = COSMETICS.paints(prof) if factory else []
     var current: int = COSMETICS.paint_index(COSMETICS.current(active_variant,prof),prof) if factory else -1
+    if creative_page == "livery":
+        _build_livery_swatches(list, current)
+        return
     if _swatch_variant != active_variant or swatch_row.get_child_count() != list.size():
         _swatch_variant = active_variant
         for c in swatch_row.get_children():
