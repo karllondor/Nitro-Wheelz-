@@ -1,0 +1,12 @@
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/workspaces.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/workspaces.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/workspaces.log:OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/workspaces.log:PASS: Garage palette, fixed preview, drag return and read-only tuning at (720, 1280)
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:Creative back minimum=(371.0, 156.4062) rect=[P: (43.0, 2008.0), S: (1194.0, 157.0)]
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:Creative back minimum=(371.0, 156.4062) rect=[P: (43.0, 2008.0), S: (1194.0, 157.0)]
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:Reflection alpha extent=[P: (64, 0), S: (476, 141)] texture=(579, 320) bufferMode=1
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/720x1280/menu.log:ERROR: 2 resources still in use at exit (run with --verbose for details).
