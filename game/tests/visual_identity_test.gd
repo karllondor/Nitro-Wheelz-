@@ -223,7 +223,7 @@ func _run() -> void:
     if anchor.y >= 1650.0 or anchor.y <= Rect2(ms["score"]).end.y:
         _fail("Scoring callouts must pop above the car, below the live chain")
         return
-    # Minimap: dot always on the centreline; long side laid horizontally.
+    # Minimap: marker on the centreline and elongated course fitted inside the round overview.
     var tall := PackedVector2Array()
     for k in range(200):
         var ang: float = TAU*float(k)/200.0
@@ -237,15 +237,16 @@ func _run() -> void:
         if nearest > 3.2:
             _fail("Minimap dot left the white line at progress %.3f" % f)
             return
-    var map_rect := Rect2(0,0,360,160)
+    var map_rect := Rect2(0,0,176,176)
     probe._rebuild_outline(map_rect)
-    var lo := Vector2(INF,INF)
-    var hi := Vector2(-INF,-INF)
+    var radius := map_rect.size.x*0.49
+    var outermost := 0.0
+    var long_axis := probe._map_point(tall[50],map_rect).distance_to(probe._map_point(tall[150],map_rect))
+    var short_axis := probe._map_point(tall[0],map_rect).distance_to(probe._map_point(tall[100],map_rect))
     for q in probe._outline_cache:
-        lo = Vector2(minf(lo.x,q.x),minf(lo.y,q.y))
-        hi = Vector2(maxf(hi.x,q.x),maxf(hi.y,q.y))
-    if (hi-lo).x < (hi-lo).y*2.0:
-        _fail("A tall track must be turned so its long side is horizontal")
+        outermost = maxf(outermost,q.distance_to(map_rect.get_center()))
+    if outermost > radius or outermost < radius*0.65 or long_axis < short_axis*2.0:
+        _fail("Round minimap must frame the entire elongated course at a readable size")
         return
     probe.lap = 2
     probe.lap_limit = 3
@@ -259,7 +260,7 @@ func _run() -> void:
     if STYLE.text_width("SHIN-KAWA 02:00.81",30.0) < 50.0:
         _fail("Exo 2 HUD font did not load")
         return
-    print("PASS: die-cast car proportions/styles, RYU-32 coupe, x1.15 race car, sky + cloud shadows, seamless kerbs, scenery clearance, HUD v3 layout (camera keep-out, chase in header), minimap orientation + on-line dot, touch agreement, chase-score pill, OFL font")
+    print("PASS: die-cast car proportions/styles, RYU-32 coupe, x1.15 race car, sky + cloud shadows, seamless kerbs, scenery clearance, HUD v3 layout (camera keep-out, chase in header), round overview framing and centreline marker, touch agreement, chase-score pill, OFL font")
     print("NOT RUN: on-device look, GPU cost of scenery/smoke on Android, human comparison with approved reference")
     quit(0)
 

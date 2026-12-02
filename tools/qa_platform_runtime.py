@@ -522,12 +522,21 @@ class RuntimeChecks:
                 self.action(camera=True)
             else:
                 self.key("c")
-            frame = self.capture(label)
             previous = order[-1] if order else "TOP-DOWN"
-            change = image_delta(views[previous], frame, foreground(frame))
-            assert change > 8, f"{trigger} {expected} did not change the Park view from {previous}: {change}"
-            saved = self.camera_mode()
-            assert saved in (None, CAMERA_VIEWS.index(expected)), f"{expected}: camera preference holds {saved}"
+            # A low-FPS compositor may still show the frame from before C.
+            # Observe the single input until both the new frame and mode arrive.
+            deadline = time.monotonic() + 6
+            while True:
+                frame = self.capture()
+                change = image_delta(views[previous], frame, foreground(frame))
+                saved = self.camera_mode()
+                if change > 8 and saved in (None, CAMERA_VIEWS.index(expected)):
+                    break
+                if time.monotonic() >= deadline:
+                    frame.save(self.output / (label + "-failure.png"))
+                    raise AssertionError(f"{trigger} {previous} to {expected}: frame delta {change}, saved mode {saved}")
+                time.sleep(.1)
+            frame.save(self.output / (label + ".png"))
             deltas[f"{previous}>{expected}"] = round(change, 2)
             views.setdefault(expected, frame)
             order.append(expected)

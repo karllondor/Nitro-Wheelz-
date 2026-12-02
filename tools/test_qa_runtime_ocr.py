@@ -103,6 +103,44 @@ class LayoutMetricTests(unittest.TestCase):
             self.assertIn(line, source, f"hud_style.gd changed: {line}")
 
 
+class CameraFramesTests(unittest.TestCase):
+    def test_one_input_per_view_even_when_the_first_frame_is_stale(self):
+        class Driver:
+            mode = 0
+            shown = 0
+            presses = 0
+            def image(self):
+                frame = Image.new("RGB", (100, 72), (self.shown * 95,) * 3)
+                self.shown = self.mode
+                return frame
+
+            def key(self, name, down):
+                if down:
+                    self.presses += 1
+                    self.mode = (self.mode + 1) % 3
+
+            def camera_mode(self):
+                return self.mode
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"):
+            driver = Driver()
+            qa.RuntimeChecks(driver, Path(directory), "pc").cycle_cameras()
+            self.assertEqual(driver.presses, 6)
+
+    def test_unchanged_view_still_fails(self):
+        class Driver:
+            def image(self):
+                return Image.new("RGB", (100, 72))
+
+            def key(self, name, down):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"), \
+                patch.object(qa.time, "monotonic", side_effect=[0, 8]):
+            with self.assertRaisesRegex(AssertionError, "frame delta 0"):
+                qa.RuntimeChecks(Driver(), Path(directory), "pc").cycle_cameras()
+
+
 class ConfirmationTests(unittest.TestCase):
     """Two-press UI contract with dropped input and a real expiry deadline.
 
