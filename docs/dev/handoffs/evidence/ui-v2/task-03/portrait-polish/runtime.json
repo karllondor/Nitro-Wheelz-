@@ -1,0 +1,452 @@
+{
+  "runtime": "Godot 4.7.2.stable.official.ed1daf0bf, Linux X11, Mesa llvmpipe LLVM 19.1.7 (software OpenGL Compatibility)",
+  "capture_revision": "c089140f2a8f115262b0625cd0943b6a532bea85",
+  "platform_capture_test_revision": "19df40e93622352fbcd78b9f3592939209464adf",
+  "previous_review": "2bb33167acd3247469b75abcc1389ca439811962",
+  "design_revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+  "reference_comparisons": {
+    "mobile": {
+      "ref": "mobile-chase-hud-portrait.png",
+      "reference_source_sha256": "58970e1df900c34819075f1a01bcb62e20eafee01072e4167df6b1daf3f24e47",
+      "capture_source_sha256": "d7a502d3baed5a6ed5df3979d4bda1f6bee033c89ed7b76fb2e445ebf056e68a"
+    },
+    "pc": {
+      "ref": "pc-chase-hud.png",
+      "reference_source_sha256": "b0b89aa884383e5cb322ac607c7b8185e9f5a62d263ca2bac25b820a940c1c96",
+      "capture_source_sha256": "5e386bd6b81528924968108fb750387d791df89aafe97ef645bb11492513c115"
+    }
+  },
+  "profiles": {
+    "mobile": "Simulated portrait viewport; no physical handset. Section of upcoming road with pitched perspective.",
+    "pc": "Full course in pitched perspective",
+    "web": "Full course in pitched perspective. Exported WASM tested in Chromium."
+  },
+  "capture_frames": [
+    "FRAME mobile-chase.png map [P: (16.64, 207.36), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-top-down.png map [P: (16.64, 207.36), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-chase-close.png map [P: (16.64, 207.36), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase.png map [P: (16.64, 306.8912), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-top-down.png map [P: (16.64, 306.8912), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase-close.png map [P: (16.64, 306.8912), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-top-down.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase-close.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-top-down.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase-close.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)"
+  ],
+  "track_matrix": [
+    {
+      "track": "benchmark_oval",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "track": "benchmark_sweepers",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "track": "driftwood_circuit",
+      "closed": true,
+      "vertices": 576
+    },
+    {
+      "track": "event_workshop_29",
+      "closed": false,
+      "vertices": 349
+    },
+    {
+      "track": "fuji_speedway_short",
+      "closed": true,
+      "vertices": 816
+    },
+    {
+      "track": "shin_kawa_full_circuit",
+      "closed": true,
+      "vertices": 336
+    },
+    {
+      "track": "shin_kawa_v2",
+      "closed": true,
+      "vertices": 228
+    },
+    {
+      "track": "testandori_raceway",
+      "closed": true,
+      "vertices": 852
+    },
+    {
+      "track": "route_7",
+      "closed": false,
+      "vertices": 433
+    }
+  ],
+  "track_matrix_checks": {
+    "both_profiles": true,
+    "progress": [
+      0,
+      0.002,
+      0.19,
+      0.53,
+      0.998,
+      1,
+      0.36
+    ],
+    "park": "Park tested in both profiles; race-only map hidden",
+    "custom_track": "route_7 generated through editor terrain provider, saved as JSON, loaded by production race"
+  },
+  "tests": {
+    "capture": "PASS production capture",
+    "atlas": "PASS: projected overview/pursuit on 10 loaded tracks, gate topology, headings and Park visibility",
+    "marker": "PASS: pitched map, projected yaw and compass, real timing gates, open endpoints and cursor pixels",
+    "route": "PASS: open-route minimap - no closing segment (outline ends on the last real point), progress clamped 0..1 and always on the real polyline, distinct START / FINISH markers, outline cache rebuilds on topology change; circuits keep their periodic behaviour; a real generated route and a real circuit feed the HUD the right topology and the dot follows the road",
+    "layout": "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "desktop": "PASS: desktop/Web HUD layout on 11 real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score TR, Web actions below / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, Web clicks and native C/Esc, no PC mouse targets, Android layout byte-identical to v0.1.62",
+    "states": "PASS: race, driving model, scorer, open route and Park state captures",
+    "lan": "PASS: shared countdown, neutral race timer, drive after GO and shared restart",
+    "touch": "PASS: viewport capture, geometry and independent touch sequences",
+    "browser": "PASS: Web score and active Camera/Pause below it at 1280x720 and 800x600"
+  },
+  "negative_controls": {
+    "clip": [
+      "FAIL: pc (800, 600) clipped header",
+      "FAIL: pc (1280, 720) clipped header"
+    ],
+    "semantic": [
+      "FAIL: wrong scoring colour: TRANSITION  +0.25x"
+    ]
+  },
+  "touch": {
+    "target_rects": "Matched geometry on all five sizes against 650760cd585efb0309b6bcb65b61f2440a2524ef",
+    "transitions": 55,
+    "protected_methods_identical": 7,
+    "cap_centre_x_sample_px": [
+      646,
+      650
+    ],
+    "cap_first_coloured_row_idle_px": 620,
+    "cap_first_coloured_row_pressed_px": 643,
+    "travel_px_measured": 23,
+    "travel_fraction_specified": 0.06
+  },
+  "web_browser": {
+    "browser": "156.0.8078.79",
+    "rects_clicked": [
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "camera",
+        "rect": [
+          1061.4,
+          90.1,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "pause",
+        "rect": [
+          1174.1,
+          90.1,
+          91.5,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "camera",
+        "rect": [
+          581.8,
+          89.8,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "pause",
+        "rect": [
+          694.4,
+          89.8,
+          91.5,
+          38.7
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "performance": {
+    "before": {
+      "pc_chase": {
+        "frames_ms": [
+          170.515,
+          146.314,
+          136.088,
+          157.269,
+          144.305,
+          157.801,
+          150.147,
+          159.947,
+          146.485,
+          157.094,
+          196.831,
+          149.428,
+          149.018,
+          164.875,
+          148.165,
+          148.356,
+          167.555,
+          144.421,
+          147.941,
+          143.028,
+          145.921,
+          142.552,
+          141.935,
+          132.289,
+          145.373,
+          138.907,
+          141.836,
+          149.123,
+          145.352,
+          141.041,
+          131.192,
+          144.61,
+          142.099,
+          145.832,
+          143.14,
+          141.089,
+          144.22,
+          145.002,
+          171.588,
+          139.513,
+          150.075,
+          167.078,
+          156.991,
+          154.759,
+          170.884,
+          153.53,
+          159.684,
+          165.216,
+          158.001,
+          143.701,
+          145.209,
+          150.836,
+          147.296,
+          141.793,
+          148.256,
+          141.101,
+          141.017,
+          150.045,
+          141.553,
+          143.619,
+          145.017,
+          148.356,
+          147.234,
+          154.421,
+          144.146,
+          184.286,
+          152.935,
+          146.416,
+          142.382,
+          149.693,
+          145.609,
+          156.859,
+          150.936,
+          148.813,
+          162.515,
+          149.271,
+          160.519,
+          143.589,
+          143.518,
+          146.899,
+          138.838,
+          167.774,
+          156.221,
+          158.931,
+          154.562,
+          145.646,
+          148.426,
+          150.965,
+          148.313,
+          148.453
+        ],
+        "p50_ms": 148.165,
+        "p95_ms": 170.515,
+        "draws_p50": 179
+      },
+      "video_memory_mib": 65.12757396698,
+      "pc_root_callbacks": {
+        "root_draw": {
+          "p50_us": 419,
+          "p95_us": 775,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 10,
+          "samples": 91
+        }
+      },
+      "portrait_root_callbacks": {
+        "root_draw": {
+          "p50_us": 462,
+          "p95_us": 759,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 9,
+          "samples": 91
+        }
+      }
+    },
+    "after": {
+      "pc_chase": {
+        "frames_ms": [
+          158.216,
+          146.028,
+          143.896,
+          146.953,
+          146.746,
+          146.872,
+          150.228,
+          151.517,
+          141.81,
+          134.014,
+          140.466,
+          136.72,
+          143.531,
+          153.728,
+          148.374,
+          141.391,
+          146.943,
+          139.462,
+          147.237,
+          141.725,
+          144.57,
+          141.778,
+          142.034,
+          133.131,
+          141.075,
+          147.749,
+          144.343,
+          148.135,
+          145.913,
+          185.562,
+          154.557,
+          164.355,
+          149.56,
+          158.329,
+          144.914,
+          158.682,
+          147.902,
+          150.719,
+          147.175,
+          145.904,
+          151.275,
+          150.881,
+          143.556,
+          152.649,
+          142.169,
+          142.098,
+          149.465,
+          141.009,
+          147.77,
+          226.105,
+          136.315,
+          151.796,
+          155.174,
+          143.559,
+          138.434,
+          162.556,
+          143.503,
+          148.16,
+          141.095,
+          202.115,
+          143.139,
+          141.982,
+          145.663,
+          160.239,
+          163.831,
+          138.803,
+          157.447,
+          138.786,
+          147.629,
+          145.157,
+          152.191,
+          145.38,
+          144.243,
+          138.067,
+          145.069,
+          140.873,
+          145.846,
+          146.811,
+          143.988,
+          150.11,
+          146.387,
+          148.127,
+          144.451,
+          156.571,
+          166.151,
+          157.6,
+          146.207,
+          137.884,
+          147.501,
+          145.302
+        ],
+        "p50_ms": 146.207,
+        "p95_ms": 164.355,
+        "draws_p50": 183
+      },
+      "video_memory_mib": 65.1602125167847,
+      "pc_root_callbacks": {
+        "root_draw": {
+          "p50_us": 469,
+          "p95_us": 925,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 8,
+          "samples": 91
+        }
+      },
+      "portrait_root_callbacks": {
+        "root_draw": {
+          "p50_us": 522,
+          "p95_us": 822,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 9,
+          "samples": 91
+        }
+      }
+    }
+  },
+  "fixture_shutdown": "Certain standalone Godot fixtures print baseline engine resource-in-use warnings after completing their assertions.",
+  "regressions": {
+    "hud_layout_test": "PASS: HUD on 11 screens (phones 16:9-21:9, 360x640, tablets, landscape): no overlaps in the header, with the camera keep-out, COMBO, buttons, speedometer or touch controls; minimap prominent; all text readable",
+    "scoring_palette_test": "PASS: scoring callout colours (#66) - every scorer / judge event text is classified (a new one fails here), RED = WALL / SPIN CHAIN LOST + MISSED, GOLD = BANKED, VIOLET #9774C8 = TRANSITION / KERB CLIP / zone bonuses / WALL KISS (not red), WHITE = other, identical for all six accents (a bonus is never red with the RED accent), four colours distinct and readable on the dark outline over DAWN / DAY / GOLDEN HOUR / NIGHT skies and white clouds, the real scorer's TRANSITION / KERB CLIP / BANKED / WALL events colour correctly and its points are unchanged; NOT proven: appearance on the owner's phone",
+    "three_circuits_test": "PASS: three circuits, menu, editor round trip, throttle, laps, records, LAN identity and PRO sectors",
+    "android_ux_rescue_test": "PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone",
+    "park_tutorial_test": "PASS: Park tutorial - donuts L/R + first slide recognised on REAL drive-model runs (E30 and Lada), straight driving / grip circle / wrong direction / wrong cone / one cone / button tap never count, eights need both lobes + transition + slip flip, the route needs its corridor, auto-advance on real input (GAS -> next, DONUT LEFT with the real controls), schematic freezes the car, hints, SKIP keeps cones + paint, pause row toggles it, saved progress + resume + restart, cones tip + slide + reset, ghost replays identically, menu page + FREE DRIVE + registry untouched",
+    "park_layout_test": "PASS: Nitro Wheelz Park - one surface with 5 exercises + the logo, no overlap, no collider anywhere, the approved logo asset (blob f9d7b568) lying flat and centred, real figure-eights (two crossings, opposite lobes), the long route 314 m with curves >= 18 m radius that a starter car follows (E30 and Lada), 80 cones (route cone lines on the corridor edge, none on the logo), safe out-of-bounds recovery, cones never change the car",
+    "park_stunt_test": "PASS: Park stunt ramp speed ranges, stable landing and both cameras, cardboard impacts, pool limit, sleeping, cleanup and reset",
+    "pause_single_press_test": "PASS: race and Park pause actions execute on the first press",
+    "net_race_test": "FAIL: the remote car jumped 0.96 m in one frame of 0.006 s (jitter / teleport)",
+    "net-approved": "FAIL: the remote car jumped 0.71 m in one frame of 0.004 s (jitter / teleport)"
+  },
+  "repository_gates": {
+    "project_and_art_lock": "PASS",
+    "large_files": "PASS",
+    "unittest_tests": 8,
+    "unittest_tools": 37
+  }
+}
