@@ -1,5 +1,7 @@
 ## UI/UX 2.0 workshop correction · owner review
 
+The latest pass covers three editor toolbars, the Developer shortcut and the shared Park HUD, including the two known solo restart input cases. [QA results and screenshot gallery](docs/dev/handoffs/evidence/ui-v2/task-02/editor-edges/README.md)
+
 The Task 02 branch contains the editor, garage, Park and LAN revisions. The gallery includes the two-player ready room and a four-card layout fixture. [Captures and measured map coverage](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
 
 # v0.1.64 QA candidate — rendering sprint and Park owner QA

@@ -1,5 +1,7 @@
 # Issue #96 — UI/UX 2.0 Creative Tools
 
+The latest pass covers three editor toolbars, the Developer shortcut and the shared Park HUD, including the two known solo restart input cases. [QA results and screenshot gallery](evidence/ui-v2/task-02/editor-edges/README.md)
+
 The latest owner feedback pass covers the editor docks and history controls, the shared garage, tutorial and LAN Ready Room. The review archive includes 65 screens in portrait and desktop formats. [Latest results and archive](evidence/ui-v2/task-02/workshop-review/README.md)
 
 ## Delivery
