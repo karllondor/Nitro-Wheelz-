@@ -189,45 +189,75 @@ static func live_metrics(vp: Viewport) -> Dictionary:
     if profile == "mobile":
         var m := metrics(s,"mobile")
         if bool(m.portrait):
-            _portrait_instruments(m, safe_play_rect(vp))
+            var cutouts: Array[Rect2] = []
+            if OS.has_feature("mobile") and TOKENS.simulated_insets.x<0:
+                var screen_to_view := vp.get_screen_transform().affine_inverse()
+                for screen_rect in DisplayServer.get_display_cutouts():
+                    cutouts.append(screen_to_view*Rect2(screen_rect))
+            _portrait_instruments(m,safe_play_rect(vp),cutouts)
         return m
     return fitted_metrics(s,stretch_scale(vp),profile)
 
 ## Scale instruments into the safe area. The separate control layout remains the
 ## authority for every finger hit and for the camera and pause drawing rectangles.
-static func _portrait_instruments(m: Dictionary, safe: Rect2) -> void:
+static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rect2] = []) -> void:
     var w := safe.size.x
-    var edge := w*0.024
+    var edge := w*0.013
+    var gap := w*0.009
     var left := safe.position.x+edge
     var right := safe.end.x-edge
-    var top := maxf(Rect2(m.header).position.y,safe.position.y+edge*0.4)
+    var gap_top := w*0.005
     var buttons: Rect2 = m.pause.merge(m.camera)
-    var h := minf(w*0.168, buttons.position.y-top-edge*0.5)
-    if h < w*0.12:  # deep system inset: use the first complete line below the fixed buttons
-        top = maxf(top,buttons.end.y+edge*0.45)
-        h = w*0.16
-    var gap := edge*0.65
-    var left_w := (right-left-gap)*0.53
-    var header := Rect2(left,top,left_w,h)
-    var bank := Rect2(header.end.x+gap,top,right-header.end.x-gap,h)
-    var pad := w*0.018
-    var row := header.grow_individual(-pad,0,-pad,0)
+    # In immersive portrait, a *reported* punch hole can explain the top
+    # safe inset. Lift clear columns alongside it. Without that evidence
+    # the full top band is reserved for system UI.
+    var localized := false
+    for obstruction in cutouts:
+        if obstruction.position.y < safe.position.y and absf(obstruction.end.y-safe.position.y)<w*0.008:
+            localized = true
+    var top := gap_top if localized else safe.position.y+gap_top
+    var h := w*0.148
+    var pad := w*0.022
+    var iw := right-left-2*pad
+    var columns := [Rect2(left+pad,top,iw*0.19,h),Rect2(left+pad+iw*0.205,top,iw*0.41,h),
+        Rect2(left+pad+iw*0.646,top,iw*0.354,h)]
+    var dips := PackedFloat32Array([0,0,0])
+    if localized:
+        for i in columns.size():
+            for obstruction in cutouts:
+                if columns[i].intersects(obstruction.grow(gap_top)):
+                    dips[i] = maxf(dips[i],obstruction.end.y+gap_top-top)
+    var deepest := maxf(dips[0],maxf(dips[1],dips[2]))
+    var bottom := minf(top+h+deepest*0.55,buttons.position.y-gap)
+    if bottom-top-deepest < w*0.084:
+        top = maxf(safe.position.y,buttons.end.y)+gap
+        bottom = top+h
+        dips.fill(0)
+    var header := Rect2(left,top,right-left,bottom-top)
     m.header = header
+    m.header_glass = Rect2(left,gap_top,header.size.x,bottom-gap_top) if top<buttons.position.y else header
+    var rows: Array[Rect2] = []
+    for i in columns.size():
+        var y := top+dips[i]+h*0.065
+        rows.append(Rect2(columns[i].position.x,y,columns[i].size.x,bottom-h*0.14-y))
+    m.lap = rows[0]
+    var centre := rows[1]
+    m.name = Rect2(centre.position+Vector2(0,centre.size.y*0.06),centre.size*Vector2(1,0.46))
+    m.chase = Rect2(centre.position+Vector2(0,centre.size.y*0.55),centre.size*Vector2(1,0.38))
+    var bank := rows[2]
     m.bank_panel = bank
-    m.name = Rect2(row.position+Vector2(0,h*0.07),Vector2(row.size.x,h*0.26))
-    m.lap = Rect2(row.position+Vector2(0,h*0.35),Vector2(row.size.x*0.42,h*0.33))
-    m.lap_time = Rect2(row.position+Vector2(row.size.x*0.43,h*0.35),Vector2(row.size.x*0.57,h*0.33))
-    m.chase = Rect2(row.position+Vector2(0,h*0.675),Vector2(row.size.x,h*0.20))
-    m.progress = Rect2(row.position+Vector2(0,h*0.91),Vector2(row.size.x,h*0.028))
-    m.total = Rect2(bank.position+Vector2(pad,h*0.275),Vector2(bank.size.x-2*pad,h*0.47))
+    m.total_label = Rect2(bank.position,bank.size*Vector2(0.63,0.25))
+    m.stars = Rect2(bank.position+bank.size*Vector2(0.64,0),bank.size*Vector2(0.36,0.25))
+    m.total = Rect2(bank.position+bank.size*Vector2(0,0.25),bank.size*Vector2(1,0.45))
+    m.lap_time = Rect2(bank.position+bank.size*Vector2(0,0.70),bank.size*Vector2(1,0.30))
+    m.progress = Rect2(left+w*0.026,bottom-h*0.076,header.size.x-w*0.052,h*0.024)
     var instruments_y := header.end.y+gap
     var map_panel := Rect2(Vector2(left,instruments_y),Vector2.ONE*w*0.215)
     m.map_panel = map_panel
     m.map = map_panel
-    var chain_left := map_panel.end.x+gap
-    var chain_w := minf(right-chain_left,w*0.47)
-    var chain_x := maxf(chain_left,safe.get_center().x-chain_w*0.5)
-    m.score = Rect2(chain_x,maxf(instruments_y,buttons.end.y+gap),chain_w,w*0.19)
+    var chain_w := minf(w*0.45,buttons.position.x-map_panel.end.x-2*gap)
+    var chain_x := clampf(safe.get_center().x-chain_w*0.5,map_panel.end.x+gap,buttons.position.x-gap-chain_w)
+    m.score = Rect2(chain_x,instruments_y,chain_w,w*0.185)
     # The needle and drift readout share one dial above the protected steering disk.
     m.gauge_centre.x = maxf(m.gauge_centre.x,left+m.gauge_radius)
     m.speed = Rect2(Vector2(m.gauge_centre)-Vector2.ONE*m.gauge_radius,Vector2.ONE*m.gauge_radius*2)

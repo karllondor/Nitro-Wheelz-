@@ -33,7 +33,14 @@ func run() -> void:
             touch.visible = profile == "mobile"
             var m := hud._instrument_layout()
             var safe := Style.safe_play_rect(root)
-            var regions := ["header","bank_panel","map_panel","score","speed"]
+            var regions := ["header","map_panel","score","speed"]
+            if profile == "mobile":
+                for slot in ["lap","name","chase","bank_panel","stars","lap_time","total","progress"]:
+                    verify(Rect2(m.header).encloses(m[slot]),"portrait stat outside shared strip: "+slot)
+                verify(Rect2(m.header_glass).position.y<=window.x*0.012,"portrait top glass")
+                verify(Rect2(m.score).position.y < Rect2(m.pause).end.y,"chain unnecessarily pushed down")
+            else:
+                regions.append("bank_panel")
             if profile != "pc":
                 regions.append_array(["camera","pause"])
                 for action in ["camera","pause"]:
@@ -61,6 +68,17 @@ func run() -> void:
                             verify(safe.has_point(point) and Geometry2D.is_point_in_polygon(point,g.gas_shape), "gas outside safe/active polygon")
                 for part in ["drift","brake","gas"]:
                     verify(not Rect2(m.score).intersects(g[part]), "chain over "+part)
+    var safe_area := Rect2(0,48,720,1200)
+    var notch := Rect2(315,0,90,48)
+    var screen := Vector2(720,1280)
+    var cutout_layout := Style.metrics(screen,"mobile")
+    Style._portrait_instruments(cutout_layout,safe_area,[notch])
+    for slot in ["lap","name","chase","total","stars","lap_time"]:
+        verify(not Rect2(cutout_layout[slot]).intersects(notch),"text under central punch hole: "+slot)
+    verify(Rect2(cutout_layout.lap).position.y < 20 and Rect2(cutout_layout.stars).position.y < 20,"side columns not raised around punch hole")
+    var fallback := Style.metrics(screen,"mobile")
+    Style._portrait_instruments(fallback,safe_area)
+    verify(Rect2(fallback.header).position.y>=safe_area.position.y,"uniform status band invaded")
     hud.star_tiers.assign([100,400,900])
     hud.best_score = 1200
     hud.score = 99

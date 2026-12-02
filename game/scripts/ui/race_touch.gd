@@ -41,6 +41,7 @@ var _drawn_steering := false
 var _drawn_throttle := -1.0
 var _drawn_accent := Color.TRANSPARENT
 var _drawn_safe := Rect2()
+var _hardware := StyleBoxFlat.new()
 
 func _process(delta: float) -> void:
     gas_press = move_toward(gas_press,1.0 if throttle > 0.0 else 0.0,delta*GAS_PRESS_RATE)
@@ -269,85 +270,73 @@ func _button(rect: Rect2, icon: String, u: float) -> void:
     Icons.draw(self, icon, Rect2(rect.get_center()-Vector2.ONE*side*0.5, Vector2.ONE*side), T.TEXT, u)
 
 func _handbrake(rect: Rect2, pressed: bool) -> void:
-    # The base and bolts are fixed. Only the grip, cap and shaft top travel.
-    var accent: Color = T.ACTION if pressed else STYLE.PINK
-    var u: float = _ui_scale()
-    var x: float = rect.position.x
-    var y: float = rect.position.y
-    var w: float = rect.size.x
-    var h: float = rect.size.y
-    var cx: float = x+w*0.5
-    var pull: float = h*0.06 if pressed else 0.0
-    # Base plate.
-    var base := Rect2(x+w*0.05,y+h*0.705,w*0.90,h*0.285)
-    var base_pts: PackedVector2Array = STYLE.shape(base,w*0.17,0.0)
-    var base_cols := PackedColorArray()
-    for p in base_pts:
-        base_cols.append(Color(0.16,0.16,0.19).lerp(Color(0.035,0.035,0.045),
-            clampf((p.y-base.position.y)/base.size.y,0.0,1.0)))
-    var outline: PackedVector2Array = base_pts.duplicate()
-    outline.append(base_pts[0])
-    draw_polygon(base_pts,base_cols)
-    # Same frame as every other control (owner): thin edge all round, neon
-    # only along the lower-right corner.
-    draw_polyline(outline,STYLE.EDGE,maxf(1.0,1.5*u),true)
-    STYLE.glow_line(self,STYLE.glow_path(base,w*0.17,0.0),accent,2.2*u,1.6 if pressed else 1.0)
-    for side in [-1.0,1.0]:
-        var bolt := Vector2(cx+side*base.size.x*0.32,base.position.y+base.size.y*0.17)
-        draw_circle(bolt,w*0.045,Color(0.55,0.56,0.60))
-        draw_circle(bolt+Vector2(-1,-1)*w*0.012,w*0.026,Color(0.92,0.93,0.96))
-    # Owner's NW initials as a small, delicate engraving in the base plate:
-    # a shade lighter than the plate, hairline dark lip above-left and a
-    # faint light catch below-right.
-    var logo_h: float = base.size.y*0.30
-    var logo_w: float = logo_h*float(NW_MASK.get_width())/float(NW_MASK.get_height())
-    # Centred in the box (owner), between the two bolts' row and the bottom.
-    var logo := Rect2(Vector2(cx,base.get_center().y)-Vector2(logo_w,logo_h)*0.5,Vector2(logo_w,logo_h))
-    var lip: float = maxf(0.75,0.8*u)
-    draw_texture_rect(NW_MASK,Rect2(logo.position+Vector2(lip,lip),logo.size),false,Color(1,1,1,0.10))
-    draw_texture_rect(NW_MASK,Rect2(logo.position-Vector2(lip,lip),logo.size),false,Color(0,0,0,0.55))
-    draw_texture_rect(NW_MASK,logo,false,Color(0.24,0.245,0.27) if not pressed else Color(0.30,0.305,0.33))
-    # Chrome shaft (three vertical strips fake a cylinder).
-    var shaft_top: float = y+h*0.34+pull
-    var shaft_bottom: float = base.position.y+base.size.y*0.06
-    var sw: float = w*0.15
-    var strips: Array = [[-0.5,-0.15,Color(0.45,0.47,0.52),Color(0.88,0.89,0.93)],
-        [-0.15,0.18,Color(0.97,0.98,1.0),Color(0.97,0.98,1.0)],
-        [0.18,0.5,Color(0.82,0.83,0.88),Color(0.30,0.31,0.36)]]
-    for strip in strips:
-        var a: float = cx+sw*float(strip[0])
-        var b: float = cx+sw*float(strip[1])
-        draw_polygon(PackedVector2Array([Vector2(a,shaft_top),Vector2(b,shaft_top),
-            Vector2(b,shaft_bottom),Vector2(a,shaft_bottom)]),
-            PackedColorArray([strip[2],strip[3],strip[3],strip[2]]))
-    draw_rect(Rect2(cx-sw*0.75,shaft_top-h*0.012,sw*1.5,h*0.03),Color(0.08,0.08,0.10),true)
-    # Ribbed rubber grip.
-    var grip := Rect2(cx-w*0.17,y+h*0.045+pull,w*0.34,h*0.30)
-    var grip_box := StyleBoxFlat.new()
-    grip_box.bg_color = Color(0.07,0.07,0.085)
-    grip_box.set_corner_radius_all(int(w*0.12))
-    grip_box.border_color = Color(0.25,0.25,0.29)
-    grip_box.set_border_width_all(int(maxf(1.0,1.2*u)))
-    draw_style_box(grip_box,grip)
-    var ribs: int = 12
-    for k in range(ribs):
-        var ry: float = grip.position.y+grip.size.y*(0.10+0.82*float(k)/float(ribs-1))
-        draw_line(Vector2(grip.position.x+w*0.035,ry),Vector2(grip.end.x-w*0.035,ry),
-            Color(0.20,0.20,0.24,0.95),2.2*u,true)
-        draw_line(Vector2(grip.position.x+w*0.035,ry+1.6*u),Vector2(grip.end.x-w*0.035,ry+1.6*u),
-            Color(0.0,0.0,0.0,0.6),1.2*u,true)
-    draw_line(Vector2(grip.position.x+w*0.06,grip.position.y+grip.size.y*0.12),
-        Vector2(grip.position.x+w*0.06,grip.end.y-grip.size.y*0.10),Color(1,1,1,0.16),2.0*u,true)
-    # The orange cap changes on the same binary state as the grip travel.
-    var cap := Rect2(cx-w*0.19,grip.position.y-h*0.03,w*0.38,h*0.055)
-    var cap_box := StyleBoxFlat.new()
-    cap_box.bg_color = accent
-    cap_box.set_corner_radius_all(int(w*0.10))
-    cap_box.shadow_color = Color(accent,0.55 if pressed else 0.35)
-    cap_box.shadow_size = int(10.0*u)
-    draw_style_box(cap_box,cap)
-    draw_line(Vector2(cap.position.x+w*0.06,cap.position.y+cap.size.y*0.32),
-        Vector2(cap.end.x-w*0.06,cap.position.y+cap.size.y*0.32),accent.lightened(0.60),2.0*u,true)
+    var u := _ui_scale()
+    var w := rect.size.x
+    var h := rect.size.y
+    var at := rect.position
+    var accent := T.ACTION if pressed else STYLE.PINK
+    var pull := h*0.06 if pressed else 0.0
+    # A fixed backing plate visually joins grip, cylinder and engraved base.
+    var carrier := Rect2(at+Vector2(w*0.07,h*0.012),Vector2(w*0.86,h*0.974))
+    _paint.panel(self,carrier,u,accent)
+    var rail := Rect2(at+Vector2(w*0.16,h*0.105),Vector2(w*0.18,h*0.61))
+    _metal_plate(rail,Color("#222633"),Color("#414553"),w*0.045,u)
+    var legend := rail.position+Vector2(rail.size.x*0.50,rail.size.y*0.46)
+    draw_set_transform(legend,-PI*0.5)
+    Paint.label(self,Rect2(-h*0.122,-w*0.075,h*0.244,w*0.15),"HANDBRAKE",w*0.133,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+    draw_set_transform(Vector2.ZERO)
+    for i in 3:
+        var slot := rail.position+Vector2(rail.size.x*0.53,rail.size.y*(0.71+i*0.10))
+        draw_line(slot,slot+Vector2(0,h*0.042),Color("#11131a"),w*0.042,true)
+    var base := Rect2(at+Vector2(w*0.12,h*0.73),Vector2(w*0.76,h*0.22))
+    _metal_plate(base,Color("#282d38"),Color("#747b89"),w*0.105,u)
+    var grip := Rect2(at+Vector2(w*0.38,h*0.062+pull),Vector2(w*0.45,h*0.372))
+    var top := Vector2(grip.get_center().x,grip.end.y-h*0.016)
+    var pivot := at+Vector2(w*0.47,h*0.739)
+    var normal := (pivot-top).normalized().orthogonal()*w*0.095
+    # The narrow specular strip gives the piston a curved chrome surface.
+    var bands := [-1.0,-0.64,-0.24,0.10,0.36,0.77,1.0]
+    var metal := [Color("#262a35"),Color("#747e8d"),Color("#f0f2fa"),Color("#b5bfcc"),
+        Color("#626c7c"),Color("#363a45"),Color("#8c94a1")]
+    for i in metal.size()-1:
+        var a: Vector2 = normal*bands[i]
+        var b: Vector2 = normal*bands[i+1]
+        draw_polygon(PackedVector2Array([top+a,top+b,pivot+b,pivot+a]),
+            PackedColorArray([metal[i],metal[i+1],metal[i+1],metal[i]]))
+    _metal_plate(Rect2(grip.position+Vector2(w*0.038,h*0.015),grip.size),Color("#0a0c11"),Color("#181b21"),w*0.10,u)
+    _metal_plate(grip,Color("#20242e"),Color("#7a8290"),w*0.105,u)
+    var ribs := 12
+    for i in ribs:
+        var y := grip.position.y+grip.size.y*(0.16+0.74*i/float(ribs-1))
+        var a := Vector2(grip.position.x+w*0.050,y+h*0.003)
+        var b := Vector2(grip.end.x-w*0.048,y-h*0.005)
+        draw_line(a,b,Color("#0b0d14"),h*0.014,true)
+        draw_line(a-Vector2(0,h*0.005),b-Vector2(0,h*0.005),Color("#6e7483"),maxf(u,h*0.0035),true)
+    var cap := Rect2(grip.position-Vector2(w*0.012,h*0.014),Vector2(grip.size.x+w*0.024,h*0.053))
+    _metal_plate(cap,accent if pressed else accent.darkened(0.42),accent.lightened(0.28),w*0.085,u)
+    draw_line(cap.position+cap.size*Vector2(0.20,0.28),cap.position+cap.size*Vector2(0.75,0.28),Color(T.TEXT,0.72),1.5*u,true)
+    # Fixed machined pivot and countersunk fasteners.
+    draw_circle(pivot,w*0.116,Color("#151922"),true,-1,true)
+    draw_arc(pivot,w*0.097,0,TAU,28,Color("#abb2c0"),maxf(u,w*0.021),true)
+    draw_circle(pivot,w*0.043,accent,true,-1,true)
+    for side in [-1,1]:
+        var bolt := base.get_center()+base.size*Vector2(0.37*side,-0.28)
+        draw_circle(bolt,w*0.038,Color("#c2c6d0"),true,-1,true)
+        draw_line(bolt-Vector2.ONE*w*0.017,bolt+Vector2.ONE*w*0.017,T.CARBON,u,true)
+    var logo_h := base.size.y*0.35
+    var logo_size := Vector2(logo_h*NW_MASK.get_width()/NW_MASK.get_height(),logo_h)
+    var logo := Rect2(base.get_center()+Vector2(0,base.size.y*0.075)-logo_size*0.5,logo_size)
+    draw_texture_rect(NW_MASK,Rect2(logo.position+Vector2.ONE*u,logo.size),false,Color("#101119"))
+    draw_texture_rect(NW_MASK,logo,false,Color("#8f97a8"))
+    var edge := base.position+Vector2(base.size.x*0.28,base.size.y*0.89)
+    draw_line(edge,edge+Vector2(base.size.x*0.44,0),Color(accent,0.83),1.5*u,true)
+
+func _metal_plate(rect: Rect2, fill: Color, edge: Color, radius: float, u: float) -> void:
+    _hardware.bg_color = fill
+    _hardware.border_color = edge
+    _hardware.set_corner_radius_all(maxi(1,roundi(radius)))
+    _hardware.set_border_width_all(maxi(1,roundi(u)))
+    draw_style_box(_hardware,rect)
 
 func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array = PackedVector2Array()) -> void:
     if not rect.has_area():

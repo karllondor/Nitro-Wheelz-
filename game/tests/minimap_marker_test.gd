@@ -28,7 +28,7 @@ func _run() -> void:
         printerr("FAIL: ",failure)
         quit(1)
         return
-    print("PASS: circular map, north-up projection, real heading at constant progress, finish, open endpoints and palette")
+    print("PASS: pitched map, projected yaw and compass, real timing gates, open endpoints and cursor pixels")
     quit()
 
 func _checks(hud: NitroRaceHUD, model: NitroDriveModel) -> String:
@@ -45,15 +45,17 @@ func _checks(hud: NitroRaceHUD, model: NitroDriveModel) -> String:
             for heading in [0.0,PI/2,PI,-PI/2]:
                 model.heading = heading
                 hud._minimap(box)
-                if not Vector2.UP.rotated(face.arrow.rotation).is_equal_approx(model.forward()):
+                var at := hud.point_at_progress(hud.track_progress)
+                var axis := (hud._map_point(at+model.forward()*0.03,box)-hud._map_point(at,box)).normalized()
+                if Vector2.UP.rotated(face.arrow.rotation).dot(axis)<0.999:
                     return "arrow did not follow the stationary car's actual yaw"
                 if not face.arrow.position.is_equal_approx(hud._map_point(hud.point_at_progress(0.5),box)):
                     return "changing heading moved the arrow off race progress"
-        if hud._map_point(Vector2.UP,box).x != hud._map_point(Vector2.ZERO,box).x:
-            return "world north must project straight up"
-        if hud._map_point(Vector2.UP,box).y >= hud._map_point(Vector2.ZERO,box).y:
-            return "north was inverted"
-        for p in face.route:
+        var north: Vector2 = hud._projection.origin
+        var projected_north := (hud._map_point(north+Vector2.UP*0.03,box)-hud._map_point(north,box)).normalized()
+        if face.north.dot(projected_north)<0.999:
+            return "compass must track geographic north in the overview"
+        for p in face.paths[0]:
             if p.distance_to(box.get_center())+face.radius*0.18 > face.radius:
                 return "route and arrow exceed the rim"
         if face.loop or face.start.is_equal_approx(face.finish) or not face.finish.is_equal_approx(hud._map_point(hud.point_at_progress(0.89),box)):
@@ -63,17 +65,17 @@ func _checks(hud: NitroRaceHUD, model: NitroDriveModel) -> String:
     var live: Rect2 = hud._instrument_layout().map
     hud.track_progress = 0
     hud._minimap(live)
-    if not face.section.is_empty() or not face.arrow.position.is_equal_approx(face.route[0]):
+    if not face.section.is_empty() or not face.arrow.position.is_equal_approx(face.paths[0][0]):
         return "open start must not highlight a segment from its finish"
     hud.track_progress = 1
     hud._minimap(live)
-    if not face.arrow.position.is_equal_approx(face.route[-1]):
+    if not face.arrow.position.is_equal_approx(face.paths[0][-1]):
         return "open end must not wrap"
     hud.closed_loop = true
     hud.finish_progress = 1.0
     hud.track_progress = 0.56
     hud._minimap(live)
-    if not face.loop or not face.finish.is_equal_approx(face.route[0]) or not face.route[-1].is_equal_approx(face.route[0]):
+    if not face.loop or not face.finish.is_equal_approx(face.paths[0][0]) or not face.paths[0][-1].is_equal_approx(face.paths[0][0]):
         return "circuit finish must return to its timing line"
     if DisplayServer.get_name() != "headless":
         for frame in 3:
