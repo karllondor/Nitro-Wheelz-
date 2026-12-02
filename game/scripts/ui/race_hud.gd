@@ -184,6 +184,17 @@ func _instrument_layout() -> Dictionary:
         _profile = profile
         _safe = safe
         _layout = STYLE.live_metrics(vp)
+        if _network_run and profile == "mobile" and _layout.portrait:
+            # The existing multiplayer layer owns the name, link and countdown.
+            # Reserve its actual rows before placing the portrait map and chain.
+            var net := get_parent().get_parent().get_node_or_null("Local multiplayer") as NetRace
+            if net != null and net._score != null and net._status != null:
+                var rows := net._score.get_rect().merge(net._status.get_rect())
+                var top := rows.end.y + s.x*0.012
+                var shift := maxf(0.0,top-Rect2(_layout.map_panel).position.y)
+                _layout.map_panel.position.y += shift
+                _layout.map.position.y += shift
+                _layout.score.position.y = maxf(_layout.score.position.y,top)
     return _layout
 
 func _draw() -> void:

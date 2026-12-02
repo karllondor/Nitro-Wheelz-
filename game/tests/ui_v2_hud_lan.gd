@@ -72,6 +72,12 @@ func run() -> void:
     if not race.net.freezes() or race.model.position != spawn or race.hud.race_time > 0 or race.hud.shows_local_targets():
         stop("countdown freeze/local targets")
         return
+    if Style.profile_override == "mobile":
+        var layout: Dictionary = race.hud._instrument_layout()
+        var rows: Rect2 = race.net._score.get_rect().merge(race.net._status.get_rect())
+        if rows.intersects(layout.map_panel) or rows.intersects(layout.score):
+            stop("remote name/link overlaps map or chain")
+            return
     await shot("14-countdown")
     if not await until(func(): return host.state == Session.State.RACING and race.hud.speed > 10):
         stop("drive after GO")
