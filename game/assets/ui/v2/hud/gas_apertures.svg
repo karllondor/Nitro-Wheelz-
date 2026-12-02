@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
-  <path fill="white" fill-rule="evenodd" d="M0 0 H200 V200 H0 Z
-      M63 51 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z
-      M95 51 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z
-      M127 51 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z
-      M63 115 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z
-      M95 115 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z
-      M127 115 a5 5 0 0 1 10 0 v34 a5 5 0 0 1 -10 0 Z"/>
-</svg>

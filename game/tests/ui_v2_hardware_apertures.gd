@@ -61,12 +61,15 @@ func run() -> void:
             var brake_face := Touch.pedal_face(g.brake,false,g.brake.size.y*0.025 if pressed else 0.0)
             for gas: bool in [true,false]:
                 var face := gas_face if gas else brake_face
-                var columns := [0.34,0.50,0.66] if gas else [0.36,0.64]
-                var rows := [0.34,0.66] if gas else [0.26,0.42,0.58,0.74]
-                for x: float in columns:
-                    for y: float in rows:
-                        var centre := Style.skew_point(face.position+face.size*Vector2(x,y),face,Touch.PEDAL_SKEW)
-                        probe(frame,centre,background,true,"gas slot" if gas else "brake slot")
+                # Check both ends of each diagonal, plus the metal bridges.
+                # Same physical stamping on both pedals, scaled to their faces.
+                for sample: Vector2 in [Vector2(44,40),Vector2(74,26),Vector2(41,65),Vector2(119,29),
+                        Vector2(40,90),Vector2(121,53),Vector2(86,97),Vector2(119,81)]:
+                    var point := face.position+face.size*(sample/Vector2(160,220))
+                    probe(frame,Style.skew_point(point,face,Touch.PEDAL_SKEW),background,true,"vent")
+                for y in [40.0,64.0,85.0]:
+                    var point := face.position+face.size*Vector2(75.0/160.0,y/220.0)
+                    probe(frame,Style.skew_point(point,face,Touch.PEDAL_SKEW),background,false,"web between vents")
                 probe(frame,face.get_center(),background,false,"pedal bridge")
     touch.release_all()
     touch.queue_free()

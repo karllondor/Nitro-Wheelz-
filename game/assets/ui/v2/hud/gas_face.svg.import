@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://baevwv22u8xrw"
-path="res://.godot/imported/gas_apertures.svg-1a3ab2ad9cc804facd0320c6ff430d6f.ctex"
+uid="uid://hd6ntxee3gmu"
+path="res://.godot/imported/gas_face.svg-52277f74ba28785170c53f8b1102b264.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/v2/hud/gas_apertures.svg"
-dest_files=["res://.godot/imported/gas_apertures.svg-1a3ab2ad9cc804facd0320c6ff430d6f.ctex"]
+source_file="res://assets/ui/v2/hud/gas_face.svg"
+dest_files=["res://.godot/imported/gas_face.svg-52277f74ba28785170c53f8b1102b264.ctex"]
 
 [params]
 

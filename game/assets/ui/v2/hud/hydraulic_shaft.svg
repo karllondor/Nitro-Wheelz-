@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="172" viewBox="0 0 40 172">
   <defs>
     <linearGradient id="steel">
-      <stop stop-color="#434c59"/><stop offset=".18" stop-color="#89949f"/>
-      <stop offset=".38" stop-color="#e0e5e7"/><stop offset=".52" stop-color="#b6c0c8"/>
-      <stop offset=".82" stop-color="#74808d"/><stop offset="1" stop-color="#404a57"/>
+      <stop stop-color="#252831"/><stop offset=".18" stop-color="#404550"/>
+      <stop offset=".38" stop-color="#656a75"/><stop offset=".52" stop-color="#505562"/>
+      <stop offset=".82" stop-color="#323640"/><stop offset="1" stop-color="#22252d"/>
     </linearGradient>
   </defs>
   <path fill="url(#steel)" fill-rule="evenodd" d="M0 0 H40 V172 H0 Z

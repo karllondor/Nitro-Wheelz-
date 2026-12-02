@@ -10,8 +10,10 @@ const Icons = preload("res://scripts/ui/ui_icons.gd")
 const NW_MASK = preload("res://assets/brand/nw_initials_mask.png")
 
 const SHAFT = preload("res://assets/ui/v2/hud/hydraulic_shaft.svg")
-const GAS_APERTURES = preload("res://assets/ui/v2/hud/gas_apertures.svg")
-const BRAKE_APERTURES = preload("res://assets/ui/v2/hud/brake_apertures.svg")
+const GAS_FACE = preload("res://assets/ui/v2/hud/gas_face.svg")
+const BRAKE_FACE = preload("res://assets/ui/v2/hud/brake_face.svg")
+const PEDAL_HEEL = preload("res://assets/ui/v2/hud/pedal_heel.svg")
+const STEERING_WHEEL = preload("res://assets/ui/v2/hud/steering_wheel.svg")
 
 signal camera_requested
 signal pause_requested
@@ -248,7 +250,7 @@ func _draw() -> void:
     _drawn_steering = active_joystick
     _drawn_accent = STYLE.PINK
     _drawn_safe = STYLE.safe_play_rect(get_viewport())
-    _joystick(Vector2(geo["joystick_center"]),float(geo["joystick_radius"]),u)
+    _joystick(Vector2(geo["joystick_center"]),float(geo["joystick_radius"]))
     _handbrake(Rect2(geo["drift"]),handbrake > 0.0)
     _pedal(Rect2(geo["brake"]).intersection(_drawn_safe),"BRAKE",brake > 0.0)
     _pedal(Rect2(geo["gas"]),"GAS",throttle > 0.0,PackedVector2Array(geo["gas_shape"]))
@@ -256,15 +258,14 @@ func _draw() -> void:
     _button(Rect2(geo["camera"]),"camera",u)
     # PAUSE and FINISH have exclusive modal menus in their own CanvasLayers.
 
-func _joystick(centre: Vector2, radius: float, u: float) -> void:
+func _joystick(centre: Vector2, radius: float) -> void:
     draw_circle(centre, radius, Color(T.CARBON, 0.73), true, -1.0, true)
     var knob := centre + Vector2(steer * radius * 0.57, 0)
     var rk := radius * 0.36
     draw_circle(knob + Vector2(0, rk*0.08), rk*1.02, Color(0,0,0,0.55), true, -1.0, true)
     draw_circle(knob,rk,Color("#44404f") if active_joystick else Color("#353340"),true,-1,true)
-    for k in range(-1, 2):
-        var mid := knob + Vector2(0, k*rk*0.19)
-        draw_line(mid - Vector2(rk*0.33,0), mid + Vector2(rk*0.33,0), T.MUTED, 1.5*u, true)
+    var icon_size := Vector2.ONE*rk*1.44
+    draw_texture_rect(STEERING_WHEEL,Rect2(knob-icon_size*0.5,icon_size),false,Color(T.TEXT,0.94))
 
 func _button(rect: Rect2, icon: String, u: float) -> void:
     _paint.panel(self, rect, u)
@@ -321,28 +322,27 @@ func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array
     var gas := label == "GAS"
     var face: Rect2
     var points: PackedVector2Array
-    var plate: PackedVector2Array
+    var plate_rect: Rect2
     if gas:
         var vis := gas_visual(rect, shape, gas_press)
         face = vis.face_rect
         points = vis.face
-        plate = vis.plate
+        plate_rect = vis.plate_rect
     else:
         face = pedal_face(rect, false, rect.size.y*0.025 if pressed else 0.0)
-        var under := pedal_face(rect, false, rect.size.y*0.075)
+        plate_rect = pedal_face(rect, false, rect.size.y*0.075)
         points = STYLE.shape(face, rect.size.x*0.14, PEDAL_SKEW)
-        plate = STYLE.shape(under, rect.size.x*0.14, PEDAL_SKEW)
-    var apertures: Texture2D = GAS_APERTURES if gas else BRAKE_APERTURES
-    # Both layers use the moving face as their UV origin, so the holes stay
-    # open to the track throughout the press while the base plate stays put.
-    draw_polygon(plate,PackedColorArray([Color(T.CARBON,0.19)]),_face_uvs(plate,face),apertures)
-    var upper := Color("#d57939") if gas or pressed else Color("#656372")
-    var lower := Color("#6d381e") if gas or pressed else Color("#2c2d38")
-    var colours := PackedColorArray()
-    for point in points:
-        var t := clampf((point.y-face.position.y)/face.size.y,0,1)
-        colours.append(Color(upper.lerp(lower,t),0.75 if pressed else 0.52))
-    draw_polygon(points,colours,_face_uvs(points,face),apertures)
+    var artwork: Texture2D = GAS_FACE if gas or pressed else BRAKE_FACE
+    # A fixed heel below the vents shows how far the face has travelled.
+    var heel_uv := PackedVector2Array([Vector2(0,0.84),Vector2(1,0.84),Vector2.ONE,Vector2.DOWN])
+    var heel := PackedVector2Array()
+    for uv in heel_uv:
+        heel.append(STYLE.skew_point(plate_rect.position+uv*plate_rect.size,plate_rect,PEDAL_SKEW))
+    var heel_tint := Color("#845431") if gas or pressed else Color("#645971")
+    draw_polygon(heel,PackedColorArray([heel_tint]),
+        PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),PEDAL_HEEL)
+    var opacity := 0.94 if pressed else 0.79
+    draw_polygon(points,PackedColorArray([Color(1,1,1,opacity)]),_face_uvs(points,face),artwork)
 
 static func _face_uvs(points: PackedVector2Array, face: Rect2) -> PackedVector2Array:
     var uvs := PackedVector2Array()

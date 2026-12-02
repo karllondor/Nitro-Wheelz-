@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwqk88mefd52w"
-path="res://.godot/imported/brake_apertures.svg-ff240107f420debb1d52b0a33857f488.ctex"
+uid="uid://bblrhr7mq0pik"
+path="res://.godot/imported/steering_wheel.svg-390c083c2b15398e6afc8db942a7b576.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/v2/hud/brake_apertures.svg"
-dest_files=["res://.godot/imported/brake_apertures.svg-ff240107f420debb1d52b0a33857f488.ctex"]
+source_file="res://assets/ui/v2/hud/steering_wheel.svg"
+dest_files=["res://.godot/imported/steering_wheel.svg-390c083c2b15398e6afc8db942a7b576.ctex"]
 
 [params]
 
