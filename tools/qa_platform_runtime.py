@@ -389,14 +389,24 @@ class RuntimeChecks:
         self.capture("failure")
         raise AssertionError("The PAUSE button never opened the pause menu")
 
+    @staticmethod
+    def _resume_points(image):
+        # The Park has more actions, so the first row follows the heading at a
+        # different height. Isolate its gold glyphs from the focus ring and HUD.
+        width, height = image.size
+        headings = find_text(image, "PAUSED", (0, 0, width // 2, height // 2))
+        if not headings:
+            return []
+        y = headings[0][1]
+        return find_text(image, "RESUME", (0, y + 12, width // 3, min(height, y + round(height * .17))))
+
     def resume(self):
         stop = time.monotonic() + 45
         while time.monotonic() < stop:
             image = self.capture()
-            if not list(text_points(image, "PAUSED")):
-                self.expect("CAMERA", self._camera_area(image))
+            if find_text(image, "CAMERA", self._camera_area(image)):
                 return
-            hits = list(text_points(image, "RESUME"))
+            hits = self._resume_points(image)
             if hits:
                 self.driver.click(*hits[0])
                 time.sleep(1.2)
@@ -418,8 +428,8 @@ class RuntimeChecks:
         """
         self.pause()
         for attempt in range(4):
-            self.expect("RESUME")
-            tx, hy = self.expect(title)
+            image = self.capture()
+            tx, hy = self.expect(title, (image.width // 2, 0, image.width, image.height))
             time.sleep(.3)
             image = self.capture()
             # v0.1.65: the option row sits under its own left-aligned card title (pause side column), not under the
@@ -433,7 +443,7 @@ class RuntimeChecks:
             self.driver.click(*cells[label][0])
             time.sleep(.7)
             now = self.capture()
-            if not list(text_points(now, "RESUME")):
+            if not self._resume_points(now):
                 self.pause()  # a queued click resumed the game under slow software frames
                 continue
             shares = {name: warm_selection_fraction(now, (hit[0][0] - 24, hit[0][1] - 6, hit[0][0] + 24, hit[0][1] + 6))
