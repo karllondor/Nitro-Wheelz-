@@ -1,8 +1,14 @@
 # Gameplay HUD and controls · Task 03 · #97
 
-Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 commit `650760cd585efb0309b6bcb65b61f2440a2524ef` as the common base. Task 03 branches directly from that commit. PR #95 is the stack parent on `feat/v0165-ui-v2-main-experience`. The working branch is `feat/v0165-ui-v2-gameplay-hud`. The final production revision and capture revision are `9377173ed54cffc96dc2ad00b5eb351342e3a1a2`. Subsequent commits package evidence and this handoff. The PR supplies the review head.
+Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 commit `650760cd585efb0309b6bcb65b61f2440a2524ef` as the common base. Task 03 branches directly from that commit. PR #95 is the stack parent on `feat/v0165-ui-v2-main-experience`. The working branch is `feat/v0165-ui-v2-gameplay-hud`. The production and capture revision for the initial review was `9377173ed54cffc96dc2ad00b5eb351342e3a1a2`. Subsequent commits package evidence and this handoff. The PR supplies the review head.
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
+
+## Owner revision · race controls by platform
+
+Implementation commit `8a307841755cf9be6f1a200e448e471a62d7f800` supersedes the PC/Web control placement in the initial review. The native PC HUD places the banked score against the top-right inset. The mouse action layer creates no buttons on PC, including after pause, results and restart. Keyboard C / Esc and the Xbox Y / Menu bindings still route through the game. Web places its Camera and Pause buttons in the row directly below the score card. Portrait already placed its two touch targets below the score.
+
+The Godot layout check covered 11 window sizes per PC/Web profile, including narrow and ultrawide layouts, actual Web button hit rectangles, clicks in unused PC space, keyboard events and synthetic gamepad events. Across all five portrait sizes, the recorded target geometry and all 55 input transitions matched the approved Task 01 baseline. The shipped Linux binary reached the circuit, accelerated, paused, resumed and reset its race clock. Actual Chromium 156 WebGL2 clicks cycled the camera and opened and closed Pause at 1280×720 and 800×600. The mobile screenshot uses a simulated portrait viewport. The [platform comparison and full-resolution frames](evidence/ui-v2/task-03/owner-controls/) show this revision.
 
 ## Implementation
 
@@ -15,7 +21,7 @@ The task specification and the 32 original reference images were read at `6b147a
 | E | `80b88bb` | Live chain, exact multiplier, grace progress, secured score, three banked-only targets, bounded score flights, pulse and semantic callouts. Restart clears transient score feedback. |
 | F | `e9de78a`, `9377173` | Cross-profile assertions, deliberate negative controls, callback timing, two-peer LAN captures. Runtime review identified a portrait LAN name/map overlap. The HUD now reserves the existing multiplayer label rectangles. |
 
-Production changes are confined to `race_hud.gd`, `hud_style.gd`, `race_touch.gd`, the declared `race_desktop_actions.gd::_style_button`, and the two drawing scripts under `game/scripts/ui/v2/hud/`. Driving, scoring, progression, camera, networking, Park logic, shared theme, settings persistence, assets, orientation and release identities retain their base bytes. The asset check also validates hashes against `origin/main`. The user's accent styles the idle hardware. Action, loss, bank and bonus feedback use fixed colours. The map uses actual track points, preserves open endpoints and invalidates both caches on track replacement. Park draws speed and angle, leaves the race cards hidden, and keeps its existing controls and lesson gate.
+Production changes are confined to `race_hud.gd`, `hud_style.gd`, `race_touch.gd`, the desktop action layer's button styling and platform check in `race_desktop_actions.gd`, and the two drawing scripts under `game/scripts/ui/v2/hud/`. Driving, scoring, progression, camera, networking, Park logic, shared theme, settings persistence, assets, orientation and release identities retain their base bytes. The asset check also validates hashes against `origin/main`. The user's accent styles the idle hardware. Action, loss, bank and bonus feedback use fixed colours. The map uses actual track points, preserves open endpoints and invalidates both caches on track replacement. Park draws speed and angle, leaves the race cards hidden, and keeps its existing controls and lesson gate.
 
 ## Runtime evidence
 
