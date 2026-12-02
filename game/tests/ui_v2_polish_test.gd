@@ -220,6 +220,13 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
         menu.call("show_page",pg)
         await _frames(4)
         _audit(menu,tag0+" "+pg)
+        # the exported-build OCR check (tools/qa_platform_runtime.py, 1280x720) reads the Park card title as ONE line
+        if pg == "main" and size.x >= 1280 and size.x > size.y:
+            var pt: Label = menu.find_child("Park title",true,false) as Label
+            if pt == null:
+                _note(tag0+" main: Park card title not found")
+            elif pt.get_line_count() != 1:
+                _note(tag0+" main: Park card title wraps to %d lines" % pt.get_line_count())
         if pg == "settings":
             menu.set("settings_tab","graphics")
             menu.call("show_page","settings")

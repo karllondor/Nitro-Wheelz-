@@ -506,7 +506,9 @@ func _main_cards() -> Array:
     var pt := UI.label("NITRO WHEELZ PARK","NWBody",true)
     pt.add_theme_font_override("font",T.FONT_BOLD)
     pt.add_theme_font_size_override("font_size",roundi(T.BUTTON*u))
-    pt.max_lines_visible = 2
+    pt.max_lines_visible = 3
+    pt.name = "Park title"
+    _fit_one_line(pt,roundi(T.BUTTON*u))
     b1.add_child(pt)
     var prog := UI.hbox(10.0*u)
     var m: Control = UI.meter(float(park.x)/maxf(1.0,float(park.y)),L)
@@ -559,6 +561,22 @@ func _main_cards() -> Array:
     _pad_card(row3)
     out.append(c3)
     return out
+
+## Keeps a short title on ONE line (the exported-build OCR check reads "NITRO WHEELZ PARK" as one line): the font
+## shrinks to the label's width, down to min_k of its size; narrower than that it wraps (never clipped).
+func _fit_one_line(l: Label, base_px: int, min_k: float = 0.75) -> void:
+    var fit := func() -> void:
+        var avail: float = l.size.x - 2.0
+        if avail <= 0.0:
+            return
+        var f: Font = l.get_theme_font("font")
+        var px: int = base_px
+        var floor_px: int = roundi(float(base_px)*min_k)
+        while px > floor_px and f.get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > avail:
+            px -= 1
+        if l.get_theme_font_size("font_size") != px:
+            l.add_theme_font_size_override("font_size",px)
+    l.resized.connect(fit)
 
 ## A card caption that wraps instead of running past the face (icon + NWCaps).
 func _card_caption(text: String, icon_name: String) -> HBoxContainer:

@@ -9,8 +9,8 @@ MODEL / TOOL VERSIONS: Claude Opus 5.5 (claude-opus-5-5) in Claude Code 2.1.334,
                        (GL Compatibility, Mesa 25.2.8 llvmpipe under Xvfb for captures); Python 3.12.3 + Pillow 10.2.0;
                        gh 2.45.0; git 2.43.0
 BASE BRANCH + SHA: qa-channel 49a888eaec43a7689fd55853491ec5d61917da88 (unchanged base of PR #95)
-WORK BRANCH + HEAD SHA: feat/v0165-ui-v2-main-experience — code verified by CI at 47de722e6fc850857fcd1756dd7bedb70e1490ac
-                       (implementation ff4d888); this handoff update is a later docs-only commit (see PR #95)
+WORK BRANCH + HEAD SHA: feat/v0165-ui-v2-main-experience — implementation ff4d888 + Park title fix (owner-approved
+                       2026-12-02); final SHA and its CI result: see the PR #95 comment
 OTHER OPEN PRs REVIEWED: gh pr list at start; no other PR touches game/scripts/ui/v2, race_results.gd or garage.gd
 PATHS TOUCHED / PATHS NOT TOUCHED: see "Files" below. NOT touched: project.godot, VERSION, renderer / environment presets,
                        car models and materials, HUD / touch / handbrake, driving, scoring, saves, networking, identity.
@@ -21,13 +21,11 @@ ANDROID / WEB / DESKTOP DEVICE PROOF: desktop Linux runtime captures only (Xvfb 
                        Web export: NOT RUN. Windows export: NOT RUN.
 APP VERSION / ARTIFACT LINK: none — no APK, no build, no version stamp (VERSION / project.godot stay 0.1.64)
 REGRESSION RISKS / APPROVED LOOK & CONTROLS PRESERVED: see "Risks"
-WHAT REMAINS / WHY: (1) REGRESSION found by CI, not fixed in this pass (owner: stop after verification): the exported
-                       Linux runtime QA (tools/qa_platform_runtime.py, OCR) needs "NITRO WHEELZ PARK" on ONE line; the
-                       polished Park card wraps it ("NITRO WHEELZ" / "PARK") at 1280x720 -> Native desktop builds FAIL on
-                       47de722 (passed on 9472ed0). (2) owner visual acceptance; (3) physical phone QA (Task 04)
-NEXT SAFE ACTION FOR THE NEXT AGENT: with owner approval, keep the Park card title on one line at 1280x720 (boot.gd
-                       main cards: e.g. the title in the card's NWBody size or a wider first card) without changing the QA
-                       tool; rerun CI; keep PR #95 a draft until accepted; no merge / APK
+WHAT REMAINS / WHY: (1) owner visual acceptance; (2) physical phone QA (Task 04); (3) 800x600 main cards (found
+                       during the fix, NOT changed, owner decision): "PERSONAL BEST" caption breaks inside the word and
+                       the car subtitle's second line is hidden by max_lines_visible — the clipping audit does not count
+                       lines hidden by max_lines_visible. The CI regression (Park title) is fixed — see below
+NEXT SAFE ACTION FOR THE NEXT AGENT: owner review; keep PR #95 a draft until accepted; no merge / APK
 ```
 
 ## 0. Owner assets and design branch
@@ -142,8 +140,15 @@ All with an isolated `XDG_DATA_HOME` (never the owner's saves), Godot 4.7.2 head
 text `NITRO WHEELZ PARK` with its words on one line (its own unit test "words must share one line in order" passes).
 The polished main-menu Park card lets the title wrap, and at 1280x720 it breaks after "WHEELZ"
 (`evidence/…/owner-polish-20261202/ci/47de722_linux_export_runtime_failure.png`). This is caused by this branch (the same job
-passed on 9472ed0). The QA tool is correct and is not changed; the fix belongs in the card layout and was NOT applied in
-this verification pass.
+passed on 9472ed0). The QA tool is correct and is not changed.
+
+**Fix (owner-approved 2026-12-02):** `boot.gd` `_fit_one_line()` shrinks the Park card title's font to the label width (down
+to 75 % of its size) so it stays on one line; below that it wraps, and the title may now use 3 lines (800x600 shows
+"NITRO / WHEELZ / PARK" instead of hiding "PARK"). Guard: `ui_v2_polish_test` now fails when the title wraps at
+desktop sizes >= 1280 wide; negative control without the fit: FAIL at 1280x720 and 1920x1080. Local OCR (tesseract)
+is not installed here, so the exported-runtime OCR itself is verified only by CI. Evidence: `park-title-fix/`
+(captures at 800x600 / 1280x720 / 1920x1080, polish test + negative control, main_menu, ui_desktop_layout,
+android_ux_rescue, qa_hotfix, track_management, ui_icons: all PASS).
 
 ## Risks
 
