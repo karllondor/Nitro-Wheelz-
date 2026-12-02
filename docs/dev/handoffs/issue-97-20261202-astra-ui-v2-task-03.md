@@ -4,6 +4,27 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · CHASE reference minimap and drift readout
+
+Gameplay commit `654ea8dde3356238bd36c27cac7e24cd5c4a9eca` introduces the round north-up map from the supplied CHASE references. On the 1280×720 desktop frame its square is 176.4 px wide at (32.0, 523.4). On the simulated 720×1280 phone it is 154.8 px wide beneath the lap card. The geometry comes from the loaded track. The checkered gate marks the timing line, the orange ribbon highlights the preceding course section, and the arrow reads the vehicle model's actual forward vector. The marker stays on the scored centreline. Open routes preserve their separate start and finish. The face and course cache their draw commands. The active ribbon and arrow update independently. The owner's new directional marker supersedes the red dot in the earlier #28 visual contract.
+
+The active drift readout now gives the points their own line and the exact multiplier an orange badge. Portrait stacks the multiplier below the value. Banking, the pending amount, loss and payout use the existing scorer. Camera and Pause follow the preceding platform decision. The touch controls retain the Task 01 geometry and input logic.
+
+| Side by side | Images |
+| --- | --- |
+| Desktop CHASE at 1280×720 | [IMG 2 and the Godot race](evidence/ui-v2/task-03/minimap-reference/pc-side-by-side.jpg) |
+| Minimap at 2× | [Identical 220×220 px crops from the desktop frames](evidence/ui-v2/task-03/minimap-reference/minimap-side-by-side.jpg) |
+| Portrait CHASE at 720×1280 | [IMG 1 and the Godot race](evidence/ui-v2/task-03/minimap-reference/mobile-side-by-side.jpg) |
+| All three camera modes | [PC, Web profile and simulated portrait in Godot](evidence/ui-v2/task-03/minimap-reference/cameras.jpg) |
+
+The left images use the original reference PNGs from design commit `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The right images come from the pinned engine rendering Shin-Kawa at Golden Hour. The fixture seeds a drift pose and runs the production vehicle and scorer for 100 physics ticks. The screenshot's 231 drift points and 26° slip come from that run. The full frames retain the game's scenery, vehicle and camera. The zoom uses the same screen coordinates in both images.
+
+The marker test exercises north, vehicle yaw at fixed progress, three scale factors, six accents, course bounds and the finish gate. Its rendered-pixel check verifies the orange fill and light outline. The route test covers a real generated open road and a closed circuit. In addition, 15 window layouts, 11 desktop resolutions per profile, scoring events, target transitions and the portrait/PC race scenarios passed. Chromium 156 ran the updated WebGL2 export, rendered the marker at 1280×720 and 800×600, and accepted Camera and Pause at both sizes. The marker fixture can report the previously documented Ogg music resource during engine shutdown. Physical Android and gamepad acceptance remains with Task 04.
+
+The matched 1280×720 DAY/CHASE software-renderer run compared the approved Task 01 with this revision. Frame p50/p95 were 157.32/216.77 ms on Task 01 and 155.30/241.28 ms here. Median scene draw calls rose from 156 to 179 and reported video memory from 64.50 to 65.13 MiB. Root HUD draw p50/p95 were 780/1,557 µs and 444/1,034 µs respectively. The raw 90-frame runs and 91 callback samples are in the runtime record. Hardware frame times remain unmeasured.
+
+To reproduce the CHASE boards' source frames, create a writable directory, set `OUT_DIR` to its absolute path and use an isolated Godot user profile. From the repository root run `godot --path game --audio-driver Dummy --fixed-fps 60 --script "$(pwd)/docs/dev/handoffs/evidence/ui-v2/task-03/minimap-reference/capture.gd"`. The [runtime record](evidence/ui-v2/task-03/minimap-reference/runtime.json) includes capture names, measured inputs and the source image hashes.
+
 ## Owner revision · race controls by platform
 
 Implementation commit `8a307841755cf9be6f1a200e448e471a62d7f800` supersedes the PC/Web control placement in the initial review. The native PC HUD places the banked score against the top-right inset. The mouse action layer creates no buttons on PC, including after pause, results and restart. Keyboard C / Esc and the Xbox Y / Menu bindings still route through the game. Web places its Camera and Pause buttons in the row directly below the score card. Portrait already placed its two touch targets below the score.
