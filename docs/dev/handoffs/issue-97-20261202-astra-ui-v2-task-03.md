@@ -4,6 +4,18 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · portrait score and multiplier
+
+The portrait track name, lap value and banked total now use 25% larger type targets in the existing header. The track name stays centred over the timer and the yellow total aligns to the right. On the 720 × 1280 Shin-Kawa frame, the visible lap digits grew from 27 to 33 pixels high, the track name from 11 to 14 and the total from 26 to 33. Font fitting still accommodates long names and large point totals.
+
+During a drift, the white points and yellow multiplier share an Exo 2 baseline. The cached gradient reaches 32% opacity behind the text and falls to zero at each end. During the scoring grace period the orange BANKING label and bar appear below the pair. Once the scorer confirms a deposit, BANKED displays the actual amount with the full bar. The portrait payout preview has been removed. The existing points flight still travels to the banked total. A real transition produced 113 ×1.25, the partial bar covered 93 of 200 px, then the scorer banked 141. A later loss dismissed the old confirmation.
+
+[Portrait before/after](evidence/ui-v2/task-03/portrait-scoreline/telefon.png) · [Four moments from the same drift](evidence/ui-v2/task-03/portrait-scoreline/punkty-i-bank.png) · [Full native 1080 × 1920 frame](evidence/ui-v2/task-03/portrait-scoreline/telefon-1080.png) · [PC before/after](evidence/ui-v2/task-03/portrait-scoreline/pc.png)
+
+Production commit `251be0a1307420ded5bdec026dd57b87c73a2ab4` follows `b67d9b2a640297de936fadd2339681409ddde0a9`. Matched race captures cover all three cameras and four viewport profiles. Full PC/Web HUD renders matched pixel for pixel on light and dark backgrounds. The long-score fixture also fit 12,345,678 ×4.75 at 360 and 720 pixels wide. All 55 driving touch transitions matched the approved Task 01 base. The source and Linux PCK state runs agreed across drift, bank, loss, pause/resume, restart, open route and Park. The loopback LAN countdown and restart passed. Physical Android, gamepad and two-device LAN remain Task 04 checks.
+
+The 90-frame software-rendered portrait comparison measured 126.83/149.02 ms before and 127.53/149.87 ms after at p50/p95, with 159 median draw calls in each run. The active-chain HUD drawing callback measured 462/1210 μs before and 373/650 μs after. Both trees emitted the previously recorded engine shutdown resource diagnostics. [Measurements and rendered pixel bounds](evidence/ui-v2/task-03/portrait-scoreline/runtime.json) · [Input traces](evidence/ui-v2/task-03/portrait-scoreline/geometry-and-input.json)
+
 ## Owner revision · compact portrait driving HUD
 
 Implementation `4c0cb684b7ce5e9ac8bc9524e129b6a6e86ee261` follows `fe4e61176d9f6ed9245b78af25eb15ebf67c4e6d` on the approved Task 01 stack. The compact layout applies to phone portrait. On a 720 × 1280 viewport the header fell from 118.8 to 106.9 px and the analog speed/drift dial from 182.2 to 154.8 px in diameter. The track name uses smaller, muted semibold type, and the timer keeps the centre column. The map kept its 154.8 px diameter. The raised row still aligns the camera and pause artwork with each touch target.
