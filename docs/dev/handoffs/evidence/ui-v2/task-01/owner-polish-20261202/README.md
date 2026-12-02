@@ -17,6 +17,7 @@ capture tool's fixture profile / records (never the owner's saves). No retouchin
 | `exposure/hero_before_after.jpg` | the five hero renders before / after the lighting fix, on a flat dark fill |
 | `exposure/garage_before_after.jpg` | the garage live preview: BEFORE (old studio), AFTER (rebalanced light + AgX, old studio disc), FINAL (same light, transparent preview: shown on a flat fill here; in game the approved plate is behind it, see `runtime/*/garage.jpg`) |
 | `metrics/*.txt` | exposure numbers (Pillow on the PNGs): clipped share (any channel >= 250), blown share (all channels >= 245), mean luma, E30 body hue |
+| `ci/` | GitHub CI on 47de722: the Native desktop job's runtime QA failure screenshot and log (Park card title wraps; see the handoff) |
 | `logs/` | `ui_v2_polish_test` (final code), the negative control on the owner-review tree, targeted regressions, the full `run_godot_checks.sh` log |
 
 Key numbers:

@@ -18,3 +18,17 @@ The tests after it were run with the runner's own logic (`run_godot_checks_remai
 Park LAN round script (`tools/test_net_rounds.py --park`) is timing-flaky on this loaded machine (1 of 3 runs fully
 green; the failures were at different checks: stunt_end, remote height) and `--damage` passed twice; networking code is
 untouched by this branch.
+
+## GitHub CI (ubuntu-latest), same test inside run_godot_checks.sh
+
+- 9472ed0 (pre-polish, job 143021921617): 75 s (21:57:11 -> 21:58:27)
+- 47de722 (owner polish head, run 46802335780): 103 s (03:33:40 -> 03:35:23), PASS, limit 150 s
+The local equal-data comparison shows no difference between the two trees (186 s vs 188 s); the CI difference is not
+attributed further (runner variance or a modest UI cost). The limit was not changed.
+
+## Park LAN (`tools/test_net_rounds.py --park`), alternating 56c6a53 / head, 3 runs each (`test_net_rounds_park_ab_56c6a53_vs_head.log`)
+
+- 56c6a53: 2 of 3 PASS; failure "KARLL remote height interpolates and only the host owns rigid bodies"
+- head:    2 of 3 PASS; failure "KARLL stunt_end"
+- GitHub CI on 47de722: all four Park LAN rounds PASS.
+Same failure signatures on both trees => pre-existing timing flakiness on this machine, not a regression.
