@@ -18,7 +18,6 @@ const PARK_TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const AVATAR = preload("res://scripts/ui/avatar.gd")
 const EDIT_TOOLS = preload("res://scripts/world/track_edit_tools.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
-const ICONS = preload("res://scripts/ui/ui_icons.gd")
 ## v0.1.65 UI/UX 2.0 (Task 01): one shared design system for every menu page.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -381,20 +380,11 @@ func _main_page() -> void:
         _main_mobile()
 
 func _developer_button() -> Button:
-    var button := UI.button("",func(): show_page("dev"),L,"NWGhost","","DEVELOPER")
-    var target := float(L.target)
-    var icon_size := roundi(target*0.60)
-    button.custom_minimum_size = Vector2.ONE*target
-    button.icon = ICONS.texture("terminal",icon_size,float(L.z))
-    button.expand_icon = true
-    button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    button.add_theme_constant_override("icon_max_width",icon_size)
+    var button := UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","terminal")
+    if not compact:
+        button.custom_minimum_size.x = 300.0*ui_unit
     button.tooltip_text = "Developer"
     button.accessibility_name = button.tooltip_text
-    # The terminal draws its own frame. Keep the theme's separate keyboard focus ring.
-    var clear := StyleBoxEmpty.new()
-    for state in ["normal","hover","pressed","hover_pressed"]:
-        button.add_theme_stylebox_override(state,clear)
     return button
 
 ## Desktop / Web (reference pc-main.png): angled nav rail left, hero right / centre, three real-data cards bottom.
