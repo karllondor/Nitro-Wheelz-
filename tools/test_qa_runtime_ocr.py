@@ -113,7 +113,8 @@ class ConfirmationTests(unittest.TestCase):
 
     def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
                          moved_prompt=False, destination="NITRO WHEELZ PARK",
-                         miss_pause_heading=False, always_expire=False, observation_s=.06, single=False):
+                         miss_pause_heading=False, always_expire=False, observation_s=.06, single=False,
+                         scene_load_s=0):
         clock = [0.0]
 
         def advance(seconds):
@@ -122,11 +123,14 @@ class ConfirmationTests(unittest.TestCase):
         class Driver:
             armed = None
             left = False
+            transition_at = None
             clicks = 0
             expired = False
 
             def image(self):
                 advance(observation_s)
+                if self.transition_at is not None and clock[0] >= self.transition_at:
+                    self.left = True
                 if self.armed is not None and expire_once and not self.expired:
                     advance(2.6)
                     self.expired = True
@@ -145,8 +149,8 @@ class ConfirmationTests(unittest.TestCase):
                 if (x, y) != (expected_x, 378):
                     return  # a stale coordinate cannot press the moved control
                 if single:
-                    if not broken:
-                        self.left = True
+                    if not broken and self.transition_at is None:
+                        self.transition_at = clock[0] + scene_load_s
                     return
                 if self.armed is not None and clock[0]-self.armed < 2.5:
                     self.armed = None
@@ -201,6 +205,10 @@ class ConfirmationTests(unittest.TestCase):
         clicks, report = self.run_confirmation(single=True)
         self.assertEqual(clicks, 1)
         self.assertEqual(report["confirmations"][0]["events"][0]["presses"], 1)
+
+    def test_single_press_does_not_click_through_a_loading_pause_frame(self):
+        clicks, _ = self.run_confirmation(single=True, scene_load_s=2)
+        self.assertEqual(clicks, 1)
 
     def test_single_press_retries_and_requires_real_navigation(self):
         clicks, _ = self.run_confirmation(single=True, drops=(1,))

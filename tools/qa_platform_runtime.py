@@ -299,6 +299,7 @@ class RuntimeChecks:
         self.verdict.setdefault("confirmations", []).append(record)
         armed_saved = False
         confirmed = False
+        retry_single_at = started
         while time.monotonic() < stop:
             image = self.capture()
             paused = bool(list(text_points(image, "PAUSED", header)))
@@ -308,7 +309,7 @@ class RuntimeChecks:
                     record.update(status="PASS", elapsed_s=round(time.monotonic()-started, 3))
                     image.save(self.output / f"confirm-{slug}-arrived.png")
                     return
-            else:
+            elif prompt or time.monotonic() >= retry_single_at:
                 # Re-read the changed caption; its centre can differ from the
                 # initial label. Never click when neither action is visible.
                 hits = list(text_points(image, prompt, area)) if prompt else []
@@ -328,6 +329,10 @@ class RuntimeChecks:
                             self.driver.click(*hits[0])
                     else:
                         self.driver.click(*hits[0])
+                    # Scene loading can leave the previous pause frame visible.
+                    # A queued second press would activate the underlying menu.
+                    if state == "single":
+                        retry_single_at = time.monotonic() + 3
                     confirmed = True
                     record["events"].append({"state": state, "point": list(hits[0]),
                                              "presses": 2 if state == "unarmed" else 1,
@@ -475,10 +480,20 @@ class RuntimeChecks:
         race_card = (0, 0, setup.width//3, setup.height//5)
         self.go("DRIVE", "LAP", arrives_area=race_card)
         start = self.capture("03-circuit-top-down")
-        self.key("w", 1.65)
-        moved = self.capture("04-keyboard-throttle")
-        delta = image_delta(start, moved, foreground(start))
-        assert delta > 3, f"Throttle did not alter the circuit view: {delta}"
+        # The track can be visible before it begins accepting drive input.
+        # Prove the lap timer left zero before testing that restart resets it.
+        clock_area = None
+        if self.profile != "web":
+            cx, cy = self.expect("0000.00", race_card)
+            clock_area = (cx - 58, cy - 19, cx + 58, cy + 19)
+        for _ in range(5):
+            self.key("w", 1.65)
+            moved = self.capture("04-keyboard-throttle")
+            delta = image_delta(start, moved, foreground(start))
+            if delta > 3 and (clock_area is None or not find_text(moved, "0000.00", clock_area)):
+                break
+        else:
+            raise AssertionError(f"Throttle did not start the clock and move the circuit view: {delta}")
         self.pause()
         self.capture("04b-race-pause")
         self.resume()
@@ -488,7 +503,7 @@ class RuntimeChecks:
         if self.profile == "web":
             self.confirm("RESTART", None, "CAMERA")
         else:
-            self.confirm("RESTART", None, "0000.00", arrives_area=race_card)
+            self.confirm("RESTART", None, "0000.00", arrives_area=clock_area)
         self.key("r")
         self.expect("LAP", race_card)
         self.pause()
