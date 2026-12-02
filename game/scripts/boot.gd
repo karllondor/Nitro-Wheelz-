@@ -833,7 +833,12 @@ func _track_art(id: String, path: String, map_k: float) -> Control:
         only.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         frame.add_child(only)
         return frame
-    frame.clip_contents = true
+    frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+    frame.draw.connect(func():
+        var sz := frame.size
+        var lean := minf(T.LEAN_CARD * sz.y, T.LEAN_MAX_CARD * u)
+        frame.draw_colored_polygon(PackedVector2Array([Vector2(lean,0), Vector2(sz.x,0),
+            Vector2(sz.x-lean,sz.y), Vector2(0,sz.y)]), Color.WHITE))
     var pic := TextureRect.new()
     pic.name = "Track preview"
     pic.texture = tex
@@ -843,17 +848,23 @@ func _track_art(id: String, path: String, map_k: float) -> Control:
     pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     frame.add_child(pic)
     var shade := TextureRect.new()
-    shade.texture = BACKDROP.fade(0.0,0.75,true)
+    const MAP_ORIGIN := Vector2(0.62, 0.38)
+    var gradient := Gradient.new()
+    gradient.offsets = PackedFloat32Array([0.0, MAP_ORIGIN.dot(Vector2(0.5, 0.5)), 1.0])
+    gradient.colors = PackedColorArray([Color(T.CARBON, 0), Color(T.CARBON, 0.4), Color(T.CARBON, 0.8)])
+    var fade := GradientTexture2D.new()
+    fade.gradient = gradient
+    fade.fill_to = Vector2.ONE
+    shade.texture = fade
     shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     shade.stretch_mode = TextureRect.STRETCH_SCALE
     shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.anchor_left = 0.55
     frame.add_child(shade)
     var map: Control = UI.track_map(path,L,map_k*0.7)
     map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    map.anchor_left = 0.62
-    map.anchor_top = 0.38
+    map.anchor_left = MAP_ORIGIN.x
+    map.anchor_top = MAP_ORIGIN.y
     map.offset_right = -4.0*u
     map.offset_bottom = -4.0*u
     frame.add_child(map)

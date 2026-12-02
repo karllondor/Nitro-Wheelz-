@@ -90,6 +90,7 @@ func _ready() -> void:
         add_child(preview)
         _build_studio()
         _build_turntable()
+        _build_reflection()
         _spawn_car()
         return
     display = SubViewportContainer.new()
@@ -721,16 +722,16 @@ func _car_card(v: String) -> Button:
     p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     p.clip_text = true
     col.add_child(p)
-    var check := UI.icon("check",L,0.9,T.ACTION)
-    check.name = "Selected check"
-    var sb: StyleBox = _theme_v2().get_stylebox("normal","NWCardButton")
-    var ipx: float = check.custom_minimum_size.x
-    check.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-    check.offset_left = -sb.content_margin_right-ipx
-    check.offset_right = -sb.content_margin_right
-    check.offset_top = sb.content_margin_top
-    check.offset_bottom = sb.content_margin_top+ipx
-    b.add_child(check)
+    var highlight := ColorRect.new()
+    highlight.name = "Selected underline"
+    highlight.color = T.SELECTION
+    highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    highlight.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+    highlight.offset_left = -18.0 * u
+    highlight.offset_right = 18.0 * u
+    highlight.offset_top = -5.0 * u
+    highlight.offset_bottom = -3.0 * u
+    b.add_child(highlight)
     return b
 
 ## Car facts with provenance (NWData.car_stats: profile JSON, ADR-010); never invented performance ratings.
@@ -936,8 +937,9 @@ func _build_reflection() -> void:
     _reflection_camera.current = true
     _reflection_material = ShaderMaterial.new()
     _reflection_material.shader = REFLECTION_SHADER
-    _floor_surface.material = _reflection_material
-    _floor_surface.texture = _reflection_view.get_texture()
+    if _floor_surface != null:
+        _floor_surface.material = _reflection_material
+        _floor_surface.texture = _reflection_view.get_texture()
 
 func _fit_reflection() -> void:
     if _reflection_view == null:
@@ -1093,7 +1095,7 @@ func _set_status() -> void:
         (paint_buttons[key] as Button).theme_type_variation = "NWCardSelected" if on else "NWCardButton"
         var caption := (paint_buttons[key] as Button).find_child("Car caption", true, false) as Label
         caption.add_theme_color_override("font_color", T.SELECTED_TEXT if on else T.TEXT)
-        var chk: Node = (paint_buttons[key] as Node).get_node_or_null("Selected check")
+        var chk: Node = (paint_buttons[key] as Node).get_node_or_null("Selected underline")
         if chk != null:
             (chk as CanvasItem).visible = on
     _fill_stats()
@@ -1210,15 +1212,35 @@ func _queue_portrait() -> void:
         RenderingServer.frame_post_draw.connect(_capture_portrait, CONNECT_ONE_SHOT)
 
 func _capture_portrait() -> void:
-    if not is_visible_in_tree() or preview == null or not preview.transparent_bg:
+    if not is_visible_in_tree() or preview == null or _reflection_view == null:
         return
-    var key := PORTRAIT.identity(active_variant)
-    if not key.is_empty():
-        var image := preview.get_texture().get_image()
-        if image != null:
-            var still := PORTRAIT.store(active_variant, key, image)
-            if still != null and loading_portrait_only:
-                portrait_ready.emit(still)
+    var variant := active_variant
+    var key := PORTRAIT.identity(variant)
+    if key.is_empty() or not is_inside_tree():
+        return
+    # Compose both camera images in their original shared coordinates. Crop only after
+    # compositing, so all four tyre contacts stay registered in a portrait or landscape fit.
+    var plate := SubViewport.new()
+    plate.disable_3d = true
+    plate.transparent_bg = true
+    var factor := minf(1.0, 720.0 / maxf(preview.size.x, preview.size.y))
+    plate.size = (Vector2(preview.size) * factor).round()
+    plate.render_target_update_mode = SubViewport.UPDATE_ONCE
+    add_child(plate)
+    for reflected in [true, false]:
+        var layer := TextureRect.new()
+        layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        layer.size = plate.size
+        layer.texture = _reflection_view.get_texture() if reflected else preview.get_texture()
+        if reflected:
+            layer.material = _reflection_material
+        plate.add_child(layer)
+    await RenderingServer.frame_post_draw
+    if variant == active_variant and key == PORTRAIT.identity(variant):
+        var still := PORTRAIT.store(variant, key, plate.get_texture().get_image())
+        if still != null and loading_portrait_only:
+            portrait_ready.emit(still)
+    plate.queue_free()
     if loading_portrait_only:
         queue_free()
 

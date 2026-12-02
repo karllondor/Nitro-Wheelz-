@@ -6,9 +6,8 @@ const LOOK = preload("res://scripts/vehicles/car_cosmetics.gd")
 static func identity(car: String) -> String:
     var profile := CARS.cosmetic_profile(car)
     var choice := LOOK.current(car, profile)
-    if not CARS.uses_factory_test_model(car) or LOOK.is_signature(choice, profile):
-        return ""
-    return JSON.stringify(choice).sha256_text()
+    # Including the version invalidates older crops containing only the body.
+    return "floor-v2/%s/%s" % [CARS.uses_factory_test_model(car), JSON.stringify(choice).sha256_text()]
 
 static func path(car: String) -> String:
     return "user://loading_%s.png" % car

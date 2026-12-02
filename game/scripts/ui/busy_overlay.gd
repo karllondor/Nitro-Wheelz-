@@ -183,10 +183,7 @@ func _draw_vehicle(s: Vector2, t: float) -> void:
     if _custom_still:
         var extent := _hero_tex.get_size()
         extent *= minf(s.x*(0.90 if portrait else 0.70)/extent.x, stage.size.y/extent.y)
-        var body := Rect2(center - Vector2(extent.x*0.5, extent.y*0.78), extent)
-        _view.draw_set_transform(Vector2(body.position.x, body.end.y), 0.0, Vector2(1,-0.43))
-        _view.draw_texture_rect(_hero_tex, Rect2(0,-extent.y,extent.x,extent.y), false, Color(0.65,0.59,0.78,0.25))
-        _view.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+        var body := Rect2(center - Vector2(extent.x*0.5, extent.y*0.55), extent)
         _view.draw_texture_rect(_hero_tex, body, false)
     else:
         var framing := NWBackdrop.hero_rect(_car_box, center, s.x*(0.90 if portrait else 0.68), stage)
