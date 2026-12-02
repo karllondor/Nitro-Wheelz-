@@ -60,7 +60,7 @@ func _run() -> void:
             "handbrake":t["drift"],"brake":t["brake"],"gas":t["gas"],"header":m["header"]}
         if m.portrait:
             var instruments := m.duplicate()
-            STYLE._portrait_instruments(instruments,Rect2(Vector2.ZERO,s))
+            STYLE._portrait_instruments(instruments,Rect2(Vector2.ZERO,s),s)
             below.header = instruments.header
             below.combo = instruments.score
             below.speedometer = instruments.speed

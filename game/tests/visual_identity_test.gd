@@ -184,7 +184,7 @@ func _run() -> void:
     var touch: NitroRaceTouch = race.get("touch")
     var layout: Dictionary = touch._layout(Vector2(1280,2844))
     var metrics: Dictionary = STYLE.metrics(Vector2(1280,2844))
-    STYLE._portrait_instruments(metrics,Rect2(0,0,1280,2844))
+    STYLE._portrait_instruments(metrics,Rect2(0,0,1280,2844),Vector2(1280,2844))
     if Rect2(layout["pause"]) != Rect2(metrics["pause"]) or Rect2(layout["camera"]) != Rect2(metrics["camera"]):
         _fail("Touch PAUSE/CAM targets differ from drawn HUD buttons")
         return

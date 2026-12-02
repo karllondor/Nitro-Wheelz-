@@ -14,19 +14,19 @@
       <stop offset="1" stop-color="#ff9622" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <!-- Four open vents follow the same diagonal, with shorter end cuts. -->
-  <path fill="url(#metal)" fill-rule="evenodd" d="M39 3 H138 Q157 3 155 24 L144 188 Q143 215 121 216 H26 Q3 216 5 193 L18 27 Q20 3 39 3 Z
+  <!-- The mesh supplies the full legacy face contour. Four open vents follow the same diagonal, with shorter end cuts. -->
+  <path fill="url(#metal)" fill-rule="evenodd" d="M0 0 H160 V220 H0 Z
       M31 46 Q32 41 39 38 L83 18 H103 L39 48 Q29 53 31 46 Z
       M28 71 Q29 65 36 62 L130 19 Q143 13 138 23 Q136 28 128 32 L35 74 Q25 79 28 71 Z
       M25 96 Q26 90 33 86 L129 43 Q141 37 137 47 Q135 53 127 56 L32 99 Q22 104 25 96 Z
       M58 105 L130 72 Q140 68 136 78 Q134 83 127 86 L81 107 H56 Z"/>
-  <path fill="#ffd077" opacity=".69" d="M27 12 Q31 4 43 4 H137 Q147 4 151 10 Q144 7 135 7 H45 Q34 7 27 12 Z"/>
+  <path fill="#ffd077" opacity=".69" d="M4 9 Q10 1 21 1 H143 Q151 1 157 8 Q149 4 140 4 H22 Q12 4 4 9 Z"/>
   <path fill="none" stroke="#ffd077" stroke-opacity=".42" stroke-width="1.4" stroke-linecap="round"
         d="M38 50 L96 23 M36 76 L128 34 M34 101 L125 60 M83 108 L127 88"/>
-  <path fill="#713b1c" opacity=".48" d="M151 46 L142 191 Q140 207 127 210 L122 213 Q143 212 145 189 Z"/>
-  <path fill="url(#toeLight)" d="M8 151 H146 L144 188 Q143 215 121 216 H26 Q3 216 5 193 Z"/>
-  <path fill="#ffe298" opacity=".58" d="M109 213 L123 212 Q132 211 137 205 Q133 214 121 214 Z"/>
-  <path fill="url(#cut)" d="M13 202 L67 166 L48 184 L89 159 L37 207 L57 196 L26 214 Q17 213 13 209 Z"/>
+  <path fill="#713b1c" opacity=".48" d="M160 55 V194 Q158 212 145 216 L135 218 Q152 211 154 190 Z"/>
+  <path fill="url(#toeLight)" d="M0 151 H160 V220 H0 Z"/>
+  <path fill="#ffe298" opacity=".58" d="M118 217 L137 215 Q149 214 157 205 Q151 217 137 218 Z"/>
+  <path fill="url(#cut)" d="M0 205 L63 166 L44 184 L89 159 L30 213 L50 201 L20 220 H0 Z"/>
   <path fill="#ffd077" opacity=".27" d="M81 211 L138 169 L137 179 L102 211 Z"/>
-  <path fill="#ff8b21" opacity=".64" d="M39 213 H119 Q132 212 138 202 Q134 214 121 215 H36 Z"/>
+  <path fill="#ff8b21" opacity=".64" d="M27 218 H134 Q148 217 156 205 Q151 219 138 220 H24 Z"/>
 </svg>

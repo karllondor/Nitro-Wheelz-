@@ -73,7 +73,7 @@ func _layout(size_override: Vector2 = Vector2.ZERO) -> Dictionary:
     var gas_shape := STYLE.shape(gas,old_gas.size.x*0.14,0.0)
     if portrait:
         if size_override != Vector2.ZERO:
-            STYLE._portrait_instruments(hud,Rect2(Vector2.ZERO,s))
+            STYLE._portrait_instruments(hud,Rect2(Vector2.ZERO,s),s)
         return {
             "joystick_center": Vector2(s.x*0.215,s.y*0.853),
             "joystick_radius": s.x*0.175,
@@ -323,24 +323,22 @@ func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array
     var face: Rect2
     var points: PackedVector2Array
     var plate_rect: Rect2
+    var plate: PackedVector2Array
     if gas:
         var vis := gas_visual(rect, shape, gas_press)
         face = vis.face_rect
         points = vis.face
         plate_rect = vis.plate_rect
+        plate = vis.plate
     else:
         face = pedal_face(rect, false, rect.size.y*0.025 if pressed else 0.0)
         plate_rect = pedal_face(rect, false, rect.size.y*0.075)
         points = STYLE.shape(face, rect.size.x*0.14, PEDAL_SKEW)
+        plate = STYLE.shape(plate_rect, rect.size.x*0.14, PEDAL_SKEW)
     var artwork: Texture2D = GAS_FACE if gas or pressed else BRAKE_FACE
     # A fixed heel below the vents shows how far the face has travelled.
-    var heel_uv := PackedVector2Array([Vector2(0,0.84),Vector2(1,0.84),Vector2.ONE,Vector2.DOWN])
-    var heel := PackedVector2Array()
-    for uv in heel_uv:
-        heel.append(STYLE.skew_point(plate_rect.position+uv*plate_rect.size,plate_rect,PEDAL_SKEW))
-    var heel_tint := Color("#845431") if gas or pressed else Color("#645971")
-    draw_polygon(heel,PackedColorArray([heel_tint]),
-        PackedVector2Array([Vector2.ZERO,Vector2.RIGHT,Vector2.ONE,Vector2.DOWN]),PEDAL_HEEL)
+    var heel_tint := Color("#845431") if gas or pressed else Color("#6b6178")
+    draw_polygon(plate,PackedColorArray([heel_tint]),_face_uvs(plate,plate_rect),PEDAL_HEEL)
     var opacity := 0.94 if pressed else 0.79
     draw_polygon(points,PackedColorArray([Color(1,1,1,opacity)]),_face_uvs(points,face),artwork)
 

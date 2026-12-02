@@ -1,13 +1,16 @@
 extends RefCounted
 ## Rounded translucent fill for gameplay instruments.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const GLASS := Color(0.060,0.066,0.105,0.76)
 var face := StyleBoxFlat.new()
 
-func panel(ci: CanvasItem, r: Rect2, u: float, alpha: float = 1.0) -> void:
+func panel(ci: CanvasItem, r: Rect2, u: float, alpha: float = 1.0, pc_card: bool = false) -> void:
     if not r.has_area():
         return
-    face.bg_color = Color(0.060,0.066,0.105,0.76*alpha)
-    face.set_corner_radius_all(maxi(1,roundi(minf(r.size.y*0.22,minf(r.size.x*0.13,16.0*u)))))
+    face.bg_color = Color(GLASS,GLASS.a*alpha)
+    face.skew = Vector2(0.09,0.0) if pc_card else Vector2.ZERO
+    var radius := 9.0*u if pc_card else minf(r.size.y*0.22,minf(r.size.x*0.13,16.0*u))
+    face.set_corner_radius_all(maxi(1,roundi(radius)))
     face.corner_detail = 8
     ci.draw_style_box(face,r)
 

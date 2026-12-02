@@ -194,13 +194,13 @@ static func live_metrics(vp: Viewport) -> Dictionary:
                 var screen_to_view := vp.get_screen_transform().affine_inverse()
                 for screen_rect in DisplayServer.get_display_cutouts():
                     cutouts.append(screen_to_view*Rect2(screen_rect))
-            _portrait_instruments(m,safe_play_rect(vp),cutouts)
+            _portrait_instruments(m,safe_play_rect(vp),s,cutouts)
         return m
     return fitted_metrics(s,stretch_scale(vp),profile)
 
 ## Scale instruments into the safe area. The separate control layout remains the
 ## authority for every finger hit and for the camera and pause drawing rectangles.
-static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rect2] = []) -> void:
+static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vector2, cutouts: Array[Rect2] = []) -> void:
     var w := safe.size.x
     var edge := w*0.013
     var gap := w*0.009
@@ -212,7 +212,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     for obstruction in cutouts:
         if obstruction.position.y < safe.position.y and absf(obstruction.end.y-safe.position.y)<w*0.008:
             localized = true
-    var top := gap_top if localized else safe.position.y+gap_top
+    var top := 0.0 if localized else safe.position.y
     var h := w*0.165
     var pad := w*0.018
     var iw := right-left-2*pad
@@ -226,7 +226,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
                     dips[i] = maxf(dips[i],obstruction.end.y+gap_top-top)
     var bottom := top+h+maxf(dips[0],maxf(dips[1],dips[2]))*0.72
     m.header = Rect2(left,top,right-left,bottom-top)
-    m.header_glass = Rect2(left,gap_top,right-left,bottom-gap_top)
+    m.header_glass = Rect2(0,0,viewport_size.x,bottom)
     var rows: Array[Rect2] = []
     for i in columns.size():
         var y := top+dips[i]+h*0.035
@@ -256,12 +256,22 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     var chain_w := minf(w*0.45,m.pause.position.x-map_panel.end.x-2*gap)
     var chain_x := clampf(safe.get_center().x-chain_w*0.5,map_panel.end.x+gap,m.pause.position.x-gap-chain_w)
     m.score = Rect2(chain_x,instruments_y,chain_w,w*0.185)
-    # The needle and drift readout share one dial above the protected steering disk.
-    m.gauge_centre.x = maxf(m.gauge_centre.x,left+m.gauge_radius)
-    var dial_drop := w*0.040
-    m.gauge_centre.y += dial_drop
-    m.angle.position.y += dial_drop
-    m.speed = Rect2(Vector2(m.gauge_centre)-Vector2.ONE*m.gauge_radius,Vector2.ONE*m.gauge_radius*2)
+    # The lesson coach can occupy the full upper width. Keep its lower dial
+    # position as well as the original car-relative event band.
+    var radius := float(m.gauge_radius)
+    var coach_centre := Vector2(maxf(m.gauge_centre.x,left+radius),m.gauge_centre.y+w*0.040)
+    m.coach_dial_centre = coach_centre
+    m.callout_limit = coach_centre.y-radius-viewport_size.x*0.02
+    radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)
+    m.gauge_radius = radius
+    var dial_top := maxf(Rect2(m.camera).end.y,Rect2(m.pause).end.y)+gap
+    place_portrait_dial(m,Vector2(right-radius,dial_top+radius))
+
+static func place_portrait_dial(m: Dictionary, centre: Vector2) -> void:
+    var radius := float(m.gauge_radius)
+    m.gauge_centre = centre
+    m.speed = Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2.0)
+    m.angle = Rect2(centre+Vector2(-0.68,0.51)*radius,Vector2(1.36,0.33)*radius)
 
 ## Menu metrics (main menu, track list, settings, developer, pause, garage) for the desktop / Web profile, in UI units.
 ## Everything is a design-pixel size times `unit`, so a button is the same real size on every window of one height.
@@ -311,6 +321,8 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var chase_r := Rect2(lap_r.end.x,lap_r.position.y,inner_w*0.40,lap_r.size.y)
     var last_r := Rect2(lap_time_r.end.x,lap_time_r.position.y,inner_w*0.32,lap_time_r.size.y)
     var progress_r := Rect2(header.position.x+pad,header.end.y-7.0,inner_w,2.0)
+    if profile == "pc":
+        progress_r = Rect2(header.position.x+pad,header.end.y-13.0,inner_w,5.0)
     var bank_w: float = clampf(w*0.17,226.0,295.0)
     var bank_h: float = 76.0
     var bank_scale := 1.10 if profile == "pc" else 1.0

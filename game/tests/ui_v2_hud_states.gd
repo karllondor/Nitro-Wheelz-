@@ -126,6 +126,15 @@ func run() -> void:
     steps(120)
     Input.action_release("throttle")
     await shot("13-park",race.hud.park_mode and not race.hud.shows_local_targets() and race.hud.speed > 0)
+    if Style.profile_override == "mobile":
+        race.park.toggle_tutorial()
+        var lesson: Dictionary = race.hud._instrument_layout()
+        if not race.park.guide.card_visible() or lesson.gauge_centre != lesson.coach_dial_centre:
+            errors.append("lesson card and dial")
+        race.park.toggle_tutorial()
+        var free_drive: Dictionary = race.hud._instrument_layout()
+        if race.park.guide.card_visible() or free_drive.speed.position.y < free_drive.camera.end.y or free_drive.speed.position.x <= free_drive.score.end.x:
+            errors.append("free drive dial")
     race.queue_free()
     await process_frame
     var f := FileAccess.open(out.path_join("states.json"),FileAccess.WRITE)

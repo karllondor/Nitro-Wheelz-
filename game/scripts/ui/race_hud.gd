@@ -88,6 +88,7 @@ var _view_size := Vector2.ZERO
 var _view_scale := 0.0
 var _profile := ""
 var _safe := Rect2()
+var _coach_visible := false
 
 
 func _ready() -> void:
@@ -189,12 +190,19 @@ func _instrument_layout() -> Dictionary:
     var z := STYLE.stretch_scale(vp)
     var profile := STYLE.platform_profile()
     var safe := STYLE.safe_play_rect(vp) if profile == "mobile" else Rect2(Vector2.ZERO, s)
-    if s != _view_size or z != _view_scale or profile != _profile or safe != _safe:
+    var coach_visible := false
+    if park_mode and profile == "mobile" and get_parent() is CanvasLayer:
+        var park := get_parent().get_parent().get("park") as NitroParkController
+        coach_visible = park != null and park.guide != null and park.guide.card_visible()
+    if s != _view_size or z != _view_scale or profile != _profile or safe != _safe or coach_visible != _coach_visible:
+        _coach_visible = coach_visible
         _view_size = s
         _view_scale = z
         _profile = profile
         _safe = safe
         _layout = STYLE.live_metrics(vp)
+        if coach_visible and _layout.portrait:
+            STYLE.place_portrait_dial(_layout,_layout.coach_dial_centre)
         if _network_run and profile == "mobile" and _layout.portrait:
             # The existing multiplayer layer owns the name, link and countdown.
             # Reserve its actual rows before placing the portrait map and chain.
@@ -206,6 +214,8 @@ func _instrument_layout() -> Dictionary:
                 _layout.map_panel.position.y += shift
                 _layout.map.position.y += shift
                 _layout.score.position.y = maxf(_layout.score.position.y,top)
+                if not coach_visible and Rect2(_layout.speed).position.y < top:
+                    STYLE.place_portrait_dial(_layout,Vector2(_layout.gauge_centre.x,top+_layout.gauge_radius))
     return _layout
 
 func _draw() -> void:
@@ -231,7 +241,7 @@ func _draw() -> void:
 
 func _draw_race_cards(m: Dictionary, u: float) -> void:
     var r: Rect2 = m.header
-    _paint.panel(self,r,u)
+    _paint.panel(self,r,u,1.0,m.profile == "pc")
     Paint.label(self,m.name,track_name.to_upper(),r.size.y*0.20,T.MUTED)
     _icon_stat(m.lap,"flag","LAP  %d/%d" % [lap,lap_limit],r.size.y*0.26)
     _icon_stat(m.lap_time,"timer",STYLE.time_string(race_time),r.size.y*0.26)
@@ -242,7 +252,7 @@ func _draw_race_cards(m: Dictionary, u: float) -> void:
     if last_lap_time >= 0:
         Paint.label(self,m.last,"LAST  "+STYLE.short_time(last_lap_time),13.5*u,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
     _draw_progress_segments(m.progress,u)
-    _paint.panel(self,m.bank_panel,u)
+    _paint.panel(self,m.bank_panel,u,1.0,m.profile == "pc")
     _draw_bank(m,u)
     _minimap(m.map)
 
@@ -253,7 +263,7 @@ func _icon_stat(r: Rect2, icon: String, value: String, px: float) -> void:
 
 func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     var h: float = m.header.size.y
-    _paint.panel(self,m.header_glass,u)
+    draw_rect(m.header_glass,Paint.GLASS)
     _draw_bank(m,u)
     Paint.label(self,m.name,track_name.to_upper(),h*0.25,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
@@ -621,10 +631,10 @@ func callout_anchor(m: Dictionary, s: Vector2) -> Vector2:
     if car_screen.x < 0.0:
         return Vector2(m["callout"])
     var lo: float = Rect2(m["score"]).end.y+minf(s.x,s.y)*0.12
-    # Keep the newest line clear of the speedometer on the left.
+    # Portrait and desktop layouts keep their original event band as the instruments move.
     var hi: float = Vector2(m["gauge_centre"]).y-float(m["gauge_radius"])-minf(s.x,s.y)*0.02
     if m.has("callout_limit"):
-        hi = float(m["callout_limit"])   # desktop: the dial is in the bottom-right corner, not under the callouts
+        hi = float(m["callout_limit"])
     # Owner: about 20% higher on screen than just above the roof.
     var y: float = (car_screen.y-minf(s.x,s.y)*0.13)*0.80
     y = clampf(y,lo,maxf(lo,hi))

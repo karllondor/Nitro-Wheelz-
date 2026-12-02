@@ -75,8 +75,8 @@ func run() -> void:
     if Style.profile_override == "mobile":
         var layout: Dictionary = race.hud._instrument_layout()
         var rows: Rect2 = race.net._score.get_rect().merge(race.net._status.get_rect())
-        if rows.intersects(layout.map_panel) or rows.intersects(layout.score):
-            stop("remote name/link overlaps map or chain")
+        if rows.intersects(layout.map_panel) or rows.intersects(layout.score) or rows.intersects(layout.speed):
+            stop("remote name/link overlaps map, chain or speedometer")
             return
     await shot("14-countdown")
     if not await until(func(): return host.state == Session.State.RACING and race.hud.speed > 10):

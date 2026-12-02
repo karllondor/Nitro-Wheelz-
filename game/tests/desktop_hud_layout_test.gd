@@ -124,7 +124,7 @@ func _mobile_checks() -> String:
     root.add_child(touch)
     await process_frame
     var portrait := STYLE.metrics(Vector2(720,1600))
-    STYLE._portrait_instruments(portrait,Rect2(0,0,720,1600))
+    STYLE._portrait_instruments(portrait,Rect2(0,0,720,1600),Vector2(720,1600))
     var ok: bool = touch._layout(Vector2(720,1600)).camera == portrait.camera
     touch.queue_free()
     await process_frame

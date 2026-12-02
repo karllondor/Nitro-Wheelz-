@@ -38,9 +38,11 @@ func run() -> void:
                 verify(Rect2(m.lap).end.x < Rect2(m.name).position.x and Rect2(m.name).end.x < Rect2(m.bank_panel).position.x,"lap / track / bank order")
                 for slot in ["lap","name","chase","bank_panel","stars","lap_time","total","progress"]:
                     verify(Rect2(m.header).encloses(m[slot]),"portrait stat outside shared strip: "+slot)
-                verify(Rect2(m.header_glass).position.y<=window.x*0.012,"portrait top glass")
+                verify(Rect2(m.header_glass) == Rect2(0,0,root.get_visible_rect().size.x,m.header.end.y),"full-width square header")
+                verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
                 verify(Rect2(m.score).position.y < Rect2(m.pause).end.y,"chain unnecessarily pushed down")
             else:
+                verify(is_equal_approx(m.progress.size.y/m.unit,5.0 if profile == "pc" else 2.0),"lap progress thickness: "+profile)
                 regions.append("bank_panel")
             if profile != "pc":
                 regions.append_array(["camera","pause"])
@@ -74,12 +76,12 @@ func run() -> void:
     var notch := Rect2(315,0,90,48)
     var screen := Vector2(720,1280)
     var cutout_layout := Style.metrics(screen,"mobile")
-    Style._portrait_instruments(cutout_layout,safe_area,[notch])
+    Style._portrait_instruments(cutout_layout,safe_area,screen,[notch])
     for slot in ["lap","name","chase","total","stars","lap_time"]:
         verify(not Rect2(cutout_layout[slot]).intersects(notch),"text under central punch hole: "+slot)
     verify(Rect2(cutout_layout.lap).position.y < 20 and Rect2(cutout_layout.total_label).position.y < 20,"side columns not raised around punch hole")
     var fallback := Style.metrics(screen,"mobile")
-    Style._portrait_instruments(fallback,safe_area)
+    Style._portrait_instruments(fallback,safe_area,screen)
     verify(Rect2(fallback.header).position.y>=safe_area.position.y,"uniform status band invaded")
     hud.star_tiers.assign([100,400,900])
     verify(hud.shows_local_targets(),"solo threshold bar missing")

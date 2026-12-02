@@ -70,6 +70,11 @@ func run() -> void:
                 for y in [40.0,64.0,85.0]:
                     var point := face.position+face.size*Vector2(75.0/160.0,y/220.0)
                     probe(frame,Style.skew_point(point,face,Touch.PEDAL_SKEW),background,false,"web between vents")
+                # The stamped face must reach both sides of its original metal footprint.
+                for x in [0.035,0.965]:
+                    for y in [0.27,0.52,0.75]:
+                        var point := face.position+face.size*Vector2(x,y)
+                        probe(frame,Style.skew_point(point,face,Touch.PEDAL_SKEW),background,false,"outer face")
                 probe(frame,face.get_center(),background,false,"pedal bridge")
     touch.release_all()
     touch.queue_free()
