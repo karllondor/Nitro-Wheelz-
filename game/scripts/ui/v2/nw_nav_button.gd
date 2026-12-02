@@ -31,11 +31,11 @@ func _ready() -> void:
         skin.art_strength = 0.86 if state == "hover" else 0.76
         skin.corner_radius = (12.0 if primary else 9.0) * u
         if primary:
-            skin.edge = Color("#FFD18C")
+            skin.edge = T.SELECTED_ACCENT
             skin.edge_w = maxf(2.0, 2.9 * u)
             skin.glow = Color(1.0, 0.39, 0.08, 0.36 if state == "hover" else 0.22)
         else:
-            skin.edge = Color("#7F8595")
+            skin.edge = T.EDGE
         add_theme_stylebox_override(state, skin)
 
 func _draw() -> void:

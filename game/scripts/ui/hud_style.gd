@@ -484,30 +484,21 @@ static func button_box(unit: float, state: String = "normal") -> StyleBoxFlat:
     box.content_margin_right = 14.0*unit
     box.content_margin_top = 8.0*unit
     box.content_margin_bottom = 8.0*unit
+    box.bg_color = NWTokens.GRAPHITE
+    box.border_color = NWTokens.BORDER
+    box.set_border_width_all(maxi(1, roundi(unit)))
     match state:
-        "hover","focus":
-            box.bg_color = Color(0.11,0.06,0.10,0.96)
-            box.border_color = PINK
-            box.set_border_width_all(int(maxf(2.0,2.2*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.40)
-            box.shadow_size = int(9.0*unit)
-        "pressed":
-            box.bg_color = Color(0.30,0.04,0.17,0.98)
-            box.border_color = PINK_SOFT
-            box.set_border_width_all(int(maxf(2.0,2.4*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.55)
-            box.shadow_size = int(12.0*unit)
-        "selected":
-            box.bg_color = Color(0.17,0.05,0.12,0.98)
-            box.border_color = PINK
-            box.set_border_width_all(int(maxf(2.0,2.6*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.45)
-            box.shadow_size = int(10.0*unit)
-        _:
-            box.bg_color = Color(0.045,0.045,0.06,0.94)
-            box.border_color = Color(0.86,0.87,0.92,0.45)
-            box.set_border_width_all(int(maxf(1.0,1.5*unit)))
-            box.border_width_bottom = int(maxf(2.0,2.6*unit))
+        "hover":
+            box.bg_color = NWTokens.GRAPHITE.lightened(0.08)
+        "focus":
+            box.draw_center = false
+            box.border_color = NWTokens.FOCUS
+            box.set_border_width_all(maxi(2, roundi(2.0 * unit)))
+        "selected", "pressed":
+            box.bg_color = NWTokens.SELECTED_MID
+            box.border_color = NWTokens.SELECTED_ACCENT
+        "disabled":
+            box.bg_color = NWTokens.DISABLED_FILL
     return box
 
 static func style_button(button: Button, unit: float, selected: bool = false) -> void:
@@ -516,9 +507,9 @@ static func style_button(button: Button, unit: float, selected: bool = false) ->
     button.add_theme_stylebox_override("focus",button_box(unit,"focus"))
     button.add_theme_stylebox_override("pressed",button_box(unit,"pressed"))
     button.add_theme_font_override("font",BOLD)
-    button.add_theme_color_override("font_color",WHITE)
+    button.add_theme_color_override("font_color",NWTokens.SELECTION if selected else WHITE)
     button.add_theme_color_override("font_hover_color",WHITE)
-    button.add_theme_color_override("font_focus_color",WHITE)
+    button.add_theme_color_override("font_focus_color",NWTokens.SELECTION if selected else WHITE)
     button.add_theme_color_override("font_pressed_color",Color(1.0,0.82,0.92))
 
 static func modal_box(unit: float) -> StyleBoxFlat:
