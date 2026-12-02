@@ -264,7 +264,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     var coach_centre := Vector2(maxf(m.gauge_centre.x,left+radius),m.gauge_centre.y+w*0.040)
     m.coach_dial_centre = coach_centre
     # The alternate meter returns to the former instrument slot above the thumb pad.
-    m.digital_meter = Rect2(left,coach_centre.y-w*0.079,w*0.295,w*0.158)
+    m.digital_meter = Rect2(safe.position.x,coach_centre.y-w*0.067,w*0.5,w*0.134)
     m.callout_limit = coach_centre.y-radius-viewport_size.x*0.02
     radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)*0.85
     m.gauge_radius = radius

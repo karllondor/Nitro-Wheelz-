@@ -247,42 +247,48 @@ func _draw() -> void:
         _draw_callouts(callout_anchor(m, _view_size), _view_size, u)
         _draw_flights(m, u)
     var speed_text := ("R " if reversing else "") + str(int(speed))
-    var angle_text := "DRIFT   %d°" % roundi(absf(drift_degrees))
+    var angle_text := "%d°" % roundi(absf(drift_degrees))
     _dial.visible = not (_digital_portrait and not desktop and m.portrait)
     if _dial.visible:
-        _dial.update_dial(m.gauge_centre,m.gauge_radius,_needle if desktop else speed_fraction(),speed_text,angle_text,mode)
+        _dial.update_dial(m.gauge_centre,m.gauge_radius,_needle if desktop else speed_fraction(),speed_text,"DRIFT   "+angle_text,mode)
     else:
         _draw_digital_meter(m.speed,speed_text,angle_text)
     if desktop and nitro >= 0.0:
         _draw_nitro_strip(m.nitro, u)
 
-## Read the active drivetrain. Arcade has a per-car engine synth updated by the race physics tick.
-func _rev_fraction() -> float:
+## Current RPM and the start of the red zone as fractions of this car's limiter.
+## In arcade the audio engine owns the live revs. The diagnostic drivetrain has its own shift point.
+func _rev_levels() -> Vector2:
     if _vehicle != null and _vehicle.real != null:
         var drive := _vehicle.real
-        var mps := maxf(_vehicle.signed_forward_speed_mps(),0.0)
-        return clampf(drive.rpm_at(mps)/drive.limit_rpm,0.0,1.0)
-    if _engine != null and _engine.limit_rpm > 0.0:
-        return clampf(_engine.rpm/_engine.limit_rpm,0.0,1.0)
-    return -1.0
+        if drive.limit_rpm > 0.0:
+            var mps := maxf(_vehicle.signed_forward_speed_mps(),0.0)
+            return (Vector2(drive.rpm_at(mps),drive.shift_up_rpm)/drive.limit_rpm).clampf(0.0,1.0)
+    elif _engine != null and _engine.limit_rpm > 0.0:
+        return (Vector2(_engine.rpm,_engine.gear_end_rpm)/_engine.limit_rpm).clampf(0.0,1.0)
+    return Vector2(-1.0,1.0)
+
+func _rev_fraction() -> float:
+    return _rev_levels().x
 
 static func _digital_angle_rect(r: Rect2) -> Rect2:
-    return Rect2(r.position+r.size*Vector2(0.15,0.705),r.size*Vector2(0.7,0.19))
+    return Rect2(r.position+r.size*Vector2(0.06,0.695),r.size*Vector2(0.44,0.275))
 
 func _draw_digital_meter(r: Rect2, speed_text: String, angle_text: String) -> void:
-    draw_texture_rect(DIGITAL_SHADE,r,false)
-    var w := r.size.x
-    var h := r.size.y
-    var digits := Rect2(r.position+r.size*Vector2(0.14,0.08),Vector2(w*0.46,h*0.51))
-    var units := Rect2(r.position+r.size*Vector2(0.64,0.33),Vector2(w*0.26,h*0.20))
-    Paint.label(self,digits,speed_text,h*0.51,T.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-    Paint.label(self,units,"KM/H",h*0.16,T.MUTED)
-    var revs := _rev_fraction()
-    if revs >= 0.0:
-        var bar := Rect2(r.position+r.size*Vector2(0.15,0.62),Vector2(w*0.69,h*0.044))
+    # Only the backing bleeds through the left safe inset. Its inner edge is fully clear.
+    draw_texture_rect(DIGITAL_SHADE,r.grow_individual(r.position.x,0,0,0),false)
+    var digits := Rect2(r.position+r.size*Vector2(0.06,0.012),r.size*Vector2(0.44,0.585))
+    Paint.label(self,digits,speed_text,digits.size.y,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    var levels := _rev_levels()
+    if levels.x >= 0.0:
+        var bar := Rect2(Vector2(digits.position.x,r.position.y+r.size.y*0.616),Vector2(digits.size.x,r.size.y*0.058))
         draw_rect(bar,Color(T.MUTED,0.40))
-        draw_rect(Rect2(bar.position,Vector2(bar.size.x*revs,bar.size.y)),T.ACTION)
-    Paint.label(self,_digital_angle_rect(r),angle_text,h*0.15,T.ACTION_HOT,HORIZONTAL_ALIGNMENT_CENTER)
+        var red_width := bar.size.x*(1.0-levels.y)
+        draw_rect(Rect2(bar.end.x-red_width,bar.position.y,red_width,bar.size.y),Color(T.DANGER,0.68))
+        var heat := smoothstep(levels.y-0.10,levels.y,levels.x)
+        draw_rect(Rect2(bar.position,Vector2(bar.size.x*levels.x,bar.size.y)),T.ACTION.lerp(T.DANGER,heat))
+    var angle := _digital_angle_rect(r)
+    Paint.label(self,angle,angle_text,angle.size.y,T.ACTION_HOT,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw_race_cards(m: Dictionary, u: float) -> void:
     var r: Rect2 = m.header
