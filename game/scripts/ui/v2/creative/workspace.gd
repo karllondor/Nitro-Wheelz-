@@ -29,15 +29,13 @@ static func plate(parent: Control, rect: Rect2, layout: Dictionary, accent: Colo
     place(parent, line, Rect2(rect.position + Vector2(8, 0) * float(layout.u), Vector2(44, 2) * float(layout.u)))
 
 static func title(parent: Control, rect: Rect2, layout: Dictionary, text: String, subtitle: String = "") -> void:
-    place(parent, UI.top_bar(layout, Callable(), "", false), rect)
-    var logo_width: float = 200.0 * float(layout.u)
     var labels := UI.vbox(0.0)
     var heading := UI.label(text, "NWSection")
     heading.clip_text = true
     labels.add_child(heading)
     if subtitle != "":
         labels.add_child(UI.label(subtitle, "NWSmall"))
-    place(parent, labels, Rect2(rect.position + Vector2(logo_width, 0.0), Vector2(rect.size.x - logo_width, rect.size.y)))
+    place(parent, labels, rect)
 
 static func button(parent: Control, rect: Rect2, layout: Dictionary, caption: String, action: Callable,
         name_override: String = "", variation: String = "") -> Button:

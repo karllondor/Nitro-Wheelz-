@@ -92,7 +92,6 @@ const TRANSITION_MS: float = 170.0
 
 const FONT_BOLD = preload("res://assets/fonts/Exo2-ExtraBoldItalic.woff2")
 const FONT_SEMI = preload("res://assets/fonts/Exo2-SemiBoldItalic.woff2")
-const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 
 ## Tests and screenshot tools force a layout ("desktop" | "mobile"); the game never sets it.
 static var mode_override: String = ""

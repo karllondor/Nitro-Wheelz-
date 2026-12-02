@@ -39,9 +39,11 @@ enum Shape { SLANT, CHAMFER }
 @export var cut: float = 12.0
 ## Space between the control rect and the face (holds glow, focus ring, edge half-width).
 @export var inset: float = 3.0
+@export var vertical_inset: float = -1.0
 
 func face_rect(rect: Rect2) -> Rect2:
-    return rect.grow(-inset)
+    var y: float = inset if vertical_inset < 0.0 else vertical_inset
+    return rect.grow_individual(-inset, -y, -inset, -y)
 
 func run(r: Rect2) -> float:
     if shape != Shape.SLANT:
@@ -50,10 +52,7 @@ func run(r: Rect2) -> float:
 
 ## Face polygon (clockwise from the top-left).
 func points(rect: Rect2) -> PackedVector2Array:
-    return _points_at(rect, inset)
-
-func _points_at(rect: Rect2, ins: float) -> PackedVector2Array:
-    var r: Rect2 = rect.grow(-ins)
+    var r: Rect2 = face_rect(rect)
     if shape == Shape.CHAMFER:
         var c: float = minf(cut, minf(r.size.x, r.size.y) * 0.4)
         return PackedVector2Array([Vector2(r.position.x + c, r.position.y), Vector2(r.end.x, r.position.y),

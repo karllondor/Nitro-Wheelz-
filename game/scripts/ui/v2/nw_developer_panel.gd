@@ -104,6 +104,8 @@ func select_category(id: String) -> void:
         var tab: Button = _tabs[key]
         tab.set_pressed_no_signal(key == id)
         tab.theme_type_variation = "NWTabOn" if key == id else "NWTab"
+        if _mobile:
+            UI.portrait_face(tab, _layout, 52.0, 22.0, theme)
     var data: Array = CATEGORIES[id]
     _begin_section(data[0], data[1], data[2])
     match id:
@@ -132,7 +134,7 @@ func _begin_section(title: String, summary: String, texture: Texture2D) -> void:
 func _row(title: String, summary: String, control: Control) -> Label:
     if _rows.get_child_count() > 0:
         _rows.add_child(UI.rule(_layout))
-    var row: BoxContainer = UI.vbox(7.0 * _unit, title + " row") if _mobile else UI.hbox(20.0 * _unit, title + " row")
+    var row := UI.hbox((13.0 if _mobile else 20.0) * _unit, title + " row")
     var copy := UI.vbox(3.0 * _unit)
     copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -141,10 +143,7 @@ func _row(title: String, summary: String, control: Control) -> Label:
     copy.add_child(details)
     row.add_child(copy)
     control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-    if _mobile:
-        control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    else:
-        control.custom_minimum_size.x = 262.0 * _unit
+    control.custom_minimum_size.x = (202.0 if _mobile else 262.0) * _unit
     row.add_child(control)
     _rows.add_child(row)
     return details
@@ -164,6 +163,8 @@ func _switch(title: String, summary: String, value: bool, apply: Callable, key: 
             apply.call(enabled)
             _set_switch(control, enabled))
         control.add_child(button)
+        if _mobile:
+            UI.portrait_face(button, _layout, 45.0, 19.0, theme)
     _row(title, summary, control)
 
 func _set_switch(control: Control, value: bool) -> void:
@@ -172,6 +173,8 @@ func _set_switch(control: Control, value: bool) -> void:
         var selected: bool = (button.name == &"ON") == value
         button.set_pressed_no_signal(selected)
         button.theme_type_variation = "NWSegmentOn" if selected else "NWSegment"
+        if _mobile:
+            UI.portrait_face(button, _layout, 45.0, 19.0, theme)
 
 func _choice(title: String, summary: String, names: Array, selected: int, apply: Callable, key: String = "") -> OptionButton:
     var control := OptionButton.new()
@@ -200,8 +203,10 @@ func _choice(title: String, summary: String, names: Array, selected: int, apply:
     popup.add_theme_stylebox_override("hover", hover)
     popup.add_theme_color_override("font_hover_color", T.TEXT)
     popup.add_theme_font_size_override("font_size", roundi((16.0 if not _mobile else 20.0) * _unit))
-    popup.add_theme_constant_override("v_separation", roundi((12.0 if not _mobile else 55.0) * _unit))
+    popup.add_theme_constant_override("v_separation", roundi((12.0 if not _mobile else 40.0) * _unit))
     popup.max_size.y = roundi(float(_layout.size.y) * (0.52 if _mobile else 0.64))
+    if _mobile:
+        UI.portrait_face(control, _layout, 48.0, 17.0, theme)
     _row(title, summary, control)
     return control
 
@@ -209,11 +214,15 @@ func _action(title: String, summary: String, caption: String, apply: Callable, k
     var button := UI.button(caption, apply, _layout, "", "", title if key.is_empty() else key)
     button.accessibility_name = "%s %s" % [title, caption]
     button.add_theme_font_size_override("font_size", roundi((16.0 if not _mobile else 21.0) * _unit))
+    if _mobile:
+        UI.portrait_face(button, _layout, 48.0, 19.0, theme)
     _row(title, summary, button)
     return button
 
 func _build_diagnostics() -> void:
     _clear = UI.button("TURN ALL OFF", _disable_overlays, _layout, "", "", "Overlays off")
+    if _mobile:
+        UI.portrait_face(_clear, _layout, 48.0, 17.0, theme)
     _overlays = _row("Diagnostic overlays", "", _clear)
     _overlays.name = "Overlay status"
     _refresh_overlays()

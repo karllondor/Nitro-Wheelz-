@@ -9,6 +9,7 @@ const AVATAR = preload("res://scripts/ui/avatar.gd")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const NAV = preload("res://scripts/ui/v2/nw_nav_button.gd")
 const MAP = preload("res://scripts/ui/v2/nw_track_map.gd")
+const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
 static func label(text: String, variation: String = "", wrap: bool = false, align: int = HORIZONTAL_ALIGNMENT_LEFT) -> Label:
     var l := Label.new()
@@ -84,7 +85,8 @@ static func pad_to_face(c: Control, th: Theme, variation: String, u: float) -> v
 static func nav(text: String, icon_name: String, cb: Callable, L: Dictionary, primary: bool = false, node_name: String = "") -> Button:
     var b: Button = NAV.new(text, primary, float(L.u))
     b.name = node_name if node_name != "" else text
-    b.icon = ICONS.texture(icon_name, icon_px(L, 1.5), float(L.z))
+    if not icon_name.is_empty():
+        b.icon = ICONS.texture(icon_name, icon_px(L, 1.5), float(L.z))
     var h: float = (58.0 if not bool(L.mobile) else 88.0) * float(L.u)
     if primary:
         h = (76.0 if not bool(L.mobile) else 120.0) * float(L.u)
@@ -92,6 +94,29 @@ static func nav(text: String, icon_name: String, cb: Callable, L: Dictionary, pr
     if cb.is_valid():
         b.pressed.connect(cb)
     return b
+
+## Shrink the visible face independently of the native button's touch rectangle.
+static func portrait_face(button: Button, L: Dictionary, height: float, font_size: float, source: Theme = null) -> void:
+    var u: float = float(L.u)
+    var inset_y: float = maxf(4.0 * u, (button.custom_minimum_size.y - height * u) * 0.5)
+    var type: StringName = button.theme_type_variation
+    if type.is_empty():
+        type = button.get_class()
+    for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+        var original: StyleBox = source.get_stylebox(state, type) if source != null else button.get_theme_stylebox(state)
+        if not original is SLANT:
+            continue
+        var face: SLANT = original.duplicate()
+        face.slant = 0.10
+        face.slant_max = 9.0 * u
+        face.corner_radius = 6.0 * u
+        face.vertical_inset = inset_y
+        face.content_margin_top = inset_y
+        face.content_margin_bottom = inset_y
+        face.content_margin_left = 16.0 * u
+        face.content_margin_right = 16.0 * u
+        button.add_theme_stylebox_override(state, face)
+    button.add_theme_font_size_override("font_size", roundi(font_size * u))
 
 static func panel(variation: String = "", node_name: String = "") -> PanelContainer:
     var p := PanelContainer.new()
@@ -248,21 +273,12 @@ static func avatar(px: float) -> Control:
     av.mouse_filter = Control.MOUSE_FILTER_IGNORE
     return av
 
-## The global header: original NW logo left, optional breadcrumb, profile chip (real avatar / driver name / total
-## three-star count) on the right. The chip is a native Button named "PROFILE" (focusable, opens the player card).
+## Global header with an optional breadcrumb and the player's profile chip.
 static func top_bar(L: Dictionary, on_profile: Callable, crumb: String = "", show_chip: bool = true) -> Control:
     var u: float = float(L.u)
     var mobile: bool = bool(L.mobile)
     var bar := hbox(18.0 * u, "Top bar")
-    bar.custom_minimum_size.y = (64.0 if not mobile else 84.0) * u
-    var logo := TextureRect.new()
-    logo.name = "Nitro Wheelz Graffiti Crown Logo"
-    logo.texture = T.LOGO
-    logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
-    logo.custom_minimum_size = Vector2((200.0 if not mobile else 190.0) * u, (66.0 if not mobile else 80.0) * u)
-    logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    bar.add_child(logo)
+    bar.custom_minimum_size.y = ((76.0 if mobile else 52.0) if show_chip else 0.0) * u
     if crumb != "":
         var c := label(crumb, "NWCaps")
         c.name = "Breadcrumb"

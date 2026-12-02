@@ -243,6 +243,12 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
                     _note(tag0 + " main: missing illustrated face on " + item)
                 elif item == "DRIVE" and (face.glow.a <= 0.0 or face.edge == T.SELECTED_EDGE):
                     _note(tag0 + " main: DRIFT NOW lost its illuminated amber outline")
+            if size.y > size.x:
+                var page_scroll := menu.find_child("Page scroll", true, false) as ScrollContainer
+                for route in ["DRIVE", "GARAGE", "TRACKS", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS", "PARK", "DEVELOPER"]:
+                    var button := menu.find_child(route, true, false) as Button
+                    if button == null or not page_scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()):
+                        _note(tag0 + " main: route needs scrolling to be fully visible: " + route)
         # the exported-build OCR check (tools/qa_platform_runtime.py, 1280x720) reads the Park card title as ONE line
         if pg == "main" and size.x >= 1280 and size.x > size.y:
             var pt: Label = menu.find_child("Park title",true,false) as Label

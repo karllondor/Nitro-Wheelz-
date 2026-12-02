@@ -44,16 +44,17 @@ func _draw() -> void:
     var iw: float = float(get_theme_constant("icon_max_width")) if icon != null else 0.0
     var sep: float = float(get_theme_constant("h_separation"))
     var x: float = left + iw + sep * 0.5
-    var h: float = size.y
+    var face: Rect2 = (box as SLANT).face_rect(Rect2(Vector2.ZERO, size)) if box is SLANT else Rect2(Vector2.ZERO, size)
+    var h: float = face.size.y
     var col: Color = Color(T.BUTTON_FOCUS if primary and illustration != null else T.TEXT, 0.55 if not disabled else 0.25)
     if icon != null:
-        draw_line(Vector2(x + h * 0.12, h * 0.26), Vector2(x - h * 0.06, h * 0.74), col, maxf(1.5, 2.0 * u), true)
+        draw_line(Vector2(x + h * 0.12, face.position.y + h * 0.26), Vector2(x - h * 0.06, face.position.y + h * 0.74), col, maxf(1.5, 2.0 * u), true)
     if primary:
         # inside the face: left of the right content margin (the lean and inset live in that margin)
         var right: float = box.content_margin_right if box != null else 16.0 * u
         var a: float = h * 0.12
         var cx: float = size.x - right - a * 1.6
-        var cy: float = h * 0.5
+        var cy: float = face.get_center().y
         for i in range(2):
             var ox: float = cx + float(i) * a * 1.1
             draw_polyline(PackedVector2Array([Vector2(ox - a * 0.6, cy - a), Vector2(ox + a * 0.4, cy), Vector2(ox - a * 0.6, cy + a)]),

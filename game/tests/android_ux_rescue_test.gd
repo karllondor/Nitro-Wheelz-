@@ -1,7 +1,7 @@
 extends SceneTree
 ## Issue #65 / #59 (v0.1.52) Android UI rescue, on a portrait phone viewport (1080 x 2340 window, canvas_items
 ## stretch -> 1280 x 2773 like the owner's phone):
-##  * every menu page keeps BACK on screen in a footer, the page itself scrolls (DEVELOPER runs past the screen);
+##  * every menu page keeps BACK on screen in a footer, long pages can scroll independently;
 ##  * a finger drag that starts ON a button scrolls the page and does NOT press that button; a still tap presses it;
 ##  * Android BACK (AndroidBack autoload): closes an open confirmation card first (never confirms), otherwise goes
 ##    to the parent page; quit_on_go_back is off (BACK no longer closes the game from any screen);
@@ -56,7 +56,7 @@ func _run() -> void:
         printerr("FAIL: "+err)
         quit(1)
         return
-    print("PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone")
+    print("PASS: Android UI rescue (#65/#59) on 1080x2340 and 1080x1920 portrait windows - subpages keep BACK on screen, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone")
     quit(0)
 
 func _win(p: Vector2) -> Vector2:
@@ -116,6 +116,8 @@ func _checks() -> String:
     if boot.find_child("Touch diagnostics",true,false) == null or boot.find_child("Overlays off",true,false) == null:
         return "DEVELOPER must keep TOUCH DIAGNOSTICS and offer DIAGNOSTIC OVERLAYS"
     # ------------------------------------------------------------- drag on a button = scroll, still tap = press
+    root.size = Vector2i(1080, 1920)
+    await _frames(4)
     (boot.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
     await _frames(3)
     var options: ScrollContainer = boot.find_child("Developer options scroll", true, false)
@@ -153,6 +155,8 @@ func _checks() -> String:
     await _frames(3)
     if not str(boot.get("last_scene")).ends_with("input_monitor.tscn"):
         return "a still tap must press the button (got '%s')" % str(boot.get("last_scene"))
+    root.size = Vector2i(1080, 2340)
+    await _frames(4)
     # ------------------------------------------------------------------------------------------ Android BACK
     boot.call("show_page","elev")
     await _frames()
