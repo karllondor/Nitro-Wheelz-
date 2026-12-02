@@ -1,0 +1,93 @@
+extends SceneTree
+## Live viewport metrics and scoring presentation. NEGATIVE=clip|semantic must exit 1.
+const Style = preload("res://scripts/ui/hud_style.gd")
+const Tokens = preload("res://scripts/ui/v2/nw_tokens.gd")
+const HUD = preload("res://scripts/ui/race_hud.gd")
+const Touch = preload("res://scripts/ui/race_touch.gd")
+const Palette = preload("res://scripts/ui/scoring_palette.gd")
+var failures: Array[String] = []
+var negative := OS.get_environment("NEGATIVE")
+
+func _initialize() -> void:
+    call_deferred("run")
+
+func verify(condition: bool, message: String) -> void:
+    if not condition and not failures.has(message):
+        failures.append(message)
+
+func run() -> void:
+    var hud := HUD.new()
+    var touch := Touch.new()
+    root.add_child(hud)
+    root.add_child(touch)
+    for profile in ["pc","web","mobile"]:
+        Style.profile_override = profile
+        var sizes := [Vector2i(800,600),Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3440,1440)]
+        if profile == "mobile":
+            sizes = [Vector2i(720,1280),Vector2i(1080,1920),Vector2i(1080,2160),Vector2i(1080,2400),Vector2i(1440,3200)]
+        Tokens.simulated_insets = Vector4(10,56,10,42) if profile == "mobile" else Vector4.ZERO
+        for window: Vector2i in sizes:
+            root.size = window
+            await process_frame
+            var m := hud._instrument_layout()
+            var safe := Style.safe_play_rect(root)
+            var regions := ["header","bank_panel","map_panel","pause","camera","score","speed"]
+            for i in regions.size():
+                var r: Rect2 = m[regions[i]]
+                if negative == "clip" and regions[i] == "header":
+                    r.position.x = safe.position.x-4
+                verify(safe.grow(0.05).encloses(r), "%s %s clipped %s" % [profile,window,regions[i]])
+                for j in range(i):
+                    verify(not r.intersects(m[regions[j]]), "%s %s overlapping %s / %s" % [profile,window,regions[i],regions[j]])
+            if profile == "mobile":
+                var g := touch._layout()
+                for key in ["pause","camera"]:
+                    verify(m[key] == g[key] and touch._zone_at(g[key].get_center()) == key, "button hit/draw "+key)
+                var disk := Rect2(g.joystick_center-Vector2.ONE*g.joystick_radius,Vector2.ONE*g.joystick_radius*2)
+                verify(safe.encloses(disk) and not disk.intersects(m.speed), "steering space at "+str(window))
+                verify(safe.encloses(g.drift), "handbrake clipped at "+str(window))
+                for down in [0.0,1.0]:
+                    var vis := Touch.gas_visual(g.gas,g.gas_shape,down)
+                    for part in ["face","plate"]:
+                        for point in vis[part]:
+                            verify(safe.has_point(point) and Geometry2D.is_point_in_polygon(point,g.gas_shape), "gas outside safe/active polygon")
+                for part in ["drift","brake","gas"]:
+                    verify(not Rect2(m.score).intersects(g[part]), "chain over "+part)
+    hud.star_tiers.assign([100,400,900])
+    hud.best_score = 1200
+    hud.score = 99
+    hud.drift_score = 400
+    hud.combo = 1.25
+    verify(hud.bank_target() == "NEXT   100","pending advances target")
+    hud.score = 100
+    verify(hud.bank_target() == "NEXT   400","bank did not advance target")
+    hud.score = 900
+    verify(hud.bank_target() == "PB   1,200","three stars point to actual PB")
+    hud.park_mode = true
+    verify(hud.bank_target().is_empty(),"Park local target")
+    hud.park_mode = false
+    hud.event_cue = "LOCAL MULTIPLAYER"
+    verify(hud.bank_target().is_empty(),"LAN solo target")
+    for accent in Style.ACCENT_ORDER:
+        Style.set_accent(accent)
+        for pair in [["BANKED  +100",Palette.GOLD],["TRANSITION  +0.25x",Palette.VIOLET],["WALL!  CHAIN LOST",Palette.RED],["GO",Palette.WHITE]]:
+            var colour := hud.callout_color({"text":pair[0]})
+            if negative == "semantic" and pair[0].begins_with("TRANSITION"):
+                colour = Palette.RED
+            verify(colour == pair[1], "wrong scoring colour: "+str(pair[0]))
+            verify(Palette.contrast_ratio(colour,Color.WHITE.lerp(Color(0.015,0.018,0.026),0.96)) >= 4.5,"callout contrast")
+    hud.closed_loop = false
+    hud.track_points = PackedVector2Array([Vector2.ZERO,Vector2(0,10),Vector2(10,0)])
+    var bounds := Rect2(0,0,100,100)
+    hud._rebuild_outline(bounds)
+    verify(hud._outline_cache[0] != hud._outline_cache[-1] and hud.point_at_progress(1) == Vector2(10,0),"open route closure")
+    hud.track_points = PackedVector2Array([Vector2.ZERO,Vector2(0,20),Vector2(10,0)])
+    verify(hud._outline_cache.is_empty() and hud.point_at_progress(0.5).y > 16,"route replacement left stale geometry")
+    hud.queue_free()
+    touch.queue_free()
+    await process_frame
+    for error in failures:
+        printerr("FAIL: ",error)
+    if failures.is_empty():
+        print("PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets")
+    quit(0 if failures.is_empty() else 1)
