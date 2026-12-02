@@ -258,26 +258,16 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     Paint.label(self,m.name,track_name.to_upper(),h*0.25,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
-    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.37)),"LAP",h*0.14,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
-    Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.35),r.size*Vector2(1,0.65)),
-        "%d/%d" % [lap,lap_limit],h*0.31,T.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
-    var context := event_cue if not event_cue.is_empty() else bank_target()
-    if context.is_empty() and not _network_run:
-        context = str(chase_label().text)
-    Paint.label(self,m.chase,context.to_upper(),h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+    if not event_cue.is_empty():
+        r.size.y *= 0.70
+        Paint.label(self,m.chase,event_cue.to_upper(),h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.35)),"LAP",h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+    Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.34),r.size*Vector2(1,0.63)),
+        "%d/%d" % [lap,lap_limit],h*0.34,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     _draw_progress_segments(m.progress,u)
 
 func shows_local_targets() -> bool:
     return not park_mode and not _network_run and event_cue != "LOCAL MULTIPLAYER" and not star_tiers.is_empty()
-
-## Only settled points count toward the same three thresholds as the results screen.
-func bank_target() -> String:
-    if not shows_local_targets():
-        return ""
-    for tier in star_tiers:
-        if score < tier:
-            return "NEXT   " + tier_label(tier)
-    return "PB   " + tier_label(best_score) if best_score > 0 else "ALL STARS"
 
 ## Compact labels preserve the exact threshold, including fractional thousands.
 static func tier_label(value: int) -> String:
@@ -291,7 +281,7 @@ func _draw_bank(m: Dictionary, u: float) -> void:
     var label: Rect2 = m.total_label
     Paint.label(self,label,"BANKED SCORE",label.size.y*0.88,T.MUTED)
     var digits: Rect2 = m.total
-    Paint.label(self,digits,_score_string(score),digits.size.y*(1.0+0.10*_score_pulse),T.REWARD)
+    Paint.label(self,digits,_score_string(score),digits.size.y*(1.0+0.10*_score_pulse),T.REWARD,HORIZONTAL_ALIGNMENT_RIGHT)
     if not shows_local_targets():
         return
     var row: Rect2 = m.stars
@@ -646,20 +636,26 @@ func callout_color(event: Dictionary) -> Color:
     return PALETTE.color_for(event)
 
 func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
-    var size := clampf(minf(s.x,s.y)*0.034, 15.0*u, 25.0*u)
-    var y := anchor.y
-    for k in range(score_events.size()-1, maxi(-1,score_events.size()-4), -1):
-        var event := score_events[k]
-        var age := float(event.get("age",0.0))
-        var alpha := clampf(1.6-age,0,1)
-        var caption := str(event.get("text",""))
-        var px := maxi(1,roundi(size*(1.0+0.12*clampf(1.0-age*6,0,1))))
-        var w := minf(STYLE.BOLD.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+18*u, s.x*0.62)
-        var h := STYLE.BOLD.get_height(px)+4*u
-        var card := Rect2(anchor.x-w*0.5,y-h,w,h)
-        draw_rect(card,Color(0.015,0.018,0.026,0.96*alpha))
-        Paint.label(self,card.grow_individual(-4*u,0,-4*u,0),caption,px,Color(callout_color(event),alpha),HORIZONTAL_ALIGNMENT_CENTER)
-        y -= h+3*u
+    var size: float = minf(s.x,s.y)*0.062
+    if STYLE.platform_profile() != "mobile":
+        size = clampf(size,19.0,30.0)
+    var y: float = anchor.y
+    # Newest nearest the car, at most three stacked upwards.
+    for k in range(score_events.size()-1,maxi(-1,score_events.size()-4),-1):
+        var e: Dictionary = score_events[k]
+        var age: float = float(e.get("age",0.0))
+        var alpha: float = clampf(1.6-age,0.0,1.0)
+        var pop: float = 1.0+0.25*clampf(1.0-age*6.0,0.0,1.0)
+        var txt: String = str(e.get("text",""))
+        var col: Color = callout_color(e)
+        col.a = alpha
+        var px: float = size*pop
+        var pos := Vector2(0.0,y-age*18.0*u)
+        # Dark outline for readability over kerbs, sky and grass.
+        for o in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]:
+            draw_string(STYLE.BOLD,pos+o*u,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),Color(0,0,0,PALETTE.OUTLINE_ALPHA*alpha))
+        draw_string(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),col)
+        y -= size*1.35
 
 # ----------------------------------------------------------- speedometer
 

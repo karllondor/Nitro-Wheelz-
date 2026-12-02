@@ -9,6 +9,10 @@ const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const Icons = preload("res://scripts/ui/ui_icons.gd")
 const NW_MASK = preload("res://assets/brand/nw_initials_mask.png")
 
+const SHAFT = preload("res://assets/ui/v2/hud/hydraulic_shaft.svg")
+const GAS_APERTURES = preload("res://assets/ui/v2/hud/gas_apertures.svg")
+const BRAKE_APERTURES = preload("res://assets/ui/v2/hud/brake_apertures.svg")
+
 signal camera_requested
 signal pause_requested
 signal restart_requested
@@ -274,33 +278,10 @@ func _handbrake(rect: Rect2, pressed: bool) -> void:
     var at := rect.position
     var accent := T.ACTION if pressed else STYLE.PINK
     var pull := h*0.06 if pressed else 0.0
-    # Chrome rod behind the fixed hydraulic housing. Its exposed lower end and
-    # dark collar are visible below the box, as on a separate cylinder assembly.
-    var pivot := at+Vector2(w*0.48,h*0.753)
-    var rod_top := at+Vector2(w*0.52,h*0.78)
-    var rod_end := at+Vector2(w*0.76,h*0.95)
-    var side := (rod_end-rod_top).normalized().orthogonal()*w*0.084
-    var stops := [-1.0,-0.68,-0.18,0.14,0.64,1.0]
-    var steel := [Color("#343a47"),Color("#737e8a"),Color("#eef0f2"),Color("#bac4c9"),Color("#616b77"),Color("#333943")]
-    for i in stops.size()-1:
-        var a: Vector2 = side*stops[i]
-        var b: Vector2 = side*stops[i+1]
-        draw_polygon(PackedVector2Array([rod_top+a,rod_top+b,rod_end+b,rod_end+a]),
-            PackedColorArray([steel[i],steel[i+1],steel[i+1],steel[i]]))
-    draw_line(rod_end-side,rod_end+side,Color("#20242b"),w*0.056,true)
-    # The perforated lever disappears into the back of the NW box. Its neck
-    # moves with the rubber grip, while the lower pivot stays bolted in place.
-    var neck := at+Vector2(w*0.61,h*0.34+pull)
-    var elbow := at+Vector2(w*0.59,h*0.57+pull*0.4)
-    var arm := PackedVector2Array([neck-Vector2(w*0.078,0),neck+Vector2(w*0.078,0),
-        elbow+Vector2(w*0.082,0),pivot+Vector2(w*0.13,h*0.025),
-        pivot-Vector2(w*0.11,h*0.034),elbow-Vector2(w*0.081,h*0.018)])
-    draw_polygon(arm,PackedColorArray([Color("#535a65"),Color("#242932"),Color("#292d35"),
-        Color("#181c22"),Color("#343b46"),Color("#6d7680")]))
-    for i in 4:
-        var bore := neck.lerp(elbow,(i+1)/5.0)
-        draw_circle(bore,w*0.038,Color("#101219"),true,-1,true)
-    var grip := Rect2(at+Vector2(w*0.439,h*0.056+pull),Vector2(w*0.36,h*0.33))
+    var grip := Rect2(at+Vector2(w*0.32,h*0.056+pull),Vector2(w*0.36,h*0.33))
+    var base := Rect2(at+Vector2(w*0.05,h*0.705),Vector2(w*0.90,h*0.285))
+    var shaft := Rect2(at.x+w*0.40,grip.end.y,w*0.20,base.position.y-grip.end.y)
+    draw_texture_rect(SHAFT,shaft,false)
     var rubber := STYLE.shape(grip,w*0.114,0)
     var shades := PackedColorArray()
     for point in rubber:
@@ -318,13 +299,12 @@ func _handbrake(rect: Rect2, pressed: bool) -> void:
     var cap := Rect2(grip.position+grip.size*Vector2(0.21,0.037),Vector2(grip.size.x*0.58,h*0.008))
     _round_part(cap,accent,cap.size.y*0.5)
     _round_part(Rect2(grip.position.x+w*0.058,grip.end.y-h*0.009,grip.size.x-w*0.116,h*0.020),Color("#292d34"),u*2)
-    var base := Rect2(at+Vector2(w*0.15,h*0.693),Vector2(w*0.70,h*0.192))
     _round_part(base,Color("#14151c"),w*0.088)
     for bolt_x in [0.13,0.87]:
         var bolt := base.position+base.size*Vector2(bolt_x,0.19)
         draw_circle(bolt,w*0.034,Color("#8c929a"),true,-1,true)
         draw_line(bolt-Vector2.ONE*w*0.015,bolt+Vector2.ONE*w*0.015,T.CARBON,u,true)
-    var logo_h := base.size.y*0.35
+    var logo_h := base.size.y*0.30
     var logo_size := Vector2(logo_h*NW_MASK.get_width()/NW_MASK.get_height(),logo_h)
     var logo := Rect2(base.get_center()+Vector2(0,base.size.y*0.06)-logo_size*0.5,logo_size)
     draw_texture_rect(NW_MASK,Rect2(logo.position+Vector2.ONE*u,logo.size),false,Color("#090a10"))
@@ -338,7 +318,6 @@ func _round_part(rect: Rect2, colour: Color, radius: float) -> void:
 func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array = PackedVector2Array()) -> void:
     if not rect.has_area():
         return
-    var u := _ui_scale()
     var gas := label == "GAS"
     var face: Rect2
     var points: PackedVector2Array
@@ -353,22 +332,24 @@ func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array
         var under := pedal_face(rect, false, rect.size.y*0.075)
         points = STYLE.shape(face, rect.size.x*0.14, PEDAL_SKEW)
         plate = STYLE.shape(under, rect.size.x*0.14, PEDAL_SKEW)
-    draw_colored_polygon(plate,Color(T.CARBON,0.19))
+    var apertures: Texture2D = GAS_APERTURES if gas else BRAKE_APERTURES
+    # Both layers use the moving face as their UV origin, so the holes stay
+    # open to the track throughout the press while the base plate stays put.
+    draw_polygon(plate,PackedColorArray([Color(T.CARBON,0.19)]),_face_uvs(plate,face),apertures)
     var upper := Color("#d57939") if gas or pressed else Color("#656372")
     var lower := Color("#6d381e") if gas or pressed else Color("#2c2d38")
     var colours := PackedColorArray()
     for point in points:
         var t := clampf((point.y-face.position.y)/face.size.y,0,1)
         colours.append(Color(upper.lerp(lower,t),0.75 if pressed else 0.52))
-    draw_polygon(points,colours)
-    # Different tread directions keep the pedals legible without captions.
-    var count := 3 if gas else 5
-    for k in count:
-        var start := Vector2(0.34+k*0.17,0.18) if gas else Vector2(0.20,0.23+k*0.13)
-        var end := start+Vector2(-0.10,0.64) if gas else start+Vector2(0.60,-0.045)
-        var a := STYLE.skew_point(face.position+face.size*start,face,PEDAL_SKEW)
-        var b := STYLE.skew_point(face.position+face.size*end,face,PEDAL_SKEW)
-        draw_line(a,b,Color(T.CARBON,0.55),maxf(u,face.size.x*0.067),true)
+    draw_polygon(points,colours,_face_uvs(points,face),apertures)
+
+static func _face_uvs(points: PackedVector2Array, face: Rect2) -> PackedVector2Array:
+    var uvs := PackedVector2Array()
+    for point in points:
+        var straight := STYLE.skew_point(point,face,-PEDAL_SKEW)
+        uvs.append((straight-face.position)/face.size)
+    return uvs
 
 static func _bounds(pts: PackedVector2Array) -> Rect2:
     var lo := Vector2(INF,INF)

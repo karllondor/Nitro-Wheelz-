@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <path fill="white" fill-rule="evenodd" d="M0 0 H200 V200 H0 Z
+      M58 48 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M114 48 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M58 80 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M114 80 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M58 112 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M114 112 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M58 144 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z
+      M114 144 h28 a4 4 0 0 1 0 8 h-28 a4 4 0 0 1 0 -8 Z"/>
+</svg>

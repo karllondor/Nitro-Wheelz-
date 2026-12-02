@@ -35,6 +35,7 @@ func run() -> void:
             var safe := Style.safe_play_rect(root)
             var regions := ["header","map_panel","score","speed"]
             if profile == "mobile":
+                verify(Rect2(m.lap).end.x < Rect2(m.name).position.x and Rect2(m.name).end.x < Rect2(m.bank_panel).position.x,"lap / track / bank order")
                 for slot in ["lap","name","chase","bank_panel","stars","lap_time","total","progress"]:
                     verify(Rect2(m.header).encloses(m[slot]),"portrait stat outside shared strip: "+slot)
                 verify(Rect2(m.header_glass).position.y<=window.x*0.012,"portrait top glass")
@@ -46,6 +47,7 @@ func run() -> void:
                 for action in ["camera","pause"]:
                     verify(Rect2(m[action]).position.y >= Rect2(m.bank_panel).end.y, profile+" "+action+" above score")
             else:
+                verify(is_equal_approx(Rect2(m.map).get_center().y,Rect2(m.speed).get_center().y),"PC instrument centres")
                 verify(m.camera == Rect2() and m.pause == Rect2(),"PC action space")
             for i in regions.size():
                 var r: Rect2 = m[regions[i]]
@@ -80,22 +82,14 @@ func run() -> void:
     Style._portrait_instruments(fallback,safe_area)
     verify(Rect2(fallback.header).position.y>=safe_area.position.y,"uniform status band invaded")
     hud.star_tiers.assign([100,400,900])
-    hud.best_score = 1200
-    hud.score = 99
-    hud.drift_score = 400
-    hud.combo = 1.25
-    verify(hud.bank_target() == "NEXT   100","pending advances target")
-    hud.score = 100
-    verify(hud.bank_target() == "NEXT   400","bank did not advance target")
-    hud.score = 900
-    verify(hud.bank_target() == "PB   1.2k","three stars point to actual PB")
+    verify(hud.shows_local_targets(),"solo threshold bar missing")
     for pair in [[1000,"1k"],[10000,"10k"],[100000,"100k"],[1000000,"1m"],[24750,"24.75k"]]:
         verify(HUD.tier_label(pair[0])==pair[1],"abbreviated target "+str(pair))
     hud.park_mode = true
-    verify(hud.bank_target().is_empty(),"Park local target")
+    verify(not hud.shows_local_targets(),"Park local target")
     hud.park_mode = false
     hud.event_cue = "LOCAL MULTIPLAYER"
-    verify(hud.bank_target().is_empty(),"LAN solo target")
+    verify(not hud.shows_local_targets(),"LAN solo target")
     for accent in Style.ACCENT_ORDER:
         Style.set_accent(accent)
         for pair in [["BANKED  +100",Palette.GOLD],["TRANSITION  +0.25x",Palette.VIOLET],["WALL!  CHAIN LOST",Palette.RED],["GO",Palette.WHITE]]:

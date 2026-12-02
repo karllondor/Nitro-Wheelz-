@@ -216,8 +216,8 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     var h := w*0.165
     var pad := w*0.018
     var iw := right-left-2*pad
-    var columns := [Rect2(left+pad,top,iw*0.42,h),Rect2(left+pad+iw*0.445,top,iw*0.315,h),
-        Rect2(left+pad+iw*0.785,top,iw*0.215,h)]
+    var columns := [Rect2(left+pad,top,iw*0.18,h),Rect2(left+pad+iw*0.205,top,iw*0.35,h),
+        Rect2(left+pad+iw*0.58,top,iw*0.42,h)]
     var dips := PackedFloat32Array([0,0,0])
     if localized:
         for i in columns.size():
@@ -231,7 +231,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     for i in columns.size():
         var y := top+dips[i]+h*0.035
         rows.append(Rect2(columns[i].position.x,y,columns[i].size.x,bottom-h*0.065-y))
-    var bank := rows[0]
+    var bank := rows[2]
     m.bank_panel = bank
     m.total_label = Rect2(bank.position,bank.size*Vector2(1,0.22))
     m.total = Rect2(bank.position+bank.size*Vector2(0,0.19),bank.size*Vector2(1,0.41))
@@ -240,10 +240,10 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     var centre := rows[1]
     m.name = Rect2(centre.position+centre.size*Vector2(0,0.08),centre.size*Vector2(1,0.37))
     m.lap_time = Rect2(centre.position+centre.size*Vector2(0,0.48),centre.size*Vector2(1,0.39))
-    var right_col := rows[2]
-    m.lap = Rect2(right_col.position,right_col.size*Vector2(1,0.60))
-    m.chase = Rect2(right_col.position+right_col.size*Vector2(0,0.64),right_col.size*Vector2(1,0.31))
-    m.progress = Rect2(centre.position.x+iw*0.014,bottom-h*0.035,right_col.end.x-centre.position.x-iw*0.014,h*0.018)
+    var lap_col := rows[0]
+    m.lap = lap_col
+    m.chase = Rect2(lap_col.position+lap_col.size*Vector2(0,0.70),lap_col.size*Vector2(1,0.27))
+    m.progress = Rect2(lap_col.position.x,bottom-h*0.035,centre.end.x-lap_col.position.x,h*0.018)
     var instruments_y := bottom+w*0.005
     var shift_x := maxf(0.0,Rect2(m.camera).end.x-right)
     for action in ["pause","camera"]:
@@ -258,6 +258,9 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, cutouts: Array[Rec
     m.score = Rect2(chain_x,instruments_y,chain_w,w*0.185)
     # The needle and drift readout share one dial above the protected steering disk.
     m.gauge_centre.x = maxf(m.gauge_centre.x,left+m.gauge_radius)
+    var dial_drop := w*0.040
+    m.gauge_centre.y += dial_drop
+    m.angle.position.y += dial_drop
     m.speed = Rect2(Vector2(m.gauge_centre)-Vector2.ONE*m.gauge_radius,Vector2.ONE*m.gauge_radius*2)
 
 ## Menu metrics (main menu, track list, settings, developer, pause, garage) for the desktop / Web profile, in UI units.
@@ -310,6 +313,10 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var progress_r := Rect2(header.position.x+pad,header.end.y-7.0,inner_w,2.0)
     var bank_w: float = clampf(w*0.17,226.0,295.0)
     var bank_h: float = 76.0
+    var bank_scale := 1.10 if profile == "pc" else 1.0
+    bank_w *= bank_scale
+    bank_h *= bank_scale
+    var bank_pad := pad*bank_scale
     var bank_r := Rect2(w-edge-bank_w,edge,bank_w,bank_h)
     var camera_r := Rect2()
     var pause_r := Rect2()
@@ -320,9 +327,9 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
         var row_y := bank_r.end.y+3.0
         pause_r = Rect2(bank_r.end.x-button_w,row_y,button_w,button_h)
         camera_r = Rect2(pause_r.position.x-gap-camera_w,row_y,camera_w,button_h)
-    var total_label_r := Rect2(bank_r.position.x+pad,bank_r.position.y+8.0,bank_w*0.55,16.0)
-    var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*pad-total_label_r.size.x,16.0)
-    var total_r := Rect2(bank_r.position.x+pad,bank_r.position.y+bank_h*0.22,bank_w-2.0*pad,bank_h*0.37)
+    var total_label_r := Rect2(bank_r.position.x+bank_pad,bank_r.position.y+8.0*bank_scale,bank_w*0.55,16.0*bank_scale)
+    var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*bank_pad-total_label_r.size.x,total_label_r.size.y)
+    var total_r := Rect2(bank_r.position.x+bank_pad,bank_r.position.y+bank_h*0.22,bank_w-2.0*bank_pad,bank_h*0.37)
     var stars_r := Rect2(total_r.position.x,bank_r.position.y+bank_h*0.61,total_r.size.x,bank_h*0.25)
     var bar_r := Rect2(total_r.position.x,bank_r.position.y+bank_h*0.89,total_r.size.x,bank_h*0.060)
     var chain_w: float = clampf(w*0.255,232.0,390.0)
@@ -340,6 +347,8 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var nitro_h: float = 24.0
     var radius: float = clampf(h*0.125,86.0,138.0)*instrument_scale
     var centre := Vector2(w-edge-radius,h-edge-nitro_h-gap-radius)
+    if profile == "pc":
+        map_panel.position.y = centre.y-diameter*0.5
     var nitro_r := Rect2(centre.x-radius,h-edge-nitro_h,radius*2.0,nitro_h)
     var speed_r := Rect2(centre-Vector2(radius,radius),Vector2(radius,radius)*2.0)
     var angle_r := Rect2(centre.x-radius*0.46,centre.y+radius*0.58,radius*0.92,radius*0.32)
