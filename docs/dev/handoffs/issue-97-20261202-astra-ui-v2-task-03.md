@@ -4,6 +4,16 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · pedal edge smoothing
+
+Production commit `e901c96818e01a5cb5c9bab325bbe9638e8f3ca6` follows `efa1437e6b162b37ca1b4836d344c2de50e1f71d`. Both pedal silhouettes previously ended at a hard textured-polygon boundary in the framebuffer. The previous detail board enlarged a 720 × 1280 capture by 1.6×. The new cached mesh blends approximately one physical pixel across each silhouette and shares its geometry with the fixed heel. The two pedal artworks use higher-resolution raster imports and local mipmapped filtering for the diagonal vents. Hit targets and press travel use their original geometry.
+
+[Native crop and 4× corner comparison](evidence/ui-v2/task-03/pedal-edges/pedaly-przed-po.png) · [Full 1440 × 2560 game frame](evidence/ui-v2/task-03/pedal-edges/telefon-1440.png) · [Measurements](evidence/ui-v2/task-03/pedal-edges/runtime.json)
+
+Actual Godot 4.7.2 portrait windows rendered both sizes at the same Shin-Kawa CHASE pose. All scanned side crossings contained an intermediate-coverage pixel at both resolutions, at rest and held. The preceding renderer produced zero such crossings. The packaged and editor runs passed 216 framebuffer checks each. Running the new test against the prior revision failed all 16 silhouette assertions. The full input capture, including five portrait sizes and 55 pointer transitions, is byte-identical to the [previous validated capture](evidence/ui-v2/task-03/edge-review/geometry-and-input.json).
+
+To reproduce the pixel regression checks, run graphical Godot 4.7.2 with `--path game --resolution 720x1280 --audio-driver Dummy --fixed-fps 60 --script res://tests/ui_v2_hardware_apertures.gd`. On the software renderer, the 90-frame Benchmark Oval p50/p95 sample measured 121.05/141.24 ms, 159 draws and 67.37 MiB previously and 122.17/139.28 ms, 159 draws and 69.79 MiB with smoothing. Physical phone appearance remains for owner review.
+
 ## Owner revision · edge-to-edge portrait header, relocated dial and full pedal faces
 
 Production commit `8e88071769055520f2fafab02ffb38b6422d62b4` follows `750f3946486fe79451ef53d176e55d641e8a79c3`. The two screen comparisons use the same Shin-Kawa pose, camera, 82 km/h readout, 231-point chain and 19,750-point bank. The portrait run uses a simulated phone window in Godot 4.7.2 on Linux.
