@@ -5,6 +5,7 @@ class_name NitroHudStyle
 ## type (Exo 2, SIL OFL 1.1), gold stars and metal controls.
 ## Everything is drawn with CanvasItem primitives: no textures, one font.
 
+const TOKENS = preload("res://scripts/ui/v2/nw_tokens.gd")
 const BOLD = preload("res://assets/fonts/Exo2-ExtraBoldItalic.woff2")
 const SEMI = preload("res://assets/fonts/Exo2-SemiBoldItalic.woff2")
 
@@ -176,12 +177,58 @@ static func fitted_metrics(s: Vector2, z: float, profile: String = "pc") -> Dict
     return m
 
 ## The metrics a Control should lay out / draw with right now (mobile: the unchanged phone layout).
+static func safe_play_rect(vp: Viewport) -> Rect2:
+    var s := vp.get_visible_rect().size
+    var design_unit := maxf(0.5, minf(s.x/720.0, s.y/1280.0))
+    var insets := TOKENS._safe_insets(vp, design_unit)
+    return Rect2(insets.x, insets.y, maxf(0.0,s.x-insets.x-insets.z), maxf(0.0,s.y-insets.y-insets.w))
+
 static func live_metrics(vp: Viewport) -> Dictionary:
     var s: Vector2 = vp.get_visible_rect().size
     var profile: String = platform_profile()
     if profile == "mobile":
-        return metrics(s,"mobile")
+        var m := metrics(s,"mobile")
+        if bool(m.portrait):
+            _portrait_instruments(m, safe_play_rect(vp))
+        return m
     return fitted_metrics(s,stretch_scale(vp),profile)
+
+## Scale instruments into the safe area. The separate control layout remains the
+## authority for every finger hit and for the camera and pause drawing rectangles.
+static func _portrait_instruments(m: Dictionary, safe: Rect2) -> void:
+    var w := safe.size.x
+    var edge := w*0.024
+    var left := safe.position.x+edge
+    var right := safe.end.x-edge
+    var top := maxf(Rect2(m.header).position.y,safe.position.y+edge*0.4)
+    var buttons: Rect2 = m.pause.merge(m.camera)
+    var h := minf(w*0.168, buttons.position.y-top-edge*0.5)
+    if h < w*0.12:  # deep system inset: use the first complete line below the fixed buttons
+        top = maxf(top,buttons.end.y+edge*0.45)
+        h = w*0.16
+    var gap := edge*0.65
+    var left_w := (right-left-gap)*0.53
+    var header := Rect2(left,top,left_w,h)
+    var bank := Rect2(header.end.x+gap,top,right-header.end.x-gap,h)
+    var pad := w*0.018
+    var row := header.grow_individual(-pad,0,-pad,0)
+    m.header = header
+    m.bank_panel = bank
+    m.name = Rect2(row.position+Vector2(0,h*0.07),Vector2(row.size.x,h*0.26))
+    m.lap = Rect2(row.position+Vector2(0,h*0.35),Vector2(row.size.x*0.42,h*0.33))
+    m.lap_time = Rect2(row.position+Vector2(row.size.x*0.43,h*0.35),Vector2(row.size.x*0.57,h*0.33))
+    m.chase = Rect2(row.position+Vector2(0,h*0.675),Vector2(row.size.x,h*0.20))
+    m.progress = Rect2(row.position+Vector2(0,h*0.91),Vector2(row.size.x,h*0.028))
+    m.total = Rect2(bank.position+Vector2(pad,h*0.275),Vector2(bank.size.x-2*pad,h*0.47))
+    var instruments_y := header.end.y+gap
+    var map_panel := Rect2(left,instruments_y,w*0.235,w*0.145)
+    m.map_panel = map_panel
+    m.map = map_panel.grow(-pad*0.72)
+    var chain_left := map_panel.end.x+gap
+    m.score = Rect2(chain_left,maxf(instruments_y,buttons.end.y+gap),right-chain_left,w*0.126)
+    # The needle and drift readout share one dial above the protected steering disk.
+    m.gauge_centre.x = maxf(m.gauge_centre.x,left+m.gauge_radius)
+    m.speed = Rect2(Vector2(m.gauge_centre)-Vector2.ONE*m.gauge_radius,Vector2.ONE*m.gauge_radius*2)
 
 ## Menu metrics (main menu, track list, settings, developer, pause, garage) for the desktop / Web profile, in UI units.
 ## Everything is a design-pixel size times `unit`, so a button is the same real size on every window of one height.
@@ -245,7 +292,7 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
         bank_r.position = Vector2(w-edge-bank_w,edge+button_h+gap)
     var total_label_r := Rect2(bank_r.position.x+pad,bank_r.position.y+8.0,bank_w*0.55,16.0)
     var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*pad-total_label_r.size.x,16.0)
-    var total_r := Rect2(bank_r.position.x+pad,bank_r.position.y+28.0,bank_w-2.0*pad,40.0)
+    var total_r := Rect2(bank_r.position.x+pad,bank_r.position.y+bank_h*0.275,bank_w-2.0*pad,bank_h*0.47)
     var chain_w: float = clampf(w*0.20,200.0,260.0)
     var chain_h: float = 58.0
     var chain_r := Rect2(w*0.5-chain_w*0.5,edge,chain_w,chain_h)
@@ -255,7 +302,7 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var map_w: float = clampf(w*0.155,210.0,300.0)
     var map_h: float = map_w*0.70
     var map_panel := Rect2(edge,h-edge-map_h,map_w,map_h)
-    var map_r := map_panel.grow(-9.0)
+    var map_r := map_panel.grow_individual(-12.0,-25.0,-12.0,-9.0)
     # --- bottom right: analogue speedometer with the NITRO strip reserved under it
     var nitro_h: float = 24.0
     var radius: float = clampf(h*0.125,86.0,138.0)
