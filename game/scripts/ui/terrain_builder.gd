@@ -28,6 +28,10 @@ const DNA = preload("res://scripts/world/track_dna.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const STEPS = preload("res://scripts/world/step_runner.gd")
 const BUSY = preload("res://scripts/ui/busy_overlay.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
 const DRAFT: String = "user://nitro_terrain_builder_draft.json"
 const DRIVE_PATH: String = "user://nitro_track_terrain_drive.json"
 const REBUILD_INTERVAL: float = 0.30
@@ -102,6 +106,11 @@ var desc_label: Label
 var setup_box: Control
 var build_box: Control
 var buttons: Dictionary = {}
+var workspace_layout: Dictionary
+var landscape_buttons: Rect2
+var build_details: Label
+var terrain_details_open: bool = false
+var _file_gate: String = ""
 var _last_fog: float = -1.0
 var pending_panel: Panel
 var pending_label: Label
@@ -390,137 +399,141 @@ func _drape(st: SurfaceTool, a: Vector2, b: Vector2, width: float) -> void:
 # --------------------------------------------------------------------- ui
 
 func _build_ui() -> void:
-    var s: Vector2 = get_viewport().get_visible_rect().size
-    ui_unit = clampf(minf(s.x,s.y)/700.0,0.85,1.8)
+    workspace_layout = T.layout(get_viewport())
+    var layout := workspace_layout
+    ui_unit = layout.u
+    var mobile: bool = layout.mobile
     var layer := CanvasLayer.new()
     layer.layer = 8
     add_child(layer)
     ui_root = Control.new()
     ui_root.name = "Terrain builder UI"
     ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    ui_root.theme = STYLE.screen_theme(ui_unit)
+    ui_root.theme = THEME_V2.build(ui_unit, mobile)
     layer.add_child(ui_root)
     ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var safe_top: float = maxf(0.0,float(DisplayServer.get_display_safe_area().position.y)) if DisplayServer.get_name() != "headless" else 0.0
-    header_rect = Rect2(s.x*0.02,s.y*0.010+safe_top,s.x*0.96,maxf(s.y*0.062,66.0*ui_unit))
-    var header := Panel.new()
-    header.name = "Header"
-    header.position = header_rect.position
-    header.size = header_rect.size
-    var hb: StyleBoxFlat = STYLE.modal_box(ui_unit)
-    hb.bg_color.a = 0.74
-    header.add_theme_stylebox_override("panel",hb)
-    ui_root.add_child(header)
-    var bw: float = header_rect.size.y*1.2
-    _button(ui_root,"◀","_back",Rect2(header_rect.position+Vector2(header_rect.size.y*0.12,header_rect.size.y*0.12),
-        Vector2(bw,header_rect.size.y*0.76)),"BACK")
-    title_label = Label.new()
-    title_label.name = "Title"
-    title_label.position = header_rect.position+Vector2(bw+header_rect.size.y*0.3,header_rect.size.y*0.05)
-    title_label.size = Vector2(header_rect.size.x-bw*2.6,header_rect.size.y*0.48)
-    title_label.clip_text = true
-    title_label.add_theme_font_override("font",STYLE.BOLD)
-    title_label.add_theme_font_size_override("font_size",int(16.0*ui_unit))
-    title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    ui_root.add_child(title_label)
-    status_label = Label.new()
-    status_label.name = "Status"
-    status_label.position = header_rect.position+Vector2(bw+header_rect.size.y*0.3,header_rect.size.y*0.50)
-    status_label.size = Vector2(header_rect.size.x-bw*2.6,header_rect.size.y*0.46)
-    status_label.clip_text = true
-    status_label.add_theme_font_size_override("font_size",int(12.5*ui_unit))
-    status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    ui_root.add_child(status_label)
-    _button(ui_root,"FIT","_fit",Rect2(Vector2(header_rect.end.x-bw-header_rect.size.y*0.12,header_rect.position.y+header_rect.size.y*0.12),
-        Vector2(bw,header_rect.size.y*0.76)),"FIT")
-    var safe_bottom: float = 0.0
-    if DisplayServer.get_name() != "headless":
-        var sa: Rect2i = DisplayServer.get_display_safe_area()
-        if sa.size.y > 0:
-            safe_bottom = clampf(s.y-float(sa.end.y),0.0,s.y*0.05)
-    var row_h: float = s.y*0.064
-    var gap: float = s.y*0.010
-    var left: float = s.x*0.02
-    var width: float = s.x*0.96
-    # SETUP sheet: country / landscape / event / actions.
+    var bounds: Rect2 = WORK.bounds(layout)
+    var gap: float = layout.gap
+    var row: float = layout.target
+    var step: float = row + gap
+    var header_height: float = (96.0 if mobile else 72.0) * ui_unit
+    header_rect = Rect2(bounds.position, Vector2(bounds.size.x, header_height))
+    WORK.plate(ui_root, header_rect, layout)
+    WORK.title(ui_root, Rect2(bounds.position + Vector2(8, 3) * ui_unit,
+        Vector2(bounds.size.x - 140.0 * ui_unit, header_height)), layout, "TERRAIN BUILDER")
+    var header_button_y: float = header_rect.position.y + (header_height - row) * 0.5
+    _button(ui_root, "BACK", "_back", Rect2(bounds.end.x - 128.0 * ui_unit, header_button_y, 128.0 * ui_unit, row), "BACK")
+    var top: float = header_rect.end.y + gap
+    var setup_bottom: float = bounds.end.y - row
+    var setup_start: float = setup_bottom - 3.0 * step
+    var setup_y: float = setup_start - (160.0 if mobile else 92.0) * ui_unit
+    map_rect_setup = Rect2(bounds.position.x, top, bounds.size.x, setup_y - gap - top)
     setup_box = Control.new()
     setup_box.name = "Setup"
     setup_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui_root.add_child(setup_box)
-    var y4: float = s.y-safe_bottom-gap-row_h
-    var y3: float = y4-gap-row_h
-    var y2: float = y3-gap-row_h
-    var y1: float = y2-gap-row_h
-    _row(setup_box,[["JAPAN","_pick_country","japan"],["POLAND","_pick_country","poland"],["IRELAND","_pick_country","ireland"]],
-        y1,row_h,left,width,"country_")
-    _landscape_row(y2,row_h,left,width)
-    _row(setup_box,[["PRACTICE","_pick_event","practice"],["CLUB EVENT","_pick_event","club"],["PRO EVENT","_pick_event","pro"]],
-        y3,row_h,left,width,"event_")
-    _row(setup_box,[["GENERATE TERRAIN","_generate_pressed",null],["OPEN","_open_tracks",null],["VIEW","_cycle_view",null],
-        ["DRAW ROAD ▶","_enter_build",null]],y4,row_h,left,width,"")
-    desc_label = Label.new()
+    WORK.plate(setup_box, Rect2(bounds.position.x, setup_y, bounds.size.x, bounds.end.y - setup_y), layout)
+    var inset: float = 10.0 * ui_unit
+    var left: float = bounds.position.x + inset
+    var width: float = bounds.size.x - 2.0 * inset
+    _row(setup_box, [["JAPAN","_pick_country","japan"],["POLAND","_pick_country","poland"],["IRELAND","_pick_country","ireland"]],
+        setup_start, row, left, width, "country_")
+    landscape_buttons = Rect2(left, setup_start + step, width, row)
+    _landscape_row()
+    _row(setup_box, [["PRACTICE","_pick_event","practice"],["CLUB EVENT","_pick_event","club"],["PRO EVENT","_pick_event","pro"]],
+        setup_start + 2.0 * step, row, left, width, "event_")
+    _row(setup_box, [["GENERATE TERRAIN","_generate_pressed",null],["OPEN","_open_tracks",null],["VIEW","_cycle_view",null],
+        ["DRAW ROAD ▶","_enter_build",null]], setup_bottom, row, left, width, "")
+    desc_label = UI.label("", "NWSmall", true)
     desc_label.name = "Landscape description"
-    desc_label.position = Vector2(left,y1-row_h*1.25)
-    desc_label.size = Vector2(width,row_h*1.15)
-    desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    desc_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-    desc_label.add_theme_font_size_override("font_size",int(14.0*ui_unit))
-    desc_label.add_theme_color_override("font_color",STYLE.WHITE)
-    desc_label.add_theme_color_override("font_outline_color",Color(0,0,0,0.85))
-    desc_label.add_theme_constant_override("outline_size",int(5.0*ui_unit))
-    desc_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    setup_box.add_child(desc_label)
-    # Pending-generation state (v0.1.27): the old landscape is dimmed and a
-    # clear card says the new selection is not generated yet.
+    WORK.place(setup_box, desc_label, Rect2(left, setup_y + inset, width, setup_start - setup_y - 2.0 * inset))
     dim_rect = ColorRect.new()
     dim_rect.name = "Pending dim"
-    dim_rect.color = Color(0.0,0.0,0.0,0.45)
-    dim_rect.position = Vector2(0.0,header_rect.end.y)
-    dim_rect.size = Vector2(s.x,y1-row_h*1.3-header_rect.end.y)
+    dim_rect.color = Color(0.0, 0.0, 0.0, 0.42)
     dim_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    dim_rect.visible = false
-    ui_root.add_child(dim_rect)
-    ui_root.move_child(dim_rect,0)
+    WORK.place(setup_box, dim_rect, map_rect_setup)
     pending_panel = Panel.new()
     pending_panel.name = "Pending generation"
-    var pb: StyleBoxFlat = STYLE.modal_box(ui_unit)
-    pending_panel.add_theme_stylebox_override("panel",pb)
-    pending_panel.size = Vector2(s.x*0.80,s.y*0.13)
-    pending_panel.position = Vector2(s.x*0.10,header_rect.end.y+(y1-row_h*1.3-header_rect.end.y)*0.5-s.y*0.065)
+    pending_panel.add_theme_stylebox_override("panel", STYLE.modal_box(ui_unit))
     pending_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    pending_panel.visible = false
-    ui_root.add_child(pending_panel)
-    pending_label = Label.new()
+    var notice_size := Vector2(map_rect_setup.size.x * 0.84, 116.0 * ui_unit)
+    WORK.place(setup_box, pending_panel, Rect2(map_rect_setup.get_center() - notice_size * 0.5, notice_size))
+    pending_label = UI.label("", "NWBody", true, HORIZONTAL_ALIGNMENT_CENTER)
     pending_label.name = "Pending text"
-    pending_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    pending_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    pending_label.size = pending_panel.size
-    pending_label.add_theme_font_override("font",STYLE.BOLD)
-    pending_label.add_theme_font_size_override("font_size",int(17.0*ui_unit))
-    pending_label.add_theme_color_override("font_color",STYLE.WHITE)
-    pending_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    pending_panel.add_child(pending_label)
-    # Build controls and track-file actions.
+    WORK.place(pending_panel, pending_label, Rect2(Vector2.ZERO, notice_size))
     build_box = Control.new()
     build_box.name = "Build"
     build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui_root.add_child(build_box)
-    _row(build_box,[["DRAW","_set_draw",null],["ERASE","_set_erase",null],["↶ UNDO","_undo",null],["↷ REDO","_redo",null],["CLEAR","_clear",null]],
-        y2,row_h,left,width,"")
-    _row(build_box,[["LOOP","_toggle_topology",null],["CLOSE","_close_loop",null],["AUTO","_auto",null],["VIEW","_cycle_view",null]],
-        y3,row_h,left,width,"b_")
-    _row(build_box,[["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
-        ["RENAME","_request_rename",null],["DRIVE","_drive",null]],y4,row_h,left,width,"b_")
-    _button(build_box,"Practice","_cycle_event",Rect2(left,y2-gap-row_h*0.95,width*0.32,row_h*0.85),"EVENT")
-    _button(build_box,"ROAD","_toggle_surface",Rect2(left+width*0.35,y2-gap-row_h*0.95,width*0.32,row_h*0.85),"SURFACE")
-    var mw: float = width*0.30
-    _button(build_box,"✋ MOVE","_toggle_pan",Rect2(left+width-mw,y2-gap-row_h*0.95,mw,row_h*0.85),"MOVE")
-    var top: float = header_rect.end.y+s.y*0.006
-    map_rect_setup = Rect2(0.0,top,s.x,y1-row_h*1.3-top)
-    # The MOVE button inside the map takes its own touches first.
-    map_rect_build = Rect2(0.0,top,s.x,y2-gap*0.5-top)
+
+    var tool_items: Array = [["DRAW","_set_draw",null],["ERASE","_set_erase",null],["MOVE","_toggle_pan",null],
+        ["↶ UNDO","_undo",null],["↷ REDO","_redo",null],["CLEAR","_clear",null]]
+    var fit_items: Array = [["LOOP","_toggle_topology",null],["CLOSE","_close_loop",null],["AUTO","_auto",null],["VIEW","_cycle_view",null]]
+    var extra_items: Array = [["EVENT","_cycle_event",null],["SURFACE","_toggle_surface",null],["FIT","_fit",null]]
+    var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
+        ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
+    var status_rect: Rect2
+    if mobile:
+        var tools_y: float = bounds.end.y - (4.0 * step + row)
+        var status_h: float = (298.0 if terrain_details_open else 102.0) * ui_unit
+        map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - status_h - top)
+        WORK.plate(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout)
+        status_rect = Rect2(left, map_rect_build.end.y + 5.0 * ui_unit, width - 214.0 * ui_unit, 94.0 * ui_unit)
+        _button(build_box, "HIDE" if terrain_details_open else "DETAILS", "_toggle_details",
+            Rect2(bounds.end.x - 210.0 * ui_unit, status_rect.position.y, 200.0 * ui_unit, row), "DETAILS")
+        _row(build_box, tool_items.slice(0, 3) + [extra_items[2]], tools_y, row, left, width, "")
+        _row(build_box, tool_items.slice(3), tools_y + step, row, left, width, "")
+        _row(build_box, fit_items, tools_y + 2.0 * step, row, left, width, "b_")
+        _row(build_box, extra_items.slice(0, 2), tools_y - step, row, left, width, "")
+        buttons["EVENT"].visible = terrain_details_open
+        buttons["SURFACE"].visible = terrain_details_open
+        _row(build_box, files.slice(0, 3), tools_y + 3.0 * step, row, left, width, "b_")
+        _row(build_box, files.slice(3), tools_y + 4.0 * step, row, left, width, "b_")
+    else:
+        var rail_w: float = 208.0 * ui_unit
+        var body_height: float = bounds.end.y - step - top
+        var rail := Rect2(bounds.position.x, top, rail_w, body_height)
+        var right := Rect2(bounds.end.x - rail_w, top, rail_w, body_height)
+        map_rect_build = Rect2(rail.end.x + gap, top, right.position.x - rail.end.x - 2.0 * gap, body_height)
+        WORK.plate(build_box, rail, layout)
+        WORK.plate(build_box, right, layout, T.ACTION)
+        WORK.place(build_box, UI.label("ROAD TOOLS", "NWKicker"), Rect2(rail.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
+        var rail_y: float = top + 42.0 * ui_unit
+        for i in range(3):
+            _row(build_box, [tool_items[i]], rail_y + i * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
+        _row(build_box, tool_items.slice(3, 5), rail_y + 3.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
+        _row(build_box, [tool_items[5]], rail_y + 4.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
+        WORK.place(build_box, UI.label("ROAD PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
+        for i in range(extra_items.size()):
+            _row(build_box, [extra_items[i]], rail_y + i * step, row, right.position.x + inset, rail_w - 2.0 * inset, "")
+        _row(build_box, [fit_items[0]], rail_y + 3.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        _row(build_box, [fit_items[1]], rail_y + 4.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        _row(build_box, fit_items.slice(2), rail_y + 5.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        status_rect = Rect2(right.position.x + inset, rail_y + 6.0 * step, rail_w - 2.0 * inset, 106.0 * ui_unit)
+        _row(build_box, files, bounds.end.y - row, row, bounds.position.x, bounds.size.x, "b_")
+    title_label = UI.label("", "NWSmall")
+    title_label.name = "Title"
+    title_label.clip_text = true
+    title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    WORK.place(ui_root, title_label, Rect2(header_rect.position + Vector2(208.0, 43.0) * ui_unit,
+        Vector2(header_rect.size.x - 350.0 * ui_unit, 27.0 * ui_unit)))
+    status_label = UI.label("", "NWSmall", true)
+    status_label.name = "Status"
+    WORK.place(build_box, status_label, status_rect)
+    if mobile:
+        build_details = UI.label("", "NWSmall", true)
+        build_details.name = "Terrain details"
+        WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 108.0 * ui_unit))
+    else:
+        build_details = null
     _sync_map_rect()
+    _enter_setup_ui_only()
     _refresh_titles()
+
+func _toggle_details() -> void:
+    terrain_details_open = not terrain_details_open
+    _on_resize(false)
+    (buttons["DETAILS"] as Button).grab_focus()
 
 func _sync_map_rect() -> void:
     map_rect = map_rect_build if stage == "build" else map_rect_setup
@@ -534,7 +547,7 @@ func _row(parent: Control, items: Array, y: float, h: float, left: float, width:
         _button(parent,str(it[0]),str(it[1]),Rect2(left+float(k)*(bw+gap),y,bw,h),key,
             str(it[2]) if it[2] != null else null)
 
-func _landscape_row(y: float, h: float, left: float, width: float) -> void:
+func _landscape_row() -> void:
     for key in buttons.keys():
         if str(key).begins_with("land_"):
             var old: Button = buttons[key]
@@ -543,7 +556,8 @@ func _landscape_row(y: float, h: float, left: float, width: float) -> void:
     var items: Array = []
     for a in CAT.of_country(country):
         items.append([str(CAT.info(a)["short"]),"_pick_landscape",a])
-    _row(setup_box,items,y,h,left,width,"land_")
+    _row(setup_box, items, landscape_buttons.position.y, landscape_buttons.size.y,
+        landscape_buttons.position.x, landscape_buttons.size.x, "land_")
 
 ## v0.1.32: buttons stay pressable while the terrain adapts (the compact
 ## pill lets touches through); only actions that would change or leave the
@@ -560,16 +574,9 @@ func _guarded(method: String, arg: Variant = null) -> void:
         call(method,arg)
 
 func _button(parent: Control, text: String, method: String, rect: Rect2, key: String, arg: Variant = null) -> Button:
-    var b := Button.new()
-    b.name = key
-    b.text = text
-    b.position = rect.position
-    b.size = rect.size
-    b.clip_text = true
-    b.add_theme_font_size_override("font_size",int(clampf(rect.size.y*0.30,12.0*ui_unit,19.0*ui_unit)))
-    b.pressed.connect(_guarded.bind(method,arg))
-    STYLE.style_button(b,ui_unit)
-    parent.add_child(b)
+    var variation := "NWPrimary" if key in ["b_DRIVE", "DRAW ROAD ▶"] else ""
+    var caption: String = text.trim_prefix("↶ ").trim_prefix("↷ ").trim_suffix(" ▶")
+    var b := WORK.button(parent, rect, workspace_layout, caption, _guarded.bind(method, arg), key, variation)
     buttons[key] = b
     return b
 
@@ -595,49 +602,80 @@ func _refresh_titles() -> void:
         pending_label.text = "%s • %s\nNOT GENERATED YET\nTAP  GENERATE TERRAIN" % [str(CAT.COUNTRY_NAMES[country]),str(inf["name"])]
     if buttons.has("DRAW ROAD ▶"):
         (buttons["DRAW ROAD ▶"] as Button).disabled = pending
+    title_label.tooltip_text = title_label.text
     desc_label.text = "%s\nROAD GRADE %s • EVENT %s" % [str(inf["desc"]),str(inf["grade_hint"]),event_mode.to_upper()]
     for c in CAT.COUNTRIES:
         if buttons.has("country_"+c):
-            STYLE.style_button(buttons["country_"+c],ui_unit,c == country)
+            (buttons["country_"+c] as Button).theme_type_variation = "NWSelected" if c == country else ""
     for a in CAT.ORDER:
         if buttons.has("land_"+a):
-            STYLE.style_button(buttons["land_"+a],ui_unit,a == archetype)
+            (buttons["land_"+a] as Button).theme_type_variation = "NWSelected" if a == archetype else ""
     for e in CAT.EVENT_MODES:
         if buttons.has("event_"+e):
-            STYLE.style_button(buttons["event_"+e],ui_unit,e == event_mode)
+            (buttons["event_"+e] as Button).theme_type_variation = "NWSelected" if e == event_mode else ""
     var gen: Button = buttons.get("GENERATE TERRAIN",null)
     if gen != null:
-        gen.text = "NEW LANDSCAPE ↻" if generated_key == "%s/%d" % [archetype,terrain_seed] else "GENERATE TERRAIN"
-        STYLE.style_button(gen,ui_unit,is_pending())
+        gen.text = "NEW LANDSCAPE" if generated_key == "%s/%d" % [archetype,terrain_seed] else "GENERATE TERRAIN"
+        gen.theme_type_variation = "NWPrimary" if is_pending() else ""
     if buttons.has("DRAW"):
         buttons["SURFACE"].text="ROAD" if road_style=="road" else "RACE TRACK"
         buttons["EVENT"].text=TRACK.EVENT_LAYOUT.MODES.get(event_mode,"Practice")
-        STYLE.style_button(buttons["DRAW"],ui_unit,mode == "draw" and not pan_mode)
+        (buttons["DRAW"] as Button).theme_type_variation = "NWSelected" if mode == "draw" and not pan_mode else ""
         if buttons.has("MOVE"):
-            STYLE.style_button(buttons["MOVE"],ui_unit,pan_mode)
-        STYLE.style_button(buttons["ERASE"],ui_unit,mode == "erase")
+            (buttons["MOVE"] as Button).theme_type_variation = "NWSelected" if pan_mode else ""
+        (buttons["ERASE"] as Button).theme_type_variation = "NWSelected" if mode == "erase" and not pan_mode else ""
         (buttons["b_LOOP"] as Button).text = "LOOP" if topology == "loop" else "ROUTE"
-        STYLE.style_button(buttons["b_LOOP"],ui_unit,true)
+        (buttons["b_LOOP"] as Button).theme_type_variation = "NWSelected"
         (buttons["b_CLOSE"] as Button).disabled = topology != "loop"
-        STYLE.style_button(buttons["b_DRIVE"],ui_unit,track_ok)
+        var rename: Button = buttons["b_RENAME"]
+        rename.disabled = not STORE.owned_path(loaded_path)
+        rename.tooltip_text = "Save a copy before renaming." if rename.disabled else ""
+        var close: Button = buttons["b_CLOSE"]
+        close.tooltip_text = "Switch to Loop to close the road." if close.disabled else ""
+        _refresh_file_actions()
 
 func _status(text: String, ok: bool) -> void:
     if status_label == null:
         return
     status_label.text = text
+    status_label.tooltip_text = text
+    if stage == "setup":
+        desc_label.tooltip_text = text
+        if not ok:
+            desc_label.text = text
+    if build_details != null:
+        build_details.visible = terrain_details_open
+        build_details.text = "%s  •  SEED %d\n%s  •  %d TILES\nBridges and retaining walls fit automatically." % [
+            str(CAT.info(archetype)["name"]), terrain_seed, topology.to_upper(), grid.tile_count()]
+    _refresh_file_actions()
     status_label.add_theme_color_override("font_color",Color(0.55,0.95,0.77) if ok else Color(1.0,0.62,0.45))
 
-func _on_resize() -> void:
-    for child in ui_root.get_parent().get_children():
-        child.queue_free()
-    buttons.clear()
+func _refresh_file_actions() -> void:
+    if not buttons.has("b_DRIVE"):
+        return
+    var reason: String = ""
+    if busy_running or stroke_active or adapt_pending:
+        reason = "Wait for the road fit to finish."
+    elif not track_ok:
+        reason = "Finish a valid %s first." % topology
+    if _file_gate != reason or (buttons["b_DRIVE"] as Button).disabled != (reason != ""):
+        _file_gate = reason
+        for key in ["b_SAVE", "b_SAVE AS", "b_DRIVE"]:
+            var button: Button = buttons[key]
+            button.disabled = reason != ""
+            button.tooltip_text = reason
+
+func _on_resize(refit: bool = true) -> void:
+    var old_status: String = status_label.text
+    var old_color: Color = status_label.get_theme_color("font_color")
+    ui_root.hide()
     ui_root.get_parent().queue_free()
+    buttons.clear()
     _build_ui()
-    if stage == "build":
-        setup_box.visible = false
-    else:
-        build_box.visible = false
-    _fit()
+    _status(old_status, true)
+    status_label.add_theme_color_override("font_color", old_color)
+    if refit:
+        _fit()
 
 # ------------------------------------------------------------ setup stage
 
@@ -675,13 +713,7 @@ func _pick_country(c: String) -> void:
     country = c
     var list: Array[String] = CAT.of_country(c)
     archetype = list[0]
-    var s: Vector2 = get_viewport().get_visible_rect().size
-    var land_y: float = (buttons["land_"+CAT.of_country("japan")[0]] as Button).position.y if buttons.has("land_jp_sakura") else 0.0
-    for key in buttons.keys():
-        if str(key).begins_with("land_"):
-            land_y = (buttons[key] as Button).position.y
-            break
-    _landscape_row(land_y,s.y*0.064,s.x*0.02,s.x*0.96)
+    _landscape_row()
     _refresh_titles()
 
 func _pick_landscape(a: String) -> void:
@@ -774,9 +806,12 @@ func _fit() -> void:
     var b: Rect2 = occupied_bounds()
     var c: Vector2 = b.get_center()
     goal_target = Vector3(c.x,world.height_at(c.x,c.y) if world != null else 0.0,c.y)
-    var s: Vector2 = get_viewport().get_visible_rect().size
-    var aspect: float = s.x/maxf(s.y,1.0)
-    var need: float = maxf(b.size.y,b.size.x/maxf(aspect,0.3))
+    _sync_map_rect()
+    var view: Vector2 = get_viewport().get_visible_rect().size
+    var free: Vector2 = map_rect.size
+    var aspect: float = free.x / maxf(free.y, 1.0)
+    var usable_height: float = clampf(free.y / maxf(view.y, 1.0), 0.4, 1.0)
+    var need: float = maxf(b.size.y, b.size.x / maxf(aspect, 0.3)) / usable_height
     goal_dist = clampf(need*1.35/tan(deg_to_rad(camera.fov*0.5))*0.5,DIST_MIN,DIST_MAX)
 
 func _cam_pos(pitch_deg: float) -> Vector3:
@@ -902,7 +937,7 @@ func pick(screen: Vector2) -> Vector2i:
 # ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
-    if dialog != null:
+    if dialog != null or get_node_or_null("Track file dialog") != null:
         touches.clear()
         return
     _sync_map_rect()
@@ -916,7 +951,7 @@ func _unhandled_input(event: InputEvent) -> void:
             touches[t.index] = t.position
         else:
             touches.erase(t.index)
-        if t.pressed and touches.size() == 2:
+        if t.pressed and map_rect.has_point(t.position) and touches.size() == 2:
             pan_pointer = -1
             _begin_gesture()
         elif t.pressed and touches.size() == 1 and not gesture_active and map_rect.has_point(t.position):
@@ -946,11 +981,12 @@ func _unhandled_input(event: InputEvent) -> void:
         var dr: InputEventScreenDrag = event
         if touches.has(dr.index):
             touches[dr.index] = dr.position
-        if gesture_active:
+        if gesture_active and touches.has(dr.index):
             _update_gesture()
         elif dr.index == stroke_pointer:
-            stroke_pos = dr.position
-            move_stroke(pick(dr.position))
+            stroke_pos = dr.position if map_rect.has_point(dr.position) else Vector2(-1, -1)
+            if stroke_pos.x >= 0.0:
+                move_stroke(pick(dr.position))
         elif dr.index == pan_pointer:
             _move_pan(dr.position)
         elif dr.index == orbit_pointer:
@@ -958,6 +994,8 @@ func _unhandled_input(event: InputEvent) -> void:
             orbit_last = dr.position
     elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
         var mb: InputEventMouseButton = event
+        if mb.pressed and not map_rect.has_point(mb.position):
+            return
         if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
             zoom_at(mb.position,goal_dist*(0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.18))
             return
@@ -982,8 +1020,9 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
         var mm: InputEventMouseMotion = event
         if stroke_active and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
-            stroke_pos = mm.position
-            move_stroke(pick(mm.position))
+            stroke_pos = mm.position if map_rect.has_point(mm.position) else Vector2(-1, -1)
+            if stroke_pos.x >= 0.0:
+                move_stroke(pick(mm.position))
         elif pan_pointer == 98:
             _move_pan(mm.position)
         elif orbit_pointer >= 98:
@@ -1346,6 +1385,7 @@ func _auto() -> void:
 
 func _process(delta: float) -> void:
     since_rebuild += delta
+    _refresh_file_actions()
     _sync_map_rect()
     # Camera lift over terrain and the occlusion pitch ease here, once per
     # frame - never inside a touch event (stable projection under a finger).

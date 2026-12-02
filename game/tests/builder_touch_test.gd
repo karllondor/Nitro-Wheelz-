@@ -60,16 +60,13 @@ func _run() -> void:
 
 func _checks(b: Node) -> String:
     var mr: Rect2 = b.map_rect
-    var s: Vector2 = root.get_visible_rect().size
     var move_btn: Button = b.buttons["MOVE"]
     var draw_btn: Button = b.buttons["DRAW"]
-    var old_bottom: float = (b.map_rect_setup as Rect2).end.y
-    if mr.end.y < draw_btn.get_global_rect().position.y-s.y*0.02:
-        return "BUILD map rectangle ends %.0f px above the button rows" % (draw_btn.get_global_rect().position.y-mr.end.y)
-    # The formerly dead strip, left of the MOVE button.
-    var p := Vector2(s.x*0.20,(old_bottom+move_btn.get_global_rect().end.y)*0.5)
-    if p.y <= old_bottom or not mr.has_point(p):
-        return "Test point %s is not in the old dead strip / new map rect" % str(p)
+    var p := Vector2(mr.position.x + mr.size.x * 0.20, mr.end.y - 8.0)
+    if mr.intersects(draw_btn.get_global_rect()) or mr.intersects(move_btn.get_global_rect()):
+        return "The controls cover the terrain canvas"
+    if not mr.has_point(p):
+        return "Test point %s does not reach the canvas near the lower edge" % str(p)
     var diag: NitroTouchDiag = DIAG.new()
     root.add_child(diag)
     await process_frame
@@ -92,7 +89,7 @@ func _checks(b: Node) -> String:
     # MOVE mode: the ground point under the finger stays under the finger.
     b.pan_mode = true
     var adapts: int = b.diag_rebuilds
-    var start: Vector2 = Vector2(s.x*0.30,mr.position.y+mr.size.y*0.55)
+    var start: Vector2 = mr.position + mr.size * Vector2(0.30,0.55)
     _touch(b,0,start,true)
     var anchor: Vector3 = b.pan_anchor
     var pitch0: float = b.view_pitch
@@ -117,8 +114,8 @@ func _checks(b: Node) -> String:
         return "The map kept moving after the finger lifted (%.2f m)" % b.cam_target.distance_to(before)
     # Two fingers in the old dead strip: pinch out = zoom in, pan.
     b.pan_mode = false
-    var a := Vector2(s.x*0.18,p.y)
-    var c := Vector2(s.x*0.42,p.y)
+    var a := Vector2(mr.position.x + mr.size.x * 0.18, p.y)
+    var c := Vector2(mr.position.x + mr.size.x * 0.42, p.y)
     var d0: float = b.cam_dist
     _touch(b,0,a,true)
     _touch(b,1,c,true)
@@ -157,6 +154,6 @@ func _checks(b: Node) -> String:
         return "MOVE must work while the terrain adapts"
     b.busy_running = false
     b.pan_mode = false
-    print("builder touch: map rect %s (old SETUP bottom %.0f), strip point %s -> %s, drag drift %.3f m over 24 steps, pinch %.0f -> %.0f m, view %d" % [
-        str(mr),old_bottom,str(p),who,worst,d0,b.cam_dist,view_before])
+    print("builder touch: map rect %s, strip point %s -> %s, drag drift %.3f m over 24 steps, pinch %.0f -> %.0f m, view %d" % [
+        str(mr),str(p),who,worst,d0,b.cam_dist,view_before])
     return ""
