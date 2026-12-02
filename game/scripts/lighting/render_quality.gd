@@ -25,7 +25,7 @@ extends RefCounted
 const SHADOW_CAPS := preload("res://scripts/lighting/shadow_capabilities.gd")
 const IQ := preload("res://scripts/lighting/image_quality.gd")
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
-## One-race developer A/B trials. Same ULTRA lighting and 2x requested AA.
+## Application-session developer A/B trials. Same ULTRA lighting and 2x requested AA.
 ## Large atlas and supersampling are deliberately tested separately.
 const TRIAL_ATLASES := [0, 4096, 8192, 16384, 4096, 4096]
 const TRIAL_SCALES := [1.0, 1.0, 1.0, 1.0, 1.5, 2.0]

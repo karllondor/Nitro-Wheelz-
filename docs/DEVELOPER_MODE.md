@@ -40,9 +40,9 @@ yaw damping, handbrake grip) with units, RESET per value and saved presets — i
 live in `game/cars/*.json` (`handling`), so such a panel can edit a developer copy of a profile without touching the
 car files. Bugs (map panning, dead touch areas, wheel visuals) are fixed in code, never hidden behind sliders.
 
-## v0.1.64 — One-race rendering LAB
+## Rendering LAB
 
-DEVELOPER > RENDER QUALITY cycles through the existing profiles and five appended trial modes. Enable TOUCH DIAGNOSTICS, choose a trial, and enter a race. Restart within that race session retains the trial. Leaving and re-entering a race (or restarting the app) returns to AUTO unless a new trial is selected.
+Choose a LAB experiment in DEVELOPER and enable TOUCH DIAGNOSTICS to view the result in a race. The selection lasts for the application session. Restarting the app restores AUTO, and choosing a regular profile or resetting Developer defaults cancels LAB. The app saves and verifies AUTO before accepting the experiment.
 
 | Trial | Directional atlas submitted if eligible | Linear 3D scale | Requested AA |
 |---|---:|---:|---|

@@ -8,10 +8,18 @@ const ENV = preload("res://scripts/lighting/race_environment.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const DEV = preload("res://scripts/dev_settings.gd")
 const RACE = preload("res://scenes/race.tscn")
+const PARK = preload("res://scripts/park/park_layout.gd")
 const TRACK := "res://tracks/testandori_raceway.json"
 var failures := PackedStringArray()
 
 func _initialize() -> void:
+    var args := OS.get_cmdline_user_args()
+    if args.size() == 2 and args[0] == "--expect-render-option":
+        var expected := int(args[1])
+        var actual := ENV.shadow_quality()
+        print("Cold process render option: ", ENV.SHADOW_QUALITY_NAMES[actual])
+        quit(0 if actual == expected else 1)
+        return
     call_deferred("_run")
 
 func _check(ok: bool, message: String) -> void:
@@ -137,12 +145,18 @@ func _trial_policy() -> void:
 
 func _trial_lifecycle() -> void:
     var previous := [root.msaa_3d, root.scaling_3d_scale]
+    await _trial_failed_persistence()
     for mode in range(1, RQ.TRIAL_ATLASES.size()):
-        var option: String = ENV.SHADOW_QUALITY_NAMES[ENV.TRIAL_BASE + mode - 1]
-        var race = _start(option)
+        var index: int = ENV.TRIAL_BASE + mode - 1
+        var option: String = ENV.SHADOW_QUALITY_NAMES[index]
+        _check(DEV.set_value("developer", "shadow_quality", index) == OK, "arm " + option)
+        var saved := ConfigFile.new()
+        _check(saved.load(DEV.PATH) == OK and saved.get_value("developer", "shadow_quality", -1) == ENV.SHADOW_QUALITY_DEFAULT,
+            "AUTO already persisted before any scene binds for " + option)
+        _check(ENV.shadow_quality() == index, "Developer selection reflects active " + option)
+        var race = _start()
         var env = race.race_environment
         var d: Dictionary = env.describe()
-        _check(ENV.shadow_quality() == ENV.SHADOW_QUALITY_DEFAULT, "next launch is AUTO before " + option)
         _check(d.get("trial_mode",0) == mode and d.get("atlas_requested_px",0) == RQ.TRIAL_ATLASES[mode]
             and is_equal_approx(float(d.get("trial_scale_requested",0)),float(RQ.TRIAL_SCALES[mode])), "requested trial diagnostics " + option)
         if DisplayServer.get_name() == "headless":
@@ -152,10 +166,84 @@ func _trial_lifecycle() -> void:
         race.queue_free()
         await process_frame
         _check([root.msaa_3d, root.scaling_3d_scale] == previous, "viewport restored after " + option)
-    var next = _start("AUTO")
-    _check(not next.race_environment._cfg.has("trial_mode"), "next regular race has no trial")
+    _check_cold_option(ENV.SHADOW_QUALITY_DEFAULT, "force-close recovery from LAB")
+
+    var lab: int = ENV.SHADOW_QUALITY_NAMES.find("LAB SS 200%")
+    var race = _start()
+    current_scene = race
+    race._restart()
+    for camera_mode in race.CAMERA_NAMES.size():
+        race.set_camera_mode(camera_mode, false)
+        for preset in TIME.LABELS.size():
+            race._apply_time_of_day(preset)
+            _check(race.race_environment.describe().option == ENV.SHADOW_QUALITY_NAMES[lab], "restart/camera/time keeps LAB")
+    root.propagate_notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+    root.propagate_notification(Node.NOTIFICATION_APPLICATION_RESUMED)
+    _check(race.race_environment.describe().option == ENV.SHADOW_QUALITY_NAMES[lab], "pause/resume keeps LAB")
+    race._leave_to_menu()
+    await scene_changed
+    _check(current_scene.scene_file_path == "res://scenes/boot.tscn" and ENV.shadow_quality() == lab,
+        "main menu keeps the LAB selection")
+    var original_car = ProjectSettings.get_setting("nitro/car_variant")
+    ProjectSettings.set_setting("nitro/car_variant", "blue")
+    current_scene._race("res://tracks/driftwood_circuit.json")
+    await scene_changed
+    _check(current_scene.race_environment.describe().option == ENV.SHADOW_QUALITY_NAMES[lab]
+        and current_scene.track.track_data_path.ends_with("driftwood_circuit.json"), "new track and car bind the same LAB")
+    current_scene._leave_to_menu()
+    await scene_changed
+    current_scene._start_park("free")
+    await scene_changed
+    _check(current_scene.park != null and current_scene.track.track_data_path == PARK.TRACK_PATH
+        and current_scene.race_environment.describe().option == ENV.SHADOW_QUALITY_NAMES[lab], "Park practice retains LAB")
+    current_scene._leave_to_menu()
+    await scene_changed
+    current_scene.queue_free()
+    await process_frame
+    ProjectSettings.set_setting("nitro/car_variant", original_car)
+
+    for option in range(ENV.PROFILE_BASE, ENV.TRIAL_BASE):
+        _check(DEV.set_value("developer", "shadow_quality", option) == OK and ENV.shadow_quality() == option,
+            "explicit production selection cancels LAB")
+        _check_cold_option(option, "production profile persists")
+    _check(DEV.set_value("developer", "shadow_quality", lab) == OK, "rearm LAB")
+    _check(DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT) == OK
+        and ENV.shadow_quality() == ENV.SHADOW_QUALITY_DEFAULT, "explicit AUTO cancels LAB")
+    var next = _start()
+    _check(not next.race_environment._cfg.has("trial_mode"), "regular race uses production profile")
     next.queue_free()
     await process_frame
+
+    var preserved := ConfigFile.new()
+    preserved.load(DEV.PATH)
+    _check(DEV.set_value("developer", "shadow_quality", lab) == OK, "arm before developer reset")
+    DEV.reset_defaults()
+    _check(ENV.shadow_quality() == ENV.SHADOW_QUALITY_DEFAULT, "developer reset clears LAB")
+    var legacy_saved := ConfigFile.new()
+    legacy_saved.set_value("developer", "shadow_quality", lab)
+    legacy_saved.save(DEV.PATH)
+    _check_cold_option(ENV.SHADOW_QUALITY_DEFAULT, "legacy saved LAB cannot arm on cold start")
+    preserved.save(DEV.PATH)
+    print("Session LAB checked: restart, camera, time of day, app notifications, menu, track/car change, Park, cancellation and cold process")
+
+func _trial_failed_persistence() -> void:
+    var high: int = ENV.SHADOW_QUALITY_NAMES.find("HIGH")
+    _check(DEV.set_value("developer", "shadow_quality", high) == OK, "persist HIGH test fixture")
+    _check(DirAccess.make_dir_absolute(DEV.RENDER_SAVE_STAGE) == OK, "block staging write with a directory")
+    _check(DEV.set_value("developer", "shadow_quality", ENV.TRIAL_BASE + 2) != OK and ENV.shadow_quality() == high,
+        "failed AUTO persistence rejects LAB and keeps the previous production selection")
+    DirAccess.remove_absolute(DEV.RENDER_SAVE_STAGE)
+    var race = _start()
+    _check(not race.race_environment._cfg.has("trial_mode"), "no experimental settings after failed persistence")
+    race.queue_free()
+    await process_frame
+
+func _check_cold_option(expected: int, context: String) -> void:
+    var output: Array = []
+    var result := OS.execute(OS.get_executable_path(), ["--headless", "--audio-driver", "Dummy",
+        "--path", ProjectSettings.globalize_path("res://"), "--script", "res://tests/render_quality_test.gd",
+        "--", "--expect-render-option", str(expected)], output, true)
+    _check(result == 0, "%s (%s)" % [context, output])
 
 func _render_scale() -> void:
     var vp := SubViewport.new()
@@ -236,8 +324,9 @@ func _receiver_geometry() -> void:
     _check(mapped, "clipped paint supplies the road shader with world-space UVs")
     track.free()
 
-func _start(option: String) -> Node:
-    DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_NAMES.find(option))
+func _start(option: String = "") -> Node:
+    if not option.is_empty():
+        _check(DEV.set_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_NAMES.find(option)) == OK, "select " + option)
     ProjectSettings.set_setting("nitro/selected_track", TRACK)
     var race = RACE.instantiate()
     root.add_child(race)
