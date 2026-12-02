@@ -4,6 +4,27 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · edge-to-edge portrait header, relocated dial and full pedal faces
+
+Production commit `8e88071769055520f2fafab02ffb38b6422d62b4` follows `750f3946486fe79451ef53d176e55d641e8a79c3`. The two screen comparisons use the same Shin-Kawa pose, camera, 82 km/h readout, 231-point chain and 19,750-point bank. The portrait run uses a simulated phone window in Godot 4.7.2 on Linux.
+
+| View | Actual Godot frames |
+| --- | --- |
+| Phone portrait, 720 × 1280 | [Before and after](evidence/ui-v2/task-03/edge-review/telefon.png) · [Three cameras](evidence/ui-v2/task-03/edge-review/kamery.png) |
+| Native PC, 1280 × 720 | [Before and after](evidence/ui-v2/task-03/edge-review/pc.png) |
+| Pedals at the same scale | [Accepted Task 01, previous review, current appearance](evidence/ui-v2/task-03/edge-review/pedaly.png) |
+| Measurements | [Rendered pixels, states, input checks and performance](evidence/ui-v2/task-03/edge-review/runtime.json) · [Actual touch events](evidence/ui-v2/task-03/edge-review/geometry-and-input.json) |
+
+Portrait places the speed and drift-angle dial below Camera/Pause on the right. At this pose the distance from the projected vehicle origin to the nearest dial edge changed from 98 to 537 px in CHASE, 125 to 441 px in TOP-DOWN and 86 to 611 px in CHASE CLOSE. The reduced radius leaves room for a live chain. The car-relative scoring messages retain their previous vertical clamp. A Park lesson uses the lower-left position while its teaching card is open. Free Drive restores the upper dial. Multiplayer reserves the opponent name and link rows.
+
+The square portrait background reaches both outermost top pixels. Stats stay inside the safe area. The original metal meshes now clip the complete pedal faces, with four open vents, a slightly lighter grey brake and the existing amber gas. At 720 × 1280 the gas face encloses 29,795 px² and the brake face 14,833 px². In horizontal scanlines over the main body both now span 100% of their original width, up from about 87%. The probe compares the raster against the approved geometry at rest and fully pressed. The 200 framebuffer samples passed against the project and the release pack. The previous artwork failed the new perimeter checks.
+
+PC uses the pre-UX 0.09 shear, nine-unit card radius and five-unit lap progress height. The previous progress height was two units. The browser retains its existing card shape and active Camera/Pause buttons. Chromium WebGL2 exercised both controls at 1280 × 720 and 800 × 600. All 55 pointer transitions across five portrait sizes matched the approved base.
+
+Full-scene p50/p95 samples on the same llvmpipe renderer were 125.14/147.50 ms (149 draws) before and 124.25/143.56 ms (149 draws) after on PC. Portrait measured 124.19/141.45 ms (159 draws) before and 132.25/147.03 ms (159 draws) after. The raw samples include draw-call, memory and script-cost measurements. These runs use a software renderer. Physical phone, controller and two-device LAN testing remain with Task 04. The independent restart diagnostic still reproduces its two previously documented touch lifecycle failures.
+
+To reproduce the paired captures, run the [same capture script](evidence/ui-v2/task-03/edge-review/capture.gd) on each revision with an isolated data directory, a writable `OUT_DIR`, a graphical Godot 4.7.2 runtime, `--path game --resolution 720x1280 --fixed-fps 60 --audio-driver Dummy --script <absolute-capture-script-path>`.
+
 ## Owner revision · graphite lever, pedal faces and steering wheel
 
 The artwork revision is `523757da2aabbde2d49a2e7c3f997ce3e5fe00ca`. The matched before frame is from `c876eaba2b0a6850eb7e708ecefea4f2554ae1b9`. The comparison uses the approved mobile CHASE image on the design branch. Driving captures use the production Shin-Kawa scene at 720 × 1280 with a simulated phone profile.
