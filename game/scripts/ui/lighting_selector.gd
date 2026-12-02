@@ -56,7 +56,7 @@ func select(value: int) -> void:
         var active := index == value
         button.set_pressed_no_signal(active)
         if v2:
-            button.theme_type_variation = "NWSelected" if active else ""
+            button.theme_type_variation = "NWSegmentOn" if active else "NWSegment"
             continue
         STYLE.style_button(button, _scale * 0.75, active)
         if button.disabled:

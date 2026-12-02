@@ -48,13 +48,38 @@ static func button(text: String, cb: Callable, L: Dictionary, variation: String 
     b.theme_type_variation = variation
     b.focus_mode = Control.FOCUS_ALL
     b.custom_minimum_size.y = float(L.target)
-    b.clip_text = true
+    # owner polish 2026-12-01: a caption is never cut; the button's minimum width includes its text
+    b.clip_text = false
     if icon_name != "":
         b.icon = ICONS.texture(icon_name, icon_px(L), float(L.z))
         b.expand_icon = true
     if cb.is_valid():
         b.pressed.connect(cb)
+    fit_caption(b)
     return b
+
+## A button whose icon is expanded does not count the icon in its minimum width: once in the tree (theme known), the
+## minimum width grows to margins + icon + caption, so a caption is never cut (unless the caller wraps it instead).
+static func fit_caption(b: Button) -> void:
+    b.ready.connect(func() -> void:
+        if not is_instance_valid(b) or b.clip_text or b.autowrap_mode != TextServer.AUTOWRAP_OFF or b.text == "":
+            return
+        var sb: StyleBox = b.get_theme_stylebox("normal")
+        var w: float = 0.0
+        for line in b.text.split("\n"):
+            w = maxf(w, b.get_theme_font("font").get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, b.get_theme_font_size("font_size")).x)
+        if b.icon != null and b.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+            w += float(b.get_theme_constant("icon_max_width")) + float(b.get_theme_constant("h_separation"))
+        w += sb.content_margin_left + sb.content_margin_right + 2.0
+        b.custom_minimum_size.x = maxf(b.custom_minimum_size.x, ceilf(w)), CONNECT_ONE_SHOT)
+
+## Anchored content of a whole-card button kept inside its angled face (the theme's content margins of `variation`).
+static func pad_to_face(c: Control, th: Theme, variation: String, u: float) -> void:
+    var sb: StyleBox = th.get_stylebox("normal", variation) if th != null else null
+    c.offset_left = sb.content_margin_left if sb != null else 22.0 * u
+    c.offset_right = -(sb.content_margin_right if sb != null else 16.0 * u)
+    c.offset_top = (sb.content_margin_top if sb != null else 8.0 * u) + 2.0 * u
+    c.offset_bottom = -((sb.content_margin_bottom if sb != null else 8.0 * u) + 2.0 * u)
 
 static func nav(text: String, icon_name: String, cb: Callable, L: Dictionary, primary: bool = false, node_name: String = "") -> Button:
     var b: Button = NAV.new(text, primary, float(L.u))
@@ -139,17 +164,25 @@ static func stars(n: int, L: Dictionary, k: float = 1.0, of: int = 3) -> HBoxCon
 static func stat_row(icon_name: String, title: String, value: String, tag: String, L: Dictionary) -> HBoxContainer:
     var row := hbox(10.0 * float(L.u), "Stat " + title)
     row.add_child(icon(icon_name, L, 0.85, T.MUTED))
+    # owner polish 2026-12-01: the provenance tag sits UNDER the title (intentional prioritization) so the title keeps the
+    # row's width instead of being cut to "POWE" / "BODY LE..."; ellipsis + tooltip stay only as a last resort
+    var words := vbox(0.0, "Stat words " + title)
+    words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    words.alignment = BoxContainer.ALIGNMENT_CENTER
     var t := label(title, "NWCaps")
     t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    # the row never widens its panel: the title shrinks (ellipsis) before the value or the provenance tag
     t.clip_text = true
     t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     t.tooltip_text = title
-    row.add_child(t)
+    words.add_child(t)
     if tag != "":
         var g := label(tag, "NWSmall")
         g.add_theme_color_override("font_color", T.REWARD if tag == "ESTIMATE" else Color(T.MUTED, 0.8))
-        row.add_child(g)
+        g.clip_text = true
+        g.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        g.tooltip_text = tag
+        words.add_child(g)
+    row.add_child(words)
     var v := label(value, "NWData")
     v.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     v.custom_minimum_size.x = 96.0 * float(L.u)

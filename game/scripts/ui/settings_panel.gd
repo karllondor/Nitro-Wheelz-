@@ -188,8 +188,9 @@ func _swatch_box(colour: Color, selected: bool) -> StyleBoxFlat:
     if v2:
         b.set_corner_radius_all(int(10.0*sc))
     b.set_border_width_all(int((4.0 if selected else 2.0)*sc))
-    b.shadow_color = Color(colour.r,colour.g,colour.b,0.55 if selected else 0.0)
-    b.shadow_size = int(10.0*sc) if selected else 0
+    # v0.1.65 owner polish: no outer glow in the v2 menus (a scroll area cut it off); the white ring marks selection
+    b.shadow_color = Color(colour.r,colour.g,colour.b,0.55 if selected and not v2 else 0.0)
+    b.shadow_size = int(10.0*sc) if selected and not v2 else 0
     return b
 
 func _refresh_sound() -> void:

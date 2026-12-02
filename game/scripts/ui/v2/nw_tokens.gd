@@ -52,8 +52,35 @@ const RADIUS_PANEL: float = 12.0
 const RADIUS_CONTROL: float = 8.0
 const BORDER_W: float = 1.0
 const FOCUS_W: float = 3.0
-## Angular cut of nav tiles and cards (StyleBoxFlat.skew, fraction of the height).
+## Angular cut of nav tiles and cards (StyleBoxFlat.skew, fraction of the height). Legacy: v0.1.65 owner polish
+## replaced skewed StyleBoxFlat buttons (drawn outside their rect, clipped by scroll areas) with NWSlantBox.
 const SKEW: float = 0.16
+## Owner polish 2026-12-01 — stronger lean, drawn inside the rect (NWSlantBox): horizontal run per px of face height.
+const LEAN: float = 0.30
+const LEAN_NAV: float = 0.36
+const LEAN_CARD: float = 0.14
+## Upper bound of the lean run (design units) so tall tiles keep the angle without losing width.
+const LEAN_MAX: float = 40.0
+const LEAN_MAX_CARD: float = 22.0
+## Space between a control's rect and its face (focus ring, edge, glow live here) and the restrained glow width.
+const INSET: float = 4.0
+const INSET_GLOW: float = 8.0
+const GLOW: float = 7.0
+## Approved primary (owner 2026-12-01): dark orange automotive gradient around #B34D00, bright #FF8200 edge, restrained
+## glow, Ice White caption. Every stop keeps >= 4.5:1 with TEXT (ui_v2_polish_test checks each state).
+const PRIMARY_TOP := Color("#B65000")
+const PRIMARY_MID := Color("#A84800")
+const PRIMARY_BOTTOM := Color("#7E3500")
+const PRIMARY_HOVER_TOP := Color("#B85000")
+const PRIMARY_HOVER_MID := Color("#B04B00")
+const PRIMARY_HOVER_BOTTOM := Color("#883A00")
+const PRIMARY_PRESSED_TOP := Color("#8F3D00")
+const PRIMARY_PRESSED_MID := Color("#7E3500")
+const PRIMARY_PRESSED_BOTTOM := Color("#642A00")
+## Selected (orange selection, not an action): deep burnt orange with the bright edge.
+const SELECTED_TOP := Color("#7A3A12")
+const SELECTED_MID := Color("#6E3410")
+const SELECTED_BOTTOM := Color("#5A2A0A")
 ## Desktop rows 36-44 design units; mobile >= 48 dp. On a 411 dp-wide phone 48 dp = 84 design units of the 720 frame;
 ## every mobile hit target uses at least MOBILE_TARGET (88).
 const DESKTOP_ROW: float = 44.0

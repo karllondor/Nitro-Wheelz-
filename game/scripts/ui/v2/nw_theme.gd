@@ -11,6 +11,7 @@ class_name NWTheme
 ##                   | NWError | NWSmall   (label and button variation names never collide: a Label draws "normal")
 ## Focus (white 3-unit ring) is drawn separately from the selected state (orange edge + fill), as the tokens require.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
 ## Built per screen (cheap: a few dozen StyleBoxFlat); deliberately not cached in a static, which would keep fonts
 ## alive past engine shutdown.
@@ -20,36 +21,53 @@ static func build(u: float, mobile: bool) -> Theme:
     th.default_font = T.FONT_SEMI
     th.default_font_size = roundi(T.BODY * u * type_k)
     # ---------------------------------------------------------- buttons
-    var bh: float = (T.DESKTOP_ROW if not mobile else T.MOBILE_TARGET) * u
-    _button(th, "Button", u, T.FACE, T.EDGE, T.TEXT, T.BUTTON * u * type_k, 0.0)
-    _button(th, "NWNav", u, Color(T.FACE, 0.86), Color(T.EDGE, 0.85), T.TEXT, (T.DATA if not mobile else 30.0) * u, T.SKEW)
-    _button(th, "NWNavPrimary", u, Color("#E46F00"), Color("#FFB45E"), T.TEXT, (30.0 if not mobile else 40.0) * u, T.SKEW, true)
-    _button(th, "NWPrimary", u, Color("#E46F00"), Color("#FFB45E"), T.TEXT, T.BUTTON * u * type_k * 1.1, T.SKEW * 0.6, true)
-    _button(th, "NWSelected", u, T.ACTION_FILL, T.ACTION, T.TEXT, T.BUTTON * u * type_k, 0.0)
-    _button(th, "NWGhost", u, Color(T.CARBON, 0.55), Color(T.BORDER, 0.9), T.MUTED, T.LABEL * u * type_k * 1.1, 0.0)
-    _button(th, "NWDanger", u, Color("#2A1518"), T.DANGER, Color("#FF9C9C"), T.BUTTON * u * type_k, 0.0)
-    _button(th, "NWChip", u, Color(T.PANEL, 0.0), Color(T.BORDER, 0.0), T.TEXT, T.BODY * u * type_k, 0.0)
-    _button(th, "NWTab", u, Color(T.FACE, 0.7), Color(T.EDGE, 0.6), T.MUTED, T.LABEL * u * type_k * 1.15, T.SKEW * 0.8)
-    _button(th, "NWTabOn", u, Color("#E46F00"), Color("#FFB45E"), T.TEXT, T.LABEL * u * type_k * 1.15, T.SKEW * 0.8, true)
-    _button(th, "NWCardButton", u, Color(T.PANEL, 0.92), Color(T.BORDER, 0.9), T.TEXT, T.BODY * u * type_k, T.SKEW * 0.35)
-    _button(th, "NWCardSelected", u, Color(T.ACTION_FILL, 0.92), T.ACTION, T.TEXT, T.BODY * u * type_k, T.SKEW * 0.35)
+    # Owner polish 2026-12-01: every button face is an NWSlantBox drawn INSIDE its rect (no clipped corners in scroll
+    # areas or at the window edge), with a stronger lean, more breathing room and the approved primary recipe (dark
+    # orange automotive gradient, bright orange edge, restrained glow, Ice White caption >= 4.5:1 on every stop).
+    var row_h: float = (T.DESKTOP_ROW if not mobile else T.MOBILE_TARGET) * u
+    var nav_h: float = (58.0 if not mobile else 88.0) * u
+    var hero_h: float = (76.0 if not mobile else 120.0) * u
+    var card_h: float = (176.0 if not mobile else 150.0) * u
+    _button(th, "Button", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
+    _button(th, "NWNav", u, "nav", T.TEXT, (T.DATA if not mobile else 30.0) * u, T.LEAN_NAV, nav_h)
+    _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 40.0) * u, T.LEAN_NAV, hero_h)
+    _button(th, "NWPrimary", u, "primary", T.TEXT, T.BUTTON * u * type_k * 1.1, T.LEAN_NAV, row_h)
+    _button(th, "NWSelected", u, "selected", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
+    _button(th, "NWGhost", u, "ghost", T.MUTED, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
+    _button(th, "NWDanger", u, "danger", Color("#FF9C9C"), T.BUTTON * u * type_k, T.LEAN, row_h)
+    _button(th, "NWChip", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
+    _button(th, "NWTab", u, "tab", T.MUTED, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
+    _button(th, "NWTabOn", u, "primary", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h, 0)
+    # segmented pickers (time of day, vehicle lights: 3-4 toggles in one narrow row): same faces and states, a gentler
+    # lean and tighter side padding so the row fits the pause side column at 800 x 600
+    _button(th, "NWSegment", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN_CARD, row_h)
+    _button(th, "NWSegmentOn", u, "selected", T.TEXT, T.BUTTON * u * type_k, T.LEAN_CARD, row_h)
+    for seg in ["NWSegment", "NWSegmentOn"]:
+        # hover_pressed shares the pressed box: narrowed once through "pressed"
+        for st in ["normal", "hover", "pressed", "disabled", "focus"]:
+            if th.has_stylebox(st, seg):
+                var sb: StyleBox = th.get_stylebox(st, seg)
+                sb.content_margin_left = maxf(sb.content_margin_left - 10.0 * u, 0.0)
+                sb.content_margin_right = maxf(sb.content_margin_right - 10.0 * u, 0.0)
+    _button(th, "NWCardButton", u, "card", T.TEXT, T.BODY * u * type_k, T.LEAN_CARD, card_h)
+    _button(th, "NWCardSelected", u, "card_on", T.TEXT, T.BODY * u * type_k, T.LEAN_CARD, card_h)
     th.set_constant("h_separation", "Button", roundi(12.0 * u))
     th.set_constant("icon_max_width", "Button", roundi((22.0 if not mobile else 30.0) * u))
     for v in ["NWNav", "NWNavPrimary"]:
         th.set_constant("icon_max_width", v, roundi((34.0 if not mobile else 46.0) * u))
         th.set_constant("h_separation", v, roundi(34.0 * u))
     th.set_type_variation("NWNav", "Button")
-    for v in ["NWNavPrimary", "NWPrimary", "NWSelected", "NWGhost", "NWDanger", "NWChip", "NWTab", "NWTabOn",
+    for v in ["NWNavPrimary", "NWPrimary", "NWSelected", "NWGhost", "NWDanger", "NWChip", "NWTab", "NWTabOn", "NWSegment", "NWSegmentOn",
             "NWCardButton", "NWCardSelected"]:
         th.set_type_variation(v, "Button")
     th.set_font("font", "Button", T.FONT_BOLD)
     th.set_font("font", "OptionButton", T.FONT_BOLD)
-    _button(th, "OptionButton", u, T.FACE, T.EDGE, T.TEXT, T.BODY * u * type_k, 0.0)
-    _button(th, "CheckButton", u, Color(T.FACE, 0.0), Color(T.EDGE, 0.0), T.TEXT, T.BODY * u * type_k, 0.0)
+    _button(th, "OptionButton", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN * 0.7, row_h)
+    _button(th, "CheckButton", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
     th.set_font("font", "CheckButton", T.FONT_BOLD)
     # ---------------------------------------------------------- panels
     th.set_stylebox("panel", "PanelContainer", _panel(u, Color(T.PANEL, 0.94), Color(T.BORDER, 0.75), T.RADIUS_PANEL, 0.0, 16.0))
-    th.set_stylebox("panel", "NWCard", _panel(u, Color(T.PANEL, 0.90), Color(T.BORDER, 0.8), 8.0, T.SKEW * 0.35, 14.0))
+    th.set_stylebox("panel", "NWCard", card_box(u, false))
     th.set_stylebox("panel", "NWGlass", _panel(u, Color(T.CARBON, 0.72), Color(T.BORDER, 0.55), T.RADIUS_PANEL, 0.0, 16.0))
     th.set_stylebox("panel", "NWBar", _panel(u, Color(T.CARBON, 0.0), Color(T.BORDER, 0.0), 0.0, 0.0, 0.0))
     th.set_stylebox("panel", "NWInset", _panel(u, Color("#0B0D14", 0.9), Color(T.BORDER, 0.45), 8.0, 0.0, 10.0))
@@ -134,40 +152,117 @@ static func build(u: float, mobile: bool) -> Theme:
     th.set_font_size("font_size", "TooltipLabel", roundi(T.LABEL * u * type_k))
     return th
 
+## Face colours of a button recipe: [top, mid, bottom, edge, edge_w (units), glow alpha, lip colour, sheen alpha].
+static func recipe(kind: String, state: String) -> Dictionary:
+    var r: Dictionary = {}
+    match kind:
+        "primary":
+            r = {"top": T.PRIMARY_TOP, "mid": T.PRIMARY_MID, "bottom": T.PRIMARY_BOTTOM, "edge": T.ACTION, "w": 2.0,
+                "glow": 0.34, "lip": T.ACTION_HOT, "sheen": 0.22}
+            if state == "hover":
+                r.merge({"top": T.PRIMARY_HOVER_TOP, "mid": T.PRIMARY_HOVER_MID, "bottom": T.PRIMARY_HOVER_BOTTOM,
+                    "edge": T.ACTION_HOT, "glow": 0.55}, true)
+            elif state == "pressed":
+                r.merge({"top": T.PRIMARY_PRESSED_TOP, "mid": T.PRIMARY_PRESSED_MID, "bottom": T.PRIMARY_PRESSED_BOTTOM,
+                    "glow": 0.18, "sheen": 0.08}, true)
+        "selected", "card_on":
+            r = {"top": T.SELECTED_TOP, "mid": T.SELECTED_MID, "bottom": T.SELECTED_BOTTOM, "edge": T.ACTION, "w": 2.0,
+                "glow": 0.16 if kind == "selected" else 0.0, "lip": Color(T.ACTION, 0.8), "sheen": 0.12}
+            if state == "hover":
+                r.merge({"top": T.SELECTED_TOP.lightened(0.08), "edge": T.ACTION_HOT}, true)
+            elif state == "pressed":
+                r.merge({"top": T.SELECTED_BOTTOM, "mid": T.SELECTED_BOTTOM}, true)
+        "ghost":
+            r = {"top": Color(T.GRAPHITE, 0.55), "mid": Color(T.CARBON, 0.62), "bottom": Color(T.CARBON, 0.70),
+                "edge": Color(T.BORDER, 0.95), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
+        "danger":
+            r = {"top": Color("#33181C"), "mid": Color("#2A1518"), "bottom": Color("#211013"), "edge": T.DANGER, "w": 1.5,
+                "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
+        "tab":
+            r = {"top": Color(T.GRAPHITE, 0.80), "mid": Color(T.FACE, 0.75), "bottom": Color(T.PANEL, 0.80),
+                "edge": Color(T.EDGE, 0.7), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
+        "card":
+            r = {"top": Color(T.GRAPHITE, 0.92), "mid": Color(T.PANEL, 0.92), "bottom": Color("#13151E", 0.94),
+                "edge": Color(T.BORDER, 0.9), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.08}
+        "nav":
+            r = {"top": Color("#2E3445", 0.92), "mid": Color(T.FACE, 0.90), "bottom": Color("#191C26", 0.92),
+                "edge": Color(T.EDGE, 0.85), "w": 1.0, "glow": 0.0, "lip": Color(T.BRAND, 0.55), "sheen": 0.10}
+        "clear":
+            r = {"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0),
+                "w": 0.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
+        _:
+            r = {"top": Color("#2E3445"), "mid": Color("#262B38"), "bottom": Color("#1C2029"), "edge": T.EDGE, "w": 1.0,
+                "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.10}
+    if state == "hover" and not ["primary", "selected", "card_on", "clear"].has(kind):
+        r.merge({"top": (r.top as Color).lightened(0.10), "mid": (r.mid as Color).lightened(0.08),
+            "edge": Color(T.ACTION_HOT, 0.85)}, true)
+    elif state == "pressed" and not ["primary", "selected", "card_on", "clear"].has(kind):
+        r.merge({"top": (r.bottom as Color), "mid": (r.bottom as Color).darkened(0.1)}, true)
+    elif state == "disabled":
+        r = {"top": T.DISABLED_FILL, "mid": T.DISABLED_FILL, "bottom": T.DISABLED_FILL, "edge": T.DISABLED_EDGE, "w": 1.0,
+            "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
+        if kind == "clear":
+            r.merge({"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0)}, true)
+    return r
+
+## One face of a recipe. `lean` = horizontal run per px of height; `nominal_h` sizes the text margins for the lean.
+## `wide`: 1 = the wider glow inset (standalone primary actions), 0 = the normal inset, -1 = by kind (primary only).
+## Faces that share a row with an unselected twin (selected chips, the active tab) keep the normal inset, so selecting
+## one never changes its height or nudges the row; their restrained glow lives in the normal inset.
+static func face(u: float, kind: String, state: String, lean: float, nominal_h: float, wide: int = -1) -> SLANT:
+    var r: Dictionary = recipe(kind, state)
+    var b := SLANT.new()
+    b.fill_top = r.top
+    b.fill_mid = r.mid
+    b.fill_bottom = r.bottom
+    b.edge = r.edge
+    b.edge_w = maxf(1.0, float(r.w) * maxf(u, 1.0)) if float(r.w) > 0.0 else 0.0
+    b.lip = r.lip
+    b.lip_w = maxf(2.0, 3.0 * u)
+    b.sheen = Color(1, 1, 1, float(r.sheen))
+    b.sheen_w = maxf(1.0, 1.2 * u)
+    b.glow = Color(T.ACTION, float(r.glow))
+    b.glow_w = T.GLOW * u
+    b.slant = lean
+    b.slant_max = (T.LEAN_MAX_CARD if kind.begins_with("card") else T.LEAN_MAX) * u
+    var glow_inset: bool = (kind == "primary") if wide < 0 else wide == 1
+    b.inset = maxf(3.0, (T.INSET_GLOW if glow_inset else T.INSET) * u)
+    var run: float = minf(lean * maxf(nominal_h - 2.0 * b.inset, 0.0), b.slant_max)
+    var pad_x: float = (14.0 if lean > 0.0 else 12.0) * u
+    # at mid height the lean has moved each side in by run / 2: text keeps pad_x clear of the slanted edges
+    b.content_margin_left = b.inset + run * 0.55 + pad_x
+    b.content_margin_right = b.inset + run * 0.5 + pad_x
+    b.content_margin_top = b.inset + 4.0 * u
+    b.content_margin_bottom = b.inset + 4.0 * u
+    return b
+
+## Focus ring: white, independent of the selected (orange) state, on the face outline (inside the rect).
+static func focus_ring(u: float, normal: SLANT) -> SLANT:
+    var f: SLANT = normal.duplicate()
+    f.draw_face = false
+    f.glow = Color(0, 0, 0, 0)
+    f.lip = Color(0, 0, 0, 0)
+    f.sheen = Color(0, 0, 0, 0)
+    f.edge = T.FOCUS
+    f.edge_w = maxf(2.0, T.FOCUS_W * u)
+    return f
+
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.
-static func _button(th: Theme, type: String, u: float, fill: Color, edge: Color, font: Color, size: float, skew: float,
-        glow: bool = false) -> void:
-    var pad_x: float = 16.0 * u
-    var normal := _box(u, fill, edge, T.BORDER_W, skew, pad_x)
-    if glow:
-        normal.bg_color = fill
-        normal.border_width_bottom = maxi(2, roundi(3.0 * u))
-        normal.border_color = edge
-        normal.shadow_color = Color(T.ACTION, 0.32)
-        normal.shadow_size = roundi(10.0 * u)
-    var hover: StyleBoxFlat = normal.duplicate()
-    hover.bg_color = fill.lightened(0.10)
-    hover.border_color = edge.lightened(0.25) if edge.a > 0.0 else Color(T.EDGE, 0.6)
-    var pressed: StyleBoxFlat = normal.duplicate()
-    # darker face, but keep caption contrast (white on the pressed orange stays readable for people and OCR checks)
-    pressed.bg_color = fill.darkened(0.12)
+static func _button(th: Theme, type: String, u: float, kind: String, font: Color, size: float, lean: float,
+        nominal_h: float, wide: int = -1) -> void:
+    var normal: SLANT = face(u, kind, "normal", lean, nominal_h, wide)
+    var hover: SLANT = face(u, kind, "hover", lean, nominal_h, wide)
+    var pressed: SLANT = face(u, kind, "pressed", lean, nominal_h, wide)
     # pressed face sinks 2 units; the hit rectangle does not move
     pressed.content_margin_top = normal.content_margin_top + 2.0 * u
     pressed.content_margin_bottom = maxf(0.0, normal.content_margin_bottom - 2.0 * u)
-    var disabled := _box(u, T.DISABLED_FILL, T.DISABLED_EDGE, T.BORDER_W, skew, pad_x)
-    var focus := StyleBoxFlat.new()
-    focus.draw_center = false
-    focus.border_color = T.FOCUS
-    focus.set_border_width_all(maxi(2, roundi(T.FOCUS_W * u)))
-    focus.set_corner_radius_all(roundi(T.RADIUS_CONTROL * u))
-    focus.skew = Vector2(skew, 0.0)
-    focus.set_expand_margin_all(3.0 * u)
+    var disabled: SLANT = face(u, kind, "disabled", lean, nominal_h, wide)
     th.set_stylebox("normal", type, normal)
     th.set_stylebox("hover", type, hover)
     th.set_stylebox("pressed", type, pressed)
     th.set_stylebox("hover_pressed", type, pressed)
     th.set_stylebox("disabled", type, disabled)
-    th.set_stylebox("focus", type, focus)
+    th.set_stylebox("focus", type, focus_ring(u, normal))
     th.set_color("font_color", type, font)
     th.set_color("font_hover_color", type, T.TEXT)
     th.set_color("font_pressed_color", type, T.TEXT)
@@ -182,18 +277,19 @@ static func _button(th: Theme, type: String, u: float, fill: Color, edge: Color,
     th.set_font("font", type, T.FONT_BOLD)
     th.set_font_size("font_size", type, roundi(size))
 
-static func _box(u: float, fill: Color, edge: Color, width: float, skew: float, pad_x: float) -> StyleBoxFlat:
-    var b := StyleBoxFlat.new()
-    b.bg_color = fill
-    b.border_color = edge
-    b.set_border_width_all(maxi(1, roundi(width * maxf(u, 1.0))))
-    b.set_corner_radius_all(roundi(T.RADIUS_CONTROL * u))
-    b.skew = Vector2(skew, 0.0)
-    b.content_margin_left = pad_x
-    b.content_margin_right = pad_x
-    b.content_margin_top = 6.0 * u
-    b.content_margin_bottom = 6.0 * u
-    b.anti_aliasing = true
+## Angular information card (chamfered corners, graphite gradient); `hot` = orange-edged highlight card.
+static func card_box(u: float, hot: bool, pad: float = 14.0) -> SLANT:
+    var b := SLANT.new()
+    b.shape = SLANT.Shape.CHAMFER
+    b.cut = 16.0 * u
+    b.fill_top = Color(T.GRAPHITE, 0.90)
+    b.fill_mid = Color(T.PANEL, 0.90)
+    b.fill_bottom = Color("#13151E", 0.92)
+    b.edge = Color(T.ACTION, 0.9) if hot else Color(T.BORDER, 0.8)
+    b.edge_w = maxf(1.0, (2.0 if hot else 1.0) * maxf(u, 1.0))
+    b.sheen = Color(1, 1, 1, 0.06)
+    b.inset = maxf(2.0, 2.0 * u)
+    b.set_content_margin_all(b.inset + pad * u)
     return b
 
 static func _panel(u: float, fill: Color, edge: Color, radius: float, skew: float, pad: float) -> StyleBoxFlat:

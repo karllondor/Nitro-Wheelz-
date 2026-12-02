@@ -31,9 +31,11 @@ func _draw() -> void:
     if icon != null:
         draw_line(Vector2(x + h * 0.12, h * 0.26), Vector2(x - h * 0.06, h * 0.74), col, maxf(1.5, 2.0 * u), true)
     if primary:
-        var cx: float = size.x - 30.0 * u - h * 0.1
+        # inside the face: left of the right content margin (the lean and inset live in that margin)
+        var right: float = box.content_margin_right if box != null else 16.0 * u
+        var a: float = h * 0.12
+        var cx: float = size.x - right - a * 1.6
         var cy: float = h * 0.5
-        var a: float = h * 0.13
         for i in range(2):
             var ox: float = cx + float(i) * a * 1.1
             draw_polyline(PackedVector2Array([Vector2(ox - a * 0.6, cy - a), Vector2(ox + a * 0.4, cy), Vector2(ox - a * 0.6, cy + a)]),

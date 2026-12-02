@@ -229,26 +229,33 @@ func _apply_page_layout(which: String) -> void:
         (980.0 if ["dev","track_trash"].has(which) else 760.0)*ui_unit)
     # The page scrolls only when its content is taller than the window (expanding children fill it otherwise).
     page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
-    (_backdrop as NWBackdrop).style = ("main" if which == "main" else "plain") if compact else "mobile"
+    var bd: NWBackdrop = _backdrop as NWBackdrop
+    bd.style = ("main" if which == "main" else "plain") if compact else ("mobile" if which == "main" else "mobile_plain")
+    bd.plate_focus = Vector2(0.62,0.55) if compact else Vector2(0.80,0.50)
+    bd.plate_area = Rect2()
     _backdrop.queue_redraw()
     _place_hero(which)
 
-## The selected car's hero still (rendered from its in-game model, assets/ui/v2/hero) behind the main page.
+## Hero placement (owner polish 2026-12-01): the selected car's still (rendered from its in-game model with its own
+## contact shadow and a restrained reflection, assets/ui/v2/hero) stands on the floor of the approved garage plate:
+## its body box (hero_boxes.json) is scaled to the plate and its tyre line put on the plate floor, then kept inside
+## the stage right of the navigation, under the header and above the cards (every window shape).
 func _place_hero(which: String) -> void:
     _hero.visible = which == "main" and compact
     if not _hero.visible:
         return
-    _hero.texture = DATA.car_hero(CARS.selected())
-    # the render has generous transparent margins: the rect is larger than the stage and centred right of the nav
+    var car: String = CARS.selected()
+    _hero.texture = DATA.car_hero(car)
     var s: Vector2 = L.size
-    var stage_l: float = float(L.margin_l)+430.0*ui_unit
-    var stage_t: float = float(L.margin_t)+40.0*ui_unit
-    var stage_b: float = s.y-float(L.margin_b)-150.0*ui_unit
-    var h: float = (stage_b-stage_t)*1.32
-    var w: float = h*16.0/9.0
-    var cx: float = lerpf(stage_l,s.x,0.50)
-    _hero.position = Vector2(cx-w*0.5,stage_t+(stage_b-stage_t)*0.50-h*0.5)
-    _hero.size = Vector2(w,h)
+    var u: float = ui_unit
+    var plate: Rect2 = BACKDROP.cover(Rect2(Vector2.ZERO,s),(_backdrop as NWBackdrop).plate_focus)
+    var ground: Vector2 = plate.position+plate.size*BACKDROP.PLATE_CAR_GROUND
+    var stage_l: float = float(L.margin_l)+450.0*u
+    var stage_t: float = float(L.margin_t)+86.0*u
+    var stage := Rect2(stage_l,stage_t,s.x-float(L.margin_r)-stage_l,s.y-float(L.margin_b)-150.0*u-stage_t)
+    var r: Rect2 = BACKDROP.hero_rect(DATA.car_box(car),ground,plate.size.x*0.50,stage)
+    _hero.position = r.position
+    _hero.size = r.size
 
 func _clear_page() -> void:
     for holder in [page,footer,_top]:
@@ -391,11 +398,13 @@ func _main_desktop() -> void:
     var tools := UI.hbox(12.0*u,"Main tools")
     nav.add_child(tools)
     var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(170.0*u,38.0*u)
+    dev.custom_minimum_size = Vector2(0.0,44.0*u)
+    dev.clip_text = false
     tools.add_child(dev)
     if not OS.has_feature("mobile"):
         var quit: Button = UI.button("QUIT",func(): get_tree().quit(),L,"NWGhost","exit","QUIT")
-        quit.custom_minimum_size = Vector2(120.0*u,38.0*u)
+        quit.custom_minimum_size = Vector2(0.0,44.0*u)
+        quit.clip_text = false
         tools.add_child(quit)
     var hint := UI.label("WASD DRIVE  •  SPACE HANDBRAKE  •  C CAMERA  •  ESC PAUSE","NWSmall",true)
     hint.name = "Controls hint"
@@ -430,15 +439,11 @@ func _main_mobile() -> void:
     hero.name = "Hero car"
     hero.texture = DATA.car_hero(CARS.selected())
     hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+    hero.stretch_mode = TextureRect.STRETCH_SCALE
     hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
     stage.add_child(hero)
-    hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    # the render has wide transparent margins: overscan it so the car fills the phone width
-    hero.offset_left = -230.0*u
-    hero.offset_right = 230.0*u
-    hero.offset_top = -70.0*u
-    hero.offset_bottom = 50.0*u
+    # the car stands on the plate floor drawn behind the stage (NWBackdrop "mobile", plate_area = the stage)
+    stage.resized.connect(_place_mobile_hero.bind(stage,hero))
     var tag := UI.label(str(CARS.info(CARS.selected())["short"]),"NWCaps")
     tag.name = "Hero caption"
     tag.add_theme_color_override("font_color",T.MUTED)
@@ -458,6 +463,20 @@ func _main_mobile() -> void:
     tools.add_child(UI.spacer(false))
     tools.add_child(_stamp_label())
     page.add_child(tools)
+
+func _place_mobile_hero(stage: Control, hero: TextureRect) -> void:
+    if not is_instance_valid(stage) or not is_instance_valid(hero):
+        return
+    var sz: Vector2 = stage.size
+    var r: Rect2 = BACKDROP.hero_rect(DATA.car_box(CARS.selected()),Vector2(sz.x*0.50,sz.y*0.86),sz.x*0.90,
+        Rect2(Vector2(sz.x*0.02,sz.y*0.02),sz*Vector2(0.96,0.92)))
+    hero.position = r.position
+    hero.size = r.size
+    var bd: NWBackdrop = _backdrop as NWBackdrop
+    var top: float = stage.get_global_rect().end.y
+    if absf(bd.plate_area.end.y-(top+24.0*ui_unit)) > 0.5:
+        bd.plate_area = Rect2(0.0,0.0,L.size.x,top+24.0*ui_unit)
+        bd.queue_redraw()
 
 ## [caption, icon, action, primary, node name] — node names kept from v0.1.64 (tests, Android QA scripts).
 func _nav_items() -> Array:
@@ -482,31 +501,31 @@ func _main_cards() -> Array:
     var park: Vector2i = DATA.park_progress()
     var c1: Button = _card_button("PARK",func(): show_page("park"))
     var b1: VBoxContainer = _card_body(c1)
-    b1.add_child(UI.caption("OPEN PAVEMENT  •  LESSONS",L,"cone"))
+    b1.add_child(_card_caption("PARK LESSONS","cone"))
     # the title is the Park's name (runtime OCR checks click it); no second "DRIVE" caption on the main page
-    var pt := UI.label("NITRO WHEELZ PARK","NWBody")
+    var pt := UI.label("NITRO WHEELZ PARK","NWBody",true)
     pt.add_theme_font_override("font",T.FONT_BOLD)
     pt.add_theme_font_size_override("font_size",roundi(T.BUTTON*u))
-    pt.clip_text = true
+    pt.max_lines_visible = 2
     b1.add_child(pt)
     var prog := UI.hbox(10.0*u)
     var m: Control = UI.meter(float(park.x)/maxf(1.0,float(park.y)),L)
     m.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     prog.add_child(m)
-    prog.add_child(UI.label("%d / %d LESSONS" % [park.x,park.y],"NWCaps"))
+    prog.add_child(UI.label("%d / %d" % [park.x,park.y],"NWCaps"))
     b1.add_child(prog)
     out.append(c1)
     var car: String = CARS.selected()
     var info: Dictionary = CARS.info(car)
     var c2: Button = _card_button("Main car",func(): _open_garage("main"))
     var b2: VBoxContainer = _card_body(c2)
-    b2.add_child(UI.caption("YOUR CAR",L,"garage"))
-    var cn := UI.label(str(info["short"]),"NWData")
-    cn.clip_text = true
+    b2.add_child(_card_caption("YOUR CAR","garage"))
+    var cn := UI.label(str(info["short"]),"NWData",true)
+    cn.max_lines_visible = 2
     b2.add_child(cn)
-    var cs := UI.label("%s  •  %s" % [str(info["name"]),str(info["note"]).get_slice(" • ",0)],"NWCaps")
-    cs.clip_text = true
+    var cs := UI.label("%s  •  %s" % [str(info["name"]),str(info["note"]).get_slice(" • ",0)],"NWCaps",true)
+    cs.max_lines_visible = 2
     b2.add_child(cs)
     out.append(c2)
     var path: String = _current_track()
@@ -521,21 +540,33 @@ func _main_cards() -> Array:
     b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b3.alignment = BoxContainer.ALIGNMENT_CENTER
     row3.add_child(b3)
-    b3.add_child(UI.caption("PERSONAL BEST",L,"trophy"))
-    var tn := UI.label(str(tinfo["name"]),"NWBody")
-    tn.clip_text = true
+    b3.add_child(_card_caption("PERSONAL BEST","trophy"))
+    var tn := UI.label(str(tinfo["name"]),"NWBody",true)
+    tn.max_lines_visible = 2
     b3.add_child(tn)
     if int(best.runs) > 0:
-        b3.add_child(UI.label(DATA.clock(float(best.seconds)),"NWDataOrange"))
-        b3.add_child(UI.label("%s PTS" % DATA.points(int(best.points)),"NWCaps"))
+        b3.add_child(UI.label(DATA.clock(float(best.seconds)),"NWDataOrange",true))
+        b3.add_child(UI.label("%s PTS" % DATA.points(int(best.points)),"NWCaps",true))
     else:
-        b3.add_child(UI.label("NO RUN YET","NWData"))
-    var map: Control = UI.track_map(path,L,0.8)
-    map.custom_minimum_size = Vector2(84.0*u,84.0*u)
-    row3.add_child(map)
+        b3.add_child(UI.label("NO RUN YET","NWData",true))
+    # the outline joins the card only when the card has room for it next to the text (narrow windows: text only)
+    var card_w: float = (float(L.size.x)-float(L.margin_l)-float(L.margin_r)-434.0*u-32.0*u)/3.0
+    if card_w >= 230.0*u:
+        var map: Control = UI.track_map(path,L,0.8)
+        map.custom_minimum_size = Vector2(72.0*u,72.0*u)
+        map.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+        row3.add_child(map)
     _pad_card(row3)
     out.append(c3)
     return out
+
+## A card caption that wraps instead of running past the face (icon + NWCaps).
+func _card_caption(text: String, icon_name: String) -> HBoxContainer:
+    var row: HBoxContainer = UI.caption(text,L,icon_name)
+    var l: Label = row.get_child(row.get_child_count()-1)
+    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    return row
 
 func _card_button(node_name: String, action: Callable) -> Button:
     var b := Button.new()
@@ -554,11 +585,13 @@ func _card_body(card: Button) -> VBoxContainer:
     _pad_card(v)
     return v
 
-func _pad_card(c: Control) -> void:
-    c.offset_left = 22.0*ui_unit
-    c.offset_right = -16.0*ui_unit
-    c.offset_top = 12.0*ui_unit
-    c.offset_bottom = -12.0*ui_unit
+## Content of a whole-card button sits inside its angled face: the theme's content margins (inset + lean + padding).
+func _pad_card(c: Control, variation: String = "NWCardButton") -> void:
+    var sb: StyleBox = theme.get_stylebox("normal",variation) if theme != null else null
+    c.offset_left = sb.content_margin_left if sb != null else 22.0*ui_unit
+    c.offset_right = -(sb.content_margin_right if sb != null else 16.0*ui_unit)
+    c.offset_top = sb.content_margin_top+4.0*ui_unit if sb != null else 12.0*ui_unit
+    c.offset_bottom = -(sb.content_margin_bottom+4.0*ui_unit) if sb != null else -12.0*ui_unit
 
 # ------------------------------------------------------------------ TRACK SELECT
 
@@ -610,8 +643,9 @@ func _drive_page() -> void:
         list = _scroll_list(page)
     # columns follow the room the list really has (window width minus rail, inspector, margins and gaps)
     var avail: float = float(L.size.x)-float(L.margin_l)-float(L.margin_r)-(270.0+330.0+2.0*22.0+16.0)*u
-    var cols: int = clampi(int(avail/(185.0*u)),1,3)
-    var own_cols: int = clampi(int(avail/(270.0*u)),1,3)
+    var cols: int = clampi(int(avail/(200.0*u)),1,3)
+    # a player track card carries EDIT / RENAME / DELETE under it: the column must hold three captions
+    var own_cols: int = clampi(int(avail/(400.0*u)),1,3)
     _section(list,"CIRCUITS")
     var circuits: Container = _grid(list,cols)
     for t in TRACKS:
@@ -628,7 +662,11 @@ func _drive_page() -> void:
         var drive: Button = _track_card(str(t.name).to_upper(),path,str(t.id),false)
         drive.name = "Track custom"
         holder.add_child(drive)
-        var actions := UI.hbox(8.0*u,"Actions")
+        # EDIT / RENAME / DELETE flow onto a second line in a narrow column instead of widening the page
+        var actions := HFlowContainer.new()
+        actions.name = "Actions"
+        actions.add_theme_constant_override("h_separation",roundi(8.0*u))
+        actions.add_theme_constant_override("v_separation",roundi(8.0*u))
         holder.add_child(actions)
         var edit := _track_action(actions,"EDIT",_edit_track.bind(path))
         edit.name = "Edit "+str(t.id)
@@ -655,9 +693,12 @@ func _category(title: String, sub: String, icon_name: String, action: Callable, 
         var count := UI.label(sub,"NWSmall")
         count.name = "Count"
         count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-        count.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-        count.offset_left = -90.0*ui_unit
-        count.offset_right = -14.0*ui_unit
+        var sb: StyleBox = theme.get_stylebox("normal",b.theme_type_variation if b.theme_type_variation != "" else "Button")
+        count.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+        count.offset_left = -60.0*ui_unit-sb.content_margin_right
+        count.offset_right = -sb.content_margin_right
+        count.offset_top = -14.0*ui_unit
+        count.offset_bottom = 14.0*ui_unit
         b.add_child(count)
     return b
 
@@ -677,7 +718,8 @@ func _track_card(title: String, path: String, id: String, builtin: bool) -> Butt
     b.theme_type_variation = "NWCardSelected" if selected else "NWCardButton"
     b.focus_mode = Control.FOCUS_ALL
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    b.custom_minimum_size.y = (176.0 if compact else 150.0)*u
+    # desktop: <= 26 % of a 720-unit window (ui_desktop_layout_test card cap); the preview becomes a wide strip
+    b.custom_minimum_size.y = (184.0 if compact else 170.0)*u
     b.clip_text = true
     # the text is kept for screen readers / tests; it is drawn by the labels below
     b.text = "%s\n%s" % [title,("BEST %s PTS" % DATA.points(int(best.points))) if int(best.runs) > 0 else "NO RUN YET"]
@@ -689,39 +731,76 @@ func _track_card(title: String, path: String, id: String, builtin: bool) -> Butt
     b.pressed.connect(_pick_track.bind(path))
     b.focus_entered.connect(_inspect.bind(path))
     b.mouse_entered.connect(_inspect.bind(path))
-    var lay: BoxContainer = UI.vbox(4.0*u) if compact else UI.hbox(16.0*u)
+    var lay: BoxContainer = UI.vbox(6.0*u) if compact else UI.hbox(16.0*u)
     lay.mouse_filter = Control.MOUSE_FILTER_IGNORE
     lay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    lay.offset_left = 14.0*u
-    lay.offset_right = -12.0*u
-    lay.offset_top = 10.0*u
-    lay.offset_bottom = -10.0*u
     b.add_child(lay)
-    var map: Control = UI.track_map(path,L,0.7)
-    map.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    map.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-    map.custom_minimum_size = Vector2(0.0 if compact else 170.0*u,0.0)
-    lay.add_child(map)
+    _pad_card(lay,b.theme_type_variation)
+    # owner polish: the real circuit (cached still from the race scene) with its compiled outline in the corner;
+    # player tracks have no still and show the outline alone
+    var art: Control = _track_art(id,path,0.55 if compact else 0.6)
+    art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    art.size_flags_horizontal = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+    art.custom_minimum_size = Vector2(0.0 if compact else 190.0*u,0.0)
+    lay.add_child(art)
     var info := UI.vbox(2.0*u)
     info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     info.alignment = BoxContainer.ALIGNMENT_CENTER
     lay.add_child(info)
-    var name_l := UI.label(title,"NWBody" if compact else "NWData")
+    var name_l := UI.label(title,"NWBody" if compact else "NWData",true)
+    name_l.name = "Track title"
     name_l.add_theme_font_override("font",T.FONT_BOLD)
-    name_l.clip_text = true
+    name_l.max_lines_visible = 2
     info.add_child(name_l)
     var meta := UI.hbox(8.0*u)
     meta.add_child(UI.stars(int(best.stars),L,0.7))
-    var kind := UI.label(DATA.track_kind(path) if compact else ("BUILT-IN" if builtin else "MY TRACK")+"  •  "+DATA.track_kind(path),"NWSmall")
-    kind.clip_text = true
+    var kind := UI.label(DATA.track_kind(path) if compact else ("BUILT-IN" if builtin else "MY TRACK")+"  •  "+DATA.track_kind(path),"NWSmall",true)
     kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     meta.add_child(kind)
     info.add_child(meta)
     var pb := UI.label(("%s PTS  •  %s" % [DATA.points(int(best.points)),DATA.clock(float(best.seconds))]) if int(best.runs) > 0 else "NO RUN YET",
-        "NWKicker" if int(best.runs) > 0 else "NWSmall")
-    pb.clip_text = true
+        "NWKicker" if int(best.runs) > 0 else "NWSmall",true)
     info.add_child(pb)
     return b
+
+## Track art: the cached in-game still (cover-cropped inside a clipping frame) with the compiled outline over its
+## corner, or the outline alone (player tracks, missing still).
+func _track_art(id: String, path: String, map_k: float) -> Control:
+    var u: float = ui_unit
+    var tex: Texture2D = DATA.track_preview(id)
+    var frame := Control.new()
+    frame.name = "Track art"
+    frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    if tex == null:
+        var only: Control = UI.track_map(path,L,map_k)
+        only.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        frame.add_child(only)
+        return frame
+    frame.clip_contents = true
+    var pic := TextureRect.new()
+    pic.name = "Track preview"
+    pic.texture = tex
+    pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+    pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    frame.add_child(pic)
+    var shade := TextureRect.new()
+    shade.texture = BACKDROP.fade(0.0,0.75,true)
+    shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    shade.stretch_mode = TextureRect.STRETCH_SCALE
+    shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shade.anchor_left = 0.55
+    frame.add_child(shade)
+    var map: Control = UI.track_map(path,L,map_k*0.7)
+    map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    map.anchor_left = 0.62
+    map.anchor_top = 0.38
+    map.offset_right = -4.0*u
+    map.offset_bottom = -4.0*u
+    frame.add_child(map)
+    return frame
 
 ## Inspector of one track (desktop rail + phone summary): big outline, kind / length, stars, best score / time, runs.
 func _inspect(path: String) -> void:
@@ -743,10 +822,11 @@ func _inspect(path: String) -> void:
     body.add_child(title)
     body.add_child(UI.label(("CURRENT SELECTION" if path == _current_track() else "PREVIEW")+"  •  "+DATA.track_kind(path)+
         ("  •  %.1f KM" % (float(geo.length)/1000.0) if bool(geo.ok) else ""),"NWCaps"))
-    var map: Control = UI.track_map(path,L,1.2)
-    map.custom_minimum_size.y = (190.0 if compact else 220.0)*u
-    map.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
-    body.add_child(map)
+    var art: Control = _track_art(str(info["id"]),path,1.1)
+    art.name = "Inspector art"
+    art.custom_minimum_size.y = (170.0 if compact else 230.0)*u
+    art.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
+    body.add_child(art)
     var srow := UI.hbox(10.0*u)
     srow.add_child(UI.label("STARS EARNED","NWCaps"))
     srow.add_child(UI.spacer(false))
@@ -758,7 +838,7 @@ func _inspect(path: String) -> void:
     body.add_child(UI.stat_row("timer","BEST TIME",DATA.clock(float(best.seconds)) if int(best.runs) > 0 else "—","",L))
     body.add_child(UI.stat_row("flag","RUNS ON THIS DEVICE",str(int(best.runs)),"",L))
 
-func _track_action(row: HBoxContainer, caption: String, action: Callable) -> Button:
+func _track_action(row: Container, caption: String, action: Callable) -> Button:
     var b: Button = UI.button(caption,action,L,"NWGhost",{"EDIT":"edit","RENAME":"rename","DELETE":"trash"}.get(caption,""))
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.custom_minimum_size.y = (40.0 if compact else float(L.target)/ui_unit)*ui_unit
@@ -1000,6 +1080,7 @@ func _dev_page() -> void:
         CARS.set_factory_test_models(not CARS.factory_test_models())
         show_page("dev"))
     fac_b.name = "Factory test models"
+    fac_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     _mark(fac_b,not fac)
     var dbg_on: bool = load("res://scripts/ui/audio_debug_overlay.gd").enabled()
     var dbg_b: Button = _big("AUDIO DEBUG OVERLAY: "+("ON" if dbg_on else "OFF"),func():
@@ -1456,6 +1537,7 @@ func _profile_page() -> void:
             RESULTS.clock(float(rd["best_seconds"])),RESULTS.points(int(rd["best_points"])),int(rd["runs"])]
         var b: Button = UI.button(label+("\nIN TRACK TRASH" if path == "" else ""),_pick_track.bind(path),L,"NWCardButton","","Driven "+str(rd["id"]))
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+        b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         b.custom_minimum_size.y = (64.0 if compact else 120.0)*u
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.disabled = path == ""
@@ -1464,7 +1546,7 @@ func _profile_page() -> void:
         var rb: Button = UI.button("RECORDS",func():
             records_track = id
             show_page("records"),L,"NWGhost","trophy","Records "+id)
-        rb.custom_minimum_size = Vector2((150.0 if compact else 180.0)*u,b.custom_minimum_size.y)
+        rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
         line.add_child(rb)
     _small("◀  BACK",func(): show_page("main")).name = "Back"
 
@@ -1495,6 +1577,7 @@ func _records_page() -> void:
             records_track = id
             show_page("records"),L,"NWSelected" if on else "","flag","Records tab "+id)
         tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+        tb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         tabs.add_child(tb)
     var box: PanelContainer = UI.panel("NWGlass","Records table")
     box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1508,9 +1591,13 @@ func _records_page() -> void:
     else:
         var head := UI.hbox(10.0*u,"Records head")
         var widths: Array = [50.0,0.0,170.0,90.0,110.0,110.0] if compact else [44.0,0.0,0.0,0.0,130.0,140.0]
+        # a narrow desktop window drops the CAR column (it stays on the player card) instead of cutting the names
+        var table_w: float = float(L.size.x)-float(L.margin_l)-float(L.margin_r)-(300.0+22.0+40.0)*u
+        if compact and table_w < 760.0*u:
+            widths[2] = 0.0
         var titles: Array = ["#","DRIVER","CAR","STARS","TIME","POINTS"]
         for i in range(titles.size()):
-            if float(widths[i]) == 0.0 and i > 1 and not compact:
+            if float(widths[i]) == 0.0 and i > 1:
                 continue
             var hl := UI.label(str(titles[i]),"NWCaps")
             _col(hl,float(widths[i])*u,i >= 4)
@@ -1525,7 +1612,7 @@ func _records_page() -> void:
             line.custom_minimum_size.y = (40.0 if compact else 72.0)*u
             var cells: Array = [str(rank),str(ed.driver),str(ed.car),"",DATA.clock(float(ed.seconds)),DATA.points(int(ed.points))]
             for i in range(cells.size()):
-                if float(widths[i]) == 0.0 and i > 1 and not compact:
+                if float(widths[i]) == 0.0 and i > 1:
                     continue
                 if i == 3:
                     var st: Control = UI.stars(int(ed.stars),L,0.7)
@@ -1550,7 +1637,9 @@ func _col(l: Label, w: float, right: bool) -> void:
     if w > 0.0:
         l.custom_minimum_size.x = w
     else:
+        # the DRIVER column: room for a full driver name (NitroDriverProfile max length) before anything else shrinks
         l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        l.custom_minimum_size.x = 170.0*ui_unit
     if right:
         l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 

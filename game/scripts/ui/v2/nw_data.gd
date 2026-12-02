@@ -83,6 +83,24 @@ static func car_hero(variant: String) -> Texture2D:
     var path: String = HERO_DIR + "car_%s.png" % CARS.valid(variant)
     return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
+static var _boxes: Dictionary = {}
+
+## The car body's box inside its hero image (fractions; written by tests/render_ui_v2_art.gd). Fallback: the fixed
+## camera's typical framing.
+static func car_box(variant: String) -> Rect2:
+    if _boxes.is_empty():
+        var path: String = HERO_DIR + "hero_boxes.json"
+        if FileAccess.file_exists(path):
+            var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+            if parsed is Dictionary:
+                _boxes = parsed
+        if _boxes.is_empty():
+            _boxes = {"_": true}
+    var b: Variant = _boxes.get(CARS.valid(variant), null)
+    if b is Array and (b as Array).size() == 4:
+        return Rect2(float(b[0]), float(b[1]), float(b[2]) - float(b[0]), float(b[3]) - float(b[1]))
+    return Rect2(0.26, 0.32, 0.54, 0.36)
+
 ## Small 16:9 crop of the hero for car cards (garage carousel, lobby roster).
 static func car_thumb(variant: String) -> Texture2D:
     var path: String = HERO_DIR + "car_%s_thumb.png" % CARS.valid(variant)
@@ -143,6 +161,12 @@ static func track_geometry(path: String) -> Dictionary:
             out = {"ok": true, "points": pts, "closed": bool(c["closed"]), "length": float(c["length_metres"])}
     _geometry[path] = out
     return out
+
+## Cached still of a built-in circuit rendered from the real race scene (tests/render_ui_v2_tracks.gd); null for player
+## tracks and anything not rendered (the card then shows its compiled outline only).
+static func track_preview(track_id: String) -> Texture2D:
+    var path: String = "res://assets/ui/v2/tracks/%s.jpg" % track_id
+    return load(path) as Texture2D if track_id != "" and ResourceLoader.exists(path) else null
 
 static func track_kind(path: String) -> String:
     var g: Dictionary = track_geometry(path)

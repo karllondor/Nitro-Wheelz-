@@ -232,9 +232,16 @@ func _input_checks(profile: String) -> String:
     var drive: Button = menu.find_child("DRIVE",true,false)
     var normal: StyleBox = drive.get_theme_stylebox("normal")
     var focused: StyleBox = drive.get_theme_stylebox("focus")
-    # v0.1.65 UI/UX 2.0: a white 3-unit focus ring drawn over the face, independent of selection (orange) and accent
-    if normal == focused or not (focused is StyleBoxFlat) or (focused as StyleBoxFlat).border_color != Color("#F8F9FC") \
-            or (focused as StyleBoxFlat).draw_center or (focused as StyleBoxFlat).border_width_top < 2:
+    # v0.1.65 UI/UX 2.0: a white 3-unit focus ring drawn over the face, independent of selection (orange) and accent.
+    # Owner polish 2026-12-01: faces are NWSlantBox (drawn inside the rect); the ring is its edge-only twin.
+    var ring_ok: bool = false
+    if focused is StyleBoxFlat:
+        var ff := focused as StyleBoxFlat
+        ring_ok = ff.border_color == Color("#F8F9FC") and not ff.draw_center and ff.border_width_top >= 2
+    elif focused != null and focused.get_script() == load("res://scripts/ui/v2/nw_slant_box.gd"):
+        ring_ok = Color(focused.get("edge")) == Color("#F8F9FC") and not bool(focused.get("draw_face")) \
+            and float(focused.get("edge_w")) >= 2.0
+    if normal == focused or not ring_ok:
         return profile+": the focused button needs the white focus ring (UI/UX 2.0 tokens)"
     menu.call("show_page","dev")
     var wall_mode := TERRAIN.retaining_wall_mode()

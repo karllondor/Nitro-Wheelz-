@@ -58,6 +58,9 @@ func _ready() -> void:
     preview.size = Vector2i(640,400)
     preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS
     preview.own_world_3d = true
+    # owner polish 2026-12-01 (cinematic garage): the live car renders over the approved garage plate, drawn in 2D
+    # behind this viewport; the old studio disc remains only when the plate is missing
+    preview.transparent_bg = BACKDROP.plate() != null
     # No MSAA here: multisampled SubViewports render black on some Android
     # GL Compatibility drivers (garage showed an empty card on device).
     display.add_child(preview)
@@ -130,8 +133,9 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
     title_label = UI.label("","NWTitle" if compact else "NWSection")
     title_label.name = "Garage title"
-    title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    title_label.clip_text = true
+    # owner polish: the car's full name wraps (two lines at most) instead of ending in an ellipsis
+    title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    title_label.max_lines_visible = 2
     version_label = UI.label("","NWKicker",true)
     version_label.name = "Garage version"
     var card := PanelContainer.new()
@@ -141,6 +145,28 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     card.custom_minimum_size = Vector2(240.0*u,(200.0 if compact else 470.0)*u)
     preview_display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preview_display.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    if BACKDROP.plate() != null:
+        # the approved empty garage plate behind the live car (cover crop on its floor), with a light carbon shade so the
+        # car and its contact shadow read first; static texture, no 3D cost
+        var plate_clip := Control.new()
+        plate_clip.name = "Preview plate"
+        plate_clip.clip_contents = true
+        plate_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        var plate := TextureRect.new()
+        plate.texture = BACKDROP.plate()
+        plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+        plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        plate_clip.add_child(plate)
+        var shade := TextureRect.new()
+        shade.texture = BACKDROP.fade(0.55,0.15,false)
+        shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        shade.stretch_mode = TextureRect.STRETCH_SCALE
+        shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        plate_clip.add_child(shade)
+        card.add_child(plate_clip)
     card.add_child(preview_display)
     display = preview_display
     info_label = UI.label("","NWSmall",true)
@@ -262,7 +288,8 @@ func _open_profile() -> void:
 func _garage_button(parent: Control, caption: String, fn: Callable, node_name: String, icon_name: String) -> Button:
     var b: Button = UI.button(caption,fn,L,"",icon_name,node_name)
     b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-    b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    # long cosmetic names ("WHEELS: LADA 5-SPOKE DISH") wrap inside the face instead of being cut
+    b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     b.add_theme_font_size_override("font_size",roundi((15.0 if compact else 24.0)*ui_unit))
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     parent.add_child(b)
@@ -284,10 +311,7 @@ func _car_card(v: String) -> Button:
     b.pressed.connect(_choose.bind(v))
     var col := UI.vbox(2.0*u)
     col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    col.offset_left = 10.0*u
-    col.offset_right = -10.0*u
-    col.offset_top = 6.0*u
-    col.offset_bottom = -8.0*u
+    UI.pad_to_face(col,_theme_v2(),"NWCardButton",u)
     col.mouse_filter = Control.MOUSE_FILTER_IGNORE
     b.add_child(col)
     var art := TextureRect.new()
@@ -306,8 +330,13 @@ func _car_card(v: String) -> Button:
     col.add_child(p)
     var check := UI.icon("check",L,0.9,T.ACTION)
     check.name = "Selected check"
-    check.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-    check.position = Vector2(-30.0*u,6.0*u)
+    var sb: StyleBox = _theme_v2().get_stylebox("normal","NWCardButton")
+    var ipx: float = check.custom_minimum_size.x
+    check.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+    check.offset_left = -sb.content_margin_right-ipx
+    check.offset_right = -sb.content_margin_right
+    check.offset_top = sb.content_margin_top
+    check.offset_bottom = sb.content_margin_top+ipx
     b.add_child(check)
     return b
 
@@ -351,20 +380,30 @@ func _build_studio() -> void:
     preview.add_child(studio_fill)
     _apply_studio()
 
+## Per-paint exposure of the garage preview (owner polish 2026-12-01: light paints were washed out / clipped).
+const STUDIO_EXPOSURE: Dictionary = {"white": 0.96, "e30": 1.0, "red": 1.08, "flame": 1.05, "blue": 1.05}
+
 func _apply_studio() -> void:
     if studio_env == null:
         return
-    # Neutral grey studio for both paints (owner: not too dark, not too
-    # light, grey gradient like the poster reference).
-    var white: bool = active_variant == "white"
-    # v0.1.65: darker graphite / brand-violet studio behind the car (the car's own key / fill light is unchanged)
-    studio_env.background_color = Color(0.10,0.10,0.14)
-    studio_env.ambient_light_color = Color(0.90,0.90,0.93)
-    studio_env.ambient_light_energy = 0.70 if white else 0.80
-    studio_key.light_color = Color(1.0,0.98,0.96)
-    studio_key.light_energy = 1.05 if white else 1.15
-    studio_fill.light_color = Color(0.86,0.89,1.0)
-    studio_fill.light_energy = 0.50
+    # Owner polish 2026-12-01 (overexposed car renders): the old studio (ambient 0.80, key 1.15, linear clip) flattened
+    # every body into its base colour and clipped the light paints (E30 yellow 16.5 %, pearl white bonnet). Now a low
+    # cool ambient keeps the shadow side readable, a warmer key and a violet-cool fill model the panels, and the
+    # preview's OWN Environment tonemaps with AgX (soft highlight roll-off) at a per-paint exposure. Only this
+    # SubViewport's WorldEnvironment changes: no project / global renderer setting.
+    # over the plate the viewport is transparent; the (alpha 0) background colour is the plate's dark violet so filtered
+    # silhouette edges blend toward the plate instead of a light fringe
+    var over_plate: bool = preview != null and preview.transparent_bg
+    studio_env.background_mode = Environment.BG_COLOR
+    studio_env.background_color = Color(0.06,0.05,0.10,0.0) if over_plate else Color(0.10,0.10,0.14)
+    studio_env.ambient_light_color = Color(0.80,0.82,0.92)
+    studio_env.ambient_light_energy = 0.42
+    studio_env.tonemap_mode = Environment.TONE_MAPPER_AGX
+    studio_env.tonemap_exposure = float(STUDIO_EXPOSURE.get(active_variant,1.0))
+    studio_key.light_color = Color(1.0,0.96,0.92)
+    studio_key.light_energy = 1.55
+    studio_fill.light_color = Color(0.78,0.80,1.0)
+    studio_fill.light_energy = 0.55
 
 const BASE_FOV: float = 36.0
 ## v0.3 controlled framing (every car): the lens is fitted to the car's real
@@ -491,6 +530,7 @@ func _build_turntable() -> void:
     backdrop.material_override = mat
     backdrop.position = Vector3(0,0,-60.0)
     backdrop.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    backdrop.visible = not preview.transparent_bg
     camera.add_child(backdrop)
 
 func _process(delta: float) -> void:
@@ -684,3 +724,7 @@ func _action(caption: String,x: float,y: float,w: float,h: float,fn: Callable,sc
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("ui_cancel"):
         _back()
+
+## The garage's own v2 theme (built in _build_ui for this layout).
+func _theme_v2() -> Theme:
+    return theme

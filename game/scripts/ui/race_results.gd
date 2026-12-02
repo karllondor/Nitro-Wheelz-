@@ -280,6 +280,8 @@ func _place_actions() -> void:
     else:
         _action(replay_label,rr,replay,scale,true)
     _action("MENU" if event_run else "GARAGE / MENU",Rect2(lay["menu"]),garage,scale,false)
+    if BACKDROP.plate() != null:
+        _place_banner_art(Rect2(lay["title"]))
     canvas.queue_redraw()
 
 func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool,font_scale: float = 1.0) -> void:
@@ -291,6 +293,12 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
     button.add_theme_font_size_override("font_size",int(26.0*u*font_scale))
     button.theme_type_variation = "NWPrimary" if primary else ""
     button.focus_mode = Control.FOCUS_ALL
+    # owner polish: icon-led actions like the reference (RETRY / GARAGE); same captions, same callbacks
+    var icon_name: String = "restart" if primary else ("edit" if label.begins_with("EDIT") else "garage")
+    button.icon = load("res://scripts/ui/ui_icons.gd").texture(icon_name,30.0*u,1.0)
+    button.expand_icon = true
+    button.add_theme_constant_override("icon_max_width",roundi(34.0*u))
+    button.add_theme_constant_override("h_separation",roundi(14.0*u))
     button.pressed.connect(callback)
     add_child(button)
     button.size = rect.size
@@ -298,24 +306,31 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
 
 # --------------------------------------------------------------- layout
 
-## Section rectangles. Portrait: one column, scaled down uniformly when the
-## screen is short. Landscape: summary left, laps + top runs right.
+## Section rectangles (owner polish 2026-12-01, closer to references/pc-results.png and mobile-results-portrait.png):
+## "title" is now the cinematic banner (approved garage plate + the run's car rendered from its in-game model, track and
+## headline over it, three-star strip with its point tiers), "hero" the score card (DRIFT POINTS dominant, change vs the
+## personal best, TIME / RANK / BEST CHAIN). Portrait: one column, scaled down uniformly when the screen is short.
+## Landscape: banner + laps + chips left, score + top runs + actions right.
 func layout(s: Vector2) -> Dictionary:
     var portrait: bool = s.y >= s.x
     var lay: Dictionary = {}
     if portrait:
-        # Designed on a 1000-unit wide column, 2140 units tall.
-        var k: float = minf(s.x*0.94/1000.0,s.y*0.97/2140.0)
+        # Designed on a 1000-unit wide column, 2160 units tall.
+        # v0.1.65: never under the status bar / cutout or the gesture bar (NWTokens safe area): the column is scaled
+        # to fit between the insets
+        var ins: Vector4 = (T.layout(get_viewport()).safe as Vector4) if is_inside_tree() else Vector4.ZERO
+        var k: float = minf(s.x*0.94/1000.0,maxf(s.y*0.5,s.y-ins.y-ins.w-16.0-s.y*0.02)/2160.0)
         var x0: float = (s.x-1000.0*k)*0.5
-        # v0.1.65: never under the status bar / cutout (NWTokens safe area)
-        var safe_top: float = float((T.layout(get_viewport()).safe as Vector4).y) if is_inside_tree() else 0.0
-        var y0: float = maxf((s.y-2140.0*k)*0.5,maxf(s.y*0.02,safe_top+8.0))
+        var y0: float = maxf((s.y-2160.0*k)*0.5,maxf(s.y*0.02,ins.y+8.0))
+        # and the actions never under the gesture bar
+        y0 = minf(y0,maxf(s.y*0.02,s.y-ins.w-8.0-2160.0*k))
         var R := func(x: float,y: float,w: float,h: float) -> Rect2:
             return Rect2(x0+x*k,y0+y*k,w*k,h*k)
-        lay = {"title":R.call(0,40,1000,150),"hero":R.call(0,215,1000,470),
-            "laps":R.call(0,725,1000,420),"chips":R.call(0,1175,1000,130),
-            "top":R.call(0,1345,1000,570),"restart":R.call(0,1950,580,150),
-            "menu":R.call(610,1950,390,150),"u":k*1000.0/700.0,"k":k}
+        # the score card keeps its full 470-unit composition (number, delta, divider, three facts)
+        lay = {"title":R.call(0,0,1000,420),"hero":R.call(0,445,1000,470),
+            "chips":R.call(0,940,1000,130),"laps":R.call(0,1095,1000,340),
+            "top":R.call(0,1460,1000,470),"restart":R.call(0,1990,580,150),
+            "menu":R.call(610,1990,390,150),"u":k*1000.0/700.0,"k":k}
     else:
         var k2: float = minf(s.x*0.46/1000.0,s.y*0.93/1080.0)
         var col: float = 1000.0*k2
@@ -327,10 +342,9 @@ func layout(s: Vector2) -> Dictionary:
             return Rect2(xl+x*k2,yt+y*k2,w*k2,h*k2)
         var Rr := func(x: float,y: float,w: float,h: float) -> Rect2:
             return Rect2(xr+x*k2,yt+y*k2,w*k2,h*k2)
-        lay = {"title":L.call(0,0,1000,150),"hero":L.call(0,175,1000,470),
-            "chips":L.call(0,680,1000,130),"restart":L.call(0,860,580,150),
-            "menu":L.call(610,860,390,150),
-            "laps":Rr.call(0,0,1000,420),"top":Rr.call(0,450,1000,570),
+        lay = {"title":L.call(0,0,1000,470),"laps":L.call(0,500,1000,400),"chips":L.call(0,930,1000,150),
+            "hero":Rr.call(0,0,1000,470),"top":Rr.call(0,500,1000,400),
+            "restart":Rr.call(0,930,580,150),"menu":Rr.call(610,930,390,150),
             "u":k2*1000.0/700.0,"k":k2}
     return lay
 
@@ -367,33 +381,103 @@ func _draw_board() -> void:
         STYLE.DIM if (bool(data.get("stored",true)) or diagnostic) else BAD,HORIZONTAL_ALIGNMENT_CENTER,
         menu.end.x-Rect2(lay["restart"]).position.x,false)
 
+## Cinematic banner: the approved empty garage plate, the run's car (in-game model render with its own contact shadow
+## and restrained reflection) standing on its floor, shades for legibility, then track / laps, the headline and the
+## three-star strip (current three-star rules and tiers; nothing invented).
 func _title(r: Rect2, k: float, u: float) -> void:
     var c: Control = canvas
     var event_run := data.has("event")
+    if BACKDROP.plate() != null:
+        # the plate and the car are TextureRects in a clipping holder under this canvas (_place_banner_art)
+        c.draw_texture_rect(BACKDROP.fade(0.92,0.0,true),Rect2(r.position,Vector2(r.size.x*0.62,r.size.y)),false)
+        c.draw_texture_rect(BACKDROP.fade(0.0,0.85,false),Rect2(r.position+Vector2(0,r.size.y*0.55),Vector2(r.size.x,r.size.y*0.45)),false)
+    var frame := _box(false,0.0)
+    frame.draw_face = false
+    c.draw_style_box(frame,r)
     var lap_count: int = int((data["stats"] as Dictionary).get("lap_limit",3))
     var subtitle := "%d LAPS" % lap_count if lap_count > 1 else "1 RUN"
-    var track_label := str(data["track_name"]).to_upper()+"  •  "+subtitle
-    var label_width := r.size.x*(0.97 if event_run else 0.62)
-    STYLE.text(c,Vector2(r.position.x,r.position.y+38.0*k),
-        track_label,STYLE.fit_size(track_label,30.0*k,label_width),STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,label_width,false)
+    var x0: float = r.position.x+44.0*k
+    var wide: float = r.size.x*0.60
+    # kicker: RESULTS / track
+    c.draw_rect(Rect2(x0,r.position.y+40.0*k,8.0*k,30.0*k),T.ACTION)
+    STYLE.text(c,Vector2(x0+22.0*k,r.position.y+66.0*k),"RESULTS",26.0*k,T.ACTION_HOT)
+    var track_label := str(data["track_name"]).to_upper()
+    STYLE.text(c,Vector2(x0,r.position.y+128.0*k),track_label,STYLE.fit_size(track_label,50.0*k,r.size.x*0.9),STYLE.WHITE,
+        HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9)
+    STYLE.text(c,Vector2(x0,r.position.y+166.0*k),subtitle+("  •  LOCAL RECORDS" if not event_run and not bool(data.get("multiplayer",false)) else ""),
+        24.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9,false)
     var headline: String = "NEW BEST!" if bool(data["new_best"]) and not bool(data["first_run"]) else (
         "FIRST RUN" if bool(data["first_run"]) else "FINISHED")
     if event_run:
         headline = str(data["event"].label).to_upper()+" RESULTS"
     elif bool(data.get("multiplayer",false)):
         headline = "FINISHED"
-    STYLE.text(c,Vector2(r.position.x,r.position.y+122.0*k),headline,STYLE.fit_size(headline,78.0*k,r.size.x*0.98),
+    # headline on an angled orange plate (the reference "EVENT COMPLETE!" ribbon), Ice White on the approved gradient
+    var hs: float = STYLE.fit_size(headline,72.0*k,wide)
+    var hw: float = STYLE.text_width(headline,hs)+90.0*k
+    var plate_r := Rect2(x0-14.0*k,r.position.y+200.0*k,minf(hw,r.size.x-60.0*k),104.0*k)
+    var ribbon := _box(true,T.LEAN_NAV)
+    c.draw_style_box(ribbon,plate_r)
+    STYLE.text(c,Vector2(plate_r.position.x+44.0*k,plate_r.position.y+76.0*k),headline,hs,
         STYLE.GOLD if headline == "NEW BEST!" else STYLE.WHITE)
     if event_run or bool(data.get("multiplayer",false)):
         return
     var stars: int = int(data["stars"])
     var tiers: Array = data.get("tiers",[])
+    STYLE.text(c,Vector2(x0,r.end.y-96.0*k),"STARS EARNED",22.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
     for i in range(3):
-        var sc := Vector2(r.end.x-(3-i)*92.0*k+40.0*k,r.position.y+72.0*k)
-        STYLE.star(c,sc,38.0*k,i < stars,u)
-        if i < tiers.size():
-            STYLE.text(c,Vector2(sc.x-46.0*k,sc.y+68.0*k),_short_points(int(tiers[i])),19.0*k,
-                STYLE.GOLD if i < stars else STYLE.DIM,HORIZONTAL_ALIGNMENT_CENTER,92.0*k,false)
+        var sc := Vector2(x0+40.0*k+float(i)*92.0*k,r.end.y-46.0*k)
+        STYLE.star(c,sc,34.0*k,i < stars,u)
+    if not tiers.is_empty():
+        var tier_txt: String = "  /  ".join(tiers.map(func(t): return _short_points(int(t))))
+        STYLE.text(c,Vector2(x0+300.0*k,r.end.y-34.0*k),tier_txt+" PTS",20.0*k,STYLE.GOLD if stars > 0 else STYLE.DIM,
+            HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.4,false)
+
+## Banner art: the approved plate (cover crop) and the run's car standing on its floor, as TextureRects inside a
+## clipping holder placed under the board canvas (so the art never spills past the banner).
+func _place_banner_art(r: Rect2) -> void:
+    var holder: Control = get_node_or_null("Banner art")
+    if holder == null:
+        holder = Control.new()
+        holder.name = "Banner art"
+        holder.clip_contents = true
+        holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        add_child(holder)
+        move_child(holder,canvas.get_index())
+        for n in ["Plate","Car"]:
+            var t := TextureRect.new()
+            t.name = n
+            t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+            t.stretch_mode = TextureRect.STRETCH_SCALE
+            t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+            holder.add_child(t)
+    holder.position = r.position
+    holder.size = r.size
+    var plate: TextureRect = holder.get_node("Plate")
+    var car: TextureRect = holder.get_node("Car")
+    plate.texture = BACKDROP.plate()
+    var local := Rect2(Vector2.ZERO,r.size)
+    var full: Rect2 = BACKDROP.cover(local,Vector2(0.70,0.55))
+    plate.position = full.position
+    plate.size = full.size
+    # NWData is loaded lazily (it preloads this script)
+    var nw_data: GDScript = load("res://scripts/ui/v2/nw_data.gd")
+    var car_id: String = str((data.get("this_run",{}) as Dictionary).get("car",CARS.selected()))
+    car.texture = nw_data.car_hero(car_id)
+    var ground: Vector2 = full.position+full.size*BACKDROP.PLATE_CAR_GROUND
+    var stage := Rect2(Vector2(r.size.x*0.30,r.size.y*0.10),Vector2(r.size.x*0.68,r.size.y*0.80))
+    var cr: Rect2 = BACKDROP.hero_rect(nw_data.car_box(car_id),ground,full.size.x*0.50,stage)
+    car.position = cr.position
+    car.size = cr.size
+
+## Angled face of the board (same recipes as the menu buttons / cards, drawn inside its rect).
+func _box(hot: bool, lean: float) -> StyleBox:
+    var k: float = float(layout(get_viewport_rect().size)["k"])
+    if hot and lean > 0.0:
+        var f: StyleBox = THEME_V2.face(k*1.4,"primary","normal",lean,104.0*k)
+        return f
+    var b: StyleBox = THEME_V2.card_box(k*1.4,hot,0.0)
+    return b
 
 func _hero(r: Rect2, k: float, u: float) -> void:
     var c: Control = canvas
@@ -460,17 +544,14 @@ func _hero(r: Rect2, k: float, u: float) -> void:
         if i > 0:
             c.draw_line(Vector2(x,yl+18.0*k),Vector2(x,yl+122.0*k),Color(1,1,1,0.08),2.0*k)
 
-## v0.1.65 panel: carbon / panel fill, neutral edge, an orange top accent on the hero card. Flat (no glow pass).
+## Owner polish 2026-12-01: angular chamfered panels (NWSlantBox, drawn inside the rect), orange edge on the score
+## card; chips lean like the menu buttons.
 func _panel(c: Control, r: Rect2, k: float, hero: bool, skew: float = 0.0) -> void:
-    var box := StyleBoxFlat.new()
-    box.bg_color = Color(T.PANEL, 0.94)
-    box.border_color = Color(T.BORDER, 0.85) if not hero else Color(T.ACTION, 0.9)
-    box.set_border_width_all(maxi(1, roundi(2.0 * k)))
-    if hero:
-        box.border_width_top = maxi(2, roundi(6.0 * k))
-    box.set_corner_radius_all(roundi(18.0 * k))
-    box.skew = Vector2(skew, 0.0)
-    box.anti_aliasing = true
+    var box: StyleBox
+    if skew > 0.0:
+        box = THEME_V2.face(k*1.4,"selected" if hero else "card","normal",T.LEAN_CARD,r.size.y)
+    else:
+        box = THEME_V2.card_box(k*1.4,hero,0.0)
     c.draw_style_box(box, r)
 
 func _section(r: Rect2, title: String, note: String, k: float) -> float:
