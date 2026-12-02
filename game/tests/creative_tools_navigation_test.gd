@@ -57,10 +57,10 @@ func _scene(path: String) -> bool:
     _fail("Scene did not open: " + path)
     return false
 
-func _cancel() -> void:
+func _action(name: String) -> void:
     for down in [true, false]:
         var action := InputEventAction.new()
-        action.action = "ui_cancel"
+        action.action = name
         action.pressed = down
         root.push_input(action, true)
         await process_frame
@@ -88,6 +88,13 @@ func _run() -> void:
         return
     if not await _scene("res://scenes/track_editor.tscn"):
         return
+    var add: Button = current_scene.workspace.get_node("ADD NODE")
+    add.grab_focus()
+    await _action("ui_down")
+    var focused := root.gui_get_focus_owner()
+    if focused == null or focused == add or not current_scene.workspace.is_ancestor_of(focused):
+        _fail("Directional focus did not move between Node Editor tools")
+        return
     if not await _click("Save as"):
         return
     if current_scene.name_input == null:
@@ -113,7 +120,7 @@ func _run() -> void:
         return
     if not await _scene("res://scenes/race.tscn"):
         return
-    await _cancel()
+    await _action("ui_cancel")
     if not await _click("EDIT TRACK") or not await _scene("res://scenes/track_editor.tscn"):
         return
     if current_scene.last_saved_path != saved:
@@ -128,20 +135,20 @@ func _run() -> void:
     if not await _click("DRAW ROAD ▶") or current_scene.stage != "build":
         _fail("Terrain setup did not enter the road workspace")
         return
-    await _cancel()
+    await _action("ui_cancel")
     if current_scene.stage != "setup":
         _fail("Back did not return to Terrain Builder setup")
         return
-    await _cancel()
+    await _action("ui_cancel")
     if not await _scene("res://scenes/boot.tscn"):
         return
     if current_scene.page_name != "main":
-        await _cancel()
+        await _action("ui_cancel")
     if not await _click("GARAGE") or not await _scene("res://scenes/garage.tscn"):
         return
     if not await _click("LIVERY EDITOR") or not await _click("Livery preset 1"):
         return
-    await _cancel()
+    await _action("ui_cancel")
     if not await _click("TUNING & UPGRADES") or not await _click("STEERING"):
         return
     if not await _click("Tuning test drive") or not await _scene("res://scenes/race.tscn"):
