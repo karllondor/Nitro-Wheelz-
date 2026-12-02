@@ -112,7 +112,8 @@ class ConfirmationTests(unittest.TestCase):
 
     def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
                          moved_prompt=False, destination="NITRO WHEELZ PARK",
-                         miss_pause_heading=False, always_expire=False, observation_s=.06, single=False):
+                         miss_pause_heading=False, always_expire=False, observation_s=.06, single=False,
+                         exit_during_retry=False):
         clock = [0.0]
 
         def advance(seconds):
@@ -131,7 +132,7 @@ class ConfirmationTests(unittest.TestCase):
                     self.expired = True
                 if self.armed is not None and clock[0]-self.armed >= 2.5:
                     self.armed = None
-                image = Image.new("RGB", (1280, 720))
+                image = Image.new("RGB", (1280, 720), "white" if self.left else "black")
                 image.info["state"] = "arrived" if self.left else "armed" if self.armed is not None else "unarmed"
                 return image
 
@@ -144,7 +145,7 @@ class ConfirmationTests(unittest.TestCase):
                 if (x, y) != (expected_x, 378):
                     return  # a stale coordinate cannot press the moved control
                 if single:
-                    if not broken:
+                    if not broken and not exit_during_retry:
                         self.left = True
                     return
                 if self.armed is not None and clock[0]-self.armed < 2.5:
@@ -162,6 +163,8 @@ class ConfirmationTests(unittest.TestCase):
                     return []
                 return [(640, 238)] if state != "arrived" else []
             if target == "GARAGE MENU":
+                if exit_during_retry and driver.clicks == 1:
+                    driver.left = True
                 return [(640, 378)] if state == "unarmed" else []
             if target == "TAP AGAIN TO LEAVE THE RUN":
                 return [(690 if moved_prompt else 640, 378)] if state == "armed" else []
@@ -200,6 +203,11 @@ class ConfirmationTests(unittest.TestCase):
         clicks, report = self.run_confirmation(single=True)
         self.assertEqual(clicks, 1)
         self.assertEqual(report["confirmations"][0]["events"][0]["presses"], 1)
+
+    def test_retry_cannot_click_through_to_the_destination(self):
+        clicks, report = self.run_confirmation(single=True, exit_during_retry=True)
+        self.assertEqual(clicks, 1)
+        self.assertEqual(report["confirmations"][0]["status"], "PASS")
 
     def test_single_press_retries_and_requires_real_navigation(self):
         clicks, _ = self.run_confirmation(single=True, drops=(1,))

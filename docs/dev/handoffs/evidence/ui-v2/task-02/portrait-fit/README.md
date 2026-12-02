@@ -20,9 +20,11 @@ The portrait main menu shows all six illustrated routes and both shortcuts at 72
 Physical Android, controller hardware and two-device LAN were not exercised. The 9:16 portrait screenshots show the real Godot layout in a simulated viewport.
 
 ## Runtime checks
+- [Shared Godot runner](logs/godot-suite.txt) covered the entire registry and the three loopback LAN runs in two phases. The first phase stopped at a Vehicle control test written for the earlier Developer menu. The revised test asserts the option, the effect and the existing no-records condition.
 
 - [Focused verification](logs/focused.txt) covers the layout at seven window sizes, desktop input and focus, Android touch and Back behavior, avatar editing and persistence, loading and Creative Tools. Native portrait and landscape captures exercised the full Developer setup including selecting a renderer choice with Enter and closing the chooser with Back.
 - [Project and protected asset gate](logs/project.txt) and [Python negative controls](logs/python.txt) passed.
+- [Local Linux export runtime](logs/linux-runtime.txt) and [23 OCR tests](logs/linux-ocr.txt) record the automated desktop run, the fresh-frame retry check and its negative control.
 - [Frame samples](logs/frame-samples.txt) record 180 frames per page, after a 35-frame warm-up, at 720×1280 on the same software-rendered host. The samples describe this host only. No measurements were made on a phone.
 
 | Page | Frame p50 before → after | Frame p95 before → after | Peak draw calls before → after | Approx. texture MiB before → after |

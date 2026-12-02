@@ -313,7 +313,9 @@ class RuntimeChecks:
                 state = ("armed" if hits else "unarmed") if prompt else "single"
                 if not hits:
                     hits = list(text_points(image, button, area))
-                if hits and time.monotonic() < stop:
+                # OCR can finish after the previous click has left pause. Recheck the stable
+                # title region in a fresh frame so a retry cannot click the destination page.
+                if hits and image_delta(image, self.capture(), header) <= 8 and time.monotonic() < stop:
                     input_started = time.monotonic()
                     if state == "unarmed":
                         pair = getattr(self.driver, "confirm_pair", None)

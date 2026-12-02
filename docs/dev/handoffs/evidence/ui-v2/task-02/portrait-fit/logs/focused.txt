@@ -25,3 +25,5 @@ PASS: Android Back closes an open picker without leaving Developer
 PASS: native popup selection saved HIGH and immediately showed its new value
 PASS: all Developer sections use equal action widths and bounded navigation
 PASS: host and guest Ready Room over loopback LAN and actual Pause Sound & Style
+PASS: ARCADE_PLUS is the default and bit-identical to the calibrated tune below 100 km/h, REAL_POWER_TEST shifts 4 times to 5th, is traction limited at launch (0-60 about 3.4 s), slower than C+ to 100 km/h, peaks at the limiter speed; torque tables pass through the published points; both modes stable at 150 km/h and at top speed (lane change, handbrake, hands off); DEVELOPER switch + not saved: red/AR@150 lane 5.0/0.34 hb 15.4/0.0 | red/AR@195 lane 5.0/0.29 hb 13.4/0.0 | white/AR@150 lane 5.0/0.34 hb 15.5/0.0 | white/AR@195 lane 5.0/0.29 hb 13.4/0.0 | e30/AR@150 lane 5.0/0.34 hb 15.3/0.0 | e30/AR@215 lane 5.3/0.29 hb 12.3/0.0
+PASS: 55 distinct non-blank images per layout, exact dimensions, and all offline gallery links verified.
