@@ -1,3 +1,7 @@
+## Task C · Shadow stability
+
+Task C is stacked on Task B. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md). Physical Android acceptance is pending.
+
 # v0.1.65 Task B draft
 
 Rendering LAB lifecycle, Android physical RAM detection, and native qualification diagnostics are implemented on the dedicated Task B branch. The local Godot lifecycle and policy checks passed. Device qualification remains pending. [Technical handoff, CI status location and native evidence](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)
