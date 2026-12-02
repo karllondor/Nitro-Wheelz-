@@ -301,10 +301,10 @@ static func developer_shortcut(L: Dictionary, action: Callable) -> Button:
     b.icon = preload("res://assets/ui/v2/developer/code.svg")
     b.expand_icon = true
     b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    var side: float = L.target
+    var side: float = L.target * (0.75 if L.mobile else 1.0)
     b.custom_minimum_size = Vector2.ONE * side
     b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-    b.add_theme_constant_override("icon_max_width", roundi(side * (0.33 if L.mobile else 0.44)))
+    b.add_theme_constant_override("icon_max_width", roundi(side * 0.44))
     for state in ["normal", "hover", "pressed", "focus"]:
         var skin := StyleBoxFlat.new()
         skin.set_corner_radius_all(ceil(side * 0.5))
