@@ -35,6 +35,10 @@ enum Shape { SLANT, CHAMFER }
 @export var cut: float = 12.0
 ## Space between the control rect and the face (holds glow, focus ring, edge half-width).
 @export var inset: float = 3.0
+## Focus rings: a band in this colour fills the gap between the face's outer edge (inset `band_inset`) and the ring,
+## so a white ring and a bright face edge / glow never merge into one closed frame around the caption.
+@export var band: Color = Color(0, 0, 0, 0)
+@export var band_inset: float = 0.0
 
 func face_rect(rect: Rect2) -> Rect2:
     return rect.grow(-inset)
@@ -46,7 +50,10 @@ func run(r: Rect2) -> float:
 
 ## Face polygon (clockwise from the top-left).
 func points(rect: Rect2) -> PackedVector2Array:
-    var r: Rect2 = face_rect(rect)
+    return _points_at(rect, inset)
+
+func _points_at(rect: Rect2, ins: float) -> PackedVector2Array:
+    var r: Rect2 = rect.grow(-ins)
     if shape == Shape.CHAMFER:
         var c: float = minf(cut, minf(r.size.x, r.size.y) * 0.4)
         return PackedVector2Array([Vector2(r.position.x + c, r.position.y), Vector2(r.end.x, r.position.y),
@@ -103,6 +110,12 @@ func _draw(ci: RID, rect: Rect2) -> void:
             var x1: float = (_xr(r, dx, ys) if shape == Shape.SLANT else r.end.x) - edge_w - 2.0
             if x1 > x0:
                 rs.canvas_item_add_line(ci, Vector2(x0, ys), Vector2(x1, ys), sheen, sheen_w, true)
+    if band.a > 0.0:
+        var gap: float = band_inset - (inset + edge_w * 0.5)
+        if gap > 0.5:
+            var mid: PackedVector2Array = _points_at(rect, inset + edge_w * 0.5 + gap * 0.5)
+            mid.append(mid[0])
+            rs.canvas_item_add_polyline(ci, mid, PackedColorArray([band]), gap, true)
     var line_col: Color = edge
     var line_w: float = edge_w
     if line_col.a <= 0.0 and draw_face:

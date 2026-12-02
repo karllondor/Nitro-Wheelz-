@@ -255,6 +255,9 @@ static func focus_ring(u: float, normal: SLANT) -> SLANT:
     f.edge_w = maxf(2.0, T.FOCUS_W * u)
     # the outline is stroked on its centre line: half the stroke + 1 px of anti-aliasing stays inside the rect
     f.inset = minf(normal.inset, f.edge_w * 0.5 + 1.0)
+    # a dark band between the ring and the face's outer edge (wide insets only: the glow there would bridge them)
+    f.band = Color(T.CARBON, 0.92)
+    f.band_inset = normal.inset - normal.edge_w * 0.5
     return f
 
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.
