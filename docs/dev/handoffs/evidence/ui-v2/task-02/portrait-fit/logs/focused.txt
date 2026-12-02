@@ -1,0 +1,27 @@
+4.7.2.stable.official.ed1daf0bf
+PASS: no clipped face, truncated caption or overflowing label over 8026 controls (4 desktop + 3 portrait windows)
+NOT RUN: physical Android / iOS devices (simulated portrait windows and safe areas only)
+PASS: desktop/Web menus on 6 window sizes x PC/Web: 8 pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus corner marks, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel
+NOT RUN: physical mouse, an actual browser, Android
+PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section
+NOT RUN: thumb reach and readability on the owner's phone
+PASS: Android UI rescue (#65/#59) on 1080x2340 and 1080x1920 portrait windows - subpages keep BACK on screen, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone
+PASS: logo texture, asphalt+grass UV, exclusive PAUSE/RESUME with sound, engine/tyre/effects volumes + accent settings, concise run history
+NOT RUN: actual mobile touch coordinates, physical speed sensation, on-device keyboard
+PASS: loading screen - key art ships as an engine-readable JPEG (941x1672) and is the boot splash; the poster overlay is opened by the boot and race loading calls, fits by height on 9:16 .. 9:21 phones, tablets and landscape without cropping the logo or stretching, falls back to the plain card without art, and draws
+PASS: driver profile - name cleaned (collapsed spaces, <= 14, DRIVER when empty) and saved locally, SETTINGS field saves it, new runs store driver + exact car, older runs stay UNKNOWN (not backfilled), TOP RUNS columns = DRIVER | CAR | STARS | TIME | POINTS, results screen fits portrait + landscape
+PASS: player card - name 2..14 characters (Polish letters kept, junk dropped), every car label <= 14, TOP RUNS points flush right with a 14-character name / car fitting, avatar palettes cycle + saved, progress rows (only loadable tracks, best time / points / stars, total stars), WELCOME asks for a name, DRIVE -> RACE SETUP -> track list / garage -> back, garage has a TRACK button, profile track -> setup
+
+720x1280 native window
+PASS: Android Back closes an open picker without leaving Developer
+PASS: native popup selection saved HIGH and immediately showed its new value
+PASS: all Developer sections use equal action widths and bounded navigation
+PASS: host and guest Ready Room over loopback LAN and actual Pause Sound & Style
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (720, 1280)
+
+1280x720 native window
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1280, 720)
+PASS: Android Back closes an open picker without leaving Developer
+PASS: native popup selection saved HIGH and immediately showed its new value
+PASS: all Developer sections use equal action widths and bounded navigation
+PASS: host and guest Ready Room over loopback LAN and actual Pause Sound & Style

@@ -10,6 +10,7 @@ Native captures use the Shin-Kawa Full Circuit editable copy and a duplicate-kno
 
 | Evidence | Contents |
 |---|---|
+| [Latest portrait polish and whole-game gallery](portrait-fit/README.md) | Downloadable screenshots of 55 matched screen states, current/previous comparisons and the review logs |
 | [1280×720 captures](runtime/1280x720) | Node Editor, Terrain Builder, Livery Editor and Tuning. Includes first-run Help, invalid geometry, unavailable actions, Save As, overwrite and stale-file error |
 | [800×600 captures](runtime/800x600) | Compact desktop controls and the complete Livery preset palette |
 | [720×1280 captures](runtime/720x1280) | Portrait workflows, expanded inspectors, safe-area margins and profile scroll |
