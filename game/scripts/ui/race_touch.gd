@@ -13,6 +13,7 @@ const SHAFT = preload("res://assets/ui/v2/hud/hydraulic_shaft.svg")
 const GAS_FACE = preload("res://assets/ui/v2/hud/gas_face.svg")
 const BRAKE_FACE = preload("res://assets/ui/v2/hud/brake_face.svg")
 const PEDAL_HEEL = preload("res://assets/ui/v2/hud/pedal_heel.svg")
+const PedalSurface = preload("res://scripts/ui/v2/hud/pedal_surface.gd")
 const STEERING_WHEEL = preload("res://assets/ui/v2/hud/steering_wheel.svg")
 
 signal camera_requested
@@ -40,6 +41,17 @@ func _ready() -> void:
 ## frames late; the hit polygon never moves.
 var gas_press: float = 0.0
 const GAS_PRESS_RATE: float = 12.0
+
+var _gas_surface := PedalSurface.new(PEDAL_SKEW)
+var _brake_surface := PedalSurface.new(PEDAL_SKEW)
+var _gas_art := _filtered_pedal(GAS_FACE)
+var _brake_art := _filtered_pedal(BRAKE_FACE)
+
+static func _filtered_pedal(source: Texture2D) -> CanvasTexture:
+    var result := CanvasTexture.new()
+    result.diffuse_texture = source
+    result.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+    return result
 
 var _paint := Paint.new()
 var _drawn_drive := Vector4(-2, -2, -2, -2)
@@ -321,33 +333,24 @@ func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array
         return
     var gas := label == "GAS"
     var face: Rect2
-    var points: PackedVector2Array
-    var plate_rect: Rect2
-    var plate: PackedVector2Array
+    var plate: Rect2
+    var radius := rect.size.x*0.14
     if gas:
-        var vis := gas_visual(rect, shape, gas_press)
+        var vis := gas_visual(rect,shape,gas_press)
         face = vis.face_rect
-        points = vis.face
-        plate_rect = vis.plate_rect
-        plate = vis.plate
+        plate = vis.plate_rect
+        radius = vis.radius
     else:
-        face = pedal_face(rect, false, rect.size.y*0.025 if pressed else 0.0)
-        plate_rect = pedal_face(rect, false, rect.size.y*0.075)
-        points = STYLE.shape(face, rect.size.x*0.14, PEDAL_SKEW)
-        plate = STYLE.shape(plate_rect, rect.size.x*0.14, PEDAL_SKEW)
-    var artwork: Texture2D = GAS_FACE if gas or pressed else BRAKE_FACE
-    # A fixed heel below the vents shows how far the face has travelled.
+        face = pedal_face(rect,false,rect.size.y*0.025 if pressed else 0.0)
+        plate = pedal_face(rect,false,rect.size.y*0.075)
+    var surface := _gas_surface if gas else _brake_surface
+    var to_pixels := get_viewport().get_final_transform()*get_global_transform_with_canvas()
+    var pixel := 1.0/maxf(to_pixels.x.length(),0.001)
+    var mesh := surface.fit(face.size,radius,pixel)
     var heel_tint := Color("#845431") if gas or pressed else Color("#6b6178")
-    draw_polygon(plate,PackedColorArray([heel_tint]),_face_uvs(plate,plate_rect),PEDAL_HEEL)
-    var opacity := 0.94 if pressed else 0.79
-    draw_polygon(points,PackedColorArray([Color(1,1,1,opacity)]),_face_uvs(points,face),artwork)
-
-static func _face_uvs(points: PackedVector2Array, face: Rect2) -> PackedVector2Array:
-    var uvs := PackedVector2Array()
-    for point in points:
-        var straight := STYLE.skew_point(point,face,-PEDAL_SKEW)
-        uvs.append((straight-face.position)/face.size)
-    return uvs
+    draw_mesh(mesh,PEDAL_HEEL,Transform2D(0.0,plate.position),heel_tint)
+    var art := _gas_art if gas or pressed else _brake_art
+    draw_mesh(mesh,art,Transform2D(0.0,face.position),Color(1,1,1,0.94 if pressed else 0.79))
 
 static func _bounds(pts: PackedVector2Array) -> Rect2:
     var lo := Vector2(INF,INF)

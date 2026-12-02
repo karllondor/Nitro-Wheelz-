@@ -16,6 +16,32 @@ func probe(frame: Image, at: Vector2, background: Color, open: bool, part: Strin
     if same != open:
         failures.append("%s at %s should %s the background" % [part,pixel,"match" if open else "cover"])
 
+func rgb(colour: Color) -> Vector3:
+    return Vector3(colour.r,colour.g,colour.b)
+
+func check_silhouette(frame: Image, face: Rect2, background: Color) -> void:
+    var to_pixel := root.get_final_transform()
+    var from_pixel := to_pixel.affine_inverse()
+    var bounds := to_pixel*face
+    var bg := rgb(background)
+    # Scan both straight sides between the corner arcs, excluding the fixed heel.
+    for side in [0,1]:
+        var partial := 0
+        var rows := 0
+        for y in range(ceili(bounds.position.y+bounds.size.y*0.24),floori(bounds.position.y+bounds.size.y*0.72)):
+            var point := Vector2(face.position.x if side==0 else face.end.x,(from_pixel*Vector2(0,y+0.5)).y)
+            var edge_x := roundi((to_pixel*Style.skew_point(point,face,Touch.PEDAL_SKEW)).x)
+            var solid := rgb(frame.get_pixel(edge_x+(4 if side==0 else -4),y))-bg
+            for x in range(edge_x-2,edge_x+3):
+                var mix_amount := (rgb(frame.get_pixel(x,y))-bg).dot(solid)/maxf(0.00001,solid.length_squared())
+                if mix_amount>0.075 and mix_amount<0.925:
+                    partial += 1
+                    break
+            rows += 1
+        probes += 1
+        if partial < rows*0.85:
+            failures.append("hard pedal silhouette at %s, %d/%d rows blended" % [bounds,partial,rows])
+
 func run() -> void:
     Style.profile_override = "mobile"
     root.size = Vector2i(720,1280)
@@ -61,6 +87,7 @@ func run() -> void:
             var brake_face := Touch.pedal_face(g.brake,false,g.brake.size.y*0.025 if pressed else 0.0)
             for gas: bool in [true,false]:
                 var face := gas_face if gas else brake_face
+                check_silhouette(frame,face,background)
                 # Check both ends of each diagonal, plus the metal bridges.
                 # Same physical stamping on both pedals, scaled to their faces.
                 for sample: Vector2 in [Vector2(44,40),Vector2(74,26),Vector2(41,65),Vector2(119,29),
