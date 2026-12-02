@@ -11,7 +11,7 @@ Codex and Godot `4.7.2.stable.official.ed1daf0bf` ran in the isolated Linux work
 - The existing Track Builder menu leads to the Node Editor and Terrain Builder. Both reuse Task 01 controls, typography, focus treatment, safe-area metrics and visual tokens. Desktop and Web place tools and properties beside the canvas. Portrait places them below it, with an optional inspector and persistent file actions.
 - The Node Editor draws the existing sampled road, affected spline segments and saved terrain. It shows selected node coordinates, circuit length and width when available, and validation reasons. File buttons use the existing geometry gates. The first-run Help has a scrollable body and a visible Close action. Saved open routes retain Terrain Builder dispatch.
 - Terrain Builder uses the existing country, landscape, route and event workflow. Move and drawing preserve ownership of their own contacts. Fit accounts for the workspace's visible canvas. Save and Drive report validation and fitting state. Water, bridge and retaining-wall fitting continue through the same terrain logic.
-- Garage opens Livery with one live preview. Paint, finish, associated livery and wheel options come from the selected car. Signature uses the existing reset and autosave. The preview uses the existing approved plate and studio lighting.
+- Garage opens Livery with one live preview. Presets, finishes, associated liveries and wheels come from the selected car. Cars with paint support also have an 18-color palette. A palette color keeps the selected finish, livery and wheels. Signature uses the existing reset and autosave. The preview uses the approved plate and studio lighting, rests in a front three-quarter pose and returns to it after a drag. The lens stays fixed throughout the turn. [Garage review captures and checks](evidence/ui-v2/task-02/garage-review/README.md)
 - Tuning shows the selected profile, sourced power and torque, estimated mass and the current speed-dependent steering curve. Differential and steering kit concepts can be compared without modifying the car. Apply stays disabled. Test Drive uses the same Garage race route.
 
 ## Performance
@@ -32,6 +32,6 @@ godot --headless --audio-driver Dummy --path game --script res://tests/creative_
 PERSIST_CHECK=read godot --headless --audio-driver Dummy --path game --script res://tests/creative_tools_navigation_test.gd
 ```
 
-Use the same fresh isolated data directory for the navigation and persistence commands. The persistence command expects the navigation test to have saved the RYU-32 stripes preset.
+Use the same fresh isolated data directory for the navigation and persistence commands. The persistence command expects the navigation test to have saved Teal with stripes on the RYU-32.
 
 Physical Android, physical Xbox controller, Windows runtime and two-device LAN are **NOT RUN**. The Godot project remains v0.1.64. Integration, APK publication, release stamping and merge remain with the owner and Task 04.
