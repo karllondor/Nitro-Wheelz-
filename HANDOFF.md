@@ -1,3 +1,7 @@
+## UI/UX 2.0 workshop correction · owner review
+
+The Task 02 branch contains the editor, garage, Park and LAN revisions. The gallery includes the two-player ready room and a four-card layout fixture. [Captures and measured map coverage](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+
 # v0.1.64 QA candidate — rendering sprint and Park owner QA
 
 Combined candidate on integration/v0164-rendering-qa, PR #90. [Integrated handoff and known limitations](docs/dev/handoffs/v0164-rendering-integration.md). Do not declare released until the exact combined CI and signed Android artifact are verified. Hardware acceptance remains pending.

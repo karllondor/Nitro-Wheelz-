@@ -471,9 +471,10 @@ class RuntimeChecks:
         # Freestyle is distinct from the tutorial Park.
         self.go("DRIFT NOW", "FREESTYLE")
         setup = self.capture("02-race-setup")
-        self.expect("GOLDEN HOUR")
-        # The car name also contains DRIFT. Only the footer launches a session.
         width, height = setup.size
+        # Read the time selector in its panel so the track artwork cannot affect OCR segmentation.
+        self.expect("GOLDEN HOUR", (width // 2, int(height * .69), width, int(height * .90)))
+        # The car name also contains DRIFT. Only the footer launches a session.
         self.go("DRIFT", "LAP", area=(width // 2, int(height * .82), width, height))
         start = self.capture("03-circuit-top-down")
         self.key("w", 1.65)

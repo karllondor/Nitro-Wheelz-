@@ -1,3 +1,7 @@
+# Unreleased · UI/UX 2.0 owner review
+
+- Docked the track editors, added node redo, unified the garage stage, enabled menu car rotation, refreshed the English Drift Park tutorial and compacted the LAN ready room. [Runtime comparison](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+
 # v0.1.64 (versionCode 64) — Rendering integration and Park QA candidate
 
 - Correct kerb winding and paint UVs for shadow receiving (01B).

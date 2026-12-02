@@ -172,11 +172,10 @@ func _terrain_builder() -> void:
         await _frame()
         _check(not drive.disabled, "valid terrain route disables Drive: " + terrain.status_label.text)
         await _capture("terrain-route")
-        if terrain.workspace_layout.mobile:
-            (terrain.buttons["DETAILS"] as Button).pressed.emit()
-            await _frame()
-            _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
-            await _capture("terrain-details")
+        (terrain.buttons["DETAILS"] as Button).pressed.emit()
+        await _frame()
+        _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
+        await _capture("terrain-details")
     terrain.queue_free()
     await _frame()
 
