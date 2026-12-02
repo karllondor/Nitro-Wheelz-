@@ -171,18 +171,45 @@ func _garage_workspaces() -> void:
     var display: Control = garage.display
     var position := display.get_global_rect().get_center()
     var angle: float = garage.turntable.rotation.y
+    var fov: float = garage.camera.fov
+    var camera_pose: Transform3D = garage.camera.transform
+    await _frame()
+    _check(is_equal_approx(garage.turntable.rotation.y, angle), "the car rotated while idle")
     _touch(garage, "_input", 5, position, true)
     var drag := InputEventScreenDrag.new()
     drag.index = 5
     drag.position = position + Vector2(70, 0)
     drag.relative = Vector2(70, 0)
     garage._input(drag)
+    await _capture("livery-orbit")
+    _check(garage.camera.fov == fov and garage.camera.transform == camera_pose,
+        "dragging changed the preview zoom or camera pose")
     _touch(garage, "_input", 5, drag.position, false)
     _check(garage.turntable.rotation.y != angle and COSMETICS.current("blue", profile) == previous,
         "preview drag changed a cosmetic preset or failed to turn the car")
+    await create_timer(0.52).timeout
+    _check(is_equal_approx(garage.turntable.rotation.y, angle) and garage.camera.fov == fov,
+        "the car failed to return to the original pose at fixed zoom")
     paint.pressed.emit()
     _check(str(COSMETICS.current("blue", profile).livery_id) == "stripes", "actual stripes preset was not persisted")
     await _capture("livery-stripes")
+    var stripes: Dictionary = COSMETICS.current("blue", profile)
+    (garage.find_child("COLOR PALETTE", true, false) as Button).pressed.emit()
+    await _frame()
+    var colors: GridContainer = garage.find_child("Livery color palette", true, false)
+    _check(colors.is_visible_in_tree() and colors.get_child_count() == 18, "the full color palette is unavailable")
+    var teal: Button = colors.get_node("Palette TEAL")
+    _check(teal.get_global_rect().size.x >= float(garage.L.target) - 1.0,
+        "the color palette swatch shrank below the target width")
+    teal.pressed.emit()
+    var custom: Dictionary = COSMETICS.current("blue", profile)
+    _check(custom.paint_color_hex == "#267A80" and custom.livery_id == stripes.livery_id
+        and custom.paint_finish == stripes.paint_finish and custom.wheel_asset_id == stripes.wheel_asset_id
+        and teal.button_pressed, "palette color did not save independently of stripes, finish and wheels")
+    _check(str(garage.version_label.text).contains("TEAL + STRIPES"), "the selected palette color is unnamed")
+    await _capture("livery-palette")
+    (garage.find_child("PRESETS", true, false) as Button).pressed.emit()
+    paint.pressed.emit()
     var wheel: Button = garage.find_child("Creative wheels", true, false)
     wheel.pressed.emit()
     _check(COSMETICS.current("blue", profile).wheel_asset_id != previous.wheel_asset_id,
@@ -234,12 +261,16 @@ func _run() -> void:
     if not out_dir.is_empty():
         DirAccess.make_dir_recursive_absolute(out_dir)
     await _frame()
-    await _node_editor()
-    await _terrain_builder()
+    var garage_only := OS.get_environment("GARAGE_ONLY") == "1"
+    if not garage_only:
+        await _node_editor()
+        await _terrain_builder()
     await _garage_workspaces()
     await _frame()
     for failure in failures:
         printerr("FAIL: ", failure)
-    if failures.is_empty():
+    if failures.is_empty() and garage_only:
+        print("PASS: Garage palette, fixed preview, drag return and read-only tuning at ", root.size)
+    elif failures.is_empty():
         print("PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at ", root.size)
     quit(int(not failures.is_empty()))

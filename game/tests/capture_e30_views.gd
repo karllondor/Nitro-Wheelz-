@@ -38,7 +38,6 @@ func _run() -> void:
     root.add_child(garage)
     for i in range(6):
         await process_frame
-    garage.spin_speed = 0.0
     var tt: Node3D = garage.turntable
     var preview: SubViewport = garage.preview
     for v in VIEWS.keys():

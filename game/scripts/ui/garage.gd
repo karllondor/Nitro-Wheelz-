@@ -1,6 +1,6 @@
 extends Control
 ## Nitro Wheelz garage: collectible-card style studio preview of the
-## die-cast Lada 2106 drift spec on a slowly turning (draggable) platform.
+## die-cast cars with a fixed camera and a drag-to-inspect turntable.
 ## v0.1.65 UI/UX 2.0 (Task 01, reference pc-garage.png / mobile-garage-portrait.png): one live preview of the ACTUAL
 ## car node (car_catalog.make) in a darker brand studio, livery presets left, car facts with provenance right, the car
 ## collection as cards below, BACK / TRACK / DRIVE in the footer. Same selection, cosmetics (autosaved per car),
@@ -33,14 +33,28 @@ var turntable: Node3D
 var active_variant: String = "red"
 var version_label: Label
 var display: SubViewportContainer
-var spin_speed: float = 0.35
 var dragging: bool = false
+var _pose_return: Tween
 var paint_buttons: Dictionary = {}
 var cosmetic_buttons: Dictionary = {}
 ## v0.1.52 (issue #65): the paint palette of the selected car as colour swatches (tap = choose that paint).
 var swatch_row: Container
 var swatch_note: Label
 var _swatch_variant: String = ""
+var _livery_colors: GridContainer
+var _paint_tabs: HBoxContainer
+var _palette_open: bool = false
+var _preset_tab: Button
+var _palette_tab: Button
+
+const PALETTE: Array = [
+    ["OXIDE RED", "#A34C43"], ["CHERRY", "#B9273C"], ["HOT PINK", "#D7428F"],
+    ["TANGERINE", "#E66C28"], ["GOLD", "#DBA532"], ["LEMON", "#D4D84F"],
+    ["LIME", "#84AD36"], ["MOSS GREEN", "#526B40"], ["EMERALD", "#24785D"],
+    ["TEAL", "#267A80"], ["ICE BLUE", "#83BDD9"], ["COBALT", "#254EA5"],
+    ["LAVENDER", "#A489BC"], ["PLUM", "#632F73"], ["BRONZE", "#98684C"],
+    ["SAND", "#DFD0AE"], ["SILVER", "#AFB4BB"], ["CHARCOAL", "#30343B"],
+]
 var title_label: Label
 var info_label: Label
 var ui_unit: float = 1.0
@@ -83,6 +97,8 @@ func _ready() -> void:
 
 ## Hidden (e.g. covered by a scene that keeps it alive): the one preview viewport stops rendering.
 func _on_visibility() -> void:
+    if not is_visible_in_tree():
+        _reset_preview_pose()
     if preview != null:
         preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
@@ -108,7 +124,7 @@ func _on_display_resized() -> void:
     if _backdrop_mat != null and display != null:
         _backdrop_mat.set_shader_parameter("aspect",display.size.x/maxf(display.size.y,1.0))
     if camera != null and car != null and is_inside_tree():
-        call_deferred("_apply_zoom")
+        _fit_preview.call_deferred()
 
 func _build_ui(preview_display: SubViewportContainer) -> void:
     L = T.layout(get_viewport())
@@ -120,6 +136,10 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     cosmetic_buttons.clear()
     swatch_row = null
     swatch_note = null
+    _livery_colors = null
+    _paint_tabs = null
+    _preset_tab = null
+    _palette_tab = null
     _stats_box = null
     creative_inspector = null
     comparison_holder = null
@@ -197,7 +217,7 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     display = preview_display
     info_label = UI.label("","NWSmall",true)
     info_label.name = "Garage facts"
-    var drag_hint := UI.label("DRAG TO ROTATE THE CAR","NWSmall")
+    var drag_hint := UI.label("DRAG TO LOOK AROUND","NWSmall")
     drag_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
     var facts_row := UI.vbox(2.0*u,"Garage facts row")
     info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -319,8 +339,7 @@ func _creative_links() -> Control:
 
 func _open_creative(page: String) -> void:
     creative_page = page
-    dragging = false
-    preview_pointer = -1
+    _reset_preview_pose()
     _relayout()
 
 func _focus_creative() -> void:
@@ -350,8 +369,9 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         _build_livery(stage, inspector)
         if show_rail:
             rail.add_child(UI.caption("CUSTOMISE", L, "paint"))
-            var presets := UI.button("PRESETS", _focus_presets, L, "NWSelected")
-            rail.add_child(presets)
+            if COSMETICS.supported(CARS.cosmetic_profile(active_variant)):
+                var paints := UI.button("PAINT", _focus_presets, L, "NWSelected")
+                rail.add_child(paints)
     else:
         var categories: BoxContainer = UI.hbox(10.0 * ui_unit) if mobile else rail
         categories.name = "Tuning categories"
@@ -408,21 +428,33 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
     frame.add_child(footer)
 
 func _focus_presets() -> void:
-    var first := UI.first_focusable(swatch_row)
-    if first != null:
-        first.grab_focus()
+    _preset_tab.grab_focus()
 
 func _build_livery(stage: VBoxContainer, inspector: VBoxContainer) -> void:
-    var palette := UI.card("PAINT PRESETS", L, "paint", "NWGlass")
+    var palette := UI.card("PAINT", L, "paint", "NWGlass")
     var options := UI.body(palette)
-    swatch_row = GridContainer.new()
-    swatch_row.name = "Livery paint swatches"
-    swatch_row.columns = 3 if compact else 2
-    swatch_row.add_theme_constant_override("h_separation", roundi(10.0 * ui_unit))
-    swatch_row.add_theme_constant_override("v_separation", roundi(8.0 * ui_unit))
-    options.add_child(swatch_row)
+    _paint_tabs = UI.hbox(8.0 * ui_unit, "Paint tabs")
+    options.add_child(_paint_tabs)
+    _preset_tab = _paint_tab("PRESETS", false)
+    _palette_tab = _paint_tab("COLOR PALETTE", true)
+    var lists: Control = options
+    if compact:
+        var scroll := ScrollContainer.new()
+        scroll.name = "Desktop paint scroll"
+        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+        scroll.follow_focus = true
+        scroll.custom_minimum_size.y = 104.0 * ui_unit
+        options.add_child(scroll)
+        var content := UI.vbox(0.0)
+        content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        scroll.add_child(content)
+        lists = content
+    swatch_row = _paint_grid("Livery paint swatches", 3 if compact else 2)
+    lists.add_child(swatch_row)
+    _livery_colors = _paint_grid("Livery color palette", 9 if compact else 6)
+    lists.add_child(_livery_colors)
     swatch_note = UI.label("", "NWMuted", true)
-    options.add_child(swatch_note)
+    lists.add_child(swatch_note)
     if compact:
         stage.add_child(palette)
     else:
@@ -446,28 +478,102 @@ func _choose_tuning_category(key: String) -> void:
         child.queue_free()
     comparison_holder.add_child(TUNING.comparison(active_variant, L, key))
 
-func _build_livery_swatches(presets: Array, current: int) -> void:
-    if _swatch_variant != active_variant or swatch_row.get_child_count() != presets.size():
+func _paint_tab(caption: String, palette: bool) -> Button:
+    var tab := UI.button(caption, _select_paint_tab.bind(palette), L, "NWTab")
+    tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    _paint_tabs.add_child(tab)
+    return tab
+
+func _paint_grid(grid_name: String, columns: int) -> GridContainer:
+    var grid := GridContainer.new()
+    grid.name = grid_name
+    grid.columns = columns
+    grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    for axis in ["h_separation", "v_separation"]:
+        grid.add_theme_constant_override(axis, roundi(8.0 * ui_unit))
+    return grid
+
+func _select_paint_tab(palette: bool) -> void:
+    _palette_open = palette
+    _update_paint_tabs(swatch_row.get_child_count() > 0)
+    if compact:
+        var scroll := swatch_row.find_parent("Desktop paint scroll") as ScrollContainer
+        scroll.scroll_vertical = 0
+
+func _update_paint_tabs(supported: bool) -> void:
+    _paint_tabs.visible = supported
+    swatch_row.visible = supported and not _palette_open
+    _livery_colors.visible = supported and _palette_open
+    swatch_note.visible = not supported
+    swatch_note.text = "This car has its factory paint only."
+    _preset_tab.theme_type_variation = "NWTabOn" if not _palette_open else "NWTab"
+    _palette_tab.theme_type_variation = "NWTabOn" if _palette_open else "NWTab"
+
+func _build_livery_swatches(presets: Array, current: int, color: String) -> void:
+    if _swatch_variant != active_variant:
         _swatch_variant = active_variant
-        for child in swatch_row.get_children():
-            swatch_row.remove_child(child)
-            child.queue_free()
+        for grid in [swatch_row, _livery_colors]:
+            for child in grid.get_children():
+                grid.remove_child(child)
+                child.queue_free()
         for i in range(presets.size()):
             var preset: Dictionary = presets[i]
-            var item := UI.button(str(preset.name), _choose_paint.bind(i), L, "", "", "Livery preset %d" % i)
-            item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-            item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-            item.add_theme_font_size_override("font_size", roundi((16.0 if compact else 22.0) * ui_unit))
-            item.icon = _paint_chip(preset)
-            item.add_theme_constant_override("icon_max_width", roundi((24.0 if compact else 32.0) * ui_unit))
-            swatch_row.add_child(item)
+            var button := _paint_button("Livery preset %d" % i, str(preset.name), _choose_paint.bind(i))
+            button.icon = _paint_chip(preset)
+            button.add_theme_constant_override("icon_max_width", roundi((22.0 if compact else 30.0) * ui_unit))
+            button.tooltip_text = "%s • %s" % [preset.name, str(preset.get("finish", "")).capitalize()]
+            swatch_row.add_child(button)
+        if not presets.is_empty():
+            for entry in PALETTE:
+                var choice := _paint_button("Palette " + str(entry[0]), "", _choose_palette.bind(str(entry[1])))
+                choice.tooltip_text = str(entry[0])
+                choice.accessibility_name = str(entry[0])
+                choice.icon = _paint_chip({"hex":entry[1]})
+                choice.expand_icon = true
+                choice.add_theme_constant_override("icon_max_width", roundi(45.0 * ui_unit))
+                _livery_colors.add_child(choice)
     for i in range(swatch_row.get_child_count()):
-        var item := swatch_row.get_child(i) as Button
-        item.theme_type_variation = "NWSelected" if i == current else ""
-        item.tooltip_text = "%s • %s" % [str(presets[i].name), str(presets[i].get("finish", "")).capitalize()]
-    swatch_row.visible = not presets.is_empty()
-    swatch_note.visible = presets.is_empty()
-    swatch_note.text = "This car has its factory paint only."
+        (swatch_row.get_child(i) as Button).set_pressed_no_signal(i == current)
+    for i in range(_livery_colors.get_child_count()):
+        (_livery_colors.get_child(i) as Button).set_pressed_no_signal(
+            current < 0 and color.nocasecmp_to(PALETTE[i][1]) == 0)
+    _update_paint_tabs(not presets.is_empty())
+
+func _paint_button(button_name: String, caption: String, callback: Callable) -> Button:
+    var button := Button.new()
+    button.name = button_name
+    button.text = caption
+    button.toggle_mode = true
+    button.custom_minimum_size.y = float(L.target)
+    if caption.is_empty():
+        button.custom_minimum_size.x = float(L.target)
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    button.autowrap_mode = TextServer.AUTOWRAP_WORD
+    button.add_theme_font_size_override("font_size", roundi((15.0 if compact else 20.0) * ui_unit))
+    button.add_theme_constant_override("h_separation", roundi(7.0 * ui_unit))
+    button.pressed.connect(callback)
+    # The angled navigation faces need broad insets. Compact paint swatches use the same tokens
+    # on a flatter face so long preset names retain space even with an icon alongside.
+    button.add_theme_stylebox_override("normal", _paint_face(T.FACE, T.BORDER, 1.0))
+    button.add_theme_stylebox_override("hover", _paint_face(T.GRAPHITE, T.EDGE, 1.0))
+    button.add_theme_stylebox_override("pressed", _paint_face(T.SELECTED_MID, T.ACTION, 2.0))
+    button.add_theme_stylebox_override("hover_pressed", _paint_face(T.SELECTED_TOP, T.ACTION_HOT, 2.0))
+    var focus := _paint_face(Color.TRANSPARENT, T.FOCUS, 2.0)
+    focus.draw_center = false
+    button.add_theme_stylebox_override("focus", focus)
+    return button
+
+func _paint_face(fill: Color, edge: Color, border: float) -> StyleBoxFlat:
+    var box := StyleBoxFlat.new()
+    box.bg_color = fill
+    box.border_color = edge
+    box.set_border_width_all(maxi(1, roundi(border * ui_unit)))
+    box.set_corner_radius_all(roundi(T.RADIUS_CONTROL * ui_unit))
+    box.content_margin_left = 8.0 * ui_unit
+    box.content_margin_right = 8.0 * ui_unit
+    box.content_margin_top = 4.0 * ui_unit
+    box.content_margin_bottom = 4.0 * ui_unit
+    return box
 
 static func _paint_chip(preset: Dictionary) -> Texture2D:
     var image := Image.create(32, 20, false, Image.FORMAT_RGB8)
@@ -608,23 +714,13 @@ func _apply_studio() -> void:
     studio_fill.light_color = Color(0.78,0.80,1.0)
     studio_fill.light_energy = 0.55
 
-const BASE_FOV: float = 36.0
-## v0.3 controlled framing (every car): the lens is fitted to the car's real
-## bounds so the car fills the card; the widest angle over a full turn sets
-## the floor (never clipped), narrower views (front / rear) zoom in smoothly
-## by at most GARAGE_ZOOM_IN.
-const GARAGE_FILL: float = 0.90
-const GARAGE_ZOOM_IN: float = 1.22
+const HOME_YAW: float = PI * 0.75
+const GARAGE_FILL: float = 0.87
 var _car_corners: Array[Vector3] = []
-var _fit_tan_floor: float = 0.0
-var _fit_tan: float = 0.0
+var _preview_wheels: String = ""
 
-func _apply_zoom() -> void:
-    if camera == null or car == null:
-        return
-    # Silhouette points of the real car in turntable space (wheels included,
-    # contact shadow excluded): the extreme vertex in 24 plan directions for
-    # 3 height bands (cheap enough to re-fit every frame on a phone).
+func _collect_car_corners() -> void:
+    # Sample the visible model and wheels in turntable space, excluding the contact shadow.
     var pts: Array[Vector3] = []
     var inv: Transform3D = turntable.global_transform.affine_inverse()
     for n in car.find_children("*","MeshInstance3D",true,false):
@@ -669,52 +765,36 @@ func _apply_zoom() -> void:
                 _car_corners.append(p3)
                 if _car_corners.size() > 90:
                     break
-    var saved: float = turntable.rotation.y
-    _fit_tan_floor = 0.0
-    for deg in range(0,360,10):
-        turntable.rotation.y = deg_to_rad(float(deg))
-        _fit_tan_floor = maxf(_fit_tan_floor,_needed_tan())
-    turntable.rotation.y = saved
-    _fit_tan = maxf(_needed_tan(),_fit_tan_floor/GARAGE_ZOOM_IN)
-    _frame_camera(1.0)
-
-## Horizontal half-angle tangent the car needs at the current turntable angle.
-func _needed_tan() -> float:
-    if _car_corners.is_empty():
-        return tan(deg_to_rad(BASE_FOV*0.5))
-    var aspect: float = float(preview.size.x)/maxf(float(preview.size.y),1.0)
-    var inv: Transform3D = camera.global_transform.affine_inverse()
-    var need: float = 0.0
-    for c in _car_corners:
-        var p: Vector3 = inv*(turntable.global_transform*c)
-        var depth: float = maxf(-p.z,0.1)
-        need = maxf(need,maxf(absf(p.x)/depth,absf(p.y)/depth*aspect))
-    return need/GARAGE_FILL
-
-## Fit the lens for the current angle (widen at once, zoom in smoothly).
-func _frame_camera(blend: float) -> void:
+func _fit_preview() -> void:
     if camera == null or _car_corners.is_empty():
         return
-    var want: float = maxf(_needed_tan(),_fit_tan_floor/GARAGE_ZOOM_IN)
-    _fit_tan = maxf(want,lerpf(_fit_tan,want,clampf(blend,0.0,1.0)))
-    camera.fov = rad_to_deg(2.0*atan(minf(_fit_tan,_fit_tan_floor)))
+    var aspect: float = float(preview.size.x) / maxf(float(preview.size.y), 1.0)
+    var view: Transform3D = camera.global_transform.affine_inverse()
+    # Fit the entire turn once. Orbiting changes yaw only, never the lens or camera position.
+    var need: float = 0.0
+    for degrees in range(0, 360, 5):
+        var orbit := Transform3D(Basis(Vector3.UP, deg_to_rad(float(degrees))), turntable.position)
+        for point in _car_corners:
+            var p: Vector3 = view * (orbit * point)
+            var depth: float = maxf(-p.z, 0.1)
+            need = maxf(need, maxf(absf(p.x), absf(p.y) * aspect) / depth)
+    camera.fov = rad_to_deg(2.0 * atan(need / GARAGE_FILL))
 
 func _build_turntable() -> void:
     turntable = Node3D.new()
     turntable.name = "Turntable"
-    turntable.rotation.y = deg_to_rad(145.0)  # front three-quarter, like the sheet
+    turntable.rotation.y = HOME_YAW
     preview.add_child(turntable)
     camera = Camera3D.new()
     camera.name = "Garage camera"
     # Horizontal FOV (KEEP_WIDTH): the whole 4.2 m car stays inside the tall
     # card at every turntable angle, side-on included (it was cut off).
     camera.keep_aspect = Camera3D.KEEP_WIDTH
-    # v0.3: a little higher (collectible product shot, ~16 deg): more of the
-    # bonnet / roof shows and the car fills more of the tall card.
-    camera.position = Vector3(0.0,3.0,8.6)
+    # A low studio camera keeps the car grounded against the approved garage plate.
+    camera.position = Vector3(0.0, 2.05, 9.6)
     camera.fov = 36.0
     preview.add_child(camera)
-    camera.look_at(Vector3(0,0.50,0),Vector3.UP)
+    camera.look_at(Vector3(0, 0.53, 0), Vector3.UP)
     camera.current = true
     # Screen-space grey gradient backdrop, parented to the camera.
     var backdrop := MeshInstance3D.new()
@@ -736,10 +816,31 @@ func _build_turntable() -> void:
     backdrop.visible = not preview.transparent_bg
     camera.add_child(backdrop)
 
-func _process(delta: float) -> void:
-    if turntable != null and not dragging:
-        turntable.rotation.y += spin_speed*delta
-    _frame_camera(1.0-exp(-2.5*delta))
+func _reset_preview_pose() -> void:
+    if _pose_return != null:
+        _pose_return.kill()
+        _pose_return = null
+    preview_pointer = -1
+    dragging = false
+    if turntable != null:
+        turntable.rotation.y = HOME_YAW
+
+func _return_preview_pose() -> void:
+    var yaw: float = turntable.rotation.y
+    var remaining: float = angle_difference(yaw, HOME_YAW)
+    if absf(remaining) < 0.001:
+        turntable.rotation.y = HOME_YAW
+        return
+    _pose_return = create_tween()
+    _pose_return.tween_property(turntable, "rotation:y", yaw + remaining, 0.45) \
+        .set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    _pose_return.tween_callback(func() -> void:
+        turntable.rotation.y = HOME_YAW
+        _pose_return = null)
+
+func _notification(what: int) -> void:
+    if what == NOTIFICATION_APPLICATION_FOCUS_OUT and dragging:
+        _reset_preview_pose()
 
 func _input(event: InputEvent) -> void:
     if display == null or not display.is_visible_in_tree():
@@ -755,11 +856,15 @@ func _input(event: InputEvent) -> void:
 
 func _preview_press(index: int, position: Vector2, pressed: bool) -> void:
     if pressed and not dragging and display.get_global_rect().has_point(position):
+        if _pose_return != null:
+            _pose_return.kill()
+            _pose_return = null
         preview_pointer = index
         dragging = true
     elif not pressed and preview_pointer == index:
         preview_pointer = -1
         dragging = false
+        _return_preview_pose()
 
 func _choose_red() -> void:
     _choose("red")
@@ -810,15 +915,16 @@ func _set_status() -> void:
         version_label.text += "  •  FACTORY GLB"
     if factory:
         var choice: Dictionary = COSMETICS.current(active_variant,prof)
-        version_label.text = "%s  •  %s  •  %s" % [COSMETICS.paint_name(choice,prof),
+        var paint_name: String = _display_paint_name(choice, prof)
+        version_label.text = "%s  •  %s  •  %s" % [paint_name,
             COSMETICS.wheel_name(choice)+" WHEELS","ORIGINAL" if COSMETICS.is_signature(choice,prof) else "CUSTOM"]
         if cosmetic_buttons.has("paint"):
-            cosmetic_buttons["paint"].text = "PAINT: " + COSMETICS.paint_name(choice, prof)
+            cosmetic_buttons["paint"].text = "PAINT: " + paint_name
         if cosmetic_buttons.has("wheels"):
             cosmetic_buttons["wheels"].text = "WHEELS: " + COSMETICS.wheel_name(choice)
         if creative_inspector != null:
             creative_inspector.text = "%s\n%s finish  •  %s wheels\n%s wheel finish  •  %s" % [
-                COSMETICS.paint_name(choice, prof), str(choice.get("paint_finish", "")).capitalize(),
+                paint_name, str(choice.get("paint_finish", "")).capitalize(),
                 COSMETICS.wheel_name(choice), str(choice.get("wheel_finish", "")).capitalize(),
                 "Signature" if COSMETICS.is_signature(choice, prof) else "Custom preset"]
     else:
@@ -851,9 +957,10 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
     if swatch_row == null:
         return
     var list: Array = COSMETICS.paints(prof) if factory else []
-    var current: int = COSMETICS.paint_index(COSMETICS.current(active_variant,prof),prof) if factory else -1
+    var choice: Dictionary = COSMETICS.current(active_variant, prof) if factory else {}
+    var current: int = COSMETICS.paint_index(choice, prof) if factory else -1
     if creative_page == "livery":
-        _build_livery_swatches(list, current)
+        _build_livery_swatches(list, current, str(choice.get("paint_color_hex", "")))
         return
     if _swatch_variant != active_variant or swatch_row.get_child_count() != list.size():
         _swatch_variant = active_variant
@@ -891,6 +998,24 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
     swatch_row.visible = not list.is_empty()
     swatch_note.text = "" if factory else "THIS CAR HAS ITS FACTORY PAINT ONLY"
 
+func _display_paint_name(choice: Dictionary, profile: Dictionary) -> String:
+    var name_from_profile: String = COSMETICS.paint_name(choice, profile)
+    if name_from_profile != "CUSTOM":
+        return name_from_profile
+    for entry in PALETTE:
+        if str(choice.get("paint_color_hex", "")).nocasecmp_to(entry[1]) == 0:
+            return str(entry[0]) + (" + STRIPES" if choice.get("livery_id", "") == "stripes" else "")
+    return name_from_profile
+
+func _choose_palette(color: String) -> void:
+    var profile: Dictionary = CARS.cosmetic_profile(active_variant)
+    if not COSMETICS.supported(profile):
+        return
+    var choice: Dictionary = COSMETICS.current(active_variant, profile)
+    choice["paint_color_hex"] = color
+    COSMETICS.save(active_variant, choice)
+    _apply_cosmetic(choice)
+
 func _choose_paint(index: int) -> void:
     var prof: Dictionary = CARS.cosmetic_profile(active_variant)
     if COSMETICS.supported(prof):
@@ -916,8 +1041,13 @@ func _next_wheels() -> void:
 ## Live update of the preview: same car node, new paint / wheels only.
 func _apply_cosmetic(choice: Dictionary) -> void:
     if car != null and car.has_method("apply_paint"):
-        car.call("apply_paint",CARS.visual_choice(active_variant,choice))
-        car.call("apply_wheels",choice)
+        var wheels_changed: bool = _preview_wheels != str(choice.get("wheel_asset_id", ""))
+        car.call("apply_paint", CARS.visual_choice(active_variant, choice))
+        if wheels_changed:
+            car.call("apply_wheels", choice)
+            _preview_wheels = str(choice.get("wheel_asset_id", ""))
+            _collect_car_corners()
+            _fit_preview()
     _set_status()
 
 func _spawn_car() -> void:
@@ -929,7 +1059,11 @@ func _spawn_car() -> void:
     car.set("shadow_height",0.012)
     car.name = str(CARS.info(active_variant)["name"])+" "+active_variant
     turntable.add_child(car)
-    _apply_zoom()
+    var choice: Dictionary = COSMETICS.current(active_variant, CARS.cosmetic_profile(active_variant))
+    _preview_wheels = str(choice.get("wheel_asset_id", ""))
+    _reset_preview_pose()
+    _collect_car_corners()
+    _fit_preview()
 
 func _choose(chosen: String) -> void:
     if chosen == active_variant:

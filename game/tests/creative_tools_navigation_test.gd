@@ -71,10 +71,11 @@ func _run() -> void:
     var mode := OS.get_environment("PERSIST_CHECK")
     if mode == "read":
         var look: Dictionary = COSMETICS.current("blue", CARS.cosmetic_profile("blue"))
-        if look.livery_id != "stripes" or not COSMETICS.is_signature(COSMETICS.current("e30", CARS.cosmetic_profile("e30")), CARS.cosmetic_profile("e30")):
+        if look.paint_color_hex != "#267A80" or look.livery_id != "stripes" \
+                or not COSMETICS.is_signature(COSMETICS.current("e30", CARS.cosmetic_profile("e30")), CARS.cosmetic_profile("e30")):
             _fail("Restart did not restore the saved per-car appearance")
             return
-        print("PASS: RYU-32 stripes restored after process restart; E30 Signature unchanged")
+        print("PASS: RYU-32 Teal with stripes restored after process restart; E30 Signature unchanged")
         quit()
         return
 
@@ -147,6 +148,8 @@ func _run() -> void:
     if not await _click("GARAGE") or not await _scene("res://scenes/garage.tscn"):
         return
     if not await _click("LIVERY EDITOR") or not await _click("Livery preset 1"):
+        return
+    if not await _click("COLOR PALETTE") or not await _click("Palette TEAL"):
         return
     await _action("ui_cancel")
     if not await _click("TUNING & UPGRADES") or not await _click("STEERING"):
