@@ -4,6 +4,14 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Developer button on the Home screen
+
+The secondary DEVELOPER button pairs the terminal glyph with a visible caption and the same angled face as QUIT. It sits beside QUIT on PC and below PARK in portrait. Both screenshots show the complete opening menu at its initial scroll position.
+
+[PC at 1920 × 1080](evidence/ui-v2/task-03/developer-button/pc-1920x1080.png) · [Simulated Android portrait at 1080 × 2400](evidence/ui-v2/task-03/developer-button/android-1080x2400.png) · [Runtime checks](evidence/ui-v2/task-03/developer-button/runtime.json)
+
+Godot 4.7.2 source and packed runs opened Developer with a mouse click on PC and a screen-touch event in the portrait layout. Both returned to Home. Chromium also opened Developer and returned with Escape in the Web release. The reviewed implementation is `afac1276e29047abeef1914d474bff6251b9286e`.
+
 ## Owner revision · digital speed and redline strip
 
 Portrait option B now stacks the speed in km/h, a live rev line and the drift angle in degrees above the joystick. The reverse prefix follows the race flag. The horizontal backing extends from the left edge and fades continuously to clear at the middle of the safe viewport. At 720 × 1280 the measured opacity was 80% at the left edge, 45% at x=180 and zero at x=359. Three pixel rows across the strip produced the same fade.

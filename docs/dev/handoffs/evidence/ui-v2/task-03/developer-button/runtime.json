@@ -1,0 +1,71 @@
+{
+  "implementation": "afac1276e29047abeef1914d474bff6251b9286e",
+  "engine": "Godot 4.7.2.stable.official.ed1daf0bf",
+  "renderer": "OpenGL Compatibility, Mesa llvmpipe, Linux/X11",
+  "source": "Full viewport from exported Linux PCK. Project source run produced identical PC and portrait PNGs.",
+  "portrait": "Simulated phone layout; physical Android testing belongs to Task 04.",
+  "viewport_px": {
+    "pc": [
+      1920,
+      1080
+    ],
+    "mobile": [
+      1080,
+      2400
+    ],
+    "web": [
+      1920,
+      1080
+    ]
+  },
+  "initial_scroll_px": 0,
+  "button": {
+    "icon": "terminal",
+    "caption": "DEVELOPER",
+    "theme": "NWGhost",
+    "navigation": {
+      "mobile": {
+        "opened": "dev",
+        "rect": [
+          36.28125,
+          2237.130859375,
+          450.5625,
+          132.489501953125
+        ],
+        "input": "ScreenTouch",
+        "back": "main"
+      },
+      "pc": {
+        "opened": "dev",
+        "rect": [
+          48.0,
+          942.0,
+          252.0,
+          66.0
+        ],
+        "input": "left mouse click",
+        "back": "main"
+      },
+      "web": {
+        "opened": "dev",
+        "rect": [
+          48.0,
+          942.0,
+          252.0,
+          66.0
+        ],
+        "input": "focused Enter key",
+        "back": "main"
+      }
+    }
+  },
+  "checks": {
+    "main_menu_test": "PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section",
+    "ui_icons_test": "PASS: 12 vector icons x 3 sizes x 3 window scales rasterise to real shapes (6-80 % coverage), are cached and tinted, ICONS.apply sets a crisp real-pixel icon; the replaced glyphs (U+25C0 U+25B6 U+25B8 U+25BE U+270E U+21BB U+2605) are confirmed missing from Exo 2",
+    "android_ux_rescue_test": "PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone",
+    "ui_v2_hud_contract": "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "project": "PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy",
+    "web": "PASS Chromium 156.0.8078.79 WebGL2 Developer click and Escape return"
+  },
+  "capture_log_note": "Standalone capture reported four ObjectDB instances and two resources still held on engine shutdown, also seen in the prior capture."
+}
