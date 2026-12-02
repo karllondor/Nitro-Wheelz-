@@ -31,6 +31,12 @@ static func build(u: float, mobile: bool) -> Theme:
     _button(th, "Button", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWNav", u, "nav", T.TEXT, (T.DATA if not mobile else 30.0) * u, T.LEAN_NAV, nav_h)
     _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 40.0) * u, T.LEAN_NAV, hero_h)
+    # DRIFT NOW: a wider word space (0.35 em) keeps the two words apart for the exported-build OCR check
+    # (tools/qa_platform_runtime.py); with the tight bold-italic default it read "DRIFTNOW" or nothing at 1280x720
+    var hero_font := FontVariation.new()
+    hero_font.base_font = T.FONT_BOLD
+    hero_font.spacing_space = roundi(0.35 * float(th.get_font_size("font_size", "NWNavPrimary")))
+    th.set_font("font", "NWNavPrimary", hero_font)
     _button(th, "NWPrimary", u, "primary", T.TEXT, T.BUTTON * u * type_k * 1.1, T.LEAN_NAV, row_h)
     _button(th, "NWSelected", u, "selected", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWGhost", u, "ghost", T.MUTED, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
@@ -236,7 +242,9 @@ static func face(u: float, kind: String, state: String, lean: float, nominal_h: 
     b.content_margin_bottom = b.inset + 4.0 * u
     return b
 
-## Focus ring: white, independent of the selected (orange) state, on the face outline (inside the rect).
+## Focus ring: white, independent of the selected (orange) state, drawn at the outer edge of the inset (still inside
+## the rect), so a gap separates it from the face: flush on the face, a closed white frame hid the primary caption from
+## the exported-build OCR check (tools/qa_platform_runtime.py: DRIFT NOW).
 static func focus_ring(u: float, normal: SLANT) -> SLANT:
     var f: SLANT = normal.duplicate()
     f.draw_face = false
@@ -245,6 +253,8 @@ static func focus_ring(u: float, normal: SLANT) -> SLANT:
     f.sheen = Color(0, 0, 0, 0)
     f.edge = T.FOCUS
     f.edge_w = maxf(2.0, T.FOCUS_W * u)
+    # the outline is stroked on its centre line: half the stroke + 1 px of anti-aliasing stays inside the rect
+    f.inset = minf(normal.inset, f.edge_w * 0.5 + 1.0)
     return f
 
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.
