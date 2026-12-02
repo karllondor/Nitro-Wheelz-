@@ -4,6 +4,29 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · graphite lever, pedal faces and steering wheel
+
+The artwork revision is `523757da2aabbde2d49a2e7c3f997ce3e5fe00ca`. The matched before frame is from `c876eaba2b0a6850eb7e708ecefea4f2554ae1b9`. The comparison uses the approved mobile CHASE image on the design branch. Driving captures use the production Shin-Kawa scene at 720 × 1280 with a simulated phone profile.
+
+| Review | Evidence |
+| --- | --- |
+| Reference and actual pedal shapes | [Original design and Godot](evidence/ui-v2/task-03/pedal-form/pedaly-wzorzec-gra.jpg) |
+| Complete portrait HUD | [Before and after on the same corner](evidence/ui-v2/task-03/pedal-form/telefon-przed-po.jpg) |
+| Steering and pedals | [Neutral and four contacts held](evidence/ui-v2/task-03/pedal-form/joystick-i-pedaly.jpg) |
+| Hydraulic shaft | [Previous finish, graphite over asphalt and grass](evidence/ui-v2/task-03/pedal-form/reczny.jpg) |
+| Scoring typography and colour | [Real transition, bank and wall events in daylight and at night](evidence/ui-v2/task-03/pedal-form/komunikaty-dzien-noc.jpg) |
+| Tests and measurements | [Runtime data](evidence/ui-v2/task-03/pedal-form/runtime.json) · [Captured input](evidence/ui-v2/task-03/pedal-form/geometry-and-input.json) |
+
+The handbrake shaft keeps its six open bores. Across its solid bridges, mean screen luma fell from 166 to 75 on an 8-bit scale under the same light. Both translucent stamped pedal faces have four diagonal through-vents, shorter end cuts, a tinted heel facet and a stationary depth plate. The tapered silhouette fits the original pedal targets. Brake feedback changes from graphite-violet to amber when pressed. The authored three-spoke SVG travels with the joystick knob. Its outer glyph measured 59 × 59 px both at neutral and after a 55 px move left. The second frame fired four independent touches and reached full gas travel with the handbrake and service brake both held.
+
+The callouts and the other HUD numerals already use the same Exo 2 ExtraBold Italic font. The final images show the gold bank, red penalty and violet transition against both skies. The freshly awarded transition is included separately because the older transition in the stacked view is fading. All three fresh glyph bounds matched between light presets.
+
+On the paired 720 × 1280 CHASE benchmark the full-scene median was 159 draw calls on both revisions. Frame p50/p95 was 131.57/154.23 ms before and 128.74/156.23 ms after on Mesa llvmpipe. In 100 animated control redraws, the touch drawing callback measured 385/519 µs before and 338/500 µs after. These are software renderer measurements. Physical Android remains a Task 04 check.
+
+Godot 4.7.2 passed 152 framebuffer probes on two contrasting backdrops with all controls released and held, including a run against the exported resource pack. The previous artwork failed the revised vent-location test. Input traces matched the accepted base for all 55 transitions across five phone sizes. The dedicated restart diagnostic reproduced the same two existing lifecycle failures on the preceding review and this revision. An interrupted pause can retain a neutral pointer and a direct solo restart can retain physically held controls. The input lifecycle finding below remains applicable.
+
+For the matched capture, set `OUT_DIR` to an existing directory and run the pinned Godot editor with `--path game --fixed-fps 60 --resolution 720x1280 --script "$PWD/docs/dev/handoffs/evidence/ui-v2/task-03/pedal-form/capture.gd"`. Use `res://tests/ui_v2_hardware_apertures.gd` with the same display and resolution for the rendered aperture checks. Run `python3 docs/dev/handoffs/evidence/ui-v2/task-03/verify_touch.py` to compare the captured contacts with the approved base.
+
 ## Owner revision · portrait scoreboard and perforated controls
 
 The owner requested the original portrait stat order and the original bank and impact callouts. Driving code for this pass is at `252a11788d730a0e7b3b762782fea5cfed2adc98`. Before frames use `75e43f0b074a351b27ee1dde99c401c8e664df79`. The event reference and handbrake housing dimensions come directly from the approved pre-UX base `650760cd585efb0309b6bcb65b61f2440a2524ef`.
