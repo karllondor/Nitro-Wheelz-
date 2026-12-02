@@ -54,9 +54,13 @@ func _check_editor_buttons(branch: Control, map: Rect2, unit: float) -> void:
 
 func _node_editor() -> void:
     var node = NODE.instantiate()
-    node.set_help_hidden(true)
+    node.set_help_hidden(false)
     root.add_child(node)
     await _frame()
+    var close: Button = node.dialog_overlay.find_child("CLOSE", true, false)
+    _check(close != null and root.get_visible_rect().encloses(close.get_global_rect()), "first-run Help hid its Close button")
+    await _capture("node-help")
+    node._close_dialog()
     _check_editor_buttons(node.workspace, node.canvas, float(node.workspace_layout.target))
     var point: Vector2 = node._screen_point(node._node_position(0))
     var outside: Vector2 = node.workspace.get_node("BACK").get_global_rect().get_center()

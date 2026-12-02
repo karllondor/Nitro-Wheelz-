@@ -466,78 +466,71 @@ func _modal_button(parent: Node,caption: String,action: Callable,scale: float) -
 func _show_dialog(kind: String) -> void:
     _close_dialog()
     _isolate_dialog_focus()
-    var s: Vector2 = get_viewport_rect().size
-    var sc: float = clampf(s.x/700.0,0.90,1.65)
+    var layout := workspace_layout
+    var u: float = layout.u
+    var safe: Rect2 = WORK.bounds(layout)
     dialog_overlay = ColorRect.new()
     dialog_overlay.name = "Single accessible editor modal"
-    dialog_overlay.color = Color(0.005,0.004,0.011,0.71)
+    dialog_overlay.color = Color(0.005, 0.004, 0.011, 0.71)
     dialog_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
     dialog_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     add_child(dialog_overlay)
-    var panel := PanelContainer.new()
-    panel.position = Vector2(s.x*0.065,s.y*0.13)
-    panel.size = Vector2(s.x*0.87,s.y*(0.25 if kind=="save" else 0.21))
-    if kind=="help":
-        # Fit the content height so the popup has no empty tail.
-        panel.position.y = s.y*0.20
-        panel.size.y = 0.0
-    panel.custom_minimum_size = panel.size
-    panel.add_theme_stylebox_override("panel",STYLE.modal_box(sc))
-    dialog_overlay.add_child(panel)
-    var margin := MarginContainer.new()
-    for side in ["margin_left","margin_right","margin_top","margin_bottom"]:
-        margin.add_theme_constant_override(side,int(15.0*sc))
-    panel.add_child(margin)
-    var stack := VBoxContainer.new()
-    stack.add_theme_constant_override("separation",int(10.0*sc))
-    margin.add_child(stack)
-    var title := Label.new()
-    title.text = "SAVE TRACK" if kind=="save" else ("HOW TO EDIT" if kind=="help" else "START NEW TRACK")
-    title.add_theme_font_size_override("font_size",int(28.0*sc))
-    title.add_theme_color_override("font_color",Color(1.0,0.82,0.25))
-    stack.add_child(title)
-    var hint := Label.new()
-    hint.text = "Give your circuit a name" if kind=="save" else (
-        "\n".join(HELP_LINES) if kind=="help" else "Unsaved edits will be replaced")
-    hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    hint.add_theme_font_size_override("font_size",int((24.0 if kind=="help" else 19.0)*sc))
-    hint.add_theme_color_override("font_color",Color(0.86,0.84,0.92))
-    if kind=="help":
-        hint.add_theme_constant_override("line_spacing",int(6.0*sc))
-    stack.add_child(hint)
-    if kind=="save":
-        save_hint = hint
-    if kind=="help":
+    var panel := UI.card("", layout, "", "NWModal", "Editor dialog")
+    var width: float = minf(safe.size.x, (664.0 if layout.mobile else 648.0) * u)
+    WORK.place(dialog_overlay, panel, Rect2(safe.get_center().x - width * 0.5,
+        safe.position.y + 24.0 * u, width, 0.0))
+    var stack := UI.body(panel)
+    stack.add_theme_constant_override("separation", roundi(10.0 * u))
+    var caption := "SAVE TRACK" if kind == "save" else ("HOW TO EDIT" if kind == "help" else "START NEW TRACK")
+    stack.add_child(UI.label(caption, "NWSection"))
+    if kind == "help":
+        var scroll := NitroTouchScroll.new()
+        scroll.unit = u
+        scroll.custom_minimum_size.y = safe.size.y * 0.50
+        stack.add_child(scroll)
+        var hint := UI.label("\n".join(HELP_LINES), "NWBody", true)
+        hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        hint.add_theme_constant_override("line_spacing", roundi(6.0 * u))
+        scroll.add_child(hint)
         help_check = CheckBox.new()
         help_check.name = "Do not show again"
         help_check.text = "Don't show again"
-        help_check.add_theme_font_size_override("font_size",int(23.0*sc))
-        help_check.custom_minimum_size.y = 48.0*sc
-        help_check.add_theme_icon_override("unchecked",_tick_icon(false,sc))
-        help_check.add_theme_icon_override("checked",_tick_icon(true,sc))
-        help_check.add_theme_constant_override("h_separation",int(12.0*sc))
+        help_check.custom_minimum_size.y = float(layout.target)
+        help_check.add_theme_icon_override("unchecked", _tick_icon(false, u))
+        help_check.add_theme_icon_override("checked", _tick_icon(true, u))
+        help_check.add_theme_constant_override("h_separation", roundi(10.0 * u))
         stack.add_child(help_check)
-    if kind=="save":
+    elif kind == "save":
+        save_hint = UI.label("Give your circuit a name", "NWMuted", true)
+        stack.add_child(save_hint)
         name_input = LineEdit.new()
-        name_input.text = (last_saved_name.left(37)+" COPY") if STORE.owned_path(last_saved_path) else str(data.get("name","")).left(42)
+        name_input.name = "Circuit name"
+        name_input.text = (last_saved_name.left(37) + " COPY") if STORE.owned_path(last_saved_path) else str(data.get("name", "")).left(42)
         name_input.placeholder_text = "e.g. Welsh Mountain Drift"
         name_input.max_length = 42
-        name_input.custom_minimum_size.y = 48.0*sc
-        name_input.add_theme_font_size_override("font_size",int(21.0*sc))
+        name_input.custom_minimum_size.y = float(layout.target)
         stack.add_child(name_input)
-    var row := HBoxContainer.new()
-    row.add_theme_constant_override("separation",int(11.0*sc))
-    stack.add_child(row)
-    if kind=="help":
-        _modal_button(row,"CLOSE",Callable(self,"_close_help"),sc).grab_focus()
-    elif kind=="save":
-        _modal_button(row,"CANCEL",Callable(self,"_close_dialog"),sc)
-        _modal_button(row,"SAVE",Callable(self,"_confirm_save"),sc)
-        name_input.grab_focus()
     else:
-        _modal_button(row,"CANCEL",Callable(self,"_close_dialog"),sc).grab_focus()
-        _modal_button(row,"CIRCLE",Callable(self,"_choose_circle"),sc)
-        _modal_button(row,"BLANK",Callable(self,"_choose_blank"),sc)
+        stack.add_child(UI.label("Unsaved edits will be replaced", "NWMuted", true))
+    var row := UI.hbox(float(layout.gap))
+    stack.add_child(row)
+    if kind == "help":
+        _dialog_action(row, "CLOSE", _close_help, "NWPrimary").grab_focus()
+    else:
+        _dialog_action(row, "CANCEL", _close_dialog).grab_focus()
+        if kind == "save":
+            _dialog_action(row, "SAVE", _confirm_save, "NWPrimary")
+            name_input.grab_focus()
+        else:
+            _dialog_action(row, "CIRCLE", _choose_circle)
+            _dialog_action(row, "BLANK", _choose_blank)
+
+func _dialog_action(parent: Control, caption: String, callback: Callable, variation: String = "") -> Button:
+    var button := UI.button(caption, callback, workspace_layout, variation)
+    button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(button)
+    return button
 
 func _choose_circle() -> void:
     _close_dialog()
