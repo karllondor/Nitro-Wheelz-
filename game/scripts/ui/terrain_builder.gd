@@ -475,21 +475,22 @@ func _build_ui() -> void:
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
     var status_rect: Rect2
     if mobile:
-        var tools_y: float = bounds.end.y - (4.0 * step + row)
-        var status_h: float = (298.0 if terrain_details_open else 102.0) * ui_unit
+        var tools_y: float = bounds.end.y - (3.0 * step + row)
+        var status_h: float = (170.0 if terrain_details_open else 96.0) * ui_unit
         map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - status_h - top)
         WORK.plate(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout)
         status_rect = Rect2(left, map_rect_build.end.y + 5.0 * ui_unit, width - 214.0 * ui_unit, 94.0 * ui_unit)
         _button(build_box, "HIDE" if terrain_details_open else "DETAILS", "_toggle_details",
             Rect2(bounds.end.x - 210.0 * ui_unit, status_rect.position.y, 200.0 * ui_unit, row), "DETAILS")
         _row(build_box, tool_items.slice(0, 3) + [extra_items[2]], tools_y, row, left, width, "")
-        _row(build_box, tool_items.slice(3), tools_y + step, row, left, width, "")
+        var edit_width := (width - gap) * 0.5 if terrain_details_open else width
+        _row(build_box, tool_items.slice(3), tools_y + step, row, left, edit_width, "")
         _row(build_box, fit_items, tools_y + 2.0 * step, row, left, width, "b_")
-        _row(build_box, extra_items.slice(0, 2), tools_y - step, row, left, width, "")
+        var options_width := (width - gap) * 0.5
+        _row(build_box, extra_items.slice(0, 2), tools_y + step, row, left + width - options_width, options_width, "")
         buttons["EVENT"].visible = terrain_details_open
         buttons["SURFACE"].visible = terrain_details_open
-        _row(build_box, files.slice(0, 3), tools_y + 3.0 * step, row, left, width, "b_")
-        _row(build_box, files.slice(3), tools_y + 4.0 * step, row, left, width, "b_")
+        _row(build_box, files, tools_y + 3.0 * step, row, left, width, "b_")
     else:
         var rail_w: float = 208.0 * ui_unit
         var body_height: float = bounds.end.y - step - top
@@ -523,7 +524,7 @@ func _build_ui() -> void:
     if mobile:
         build_details = UI.label("", "NWSmall", true)
         build_details.name = "Terrain details"
-        WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 108.0 * ui_unit))
+        WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 68.0 * ui_unit))
     else:
         build_details = null
     _sync_map_rect()
@@ -645,7 +646,7 @@ func _status(text: String, ok: bool) -> void:
             desc_label.text = text
     if build_details != null:
         build_details.visible = terrain_details_open
-        build_details.text = "%s  •  SEED %d\n%s  •  %d TILES\nBridges and retaining walls fit automatically." % [
+        build_details.text = "%s  •  SEED %d  •  %s  •  %d TILES\nBridges and retaining walls fit automatically." % [
             str(CAT.info(archetype)["name"]), terrain_seed, topology.to_upper(), grid.tile_count()]
     _refresh_file_actions()
     status_label.add_theme_color_override("font_color",Color(0.55,0.95,0.77) if ok else Color(1.0,0.62,0.45))

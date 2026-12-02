@@ -42,7 +42,7 @@ class MatcherTests(unittest.TestCase):
         # Light text on the dark magenta fill of a selected pause option, inside a crop of its row.
         image = Image.new("RGB", (480, 62), (11, 11, 15))
         draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((8, 8, 140, 40), 8, fill=(78, 10, 44), outline=(255, 70, 160), width=2)
+        draw.rounded_rectangle((8, 8, 140, 40), 8, fill=(81, 60, 43), outline=(255, 70, 160), width=2)
         font = ImageFont.truetype(str(FONT), 16)
         draw.text((74, 24), "AUTO", font=font, fill=(255, 215, 235), anchor="mm")
         draw.text((210, 24), "ON", font=font, fill=(255, 255, 255), anchor="mm")
@@ -72,9 +72,9 @@ class MatcherTests(unittest.TestCase):
 
     def test_selected_option_is_measured_by_its_accent_fill(self):
         image = Image.new("RGB", (300, 60), (11, 11, 15))
-        ImageDraw.Draw(image).rectangle((10, 10, 140, 50), fill=(78, 10, 44))
-        self.assertGreater(qa.pink_fraction(image, (20, 20, 130, 40)), .9)
-        self.assertLess(qa.pink_fraction(image, (160, 20, 290, 40)), .05)
+        ImageDraw.Draw(image).rectangle((10, 10, 140, 50), fill=(81, 60, 43))
+        self.assertGreater(qa.warm_selection_fraction(image, (20, 20, 130, 40)), .9)
+        self.assertLess(qa.warm_selection_fraction(image, (160, 20, 290, 40)), .05)
 
 
 class LayoutMetricTests(unittest.TestCase):
