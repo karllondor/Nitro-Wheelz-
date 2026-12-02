@@ -4,6 +4,24 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · two portrait speed meters
+
+[Analog and digital on the same Shin-Kawa corner](evidence/ui-v2/task-03/meter-options/liczniki-a-b.png) · [Header and bank changes](evidence/ui-v2/task-03/meter-options/panel-i-bank.png) · [Full-size analog](evidence/ui-v2/task-03/meter-options/a-analogowy-1080.png) · [Full-size digital](evidence/ui-v2/task-03/meter-options/b-cyfrowy-1080.png)
+
+Implementation `533c84b467639d84237e412b7f9619a3459bcd38` follows `db042fc6a59c113687a48c520e82aaa2cd7a46a8`. The normal portrait launch uses A, the compact analog speed/angle dial below Camera. B returns the digital speed, reverse indication and drift angle to the former instrument position above the joystick. Its dark radial gradient fades to zero around the outside. A thin line follows the active car’s live engine speed divided by its limiter. The arcade car supplies the same engine simulation used by the audio diagnostics. REAL_POWER_TEST supplies its own drivetrain RPM. With no engine bound, the readout omits the rev line. The comparison frame shows 82 km/h and 26° of drift, with 5,343 / 9,200 rpm and 85 of 147 pixels lit.
+
+Both variants share the revised portrait header. On 720 × 1280, the segmented lap strip is 720 px wide and 6.4 px high. With simulated side insets it uses all 692 safe pixels. The star thresholds and their bank progress bar sit above it. The 19,750 total has 13 px of clear space above the visible digits and 12 px to their right. The white drift points keep their baseline with the smaller orange multiplier. In the reference frame its visible height fell from 38 to 27 px. BANKING, BANKED and the points flight use the same yellow as the earned bank. The full PC/Web HUD on light and dark test frames matched the preceding revision pixel for pixel.
+
+The [runtime record](evidence/ui-v2/task-03/meter-options/runtime.json) covers TOP-DOWN, CHASE and CHASE CLOSE. Both meters passed 15 live layouts and 13 packed race states through drift, banking, loss, reverse, restart, route and Park. The [touch trace](evidence/ui-v2/task-03/meter-options/geometry-and-input.json) matched all 55 approved driving transitions. The two-peer countdown and restart passed. The isolated 90-frame portrait benchmark measured p50/p95 of 140.28/224.48 ms and 159 median draw calls for A and 133.86/181.99 ms and 142 median draw calls for B. These runs used Godot 4.7.2 on software Mesa. Physical phone, controller and two-device LAN acceptance remains with Task 04. Both meter runs emitted the previously recorded audio-resource teardown diagnostics.
+
+To drive either variant on a desktop, launch from repository root. Append `--digital-meter` after `--drive` for B. The review launcher opens Shin-Kawa with portrait input and the normal race loop. The choice lasts for that launch.
+
+```sh
+fixture="$PWD/docs/dev/handoffs/evidence/ui-v2/task-03/meter-options/compare.gd"
+godot --path game --resolution 720x1280 --script "$fixture" -- --drive
+godot --path game --resolution 720x1280 --script "$fixture" -- --drive --digital-meter
+```
+
 ## Owner revision · portrait score and multiplier
 
 The portrait track name, lap value and banked total now use 25% larger type targets in the existing header. The track name stays centred over the timer and the yellow total aligns to the right. On the 720 × 1280 Shin-Kawa frame, the visible lap digits grew from 27 to 33 pixels high, the track name from 11 to 14 and the total from 26 to 33. Font fitting still accommodates long names and large point totals.
