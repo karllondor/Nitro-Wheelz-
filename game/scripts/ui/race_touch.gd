@@ -271,7 +271,7 @@ func _draw() -> void:
     # PAUSE and FINISH have exclusive modal menus in their own CanvasLayers.
 
 func _joystick(centre: Vector2, radius: float) -> void:
-    draw_circle(centre, radius, Color(T.CARBON, 0.73), true, -1.0, true)
+    draw_circle(centre, radius, Color(T.CARBON, 0.32), true, -1.0, true)
     var knob := centre + Vector2(steer * radius * 0.57, 0)
     var rk := radius * 0.36
     draw_circle(knob + Vector2(0, rk*0.08), rk*1.02, Color(0,0,0,0.55), true, -1.0, true)

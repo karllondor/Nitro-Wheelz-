@@ -38,7 +38,12 @@ func run() -> void:
                 verify(Rect2(m.lap).end.x < Rect2(m.name).position.x and Rect2(m.name).end.x < Rect2(m.bank_panel).position.x,"lap / track / bank order")
                 for slot in ["lap","name","chase","bank_panel","stars","lap_time","total","progress"]:
                     verify(Rect2(m.header).encloses(m[slot]),"portrait stat outside shared strip: "+slot)
-                verify(Rect2(m.header_glass) == Rect2(0,0,root.get_visible_rect().size.x,m.header.end.y),"full-width square header")
+                verify(Rect2(m.header_glass).is_equal_approx(Rect2(0,0,root.get_visible_rect().size.x,m.header.end.y)),"full-width square header")
+                verify(is_equal_approx(m.header.size.y,safe.size.x*0.165*0.90),"compact strip height")
+                var original := Style.metrics(root.get_visible_rect().size,"mobile")
+                var space_right: float = safe.end.x-safe.size.x*0.013-m.score.end.x-safe.size.x*0.009
+                var previous_radius := minf(original.gauge_radius,space_right*0.5)
+                verify(is_equal_approx(m.gauge_radius,previous_radius*0.85),"compact analog dial radius")
                 verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
                 verify(Rect2(m.score).position.y < Rect2(m.pause).end.y,"chain unnecessarily pushed down")
             else:
@@ -72,6 +77,18 @@ func run() -> void:
                             verify(safe.has_point(point) and Geometry2D.is_point_in_polygon(point,g.gas_shape), "gas outside safe/active polygon")
                 for part in ["drift","brake","gas"]:
                     verify(not Rect2(m.score).intersects(g[part]), "chain over "+part)
+    var scorer := NitroDriftScorer.new()
+    hud._scorer = scorer
+    scorer.total = 800
+    scorer.chain_points = 9.49
+    hud._shown_chain = scorer.chain_score()
+    verify(hud._portrait_chain_caption(true,false) == "", "duplicate live payout")
+    verify(hud._portrait_chain_caption(true,true) == "BANKING", "duplicate grace-period payout")
+    scorer.multiplier = 1.25
+    hud._shown_combo = scorer.multiplier
+    verify(hud._portrait_chain_caption(true,false) == "12 PTS TO BANK", "unrounded scorer payout")
+    verify(hud._portrait_chain_caption(true,true) == "BANKING  +12", "grace-period payout")
+    verify(hud._portrait_chain_caption(false,false) == "CHAIN ENDED", "stale payout after chain end")
     var safe_area := Rect2(0,48,720,1200)
     var notch := Rect2(315,0,90,48)
     var screen := Vector2(720,1280)

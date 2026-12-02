@@ -16,7 +16,8 @@ func panel(ci: CanvasItem, r: Rect2, u: float, alpha: float = 1.0, pc_card: bool
 
 ## Fit both width and font line height. The baseline uses real Exo 2 metrics.
 static func label(ci: CanvasItem, r: Rect2, caption: String, target: float, colour: Color,
-        align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, bold: bool = true, outline: int = 0) -> void:
+        align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, bold: bool = true, outline: int = 0,
+        shadow_offset: Vector2 = Vector2.ZERO) -> void:
     if r.size.x < 1.0 or r.size.y < 1.0 or caption.is_empty():
         return
     var font: Font = T.FONT_BOLD if bold else T.FONT_SEMI
@@ -25,6 +26,12 @@ static func label(ci: CanvasItem, r: Rect2, caption: String, target: float, colo
     var height := font.get_height(px)
     px = maxi(1, floori(px * minf(1.0, minf(r.size.x / maxf(width, 1.0), r.size.y / maxf(height, 1.0)))))
     var baseline := r.position.y + (r.size.y - font.get_height(px)) * 0.5 + font.get_ascent(px)
+    var origin := Vector2(r.position.x,baseline)
+    if shadow_offset != Vector2.ZERO:
+        var shadow := origin+shadow_offset
+        var spread := maxi(1,roundi(shadow_offset.length()))
+        ci.draw_string_outline(font,shadow,caption,align,r.size.x,px,spread,Color(0.03,0.025,0.05,colour.a*0.44))
+        ci.draw_string(font,shadow,caption,align,r.size.x,px,Color(0.03,0.025,0.05,colour.a*0.67))
     if outline > 0:
-        ci.draw_string_outline(font,Vector2(r.position.x,baseline),caption,align,r.size.x,px,outline,Color(0.055,0.05,0.085,colour.a))
-    ci.draw_string(font, Vector2(r.position.x, baseline), caption, align, r.size.x, px, colour)
+        ci.draw_string_outline(font,origin,caption,align,r.size.x,px,outline,Color(0.055,0.05,0.085,colour.a))
+    ci.draw_string(font, origin, caption, align, r.size.x, px, colour)

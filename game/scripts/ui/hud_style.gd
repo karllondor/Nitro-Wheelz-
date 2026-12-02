@@ -213,7 +213,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
         if obstruction.position.y < safe.position.y and absf(obstruction.end.y-safe.position.y)<w*0.008:
             localized = true
     var top := 0.0 if localized else safe.position.y
-    var h := w*0.165
+    var h := w*0.1485
     var pad := w*0.018
     var iw := right-left-2*pad
     var columns := [Rect2(left+pad,top,iw*0.18,h),Rect2(left+pad+iw*0.205,top,iw*0.35,h),
@@ -262,7 +262,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     var coach_centre := Vector2(maxf(m.gauge_centre.x,left+radius),m.gauge_centre.y+w*0.040)
     m.coach_dial_centre = coach_centre
     m.callout_limit = coach_centre.y-radius-viewport_size.x*0.02
-    radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)
+    radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)*0.85
     m.gauge_radius = radius
     var dial_top := maxf(Rect2(m.camera).end.y,Rect2(m.pause).end.y)+gap
     place_portrait_dial(m,Vector2(right-radius,dial_top+radius))
