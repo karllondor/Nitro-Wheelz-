@@ -31,6 +31,27 @@ func _run() -> void:
     if drift == null or drift.text != "DRIFT NOW" or drift.theme_type_variation != "NWNavPrimary" or not drift.has_focus():
         _fail("DRIFT NOW must be the focused primary (orange) action")
         return
+    var hero = menu.find_child("Hero car", true, false)
+    var down := InputEventScreenTouch.new()
+    down.index = 4
+    down.pressed = true
+    down.position = hero.display.get_global_rect().get_center()
+    hero._input(down)
+    var drag := InputEventScreenDrag.new()
+    drag.index = down.index
+    drag.relative = Vector2(64, 0)
+    var yaw: float = hero.turntable.rotation.y
+    var lens: float = hero.camera.fov
+    hero._input(drag)
+    if is_equal_approx(hero.turntable.rotation.y, yaw) or not is_equal_approx(hero.camera.fov, lens):
+        _fail("Menu car did not rotate at a fixed focal length")
+        return
+    down.pressed = false
+    hero._input(down)
+    await create_timer(0.65).timeout
+    if not is_equal_approx(hero.turntable.rotation.y, yaw):
+        _fail("Menu car did not return to its original angle")
+        return
     # Park stays one click away (bottom card on desktop), next to the real selected car and personal best cards.
     for n in ["PARK","Main car","Main best","PROFILE","DEVELOPER"]:
         if not (menu.find_child(n,true,false) is Button):

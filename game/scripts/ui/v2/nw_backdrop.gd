@@ -100,7 +100,7 @@ func _draw() -> void:
     var mobile: bool = style.begins_with("mobile")
     var full := Rect2(Vector2.ZERO, s)
     match style:
-        "main":
+        "main", "garage":
             _plate_draw(full)
             # nav side and card band stay readable; the hero area keeps the plate's own light
             draw_texture_rect(fade(0.92, 0.0, true), Rect2(0, 0, s.x * 0.50, s.y), false)

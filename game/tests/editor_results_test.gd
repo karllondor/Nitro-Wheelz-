@@ -38,7 +38,7 @@ func _run() -> void:
         return
     for entry in buttons:
         var button := entry as Button
-        if button.is_visible_in_tree() and edit_rect.intersects(button.get_global_rect()):
+        if button.is_visible_in_tree() and not button.has_meta("map_tool") and edit_rect.intersects(button.get_global_rect()):
             _fail("Button " + button.text + " overlaps the edit window")
             return
     var status: Label = editor.find_child("Validation line",true,false) as Label

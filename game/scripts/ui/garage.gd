@@ -23,6 +23,7 @@ const TUNING = preload("res://scripts/ui/v2/creative/tuning_panel.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
 signal portrait_ready(still: Image)
 var loading_portrait_only := false
+var menu_preview_only := false
 var creative_page: String = ""
 var tuning_category: String = "differential"
 var creative_inspector: Label
@@ -107,14 +108,22 @@ func _ready() -> void:
     # No MSAA here: multisampled SubViewports render black on some Android
     # GL Compatibility drivers (garage showed an empty card on device).
     display.add_child(preview)
-    _build_ui(display)   # the preview must be in the tree before the car is framed
+    if menu_preview_only:
+        mouse_filter = Control.MOUSE_FILTER_IGNORE
+        display.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _add_floor_reflection(self)
+        add_child(display)
+        display.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    else:
+        _build_ui(display)
     _build_studio()
     _build_turntable()
     if preview.transparent_bg:
         _build_reflection()
     _spawn_car()
     display.resized.connect(_on_display_resized)
-    get_viewport().size_changed.connect(_queue_relayout)
+    if not menu_preview_only:
+        get_viewport().size_changed.connect(_queue_relayout)
     visibility_changed.connect(_on_visibility)
 
 ## Hidden (e.g. covered by a scene that keeps it alive): the one preview viewport stops rendering.
@@ -122,7 +131,8 @@ func _on_visibility() -> void:
     if not is_visible_in_tree():
         _reset_preview_pose()
     if preview != null:
-        preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+        var visible_mode := SubViewport.UPDATE_ONCE if menu_preview_only else SubViewport.UPDATE_ALWAYS
+        preview.render_target_update_mode = visible_mode if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
     if _reflection_view != null:
         _reflection_view.render_target_update_mode = SubViewport.UPDATE_ONCE if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
@@ -150,6 +160,24 @@ func _on_display_resized() -> void:
     if camera != null and car != null and is_inside_tree():
         _fit_preview.call_deferred()
 
+func _add_floor_reflection(parent: Control) -> void:
+    _floor_surface = TextureRect.new()
+    _floor_surface.name = "Wet floor reflection"
+    _floor_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    _floor_surface.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+    parent.add_child(_floor_surface)
+    _floor_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    if _reflection_view != null:
+        _floor_surface.texture = _reflection_view.get_texture()
+        _floor_surface.material = _reflection_material
+
+func _place_garage_floor() -> void:
+    if compact or not is_instance_valid(_layout_root) or not is_instance_valid(display) or not display.is_inside_tree():
+        return
+    var backdrop: NWBackdrop = _layout_root.get_child(0)
+    backdrop.plate_area = Rect2(0, 0, backdrop.size.x, display.get_global_rect().end.y + 16 * ui_unit)
+    backdrop.queue_redraw()
+
 func _build_ui(preview_display: SubViewportContainer) -> void:
     L = T.layout(get_viewport())
     compact = not bool(L.mobile)
@@ -176,8 +204,8 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(root)
     _layout_root = root
-    var backdrop_style: String = "garage" if compact else ("mobile" if creative_page == "" else "mobile_plain")
-    root.add_child(BACKDROP.new(backdrop_style))
+    var backdrop := BACKDROP.new("garage" if compact else "mobile")
+    root.add_child(backdrop)
     var margin := MarginContainer.new()
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
@@ -209,42 +237,15 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     version_label.name = "Garage version"
     var card := PanelContainer.new()
     card.name = "Preview card"
-    card.theme_type_variation = "NWInset"
+    card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
     card.size_flags_vertical = Control.SIZE_EXPAND_FILL
     card.custom_minimum_size = Vector2(240.0*u,(200.0 if compact else 470.0)*u)
     preview_display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     preview_display.size_flags_vertical = Control.SIZE_EXPAND_FILL
     if BACKDROP.plate() != null:
-        # the approved empty garage plate behind the live car (cover crop on its floor), with a light carbon shade so the
-        # car and its contact shadow read first; static texture, no 3D cost
-        var plate_clip := Control.new()
-        plate_clip.name = "Preview plate"
-        plate_clip.clip_contents = true
-        plate_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        var plate := TextureRect.new()
-        plate.texture = BACKDROP.plate()
-        plate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-        plate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-        plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        plate_clip.add_child(plate)
-        var shade := TextureRect.new()
-        shade.texture = BACKDROP.fade(0.55,0.15,false)
-        shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-        shade.stretch_mode = TextureRect.STRETCH_SCALE
-        shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        plate_clip.add_child(shade)
-        _floor_surface = TextureRect.new()
-        _floor_surface.name = "Wet floor reflection"
-        _floor_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
-        _floor_surface.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-        _floor_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-        plate_clip.add_child(_floor_surface)
-        if _reflection_view != null:
-            _floor_surface.texture = _reflection_view.get_texture()
-            _floor_surface.material = _reflection_material
-        card.add_child(plate_clip)
+        _add_floor_reflection(card)
+    if not preview_display.item_rect_changed.is_connected(_place_garage_floor):
+        preview_display.item_rect_changed.connect(_place_garage_floor, CONNECT_DEFERRED)
     card.add_child(preview_display)
     display = preview_display
     info_label = UI.label("","NWSmall",true)
@@ -882,7 +883,7 @@ func _fit_preview() -> void:
             var p: Vector3 = view * (orbit * point)
             var depth: float = maxf(-p.z, 0.1)
             need = maxf(need, maxf(absf(p.x), absf(p.y) * aspect) / depth)
-    camera.fov = rad_to_deg(2.0 * atan(need / GARAGE_FILL))
+    camera.fov = rad_to_deg(2.0 * atan(need / (0.94 if menu_preview_only else GARAGE_FILL)))
     _fit_reflection()
 
 func _build_turntable() -> void:
@@ -956,6 +957,8 @@ func _fit_reflection() -> void:
     _refresh_reflection()
 
 func _refresh_reflection() -> void:
+    if menu_preview_only and is_visible_in_tree():
+        preview.render_target_update_mode = SubViewport.UPDATE_ONCE
     if _reflection_view != null and is_visible_in_tree():
         _reflection_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
@@ -1205,6 +1208,8 @@ func _spawn_car() -> void:
     _queue_portrait()
 
 func _queue_portrait() -> void:
+    if menu_preview_only:
+        return
     var key := PORTRAIT.identity(active_variant)
     if DisplayServer.get_name() == "headless":
         return

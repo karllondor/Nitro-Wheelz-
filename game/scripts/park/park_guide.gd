@@ -11,6 +11,9 @@ const LAYOUT = preload("res://scripts/park/park_layout.gd")
 const TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 
+var _guide_face: StyleBox
+var _face_unit := -1.0
+
 var tutorial: NitroParkTutorial = null
 var touch: NitroRaceTouch = null
 var controller: Node = null                 # NitroParkController (skip / ghost callbacks)
@@ -97,6 +100,9 @@ func _draw() -> void:
     var s: Vector2 = get_viewport_rect().size
     var m: Dictionary = STYLE.metrics(s)
     var u: float = float(m["unit"])
+    if not is_equal_approx(_face_unit, u):
+        _face_unit = u
+        _guide_face = NWTheme.card_box(u, false)
     if tutorial.phase == "welcome":
         _draw_welcome(s,u)
         return
@@ -127,7 +133,7 @@ func _fit_lines(txt: String, base: float, width: float, lines: int) -> float:
 
 func _draw_card(m: Dictionary, u: float) -> void:
     var r: Rect2 = m["header"]
-    STYLE.panel(self,r,u,18.0,0.0,true,1.0)
+    draw_style_box(_guide_face,r)
     var dead: Rect2 = m["dead"]
     var top: float = r.position.y+r.size.y*0.06
     if bool(m["portrait"]) and dead.intersects(r):
@@ -138,12 +144,12 @@ func _draw_card(m: Dictionary, u: float) -> void:
     # lesson number + title only: the instruction itself is the big banner below (readable on a phone)
     var title: String = "%d/%d  %s" % [tutorial.lesson_index+1,TUTORIAL.LESSONS.size(),tutorial.title_text()]
     var title_px: float = r.size.y*0.36
-    STYLE.text(self,Vector2(left,top+title_px*1.05),title,STYLE.fit_size(title,title_px,avail),STYLE.PINK,HORIZONTAL_ALIGNMENT_LEFT,-1.0,true)
+    STYLE.text(self,Vector2(left,top+title_px*1.05),title,STYLE.fit_size(title,title_px,avail),NWTokens.REWARD,HORIZONTAL_ALIGNMENT_LEFT,-1.0,true)
     # progress bar along the bottom of the card
     var bar := Rect2(r.position.x+pad,r.end.y-r.size.y*0.16,r.size.x-pad*2.0,maxf(4.0,r.size.y*0.07))
     draw_rect(bar,Color(1,1,1,0.12),true)
     var prog: float = 1.0 if tutorial.phase == "success" else tutorial.progress()
-    draw_rect(Rect2(bar.position,Vector2(bar.size.x*prog,bar.size.y)),STYLE.PINK.lerp(Color.WHITE,0.25),true)
+    draw_rect(Rect2(bar.position,Vector2(bar.size.x*prog,bar.size.y)),NWTokens.REWARD.lerp(Color.WHITE,0.25),true)
     _draw_actions(m,u)
 
 ## SKIP / GHOST / REPEAT as a row of big touch buttons under the card, left of the
@@ -171,7 +177,7 @@ func _has_demo(l: Dictionary) -> bool:
     return str(l["kind"]) in ["donut","eight","route"]
 
 func _button(rect: Rect2, label: String, enabled: bool, u: float) -> void:
-    STYLE.panel(self,rect,u,12.0,0.0,enabled,0.8)
+    draw_style_box(_guide_face,rect)
     var size: float = STYLE.fit_size(label,rect.size.y*0.46,rect.size.x*0.86)
     STYLE.text(self,Vector2(rect.position.x,rect.position.y+rect.size.y*0.66),label,size,
         STYLE.WHITE if enabled else STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,true)
@@ -247,7 +253,7 @@ func _draw_coach(s: Vector2, m: Dictionary, u: float) -> void:
     var rows: Array = _coach_rows()
     var pad: float = s.x*0.04
     var top: float = maxf(_actions_bottom,m["header"].end.y)+12.0*u
-    var big: float = s.x*0.068
+    var big: float = minf(s.x*0.055, s.y*0.052)
     var width: float = s.x-pad*2.0
     # measure: every row on one line (a long prompt may take two)
     var sizes: Array = []
@@ -341,10 +347,10 @@ func _draw_overlay(s: Vector2, u: float) -> void:
     var l: Dictionary = tutorial.lesson()
     var title: String = "%d/%d  %s" % [tutorial.lesson_index+1,TUTORIAL.LESSONS.size(),tutorial.title_text()]
     var ts: float = STYLE.fit_size(title,52.0*u,s.x*0.9)
-    STYLE.text(self,Vector2(s.x*0.05,s.y*0.12),title,ts,STYLE.PINK,HORIZONTAL_ALIGNMENT_CENTER,s.x*0.9,true)
+    STYLE.text(self,Vector2(s.x*0.05,s.y*0.12),title,ts,NWTokens.REWARD,HORIZONTAL_ALIGNMENT_CENTER,s.x*0.9,true)
     var side: float = minf(s.x*0.86,s.y*0.5)
     var box := Rect2((s.x-side)*0.5,s.y*0.17,side,side)
-    STYLE.panel(self,box,u,20.0,0.0,true,0.8)
+    draw_style_box(_guide_face,box)
     _schematic(l,box.grow(-side*0.06),u)
     var prompt: String = tutorial.prompt_text()
     var px: float = _fit_lines(prompt,36.0*u,s.x*0.86,3)
@@ -357,18 +363,25 @@ func _draw_overlay(s: Vector2, u: float) -> void:
 ## Full-size first card: what the controls are (labels over the REAL touch targets) and how the
 ## lessons work. The car stands still; a tap (or 14 s) starts lesson 1.
 func _draw_welcome(s: Vector2, u: float) -> void:
-    draw_rect(Rect2(Vector2.ZERO,s),Color(0.004,0.005,0.012,0.88),true)
-    var title: String = TUTORIAL.txt(TUTORIAL.WELCOME_TITLE)
-    var ts: float = STYLE.fit_size(title,s.x*0.075,s.x*0.9)
-    STYLE.text(self,Vector2(s.x*0.05,s.y*0.10),title,ts,STYLE.PINK,HORIZONTAL_ALIGNMENT_CENTER,s.x*0.9,true)
-    var body: String = TUTORIAL.txt(TUTORIAL.WELCOME_BODY)
-    var bs: float = _fit_lines(body,s.x*0.048,s.x*0.86,3)
-    _wrapped(Vector2(s.x*0.07,s.y*0.16),body,bs,s.x*0.86,STYLE.WHITE,3,HORIZONTAL_ALIGNMENT_CENTER)
+    draw_rect(Rect2(Vector2.ZERO,s), Color(NWTokens.CARBON, 0.70))
+    var width := minf(s.x * 0.91, s.y * 0.95)
+    var unit := minf(width / 600.0, s.y / 760.0)
+    var card := Rect2((s.x - width) * 0.5, s.y * 0.055, width, 206 * unit)
+    draw_style_box(_guide_face, card)
+    var x := card.position.x + 24 * unit
+    var y := card.position.y
+    var inner := width - 48 * unit
+    STYLE.text(self, Vector2(x, y + 31*unit), "DRIFT SCHOOL   /   CONTROLS", 17*unit, NWTokens.REWARD)
+    var title := TUTORIAL.txt(TUTORIAL.WELCOME_TITLE)
+    STYLE.text(self, Vector2(x, y + 82*unit), title, STYLE.fit_size(title, 43*unit, inner), NWTokens.TEXT)
+    _wrapped(Vector2(x, y + 119*unit), TUTORIAL.txt(TUTORIAL.WELCOME_BODY), 20*unit, inner, NWTokens.MUTED, 2)
+    draw_line(Vector2(x, y + 162*unit), Vector2(x + inner, y + 162*unit), NWTokens.BORDER, unit)
+    var action := "TAP TO START" if s.y >= s.x else "CLICK TO START"
+    STYLE.text(self, Vector2(x, y + 190*unit), action, 19*unit, NWTokens.REWARD)
     if touch != null:
         var geo: Dictionary = touch._layout()
-        var pulse: float = 0.55+0.45*sin(_clock*4.0)
-        var col := Color(1.0,0.92,0.35,0.6+0.4*pulse)
-        var w: float = 4.0*u
+        var col := Color(NWTokens.REWARD, 0.78)
+        var w: float = 2.0*u
         var lab: Dictionary = TUTORIAL.WELCOME_LABELS
         var c: Vector2 = geo["joystick_center"]
         var radius: float = float(geo["joystick_radius"])
@@ -383,19 +396,14 @@ func _draw_welcome(s: Vector2, u: float) -> void:
         var drift: Rect2 = geo["drift"]
         draw_rect(drift.grow(5.0*u),col,false,w)
         _label(TUTORIAL.txt(lab["drift"]),Vector2(drift.get_center().x,drift.position.y-s.y*0.03),s,u)
-    var tap: String = TUTORIAL.txt(TUTORIAL.TAP_TEXT)
-    var blink: float = 0.55+0.45*sin(_clock*4.0)
-    STYLE.text(self,Vector2(s.x*0.05,s.y*0.30),tap,STYLE.fit_size(tap,s.x*0.075,s.x*0.9),
-        Color(1,1,1,blink),HORIZONTAL_ALIGNMENT_CENTER,s.x*0.9,true)
 
 ## A readable label plate centred on `at`, kept inside the screen.
 func _label(text: String, at: Vector2, s: Vector2, u: float) -> void:
-    var size: float = STYLE.fit_size(text,s.x*0.048,s.x*0.34)
+    var size: float = STYLE.fit_size(text,minf(s.x*0.033,s.y*0.032),s.x*0.30)
     var w: float = STYLE.text_width(text,size)+size*1.2
     var x: float = clampf(at.x-w*0.5,s.x*0.02,s.x*0.98-w)
     var plate := Rect2(x,at.y-size*1.05,w,size*1.5)
-    draw_rect(plate,Color(0.01,0.012,0.03,0.90),true)
-    draw_rect(plate,Color(1.0,0.92,0.35,0.9),false,2.0*u)
+    draw_style_box(_guide_face,plate)
     STYLE.text(self,Vector2(x,at.y),text,size,STYLE.WHITE,HORIZONTAL_ALIGNMENT_CENTER,w,true)
 
 func _schematic(l: Dictionary, area: Rect2, u: float) -> void:

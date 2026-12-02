@@ -52,6 +52,9 @@ func _check_editor_buttons(branch: Control, map: Rect2, unit: float) -> void:
         var rect := button.get_global_rect()
         _check(viewport.grow(1.0).encloses(rect), "%s outside viewport: %s" % [button.name, rect])
         _check(rect.size.y >= unit - 1.0, "%s measured below touch target" % button.name)
+        if button.has_meta("map_tool"):
+            _check(map.encloses(rect), "%s escapes the map" % button.name)
+            continue
         _check(not map.intersects(rect), "%s covers the map" % button.name)
 
 func _node_editor() -> void:
@@ -66,6 +69,7 @@ func _node_editor() -> void:
     _check_editor_buttons(node.workspace, node.canvas, float(node.workspace_layout.target))
     _check(node.workspace.get_node("Save as").is_visible_in_tree() and node.workspace.get_node("Set start").is_visible_in_tree(),
         "Node editor must expose its tools on entry")
+    print("Node editable area ", node.canvas.get_area() / root.get_visible_rect().get_area())
     var point: Vector2 = node._screen_point(node._node_position(0))
     var outside: Vector2 = node.workspace.get_node("BACK").get_global_rect().get_center()
     _touch(node, "_input", 1, point, true)
@@ -76,10 +80,20 @@ func _node_editor() -> void:
     _check(node.touches.is_empty() and node.pointer == -999, "Node Editor modal retained a map pointer")
     node._close_dialog()
     await _capture("node-valid")
-    if node.workspace_layout.mobile:
-        (node.workspace.get_node("Node properties") as Button).pressed.emit()
-        await _frame()
-        _check_editor_buttons(node.workspace, node.canvas, float(node.workspace_layout.target))
+    var original: Dictionary = node.data.duplicate(true)
+    node.workspace.get_node("CLEAR").pressed.emit()
+    var clear_modal: NitroMobileModal = node.get_node("Track file dialog")
+    clear_modal.get_ok_button().pressed.emit()
+    await _frame()
+    _check(node._point_count() == 0, "Clear did not empty the draft")
+    node._undo()
+    _check(node.data == original, "Undo did not restore node geometry")
+    node._redo()
+    _check(node._point_count() == 0, "Redo did not restore the blank draft")
+    node._undo()
+    node._reverse()
+    _check(node.redo_stack.is_empty(), "New edit kept obsolete redo history")
+    _check(not node._map_input_at(node.map_tools[0].get_global_rect().get_center()), "Fit handled as a map edit")
     node._start_new_blank()
     for button in node.file_actions:
         _check(button.disabled and not button.tooltip_text.is_empty(), "invalid map allows " + button.text)
@@ -130,6 +144,7 @@ func _terrain_builder() -> void:
     (terrain.buttons["DRAW ROAD ▶"] as Button).pressed.emit()
     await _frame()
     _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
+    print("Terrain editable area ", terrain.map_rect.get_area() / root.get_visible_rect().get_area())
     _check(terrain.buttons["b_SAVE"].is_visible_in_tree() and terrain.buttons["b_OPEN"].is_visible_in_tree(),
         "Terrain editor must expose its tools on entry")
     var drive: Button = terrain.buttons["b_DRIVE"]
@@ -156,11 +171,12 @@ func _terrain_builder() -> void:
         terrain._after_edit()
         await _frame()
         _check(not drive.disabled, "valid terrain route disables Drive: " + terrain.status_label.text)
+        await _capture("terrain-route")
         if terrain.workspace_layout.mobile:
             (terrain.buttons["DETAILS"] as Button).pressed.emit()
             await _frame()
             _check_editor_buttons(terrain.build_box, terrain.map_rect, float(terrain.workspace_layout.target))
-        await _capture("terrain-route")
+            await _capture("terrain-details")
     terrain.queue_free()
     await _frame()
 

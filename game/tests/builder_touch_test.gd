@@ -63,8 +63,10 @@ func _checks(b: Node) -> String:
     var move_btn: Button = b.buttons["MOVE"]
     var draw_btn: Button = b.buttons["DRAW"]
     var p := Vector2(mr.position.x + mr.size.x * 0.20, mr.end.y - 8.0)
-    if mr.intersects(draw_btn.get_global_rect()) or mr.intersects(move_btn.get_global_rect()):
-        return "The controls cover the terrain canvas"
+    if mr.intersects(draw_btn.get_global_rect()) or not mr.encloses(move_btn.get_global_rect()):
+        return "Draw must stay in the dock and Move must stay inside the map"
+    if b._map_input_at(move_btn.get_global_rect().get_center()):
+        return "The hand button passed its press through to the terrain"
     if not mr.has_point(p):
         return "Test point %s does not reach the canvas near the lower edge" % str(p)
     var diag: NitroTouchDiag = DIAG.new()

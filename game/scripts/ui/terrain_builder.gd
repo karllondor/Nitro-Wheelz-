@@ -109,7 +109,7 @@ var buttons: Dictionary = {}
 var workspace_layout: Dictionary
 var landscape_buttons: Rect2
 var build_details: Label
-var terrain_details_open: bool = true
+var terrain_details_open: bool = false
 var _file_gate: String = ""
 var _last_fog: float = -1.0
 var pending_panel: Panel
@@ -399,8 +399,16 @@ func _drape(st: SurfaceTool, a: Vector2, b: Vector2, width: float) -> void:
 
 # --------------------------------------------------------------------- ui
 
+const TOOL_ICONS := {
+    "↶ UNDO": preload("res://assets/ui/v2/tools/undo.svg"),
+    "REDO": preload("res://assets/ui/v2/tools/redo.svg"),
+    "CLEAR": preload("res://assets/ui/v2/tools/clear.svg"),
+    "FIT": preload("res://assets/ui/v2/tools/fit.svg"),
+    "MOVE": preload("res://assets/ui/v2/tools/pan.svg"),
+}
+
 func _build_ui() -> void:
-    workspace_layout = T.layout(get_viewport())
+    workspace_layout = WORK.editor_layout(get_viewport())
     var layout := workspace_layout
     ui_unit = layout.u
     var mobile: bool = layout.mobile
@@ -414,12 +422,12 @@ func _build_ui() -> void:
     layer.add_child(ui_root)
     ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var bounds: Rect2 = WORK.edit_bounds(layout)
-    var gap: float = 4.0 * ui_unit if mobile else layout.gap
+    var gap: float = (4.0 if mobile else 5.0) * ui_unit
     var row: float = layout.target
     var step: float = row + gap
-    var header_height: float = (96.0 if mobile else 72.0) * ui_unit
+    var header_height: float = (70.0 if mobile else 52.0) * ui_unit
     header_rect = Rect2(bounds.position, Vector2(bounds.size.x, header_height))
-    WORK.plate(ui_root, header_rect, layout)
+    WORK.dock(ui_root, header_rect, layout, true)
     WORK.title(ui_root, Rect2(bounds.position + Vector2(8, 3) * ui_unit,
         Vector2(bounds.size.x - 140.0 * ui_unit, header_height)), layout, "TERRAIN BUILDER")
     var header_button_y: float = header_rect.position.y + (header_height - row) * 0.5
@@ -433,7 +441,7 @@ func _build_ui() -> void:
     setup_box.name = "Setup"
     setup_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui_root.add_child(setup_box)
-    WORK.plate(setup_box, Rect2(bounds.position.x, setup_y, bounds.size.x, bounds.end.y - setup_y), layout)
+    WORK.dock(setup_box, Rect2(bounds.position.x, setup_y, bounds.size.x, bounds.end.y - setup_y), layout, false)
     var inset: float = 10.0 * ui_unit
     var left: float = bounds.position.x + inset
     var width: float = bounds.size.x - 2.0 * inset
@@ -467,59 +475,51 @@ func _build_ui() -> void:
     build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui_root.add_child(build_box)
 
-    var tool_items: Array = [["DRAW","_set_draw",null],["ERASE","_set_erase",null],["MOVE","_toggle_pan",null],
-        ["↶ UNDO","_undo",null],["CLEAR","_clear",null]]
-    var fit_items: Array = [["LOOP","_toggle_topology",null],["CLOSE","_close_loop",null],["AUTO","_auto",null],["VIEW","_cycle_view",null]]
-    var extra_items: Array = [["EVENT","_cycle_event",null],["SURFACE","_toggle_surface",null],["FIT","_fit",null]]
+    var tool_items := [["DRAW","_set_draw",null], ["ERASE","_set_erase",null], ["↶ UNDO","_undo",null],
+        ["REDO","_redo",null], ["CLEAR","_clear",null]]
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
-    var status_rect: Rect2
-    if mobile:
-        var tools_y: float = bounds.end.y - (3.0 * step + row)
-        var status_h: float = (170.0 if terrain_details_open else 96.0) * ui_unit
-        map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - status_h - top)
-        WORK.plate(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout)
-        status_rect = Rect2(left, map_rect_build.end.y + 5.0 * ui_unit, width - 214.0 * ui_unit, 94.0 * ui_unit)
-        _button(build_box, "HIDE" if terrain_details_open else "DETAILS", "_toggle_details",
-            Rect2(bounds.end.x - 210.0 * ui_unit, status_rect.position.y, 200.0 * ui_unit, row), "DETAILS")
-        _row(build_box, tool_items.slice(0, 3) + [extra_items[2]], tools_y, row, left, width, "")
-        var edit_width := (width - gap) * 0.5 if terrain_details_open else width
-        _row(build_box, tool_items.slice(3), tools_y + step, row, left, edit_width, "")
-        _row(build_box, fit_items, tools_y + 2.0 * step, row, left, width, "b_")
-        var options_width := (width - gap) * 0.5
-        _row(build_box, extra_items.slice(0, 2), tools_y + step, row, left + width - options_width, options_width, "")
-        buttons["EVENT"].visible = terrain_details_open
-        buttons["SURFACE"].visible = terrain_details_open
-        _row(build_box, files, tools_y + 3.0 * step, row, left, width, "b_")
-    else:
-        var rail_w: float = 208.0 * ui_unit
-        var body_height: float = bounds.end.y - step - top
-        var rail := Rect2(bounds.position.x, top, rail_w, body_height)
-        var right := Rect2(bounds.end.x - rail_w, top, rail_w, body_height)
-        map_rect_build = Rect2(rail.end.x + gap, top, right.position.x - rail.end.x - 2.0 * gap, body_height)
-        WORK.plate(build_box, rail, layout)
-        WORK.plate(build_box, right, layout, T.ACTION)
-        WORK.place(build_box, UI.label("ROAD TOOLS", "NWKicker"), Rect2(rail.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
-        var rail_y: float = top + 42.0 * ui_unit
-        for i in range(3):
-            _row(build_box, [tool_items[i]], rail_y + i * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
-        _row(build_box, tool_items.slice(3), rail_y + 3.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
-        WORK.place(build_box, UI.label("ROAD PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
-        for i in range(extra_items.size()):
-            _row(build_box, [extra_items[i]], rail_y + i * step, row, right.position.x + inset, rail_w - 2.0 * inset, "")
-        _row(build_box, [fit_items[0]], rail_y + 3.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        _row(build_box, [fit_items[1]], rail_y + 4.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        _row(build_box, fit_items.slice(2), rail_y + 5.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
-        status_rect = Rect2(right.position.x + inset, rail_y + 6.0 * step, rail_w - 2.0 * inset, 106.0 * ui_unit)
-        _row(build_box, files, bounds.end.y - row, row, bounds.position.x, bounds.size.x, "b_")
+    var tools_y: float = bounds.end.y - (2.0 * step + row)
+    var info_height := 36.0 * ui_unit if mobile else gap
+    if terrain_details_open:
+        info_height += step + (72.0 * ui_unit if mobile else 0)
+    map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - info_height - top)
+    WORK.dock(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout, false)
+    var status_rect := Rect2(left, map_rect_build.end.y, width, 36.0 * ui_unit)
+    if not mobile:
+        var status_width := minf(width * 0.32, 350 * ui_unit)
+        status_rect = Rect2(left, map_rect_build.end.y, status_width - inset, 2 * step + row)
+        left += status_width
+        width -= status_width
+    _row(build_box, tool_items, tools_y, row, left, width, "")
+    var options := Rect2(left, tools_y + step, width, row)
+    var mode_cell := WORK.cell(options, gap, 5, 0)
+    _button(build_box, "EVENT", "_cycle_event", mode_cell, "EVENT")
+    _button(build_box, "ROAD", "_toggle_topology", WORK.cell(options, gap, 5, 1), "b_LOOP")
+    _button(build_box, "AUTO", "_auto", WORK.cell(options, gap, 5, 2), "b_AUTO")
+    _button(build_box, "VIEW", "_cycle_view", WORK.cell(options, gap, 5, 3), "b_VIEW")
+    _button(build_box, "LESS" if terrain_details_open else "DETAILS", "_toggle_details", WORK.cell(options, gap, 5, 4), "DETAILS")
+    var extra := Rect2(left, tools_y - step, width, row)
+    _button(build_box, "CLOSE LOOP", "_close_loop", WORK.cell(extra, gap, 2, 0), "b_CLOSE").visible = terrain_details_open
+    _button(build_box, "SURFACE", "_toggle_surface", WORK.cell(extra, gap, 2, 1), "SURFACE").visible = terrain_details_open
+    _row(build_box, files, tools_y + 2.0 * step, row, left, width, "b_")
+    var floating := Rect2(map_rect_build.end - Vector2(row + gap, row + gap), Vector2(row, row))
+    _button(build_box, "FIT", "_fit", floating, "FIT").set_meta("map_tool", true)
+    floating.position.y -= step
+    _button(build_box, "MOVE", "_toggle_pan", floating, "MOVE").set_meta("map_tool", true)
+    for key in TOOL_ICONS:
+        WORK.tool_icon(buttons[key], TOOL_ICONS[key], str(key).trim_prefix("↶ ").capitalize(), layout)
     title_label = UI.label("", "NWSmall")
     title_label.name = "Title"
     title_label.clip_text = true
     title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    WORK.place(ui_root, title_label, Rect2(header_rect.position + Vector2(208.0, 43.0) * ui_unit,
+    WORK.place(ui_root, title_label, Rect2(header_rect.position + Vector2(8.0 if mobile else 320.0, 38.0 if mobile else 12.0) * ui_unit,
         Vector2(header_rect.size.x - 350.0 * ui_unit, 27.0 * ui_unit)))
     status_label = UI.label("", "NWSmall", true)
     status_label.name = "Status"
+    if mobile:
+        status_label.max_lines_visible = 1
+        status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     WORK.place(build_box, status_label, status_rect)
     if mobile:
         build_details = UI.label("", "NWSmall", true)
@@ -619,13 +619,13 @@ func _refresh_titles() -> void:
         gen.text = "NEW LANDSCAPE" if generated_key == "%s/%d" % [archetype,terrain_seed] else "GENERATE TERRAIN"
         gen.theme_type_variation = "NWPrimary" if is_pending() else ""
     if buttons.has("DRAW"):
-        buttons["SURFACE"].text="ROAD" if road_style=="road" else "RACE TRACK"
+        buttons["SURFACE"].text="ROAD SURFACE" if road_style=="road" else "CIRCUIT SURFACE"
         buttons["EVENT"].text=TRACK.EVENT_LAYOUT.MODES.get(event_mode,"Practice")
         (buttons["DRAW"] as Button).theme_type_variation = "NWSelected" if mode == "draw" and not pan_mode else ""
         if buttons.has("MOVE"):
             (buttons["MOVE"] as Button).theme_type_variation = "NWSelected" if pan_mode else ""
         (buttons["ERASE"] as Button).theme_type_variation = "NWSelected" if mode == "erase" and not pan_mode else ""
-        (buttons["b_LOOP"] as Button).text = "LOOP" if topology == "loop" else "ROUTE"
+        (buttons["b_LOOP"] as Button).text = "TRACK" if topology == "loop" else "ROAD"
         (buttons["b_LOOP"] as Button).theme_type_variation = "NWSelected"
         (buttons["b_CLOSE"] as Button).disabled = topology != "loop"
         var rename: Button = buttons["b_RENAME"]
@@ -654,6 +654,8 @@ func _status(text: String, ok: bool) -> void:
 func _refresh_file_actions() -> void:
     if not buttons.has("b_DRIVE"):
         return
+    buttons["↶ UNDO"].disabled = undo_stack.is_empty()
+    buttons["REDO"].disabled = redo_stack.is_empty()
     var reason: String = ""
     if busy_running or stroke_active or adapt_pending:
         reason = "Wait for the road fit to finish."
@@ -937,6 +939,15 @@ func pick(screen: Vector2) -> Vector2i:
 
 # ------------------------------------------------------------------ input
 
+func _map_input_at(point: Vector2) -> bool:
+    if not map_rect.has_point(point):
+        return false
+    for key in ["MOVE", "FIT"]:
+        var tool: Button = buttons.get(key)
+        if tool != null and tool.is_visible_in_tree() and tool.has_meta("map_tool") and tool.get_global_rect().has_point(point):
+            return false
+    return true
+
 func _unhandled_input(event: InputEvent) -> void:
     if dialog != null:
         if event.is_action_pressed("ui_cancel"):
@@ -951,15 +962,15 @@ func _unhandled_input(event: InputEvent) -> void:
     var draw_ok: bool = stage == "build" and not pan_mode and not busy_running
     if event is InputEventScreenTouch:
         var t: InputEventScreenTouch = event
-        _diag("%s #%d %s" % ["down" if t.pressed else "up",t.index,"MAP" if map_rect.has_point(t.position) else "outside map"])
-        if t.pressed and map_rect.has_point(t.position):
+        _diag("%s #%d %s" % ["down" if t.pressed else "up",t.index,"MAP" if _map_input_at(t.position) else "outside map"])
+        if t.pressed and _map_input_at(t.position):
             touches[t.index] = t.position
         else:
             touches.erase(t.index)
-        if t.pressed and map_rect.has_point(t.position) and touches.size() == 2:
+        if t.pressed and _map_input_at(t.position) and touches.size() == 2:
             pan_pointer = -1
             _begin_gesture()
-        elif t.pressed and touches.size() == 1 and not gesture_active and map_rect.has_point(t.position):
+        elif t.pressed and touches.size() == 1 and not gesture_active and _map_input_at(t.position):
             if draw_ok:
                 stroke_pointer = t.index
                 stroke_pos = t.position
@@ -989,7 +1000,7 @@ func _unhandled_input(event: InputEvent) -> void:
         if gesture_active and touches.has(dr.index):
             _update_gesture()
         elif dr.index == stroke_pointer:
-            stroke_pos = dr.position if map_rect.has_point(dr.position) else Vector2(-1, -1)
+            stroke_pos = dr.position if _map_input_at(dr.position) else Vector2(-1, -1)
             if stroke_pos.x >= 0.0:
                 move_stroke(pick(dr.position))
         elif dr.index == pan_pointer:
@@ -999,7 +1010,7 @@ func _unhandled_input(event: InputEvent) -> void:
             orbit_last = dr.position
     elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
         var mb: InputEventMouseButton = event
-        if mb.pressed and not map_rect.has_point(mb.position):
+        if mb.pressed and not _map_input_at(mb.position):
             return
         if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
             zoom_at(mb.position,goal_dist*(0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.18))
@@ -1010,7 +1021,7 @@ func _unhandled_input(event: InputEvent) -> void:
             return
         if mb.button_index != MOUSE_BUTTON_LEFT:
             return
-        if mb.pressed and map_rect.has_point(mb.position):
+        if mb.pressed and _map_input_at(mb.position):
             if draw_ok:
                 stroke_pos = mb.position
                 begin_stroke(pick(mb.position))
@@ -1025,7 +1036,7 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
         var mm: InputEventMouseMotion = event
         if stroke_active and mm.button_mask & MOUSE_BUTTON_MASK_LEFT:
-            stroke_pos = mm.position if map_rect.has_point(mm.position) else Vector2(-1, -1)
+            stroke_pos = mm.position if _map_input_at(mm.position) else Vector2(-1, -1)
             if stroke_pos.x >= 0.0:
                 move_stroke(pick(mm.position))
         elif pan_pointer == 98:
@@ -1272,10 +1283,12 @@ func _push_undo() -> void:
         undo_stack.pop_front()
 
 func _set_draw() -> void:
+    pan_mode = false
     mode = "draw"
     _refresh_titles()
 
 func _set_erase() -> void:
+    pan_mode = false
     mode = "erase"
     _refresh_titles()
 
@@ -1318,6 +1331,7 @@ func _toggle_surface() -> void:
 
 func _toggle_topology() -> void:
     _push_undo()
+    redo_stack.clear()
     topology = "route" if topology == "loop" else "loop"
     road_style="road" if topology=="route" else "circuit"
     if topology == "route":

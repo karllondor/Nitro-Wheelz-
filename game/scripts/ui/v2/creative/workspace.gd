@@ -63,7 +63,33 @@ static func editor_theme(layout: Dictionary) -> Theme:
     return result
 
 static func edit_bounds(layout: Dictionary) -> Rect2:
-    if not layout.mobile:
-        return bounds(layout)
     var safe: Vector4 = layout.safe
     return Rect2(Vector2(safe.x, safe.y), layout.size - Vector2(safe.x + safe.z, safe.y + safe.w))
+
+## Keep the shell flush with the window; safe insets only constrain interactive content.
+static func editor_layout(vp: Viewport) -> Dictionary:
+    var layout := T.layout(vp)
+    layout.target = (54.0 if layout.mobile else 44.0) * layout.u
+    return layout
+
+static func dock(parent: Control, content: Rect2, layout: Dictionary, top: bool) -> void:
+    var face := content
+    if layout.mobile:
+        face.position.x = 0
+        face.end.x = layout.size.x
+        if top:
+            var bottom := face.end.y
+            face.position.y = 0
+            face.end.y = bottom
+        else:
+            face.end.y = layout.size.y
+    plate(parent, face, layout)
+
+static func tool_icon(control: Button, texture: Texture2D, caption: String, layout: Dictionary) -> void:
+    control.text = ""
+    control.icon = texture
+    control.expand_icon = true
+    control.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    control.add_theme_constant_override("icon_max_width", roundi(26 * float(layout.u)))
+    control.tooltip_text = caption
+    control.accessibility_name = caption

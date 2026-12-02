@@ -67,7 +67,6 @@ var page_scroll: NitroTouchScroll
 var footer: HBoxContainer
 var _column: VBoxContainer
 var _top: Control
-var _hero: TextureRect
 var _backdrop: Control
 var _safe: MarginContainer
 var _body: HBoxContainer
@@ -97,12 +96,6 @@ func _ready() -> void:
     _backdrop = BACKDROP.new("main")
     _backdrop.name = "Backdrop"
     add_child(_backdrop)
-    _hero = TextureRect.new()
-    _hero.name = "Hero art"
-    _hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    _hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    _hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    add_child(_hero)
     _safe = MarginContainer.new()
     _safe.name = "Safe area"
     _safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -238,27 +231,6 @@ func _apply_page_layout(which: String) -> void:
     bd.plate_focus = Vector2(0.57, 0.62) if compact else Vector2(0.55, 0.65)
     bd.plate_area = Rect2()
     _backdrop.queue_redraw()
-    _place_hero(which)
-
-## Hero placement (owner polish 2026-12-01): the selected car's still (rendered from its in-game model with its own
-## contact shadow and a restrained reflection, assets/ui/v2/hero) stands on the floor of the approved garage plate:
-## its body box (hero_boxes.json) is scaled to the plate and its tyre line put on the plate floor, then kept inside
-## the stage right of the navigation, under the header and above the cards (every window shape).
-func _place_hero(which: String) -> void:
-    _hero.visible = which == "main" and compact
-    if not _hero.visible:
-        return
-    var car: String = CARS.selected()
-    _hero.texture = DATA.car_hero(car)
-    var s: Vector2 = L.size
-    var u: float = ui_unit
-    var stage_l: float = float(L.margin_l)+450.0*u
-    var stage_t: float = float(L.margin_t)+86.0*u
-    var stage := Rect2(stage_l,stage_t,s.x-float(L.margin_r)-stage_l,s.y-float(L.margin_b)-150.0*u-stage_t)
-    var ground: Vector2 = stage.position + stage.size * Vector2(0.54, 0.92)
-    var r: Rect2 = BACKDROP.hero_rect(DATA.car_box(car),ground,stage.size.x * 0.92,stage)
-    _hero.position = r.position
-    _hero.size = r.size
 
 func _clear_page() -> void:
     for holder in [page,footer,_top]:
@@ -339,7 +311,6 @@ func show_page(which: String) -> void:
         "elev": _elevation_page()
         _:
             page_name = "main"
-            _place_hero("main")
             _main_page()
     if compact and footer.get_child_count() > 0:
         var sp: Control = UI.spacer(false)
@@ -398,10 +369,10 @@ func _leave_player_card() -> void:
 const MAIN_PADDOCK = preload("res://assets/ui/v2/menu_art/dusk-paddock.jpg")
 const MAIN_ILLUSTRATIONS := [
     preload("res://assets/ui/v2/menu_art/drift.webp"),
-    preload("res://assets/ui/v2/menu_art/tracks.webp"),
-    preload("res://assets/ui/v2/menu_art/garage.webp"),
     preload("res://assets/ui/v2/menu_art/people.webp"),
+    preload("res://assets/ui/v2/menu_art/garage.webp"),
     preload("res://assets/ui/v2/menu_art/builder.webp"),
+    preload("res://assets/ui/v2/menu_art/tracks.webp"),
     preload("res://assets/ui/v2/menu_art/settings.webp"),
 ]
 
@@ -447,7 +418,9 @@ func _main_desktop() -> void:
     right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     right.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_child(right)
-    right.add_child(UI.spacer())
+    var stage := UI.spacer()
+    right.add_child(stage)
+    _add_menu_car(stage)
     var cards := UI.hbox(16.0*u,"Main cards")
     cards.custom_minimum_size.y = 150.0*u
     right.add_child(cards)
@@ -470,14 +443,8 @@ func _main_mobile() -> void:
     stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
     stage.clip_contents = true
     page.add_child(stage)
-    var hero := TextureRect.new()
-    hero.name = "Hero car"
-    hero.texture = DATA.car_hero(CARS.selected())
-    hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    hero.stretch_mode = TextureRect.STRETCH_SCALE
-    hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    stage.add_child(hero)
-    stage.resized.connect(_place_mobile_hero.bind(stage, hero))
+    _add_menu_car(stage)
+    stage.item_rect_changed.connect(_place_mobile_hero, CONNECT_DEFERRED)
 
     var inset := MarginContainer.new()
     inset.name = "Portrait menu gutters"
@@ -488,15 +455,17 @@ func _main_mobile() -> void:
     inset.add_child(nav)
     _add_main_navigation(nav)
 
-func _place_mobile_hero(stage: Control, hero: TextureRect) -> void:
-    if not is_instance_valid(stage) or not is_instance_valid(hero):
+func _add_menu_car(stage: Control) -> void:
+    var hero = load("res://scripts/ui/garage.gd").new()
+    hero.name = "Hero car"
+    hero.menu_preview_only = true
+    stage.add_child(hero)
+    hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+func _place_mobile_hero() -> void:
+    var stage: Control = page.find_child("Hero stage", true, false)
+    if stage == null:
         return
-    var sz: Vector2 = stage.size
-    var area := Rect2(sz.x * 0.025, sz.y * 0.06, sz.x * 0.95, sz.y * 0.90)
-    var ground: Vector2 = area.position + area.size * Vector2(0.50, 0.80)
-    var car_rect: Rect2 = BACKDROP.hero_rect(DATA.car_box(CARS.selected()), ground, sz.x * 0.92, area)
-    hero.position = car_rect.position
-    hero.size = car_rect.size
     var bd: NWBackdrop = _backdrop as NWBackdrop
     bd.plate_area = Rect2(0.0, 0.0, L.size.x, stage.get_global_rect().end.y + 12.0 * ui_unit)
     bd.queue_redraw()
