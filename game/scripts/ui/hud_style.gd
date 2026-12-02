@@ -221,11 +221,13 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2) -> void:
     m.progress = Rect2(row.position+Vector2(0,h*0.91),Vector2(row.size.x,h*0.028))
     m.total = Rect2(bank.position+Vector2(pad,h*0.275),Vector2(bank.size.x-2*pad,h*0.47))
     var instruments_y := header.end.y+gap
-    var map_panel := Rect2(left,instruments_y,w*0.235,w*0.145)
+    var map_panel := Rect2(Vector2(left,instruments_y),Vector2.ONE*w*0.215)
     m.map_panel = map_panel
-    m.map = map_panel.grow(-pad*0.72)
+    m.map = map_panel
     var chain_left := map_panel.end.x+gap
-    m.score = Rect2(chain_left,maxf(instruments_y,buttons.end.y+gap),right-chain_left,w*0.126)
+    var chain_w := minf(right-chain_left,w*0.47)
+    var chain_x := maxf(chain_left,safe.get_center().x-chain_w*0.5)
+    m.score = Rect2(chain_x,maxf(instruments_y,buttons.end.y+gap),chain_w,w*0.19)
     # The needle and drift readout share one dial above the protected steering disk.
     m.gauge_centre.x = maxf(m.gauge_centre.x,left+m.gauge_radius)
     m.speed = Rect2(Vector2(m.gauge_centre)-Vector2.ONE*m.gauge_radius,Vector2.ONE*m.gauge_radius*2)
@@ -293,18 +295,16 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var total_label_r := Rect2(bank_r.position.x+pad,bank_r.position.y+8.0,bank_w*0.55,16.0)
     var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*pad-total_label_r.size.x,16.0)
     var total_r := Rect2(bank_r.position.x+pad,bank_r.position.y+bank_h*0.275,bank_w-2.0*pad,bank_h*0.47)
-    var chain_w: float = clampf(w*0.20,200.0,260.0)
-    var chain_h: float = 58.0
+    var chain_w: float = clampf(w*0.255,232.0,390.0)
+    var chain_h: float = clampf(h*0.15,82.0,132.0)
     var chain_r := Rect2(w*0.5-chain_w*0.5,edge,chain_w,chain_h)
     if chain_r.intersects(header.grow(gap)) or chain_r.intersects(bank_r.grow(gap)):
         chain_r.position.y = maxf(header.end.y,bank_r.end.y)+gap
         if profile == "web" and chain_r.intersects(camera_r.merge(pause_r).grow(gap)):
             chain_r.position.y = pause_r.end.y+gap
-    # --- bottom left: minimap card
-    var map_w: float = clampf(w*0.155,210.0,300.0)
-    var map_h: float = map_w*0.70
-    var map_panel := Rect2(edge,h-edge-map_h,map_w,map_h)
-    var map_r := map_panel.grow_individual(-12.0,-25.0,-12.0,-9.0)
+    # Bottom-left north-up instrument, inset from the screen like the CHASE reference.
+    var diameter := clampf(h*0.245,165.0,245.0)
+    var map_panel := Rect2(Vector2(maxf(edge,w*0.025),h-maxf(edge,h*0.028)-diameter),Vector2.ONE*diameter)
     # --- bottom right: analogue speedometer with the NITRO strip reserved under it
     var nitro_h: float = 24.0
     var radius: float = clampf(h*0.125,86.0,138.0)
@@ -318,7 +318,7 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
         "bank_panel":bank_r,"total_label":total_label_r,"clock":clock_r,"total":total_r,
         "score":chain_r,"callout":Vector2(w*0.5,h*0.47),"callout_limit":h*0.62,
         "pause":pause_r,"camera":camera_r,
-        "map_panel":map_panel,"map":map_r,
+        "map_panel":map_panel,"map":map_panel,
         "speed":speed_r,"gauge_centre":centre,"gauge_radius":radius,"angle":angle_r,"nitro":nitro_r,
         "unit":1.0
     }

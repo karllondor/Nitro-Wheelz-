@@ -3,6 +3,7 @@ class_name NitroRaceHUD
 ## Live race instruments. The race owns every displayed value and the scoring timeline.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const Paint = preload("res://scripts/ui/v2/hud/instrument_paint.gd")
+const MapFace = preload("res://scripts/ui/v2/hud/race_minimap.gd")
 const Dial = preload("res://scripts/ui/v2/hud/speed_dial.gd")
 const NetRace = preload("res://scripts/net/net_race.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
@@ -70,7 +71,9 @@ var _outline_closed := true
 var _outline_sig: Array = []
 var _map_scale: float = 1.0
 var _map_mid: Vector2 = Vector2.ZERO
-var _map_rot: float = 0.0
+var _map_face: MapFace
+var _map_progress := -INF
+var _vehicle: NitroDriveModel
 var _cum: PackedFloat32Array = PackedFloat32Array()
 var _cum_points: int = -1
 var _cum_closed: bool = true
@@ -90,6 +93,13 @@ func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_IGNORE
     STYLE.ensure_settings()
     _network_run = NetRace.should_attach()
+    # Race HUD is mounted under the race CanvasLayer. Standalone previews use
+    # the course tangent until a vehicle model is available.
+    var race := get_parent().get_parent() if get_parent() is CanvasLayer else null
+    if race != null and "model" in race:
+        _vehicle = race.get("model") as NitroDriveModel
+    _map_face = MapFace.new()
+    add_child(_map_face)
     _dial = Dial.new()
     add_child(_dial)
 
@@ -201,6 +211,7 @@ func _draw() -> void:
     var m := _instrument_layout()
     var u: float = m.unit
     var desktop := _profile != "mobile"
+    _map_face.visible = not park_mode and track_points.size() >= 2
     if not park_mode:
         if desktop or bool(m.portrait):
             _draw_race_cards(m, u, desktop)
@@ -216,7 +227,6 @@ func _draw() -> void:
 
 func _draw_race_cards(m: Dictionary, u: float, desktop: bool) -> void:
     var r: Rect2 = m.header
-    var compact: bool = not desktop
     _paint.panel(self, r, u, T.BRAND_SOFT)
     Paint.label(self, m.name, track_name.to_upper(), r.size.y * 0.19, T.MUTED)
     Paint.label(self, m.lap, "LAP %d/%d" % [lap, lap_limit], r.size.y * 0.25, T.TEXT)
@@ -232,12 +242,8 @@ func _draw_race_cards(m: Dictionary, u: float, desktop: bool) -> void:
             Paint.label(self, m.last, "LAST  " + STYLE.short_time(last_lap_time), 13.5*u, T.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
     _draw_progress_segments(m.progress, u)
     _draw_bank(m, u)
-    var map_frame: Rect2 = m.map_panel
-    _paint.panel(self, map_frame, u, T.BRAND_SOFT)
-    if not compact:
-        var title := Rect2(map_frame.position + Vector2(13, 5)*u, Vector2(map_frame.size.x-26*u, 18*u))
-        Paint.label(self, title, "CIRCUIT" if closed_loop else "OPEN ROUTE", 12*u, T.MUTED)
-    _minimap(m.map, u*0.85 if desktop else u)
+    _minimap(m.map)
+
 
 func shows_local_targets() -> bool:
     return not park_mode and not _network_run and event_cue != "LOCAL MULTIPLAYER" and not star_tiers.is_empty()
@@ -326,7 +332,7 @@ func _draw_header(m: Dictionary, u: float) -> void:
     var r: Rect2 = m["header"]
     var hh: float = r.size.y
     STYLE.panel(self,r,u,18.0,0.0,true,1.0)
-    _minimap(Rect2(m["map"]),u)
+    _minimap(Rect2(m["map"]))
     # Top band, beside the camera keep-out: LAP (left) and the score label.
     var lp: Rect2 = m["lap"]
     var lap_txt: String = "LAP %d/%d" % [lap,lap_limit]
@@ -380,76 +386,67 @@ func _draw_lap_line(r: Rect2) -> void:
             var pts := PackedVector2Array([Vector2(x0,y),Vector2(x0+seg*fill,y)])
             STYLE.glow_line(self,pts,STYLE.PINK,thickness*0.75,0.7)
 
-## Track outline turned so its long side runs horizontally (largest fit in
-## the wide map box); the car dot is placed ON the white line from the
-## lap progress, so it never wanders off it.
-func _minimap(rect: Rect2, u: float) -> void:
-    if track_points.size() < 8:
+## Map positions use world X/Z with north at the top. The arrow stays on the
+## scored centreline, while its orientation follows the actual vehicle yaw.
+func _minimap(rect: Rect2) -> void:
+    if track_points.size() < 2:
         return
-    if _outline_rect != rect or _outline_cache.is_empty() or _outline_closed != closed_loop:
+    var rebuild := _outline_rect != rect or _outline_cache.is_empty() or _outline_closed != closed_loop
+    if rebuild:
         _rebuild_outline(rect)
-    draw_polyline(_outline_cache,Color(1,1,1,0.10),9.0*u,true)
-    draw_polyline(_outline_cache,STYLE.WHITE,3.0*u,true)
-    if closed_loop:
-        # Circuit: the start line sits on the first point; the tangent is the
-        # neighbour on either side (the route wraps).
-        var start_dot: Vector2 = _map_point(track_points[0],rect)
-        var tangent: Vector2 = (_map_point(track_points[1],rect)-_map_point(track_points[track_points.size()-1],rect)).normalized()
-        var across := Vector2(-tangent.y,tangent.x)*6.0*u
-        draw_line(start_dot-across,start_dot+across,STYLE.WHITE,3.5*u,true)
-    else:
-        # Open route: a white START tick and a gold FINISH tick + ring on the
-        # start / finish lines (never a wrapped tangent).
-        _end_marker(rect,u,start_progress,STYLE.WHITE,false)
-        _end_marker(rect,u,finish_progress,STYLE.GOLD,true)
-    var dot: Vector2 = _map_point(point_at_progress(track_progress),rect)
-    for primitive in map_marker_spec(u):
-        draw_circle(dot,float(primitive["radius"]),primitive["color"])
+    if rebuild or _map_face.start_fraction != start_progress or _map_face.finish_fraction != finish_progress:
+        _map_face.frame = rect
+        _map_face.radius = minf(rect.size.x,rect.size.y)*0.49
+        _map_face.route = _outline_cache
+        _map_face.loop = closed_loop
+        _map_face.start_fraction = start_progress
+        _map_face.finish_fraction = finish_progress
+        _map_face.start = _map_point(point_at_progress(start_progress),rect)
+        _map_face.finish = _map_point(point_at_progress(finish_progress),rect)
+        _map_face.start_direction = _course_direction(start_progress)
+        _map_face.finish_direction = _course_direction(finish_progress)
+        _map_face.arrow.queue_redraw()
+        _map_face.queue_redraw()
+    if rebuild or track_progress != _map_progress:
+        _map_progress = track_progress
+        _map_face.arrow.position = _map_point(point_at_progress(track_progress),rect)
+        # Highlight the preceding section of the actual course under the cursor.
+        var span := minf(0.075,_map_face.radius*0.38/maxf(_cum[-1]*_map_scale,0.001))
+        var begin := track_progress-span if closed_loop else maxf(0,track_progress-span)
+        _map_face.section.clear()
+        if track_progress > begin:
+            for i in 13:
+                var point := point_at_progress(lerpf(begin,track_progress,i/12.0))
+                _map_face.section.append(_map_point(point,rect))
+        _map_face.active.queue_redraw()
+    var forward := _vehicle.forward() if _vehicle != null else _course_direction(track_progress)
+    _map_face.arrow.rotation = Vector2.UP.angle_to(forward)
 
-## Issue #28 (owner v0.1.50): the player's dot on the minimap is a SOLID RED disc without a white stroke, the same red for every
-## HUD accent and for Club / Pro. A soft dark halo lifts it off the white route line and the dark map. Returned as circle
-## primitives (back to front) so the drawing and its test read the same numbers.
-const MAP_MARKER_RED: Color = Color(1.0,0.10,0.10)
-static func map_marker_spec(u: float) -> Array:
-    return [{"radius":10.0*u,"color":Color(0.0,0.0,0.0,0.45)},{"radius":7.0*u,"color":MAP_MARKER_RED}]
+func _course_direction(progress: float) -> Vector2:
+    var direction := point_at_progress(progress+0.001)-point_at_progress(progress-0.001)
+    return direction.normalized() if direction.length_squared() > 0.000001 else Vector2.UP
 
 func _map_point(p: Vector2, rect: Rect2) -> Vector2:
-    return rect.get_center()+(p.rotated(-_map_rot)-_map_mid)*_map_scale
+    return rect.get_center()+(p-_map_mid)*_map_scale
 
 func _rebuild_outline(rect: Rect2) -> void:
     _outline_rect = rect
-    var step: int = maxi(1,int(track_points.size()/140))
-    var sub := PackedVector2Array()
-    for i in range(0,track_points.size(),step):
-        sub.append(track_points[i])
-    # Open route: the sampling step may skip the real last point; the outline
-    # (and the box it is fitted into) must end exactly on it.
-    if not closed_loop and (track_points.size()-1) % step != 0:
-        sub.append(track_points[track_points.size()-1])
-    var best: float = -1.0
-    for k in range(36):
-        var ang: float = PI*float(k)/36.0
-        var lo := Vector2(INF,INF)
-        var hi := Vector2(-INF,-INF)
-        for p in sub:
-            var q: Vector2 = p.rotated(-ang)
-            lo = Vector2(minf(lo.x,q.x),minf(lo.y,q.y))
-            hi = Vector2(maxf(hi.x,q.x),maxf(hi.y,q.y))
-        var box: Vector2 = hi-lo
-        var sc: float = minf(rect.size.x*0.90/maxf(box.x,0.01),rect.size.y*0.88/maxf(box.y,0.01))
-        # Keep the authored orientation unless turning is clearly bigger.
-        if sc > best*1.04:
-            best = sc
-            _map_rot = ang
-            _map_scale = sc
-            _map_mid = (lo+hi)*0.5
     _outline_closed = closed_loop
     _outline_sig = _signature()
-    _outline_cache = PackedVector2Array()
-    for p in sub:
+    # Fit a circle around the authored geometry, including every real endpoint.
+    var bounds := Rect2(track_points[0],Vector2.ZERO)
+    for p in track_points:
+        bounds = bounds.expand(p)
+    _map_mid = bounds.get_center()
+    var farthest_sq := 0.0
+    for p in track_points:
+        farthest_sq = maxf(farthest_sq,_map_mid.distance_squared_to(p))
+    _map_scale = minf(rect.size.x,rect.size.y)*0.40/maxf(sqrt(farthest_sq),0.001)
+    _outline_cache.clear()
+    for p in track_points:
         _outline_cache.append(_map_point(p,rect))
     if closed_loop:
-        _outline_cache.append(_outline_cache[0])   # open routes never close
+        _outline_cache.append(_outline_cache[0])
 
 ## What the cached outline depends on: a new track, a changed number of points
 ## or a change of topology rebuilds it (not only a new map rectangle).
@@ -457,18 +454,6 @@ func _signature() -> Array:
     var n: int = track_points.size()
     return [n,closed_loop,track_points[0] if n > 0 else Vector2.ZERO,
         track_points[n-1] if n > 0 else Vector2.ZERO]
-
-## START / FINISH tick of an open route at a fraction of its length.
-func _end_marker(rect: Rect2, u: float, f: float, col: Color, ring: bool) -> void:
-    var at: Vector2 = _map_point(point_at_progress(f),rect)
-    var a: Vector2 = _map_point(point_at_progress(clampf(f-0.01,0.0,1.0)),rect)
-    var b: Vector2 = _map_point(point_at_progress(clampf(f+0.01,0.0,1.0)),rect)
-    var tangent: Vector2 = (b-a)
-    tangent = tangent.normalized() if tangent.length() > 0.001 else Vector2.RIGHT
-    var across := Vector2(-tangent.y,tangent.x)*6.0*u
-    draw_line(at-across,at+across,col,3.5*u,true)
-    if ring:
-        draw_arc(at,7.5*u,0.0,TAU,20,col,1.6*u,true)
 
 ## Centreline point at a lap fraction (same arc length as the race uses).
 ## Circuit: wraps from the last point back to the first. Open route: only the
@@ -520,26 +505,44 @@ func _draw_chain(r: Rect2, u: float) -> void:
         return
     var banking := bank_progress > 0.001
     var live := drift_score > 0
-    var caption := ("BANKING" if banking else "LIVE CHAIN") if live else "CHAIN ENDED"
+    var caption := ("BANKING" if banking else "DRIFT PTS") if live else "CHAIN ENDED"
     var tint: Color = PALETTE.GOLD if banking else (T.ACTION if live else T.MUTED)
-    _paint.panel(self, r, u, tint, chain_alpha)
+    var portrait: bool = _profile == "mobile" and _layout.portrait
+    var top := r.position
+    var w := r.size.x
     var h := r.size.y
-    var inner := r.grow_individual(-r.size.x*0.08, 0, -r.size.x*0.08, 0)
-    var w := inner.size.x
-    var top := inner.position
-    Paint.label(self, Rect2(top+Vector2(0,h*0.05), Vector2(w,h*0.24)),
-        caption, h*0.20, Color(tint,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
-    var pts := "+%s   ×%s" % [T.group(_shown_chain), str(snappedf(_shown_combo, 0.01))]
-    Paint.label(self, Rect2(top+Vector2(0,h*0.26), Vector2(w,h*0.40)), pts, h*0.36,
-        Color(T.TEXT,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
+    var outline := maxi(1,roundi(h*0.032))
+    var caption_row := Rect2(top,Vector2(w,h*0.22))
+    Paint.label(self,caption_row,caption,h*0.20,Color(T.TEXT,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,outline)
+    for x in [0.12,0.72]:
+        var a := Vector2(top.x+w*x,caption_row.get_center().y)
+        draw_line(a,a+Vector2(w*0.16,0),Color(T.MUTED,0.75*chain_alpha),u,true)
+    var number := Rect2(top+Vector2(0,h*0.21),Vector2(w*0.65,h*0.53))
+    var badge := Rect2(top+Vector2(w*0.66,h*0.29),Vector2(w*0.32,h*0.38))
+    if portrait:
+        number = Rect2(top+Vector2(w*0.06,h*0.20),Vector2(w*0.88,h*0.39))
+        badge = Rect2(top+Vector2(w*0.22,h*0.61),Vector2(w*0.56,h*0.23))
+        _paint.panel(self,number,u,tint,chain_alpha)
+    Paint.label(self,number,T.group(_shown_chain),number.size.y*1.05,Color(T.TEXT,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,outline)
+    _paint.panel(self,badge,u,tint,chain_alpha)
+    var lean := badge.size.y*0.18
+    var inset := badge.grow(-maxf(1.0,u))
+    var stroke := PackedVector2Array([inset.position+Vector2(lean,0),Vector2(inset.end.x,inset.position.y),
+        inset.end-Vector2(lean,0),Vector2(inset.position.x,inset.end.y),inset.position+Vector2(lean,0)])
+    draw_polyline(stroke,Color(tint,chain_alpha),maxf(u,h*0.016),true)
+    var multiplier := "×"+str(snappedf(_shown_combo,0.01))
+    if portrait:
+        multiplier += "  COMBO"
+    Paint.label(self,badge.grow_individual(-lean,0,-lean,0),multiplier,badge.size.y*0.87,
+        Color(tint,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER)
     if live:
         var pending := roundi(_shown_chain * _shown_combo)
-        Paint.label(self, Rect2(top+Vector2(0,h*0.66), Vector2(w,h*0.25)), "%s PTS TO BANK" % T.group(pending),
-            h*0.20, Color(T.MUTED,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
+        var footer := Rect2(top+Vector2(0,h*(0.845 if portrait else 0.74)),Vector2(w,h*(0.13 if portrait else 0.20)))
+        Paint.label(self,footer,"%s PTS TO BANK" % T.group(pending),footer.size.y,Color(T.TEXT,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,outline)
     if banking:
-        var bar := Rect2(top+Vector2(0,h*0.925), Vector2(w,h*0.035))
-        draw_rect(bar, Color(T.MUTED,0.35*chain_alpha))
-        draw_rect(Rect2(bar.position, Vector2(w*clampf(bank_progress,0,1),bar.size.y)), Color(tint,chain_alpha))
+        var bar := Rect2(top+Vector2(w*0.14,h*0.98),Vector2(w*0.72,maxf(u,h*0.02)))
+        draw_rect(bar, Color(T.MUTED,0.55*chain_alpha))
+        draw_rect(Rect2(bar.position, Vector2(bar.size.x*clampf(bank_progress,0,1),bar.size.y)), Color(tint,chain_alpha))
 
 ## Banked points travel from the COMBO box into the BANKED SCORE.
 func _draw_flights(m: Dictionary, u: float) -> void:
