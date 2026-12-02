@@ -39,3 +39,7 @@ PERSIST_CHECK=read godot --headless --audio-driver Dummy --path game --script re
 Use the same fresh isolated data directory for the navigation and persistence commands. The persistence command expects the navigation test to have saved Teal with stripes on the RYU-32.
 
 Physical Android, physical Xbox controller, Windows runtime and two-device LAN are **NOT RUN**. The Godot project remains v0.1.64. Integration, APK publication, release stamping and merge remain with the owner and Task 04.
+
+## Owner feedback · global consistency pass
+
+Implementation commits `079ae18a66a54170a0e574d522461862b38cd8dd` and `a0d2f9ad9878e42b91e78ecf443a69b183848950` follow the previous Task 02 head `37045af`. The [review gallery and QA measurements](evidence/ui-v2/task-02/global-consistency/README.md) cover the new golden selection state, continuous focus indicator, compact editors, frameless Garage collection, Forest Lab, Settings and selected-car loading. Owner review is pending.
