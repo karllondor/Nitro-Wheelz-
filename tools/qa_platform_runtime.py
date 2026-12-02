@@ -126,23 +126,33 @@ def find_text(image, target, area=None, variants=OCR_VARIANTS):
 
 
 def text_points(image, target, area=None):
+    if target == "PAUSED" and area is None:
+        # On desktop/Web the title sits over a moving track on the left.
+        # A full-screen OCR pass can merge its letters with the orange slashes.
+        w, h = image.size
+        title = find_text(image, target, (0, int(h * .20), int(w * .50), int(h * .46)))
+        if title:
+            yield from title
+            return
     yield from find_text(image, target, area)
 
 
 def desktop_buttons(width, height, profile):
-    """Real-pixel CAMERA and PAUSE rectangles of the desktop / Web race HUD.
+    """Real-pixel CAMERA and PAUSE rectangles on Web. Native PC has no buttons.
 
     Port of NitroHudStyle.desktop_metrics: the project stretches a 1280x720 base
     with canvas_items/expand, and every desktop control is laid out in design
     pixels of k = clamp(window_height / 1080, 0.88, 1.6) real pixels each.
     """
+    if profile != "web":
+        return {}
     k = min(1.6, max(0.88, height / 1080))
     w, h = width / k, height / k
     edge = min(26.0, max(12.0, min(w, h) * .020))
-    if profile == "web":
-        edge = max(edge, 16.0)
-    pause = (w - edge - 104.0, edge, 104.0, 44.0)
-    camera = (pause[0] - 10.0 - 118.0, edge, 118.0, 44.0)
+    edge = max(edge, 16.0)
+    row_y = edge + 76.0 + 3.0  # bank height and gap, in design pixels
+    pause = (w - edge - 104.0, row_y, 104.0, 44.0)
+    camera = (pause[0] - 10.0 - 118.0, row_y, 118.0, 44.0)
     return {name: tuple(round(v * k, 1) for v in rect) for name, rect in (("camera", camera), ("pause", pause))}
 
 
@@ -233,7 +243,7 @@ class RuntimeChecks:
         self.driver.click(*self.expect(label, area))
         time.sleep(.5)
 
-    def go(self, label, arrives, area=None, timeout=60, patience=1.6):
+    def go(self, label, arrives, area=None, timeout=60, patience=1.6, arrives_area=None):
         """Click `label` until the `arrives` text is on screen.
 
         Real pointer clicks are occasionally dropped while a software-rendered
@@ -246,7 +256,7 @@ class RuntimeChecks:
         last_hit = None
         while time.monotonic() < stop:
             image = self.capture()
-            if list(text_points(image, arrives)):
+            if list(text_points(image, arrives, arrives_area)):
                 return
             if time.monotonic() - last_click >= patience:
                 hits = list(text_points(image, label, area))
@@ -264,7 +274,7 @@ class RuntimeChecks:
         self.capture("failure")
         raise AssertionError(f"Clicking {label!r} never reached {arrives!r} in the running {self.profile} game")
 
-    def confirm(self, button, prompt, arrives, timeout=60):
+    def confirm(self, button, prompt, arrives, timeout=60, arrives_area=None):
         """Perform a pause action using its visible state and require navigation.
 
         A None prompt represents a single-press action in v0.1.64.
@@ -283,7 +293,7 @@ class RuntimeChecks:
         image = self.capture()
         headings = list(text_points(image, "PAUSED"))
         assert headings, f"{button!r} confirmation must start in the pause menu"
-        assert not list(text_points(image, arrives)), (
+        assert not list(text_points(image, arrives, arrives_area)), (
             f"Arrival label {arrives!r} is already visible behind pause; choose a distinct destination")
         hx, hy = headings[0]
         half_w, half_h = max(180, image.width // 4), max(22, image.height // 25)
@@ -297,16 +307,17 @@ class RuntimeChecks:
         self.verdict.setdefault("confirmations", []).append(record)
         armed_saved = False
         confirmed = False
+        retry_single_at = started
         while time.monotonic() < stop:
             image = self.capture()
             paused = bool(list(text_points(image, "PAUSED", header)))
             if not paused:
-                if confirmed and list(text_points(image, arrives)) and not (
+                if confirmed and list(text_points(image, arrives, arrives_area)) and not (
                         list(text_points(image, button, area)) or (prompt and list(text_points(image, prompt, area)))):
                     record.update(status="PASS", elapsed_s=round(time.monotonic()-started, 3))
                     image.save(self.output / f"confirm-{slug}-arrived.png")
                     return
-            else:
+            elif prompt or time.monotonic() >= retry_single_at:
                 # Re-read the changed caption; its centre can differ from the
                 # initial label. Never click when neither action is visible.
                 hits = list(text_points(image, prompt, area)) if prompt else []
@@ -328,6 +339,10 @@ class RuntimeChecks:
                             self.driver.click(*hits[0])
                     else:
                         self.driver.click(*hits[0])
+                    # Scene loading can leave the previous pause frame visible.
+                    # A queued second press would activate the underlying menu.
+                    if state == "single":
+                        retry_single_at = time.monotonic() + 3
                     confirmed = True
                     record["events"].append({"state": state, "point": list(hits[0]),
                                              "presses": 2 if state == "unarmed" else 1,
@@ -370,7 +385,9 @@ class RuntimeChecks:
         return read
 
     def action(self, camera):
-        return self.hud_button("camera" if camera else "pause")
+        if self.profile == "web":
+            return self.hud_button("camera" if camera else "pause")
+        self.key("c" if camera else "Escape")
 
     def camera_mode(self):
         """Saved camera mode (the game persists every user camera change), if the driver can read it."""
@@ -378,16 +395,10 @@ class RuntimeChecks:
         return reader() if reader else None
 
     def pause(self):
-        stop = time.monotonic() + 45
-        while time.monotonic() < stop:
-            self.action(camera=False)
-            deadline = time.monotonic() + 2.4
-            while time.monotonic() < deadline:
-                if list(text_points(self.capture(), "PAUSED")):
-                    return
-                time.sleep(.2)
-        self.capture("failure")
-        raise AssertionError("The PAUSE button never opened the pause menu")
+        # Escape toggles. Re-sending it while OCR observes a slow frame can
+        # close the very modal that the previous press just opened.
+        self.action(camera=False)
+        self.expect("PAUSED", timeout=45)
 
     @staticmethod
     def _resume_points(image):
@@ -404,14 +415,29 @@ class RuntimeChecks:
         stop = time.monotonic() + 45
         while time.monotonic() < stop:
             image = self.capture()
-            if find_text(image, "CAMERA", self._camera_area(image)):
-                return
             hits = self._resume_points(image)
+            if not hits and not list(text_points(image, "PAUSED")):
+                if self.profile == "web":
+                    self.expect("CAMERA", self._camera_area(image))
+                else:
+                    self.expect("KMH", self._dial_area(image))
+                return
             if hits:
                 self.driver.click(*hits[0])
                 time.sleep(1.2)
         self.capture("failure")
         raise AssertionError("RESUME did not close the pause menu")
+
+    @staticmethod
+    def _dial_area(image):
+        # Locate the KM/H print inside the native PC dial. Reading the entire
+        # corner also includes tach marks, large digits, scenery and drift text.
+        w, h = image.size
+        k = min(1.6, max(.88, h / 1080))
+        edge = min(26, max(12, min(w, h) * .020 / k)) * k
+        r = min(138, max(86, h * .125 / k)) * k * 1.2
+        cx, cy = w - edge - r, h - edge - 34 * k - r
+        return round(cx - .53*r), round(cy + .28*r), round(cx + .53*r), round(cy + .50*r)
 
     def _camera_area(self, image):
         x, y, w, h = desktop_buttons(*image.size, self.profile)["camera"]
@@ -475,27 +501,42 @@ class RuntimeChecks:
         # Read the time selector in its panel so the track artwork cannot affect OCR segmentation.
         self.expect("GOLDEN HOUR", (width // 2, int(height * .69), width, int(height * .90)))
         # The car name also contains DRIFT. Only the footer launches a session.
-        self.go("DRIFT", "LAP", area=(width // 2, int(height * .82), width, height))
+        race_card = (0, 0, width//3, height//5)
+        self.go("DRIFT", "LAP", area=(width // 2, int(height * .82), width, height), arrives_area=race_card)
         start = self.capture("03-circuit-top-down")
-        self.key("w", 1.65)
-        moved = self.capture("04-keyboard-throttle")
-        delta = image_delta(start, moved, foreground(start))
-        assert delta > 3, f"Throttle did not alter the circuit view: {delta}"
+        # The track can be visible before it begins accepting drive input.
+        # Prove the lap timer left zero before testing that restart resets it.
+        clock_area = None
+        if self.profile != "web":
+            cx, cy = self.expect("0000.00", race_card)
+            clock_area = (cx - 58, cy - 19, cx + 58, cy + 19)
+        for _ in range(5):
+            self.key("w", 1.65)
+            moved = self.capture("04-keyboard-throttle")
+            delta = image_delta(start, moved, foreground(start))
+            if delta > 3 and (clock_area is None or not find_text(moved, "0000.00", clock_area)):
+                break
+        else:
+            raise AssertionError(f"Throttle did not start the clock and move the circuit view: {delta}")
         self.pause()
         self.capture("04b-race-pause")
         self.resume()
-        self.key("r")
         self.pause()
-        # CAMERA is hidden during pause; LAP is visible behind the overlay.
-        self.confirm("RESTART", None, "CAMERA")
-        self.expect("LAP")
+        # The native race clock is running when we open the modal. A successful
+        # restart returns it to 00:00.00 (OCR strips the colon).
+        if self.profile == "web":
+            self.confirm("RESTART", None, "CAMERA")
+        else:
+            self.confirm("RESTART", None, "0000.00", arrives_area=clock_area)
+        self.key("r")
+        self.expect("LAP", race_card)
         self.pause()
         self.confirm("GARAGE MENU", None, "NITRO WHEELZ PARK")
         self.expect("NITRO WHEELZ PARK")
         self.verdict["official_throttle_delta"] = round(delta, 2)
 
     def cycle_cameras(self):
-        """Mouse CAMERA and keyboard C through TOP-DOWN -> CHASE -> CHASE CLOSE -> TOP-DOWN, twice."""
+        """Cycle all three views with each platform's primary input and keyboard C."""
         views = {"TOP-DOWN": self.capture("05-park-top-down")}
         deltas = {}
         order = []
@@ -505,19 +546,29 @@ class RuntimeChecks:
                 self.action(camera=True)
             else:
                 self.key("c")
-            frame = self.capture(label)
             previous = order[-1] if order else "TOP-DOWN"
-            change = image_delta(views[previous], frame, foreground(frame))
-            assert change > 8, f"{trigger} {expected} did not change the Park view from {previous}: {change}"
-            saved = self.camera_mode()
-            assert saved in (None, CAMERA_VIEWS.index(expected)), f"{expected}: camera preference holds {saved}"
+            # A low-FPS compositor may still show the frame from before C.
+            # Observe the single input until both the new frame and mode arrive.
+            deadline = time.monotonic() + 6
+            while True:
+                frame = self.capture()
+                change = image_delta(views[previous], frame, foreground(frame))
+                saved = self.camera_mode()
+                if change > 8 and saved in (None, CAMERA_VIEWS.index(expected)):
+                    break
+                if time.monotonic() >= deadline:
+                    frame.save(self.output / (label + "-failure.png"))
+                    raise AssertionError(f"{trigger} {previous} to {expected}: frame delta {change}, saved mode {saved}")
+                time.sleep(.1)
+            frame.save(self.output / (label + ".png"))
             deltas[f"{previous}>{expected}"] = round(change, 2)
             views.setdefault(expected, frame)
             order.append(expected)
             return frame
 
-        step("mouse", "CHASE", "06-park-chase")
-        step("mouse", "CHASE CLOSE", "06b-park-chase-close")
+        primary = "mouse" if self.profile == "web" else "key"
+        step(primary, "CHASE", "06-park-chase")
+        step(primary, "CHASE CLOSE", "06b-park-chase-close")
         back = step("key", "TOP-DOWN", "06c-park-top-down-again")
         # The loop must return to the original top-down framing, not a new view.
         returned = image_delta(views["TOP-DOWN"], back, foreground(back))
@@ -532,7 +583,10 @@ class RuntimeChecks:
 
     def park(self):
         self.go("DRIFT PARK", "FREE DRIVE")
-        self.go("FREE DRIVE", "CAMERA")
+        if self.profile == "web":
+            self.go("FREE DRIVE", "CAMERA")
+        else:
+            self.go("FREE DRIVE", "KMH", arrives_area=self._dial_area(self.capture()))
         deltas = self.cycle_cameras()
         delta = deltas["TOP-DOWN>CHASE"]
         self.key("Escape")
@@ -555,7 +609,7 @@ class RuntimeChecks:
         assert lamp_gain(manual, off) > 80, "Manual ON did not relight asphalt"
         self.switch_lamps("AUTO")
         self.action(camera=True)
-        assert self.camera_mode() in (None, 1), "Mouse CAMERA from TOP-DOWN must select CHASE"
+        assert self.camera_mode() in (None, 1), "Camera input from TOP-DOWN must select CHASE"
         self.capture("11-night-chase-position")
         self.switch_time("DAY")
         self.switch_lamps("OFF")

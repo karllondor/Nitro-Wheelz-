@@ -79,16 +79,16 @@ class MatcherTests(unittest.TestCase):
 
 class LayoutMetricTests(unittest.TestCase):
     def test_buttons_match_the_measured_1280x720_layout(self):
-        # Rectangles measured on the exported Linux and Web builds at 1280x720.
-        buttons = qa.desktop_buttons(1280, 720, "pc")
-        self.assertEqual(buttons["pause"][:2], (1174.1, 14.4))
-        self.assertEqual(buttons["camera"][:2], (1061.4, 14.4))
+        self.assertEqual(qa.desktop_buttons(1280, 720, "pc"), {})
+        buttons = qa.desktop_buttons(1280, 720, "web")
+        self.assertEqual(buttons["pause"][:2], (1174.1, 83.9))
+        self.assertEqual(buttons["camera"][:2], (1061.4, 83.9))
         for x, y, w, h in buttons.values():
             self.assertTrue(0 <= x and x + w <= 1280 and 0 <= y and y + h <= 720)
 
     def test_web_profile_insets_small_windows(self):
-        pc, web = qa.desktop_buttons(800, 600, "pc"), qa.desktop_buttons(800, 600, "web")
-        self.assertGreater(web["pause"][1], pc["pause"][1])
+        web = qa.desktop_buttons(800, 600, "web")
+        self.assertEqual(web["pause"][1], 83.6)
         self.assertLess(web["camera"][0] + web["camera"][2], web["pause"][0])
 
     def test_constants_still_match_the_game_source(self):
@@ -97,9 +97,59 @@ class LayoutMetricTests(unittest.TestCase):
         for line in ("var button_w: float = 104.0", "var button_h: float = 44.0", "var camera_w: float = 118.0",
                      "var gap: float = 10.0", "var edge: float = clampf(minf(w,h)*0.020,12.0,26.0)",
                      "edge = maxf(edge,16.0)", "return clampf(window_px.y/1080.0,0.88,1.6)",
-                     "var pause_r := Rect2(w-edge-button_w,edge,button_w,button_h)",
-                     "var camera_r := Rect2(pause_r.position.x-gap-camera_w,edge,camera_w,button_h)"):
+                     "var bank_h: float = 76.0", "var row_y := bank_r.end.y+3.0",
+                     "pause_r = Rect2(bank_r.end.x-button_w,row_y,button_w,button_h)",
+                     "camera_r = Rect2(pause_r.position.x-gap-camera_w,row_y,camera_w,button_h)"):
             self.assertIn(line, source, f"hud_style.gd changed: {line}")
+
+
+class CameraFramesTests(unittest.TestCase):
+    def test_one_input_per_view_even_when_the_first_frame_is_stale(self):
+        class Driver:
+            mode = 0
+            shown = 0
+            presses = 0
+            def image(self):
+                frame = Image.new("RGB", (100, 72), (self.shown * 95,) * 3)
+                self.shown = self.mode
+                return frame
+
+            def key(self, name, down):
+                if down:
+                    self.presses += 1
+                    self.mode = (self.mode + 1) % 3
+
+            def camera_mode(self):
+                return self.mode
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"):
+            driver = Driver()
+            qa.RuntimeChecks(driver, Path(directory), "pc").cycle_cameras()
+            self.assertEqual(driver.presses, 6)
+
+    def test_unchanged_view_still_fails(self):
+        class Driver:
+            def image(self):
+                return Image.new("RGB", (100, 72))
+
+            def key(self, name, down):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"), \
+                patch.object(qa.time, "monotonic", side_effect=[0, 8]):
+            with self.assertRaisesRegex(AssertionError, "frame delta 0"):
+                qa.RuntimeChecks(Driver(), Path(directory), "pc").cycle_cameras()
+
+
+class PauseObservationTests(unittest.TestCase):
+    def test_slow_modal_is_observed_after_one_toggle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = qa.RuntimeChecks(None, Path(directory), "linux")
+            frame = Image.new("RGB",(1280,720))
+            with patch.object(runtime,"action") as toggle, patch.object(runtime,"capture",return_value=frame), \
+                    patch.object(qa,"text_points",side_effect=[[],[],[(130,246)]]), patch.object(qa.time,"sleep"):
+                runtime.pause()
+                toggle.assert_called_once_with(camera=False)
 
 
 class ConfirmationTests(unittest.TestCase):
@@ -113,7 +163,7 @@ class ConfirmationTests(unittest.TestCase):
     def run_confirmation(self, *, drops=(), expire_once=False, broken=False,
                          moved_prompt=False, destination="NITRO WHEELZ PARK",
                          miss_pause_heading=False, always_expire=False, observation_s=.06, single=False,
-                         exit_during_retry=False):
+                         exit_during_retry=False, scene_load_s=0):
         clock = [0.0]
 
         def advance(seconds):
@@ -122,11 +172,14 @@ class ConfirmationTests(unittest.TestCase):
         class Driver:
             armed = None
             left = False
+            transition_at = None
             clicks = 0
             expired = False
 
             def image(self):
                 advance(observation_s)
+                if self.transition_at is not None and clock[0] >= self.transition_at:
+                    self.left = True
                 if self.armed is not None and expire_once and not self.expired:
                     advance(2.6)
                     self.expired = True
@@ -145,8 +198,8 @@ class ConfirmationTests(unittest.TestCase):
                 if (x, y) != (expected_x, 378):
                     return  # a stale coordinate cannot press the moved control
                 if single:
-                    if not broken and not exit_during_retry:
-                        self.left = True
+                    if not broken and not exit_during_retry and self.transition_at is None:
+                        self.transition_at = clock[0] + scene_load_s
                     return
                 if self.armed is not None and clock[0]-self.armed < 2.5:
                     self.armed = None
@@ -208,6 +261,10 @@ class ConfirmationTests(unittest.TestCase):
         clicks, report = self.run_confirmation(single=True, exit_during_retry=True)
         self.assertEqual(clicks, 1)
         self.assertEqual(report["confirmations"][0]["status"], "PASS")
+
+    def test_single_press_does_not_click_through_a_loading_pause_frame(self):
+        clicks, _ = self.run_confirmation(single=True, scene_load_s=2)
+        self.assertEqual(clicks, 1)
 
     def test_single_press_retries_and_requires_real_navigation(self):
         clicks, _ = self.run_confirmation(single=True, drops=(1,))

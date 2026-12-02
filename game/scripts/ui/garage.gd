@@ -871,7 +871,7 @@ func _collect_car_corners() -> void:
                 if _car_corners.size() > 90:
                     break
 func _fit_preview() -> void:
-    if camera == null or _car_corners.is_empty():
+    if not is_instance_valid(camera) or not camera.is_inside_tree() or _car_corners.is_empty():
         return
     var aspect: float = float(preview.size.x) / maxf(float(preview.size.y), 1.0)
     var view: Transform3D = camera.global_transform.affine_inverse()
