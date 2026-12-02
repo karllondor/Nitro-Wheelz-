@@ -333,7 +333,7 @@ func _make_ui() -> void:
             smooth_button = control
     inspector_details = null
     var actions: Array = [["OPEN...", "_request_open", "Open"], ["SAVE", "_request_save"],
-        ["SAVE AS...", "_request_save_as"], ["START NEW", "_request_new"], ["RENAME", "_request_rename"], ["DRIVE", "_drive", "Drive"]]
+        ["SAVE AS...", "_request_save_as", "Save as"], ["START NEW", "_request_new"], ["RENAME", "_request_rename"], ["DRIVE", "_drive", "Drive"]]
     var files := Rect2(bounds.position.x, files_y, bounds.size.x, row)
     for i in range(actions.size()):
         var item: Array = actions[i]
