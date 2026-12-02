@@ -328,7 +328,7 @@ func _make_ui() -> void:
             map_tools.append(_workspace_button("−" if i == 0 else "+", _zoom_out if i == 0 else _zoom_in, fit, "Zoom out" if i == 0 else "Zoom in"))
     for tool in map_tools:
         tool.set_meta("map_tool", true)
-    var actions := [["OPEN", _request_open, "Open"], ["SAVE", _request_save, "SAVE"], ["SAVE AS", _request_save_as, "Save as"],
+    var actions := [["OPEN...", _request_open, "Open"], ["SAVE", _request_save, "SAVE"], ["SAVE AS...", _request_save_as, "Save as"],
         ["RENAME", _request_rename, "RENAME"], ["DRIVE", _drive, "Drive"]]
     var files := Rect2(tools.position.x, files_y, tools.size.x, row)
     for i in actions.size():
