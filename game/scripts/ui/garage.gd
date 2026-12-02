@@ -13,6 +13,7 @@ const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const BACKDROP_SHADER = preload("res://assets/shaders/studio_backdrop.gdshader")
+const REFLECTION_SHADER = preload("res://scripts/ui/v2/creative/garage_reflection.gdshader")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
@@ -66,6 +67,10 @@ var _backdrop_mat: ShaderMaterial
 var studio_env: Environment
 var studio_key: DirectionalLight3D
 var studio_fill: DirectionalLight3D
+var _floor_surface: TextureRect
+var _reflection_view: SubViewport
+var _reflection_camera: Camera3D
+var _reflection_material: ShaderMaterial
 var camera: Camera3D
 var _stats_box: VBoxContainer
 var _layout_root: Control
@@ -90,6 +95,8 @@ func _ready() -> void:
     _build_ui(display)   # the preview must be in the tree before the car is framed
     _build_studio()
     _build_turntable()
+    if preview.transparent_bg:
+        _build_reflection()
     _spawn_car()
     display.resized.connect(_on_display_resized)
     get_viewport().size_changed.connect(_queue_relayout)
@@ -101,6 +108,8 @@ func _on_visibility() -> void:
         _reset_preview_pose()
     if preview != null:
         preview.render_target_update_mode = SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+    if _reflection_view != null:
+        _reflection_view.render_target_update_mode = SubViewport.UPDATE_ONCE if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
 
 func _queue_relayout() -> void:
     if not _relayout_queued:
@@ -212,6 +221,15 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
         shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
         shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         plate_clip.add_child(shade)
+        _floor_surface = TextureRect.new()
+        _floor_surface.name = "Wet floor reflection"
+        _floor_surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        _floor_surface.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        _floor_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        plate_clip.add_child(_floor_surface)
+        if _reflection_view != null:
+            _floor_surface.texture = _reflection_view.get_texture()
+            _floor_surface.material = _reflection_material
         card.add_child(plate_clip)
     card.add_child(preview_display)
     display = preview_display
@@ -431,8 +449,15 @@ func _focus_presets() -> void:
     _preset_tab.grab_focus()
 
 func _build_livery(stage: VBoxContainer, inspector: VBoxContainer) -> void:
-    var palette := UI.card("PAINT", L, "paint", "NWGlass")
-    var options := UI.body(palette)
+    var palette: PanelContainer
+    var options: VBoxContainer
+    if compact:
+        palette = UI.panel("NWGlass", "Paint options")
+        options = UI.vbox(8.0 * ui_unit)
+        palette.add_child(options)
+    else:
+        palette = UI.card("PAINT", L, "paint", "NWGlass")
+        options = UI.body(palette)
     _paint_tabs = UI.hbox(8.0 * ui_unit, "Paint tabs")
     options.add_child(_paint_tabs)
     _preset_tab = _paint_tab("PRESETS", false)
@@ -449,7 +474,8 @@ func _build_livery(stage: VBoxContainer, inspector: VBoxContainer) -> void:
         content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         scroll.add_child(content)
         lists = content
-    swatch_row = _paint_grid("Livery paint swatches", 3 if compact else 2)
+    var preset_columns: int = 6 if compact and L.size.x >= 1260.0 * ui_unit else 3
+    swatch_row = _paint_grid("Livery paint swatches", preset_columns)
     lists.add_child(swatch_row)
     _livery_colors = _paint_grid("Livery color palette", 9 if compact else 6)
     lists.add_child(_livery_colors)
@@ -518,69 +544,105 @@ func _build_livery_swatches(presets: Array, current: int, color: String) -> void
                 child.queue_free()
         for i in range(presets.size()):
             var preset: Dictionary = presets[i]
-            var button := _paint_button("Livery preset %d" % i, str(preset.name), _choose_paint.bind(i))
-            button.icon = _paint_chip(preset)
-            button.add_theme_constant_override("icon_max_width", roundi((22.0 if compact else 30.0) * ui_unit))
+            var button := _paint_button("Livery preset %d" % i, preset, str(preset.name), _choose_paint.bind(i))
+            if (swatch_row as GridContainer).columns == 6:
+                button.custom_minimum_size.y = 66.0 * ui_unit
             button.tooltip_text = "%s • %s" % [preset.name, str(preset.get("finish", "")).capitalize()]
             swatch_row.add_child(button)
         if not presets.is_empty():
             for entry in PALETTE:
-                var choice := _paint_button("Palette " + str(entry[0]), "", _choose_palette.bind(str(entry[1])))
-                choice.tooltip_text = str(entry[0])
-                choice.accessibility_name = str(entry[0])
-                choice.icon = _paint_chip({"hex":entry[1]})
-                choice.expand_icon = true
-                choice.add_theme_constant_override("icon_max_width", roundi(45.0 * ui_unit))
+                var choice := _paint_button("Palette " + str(entry[0]), {"hex": entry[1], "name": entry[0]},
+                    "", _choose_palette.bind(str(entry[1])))
                 _livery_colors.add_child(choice)
     for i in range(swatch_row.get_child_count()):
-        (swatch_row.get_child(i) as Button).set_pressed_no_signal(i == current)
+        _set_paint_selected(swatch_row.get_child(i), i == current)
     for i in range(_livery_colors.get_child_count()):
-        (_livery_colors.get_child(i) as Button).set_pressed_no_signal(
-            current < 0 and color.nocasecmp_to(PALETTE[i][1]) == 0)
+        _set_paint_selected(_livery_colors.get_child(i), current < 0 and color.nocasecmp_to(PALETTE[i][1]) == 0)
     _update_paint_tabs(not presets.is_empty())
 
-func _paint_button(button_name: String, caption: String, callback: Callable) -> Button:
+func _paint_button(button_name: String, paint: Dictionary, caption: String, callback: Callable) -> Button:
     var button := Button.new()
     button.name = button_name
-    button.text = caption
+    button.tooltip_text = str(paint.name)
+    button.accessibility_name = str(paint.name)
     button.toggle_mode = true
-    button.custom_minimum_size.y = float(L.target)
+    button.custom_minimum_size.y = maxf(float(L.target), 48.0 * ui_unit)
     if caption.is_empty():
         button.custom_minimum_size.x = float(L.target)
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.autowrap_mode = TextServer.AUTOWRAP_WORD
-    button.add_theme_font_size_override("font_size", roundi((15.0 if compact else 20.0) * ui_unit))
-    button.add_theme_constant_override("h_separation", roundi(7.0 * ui_unit))
     button.pressed.connect(callback)
-    # The angled navigation faces need broad insets. Compact paint swatches use the same tokens
-    # on a flatter face so long preset names retain space even with an icon alongside.
-    button.add_theme_stylebox_override("normal", _paint_face(T.FACE, T.BORDER, 1.0))
-    button.add_theme_stylebox_override("hover", _paint_face(T.GRAPHITE, T.EDGE, 1.0))
-    button.add_theme_stylebox_override("pressed", _paint_face(T.SELECTED_MID, T.ACTION, 2.0))
-    button.add_theme_stylebox_override("hover_pressed", _paint_face(T.SELECTED_TOP, T.ACTION_HOT, 2.0))
-    var focus := _paint_face(Color.TRANSPARENT, T.FOCUS, 2.0)
-    focus.draw_center = false
-    button.add_theme_stylebox_override("focus", focus)
+    var color := Color.from_string(str(paint.hex), Color.GRAY)
+    var edge: Color = color.blend(Color(T.CARBON, 0.62))
+    button.add_theme_stylebox_override("normal", _paint_face(color, edge, 1.0))
+    button.add_theme_stylebox_override("hover", _paint_face(color.lightened(0.10), edge, 1.0))
+    button.add_theme_stylebox_override("pressed", _paint_face(color.darkened(0.09), T.SELECTED_EDGE, 3.0))
+    button.add_theme_stylebox_override("hover_pressed", _paint_face(color, T.SELECTED_EDGE, 3.0))
+    button.add_theme_stylebox_override("focus", THEME_V2.focus_ring(ui_unit,
+        THEME_V2.face(ui_unit, "plain", "normal", 0.0, button.custom_minimum_size.y)))
+
+    var label_height: float = (16.0 if compact else 29.0) * ui_unit if not caption.is_empty() else 0.0
+    if str(paint.get("livery_id", "clean")) == "stripes":
+        var stripes := TextureRect.new()
+        stripes.name = "Livery stripes"
+        stripes.texture = _swatch_stripes()
+        stripes.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        stripes.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        stripes.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+        stripes.offset_top = 4.0 * ui_unit
+        stripes.offset_bottom = -label_height - 3.0 * ui_unit
+        button.add_child(stripes)
+    if not caption.is_empty():
+        var label := Label.new()
+        label.name = "Paint caption"
+        label.text = caption
+        label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+        label.add_theme_font_override("font", T.FONT_BOLD)
+        label.add_theme_font_size_override("font_size", roundi((12.0 if compact else 17.0) * ui_unit))
+        label.add_theme_stylebox_override("normal", _paint_face(T.CARBON, T.CARBON, 0.0))
+        label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+        label.offset_left = 3.0 * ui_unit
+        label.offset_right = -3.0 * ui_unit
+        label.offset_top = -label_height - 3.0 * ui_unit
+        label.offset_bottom = -3.0 * ui_unit
+        button.add_child(label)
+    var selected := Panel.new()
+    selected.name = "Paint selected"
+    selected.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    selected.add_theme_stylebox_override("panel", _paint_face(T.CARBON, T.SELECTED_EDGE, 1.0))
+    selected.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+    var check_size: float = (14.0 if compact else 20.0) * ui_unit
+    selected.offset_left = -check_size - 4.0 * ui_unit
+    selected.offset_right = -4.0 * ui_unit
+    selected.offset_top = 4.0 * ui_unit
+    selected.offset_bottom = check_size + 4.0 * ui_unit
+    var check := UI.icon("check", L, 0.6, T.BUTTON_FOCUS)
+    check.custom_minimum_size = Vector2.ZERO
+    check.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    selected.add_child(check)
+    button.add_child(selected)
     return button
+
+func _set_paint_selected(button: Button, selected: bool) -> void:
+    button.set_pressed_no_signal(selected)
+    button.get_node("Paint selected").visible = selected
 
 func _paint_face(fill: Color, edge: Color, border: float) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
-    box.bg_color = fill
+    box.bg_color = Color(fill, T.BUTTON_OPACITY)
     box.border_color = edge
-    box.set_border_width_all(maxi(1, roundi(border * ui_unit)))
-    box.set_corner_radius_all(roundi(T.RADIUS_CONTROL * ui_unit))
-    box.content_margin_left = 8.0 * ui_unit
-    box.content_margin_right = 8.0 * ui_unit
-    box.content_margin_top = 4.0 * ui_unit
-    box.content_margin_bottom = 4.0 * ui_unit
+    box.set_border_width_all(roundi(border * ui_unit))
+    box.set_corner_radius_all(roundi(4.0 * ui_unit))
+    box.set_content_margin_all(0.0)
     return box
 
-static func _paint_chip(preset: Dictionary) -> Texture2D:
-    var image := Image.create(32, 20, false, Image.FORMAT_RGB8)
-    image.fill(Color.html(str(preset.hex)) if Color.html_is_valid(str(preset.hex)) else Color.GRAY)
-    if str(preset.get("livery_id", "clean")) == "stripes":
-        image.fill_rect(Rect2i(10, 0, 4, 20), T.TEXT)
-        image.fill_rect(Rect2i(17, 0, 4, 20), T.TEXT)
+static func _swatch_stripes() -> Texture2D:
+    var image := Image.create(128, 64, false, Image.FORMAT_RGBA8)
+    for row in range(image.get_height()):
+        var shift: int = roundi(31.0 * (1.0 - float(row) / float(image.get_height() - 1)))
+        image.fill_rect(Rect2i(35 + shift, row, 12, 1), Color(T.TEXT, T.BUTTON_OPACITY))
+        image.fill_rect(Rect2i(55 + shift, row, 12, 1), Color(T.TEXT, T.BUTTON_OPACITY))
     return ImageTexture.create_from_image(image)
 
 func _focus_selected() -> void:
@@ -604,7 +666,7 @@ func _garage_button(parent: Control, caption: String, fn: Callable, node_name: S
     parent.add_child(b)
     return b
 
-## One collection card: hero thumbnail of the in-game model, short name, paint. Selected = orange edge + check.
+## One collection card: hero thumbnail of the in-game model, short name, paint and selection check.
 func _car_card(v: String) -> Button:
     var u: float = ui_unit
     var info: Dictionary = CARS.info(v)
@@ -714,8 +776,9 @@ func _apply_studio() -> void:
     studio_fill.light_color = Color(0.78,0.80,1.0)
     studio_fill.light_energy = 0.55
 
-const HOME_YAW: float = PI * 0.75
+const HOME_YAW: float = -122.0 * PI / 180.0
 const GARAGE_FILL: float = 0.87
+const STUDIO_SHADOW_LAYER: int = 20
 var _car_corners: Array[Vector3] = []
 var _preview_wheels: String = ""
 
@@ -725,7 +788,11 @@ func _collect_car_corners() -> void:
     var inv: Transform3D = turntable.global_transform.affine_inverse()
     for n in car.find_children("*","MeshInstance3D",true,false):
         var mi: MeshInstance3D = n
-        if mi.mesh == null or not mi.visible or str(mi.name).to_lower().contains("shadow"):
+        if str(mi.name).to_lower().contains("shadow"):
+            mi.set_layer_mask_value(STUDIO_SHADOW_LAYER, true)
+            mi.set_layer_mask_value(1, false)
+            continue
+        if mi.mesh == null or not mi.visible:
             continue
         var xf: Transform3D = inv*mi.global_transform
         for si in range(mi.mesh.get_surface_count()):
@@ -779,6 +846,7 @@ func _fit_preview() -> void:
             var depth: float = maxf(-p.z, 0.1)
             need = maxf(need, maxf(absf(p.x), absf(p.y) * aspect) / depth)
     camera.fov = rad_to_deg(2.0 * atan(need / GARAGE_FILL))
+    _fit_reflection()
 
 func _build_turntable() -> void:
     turntable = Node3D.new()
@@ -791,10 +859,10 @@ func _build_turntable() -> void:
     # card at every turntable angle, side-on included (it was cut off).
     camera.keep_aspect = Camera3D.KEEP_WIDTH
     # A low studio camera keeps the car grounded against the approved garage plate.
-    camera.position = Vector3(0.0, 2.05, 9.6)
+    camera.position = Vector3(0.0, 1.64, 9.6)
     camera.fov = 36.0
     preview.add_child(camera)
-    camera.look_at(Vector3(0, 0.53, 0), Vector3.UP)
+    camera.look_at(Vector3(0, 0.40, 0), Vector3.UP)
     camera.current = true
     # Screen-space grey gradient backdrop, parented to the camera.
     var backdrop := MeshInstance3D.new()
@@ -816,6 +884,47 @@ func _build_turntable() -> void:
     backdrop.visible = not preview.transparent_bg
     camera.add_child(backdrop)
 
+func _build_reflection() -> void:
+    # A reflected camera samples the same model and world at half resolution. It renders once
+    # per visual change, so the stationary studio has only one continuously updating viewport.
+    _reflection_view = SubViewport.new()
+    _reflection_view.name = "Studio reflection buffer"
+    _reflection_view.world_3d = preview.find_world_3d()
+    _reflection_view.transparent_bg = true
+    _reflection_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+    add_child(_reflection_view)
+    _reflection_camera = Camera3D.new()
+    _reflection_camera.keep_aspect = camera.keep_aspect
+    _reflection_camera.set_cull_mask_value(STUDIO_SHADOW_LAYER, false)
+    _reflection_view.add_child(_reflection_camera)
+    _reflection_camera.current = true
+    _reflection_material = ShaderMaterial.new()
+    _reflection_material.shader = REFLECTION_SHADER
+    _floor_surface.material = _reflection_material
+    _floor_surface.texture = _reflection_view.get_texture()
+
+func _fit_reflection() -> void:
+    if _reflection_view == null:
+        return
+    _reflection_view.size = Vector2i((Vector2(preview.size) * 0.5).round()).max(Vector2i(2, 2))
+    _reflection_camera.fov = camera.fov
+    var pose: Transform3D = camera.transform
+    var mirror := Vector3(1.0, -1.0, 1.0)
+    # Roll keeps the mirrored basis right-handed. The compositing shader flips it upright.
+    _reflection_camera.transform = Transform3D(Basis(pose.basis.x * mirror, -pose.basis.y * mirror,
+        pose.basis.z * mirror), pose.origin * mirror)
+    var ground_y: float = camera.unproject_position(Vector3.ZERO).y / maxf(float(preview.size.y), 1.0)
+    _reflection_material.set_shader_parameter("floor_center", ground_y)
+    _refresh_reflection()
+
+func _refresh_reflection() -> void:
+    if _reflection_view != null and is_visible_in_tree():
+        _reflection_view.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _set_preview_yaw(yaw: float) -> void:
+    turntable.rotation.y = yaw
+    _refresh_reflection()
+
 func _reset_preview_pose() -> void:
     if _pose_return != null:
         _pose_return.kill()
@@ -823,19 +932,19 @@ func _reset_preview_pose() -> void:
     preview_pointer = -1
     dragging = false
     if turntable != null:
-        turntable.rotation.y = HOME_YAW
+        _set_preview_yaw(HOME_YAW)
 
 func _return_preview_pose() -> void:
     var yaw: float = turntable.rotation.y
     var remaining: float = angle_difference(yaw, HOME_YAW)
     if absf(remaining) < 0.001:
-        turntable.rotation.y = HOME_YAW
+        _set_preview_yaw(HOME_YAW)
         return
     _pose_return = create_tween()
-    _pose_return.tween_property(turntable, "rotation:y", yaw + remaining, 0.45) \
+    _pose_return.tween_method(_set_preview_yaw, yaw, yaw + remaining, 0.45) \
         .set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
     _pose_return.tween_callback(func() -> void:
-        turntable.rotation.y = HOME_YAW
+        _set_preview_yaw(HOME_YAW)
         _pose_return = null)
 
 func _notification(what: int) -> void:
@@ -850,9 +959,9 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
         _preview_press(-2, event.position, event.pressed)
     elif event is InputEventScreenDrag and dragging and preview_pointer == event.index:
-        turntable.rotation.y += event.relative.x * 0.008
+        _set_preview_yaw(turntable.rotation.y + event.relative.x * 0.008)
     elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION and dragging and preview_pointer == -2:
-        turntable.rotation.y += event.relative.x * 0.008
+        _set_preview_yaw(turntable.rotation.y + event.relative.x * 0.008)
 
 func _preview_press(index: int, position: Vector2, pressed: bool) -> void:
     if pressed and not dragging and display.get_global_rect().has_point(position):
@@ -973,27 +1082,12 @@ func _build_swatches(prof: Dictionary, factory: bool) -> void:
         if _swatch_side > 0.0:
             side = _swatch_side
         for i in range(list.size()):
-            var b := Button.new()
-            b.name = "Paint swatch %d" % i
-            b.tooltip_text = str((list[i] as Dictionary).get("name",""))
+            var b := _paint_button("Paint swatch %d" % i, list[i], "", _choose_paint.bind(i))
             b.custom_minimum_size = Vector2(side*1.35,side)
-            b.focus_mode = Control.FOCUS_ALL
-            b.pressed.connect(_choose_paint.bind(i))
+            b.size_flags_horizontal = Control.SIZE_FILL
             swatch_row.add_child(b)
     for i in range(swatch_row.get_child_count()):
-        var b: Button = swatch_row.get_child(i)
-        var p: Dictionary = list[i]
-        var col: Color = Color.html(str(p["hex"])) if Color.html_is_valid(str(p["hex"])) else Color.GRAY
-        for state in ["normal","hover","pressed","focus"]:
-            var box := StyleBoxFlat.new()
-            box.bg_color = col
-            box.set_corner_radius_all(int(10.0*ui_unit))
-            var on: bool = i == current
-            box.border_color = T.TEXT if on else (T.ACTION if state != "normal" else Color(1,1,1,0.25))
-            box.set_border_width_all(int((5.0 if on else 2.0)*ui_unit))
-            if str(p.get("livery_id","clean")) != "clean":
-                box.border_width_bottom = int(9.0*ui_unit) # livery preset: thicker lower edge
-            b.add_theme_stylebox_override(state,box)
+        _set_paint_selected(swatch_row.get_child(i), i == current)
     swatch_note.visible = list.is_empty()
     swatch_row.visible = not list.is_empty()
     swatch_note.text = "" if factory else "THIS CAR HAS ITS FACTORY PAINT ONLY"
@@ -1048,6 +1142,7 @@ func _apply_cosmetic(choice: Dictionary) -> void:
             _preview_wheels = str(choice.get("wheel_asset_id", ""))
             _collect_car_corners()
             _fit_preview()
+        _refresh_reflection()
     _set_status()
 
 func _spawn_car() -> void:

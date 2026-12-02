@@ -14,6 +14,8 @@ const GARAGE = preload("res://scenes/garage.tscn")
 const PAUSE = preload("res://scripts/ui/race_pause.gd")
 const TERRAIN = preload("res://scripts/world/terrain/terrain_world.gd")
 const ENV = preload("res://scripts/lighting/race_environment.gd")
+const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const WINDOWS: Array[Vector2i] = [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(800,600),Vector2i(768,900)]
 const PAGES: Array[String] = ["main","drive","setup","settings","dev","build","park","profile"]
 ## Short pages must fit the window without a scroll bar (height of the window in real pixels from which this is demanded).
@@ -232,17 +234,10 @@ func _input_checks(profile: String) -> String:
     var drive: Button = menu.find_child("DRIVE",true,false)
     var normal: StyleBox = drive.get_theme_stylebox("normal")
     var focused: StyleBox = drive.get_theme_stylebox("focus")
-    # v0.1.65 UI/UX 2.0: a white 3-unit focus ring drawn over the face, independent of selection (orange) and accent.
-    # Owner polish 2026-12-01: faces are NWSlantBox (drawn inside the rect); the ring is its edge-only twin.
-    var ring_ok: bool = false
-    if focused is StyleBoxFlat:
-        var ff := focused as StyleBoxFlat
-        ring_ok = ff.border_color == Color("#F8F9FC") and not ff.draw_center and ff.border_width_top >= 2
-    elif focused != null and focused.get_script() == load("res://scripts/ui/v2/nw_slant_box.gd"):
-        ring_ok = Color(focused.get("edge")) == Color("#F8F9FC") and not bool(focused.get("draw_face")) \
-            and float(focused.get("edge_w")) >= 2.0
-    if normal == focused or not ring_ok:
-        return profile+": the focused button needs the white focus ring (UI/UX 2.0 tokens)"
+    var marks := focused as SLANT
+    if normal == focused or marks == null or marks.draw_face or marks.edge != T.BUTTON_FOCUS \
+            or marks.focus_mark_length <= 0.0 or marks.edge_w < 2.0:
+        return profile+": the focused button needs visible corner marks independent of selection"
     menu.call("show_page","dev")
     var wall_mode := TERRAIN.retaining_wall_mode()
     var wall_start: int = TERRAIN.WALL_MODES.find(wall_mode)
@@ -414,6 +409,6 @@ func _run() -> void:
             _fail(err2)
             return
     STYLE.profile_override = ""
-    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, white focus ring, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
+    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus corner marks, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
     print("NOT RUN: physical mouse, an actual browser, Android")
     quit(0)

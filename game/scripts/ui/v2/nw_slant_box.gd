@@ -18,6 +18,7 @@ enum Shape { SLANT, CHAMFER }
 @export var draw_face: bool = true
 @export var edge: Color = Color("#606879")
 @export var edge_w: float = 1.0
+@export var focus_mark_length: float = 0.0
 ## Heavier lower lip (the old 3-unit bottom border of the action buttons), drawn in `lip` colour.
 @export var lip: Color = Color(0, 0, 0, 0)
 @export var lip_w: float = 0.0
@@ -35,10 +36,6 @@ enum Shape { SLANT, CHAMFER }
 @export var cut: float = 12.0
 ## Space between the control rect and the face (holds glow, focus ring, edge half-width).
 @export var inset: float = 3.0
-## Focus rings: a band in this colour fills the gap between the face's outer edge (inset `band_inset`) and the ring,
-## so a white ring and a bright face edge / glow never merge into one closed frame around the caption.
-@export var band: Color = Color(0, 0, 0, 0)
-@export var band_inset: float = 0.0
 
 func face_rect(rect: Rect2) -> Rect2:
     return rect.grow(-inset)
@@ -110,12 +107,6 @@ func _draw(ci: RID, rect: Rect2) -> void:
             var x1: float = (_xr(r, dx, ys) if shape == Shape.SLANT else r.end.x) - edge_w - 2.0
             if x1 > x0:
                 rs.canvas_item_add_line(ci, Vector2(x0, ys), Vector2(x1, ys), sheen, sheen_w, true)
-    if band.a > 0.0:
-        var gap: float = band_inset - (inset + edge_w * 0.5)
-        if gap > 0.5:
-            var mid: PackedVector2Array = _points_at(rect, inset + edge_w * 0.5 + gap * 0.5)
-            mid.append(mid[0])
-            rs.canvas_item_add_polyline(ci, mid, PackedColorArray([band]), gap, true)
     var line_col: Color = edge
     var line_w: float = edge_w
     if line_col.a <= 0.0 and draw_face:
@@ -123,6 +114,15 @@ func _draw(ci: RID, rect: Rect2) -> void:
         line_col = Color(fill_mid, fill_mid.a * 0.9)
         line_w = 1.0
     if line_col.a > 0.0 and line_w > 0.0:
+        if focus_mark_length > 0.0:
+            for index in [0, pts.size() >> 1]:
+                var corner: Vector2 = pts[index]
+                var previous: Vector2 = pts[(index + pts.size() - 1) % pts.size()]
+                var next: Vector2 = pts[(index + 1) % pts.size()]
+                var mark := PackedVector2Array([corner.move_toward(previous, minf(focus_mark_length, corner.distance_to(previous) * 0.36)),
+                    corner, corner.move_toward(next, minf(focus_mark_length, corner.distance_to(next) * 0.36))])
+                rs.canvas_item_add_polyline(ci, mark, PackedColorArray([line_col]), line_w, true)
+            return
         var loop := pts.duplicate()
         loop.append(pts[0])
         rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)

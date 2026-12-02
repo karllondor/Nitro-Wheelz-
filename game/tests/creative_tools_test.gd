@@ -167,13 +167,35 @@ func _garage_workspaces() -> void:
         "Livery did not reuse the Garage preview or the RYU-32 palette")
     var previous: Dictionary = COSMETICS.current("blue", profile)
     var paint: Button = palette.get_child(1)
+    var footer: Control = garage.creative_back
+    _check(root.get_visible_rect().encloses(footer.get_global_rect()), "Livery footer goes off screen")
+    for node in palette.get_children():
+        var button := node as Button
+        var caption := button.get_node("Paint caption") as Label
+        _check(button.get_global_rect().encloses(caption.get_global_rect()), "paint name exceeds the swatch: " + caption.text)
+    _check(paint.icon == null and paint.get_node("Livery stripes") != null, "stripes preset has no full-face finish")
     await _capture("livery")
     var display: Control = garage.display
     var position := display.get_global_rect().get_center()
     var angle: float = garage.turntable.rotation.y
     var fov: float = garage.camera.fov
     var camera_pose: Transform3D = garage.camera.transform
+    var reflection: SubViewport = garage._reflection_view
+    var reflection_camera: Camera3D = garage._reflection_camera
+    _check(reflection.find_world_3d() == preview.find_world_3d() and reflection.size.x < preview.size.x
+        and is_equal_approx(reflection_camera.position.y, -camera_pose.origin.y) and reflection_camera.fov == fov,
+        "floor reflection must project the same car with a mirrored camera at a lower resolution")
     await _frame()
+    var reflected_pixels: PackedByteArray
+    if DisplayServer.get_name() != "headless":
+        var reflected_car: Image = reflection.get_texture().get_image()
+        _check(reflected_car.get_used_rect().has_area(), "reflection buffer has no rendered car")
+        reflected_pixels = reflected_car.get_data()
+        # A change that bypasses the pose update must leave the one-shot texture untouched.
+        garage.turntable.rotation.y = angle + 0.35
+        await _frame()
+        _check(reflection.get_texture().get_image().get_data() == reflected_pixels, "the stationary reflection kept rendering")
+        garage.turntable.rotation.y = angle
     _check(is_equal_approx(garage.turntable.rotation.y, angle), "the car rotated while idle")
     _touch(garage, "_input", 5, position, true)
     var drag := InputEventScreenDrag.new()
@@ -182,6 +204,9 @@ func _garage_workspaces() -> void:
     drag.relative = Vector2(70, 0)
     garage._input(drag)
     await _capture("livery-orbit")
+    if not reflected_pixels.is_empty():
+        await _frame()
+        _check(reflection.get_texture().get_image().get_data() != reflected_pixels, "dragging did not refresh the floor reflection")
     _check(garage.camera.fov == fov and garage.camera.transform == camera_pose,
         "dragging changed the preview zoom or camera pose")
     _touch(garage, "_input", 5, drag.position, false)
@@ -198,14 +223,21 @@ func _garage_workspaces() -> void:
     await _frame()
     var colors: GridContainer = garage.find_child("Livery color palette", true, false)
     _check(colors.is_visible_in_tree() and colors.get_child_count() == 18, "the full color palette is unavailable")
+    _check(root.get_visible_rect().encloses(footer.get_global_rect()), "palette footer goes off screen")
     var teal: Button = colors.get_node("Palette TEAL")
     _check(teal.get_global_rect().size.x >= float(garage.L.target) - 1.0,
         "the color palette swatch shrank below the target width")
+    var paint_face := teal.get_theme_stylebox("normal") as StyleBoxFlat
+    _check(teal.icon == null and paint_face.bg_color.is_equal_approx(Color(Color("#267A80"), T.BUTTON_OPACITY)),
+        "palette color does not fill the tile at 80 percent opacity")
     teal.pressed.emit()
     var custom: Dictionary = COSMETICS.current("blue", profile)
     _check(custom.paint_color_hex == "#267A80" and custom.livery_id == stripes.livery_id
         and custom.paint_finish == stripes.paint_finish and custom.wheel_asset_id == stripes.wheel_asset_id
         and teal.button_pressed, "palette color did not save independently of stripes, finish and wheels")
+    var selected_face := teal.get_theme_stylebox("pressed") as StyleBoxFlat
+    _check(selected_face.border_color == T.SELECTED_EDGE and teal.get_node("Paint selected").visible,
+        "selected swatch has no dark outline or selection check")
     _check(str(garage.version_label.text).contains("TEAL + STRIPES"), "the selected palette color is unnamed")
     await _capture("livery-palette")
     (garage.find_child("PRESETS", true, false) as Button).pressed.emit()
@@ -246,7 +278,8 @@ func _garage_workspaces() -> void:
     _check(garage.preview == preview and COSMETICS.current("e30", CARS.cosmetic_profile("e30")) == before,
         "tuning replaced the preview or persisted an appearance")
     garage.hide()
-    _check(preview.render_target_update_mode == SubViewport.UPDATE_DISABLED, "hidden Garage kept rendering")
+    _check(preview.render_target_update_mode == SubViewport.UPDATE_DISABLED
+        and reflection.render_target_update_mode == SubViewport.UPDATE_DISABLED, "hidden Garage kept rendering")
     (garage.find_child("Tuning test drive", true, false) as Button).pressed.emit()
     _check(str(garage.last_scene) == "res://scenes/race.tscn", "Test Drive bypassed the existing race route")
     garage.queue_free()

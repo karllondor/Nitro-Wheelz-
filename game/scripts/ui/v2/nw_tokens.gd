@@ -34,8 +34,11 @@ const FACE := Color("#222633")
 const EDGE := Color("#606879")
 const DISABLED_FILL := Color("#191C25")
 const DISABLED_EDGE := Color("#343846")
-## Focus is white and independent of selection (orange): a focused selected tile shows both.
 const FOCUS := TEXT
+const BUTTON_FOCUS := Color("#FFB863")
+const BUTTON_OPACITY: float = 0.80
+const SELECTED_EDGE := Color("#30170F")
+const SELECTED_ACCENT := Color("#A85D32")
 
 # ---------------------------------------------------------------- type (design units)
 const TITLE: float = 36.0
@@ -66,21 +69,18 @@ const LEAN_MAX_CARD: float = 22.0
 const INSET: float = 4.0
 const INSET_GLOW: float = 8.0
 const GLOW: float = 7.0
-## Approved primary (owner 2026-12-01): dark orange automotive gradient around #B34D00, bright #FF8200 edge, restrained
-## glow, Ice White caption. Every stop keeps >= 4.5:1 with TEXT (ui_v2_polish_test checks each state).
-const PRIMARY_TOP := Color("#B65000")
-const PRIMARY_MID := Color("#A84800")
-const PRIMARY_BOTTOM := Color("#7E3500")
-const PRIMARY_HOVER_TOP := Color("#B85000")
-const PRIMARY_HOVER_MID := Color("#B04B00")
-const PRIMARY_HOVER_BOTTOM := Color("#883A00")
-const PRIMARY_PRESSED_TOP := Color("#8F3D00")
-const PRIMARY_PRESSED_MID := Color("#7E3500")
-const PRIMARY_PRESSED_BOTTOM := Color("#642A00")
-## Selected (orange selection, not an action): deep burnt orange with the bright edge.
-const SELECTED_TOP := Color("#7A3A12")
-const SELECTED_MID := Color("#6E3410")
-const SELECTED_BOTTOM := Color("#5A2A0A")
+const PRIMARY_TOP := Color("#803E17")
+const PRIMARY_MID := Color("#6F3214")
+const PRIMARY_BOTTOM := Color("#52220D")
+const PRIMARY_HOVER_TOP := Color("#87421B")
+const PRIMARY_HOVER_MID := Color("#783718")
+const PRIMARY_HOVER_BOTTOM := Color("#60290F")
+const PRIMARY_PRESSED_TOP := Color("#6A2E12")
+const PRIMARY_PRESSED_MID := Color("#57240E")
+const PRIMARY_PRESSED_BOTTOM := Color("#46200C")
+const SELECTED_TOP := Color("#703717")
+const SELECTED_MID := Color("#602D14")
+const SELECTED_BOTTOM := Color("#482113")
 ## Desktop rows 36-44 design units; mobile >= 48 dp. On a 411 dp-wide phone 48 dp = 84 design units of the 720 frame;
 ## every mobile hit target uses at least MOBILE_TARGET (88).
 const DESKTOP_ROW: float = 44.0

@@ -9,7 +9,7 @@ class_name NWTheme
 ##                   | NWInset (recessed well) | NWModal
 ##   Label:          NWTitle | NWSection | NWData | NWDataGold | NWDataOrange | NWBody | NWMuted | NWCaps | NWKicker
 ##                   | NWError | NWSmall   (label and button variation names never collide: a Label draws "normal")
-## Focus (white 3-unit ring) is drawn separately from the selected state (orange edge + fill), as the tokens require.
+## Warm corner marks indicate focus independently of a selected button's dark outline.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
@@ -21,9 +21,7 @@ static func build(u: float, mobile: bool) -> Theme:
     th.default_font = T.FONT_SEMI
     th.default_font_size = roundi(T.BODY * u * type_k)
     # ---------------------------------------------------------- buttons
-    # Owner polish 2026-12-01: every button face is an NWSlantBox drawn INSIDE its rect (no clipped corners in scroll
-    # areas or at the window edge), with a stronger lean, more breathing room and the approved primary recipe (dark
-    # orange automotive gradient, bright orange edge, restrained glow, Ice White caption >= 4.5:1 on every stop).
+    # Button faces stay inside their Control rect and use the same opacity in every menu.
     var row_h: float = (T.DESKTOP_ROW if not mobile else T.MOBILE_TARGET) * u
     var nav_h: float = (58.0 if not mobile else 88.0) * u
     var hero_h: float = (76.0 if not mobile else 120.0) * u
@@ -43,7 +41,7 @@ static func build(u: float, mobile: bool) -> Theme:
     _button(th, "NWDanger", u, "danger", Color("#FF9C9C"), T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWChip", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
     _button(th, "NWTab", u, "tab", T.MUTED, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
-    _button(th, "NWTabOn", u, "primary", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h, 0)
+    _button(th, "NWTabOn", u, "selected", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
     # segmented pickers (time of day, vehicle lights: 3-4 toggles in one narrow row): same faces and states, a gentler
     # lean and tighter side padding so the row fits the pause side column at 800 x 600
     _button(th, "NWSegment", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN_CARD, row_h)
@@ -163,19 +161,19 @@ static func recipe(kind: String, state: String) -> Dictionary:
     var r: Dictionary = {}
     match kind:
         "primary":
-            r = {"top": T.PRIMARY_TOP, "mid": T.PRIMARY_MID, "bottom": T.PRIMARY_BOTTOM, "edge": T.ACTION, "w": 2.0,
-                "glow": 0.34, "lip": T.ACTION_HOT, "sheen": 0.22}
+            r = {"top": T.PRIMARY_TOP, "mid": T.PRIMARY_MID, "bottom": T.PRIMARY_BOTTOM, "edge": T.SELECTED_EDGE, "w": 2.0,
+                "glow": 0.0, "lip": T.SELECTED_ACCENT, "sheen": 0.12}
             if state == "hover":
                 r.merge({"top": T.PRIMARY_HOVER_TOP, "mid": T.PRIMARY_HOVER_MID, "bottom": T.PRIMARY_HOVER_BOTTOM,
-                    "edge": T.ACTION_HOT, "glow": 0.55}, true)
+                    "lip": T.SELECTED_ACCENT.lightened(0.13)}, true)
             elif state == "pressed":
                 r.merge({"top": T.PRIMARY_PRESSED_TOP, "mid": T.PRIMARY_PRESSED_MID, "bottom": T.PRIMARY_PRESSED_BOTTOM,
-                    "glow": 0.18, "sheen": 0.08}, true)
+                    "sheen": 0.06}, true)
         "selected", "card_on":
-            r = {"top": T.SELECTED_TOP, "mid": T.SELECTED_MID, "bottom": T.SELECTED_BOTTOM, "edge": T.ACTION, "w": 2.0,
-                "glow": 0.16 if kind == "selected" else 0.0, "lip": Color(T.ACTION, 0.8), "sheen": 0.12}
+            r = {"top": T.SELECTED_TOP, "mid": T.SELECTED_MID, "bottom": T.SELECTED_BOTTOM, "edge": T.SELECTED_EDGE, "w": 2.0,
+                "glow": 0.0, "lip": T.SELECTED_ACCENT, "sheen": 0.10}
             if state == "hover":
-                r.merge({"top": T.SELECTED_TOP.lightened(0.08), "edge": T.ACTION_HOT}, true)
+                r.merge({"top": T.SELECTED_TOP.lightened(0.06), "lip": T.SELECTED_ACCENT.lightened(0.13)}, true)
             elif state == "pressed":
                 r.merge({"top": T.SELECTED_BOTTOM, "mid": T.SELECTED_BOTTOM}, true)
         "ghost":
@@ -209,6 +207,9 @@ static func recipe(kind: String, state: String) -> Dictionary:
             "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
         if kind == "clear":
             r.merge({"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0)}, true)
+    if kind != "clear":
+        for stop in ["top", "mid", "bottom"]:
+            r[stop] = Color(r[stop], T.BUTTON_OPACITY)
     return r
 
 ## One face of a recipe. `lean` = horizontal run per px of height; `nominal_h` sizes the text margins for the lean.
@@ -242,22 +243,17 @@ static func face(u: float, kind: String, state: String, lean: float, nominal_h: 
     b.content_margin_bottom = b.inset + 4.0 * u
     return b
 
-## Focus ring: white, independent of the selected (orange) state, drawn at the outer edge of the inset (still inside
-## the rect), so a gap separates it from the face: flush on the face, a closed white frame hid the primary caption from
-## the exported-build OCR check (tools/qa_platform_runtime.py: DRIFT NOW).
+## Short focus accents leave the dark selection outline and the caption visible.
 static func focus_ring(u: float, normal: SLANT) -> SLANT:
     var f: SLANT = normal.duplicate()
     f.draw_face = false
     f.glow = Color(0, 0, 0, 0)
     f.lip = Color(0, 0, 0, 0)
     f.sheen = Color(0, 0, 0, 0)
-    f.edge = T.FOCUS
+    f.edge = T.BUTTON_FOCUS
     f.edge_w = maxf(2.0, T.FOCUS_W * u)
-    # the outline is stroked on its centre line: half the stroke + 1 px of anti-aliasing stays inside the rect
+    f.focus_mark_length = 18.0 * u
     f.inset = minf(normal.inset, f.edge_w * 0.5 + 1.0)
-    # a dark band between the ring and the face's outer edge (wide insets only: the glow there would bridge them)
-    f.band = Color(T.CARBON, 0.92)
-    f.band_inset = normal.inset - normal.edge_w * 0.5
     return f
 
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.

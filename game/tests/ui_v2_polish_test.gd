@@ -47,18 +47,19 @@ func _over_carbon(c: Color) -> Color:
 
 func _recipes() -> String:
     for state in ["normal","hover","pressed"]:
-        for kind in ["primary","selected","plain","nav"]:
+        for kind in ["primary","selected","card_on","plain","nav"]:
             var r: Dictionary = THEME_V2.recipe(kind,state)
             for stop in ["top","mid","bottom"]:
-                var c: Color = _over_carbon(r[stop])
+                var fill: Color = r[stop]
+                if not is_equal_approx(fill.a, T.BUTTON_OPACITY):
+                    return "%s %s %s must have 80%% face opacity" % [kind,state,stop]
+                var c: Color = _over_carbon(fill)
                 var ratio: float = T.contrast(T.TEXT,c)
                 if ratio < 4.5:
                     return "%s %s %s stop %s gives %.2f:1 with Ice White (needs 4.5)" % [kind,state,stop,c.to_html(false),ratio]
-    var p: Dictionary = THEME_V2.recipe("primary","normal")
-    if Color(p.mid).to_html(false).substr(0,2) < "9a" or absf(Color(p.mid).h-Color("#B34D00").h) > 0.03:
-        return "primary fill must stay a dark orange around #B34D00 (got %s)" % Color(p.mid).to_html(false)
-    if Color(p.edge) != T.ACTION or float(p.glow) <= 0.0 or float(p.glow) > 0.6:
-        return "primary needs the bright #FF8200 edge and a restrained glow"
+            if kind in ["primary", "selected", "card_on"]:
+                if Color(r.edge) != T.SELECTED_EDGE or T.contrast(T.TEXT, r.edge) <= T.contrast(T.TEXT, r.bottom):
+                    return "%s %s outline must be darker than the face" % [kind,state]
     var th: Theme = THEME_V2.build(1.0,false)
     for type in BUTTON_TYPES:
         var seen: Dictionary = {}
@@ -74,8 +75,9 @@ func _recipes() -> String:
                     if a < b and str(seen[a]) == str(seen[b]):
                         return "%s: states %s and %s look the same" % [type,a,b]
         var f: StyleBox = th.get_stylebox("focus",type)
-        if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.FOCUS:
-            return "%s: focus must be a white ring without a face (independent of selection)" % type
+        if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.BUTTON_FOCUS \
+                or (f as SLANT).focus_mark_length <= 0.0:
+            return "%s: focus must use warm corner marks without obscuring selection" % type
     return ""
 
 # ------------------------------------------------------------------ 2. in-rect drawing
