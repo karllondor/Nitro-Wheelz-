@@ -126,6 +126,14 @@ def find_text(image, target, area=None, variants=OCR_VARIANTS):
 
 
 def text_points(image, target, area=None):
+    if target == "PAUSED" and area is None:
+        # On desktop/Web the title sits over a moving track on the left.
+        # A full-screen OCR pass can merge its letters with the orange slashes.
+        w, h = image.size
+        title = find_text(image, target, (0, int(h * .20), int(w * .50), int(h * .46)))
+        if title:
+            yield from title
+            return
     yield from find_text(image, target, area)
 
 
