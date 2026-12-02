@@ -575,6 +575,7 @@ func _drive() -> void:
     get_tree().change_scene_to_file("res://scenes/race.tscn")
 
 func _back() -> void:
+    ProjectSettings.set_setting("nitro/boot_page", ProjectSettings.get_setting("nitro/builder_return", "build"))
     get_tree().change_scene_to_file("res://scenes/boot.tscn")
 
 # ------------------------------------------------------------ persistence

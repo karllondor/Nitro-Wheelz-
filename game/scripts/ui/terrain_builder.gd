@@ -109,8 +109,7 @@ var buttons: Dictionary = {}
 var workspace_layout: Dictionary
 var landscape_buttons: Rect2
 var build_details: Label
-var tool_group := ""
-var terrain_details_open: bool = false
+var terrain_details_open: bool = true
 var _file_gate: String = ""
 var _last_fog: float = -1.0
 var pending_panel: Panel
@@ -414,8 +413,8 @@ func _build_ui() -> void:
     ui_root.theme = WORK.editor_theme(layout)
     layer.add_child(ui_root)
     ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var bounds: Rect2 = WORK.bounds(layout)
-    var gap: float = layout.gap
+    var bounds: Rect2 = WORK.edit_bounds(layout)
+    var gap: float = 4.0 * ui_unit if mobile else layout.gap
     var row: float = layout.target
     var step: float = row + gap
     var header_height: float = (96.0 if mobile else 72.0) * ui_unit
@@ -469,37 +468,49 @@ func _build_ui() -> void:
     ui_root.add_child(build_box)
 
     var tool_items: Array = [["DRAW","_set_draw",null],["ERASE","_set_erase",null],["MOVE","_toggle_pan",null],
-        ["↶ UNDO","_undo",null],["↷ REDO","_redo",null],["CLEAR","_clear",null]]
+        ["↶ UNDO","_undo",null],["CLEAR","_clear",null]]
     var fit_items: Array = [["LOOP","_toggle_topology",null],["CLOSE","_close_loop",null],["AUTO","_auto",null],["VIEW","_cycle_view",null]]
     var extra_items: Array = [["EVENT","_cycle_event",null],["SURFACE","_toggle_surface",null],["FIT","_fit",null]]
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
-    var tabs := WORK.toolbar(bounds, layout, bounds.end.y)
-    var tools := WORK.toolbar(bounds, layout, tabs.position.y - 5.0 * ui_unit)
-    var panel := WORK.toolbar(bounds, layout, tools.position.y - 5.0 * ui_unit)
-    var end_y := tools.position.y if tool_group.is_empty() else panel.position.y
-    var status_h: float = (40.0 if mobile else 30.0) * ui_unit
-    map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, end_y - top - status_h)
-    var status_rect := Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, status_h)
-    WORK.plate(build_box, Rect2(status_rect.position, Vector2(bounds.size.x, bounds.end.y - status_rect.position.y)), layout)
-    _row(build_box, tool_items.slice(0, 3) + [tool_items[3], extra_items[2]], tools.position.y, row, tools.position.x, tools.size.x, "")
-    for i in 3:
-        var group: String = ["ROUTE", "FILES", "DETAILS"][i]
-        var tab := WORK.button(build_box, WORK.cell(tabs, gap, 3, i), layout, group, _select_group.bind(group),
-            group, "NWSelected" if group == tool_group else "")
-        buttons[group] = tab
-    _row(build_box, fit_items, panel.position.y, row, panel.position.x, panel.size.x * 0.64, "b_")
-    _row(build_box, tool_items.slice(4), panel.position.y, row, panel.position.x + panel.size.x*0.65, panel.size.x*0.35, "")
-    _row(build_box, files, panel.position.y, row, panel.position.x, panel.size.x, "b_")
-    _row(build_box, extra_items.slice(0, 2), panel.position.y, row, panel.position.x + panel.size.x*0.50, panel.size.x*0.50, "")
-    for item in fit_items:
-        buttons["b_" + str(item[0])].visible = tool_group == "ROUTE"
-    for key in ["↷ REDO", "CLEAR"]:
-        buttons[key].visible = tool_group == "ROUTE"
-    for item in files:
-        buttons["b_" + str(item[0])].visible = tool_group == "FILES"
-    for key in ["EVENT","SURFACE"]:
-        buttons[key].visible = terrain_details_open
+    var status_rect: Rect2
+    if mobile:
+        var tools_y: float = bounds.end.y - (4.0 * step + row)
+        var status_h: float = (298.0 if terrain_details_open else 102.0) * ui_unit
+        map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - status_h - top)
+        WORK.plate(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout)
+        status_rect = Rect2(left, map_rect_build.end.y + 5.0 * ui_unit, width - 214.0 * ui_unit, 94.0 * ui_unit)
+        _button(build_box, "HIDE" if terrain_details_open else "DETAILS", "_toggle_details",
+            Rect2(bounds.end.x - 210.0 * ui_unit, status_rect.position.y, 200.0 * ui_unit, row), "DETAILS")
+        _row(build_box, tool_items.slice(0, 3) + [extra_items[2]], tools_y, row, left, width, "")
+        _row(build_box, tool_items.slice(3), tools_y + step, row, left, width, "")
+        _row(build_box, fit_items, tools_y + 2.0 * step, row, left, width, "b_")
+        _row(build_box, extra_items.slice(0, 2), tools_y - step, row, left, width, "")
+        buttons["EVENT"].visible = terrain_details_open
+        buttons["SURFACE"].visible = terrain_details_open
+        _row(build_box, files.slice(0, 3), tools_y + 3.0 * step, row, left, width, "b_")
+        _row(build_box, files.slice(3), tools_y + 4.0 * step, row, left, width, "b_")
+    else:
+        var rail_w: float = 208.0 * ui_unit
+        var body_height: float = bounds.end.y - step - top
+        var rail := Rect2(bounds.position.x, top, rail_w, body_height)
+        var right := Rect2(bounds.end.x - rail_w, top, rail_w, body_height)
+        map_rect_build = Rect2(rail.end.x + gap, top, right.position.x - rail.end.x - 2.0 * gap, body_height)
+        WORK.plate(build_box, rail, layout)
+        WORK.plate(build_box, right, layout, T.ACTION)
+        WORK.place(build_box, UI.label("ROAD TOOLS", "NWKicker"), Rect2(rail.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
+        var rail_y: float = top + 42.0 * ui_unit
+        for i in range(3):
+            _row(build_box, [tool_items[i]], rail_y + i * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
+        _row(build_box, tool_items.slice(3), rail_y + 3.0 * step, row, rail.position.x + inset, rail_w - 2.0 * inset, "")
+        WORK.place(build_box, UI.label("ROAD PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(inset, 8.0 * ui_unit), Vector2(rail_w - 2.0 * inset, 28.0 * ui_unit)))
+        for i in range(extra_items.size()):
+            _row(build_box, [extra_items[i]], rail_y + i * step, row, right.position.x + inset, rail_w - 2.0 * inset, "")
+        _row(build_box, [fit_items[0]], rail_y + 3.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        _row(build_box, [fit_items[1]], rail_y + 4.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        _row(build_box, fit_items.slice(2), rail_y + 5.0 * step, row, right.position.x + inset, rail_w - 2.0 * inset, "b_")
+        status_rect = Rect2(right.position.x + inset, rail_y + 6.0 * step, rail_w - 2.0 * inset, 106.0 * ui_unit)
+        _row(build_box, files, bounds.end.y - row, row, bounds.position.x, bounds.size.x, "b_")
     title_label = UI.label("", "NWSmall")
     title_label.name = "Title"
     title_label.clip_text = true
@@ -509,18 +520,20 @@ func _build_ui() -> void:
     status_label = UI.label("", "NWSmall", true)
     status_label.name = "Status"
     WORK.place(build_box, status_label, status_rect)
-    build_details = UI.label("", "NWSmall", true)
-    build_details.name = "Terrain details"
-    WORK.place(build_box, build_details, Rect2(panel.position, Vector2(panel.size.x * 0.49, row)))
+    if mobile:
+        build_details = UI.label("", "NWSmall", true)
+        build_details.name = "Terrain details"
+        WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 108.0 * ui_unit))
+    else:
+        build_details = null
     _sync_map_rect()
     _enter_setup_ui_only()
     _refresh_titles()
 
-func _select_group(key: String) -> void:
-    tool_group = "" if tool_group == key else key
-    terrain_details_open = tool_group == "DETAILS"
+func _toggle_details() -> void:
+    terrain_details_open = not terrain_details_open
     _on_resize(false)
-    (buttons[key] as Button).grab_focus()
+    (buttons["DETAILS"] as Button).grab_focus()
 
 func _sync_map_rect() -> void:
     map_rect = map_rect_build if stage == "build" else map_rect_setup
@@ -1865,6 +1878,7 @@ func _back() -> void:
         _enter_setup()
         return
     _save_draft()
+    ProjectSettings.set_setting("nitro/boot_page", ProjectSettings.get_setting("nitro/builder_return", "build"))
     get_tree().change_scene_to_file("res://scenes/boot.tscn")
 
 # ------------------------------------------------------------ persistence

@@ -62,6 +62,8 @@ static func editor_theme(layout: Dictionary) -> Theme:
             face.content_margin_right = 5.0 * layout.u
     return result
 
-static func toolbar(bounds_rect: Rect2, layout: Dictionary, bottom: float) -> Rect2:
-    var width := minf(bounds_rect.size.x, (1080.0 if layout.mobile else 850.0) * layout.u)
-    return Rect2(bounds_rect.get_center().x - width * 0.5, bottom - layout.target, width, layout.target)
+static func edit_bounds(layout: Dictionary) -> Rect2:
+    if not layout.mobile:
+        return bounds(layout)
+    var safe: Vector4 = layout.safe
+    return Rect2(Vector2(safe.x, safe.y), layout.size - Vector2(safe.x + safe.z, safe.y + safe.w))

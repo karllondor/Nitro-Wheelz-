@@ -1622,10 +1622,17 @@ func _random_track() -> void:
     var creator: Variant = load("res://scripts/world/track_generator.gd").new()
     var result: Dictionary = creator.generate(Time.get_ticks_usec())
     if bool(result.get("ok",false)):
-        _pick_track(str(result["path"]))
+        var path := str(result["path"])
+        if page_name == "build":
+            PROFILE.set_last_track(path)
+            _race(path)
+        else:
+            _pick_track(path)
     else:
         status_label.text = "GENERATION FAILED: "+str(result.get("error","unknown"))
 func _go(scene: String) -> void:
+    if scene in ["res://scenes/track_editor.tscn", "res://scenes/track_builder.tscn", "res://scenes/terrain_builder.tscn"]:
+        ProjectSettings.set_setting("nitro/builder_return", page_name)
     last_scene = scene
     if not navigate_enabled:
         return
