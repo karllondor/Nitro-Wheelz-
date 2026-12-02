@@ -393,16 +393,10 @@ class RuntimeChecks:
         return reader() if reader else None
 
     def pause(self):
-        stop = time.monotonic() + 45
-        while time.monotonic() < stop:
-            self.action(camera=False)
-            deadline = time.monotonic() + 2.4
-            while time.monotonic() < deadline:
-                if list(text_points(self.capture(), "PAUSED")):
-                    return
-                time.sleep(.2)
-        self.capture("failure")
-        raise AssertionError("The PAUSE button never opened the pause menu")
+        # Escape toggles. Re-sending it while OCR observes a slow frame can
+        # close the very modal that the previous press just opened.
+        self.action(camera=False)
+        self.expect("PAUSED", timeout=45)
 
     def resume(self):
         stop = time.monotonic() + 45
@@ -423,7 +417,14 @@ class RuntimeChecks:
 
     @staticmethod
     def _dial_area(image):
-        return image.width*3//4, image.height*2//3, image.width, image.height
+        # Locate the KM/H print inside the native PC dial. Reading the entire
+        # corner also includes tach marks, large digits, scenery and drift text.
+        w, h = image.size
+        k = min(1.6, max(.88, h / 1080))
+        edge = min(26, max(12, min(w, h) * .020 / k)) * k
+        r = min(138, max(86, h * .125 / k)) * k * 1.2
+        cx, cy = w - edge - r, h - edge - 34 * k - r
+        return round(cx - .53*r), round(cy + .28*r), round(cx + .53*r), round(cy + .50*r)
 
     def _camera_area(self, image):
         x, y, w, h = desktop_buttons(*image.size, self.profile)["camera"]

@@ -141,6 +141,17 @@ class CameraFramesTests(unittest.TestCase):
                 qa.RuntimeChecks(Driver(), Path(directory), "pc").cycle_cameras()
 
 
+class PauseObservationTests(unittest.TestCase):
+    def test_slow_modal_is_observed_after_one_toggle(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runtime = qa.RuntimeChecks(None, Path(directory), "linux")
+            frame = Image.new("RGB",(1280,720))
+            with patch.object(runtime,"action") as toggle, patch.object(runtime,"capture",return_value=frame), \
+                    patch.object(qa,"text_points",side_effect=[[],[],[(130,246)]]), patch.object(qa.time,"sleep"):
+                runtime.pause()
+                toggle.assert_called_once_with(camera=False)
+
+
 class ConfirmationTests(unittest.TestCase):
     """Two-press UI contract with dropped input and a real expiry deadline.
 
