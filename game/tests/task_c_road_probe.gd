@@ -11,9 +11,13 @@ func _run() -> void:
     DEV.set_value("developer", "tree_shadows", true)
     DEV.set_value("developer", "shadow_quality", 8)
     seed(1)
-    OS.set_environment("KERB_ARC_M", str(STATION))
-    await _build_touge()
-    ProjectSettings.set_setting("nitro/selected_track", TOUGE_PATH)
+    var fuji := OS.get_environment("TRACK") == "fuji"
+    if fuji:
+        ProjectSettings.set_setting("nitro/selected_track", "res://tracks/fuji_speedway_short.json")
+    else:
+        OS.set_environment("KERB_ARC_M", str(STATION))
+        await _build_touge()
+        ProjectSettings.set_setting("nitro/selected_track", TOUGE_PATH)
     ProjectSettings.set_setting("nitro/car_variant", "blue")
     race = RACE.instantiate()
     root.add_child(race)
@@ -31,6 +35,11 @@ func _run() -> void:
     if env.describe().get("atlas_submitted_px") != 4096 or env._trees.is_empty():
         printerr("Missing tree casters or 4096 submission")
         quit(1)
+        return
+    if fuji:
+        var fuji_witnesses := await _wall_control(822.019679314659)
+        print("Fuji off-track ray and receiver witnesses ", fuji_witnesses)
+        quit(0 if fuji_witnesses > 0 else 1)
         return
     var points: Array[Vector3] = []
     for along in range(-12, 33):
@@ -124,21 +133,7 @@ func _run() -> void:
     var f := FileAccess.open(out.path_join("trees.json"), FileAccess.WRITE)
     f.store_string(JSON.stringify({"station": STATION, "points": points, "frames": rows, "trees": tree_bounds}, "  "))
     f.close()
-    # Positive control for off-asphalt projection from the actual race wall.
-    race.car_root.show()
-    _park_at_kerb(STATION)
-    race.set_camera_mode(0, false)
-    race._snap_cameras()
-    var wall := race.track.find_child("Walls from Track DNA edges", true, false) as GeometryInstance3D
-    var ad := race.track.find_child("Barrier advertising band", true, false) as GeometryInstance3D
-    print("WALL caster=", wall.cast_shadow, " advertising=", ad.cast_shadow, " trees=", env._trees.size())
-    var wall_on := await _frame(1)
-    wall_on.save_png(out.path_join("wall.png"))
-    wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-    var wall_off := await _frame(1)
-    wall_off.save_png(out.path_join("wall-control.png"))
-    var off_track := _off_track_witnesses(wall as MeshInstance3D, wall_on, wall_off)
-    print("OFF_TRACK positive wall-ray + receiver pixel witnesses ", off_track)
+    var off_track := await _wall_control(STATION)
     if ray_hits < 1 or crossed.size() != 2 or crossed.min() < 0.055 or absf(crossed[0] - crossed[1]) > 0.025 or off_track == 0:
         printerr("FAIL: physical tree or outside-wall receiver lost its shadow")
         quit(1)
@@ -146,12 +141,89 @@ func _run() -> void:
     print("PASS: cedar shadow survives the near cascade handover and the wall projects onto adjacent ground")
     quit()
 
+func _wall_control(arc: float) -> int:
+    # Positive control for off-asphalt projection from the actual race wall.
+    race.car_root.show()
+    _park_at_kerb(arc)
+    race.set_camera_mode(0, false)
+    race._snap_cameras()
+    var wall := race.track.find_child("Walls from Track DNA edges", true, false) as GeometryInstance3D
+    var ad := race.track.find_child("Barrier advertising band", true, false) as GeometryInstance3D
+    print("WALL caster=", wall.cast_shadow, " advertising=", ad.cast_shadow, " trees=", race.race_environment._trees.size())
+    var wall_on := await _frame(1)
+    wall_on.save_png(out.path_join("wall.png"))
+    wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    var wall_off := await _frame(1)
+    wall_off.save_png(out.path_join("wall-control.png"))
+    var off_track := _off_track_witnesses(wall as MeshInstance3D, wall_on, wall_off, arc)
+    print("OFF_TRACK positive wall-ray + receiver pixel witnesses ", off_track)
+    wall.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+    var car_count := await _outside_car_control(arc)
+    print("OFF_TRACK positive body-ray + receiver pixel witnesses ", car_count)
+    return off_track if car_count > 0 else 0
+
+func _outside_car_control(arc: float) -> int:
+    # Stage the car beyond the down-sun barrier. Compare only the opaque RYU body
+    # caster, leaving its visible body, four wheels and the barrier in place.
+    var toward := sun.global_basis.z.normalized()
+    var best := -1.0
+    var station := arc
+    for offset in range(-120, 121, 4):
+        var candidate: Dictionary = race.track._road_at_arc(arc + offset)
+        var alignment := absf(Vector2(candidate.across).dot(Vector2(toward.x, toward.z)))
+        if alignment > best:
+            best = alignment
+            station = arc + offset
+    arc = station
+    _park_at_kerb(arc)
+    print("BODY_RECEIVER arc=", arc, " alignment=", best)
+    var section: Dictionary = race.track._road_at_arc(arc)
+    var across: Vector2 = section.across
+    var side := -signf(across.dot(Vector2(toward.x, toward.z)))
+    var width: float = race.track.sample_info(section.centre).width
+    var pos: Vector2 = section.centre + across * (width + 9.0) * side
+    race.model.reset(pos, race.model.heading)
+    race.road_y = race.track.terrain.height_at(pos.x, pos.y)
+    race.car_y = race.road_y
+    race._update_visuals()
+    race._snap_cameras()
+    var body := race.car_root.find_child("Body shadow", true, false) as MeshInstance3D
+    if not body:
+        return 0
+    var bvh := TriangleMesh.new()
+    bvh.create_from_faces(body.global_transform * body.mesh.get_faces())
+    var lit := await _frame(1)
+    body.hide()
+    var control := await _frame(1)
+    body.show()
+    lit.save_png(out.path_join("outside-car.png"))
+    control.save_png(out.path_join("outside-car-control.png"))
+    var verified := 0
+    for along in range(-48, 49):
+        var sample_section: Dictionary = race.track._road_at_arc(arc + along * 0.2)
+        var edge: float = race.track.sample_info(sample_section.centre).width
+        for step in range(20, 91):
+            var xz: Vector2 = sample_section.centre + sample_section.across * (edge + step * 0.2) * side
+            var ground := Vector3(xz.x, race.track.terrain.height_at(xz.x, xz.y) + 0.015, xz.y)
+            var screen: Vector2 = race.overhead.unproject_position(ground)
+            var uv := screen / root.get_visible_rect().size
+            if uv.x < 0.02 or uv.x > 0.98 or uv.y < 0.05 or uv.y > 0.96:
+                continue
+            if not bvh.intersect_segment(race.overhead.project_ray_origin(screen), ground).is_empty():
+                continue
+            if bvh.intersect_ray(ground, toward).is_empty():
+                continue
+            var pixel := Vector2i(uv * Vector2(lit.get_size()))
+            if control.get_pixelv(pixel).get_luminance() - lit.get_pixelv(pixel).get_luminance() > 0.035:
+                verified += 1
+    return verified
+
 func _diagnostic_frame(key: String, offset: float, pixel: Vector2i) -> void:
     var frame := await _frame(1)
     print("CONTROL offset=", offset, " ", key, " luma=", frame.get_pixelv(pixel).get_luminance())
     frame.save_png(out.path_join("%s-%d.png" % [key, int(offset)]))
 
-func _off_track_witnesses(wall: MeshInstance3D, lit: Image, clear: Image) -> int:
+func _off_track_witnesses(wall: MeshInstance3D, lit: Image, clear: Image, arc: float) -> int:
     # Ground outside the compacted shoulder. Reject samples occluded by the
     # wall itself when viewed from the top-down camera.
     var bvh := TriangleMesh.new()
@@ -159,7 +231,7 @@ func _off_track_witnesses(wall: MeshInstance3D, lit: Image, clear: Image) -> int
     var camera: Camera3D = race.overhead
     var verified := 0
     for arc_offset in range(-24, 25):
-        var section: Dictionary = race.track._road_at_arc(STATION + arc_offset)
+        var section: Dictionary = race.track._road_at_arc(arc + arc_offset)
         var width: float = race.track.sample_info(section.centre).width
         for side in [-1.0, 1.0]:
             for beyond_edge in [4.0, 4.5, 5.0, 5.5, 6.0]:

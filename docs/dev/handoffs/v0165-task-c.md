@@ -18,7 +18,9 @@ Across 24 fixed-camera yaw poses at Fuji and Dawn 10°, the sum of absolute imag
 
 ## C1 · Outside the track
 
-At the Touge station, switching only the actual barrier's caster affects shoulder and terrain pixels. Its advertising band already has casting disabled. At 81 sampled off-track ground positions the camera ray was clear of the barrier, the ray toward the sun intersected its triangles, and disabling its caster brightened the receiver by more than 0.035. This verifies legitimate projection in that section. The two exact locations from the owner’s recording could not be identified from the published report. The originals were requested. [Barrier on, control and difference](v0165-task-c-evidence/diagnosis/outside-wall.webp)
+At the Touge station, switching only the actual barrier's caster affects shoulder and terrain pixels. Its advertising band already has casting disabled. At 81 sampled off-track ground positions the camera ray was clear of the barrier, the ray toward the sun intersected its triangles, and disabling its caster brightened the receiver by more than 0.035. The same control found 95 independent samples at Fuji. Both sections retain legitimate terrain projections. An independent RYU control staged the car 9 m beyond the road edge, on the terrain. Hiding only its opaque body caster yielded 2,391 Fuji and 175 Touge off-road receiver samples with a clear view, a physical ray through its body and a luminance change above 0.035. The nearby kerb pose at Fuji produced no positive body witnesses under that criterion. [Fuji body control](v0165-task-c-evidence/diagnosis/outside-fuji-car.webp) · [Touge body control](v0165-task-c-evidence/diagnosis/outside-touge-car.webp)
+
+The two exact locations from the owner’s recording could not be identified from the published report. The originals were requested. [Fuji barrier and control](v0165-task-c-evidence/diagnosis/outside-fuji.webp) · [Fuji log](v0165-task-c-evidence/diagnosis/fuji-wall.log) · [Touge barrier on, control and difference](v0165-task-c-evidence/diagnosis/outside-wall.webp)
 
 ## Reproduction
 
@@ -33,3 +35,15 @@ TRACK=fuji CAR=blue OUT_DIR=/tmp/nw-fuji-blue godot --path game --audio-driver D
 ```
 
 Repeat the last command for both tracks and each of blue, white and e30, with separate output directories. CROSS_MOTION=1 exchanges the yaw and driving camera assignments. The motion replay advances the driving model at 240 Hz with 3 or 30 m/s entry speed and takes twelve camera samples at 12 Hz. The primary timings use 24 stationary intervals after warmup and exclude readbacks. They characterize this software host. Its timings cannot establish the Android performance budget. [QA reference matrix](v0165-task-c-evidence/baseline/measurements.csv) · [Fuji reference motion](v0165-task-c-evidence/baseline/fuji-motion.mp4) · [Touge reference motion](v0165-task-c-evidence/baseline/touge-motion.mp4)
+
+## C1 capture coverage
+
+The 4096 matrix covers 54 track, car, camera and preset combinations per primary stage. For every combination there are sixteen stationary headings and twelve frames at each of the two moving speeds across the primary and complementary runs. The complementary Task B and C1 sets matched all 1,638 recorded car/camera transforms, lens settings, speeds, cascade ranges and first splits. The primary QA reference and C1 matched their recorded station camera positions, preset rotations and framing in all 54 cases. At Fuji all eighteen Lada and E30 station images were byte-for-byte identical in RGB. At low sun on Touge the correction restores broad uphill tree projections for all three cars. The early primary C1 capture recorded the Task B parent revision with the C1 rendering changes present in the working tree. The complementary pass used the committed C1 revision. Headless import, eight foundation tests and 36 tool tests passed locally. GitHub foundation, Godot, desktop and Android build checks passed on the first C1 commit.
+
+| 4096 evidence | Fuji Speedway Short | Touge Circuit |
+| --- | --- | --- |
+| C1 primary | [Motion](v0165-task-c-evidence/c1/fuji-motion.mp4) | [Motion](v0165-task-c-evidence/c1/touge-motion.mp4) |
+| Before C1, complementary | [Motion](v0165-task-c-evidence/cross-base/fuji-motion.mp4) | [Motion](v0165-task-c-evidence/cross-base/touge-motion.mp4) |
+| C1, complementary | [Motion](v0165-task-c-evidence/cross-c1/fuji-motion.mp4) | [Motion](v0165-task-c-evidence/cross-c1/touge-motion.mp4) |
+
+[54 matched station differences](v0165-task-c-evidence/c1/matched-stations.csv) · [C1 measurements](v0165-task-c-evidence/c1/measurements.csv) · [C1 native logs, poses, frame intervals and hashes](v0165-task-c-evidence/c1/logs)
