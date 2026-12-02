@@ -53,6 +53,7 @@ var star_tiers: Array[int] = []
 var car_screen: Vector2 = Vector2(-1,-1)  # car on screen; callouts pop above it
 var bank_progress: float = 0.0  # 0..1 while a finished combo waits to bank
 var _last_score: int = 0
+var _previous_time := 0.0
 var _score_pulse: float = 0.0
 var _flights: Array[Dictionary] = []   # banked combos flying into the score
 var score_events: Array[Dictionary] = []
@@ -76,7 +77,7 @@ var _cum_closed: bool = true
 var _shown_chain: int = 0
 var _shown_combo := 1.0
 var _paint := Paint.new()
-var _dial := Dial.new()
+var _dial: Dial
 var _network_run := false
 var _layout: Dictionary = {}
 var _view_size := Vector2.ZERO
@@ -89,9 +90,16 @@ func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_IGNORE
     STYLE.ensure_settings()
     _network_run = NetRace.should_attach()
+    _dial = Dial.new()
     add_child(_dial)
 
 func _process(delta: float) -> void:
+    if race_time < _previous_time or score < _last_score:
+        _flights.clear()
+        _score_pulse = 0.0
+        chain_alpha = 0.0
+        _needle = speed_fraction()
+    _previous_time = race_time
     if drift_score > 0:
         _shown_chain = drift_score
         _shown_combo = combo
@@ -223,6 +231,15 @@ func _draw_race_cards(m: Dictionary, u: float, desktop: bool) -> void:
 func shows_local_targets() -> bool:
     return not park_mode and not _network_run and event_cue != "LOCAL MULTIPLAYER" and not star_tiers.is_empty()
 
+## Only settled points count toward the same three thresholds as the results screen.
+func bank_target() -> String:
+    if not shows_local_targets():
+        return ""
+    for tier in star_tiers:
+        if score < tier:
+            return "NEXT   " + T.group(tier)
+    return "PB   " + T.group(best_score) if best_score > 0 else "ALL STARS"
+
 func _draw_bank(m: Dictionary, u: float) -> void:
     var r: Rect2 = m.bank_panel
     var h := r.size.y
@@ -242,14 +259,7 @@ func _draw_bank(m: Dictionary, u: float) -> void:
     var digits: Rect2 = m.total
     Paint.label(self, digits, _score_string(score), h*(0.51+0.055*_score_pulse), T.REWARD, HORIZONTAL_ALIGNMENT_RIGHT)
     if solo:
-        var goal := ""
-        for tier in star_tiers:
-            if score < tier:
-                goal = "NEXT   " + _score_string(tier)
-                break
-        if goal.is_empty():
-            goal = "PB   " + _score_string(best_score) if best_score > 0 else "ALL STARS"
-        Paint.label(self, Rect2(left,r.position.y+h*0.73,w,h*0.22),goal,h*0.166,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT,false)
+        Paint.label(self, Rect2(left,r.position.y+h*0.73,w,h*0.22),bank_target(),h*0.166,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT,false)
 
 ## Reserved strip under the speedometer: the NITRO tank (thin bar + bolt), drawn only once race.gd feeds `nitro`.
 func _draw_nitro_strip(r: Rect2, u: float) -> void:
@@ -497,49 +507,28 @@ func _draw_chase(r: Rect2, u: float) -> void:
 func _draw_chain(r: Rect2, u: float) -> void:
     if chain_alpha <= 0.01:
         return
-    var a: float = chain_alpha
-    var sz: Dictionary = text_sizes({"header":Rect2(),"score":r,"lap":Rect2(),"total_label":Rect2(),
-        "total":Rect2(),"name":Rect2(),"chase":Rect2()})
-    var big: float = float(sz["combo_value"])
-    var txt: String = "+"+_score_string(_shown_chain)
-    var mult: String = "×%.1f" % combo
-    var to_bank: int = int(round(float(_shown_chain)*combo))
-    var w_txt: float = STYLE.text_width(txt,big)
-    var w_mult: float = STYLE.text_width(mult,big*0.55)
-    var content: float = w_txt+w_mult+r.size.y*0.12
-    var fw: float = clampf(content+r.size.y*0.9,r.size.x*0.55,r.size.x)
-    var frame := Rect2(r.get_center().x-fw*0.5,r.position.y,fw,r.size.y)
-    var pts: PackedVector2Array = STYLE.shape(frame,14.0*u,STYLE.SKEW)
-    var cols := PackedColorArray()
-    for p in pts:
-        var t: float = clampf((p.y-frame.position.y)/frame.size.y,0.0,1.0)
-        var g: Color = STYLE.GLASS_TOP.lerp(STYLE.GLASS_BOTTOM,t)
-        g.a *= 0.66*a
-        cols.append(g)
-    draw_polygon(pts,cols)
-    var outline: PackedVector2Array = pts.duplicate()
-    outline.append(pts[0])
-    draw_polyline(outline,Color(1,1,1,0.16*a),maxf(1.0,1.2*u),true)
-    STYLE.glow_line(self,STYLE.glow_path(frame,14.0*u,STYLE.SKEW),
-        Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.75*a),1.8*u,0.8)
-    var banking: bool = bank_progress > 0.001
-    STYLE.text(self,Vector2(frame.position.x,frame.position.y+frame.size.y*0.20),
-        "BANKING…" if banking else "COMBO",float(sz["combo_label"]),
-        Color(STYLE.GOLD.r,STYLE.GOLD.g,STYLE.GOLD.b,a) if banking else Color(STYLE.MUTED.r,STYLE.MUTED.g,STYLE.MUTED.b,a),
-        HORIZONTAL_ALIGNMENT_CENTER,frame.size.x,false)
-    var x: float = frame.get_center().x-content*0.5
-    var base: float = frame.position.y+frame.size.y*0.62
-    STYLE.text(self,Vector2(x,base),txt,big,Color(1,1,1,a))
-    var mc: Color = STYLE.PINK_SOFT
-    mc.a = a
-    STYLE.text(self,Vector2(x+w_txt+r.size.y*0.12,base),mult,big*0.55,mc)
-    var gold := Color(STYLE.GOLD.r,STYLE.GOLD.g,STYLE.GOLD.b,a)
-    STYLE.text(self,Vector2(frame.position.x,frame.position.y+frame.size.y*0.84),
-        "= %s PTS TO BANK" % _score_string(to_bank),float(sz["to_bank"]),gold,HORIZONTAL_ALIGNMENT_CENTER,frame.size.x,false)
+    var banking := bank_progress > 0.001
+    var live := drift_score > 0
+    var caption := ("BANKING" if banking else "LIVE CHAIN") if live else "CHAIN ENDED"
+    var tint: Color = PALETTE.GOLD if banking else (T.ACTION if live else T.MUTED)
+    _paint.panel(self, r, u, tint, chain_alpha)
+    var h := r.size.y
+    var inner := r.grow_individual(-r.size.x*0.08, 0, -r.size.x*0.08, 0)
+    var w := inner.size.x
+    var top := inner.position
+    Paint.label(self, Rect2(top+Vector2(0,h*0.05), Vector2(w,h*0.24)),
+        caption, h*0.20, Color(tint,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
+    var pts := "+%s   ×%s" % [T.group(_shown_chain), str(snappedf(_shown_combo, 0.01))]
+    Paint.label(self, Rect2(top+Vector2(0,h*0.26), Vector2(w,h*0.40)), pts, h*0.36,
+        Color(T.TEXT,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
+    if live:
+        var pending := roundi(_shown_chain * _shown_combo)
+        Paint.label(self, Rect2(top+Vector2(0,h*0.66), Vector2(w,h*0.25)), "%s PTS TO BANK" % T.group(pending),
+            h*0.20, Color(T.MUTED,chain_alpha), HORIZONTAL_ALIGNMENT_CENTER)
     if banking:
-        var bar := Rect2(frame.position.x+frame.size.x*0.12,frame.end.y-r.size.y*0.09,frame.size.x*0.76,maxf(2.0,r.size.y*0.035))
-        draw_rect(bar,Color(1,1,1,0.12*a))
-        draw_rect(Rect2(bar.position,Vector2(bar.size.x*clampf(bank_progress,0.0,1.0),bar.size.y)),gold)
+        var bar := Rect2(top+Vector2(0,h*0.925), Vector2(w,h*0.035))
+        draw_rect(bar, Color(T.MUTED,0.35*chain_alpha))
+        draw_rect(Rect2(bar.position, Vector2(w*clampf(bank_progress,0,1),bar.size.y)), Color(tint,chain_alpha))
 
 ## Banked points travel from the COMBO box into the BANKED SCORE.
 func _draw_flights(m: Dictionary, u: float) -> void:
@@ -582,26 +571,20 @@ func callout_color(event: Dictionary) -> Color:
     return PALETTE.color_for(event)
 
 func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
-    var size: float = minf(s.x,s.y)*0.062
-    if STYLE.platform_profile() != "mobile":
-        size = clampf(size,19.0,30.0)
-    var y: float = anchor.y
-    # Newest nearest the car, at most three stacked upwards.
-    for k in range(score_events.size()-1,maxi(-1,score_events.size()-4),-1):
-        var e: Dictionary = score_events[k]
-        var age: float = float(e.get("age",0.0))
-        var alpha: float = clampf(1.6-age,0.0,1.0)
-        var pop: float = 1.0+0.25*clampf(1.0-age*6.0,0.0,1.0)
-        var txt: String = str(e.get("text",""))
-        var col: Color = callout_color(e)
-        col.a = alpha
-        var px: float = size*pop
-        var pos := Vector2(0.0,y-age*18.0*u)
-        # Dark outline for readability over kerbs, sky and grass.
-        for o in [Vector2(-2,0),Vector2(2,0),Vector2(0,-2),Vector2(0,2)]:
-            draw_string(STYLE.BOLD,pos+o*u,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),Color(0,0,0,PALETTE.OUTLINE_ALPHA*alpha))
-        draw_string(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),col)
-        y -= size*1.35
+    var size := clampf(minf(s.x,s.y)*0.034, 15.0*u, 25.0*u)
+    var y := anchor.y
+    for k in range(score_events.size()-1, maxi(-1,score_events.size()-4), -1):
+        var event := score_events[k]
+        var age := float(event.get("age",0.0))
+        var alpha := clampf(1.6-age,0,1)
+        var caption := str(event.get("text",""))
+        var px := maxi(1,roundi(size*(1.0+0.12*clampf(1.0-age*6,0,1))))
+        var w := minf(STYLE.BOLD.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+18*u, s.x*0.62)
+        var h := STYLE.BOLD.get_height(px)+4*u
+        var card := Rect2(anchor.x-w*0.5,y-h,w,h)
+        draw_rect(card,Color(0.015,0.018,0.026,0.96*alpha))
+        Paint.label(self,card.grow_individual(-4*u,0,-4*u,0),caption,px,Color(callout_color(event),alpha),HORIZONTAL_ALIGNMENT_CENTER)
+        y -= h+3*u
 
 # ----------------------------------------------------------- speedometer
 
@@ -612,12 +595,7 @@ const GAUGE_SWEEP: float = Dial.SWEEP       # 270 degree dial
 # --------------------------------------------------------------- helpers
 
 func _score_string(value: int) -> String:
-    var digits: String = str(value)
-    var end: String = ""
-    while digits.length()>3:
-        end = ","+digits.substr(digits.length()-3,3)+end
-        digits = digits.substr(0,digits.length()-3)
-    return digits+end
+    return T.group(value)
 
 func _time_string(seconds: float) -> String:
     return STYLE.time_string(seconds)
