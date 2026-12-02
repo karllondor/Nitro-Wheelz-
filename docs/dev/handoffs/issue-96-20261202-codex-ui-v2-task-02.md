@@ -1,5 +1,7 @@
 # Issue #96 — UI/UX 2.0 Creative Tools
 
+The latest owner feedback pass covers the editor docks and history controls, the shared garage, tutorial and LAN Ready Room. The review archive includes 65 screens in portrait and desktop formats. [Latest results and archive](evidence/ui-v2/task-02/workshop-review/README.md)
+
 ## Delivery
 
 The owner accepted Task 01 commit `650760cd585efb0309b6bcb65b61f2440a2524ef` as the common base for Tasks 02 and 03. The Task 02 branch is `feat/v0165-ui-v2-creative-tools`. Runtime source and focused layout tests are recorded at `9b8e0aea165fbeecf39dbf4e2d8a659dbb1ffb6e`. The draft PR stacks on `feat/v0165-ui-v2-main-experience`. [Issue #96 and claim](https://github.com/karllondor/Nitro-Wheelz-/issues/96#issuecomment-7338248196) · [Task 01 CI and review](https://github.com/karllondor/Nitro-Wheelz-/pull/95#issuecomment-7336187004)

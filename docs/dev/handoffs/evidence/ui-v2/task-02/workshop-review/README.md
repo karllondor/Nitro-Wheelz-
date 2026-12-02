@@ -1,6 +1,10 @@
 # Nitro Wheelz · przegląd warsztatu, garażu i Drift Park
 
-Kod do przeglądu powstał na gałęzi `feat/v0165-ui-v2-creative-tools` od `9ce548c1b9cae69a3e5b06ecf9cf6c288d580bfb`. Wersja implementacji to `b72ce1331fcf54b176c48276639e412e143508c4`. Wspólną bazą Task 01 pozostaje zatwierdzony `650760cd585efb0309b6bcb65b61f2440a2524ef`.
+Kod do przeglądu powstał na gałęzi `feat/v0165-ui-v2-creative-tools` od `9ce548c1b9cae69a3e5b06ecf9cf6c288d580bfb`. Ostatni commit kodu to `d60848141226a1aa215931ce0983b7044c6a08c8`. Podstawą zrzutów jest `b72ce1331fcf54b176c48276639e412e143508c4`. Po przywróceniu wielokropków w przyciskach Open i Save As ponownie zarejestrowano Node Editor. Manifest podaje commit dla każdego obrazu. Wspólną bazą Task 01 pozostaje zatwierdzony `650760cd585efb0309b6bcb65b61f2440a2524ef`.
+
+[Pobierz paczkę z galerią](nitro-wheelz-okna.zip) · [Podgląd sześciu ekranów](przeglad.jpg) · [Zapis testów](verification.txt)
+
+Po rozpakowaniu otwórz `index.html`. Galeria zawiera 65 widoków w dwóch orientacjach, 32 obrazy sprzed korekty i 12 zatwierdzonych wizualizacji.
 
 ## Obszar mapy
 
@@ -24,9 +28,15 @@ Procent całego okna wyliczono z prostokąta mapy w działającym Godocie. Pomia
 
 ## Warunki kontroli
 
-Godot 4.7.2, Linux x86_64, renderer OpenGL Compatibility, Mesa llvmpipe. Zrzuty powstały z lokalnymi profilami testowymi. W galerii oznaczono osobno zdjęcia z bieżącego przebiegu, wcześniejsze zrzuty oraz zatwierdzone wizualizacje. Manifest przypisuje każdemu obrazowi źródło i rozdzielczość. Pierwszy przebieg testu eksportu Linux dotarł do Freestyle, lecz przekroczył czas na rozpoznanie jego nagłówka przez OCR. Część sesji z wyjściem dźwięku Dummy zgłosiła przy zamykaniu referencje do muzyki `night_drift.ogg`.
+Godot 4.7.2, Linux x86_64, renderer OpenGL Compatibility, Mesa llvmpipe. Zrzuty powstały z lokalnymi profilami testowymi. W galerii oznaczono osobno zdjęcia z bieżącego przebiegu, wcześniejsze zrzuty oraz zatwierdzone wizualizacje. Manifest przypisuje każdemu obrazowi źródło i rozdzielczość. W eksporcie Linux przeszła ścieżka od Welcome przez Freestyle, wyścig, restart i Drift Park wraz z wyborem pory dnia. W pierwszych próbach automatyzacja przekroczyła czas rozpoznania napisów Freestyle i Golden Hour. Powtórka odczytała wybór oświetlenia bezpośrednio z jego panelu. Część sesji z wyjściem dźwięku Dummy zgłosiła przy zamykaniu referencje do muzyki `night_drift.ogg`.
 
-Testów na fizycznym telefonie z Androidem, kontrolerze Xbox i w przeglądarce mobilnej w tym przebiegu nie wykonano. Odbiór wizualny należy do właściciela.
+Testów na fizycznym telefonie z Androidem, w eksporcie Windows, na kontrolerze Xbox i w przeglądarce mobilnej w tym przebiegu nie wykonano. Odbiór wizualny należy do właściciela.
+
+Import projektu i 86 przypadków Godota przeszło w kilku przebiegach. Przeszło także 45 testów Pythona i trzy scenariusze LAN z zamianą ról. W równoległych próbach wystąpiły skok zdalnego auta do 1,19 m i pojedynczy błąd resetu rundy. Oba testy przeszły w oddzielnych przebiegach na końcowym kodzie przy zwykłych ustawieniach. W wyeksportowanej grze sprawdzono także wejście z głównego menu do obu edytorów myszą i klawiaturą.
+
+## Nawigacja
+
+Drift Now prowadzi do Freestyle, wyboru trasy i przygotowania jazdy. Drift Park prowadzi do lekcji oraz swobodnej jazdy w parku. Z Track Builder dostępne są My Tracks, Terrain Builder, edytor 3D, Node Editor i generowanie trasy. Ustawienia, Developer, Forest Lab oraz pozostałe widoki można przejrzeć w tej samej galerii. Career pozostaje koncepcją projektową.
 
 ## Pomiary menu w spoczynku
 
