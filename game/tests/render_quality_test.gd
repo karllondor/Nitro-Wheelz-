@@ -34,6 +34,7 @@ func _run() -> void:
     _profiles()
     _shadow_limits()
     _trial_policy()
+    _physical_memory()
     _render_scale()
     _mipmaps()
     _receiver_geometry()
@@ -96,12 +97,28 @@ func _shadow_limits() -> void:
     var cap = RQ.SHADOW_CAPS
     var px := Vector2i(960, 540)
     var limit := Vector2i(8192, 8192)
-    var trial := {"fbo_complete": true, "width": 8192, "height": 8192, "depth_bits": 16,
+    var trial := {"fbo_complete": true, "width": 8192, "height": 8192, "depth_bits": 16, "msaa_observed_samples": 4,
         "window_width": 960, "window_height": 540, "msaa": Viewport.MSAA_4X, "p95_ms": 23.0}
     var report := {"limits": {"texture": 8192, "viewport_x": 8192, "viewport_y": 8192},
         "budget_bytes": 128 * 1024 * 1024, "trials": {"ULTRA/8192": trial}}
     _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 8192,
         "qualified ULTRA can select 8192")
+    var high := trial.duplicate()
+    high.msaa = Viewport.MSAA_2X
+    high.msaa_observed_samples = 2
+    report.trials["HIGH/8192"] = high
+    _check(RQ.requested_atlas(RQ.Profile.HIGH, false, report) == 8192
+        and cap.select(8192, false, "HIGH", 16, px, Viewport.MSAA_2X, report, limit).atlas == 8192
+        and RQ.requested_atlas(RQ.Profile.HIGH, true, report) == 4096, "only explicit qualified HIGH promotes to 8192")
+    var ultra_16k := trial.duplicate()
+    ultra_16k.width = 16384
+    ultra_16k.height = 16384
+    var limits_16k := Vector2i(16384, 16384)
+    var report_16k := {"limits": {"texture": 16384, "viewport_x": 16384, "viewport_y": 16384},
+        "budget_bytes": 512 * 1024 * 1024, "trials": {"ULTRA/16384": ultra_16k}}
+    _check(RQ.requested_atlas(RQ.Profile.ULTRA, false, report_16k) == 16384
+        and cap.select(16384, false, "ULTRA", 16, px, Viewport.MSAA_4X, report_16k, limits_16k, "mobile", 12 * RQ.HARDWARE.GIB).atlas == 16384,
+        "explicit ULTRA can select a proven 16K allocation")
     _check(cap.select(8192, true, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
         "AUTO remains at 4096")
     _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, {}, limit).atlas == 4096,
@@ -111,11 +128,24 @@ func _shadow_limits() -> void:
         "slow trial does not promote")
     trial.p95_ms = 23.0
     trial.fbo_complete = false
-    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
-        "unverified allocation does not promote")
+    var missing: Dictionary = cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit)
+    _check(missing.atlas == 4096 and "incomplete" in missing.atlas_fallback_reason, "incomplete depth FBO does not promote")
     trial.fbo_complete = true
+    trial.msaa_observed_samples = null
+    _check(cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit).atlas == 4096,
+        "requested AA cannot stand in for observed samples")
+    trial.msaa_observed_samples = 4
     _check(cap.select(8192, false, "ULTRA", 16, Vector2i(1920,1080), Viewport.MSAA_4X, report, limit).atlas == 4096,
         "larger workload needs qualification")
+    _check("unavailable" in cap.select(8192, false, "ULTRA", 16, px, Viewport.MSAA_4X, report, limit, "mobile", 0).atlas_fallback_reason,
+        "prior qualification cannot bypass a missing physical memory reading")
+    var device: Dictionary = {"method": "gl_compatibility", "adapter": "Synthetic GPU", "engine": "original"}
+    report.merge({"context": device.duplicate(), "schema": cap.SCHEMA, "policy": cap.POLICY})
+    _check(cap.validate_report(report, device) == report, "matching qualification context")
+    device.engine = "updated"
+    _check("context changed" in cap.validate_report(report, device).report_status, "changed engine rejects stale qualification")
+    device.adapter = "llvmpipe"
+    _check(cap.validate_report(report, device).report_status == "native GPU not identified", "software reports cannot qualify real hardware")
 
 ## Native trial guard tests are synthetic. No actual allocation is claimed.
 func _trial_policy() -> void:
@@ -131,17 +161,45 @@ func _trial_policy() -> void:
     _check(not cap.trial_rejection(8192,1.0,"web",backend,gpu,lim,ram,16,px,{}).is_empty(), "browser trial rejected")
     _check(not cap.trial_rejection(8192,1.0,"desktop",backend,"llvmpipe",lim,ram,16,px,{}).is_empty(), "software GPU trial rejected")
     _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,Vector2i.ZERO,ram,16,px,{}).is_empty(), "unknown limit rejected")
-    _check(not cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,1024*1024*1024,16,px,{}).is_empty(), "insufficient RAM rejected")
+    _check("physical RAM unavailable" in cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,0,16,px,{}), "unavailable RAM rejected and identified")
+    _check("insufficient physical RAM" in cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,RQ.HARDWARE.GIB,16,px,{}), "insufficient RAM rejected and identified")
+    _check(cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,6 * RQ.HARDWARE.GIB,16,px,{}).is_empty(), "6 GiB meets the LAB guard")
     _check(not cap.trial_rejection(8192,1.0,"desktop",backend,gpu,lim,ram,24,px,{}).is_empty(), "D24 trial rejected")
     _check(cap.trial_rejection(4096,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "1080p 200% trial eligible")
     _check(cap.trial_rejection(4096,1.5,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 150% trial eligible")
-    _check(not cap.trial_rejection(4096,2.0,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}).is_empty(), "phone 200% over pixel budget")
+    _check("8.4 MP" in cap.trial_rejection(4096,2.0,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),{}),
+        "phone 200% over pixel budget")
+    _check("renderbuffer limit" in cap.trial_rejection(4096,1.5,"mobile",backend,gpu,lim,ram,16,Vector2i(1080,2400),
+        {"limits":{"renderbuffer":3072}}), "supersampling checks actual reported renderbuffer limits")
+    _check("texture limit" in cap.trial_rejection(8192,1.0,"mobile",backend,gpu,lim,ram,16,px,{"limits":{"texture":4096}}),
+        "observed texture limit can reject 8K even when the viewport permits it")
     _check(not cap.trial_rejection(8192,2.0,"desktop",backend,gpu,lim,ram,16,px,{}).is_empty(), "no combined large-atlas and supersample trial")
     var report := {"limits":{"texture":16384,"viewport_x":16384,"viewport_y":16384},
-        "budget_bytes":512*1024*1024,"trials":{"ULTRA/16384":{"fbo_complete":true,
+        "budget_bytes":512*1024*1024,"trials":{"LAB/16384":{"fbo_complete":true,
         "width":16384,"height":16384,"depth_bits":16,"window_width":1920,"window_height":1080,
-        "msaa":Viewport.MSAA_2X,"p95_ms":23.0}}}
-    _check(cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,ram,16,px,report).is_empty(), "16K mobile with matching synthetic qualification eligible")
+        "msaa":Viewport.MSAA_2X,"msaa_observed_samples":2,"p95_ms":23.0}}}
+    var phone_bytes := 12 * RQ.HARDWARE.GIB
+    _check(cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,phone_bytes,16,px,report).is_empty(),
+        "16K mobile with owner-class physical memory and matching synthetic qualification is eligible")
+    report.trials["LAB/16384"].fbo_complete = false
+    _check("incomplete" in cap.trial_rejection(16384,1.0,"mobile",backend,gpu,lim,phone_bytes,16,px,report),
+        "16K mobile reports unsupported allocation separately from RAM")
+    report.trials["LAB/4096"] = {"fbo_complete": false}
+    _check(cap.select(4096, false, "LAB", 16, px, Viewport.MSAA_2X, report, lim).atlas == 2048,
+        "an explicitly failed baseline FBO is not submitted as the LAB fallback")
+
+func _physical_memory() -> void:
+    var hw = RQ.HARDWARE
+    var bytes := 12 * RQ.HARDWARE.GIB
+    _check(hw.physical_page_bytes(3145728, 4096) == bytes and hw.physical_page_bytes(786432, 16384) == bytes,
+        "Android physical page counts are converted to bytes using the OS page size")
+    _check(hw.physical_page_bytes(-1, 4096) == 0 and hw.physical_page_bytes(0, 4096) == 0
+        and hw.physical_page_bytes(null, 4096) == 0 and hw.physical_page_bytes(3145728, 0) == 0,
+        "missing and invalid Android page reports stay unavailable")
+    _check(hw.memtotal_bytes("MemTotal:\t 12582912  kB") == bytes and hw.memtotal_bytes("SwapTotal: 6291456 kB") == 0
+        and hw.memtotal_bytes("MemTotal: 12582912 MB") == 0, "procfs fallback counts only physical MemTotal in KiB")
+    _check(hw.memory_info(0, "unused").bytes == null and hw.memory_info(-1, "unused").status == "unavailable",
+        "unknown memory remains null in diagnostics")
 
 func _trial_lifecycle() -> void:
     var previous := [root.msaa_3d, root.scaling_3d_scale]
@@ -163,6 +221,8 @@ func _trial_lifecycle() -> void:
             _check(int(d.get("atlas_submitted_px",0)) <= 4096 and str(d.get("trial_status","")).begins_with("rejected:"),
                 "headless large allocation safely refused " + option)
         _check(d.get("atlas_observed_px") == null, "no fabricated allocation observation")
+        _check(d.image.msaa_samples_observed == null and d.image.framebuffer_observed_px == null
+            and d.physical_memory.has("source") and d.has("atlas_qualification_status"), "render diagnostics label unmeasured data")
         race.queue_free()
         await process_frame
         _check([root.msaa_3d, root.scaling_3d_scale] == previous, "viewport restored after " + option)

@@ -210,6 +210,7 @@ func describe() -> Dictionary:
         d["atlas_16_bits"] = legacy.use_16_bits
         d["atlas_requested_px"] = legacy.size_px
         d["atlas_submitted_px"] = legacy.size_px if _quality_changed else null
+        d["atlas_qualification_status"] = "legacy"
     d["option"] = SHADOW_QUALITY_NAMES[_bound_option]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
@@ -293,14 +294,20 @@ func _restore_viewport() -> void:
 ## Compact owner QA readout, no GPU queries or disk reads per frame.
 func render_diag_text() -> String:
     if _cfg.is_empty() or not is_instance_valid(_viewport):
-        return "RENDER LEGACY"
+        return "RENDER " + SHADOW_QUALITY_NAMES[_bound_option]
     var pixels := RQ.native_size(_viewport)
     var scale := _viewport.scaling_3d_scale
-    var label: String = SHADOW_QUALITY_NAMES[_bound_option] if _bound_option >= TRIAL_BASE else str(_cfg.resolved)
-    var line := "RENDER %s  atlas %s/%s submitted" % [label, _cfg.get("atlas_submitted_px", "?"), _cfg.get("atlas_requested_px", "?")]
-    line += "\n3D %dx%d  scale %.2f  AA %dx req." % [int(pixels.x*scale), int(pixels.y*scale), scale, RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    var label: String = SHADOW_QUALITY_NAMES[_bound_option]
+    if _bound_option == SHADOW_QUALITY_DEFAULT:
+        label += " → " + str(_cfg.resolved)
+    var line := "RENDER %s  ATLAS %s req / %s sent" % [label, _cfg.get("atlas_requested_px", "?"), _cfg.get("atlas_submitted_px", "?")]
+    line += "\n3D %dx%d cfg  AA %dx req  ALLOC unmeasured" % [
+        int(pixels.x * scale), int(pixels.y * scale), RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    var memory: Dictionary = _cfg.physical_memory
+    var ram := "unavailable" if memory.bytes == null else "%.2f GiB (%s)" % [float(memory.bytes) / RQ.HARDWARE.GIB, memory.source]
+    line += "\nRAM %s  GPU %s" % [ram, _cfg.atlas_qualification_status]
     if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
-        line += "\nFALLBACK: " + str(_cfg.get("atlas_fallback_reason","")).substr(0,72)
+        line += "\nFALLBACK " + str(_cfg.atlas_fallback_reason)
     return line
 
 static func tree_shadows() -> bool:
