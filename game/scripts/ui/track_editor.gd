@@ -7,6 +7,10 @@ const TOOLS = preload("res://scripts/world/track_edit_tools.gd")
 const BUSY = preload("res://scripts/ui/busy_overlay.gd")
 const STORE = preload("res://scripts/world/player_track_store.gd")
 const FILE_DIALOG = preload("res://scripts/ui/track_file_dialog.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
 const SOURCE: String = "res://tracks/shin_kawa_full_circuit.json"
 const CUSTOM: String = "user://nitro_custom_track.json"
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
@@ -39,6 +43,7 @@ const ZOOM_MAX: float = 6.0
 var add_mode: bool = false
 var invalid_nodes: Dictionary = {}
 var dialog_overlay: ColorRect
+var dialog_previous_focus: Control
 var name_input: LineEdit
 var save_hint: Label
 var undo_stack: Array[Dictionary] = []
@@ -49,7 +54,12 @@ var last_saved_name: String = ""
 var map_view: Control
 var header_name: Label
 var help_check: CheckBox
-var zoom_strip: Rect2 = Rect2()
+var workspace: Control
+var workspace_layout: Dictionary
+var inspector_open: bool = false
+var inspector_details: Label
+var file_actions: Array[Button] = []
+var rename_button: Button
 ## Compiled spline and the sample ranges the validator rejected, so the
 ## failing arc itself can be drawn in red (not just its nodes).
 var compiled_samples: Array = []
@@ -98,13 +108,15 @@ func _ready() -> void:
         get_tree().call_deferred("change_scene_to_file","res://scenes/terrain_builder.tscn")
         return
     _adopt(raw,"" if chosen == SOURCE else chosen,"MY CUSTOM CIRCUIT" if chosen == SOURCE else "")
-    _fit_view()
     _make_ui()
+    resized.connect(_resize_workspace)
     _sync_terrain()
     _validate()
     _update_header()
     if not help_hidden():
         _show_dialog("help")
+    else:
+        (workspace.get_node("ADD NODE") as Button).grab_focus.call_deferred()
 
 ## Take a circuit (a parsed track file) as the one being edited. `path` = the file it came from ("" = a copy that
 ## is not saved yet), `copy_name` = a name for such a copy.
@@ -136,6 +148,7 @@ func _redraw() -> void:
 func _update_header() -> void:
     if header_name != null:
         header_name.text = str(data.get("name","UNSAVED TRACK")).to_upper()
+        header_name.tooltip_text = header_name.text
 
 static func help_hidden() -> bool:
     var cfg := ConfigFile.new()
@@ -172,13 +185,6 @@ func _close_help() -> void:
     _close_dialog()
 
 func _fit_view() -> void:
-    var s: Vector2 = get_viewport_rect().size
-    # The edit window fills everything between the header and the
-    # validation line; the map is clipped to it and never reaches the buttons.
-    canvas = Rect2(s.x*0.03,s.y*0.066,s.x*0.94,s.y*0.628)
-    if map_view != null:
-        map_view.position = canvas.position
-        map_view.size = canvas.size
     var smallest := Vector2(INF,INF)
     var largest := Vector2(-INF,-INF)
     for item in data.get("control_points",[]):
@@ -227,85 +233,166 @@ func _screen_point(p: Vector2) -> Vector2:
 func _world_point(p: Vector2) -> Vector2:
     return (p-canvas.get_center())/pixels_per_metre+world_mid
 
+func _resize_workspace() -> void:
+    if workspace != null:
+        workspace.hide()
+        workspace.queue_free()
+    _make_ui()
+    _update_header()
+    _validate()
+
 func _make_ui() -> void:
-    var s: Vector2 = get_viewport_rect().size
-    var scale: float = clampf(s.x/720.0,0.75,2.0)
-    theme = STYLE.screen_theme(clampf(s.x/700.0,0.85,1.8))
     STYLE.ensure_settings()
-    var title := Label.new()
-    title.name = "Editor title"
-    title.text = "TRACK\nEDITOR"
-    title.position = Vector2(s.x*0.03,s.y*0.008)
-    title.size = Vector2(s.x*0.24,s.y*0.052)
-    title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    title.add_theme_constant_override("line_spacing",int(-6.0*scale))
-    title.add_theme_font_size_override("font_size",int(30.0*scale))
-    title.add_theme_font_override("font",STYLE.BOLD)
-    title.add_theme_color_override("font_color",STYLE.WHITE)
-    add_child(title)
-    header_name = Label.new()
+    workspace_layout = T.layout(get_viewport())
+    var layout := workspace_layout
+    var u: float = layout.u
+    var mobile: bool = layout.mobile
+    var bounds: Rect2 = WORK.bounds(layout)
+    var gap: float = (14.0 if mobile else 8.0) * u
+    var row: float = layout.target
+    var step: float = row + gap
+    var heading: float = (92.0 if mobile else 66.0) * u
+    var body_y: float = bounds.position.y + heading + gap
+    var files_y: float = bounds.end.y - row - (step if mobile else 0.0)
+    var tool_y: float = files_y - 3.0 * step
+    var details_h: float = (126.0 if inspector_open else 0.0) * u
+    var center := Rect2(bounds.position.x, body_y, bounds.size.x, files_y - body_y - gap)
+    var left: Rect2
+    var right: Rect2
+    if mobile:
+        center.end.y = tool_y - 64.0 * u - details_h - gap
+    else:
+        left = Rect2(bounds.position.x, body_y, 178.0 * u, center.size.y)
+        right = Rect2(bounds.end.x - 262.0 * u, body_y, 262.0 * u, center.size.y)
+        center.position.x = left.end.x + gap
+        center.end.x = right.position.x - gap
+    canvas = Rect2(center.position + Vector2(0, 42) * u, center.size - Vector2(0, 42) * u)
+    workspace = Control.new()
+    workspace.name = "Node workspace"
+    workspace.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    theme = THEME_V2.build(u, mobile)
+    add_child(workspace)
+    move_child(workspace, 0)
+    workspace.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    file_actions.clear()
+    WORK.plate(workspace, Rect2(bounds.position, Vector2(bounds.size.x, heading)), layout)
+    WORK.title(workspace, Rect2(bounds.position + Vector2(8.0, 2.0) * u,
+        Vector2(bounds.size.x - 155.0 * u, heading - 4.0 * u)), layout, "NODE EDITOR", "TRACK BUILDER")
+    _workspace_button("BACK", Callable(self, "_back"),
+        Rect2(bounds.end.x - 132.0 * u, bounds.position.y + (heading - row) * 0.5, 132.0 * u, row))
+    WORK.plate(workspace, center, layout)
+    header_name = UI.label("", "NWKicker")
     header_name.name = "Saved track name"
-    header_name.position = Vector2(s.x*0.27,s.y*0.012)
-    header_name.size = Vector2(s.x*0.46,s.y*0.045)  # centred on screen
-    header_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     header_name.clip_text = true
     header_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    header_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    header_name.add_theme_font_override("font",STYLE.BOLD)
-    header_name.add_theme_font_size_override("font_size",int(27.0*scale))
-    header_name.add_theme_color_override("font_color",STYLE.PINK)
-    add_child(header_name)
+    WORK.place(workspace, header_name, Rect2(center.position + Vector2(12.0, 9.0) * u,
+        Vector2(center.size.x - 24.0 * u, 30.0 * u)))
     map_view = Control.new()
     map_view.name = "Clipped edit window"
     map_view.clip_contents = true
     map_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    map_view.position = canvas.position
-    map_view.size = canvas.size
     map_view.draw.connect(_draw_map)
-    add_child(map_view)
-    message_label = Label.new()
+    WORK.place(workspace, map_view, canvas)
+    var tool_rect: Rect2
+    var status_rect: Rect2
+    if mobile:
+        tool_rect = Rect2(bounds.position.x, tool_y, bounds.size.x, row)
+        status_rect = Rect2(bounds.position.x, canvas.end.y + gap, bounds.size.x, 64.0 * u)
+    else:
+        WORK.plate(workspace, left, layout)
+        WORK.plate(workspace, right, layout, T.ACTION)
+        WORK.place(workspace, UI.label("EDIT TOOLS", "NWKicker"), Rect2(left.position + Vector2(10, 8) * u, Vector2(left.size.x - 20.0 * u, 28.0 * u)))
+        tool_rect = Rect2(left.position + Vector2(8, 35) * u, Vector2(left.size.x - 16.0 * u, row))
+        WORK.place(workspace, UI.label("PROPERTIES", "NWKicker"), Rect2(right.position + Vector2(12, 10) * u, Vector2(right.size.x - 24.0 * u, 30.0 * u)))
+        status_rect = Rect2(right.position + Vector2(12, 44) * u, Vector2(right.size.x - 24.0 * u, 86.0 * u))
+    message_label = UI.label("", "NWBody", true)
     message_label.name = "Validation line"
-    message_label.position = Vector2(s.x*0.03,s.y*0.698)
-    message_label.size = Vector2(s.x*0.94,s.y*0.036)
-    message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    message_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-    message_label.clip_text = true
-    message_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    message_label.add_theme_font_override("font",STYLE.BOLD)
-    message_label.add_theme_font_size_override("font_size",int(20.0*scale))
-    add_child(message_label)
-    var help_button: Button = _button("?",0.875,0.010,0.095,0.046,func(): _show_dialog("help"))
-    help_button.add_theme_font_size_override("font_size",int(clampf(s.x/30.0,14.0,30.0)))
-    help_button.size = Vector2(s.x*0.095,s.y*0.046)
-    # Zoom controls float in the top-right corner of the edit window.
-    var zoom_buttons: Array[Button] = [
-        _button("FIT",0.845,0.080,0.112,0.042,Callable(self,"_fit_all")),
-        _button("ZOOM +",0.845,0.127,0.112,0.042,func(): _zoom(1.25)),
-        _button("ZOOM -",0.845,0.174,0.112,0.042,func(): _zoom(0.8))]
-    zoom_strip = Rect2()
-    for zb in zoom_buttons:
-        zb.add_theme_font_size_override("font_size",int(clampf(s.x/36.0,13.0,28.0)))
-        zb.size = Vector2(s.x*0.112,s.y*0.042)
-        zb.position.x = canvas.end.x-s.x*0.012-zb.size.x
-        var r := Rect2(zb.position,zb.size)
-        zoom_strip = r if zoom_strip.size == Vector2.ZERO else zoom_strip.merge(r)
-    zoom_strip = zoom_strip.grow(6.0)
-    # Four rows (v0.1.42): nodes | start + fix | file | leave + drive.
-    _button("ADD NODE",0.03,0.742,0.30,0.054,Callable(self,"_add_point"))
-    _button("DELETE NODE",0.35,0.742,0.30,0.054,Callable(self,"_delete_point"))
-    _button("↶ UNDO",0.67,0.742,0.30,0.054,Callable(self,"_undo"))
-    # Validation runs after every edit; this slot FIXES problems.
-    _button("SET START",0.03,0.801,0.30,0.054,Callable(self,"_set_start")).name = "Set start"
-    _button("REVERSE",0.35,0.801,0.30,0.054,Callable(self,"_reverse")).name = "Reverse"
-    smooth_button = _button("AUTO-SMOOTH",0.67,0.801,0.30,0.054,Callable(self,"_auto_smooth"))
-    smooth_button.name = "Auto smooth"
-    _button("OPEN...",0.03,0.860,0.22,0.054,Callable(self,"_request_open")).name = "Open"
-    _button("SAVE",0.27,0.860,0.22,0.054,Callable(self,"_request_save"))
-    _button("SAVE AS...",0.51,0.860,0.22,0.054,Callable(self,"_request_save_as"))
-    _button("RENAME",0.75,0.860,0.22,0.054,Callable(self,"_request_rename"))
-    _button("BACK",0.03,0.919,0.22,0.054,Callable(self,"_back"))
-    _button("START NEW",0.27,0.919,0.29,0.054,Callable(self,"_request_new"))
-    _button("DRIVE",0.58,0.919,0.39,0.054,Callable(self,"_drive")).name = "Drive"
+    WORK.place(workspace, message_label, status_rect)
+    var tools: Array = [
+        ["ADD NODE", "_add_point"], ["DELETE NODE", "_delete_point"], ["SET START", "_set_start", "Set start"],
+        ["REVERSE", "_reverse", "Reverse"], ["AUTO-SMOOTH", "_auto_smooth", "Auto smooth"], ["UNDO", "_undo"],
+        ["FIT", "_fit_all"], ["ZOOM −", "_zoom_out"], ["ZOOM +", "_zoom_in"]]
+    for i in range(tools.size()):
+        var item: Array = tools[i]
+        var rect := tool_rect
+        if mobile:
+            rect.position.y += floori(float(i) / 3.0) * step
+            rect = WORK.cell(rect, gap, 3, i % 3)
+        elif i >= 7:
+            rect.position.y += 7.0 * step
+            rect = WORK.cell(rect, 4.0 * u, 2, i - 7)
+            item[0] = "-" if i == 7 else "+"
+        else:
+            rect.position.y += i * step
+        var control := _workspace_button(item[0], Callable(self, item[1]), rect, item[2] if item.size() > 2 else "")
+        if not mobile:
+            control.add_theme_font_size_override("font_size", roundi(14.0 * u))
+        if i >= 7:
+            control.tooltip_text = "Zoom out" if i == 7 else "Zoom in"
+        if item[1] == "_auto_smooth":
+            smooth_button = control
+    inspector_details = null
+    var actions: Array = [["OPEN...", "_request_open", "Open"], ["SAVE", "_request_save"],
+        ["SAVE AS...", "_request_save_as"], ["START NEW", "_request_new"], ["RENAME", "_request_rename"], ["DRIVE", "_drive", "Drive"]]
+    var files := Rect2(bounds.position.x, files_y, bounds.size.x, row)
+    for i in range(actions.size()):
+        var item: Array = actions[i]
+        var rect := files
+        if mobile and i >= 3:
+            rect.position.y += step
+        rect = WORK.cell(rect, gap, 3 if mobile else actions.size(), i % 3 if mobile else i)
+        var control := _workspace_button(item[0], Callable(self, item[1]), rect, item[2] if item.size() > 2 else "",
+            "NWPrimary" if item[1] == "_drive" else "")
+        if item[1] in ["_request_save", "_request_save_as", "_drive"]:
+            file_actions.append(control)
+        if item[1] == "_request_rename":
+            rename_button = control
+    var help := func() -> void: _show_dialog("help")
+    if mobile:
+        var inspector_row := Rect2(status_rect.end.x - 222.0 * u, status_rect.position.y, 222.0 * u, row)
+        message_label.size.x -= 236.0 * u
+        var toggle := _workspace_button("DETAILS", _toggle_inspector, inspector_row, "Node properties", "NWSelected" if inspector_open else "")
+        toggle.tooltip_text = "Track and selected node properties"
+        if inspector_open:
+            inspector_details = UI.label("", "NWSmall", true)
+            WORK.place(workspace, inspector_details, Rect2(status_rect.position + Vector2(0, 70) * u,
+                Vector2(bounds.size.x - 170.0 * u, 106.0 * u)))
+            _workspace_button("HELP", help, Rect2(bounds.end.x - 156.0 * u, status_rect.position.y + row + gap, 156.0 * u, row))
+    else:
+        inspector_details = UI.label("", "NWMuted", true)
+        WORK.place(workspace, inspector_details, Rect2(status_rect.position + Vector2(0.0, 94.0) * u, Vector2(status_rect.size.x, 180.0 * u)))
+        _workspace_button("HELP", help, Rect2(right.position.x + 12.0 * u, right.end.y - row - 10.0 * u, right.size.x - 24.0 * u, row))
+    _fit_view()
+
+func _workspace_button(text: String, action: Callable, rect: Rect2, node_name: String = "", variation: String = "") -> Button:
+    return WORK.button(workspace, rect, workspace_layout, text, action, node_name, variation)
+
+func _toggle_inspector() -> void:
+    inspector_open = not inspector_open
+    _resize_workspace()
+    workspace.get_node("Node properties").grab_focus()
+
+func _zoom_in() -> void:
+    _zoom(1.25)
+
+func _zoom_out() -> void:
+    _zoom(0.8)
+
+func _refresh_workspace_state() -> void:
+    for action in file_actions:
+        action.disabled = not ready_to_play
+        action.tooltip_text = message_label.text if action.disabled else ""
+    if rename_button != null:
+        rename_button.disabled = not STORE.owned_path(last_saved_path)
+        rename_button.tooltip_text = "Save a copy before renaming." if rename_button.disabled else ""
+    if inspector_details == null:
+        return
+    var node := "%d / %d" % [selected + 1, _point_count()] if selected >= 0 else "None"
+    if selected >= 0:
+        var point: Vector2 = _node_position(selected)
+        node += "  •  %.1f, %.1f m" % [point.x, point.y]
+    var length := "%.0f m" % last_length if ready_to_play else "Pending validation"
+    inspector_details.text = "SELECTED NODE   %s\nLOOP   %s  •  %.1f m wide\nAutomatic terrain fitting\nOrange: selected   White: inactive   Red: invalid" % [node, length, float(data.get("width_m", 0.0))]
 
 func _save_undo_snapshot() -> void:
     undo_stack.append({
@@ -339,10 +426,22 @@ func _undo() -> void:
 
 func _close_dialog() -> void:
     if dialog_overlay != null:
+        dialog_overlay.hide()
         dialog_overlay.queue_free()
         dialog_overlay = null
+        if is_instance_valid(workspace):
+            for item in workspace.find_children("*", "Button", true, false):
+                (item as Button).focus_mode = Control.FOCUS_ALL
+        if is_instance_valid(dialog_previous_focus):
+            dialog_previous_focus.grab_focus()
+        dialog_previous_focus = null
 
-func _modal_button(parent: Node,caption: String,action: Callable,scale: float) -> void:
+func _isolate_dialog_focus() -> void:
+    dialog_previous_focus = get_viewport().gui_get_focus_owner()
+    for item in workspace.find_children("*", "Button", true, false):
+        (item as Button).focus_mode = Control.FOCUS_NONE
+
+func _modal_button(parent: Node,caption: String,action: Callable,scale: float) -> Button:
     var button := Button.new()
     button.text = caption
     button.custom_minimum_size.y = 48.0*scale
@@ -350,9 +449,11 @@ func _modal_button(parent: Node,caption: String,action: Callable,scale: float) -
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.pressed.connect(action)
     parent.add_child(button)
+    return button
 
 func _show_dialog(kind: String) -> void:
     _close_dialog()
+    _isolate_dialog_focus()
     var s: Vector2 = get_viewport_rect().size
     var sc: float = clampf(s.x/700.0,0.90,1.65)
     dialog_overlay = ColorRect.new()
@@ -416,13 +517,13 @@ func _show_dialog(kind: String) -> void:
     row.add_theme_constant_override("separation",int(11.0*sc))
     stack.add_child(row)
     if kind=="help":
-        _modal_button(row,"CLOSE",Callable(self,"_close_help"),sc)
+        _modal_button(row,"CLOSE",Callable(self,"_close_help"),sc).grab_focus()
     elif kind=="save":
         _modal_button(row,"CANCEL",Callable(self,"_close_dialog"),sc)
         _modal_button(row,"SAVE",Callable(self,"_confirm_save"),sc)
         name_input.grab_focus()
     else:
-        _modal_button(row,"CANCEL",Callable(self,"_close_dialog"),sc)
+        _modal_button(row,"CANCEL",Callable(self,"_close_dialog"),sc).grab_focus()
         _modal_button(row,"CIRCLE",Callable(self,"_choose_circle"),sc)
         _modal_button(row,"BLANK",Callable(self,"_choose_blank"),sc)
 
@@ -585,21 +686,10 @@ func _persist_track(title: String, expected: String = "") -> bool:
     _status("SAVED • "+last_saved_name+" • %.0f m" % last_length,true)
     return true
 
-func _button(text: String,xx: float,yy: float,ww: float,hh: float,action: Callable) -> Button:
-    var s: Vector2 = get_viewport_rect().size
-    var button := Button.new()
-    button.text = text
-    button.position = Vector2(s.x*xx,s.y*yy)
-    button.size = Vector2(s.x*ww,s.y*hh)
-    # Larger labels: owner found the old 23 px hard to read on the phone.
-    button.add_theme_font_size_override("font_size",int(clampf(s.x/25.0,16.0,36.0)))
-    STYLE.style_button(button,clampf(s.x/700.0,0.85,1.8))
-    button.pressed.connect(action)
-    add_child(button)
-    return button
-
 func _status(txt: String,valid: bool) -> void:
     message_label.text = txt
+    message_label.tooltip_text = txt
+    _refresh_workspace_state()
     message_label.add_theme_color_override("font_color",Color(0.55,0.95,0.77) if valid else Color(1.0,0.43,0.50))
 
 ## The road exactly as the race will build it: same spline, width, edges
@@ -692,7 +782,7 @@ func _validate() -> void:
             head = "%d PROBLEMS • %s" % [problems.size(),head]
         _status(head+("  •  TAP AUTO-SMOOTH" if fixable else ""),false)
     if smooth_button != null:
-        STYLE.style_button(smooth_button,clampf(get_viewport_rect().size.x/700.0,0.85,1.8),not ready_to_play and terrain_ok)
+        smooth_button.theme_type_variation = "NWSelected" if not ready_to_play and terrain_ok else ""
     _redraw()
 
 ## Player-facing wording for one diagnosed problem.
@@ -866,6 +956,7 @@ func _sync_terrain() -> void:
 
 func _request_open() -> void:
     _close_dialog()
+    _isolate_dialog_focus()
     var s: Vector2 = get_viewport_rect().size
     var sc: float = clampf(s.x/700.0,0.90,1.65)
     dialog_overlay = ColorRect.new()
@@ -899,7 +990,8 @@ func _request_open() -> void:
     hint.add_theme_font_size_override("font_size",int(17.0*sc))
     hint.add_theme_color_override("font_color",Color(0.86,0.84,0.92))
     stack.add_child(hint)
-    var scroll := ScrollContainer.new()
+    var scroll := NitroTouchScroll.new()
+    scroll.unit = float(workspace_layout.u)
     scroll.name = "Open list"
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -925,7 +1017,7 @@ func _request_open() -> void:
         var builtin_name: String = str(entry["name"]) if bool(entry["builtin"]) else ""
         b.pressed.connect(func(): _load_path(path,builtin_name))
         list.add_child(b)
-    _modal_button(stack,"CANCEL",Callable(self,"_close_dialog"),sc)
+    _modal_button(stack,"CANCEL",Callable(self,"_close_dialog"),sc).grab_focus()
 
 ## Load a saved circuit into the editor. `builtin_name` != "" = a built-in circuit, opened as an unsaved copy.
 func _load_path(path: String,builtin_name: String = "") -> void:
@@ -1009,7 +1101,7 @@ func _add_point() -> void:
     pts.insert(idx+1,[snappedf(p.x,0.01),snappedf(p.y,0.01)])
     data["control_points"] = pts
     selected = idx+1
-    _invalidate()
+    _validate()
 
 func _delete_point() -> void:
     var pts: Array = data["control_points"]
@@ -1023,7 +1115,7 @@ func _delete_point() -> void:
     pts.remove_at(selected)
     data["control_points"] = pts
     selected = -1
-    _invalidate()
+    _validate()
 
 func _point_count() -> int:
     return (data["control_points"] as Array).size()
@@ -1034,9 +1126,6 @@ func _node_position(i: int) -> Vector2:
 
 func _start_touch(pos: Vector2,pointer_index: int) -> void:
     if not canvas.has_point(pos) or pointer != -999:
-        return
-    # Zoom buttons float over the canvas; do not accidentally add road knots.
-    if zoom_strip.has_point(pos):
         return
     # Generous finger target; the node already selected wins ties so a
     # second touch keeps editing the same node.
@@ -1076,6 +1165,7 @@ func _start_touch(pos: Vector2,pointer_index: int) -> void:
         # Empty canvas: one-finger drag pans the zoomed view.
         pan_pointer = pointer_index
         pan_last = pos
+    _refresh_workspace_state()
     _redraw()
 
 func _drag_touch(pos: Vector2,pointer_index: int) -> void:
@@ -1105,6 +1195,11 @@ func _release_touch(pointer_index: int) -> void:
 
 func _input(event: InputEvent) -> void:
     if dialog_overlay != null:
+        if event.is_action_pressed("ui_cancel"):
+            _close_dialog()
+            get_viewport().set_input_as_handled()
+        return
+    if get_node_or_null("Track file dialog") != null:
         return
     if event is InputEventKey and event.pressed and event.ctrl_pressed and event.keycode == KEY_Z:
         _undo()
@@ -1112,6 +1207,8 @@ func _input(event: InputEvent) -> void:
         return
     if event is InputEventScreenTouch:
         if event.pressed:
+            if not canvas.has_point(event.position):
+                return
             touches[event.index] = event.position
             if touches.size() == 2:
                 _begin_pinch()
@@ -1129,12 +1226,16 @@ func _input(event: InputEvent) -> void:
                     pan_last = touches.values()[0]
             _release_touch(event.index)
     elif event is InputEventScreenDrag:
+        if not touches.has(event.index):
+            return
         touches[event.index] = event.position
         if pinch_active and touches.size() >= 2:
             _update_pinch()
         else:
             _drag_touch(event.position,event.index)
     elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
+        if event.pressed and not canvas.has_point(event.position):
+            return
         if event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
             _zoom_at(event.position,zoom_level*1.2)
             return
@@ -1157,7 +1258,14 @@ func _input(event: InputEvent) -> void:
         elif pointer == -2 or pan_pointer == -2:
             _drag_touch(event.position,-2)
 
+func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("ui_cancel"):
+        _back()
+        get_viewport().set_input_as_handled()
+
 func _begin_pinch() -> void:
+    if drag_recorded:
+        _validate()
     # Two fingers: cancel any knot drag and pinch-zoom/pan the view.
     pinch_active = true
     pointer = -999
@@ -1181,14 +1289,14 @@ func _update_pinch() -> void:
     _apply_view()
 
 func _draw() -> void:
-    draw_rect(Rect2(Vector2.ZERO,get_viewport_rect().size),Color(0.015,0.012,0.026),true)
+    draw_rect(Rect2(Vector2.ZERO,get_viewport_rect().size),T.CARBON,true)
 
 ## Map drawing lives in a clip_contents child, so a zoomed or panned road
 ## can never spill under the header or the buttons.
 func _draw_map() -> void:
     var v: Control = map_view
     var o: Vector2 = -canvas.position
-    v.draw_rect(Rect2(Vector2.ZERO,canvas.size),Color(0.062,0.049,0.093,0.92),true)
+    v.draw_rect(Rect2(Vector2.ZERO,canvas.size),T.PANEL.darkened(0.22),true)
     if terrain_tex != null:
         # The landscape of a terrain circuit (blue = water, shaded land); the frame is where the builder puts road.
         var tr: Rect2 = TOOLS.terrain_rect()
@@ -1281,10 +1389,9 @@ func _draw_map() -> void:
         v.draw_arc(line[0],r*1.6,0.0,TAU,32,Color(0.19,0.85,0.44,0.9),3.0,true)
         for idx in range(n):
             var point: Vector2 = line[idx]
-            # Selection wins orange; invalid knots otherwise red; neutral white.
-            var tint: Color = Color(1.0,0.56,0.09) if idx == selected else (
-                Color(1.0,0.12,0.17) if invalid_nodes.has(idx) else Color(0.94,0.94,0.96))
-            if idx == selected and pointer != -999:
+            # Keep validity visible even when a problem knot is selected.
+            var tint: Color = T.DANGER if invalid_nodes.has(idx) else (T.ACTION if idx == selected else T.TEXT)
+            if idx == selected and (pointer != -999 or invalid_nodes.has(idx)):
                 # Being dragged: a ring larger than the finger shows the node.
                 v.draw_arc(point,r*2.4,0.0,TAU,40,Color(1.0,0.56,0.09,0.9),3.0,true)
             v.draw_circle(point,r,tint)
