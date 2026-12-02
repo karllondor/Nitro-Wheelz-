@@ -38,7 +38,9 @@ func _make_button(node_name: String, label: String, hint: String) -> Button:
 ## same real size on every window of one height and always match the hit rectangles the metrics describe.
 func _style_button(button: Button, u: float) -> void:
     for state in ["normal","hover","pressed"]:
-        var face := NWTheme.face(u,"ghost",state,NWTokens.LEAN_CARD,44.0)
+        var face := StyleBoxFlat.new()
+        face.bg_color = Color(0.065,0.067,0.105,0.77) if state == "normal" else Color(0.21,0.16,0.25,0.91)
+        face.set_corner_radius_all(maxi(2,roundi(8*u)))
         face.content_margin_left = 8.0*u
         face.content_margin_right = 8.0*u
         face.content_margin_top = 2.0*u

@@ -71,7 +71,7 @@ var _outline_rect: Rect2 = Rect2()
 var _outline_closed := true
 var _outline_sig: Array = []
 var _projection := TrackProjection.new()
-var _pursuit := false
+var _map_heading := Vector2.ZERO
 var _map_face: MapFace
 var _map_progress := -INF
 var _vehicle: NitroDriveModel
@@ -231,48 +231,40 @@ func _draw() -> void:
 
 func _draw_race_cards(m: Dictionary, u: float) -> void:
     var r: Rect2 = m.header
-    _paint.panel(self, r, u, T.BRAND_SOFT)
-    Paint.label(self, m.name, track_name.to_upper(), r.size.y * 0.19, T.MUTED)
-    Paint.label(self, m.lap, "LAP %d/%d" % [lap, lap_limit], r.size.y * 0.25, T.TEXT)
-    Paint.label(self, m.lap_time, STYLE.time_string(race_time), r.size.y * 0.25, T.TEXT, HORIZONTAL_ALIGNMENT_RIGHT)
-    var context_row: Rect2 = m.chase
+    _paint.panel(self,r,u)
+    Paint.label(self,m.name,track_name.to_upper(),r.size.y*0.20,T.MUTED)
+    _icon_stat(m.lap,"flag","LAP  %d/%d" % [lap,lap_limit],r.size.y*0.26)
+    _icon_stat(m.lap_time,"timer",STYLE.time_string(race_time),r.size.y*0.26)
     if not event_cue.is_empty():
-        context_row = context_row.merge(m.last)
-        Paint.label(self, context_row, event_cue.to_upper(), r.size.y * 0.15, T.MUTED, HORIZONTAL_ALIGNMENT_LEFT, false)
-    else:
-        Paint.label(self, context_row, "LAP  " + STYLE.short_time(current_lap_time), 13.5*u, T.MUTED)
-        if last_lap_time >= 0.0:
-            Paint.label(self, m.last, "LAST  " + STYLE.short_time(last_lap_time), 13.5*u, T.MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
-    _draw_progress_segments(m.progress, u)
-    _draw_bank(m, u)
+        Paint.label(self,m.chase,event_cue.to_upper(),13.5*u,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+    elif lap > 1:
+        Paint.label(self,m.chase,"LAP  "+STYLE.short_time(current_lap_time),13.5*u,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+    if last_lap_time >= 0:
+        Paint.label(self,m.last,"LAST  "+STYLE.short_time(last_lap_time),13.5*u,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+    _draw_progress_segments(m.progress,u)
+    _paint.panel(self,m.bank_panel,u)
+    _draw_bank(m,u)
     _minimap(m.map)
 
+func _icon_stat(r: Rect2, icon: String, value: String, px: float) -> void:
+    var side := r.size.y*0.66
+    UI_ICONS.draw(self,icon,Rect2(r.position.x,r.get_center().y-side*0.5,side,side),T.TEXT,_view_scale)
+    Paint.label(self,r.grow_individual(-side*1.35,0,0,0),value,px,T.TEXT)
 
 func _draw_portrait_strip(m: Dictionary, u: float) -> void:
-    var r: Rect2 = m.header
-    var h := r.size.y
-    _paint.panel(self,m.header_glass,u,T.ACTION)
-    var lap_slot: Rect2 = m.lap
-    Paint.label(self,Rect2(lap_slot.position,lap_slot.size*Vector2(1,0.32)),"LAP",h*0.19,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
-    Paint.label(self,Rect2(lap_slot.position+Vector2(0,lap_slot.size.y*0.30),lap_slot.size*Vector2(1,0.68)),
-        "%d/%d" % [lap,lap_limit],h*0.42,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
-    for x in [Rect2(m.name).position.x-h*0.08,Rect2(m.bank_panel).position.x-h*0.10]:
-        draw_line(Vector2(x,lap_slot.position.y+h*0.08),Vector2(x,lap_slot.end.y-h*0.09),Color(T.MUTED,0.32),u,true)
-    Paint.label(self,m.name,track_name.to_upper(),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    var h: float = m.header.size.y
+    _paint.panel(self,m.header_glass,u)
+    _draw_bank(m,u)
+    Paint.label(self,m.name,track_name.to_upper(),h*0.25,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    var r: Rect2 = m.lap
+    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.37)),"LAP",h*0.14,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
+    Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.35),r.size*Vector2(1,0.65)),
+        "%d/%d" % [lap,lap_limit],h*0.31,T.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
     var context := event_cue if not event_cue.is_empty() else bank_target()
     if context.is_empty() and not _network_run:
         context = str(chase_label().text)
-    Paint.label(self,m.chase,context.to_upper(),h*0.18,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
-    Paint.label(self,m.total_label,"BANKED SCORE",h*0.15,T.MUTED)
-    if shows_local_targets():
-        var stars: Rect2 = m.stars
-        var count := mini(3,star_tiers.size())
-        var cell := stars.size.x/float(count)
-        var radius := minf(cell*0.40,stars.size.y*0.45)
-        for i in count:
-            STYLE.star(self,stars.position+Vector2(cell*(i+0.5),stars.size.y*0.5),radius,score>=star_tiers[i],maxf(0.5,radius/7))
-    Paint.label(self,m.total,_score_string(score),h*(0.36+0.035*_score_pulse),T.REWARD,HORIZONTAL_ALIGNMENT_RIGHT)
-    Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.23,T.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+    Paint.label(self,m.chase,context.to_upper(),h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT)
     _draw_progress_segments(m.progress,u)
 
 func shows_local_targets() -> bool:
@@ -284,29 +276,46 @@ func bank_target() -> String:
         return ""
     for tier in star_tiers:
         if score < tier:
-            return "NEXT   " + T.group(tier)
-    return "PB   " + T.group(best_score) if best_score > 0 else "ALL STARS"
+            return "NEXT   " + tier_label(tier)
+    return "PB   " + tier_label(best_score) if best_score > 0 else "ALL STARS"
+
+## Compact labels preserve the exact threshold, including fractional thousands.
+static func tier_label(value: int) -> String:
+    if value < 1000:
+        return str(value)
+    var million := value >= 1000000
+    var divisor := 1000000.0 if million else 1000.0
+    return String.num(value/divisor,6 if million else 3).rstrip("0").trim_suffix(".")+("m" if million else "k")
 
 func _draw_bank(m: Dictionary, u: float) -> void:
-    var r: Rect2 = m.bank_panel
-    var h := r.size.y
-    var pad := minf(r.size.x*0.09, h*0.16)
-    var left := r.position.x+pad
-    var w := r.size.x-pad*2.0
-    _paint.panel(self, r, u, T.REWARD)
-    var label := Rect2(left,r.position.y+h*0.065,w*0.65,h*0.23)
-    Paint.label(self, label, "BANKED SCORE", h*0.17, T.MUTED)
-    var solo := shows_local_targets()
-    if solo:
-        var count := mini(3,star_tiers.size())
-        var radius := minf(h*0.083,w*0.25/(count*2.7))
-        for i in count:
-            var point := Vector2(left+w-radius-(count-1-i)*radius*2.7,label.get_center().y)
-            STYLE.star(self,point,radius,score >= star_tiers[i],maxf(0.45,radius/7.0))
+    var label: Rect2 = m.total_label
+    Paint.label(self,label,"BANKED SCORE",label.size.y*0.88,T.MUTED)
     var digits: Rect2 = m.total
-    Paint.label(self, digits, _score_string(score), h*(0.51+0.055*_score_pulse), T.REWARD, HORIZONTAL_ALIGNMENT_RIGHT)
-    if solo:
-        Paint.label(self, Rect2(left,r.position.y+h*0.73,w,h*0.22),bank_target(),h*0.166,T.MUTED,HORIZONTAL_ALIGNMENT_RIGHT,false)
+    Paint.label(self,digits,_score_string(score),digits.size.y*(1.0+0.10*_score_pulse),T.REWARD)
+    if not shows_local_targets():
+        return
+    var row: Rect2 = m.stars
+    var bar: Rect2 = m.bank_bar
+    var goal := maxi(1,star_tiers[-1])
+    draw_rect(bar,Color(0.19,0.18,0.24,0.82))
+    var fraction := clampf(float(score)/goal,0.0,1.0)
+    if fraction > 0:
+        draw_rect(Rect2(bar.position,Vector2(bar.size.x*fraction,bar.size.y)),T.REWARD)
+    for i in star_tiers.size():
+        var threshold := star_tiers[i]
+        var stop := clampf(float(threshold)/goal,0,1)
+        var x := bar.position.x+stop*bar.size.x
+        var start_x := bar.position.x if i==0 else bar.position.x+bar.size.x*float(star_tiers[i-1])/goal
+        var radius := minf(row.size.y*0.32,(x-start_x)*0.11)
+        var col: Color = T.REWARD if score >= threshold else T.MUTED
+        var bounds := Rect2(start_x,row.position.y,x-start_x,row.size.y)
+        var caption := tier_label(threshold)
+        var px := minf(row.size.y*0.81,STYLE.fit_size(caption,row.size.y*0.81,bounds.size.x-2.8*radius))
+        var width := minf(STYLE.text_width(caption,px),bounds.size.x-2.8*radius)
+        var star_x := x-width-1.7*radius
+        STYLE.star(self,Vector2(star_x,row.get_center().y),radius,score >= threshold,maxf(0.4,radius/7.0))
+        Paint.label(self,Rect2(x-width,row.position.y,width,row.size.y),caption,px,col,HORIZONTAL_ALIGNMENT_RIGHT)
+        draw_rect(Rect2(x-u,bar.position.y,u,bar.size.y),Color(T.CARBON,0.68))
 
 ## Reserved strip under the speedometer: the NITRO tank (thin bar + bolt), drawn only once race.gd feeds `nitro`.
 func _draw_nitro_strip(r: Rect2, u: float) -> void:
@@ -361,7 +370,7 @@ func _rich_text(pos: Vector2, txt: String, size: float, col: Color, width: float
 func _draw_header(m: Dictionary, u: float) -> void:
     var r: Rect2 = m["header"]
     var hh: float = r.size.y
-    STYLE.panel(self,r,u,18.0,0.0,true,1.0)
+    _paint.panel(self,r,u)
     _minimap(Rect2(m["map"]))
     # Top band, beside the camera keep-out: LAP (left) and the score label.
     var lp: Rect2 = m["lap"]
@@ -416,55 +425,37 @@ func _draw_lap_line(r: Rect2) -> void:
             var pts := PackedVector2Array([Vector2(x0,y),Vector2(x0+seg*fill,y)])
             STYLE.glow_line(self,pts,STYLE.PINK,thickness*0.75,0.7)
 
-## All road geometry, timing gates, compass and vehicle yaw share one projection.
+## Cache the print until progress, vehicle yaw, gates, route or viewport changes.
 func _minimap(rect: Rect2) -> void:
     if track_points.size() < 2:
         return
-    var follow: bool = _profile == "mobile" and _layout.get("portrait",false)
-    var rebuild := _outline_rect != rect or _outline_cache.is_empty() or _outline_closed != closed_loop or follow != _pursuit
+    var rebuild := _outline_rect != rect or _outline_cache.is_empty() or _outline_closed != closed_loop
     var gates_changed := _map_face.start_fraction != start_progress or _map_face.finish_fraction != finish_progress
-    var moved := track_progress != _map_progress
-    if rebuild or gates_changed:
-        _pursuit = follow
+    var heading := _vehicle.forward() if _vehicle != null else _course_direction(track_progress)
+    if not rebuild and not gates_changed and track_progress == _map_progress and heading.is_equal_approx(_map_heading):
+        return
+    if rebuild:
         _rebuild_outline(rect)
         _map_face.frame = rect
         _map_face.radius = minf(rect.size.x,rect.size.y)*0.49
-        _map_face.pursuit = follow
         _map_face.loop = closed_loop
-        _map_face.start_fraction = start_progress
-        _map_face.finish_fraction = finish_progress
-        _map_face.arrow.queue_redraw()
         _map_face.queue_redraw()
+        _map_face.arrow.queue_redraw()
+    _map_progress = track_progress
+    _map_heading = heading
     var car := point_at_progress(track_progress)
-    if rebuild or gates_changed or moved:
-        _map_progress = track_progress
-        var length := maxf(0.001,_cum[-1])
-        if follow:
-            var lead := clampf(length*0.026,6,32)/length
-            var along := point_at_progress(track_progress+lead)-point_at_progress(track_progress-lead*0.30)
-            _projection.pursuit(car,along.normalized() if along.length_squared()>0.0001 else _course_direction(track_progress),length)
-            _update_approach(rect,length)
-        elif rebuild or gates_changed:
-            _map_face.paths.assign([_outline_cache])
-        if follow or rebuild or gates_changed:
-            var start := point_at_progress(start_progress)
-            var finish := point_at_progress(finish_progress)
-            _map_face.start = _map_point(start,rect)
-            _map_face.finish = _map_point(finish,rect)
-            _map_face.start_direction = _projection.direction(start,_course_direction(start_progress))
-            _map_face.finish_direction = _projection.direction(finish,_course_direction(finish_progress))
-            _map_face.north = _projection.direction(car if follow else _projection.origin,Vector2.UP)
-            _map_face.road.queue_redraw()
-        _map_face.arrow.position = _map_point(car,rect)
-        var span := minf(0.075,0.38*_projection.extent/(length*_projection.zoom))
-        var begin := track_progress-span if closed_loop else maxf(0,track_progress-span)
-        _map_face.section.clear()
-        if track_progress > begin and not follow:
-            for i in 13:
-                _map_face.section.append(_map_point(point_at_progress(lerpf(begin,track_progress,i/12.0)),rect))
-        _map_face.active.queue_redraw()
-    var forward := _vehicle.forward() if _vehicle != null else _course_direction(track_progress)
-    _map_face.arrow.rotation = Vector2.UP.angle_to(_projection.direction(car,forward))
+    _projection.pursuit(car,heading,maxf(0.001,_cum[-1]))
+    _update_approach(rect)
+    var start := point_at_progress(start_progress)
+    var finish := point_at_progress(finish_progress)
+    _map_face.start_fraction = start_progress
+    _map_face.finish_fraction = finish_progress
+    _map_face.start = _map_point(start,rect)
+    _map_face.finish = _map_point(finish,rect)
+    _map_face.start_direction = _projection.direction(start,_course_direction(start_progress))
+    _map_face.finish_direction = _projection.direction(finish,_course_direction(finish_progress))
+    _map_face.road.queue_redraw()
+    _map_face.arrow.position = rect.get_center()+TrackProjection.CURSOR*_map_face.radius
 
 func _course_direction(progress: float) -> Vector2:
     var direction := point_at_progress(progress+0.001)-point_at_progress(progress-0.001)
@@ -477,19 +468,16 @@ func _rebuild_outline(rect: Rect2) -> void:
     _outline_rect = rect
     _outline_closed = closed_loop
     _outline_sig = _signature()
-    _projection.overview(track_points,point_at_progress(finish_progress),_course_direction(start_progress))
-    _outline_cache.clear()
-    for p in track_points:
-        _outline_cache.append(_map_point(p,rect))
+    _outline_cache = track_points.duplicate()
     if closed_loop:
         _outline_cache.append(_outline_cache[0])
 
 ## Walk away from the current segment to the rim in each direction. Hairpins
 ## remain visible until the real road exits; an open endpoint can end inside.
-func _update_approach(rect: Rect2, length: float) -> void:
+func _update_approach(rect: Rect2) -> void:
     var count := track_points.size()
     var at := _projection.project(point_at_progress(track_progress))
-    var segment := clampi(_cum.bsearch(clampf(track_progress,0,1)*length,false)-1,0,count-1 if closed_loop else count-2)
+    var segment := clampi(_cum.bsearch(clampf(track_progress,0,1)*_cum[-1],false)-1,0,count-1 if closed_loop else count-2)
     var ahead := _visible_road(at,segment+1,1)
     var path := PackedVector2Array()
     if closed_loop and ahead.size()==count and ahead[-1].is_equal_approx(_projection.project(track_points[segment])):
@@ -514,7 +502,7 @@ func _visible_road(at: Vector2, index: int, step: int) -> PackedVector2Array:
             index = posmod(index,count)
         elif index<0 or index>=count:
             break
-        var end := _projection.project(track_points[index])
+        var end := _projection.project(_outline_cache[index])
         if end.length_squared()>0.993*0.993:
             var clip := TrackProjection.clip_segment(at,end,0.993)
             if clip.y>=0:
@@ -599,9 +587,9 @@ func _draw_chain(r: Rect2, u: float) -> void:
     if portrait:
         number = Rect2(top+Vector2(w*0.06,h*0.20),Vector2(w*0.88,h*0.39))
         badge = Rect2(top+Vector2(w*0.22,h*0.61),Vector2(w*0.56,h*0.23))
-        _paint.panel(self,number,u,tint,chain_alpha)
+        _paint.panel(self,number,u,chain_alpha)
     Paint.label(self,number,T.group(_shown_chain),number.size.y*1.05,Color(T.TEXT,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,outline)
-    _paint.panel(self,badge,u,tint,chain_alpha)
+    _paint.panel(self,badge,u,chain_alpha)
     var lean := badge.size.y*0.18
     var multiplier := "×"+str(snappedf(_shown_combo,0.01))
     if portrait:

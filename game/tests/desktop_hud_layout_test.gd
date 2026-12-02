@@ -64,8 +64,8 @@ func _layout_checks() -> String:
             if not Rect2(m["speed"]).encloses(Rect2(m["angle"])):
                 return tag+": drift angle outside the dial"
             # reading order of the track card and the dial / nitro stack
-            if not (Rect2(m["name"]).end.y <= Rect2(m["lap"]).position.y+0.5 and Rect2(m["lap"]).end.y <= Rect2(m["chase"]).position.y+0.5 \
-                    and Rect2(m["chase"]).end.y <= Rect2(m["progress"]).position.y+0.5):
+            if not (Rect2(m["name"]).end.y <= Rect2(m["lap"]).position.y+0.5 and Rect2(m["lap"]).end.y <= Rect2(m["lap_time"]).position.y+0.5 \
+                    and Rect2(m["lap_time"]).end.y <= Rect2(m["progress"]).position.y+0.5):
                 return tag+": track card rows in the wrong vertical order"
             if Rect2(m["nitro"]).position.y < Rect2(m["speed"]).end.y-0.5:
                 return tag+": the NITRO strip must be reserved BELOW the speedometer"
@@ -92,13 +92,18 @@ func _layout_checks() -> String:
             var dial: float = float(m["gauge_radius"])*2.0*z
             if dial < 140.0 or (window.y >= 720.0 and (dial < window.y*0.12 or dial > window.y*0.31)):
                 return tag+": speedometer %.0f real px across (%.0f %% of the window height)" % [dial,100.0*dial/window.y]
+            var base_size := STYLE.fitted_metrics(s,z,"web")
+            var factor := 1.20 if profile=="pc" else 1.0
+            if not is_equal_approx(m.gauge_radius,base_size.gauge_radius*factor) or not is_equal_approx(m.map.size.x,base_size.map.size.x*factor):
+                return tag+": incorrect instrument magnification"
             var phys_unit: float = float(m["unit"])*z
             if phys_unit < 0.87:
                 return tag+": desktop text would be below the readable minimum (unit %.2f)" % phys_unit
             if window.x >= 960.0:
                 var occupied: float = 0.0
                 for key in ["header","bank_panel","camera","pause","map_panel","speed"]:
-                    occupied += Rect2(m[key]).get_area()
+                    var mask_fraction := PI/4.0 if key in ["map_panel","speed"] else 1.0
+                    occupied += Rect2(m[key]).get_area()*mask_fraction
                 if occupied/(s.x*s.y) > 0.17:
                     return tag+": HUD covers %.0f %% of the screen" % (100.0*occupied/(s.x*s.y))
     # the old bug: sizing from the stretched viewport made the HUD 1.5x / 2x too large; real pixels must be (nearly) the same
@@ -118,7 +123,9 @@ func _mobile_checks() -> String:
     var touch: NitroRaceTouch = TOUCH.new()
     root.add_child(touch)
     await process_frame
-    var ok: bool = touch._layout(Vector2(720,1600))["camera"] == STYLE.metrics(Vector2(720,1600))["camera"]
+    var portrait := STYLE.metrics(Vector2(720,1600))
+    STYLE._portrait_instruments(portrait,Rect2(0,0,720,1600))
+    var ok: bool = touch._layout(Vector2(720,1600)).camera == portrait.camera
     touch.queue_free()
     await process_frame
     return "" if ok else "mobile camera hit-zone diverged from drawing"

@@ -184,6 +184,7 @@ func _run() -> void:
     var touch: NitroRaceTouch = race.get("touch")
     var layout: Dictionary = touch._layout(Vector2(1280,2844))
     var metrics: Dictionary = STYLE.metrics(Vector2(1280,2844))
+    STYLE._portrait_instruments(metrics,Rect2(0,0,1280,2844))
     if Rect2(layout["pause"]) != Rect2(metrics["pause"]) or Rect2(layout["camera"]) != Rect2(metrics["camera"]):
         _fail("Touch PAUSE/CAM targets differ from drawn HUD buttons")
         return
@@ -238,16 +239,20 @@ func _run() -> void:
             _fail("Minimap dot left the white line at progress %.3f" % f)
             return
     var map_rect := Rect2(0,0,176,176)
-    probe._rebuild_outline(map_rect)
-    var radius := map_rect.size.x*0.49
-    var outermost := 0.0
-    var long_axis := probe._map_point(tall[50],map_rect).distance_to(probe._map_point(tall[150],map_rect))
-    var short_axis := probe._map_point(tall[0],map_rect).distance_to(probe._map_point(tall[100],map_rect))
-    for q in probe._outline_cache:
-        outermost = maxf(outermost,q.distance_to(map_rect.get_center()))
-    if outermost > radius or outermost < radius*0.65 or long_axis < short_axis*2.0:
-        _fail("Round minimap must frame the entire elongated course at a readable size")
+    root.add_child(probe)
+    probe.track_progress = 0.35
+    probe._minimap(map_rect)
+    var cursor := probe._map_face.arrow.position
+    var road := probe._map_face.paths[0].duplicate()
+    probe.track_progress = 0.55
+    probe._minimap(map_rect)
+    if probe._map_face.arrow.position != cursor or probe._map_face.arrow.rotation != 0 or road == probe._map_face.paths[0]:
+        _fail("Car should stay pinned while the course moves below it")
         return
+    for point in probe._map_face.paths[0]:
+        if point.distance_to(map_rect.get_center())>probe._map_face.radius:
+            _fail("Visible course must stay inside the round map")
+            return
     probe.lap = 2
     probe.lap_limit = 3
     probe.track_progress = 0.5
@@ -260,7 +265,7 @@ func _run() -> void:
     if STYLE.text_width("SHIN-KAWA 02:00.81",30.0) < 50.0:
         _fail("Exo 2 HUD font did not load")
         return
-    print("PASS: die-cast car proportions/styles, RYU-32 coupe, x1.15 race car, sky + cloud shadows, seamless kerbs, scenery clearance, HUD v3 layout (camera keep-out, chase in header), round overview framing and centreline marker, touch agreement, chase-score pill, OFL font")
+    print("PASS: die-cast car proportions/styles, RYU-32 coupe, x1.15 race car, sky + cloud shadows, seamless kerbs, scenery clearance, HUD v3 layout (camera keep-out, chase in header), heading-up pursuit framing and centreline marker, touch agreement, chase-score pill, OFL font")
     print("NOT RUN: on-device look, GPU cost of scenery/smoke on Android, human comparison with approved reference")
     quit(0)
 

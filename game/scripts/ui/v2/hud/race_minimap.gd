@@ -1,8 +1,6 @@
 extends Node2D
-## Projected race map. The face and course share a retained draw list. Movement
-## only changes the active section and the transform of the printed arrow.
+## Fixed glass and arrow with a separately redrawn heading-up road ribbon.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
-const Paint = preload("res://scripts/ui/v2/hud/instrument_paint.gd")
 const MapProjection = preload("res://scripts/ui/v2/hud/track_map_projection.gd")
 const GLASS := Color(0.075,0.068,0.125,0.83)
 const RIBBON := Color("#e0dce9")
@@ -11,8 +9,6 @@ var _arrow_shape := PackedVector2Array([Vector2(0,-1), Vector2(0.72,0.81), Vecto
 
 var frame := Rect2()
 var paths: Array[PackedVector2Array] = []
-var pursuit := false
-var north := Vector2.UP
 var road := Node2D.new()
 var start := Vector2.ZERO
 var finish := Vector2.ZERO
@@ -22,15 +18,11 @@ var loop := true
 var start_fraction := -1.0
 var finish_fraction := -1.0
 var radius := 0.0
-var active := Node2D.new()
 var arrow := Node2D.new()
-var section := PackedVector2Array()
 
 func _ready() -> void:
     add_child(road)
     road.draw.connect(_draw_road)
-    add_child(active)
-    active.draw.connect(_draw_section)
     add_child(arrow)
     arrow.draw.connect(_draw_arrow)
 
@@ -50,8 +42,6 @@ func _draw() -> void:
         var y := k*0.255/(1.0-k*0.060)
         var extent := sqrt(maxf(0,0.97-y*y))
         draw_line(c+Vector2(-extent,y)*r,c+Vector2(extent,y)*r,col,r*0.012,true)
-    draw_arc(c,r,0,TAU,96,Color(0.89,0.86,0.95,0.84),r*0.014,true)
-    draw_arc(c,r-r*0.025,-PI*0.52,-PI*0.21,18,Color(T.BRAND_SOFT,0.46),r*0.018,true)
 
 func _draw_road() -> void:
     var r := radius
@@ -61,23 +51,13 @@ func _draw_road() -> void:
     for path in paths:
         if path.size()<2:
             continue
-        if pursuit:
-            _perspective_ribbon(path,c,r)
-        else:
-            road.draw_polyline(path,INK,r*0.114,true)
-            road.draw_polyline(path,RIBBON,r*0.084,true)
-            road.draw_polyline(path,Color("#bcb9ca"),r*0.047,true)
+        _perspective_ribbon(path,c,r)
     if not loop and start.distance_to(c)<r*0.88:
         var across := start_direction.orthogonal()*r*0.075
         road.draw_line(start-across,start+across,INK,r*0.066,true)
         road.draw_line(start-across,start+across,T.TEXT,r*0.038,true)
     if finish.distance_to(c)<r*0.82:
         _draw_finish(r)
-    if pursuit:
-        var label_centre := c+north*r*0.84
-        Paint.label(road,Rect2(label_centre-Vector2.ONE*r*0.11,Vector2.ONE*r*0.22),"N",r*0.19,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER,true,2)
-    else:
-        _draw_north(c+r*Vector2(-0.60,-0.77),r*0.184)
 
 ## Joined triangle strip: the same road widens toward the front of the glass.
 func _perspective_ribbon(path: PackedVector2Array, c: Vector2, r: float) -> void:
@@ -123,20 +103,6 @@ func _draw_finish(r: float) -> void:
         for col in range(row%2,5,2):
             road.draw_rect(Rect2(flag.position+Vector2(col,row)*cell,Vector2.ONE*cell),INK)
     road.draw_set_transform(Vector2.ZERO)
-
-func _draw_north(c: Vector2, r: float) -> void:
-    road.draw_circle(c,r,Color("#24212f"),true,-1,true)
-    road.draw_arc(c,r,0,TAU,48,Color(0.90,0.88,0.95,0.86),r*0.069,true)
-    Paint.label(road,Rect2(c+Vector2(-r,-r*0.95),Vector2(2*r,r*0.79)),"N",r*0.72,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
-    var hub := c+Vector2.DOWN*r*0.20
-    var side := north.orthogonal()
-    var needle := PackedVector2Array([hub+north*r*0.52,hub-north*r*0.36+side*r*0.30,
-        hub-north*r*0.17,hub-north*r*0.36-side*r*0.30])
-    road.draw_colored_polygon(needle,T.TEXT)
-
-func _draw_section() -> void:
-    if section.size() > 1:
-        active.draw_polyline(section,T.ACTION,radius*0.082,true)
 
 func _draw_arrow() -> void:
     if radius <= 0.0:

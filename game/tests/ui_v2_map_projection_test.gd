@@ -42,7 +42,7 @@ func run() -> void:
     for error in errors:
         printerr("FAIL: ",error)
     if errors.is_empty():
-        print("PASS: projected overview/pursuit on ",tracks.size()," loaded tracks, gate topology, headings and Park visibility")
+        print("PASS: heading-up pursuit on ",tracks.size()," loaded tracks, gate topology, headings and Park visibility")
     quit(0 if errors.is_empty() else 1)
 
 func inspect(path: String) -> void:
@@ -50,7 +50,7 @@ func inspect(path: String) -> void:
         errors.append("missing "+path)
         return
     ProjectSettings.set_setting("nitro/selected_track",path)
-    for profile in ["pc","mobile"]:
+    for profile in ["pc","web","mobile"]:
         root.size = Vector2i(720,1280) if profile=="mobile" else Vector2i(1280,720)
         Style.profile_override = profile
         await process_frame
@@ -81,26 +81,25 @@ func inspect(path: String) -> void:
             var expected := hud._map_point(world,rect)
             if expected.distance_to(face.arrow.position)>0.02:
                 errors.append(path+": cursor left the projected centreline")
-            if face.pursuit != (profile=="mobile") or face.paths.is_empty() or face.paths[0].size()<2:
+            if face.paths.is_empty() or face.paths[0].size()<2:
                 errors.append(path+": missing road or wrong framing")
                 break
             for p in face.paths[0]:
                 if not p.is_finite() or p.distance_to(rect.get_center())>face.radius*0.994:
                     errors.append(path+": road escaped the visible disc")
                     break
-            if profile=="mobile":
-                var cursor := (face.arrow.position-rect.get_center())/face.radius
-                if cursor.distance_to(Vector2(-0.10,0.32))>0.001:
-                    errors.append(path+": pursuit did not follow the car")
-                # Near and far horizontal metre spans must have unequal
-                # apparent widths. A rotated orthographic fit fails this.
-                var proj := hud._projection
-                var right := proj.axis
-                var near := world+right.rotated(PI/2)*proj.extent*0.65
-                var far := world-right.rotated(PI/2)*proj.extent*0.65
-                if proj.project(near+right).distance_to(proj.project(near)) < 1.35*proj.project(far+right).distance_to(proj.project(far)):
-                    errors.append(path+": depth did not change scale")
-            elif not hud.closed_loop and face.paths[0][0].distance_to(face.paths[0][-1])<0.01:
+            var cursor := (face.arrow.position-rect.get_center())/face.radius
+            if cursor.distance_to(Vector2(0,0.36))>0.001 or not is_zero_approx(face.arrow.rotation):
+                errors.append(path+": pursuit did not follow the car")
+            # Near and far horizontal metre spans must have unequal
+            # apparent widths. A rotated orthographic fit fails this.
+            var proj := hud._projection
+            var right := proj.axis
+            var near := world+right.rotated(PI/2)*proj.extent*0.65
+            var far := world-right.rotated(PI/2)*proj.extent*0.65
+            if proj.project(near+right).distance_to(proj.project(near)) < 1.35*proj.project(far+right).distance_to(proj.project(far)):
+                errors.append(path+": depth did not change scale")
+            if not hud.closed_loop and face.paths[0][0].distance_to(face.paths[0][-1])<0.01:
                 errors.append(path+": open route closed")
         if not output.is_empty() and DisplayServer.get_name()!="headless":
             hud.queue_redraw()

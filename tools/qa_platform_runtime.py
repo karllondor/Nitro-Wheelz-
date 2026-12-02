@@ -150,7 +150,7 @@ def desktop_buttons(width, height, profile):
     w, h = width / k, height / k
     edge = min(26.0, max(12.0, min(w, h) * .020))
     edge = max(edge, 16.0)
-    row_y = edge + 76.0 + 10.0  # bank height and gap, in design pixels
+    row_y = edge + 76.0 + 3.0  # bank height and gap, in design pixels
     pause = (w - edge - 104.0, row_y, 104.0, 44.0)
     camera = (pause[0] - 10.0 - 118.0, row_y, 118.0, 44.0)
     return {name: tuple(round(v * k, 1) for v in rect) for name, rect in (("camera", camera), ("pause", pause))}

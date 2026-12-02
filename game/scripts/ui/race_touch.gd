@@ -54,8 +54,9 @@ func _layout(size_override: Vector2 = Vector2.ZERO) -> Dictionary:
     var s: Vector2 = get_viewport_rect().size if size_override == Vector2.ZERO else size_override
     # PAUSE / CAM share their rectangles with the HUD style metrics so the
     # drawn buttons and touch targets are always identical.
-    var hud: Dictionary = STYLE.metrics(s)
     var portrait := s.y > s.x
+    var live_phone := portrait and size_override == Vector2.ZERO and STYLE.platform_profile() == "mobile"
+    var hud := STYLE.live_metrics(get_viewport()) if live_phone else STYLE.metrics(s)
     var brake_rect := Rect2(s.x*0.515,s.y*0.846,s.x*0.160,s.y*0.132) if portrait \
         else Rect2(s.x*0.698,s.y*0.817,s.x*0.096,s.y*0.161)
     var old_gas := Rect2(s.x*0.788,s.y*0.788,s.x*0.158,s.y*0.190) if portrait \
@@ -65,6 +66,8 @@ func _layout(size_override: Vector2 = Vector2.ZERO) -> Dictionary:
     var gas := Rect2(left,face.position.y,face.end.x-left,face.size.y)
     var gas_shape := STYLE.shape(gas,old_gas.size.x*0.14,0.0)
     if portrait:
+        if size_override != Vector2.ZERO:
+            STYLE._portrait_instruments(hud,Rect2(Vector2.ZERO,s))
         return {
             "joystick_center": Vector2(s.x*0.215,s.y*0.853),
             "joystick_radius": s.x*0.175,
@@ -251,21 +254,16 @@ func _draw() -> void:
 
 func _joystick(centre: Vector2, radius: float, u: float) -> void:
     draw_circle(centre, radius, Color(T.CARBON, 0.73), true, -1.0, true)
-    draw_arc(centre, radius*0.985, 0, TAU, 72, T.MUTED, 2*u, true)
-    var edge := T.ACTION if active_joystick else STYLE.PINK
-    draw_arc(centre, radius*0.945, -0.13*PI, 0.66*PI, 28, edge, 2.5*u, true)
     var knob := centre + Vector2(steer * radius * 0.57, 0)
     var rk := radius * 0.36
     draw_circle(knob + Vector2(0, rk*0.08), rk*1.02, Color(0,0,0,0.55), true, -1.0, true)
-    draw_circle(knob, rk, T.MUTED, true, -1.0, true)
-    draw_circle(knob, rk*0.91, T.GRAPHITE, true, -1.0, true)
-    draw_arc(knob, rk*0.83, PI, TAU, 32, Color(T.TEXT,0.5), 1.4*u, true)
+    draw_circle(knob,rk,Color("#44404f") if active_joystick else Color("#353340"),true,-1,true)
     for k in range(-1, 2):
         var mid := knob + Vector2(0, k*rk*0.19)
         draw_line(mid - Vector2(rk*0.33,0), mid + Vector2(rk*0.33,0), T.MUTED, 1.5*u, true)
 
 func _button(rect: Rect2, icon: String, u: float) -> void:
-    _paint.panel(self, rect, u, T.BRAND_SOFT)
+    _paint.panel(self, rect, u)
     var side := minf(rect.size.x, rect.size.y)*0.68
     Icons.draw(self, icon, Rect2(rect.get_center()-Vector2.ONE*side*0.5, Vector2.ONE*side), T.TEXT, u)
 
@@ -276,66 +274,65 @@ func _handbrake(rect: Rect2, pressed: bool) -> void:
     var at := rect.position
     var accent := T.ACTION if pressed else STYLE.PINK
     var pull := h*0.06 if pressed else 0.0
-    # A fixed backing plate visually joins grip, cylinder and engraved base.
-    var carrier := Rect2(at+Vector2(w*0.07,h*0.012),Vector2(w*0.86,h*0.974))
-    _paint.panel(self,carrier,u,accent)
-    var rail := Rect2(at+Vector2(w*0.16,h*0.105),Vector2(w*0.18,h*0.61))
-    _metal_plate(rail,Color("#222633"),Color("#414553"),w*0.045,u)
-    var legend := rail.position+Vector2(rail.size.x*0.50,rail.size.y*0.46)
-    draw_set_transform(legend,-PI*0.5)
-    Paint.label(self,Rect2(-h*0.122,-w*0.075,h*0.244,w*0.15),"HANDBRAKE",w*0.133,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
-    draw_set_transform(Vector2.ZERO)
-    for i in 3:
-        var slot := rail.position+Vector2(rail.size.x*0.53,rail.size.y*(0.71+i*0.10))
-        draw_line(slot,slot+Vector2(0,h*0.042),Color("#11131a"),w*0.042,true)
-    var base := Rect2(at+Vector2(w*0.12,h*0.73),Vector2(w*0.76,h*0.22))
-    _metal_plate(base,Color("#282d38"),Color("#747b89"),w*0.105,u)
-    var grip := Rect2(at+Vector2(w*0.38,h*0.062+pull),Vector2(w*0.45,h*0.372))
-    var top := Vector2(grip.get_center().x,grip.end.y-h*0.016)
-    var pivot := at+Vector2(w*0.47,h*0.739)
-    var normal := (pivot-top).normalized().orthogonal()*w*0.095
-    # The narrow specular strip gives the piston a curved chrome surface.
-    var bands := [-1.0,-0.64,-0.24,0.10,0.36,0.77,1.0]
-    var metal := [Color("#262a35"),Color("#747e8d"),Color("#f0f2fa"),Color("#b5bfcc"),
-        Color("#626c7c"),Color("#363a45"),Color("#8c94a1")]
-    for i in metal.size()-1:
-        var a: Vector2 = normal*bands[i]
-        var b: Vector2 = normal*bands[i+1]
-        draw_polygon(PackedVector2Array([top+a,top+b,pivot+b,pivot+a]),
-            PackedColorArray([metal[i],metal[i+1],metal[i+1],metal[i]]))
-    _metal_plate(Rect2(grip.position+Vector2(w*0.038,h*0.015),grip.size),Color("#0a0c11"),Color("#181b21"),w*0.10,u)
-    _metal_plate(grip,Color("#20242e"),Color("#7a8290"),w*0.105,u)
-    var ribs := 12
-    for i in ribs:
-        var y := grip.position.y+grip.size.y*(0.16+0.74*i/float(ribs-1))
-        var a := Vector2(grip.position.x+w*0.050,y+h*0.003)
-        var b := Vector2(grip.end.x-w*0.048,y-h*0.005)
-        draw_line(a,b,Color("#0b0d14"),h*0.014,true)
-        draw_line(a-Vector2(0,h*0.005),b-Vector2(0,h*0.005),Color("#6e7483"),maxf(u,h*0.0035),true)
-    var cap := Rect2(grip.position-Vector2(w*0.012,h*0.014),Vector2(grip.size.x+w*0.024,h*0.053))
-    _metal_plate(cap,accent if pressed else accent.darkened(0.42),accent.lightened(0.28),w*0.085,u)
-    draw_line(cap.position+cap.size*Vector2(0.20,0.28),cap.position+cap.size*Vector2(0.75,0.28),Color(T.TEXT,0.72),1.5*u,true)
-    # Fixed machined pivot and countersunk fasteners.
-    draw_circle(pivot,w*0.116,Color("#151922"),true,-1,true)
-    draw_arc(pivot,w*0.097,0,TAU,28,Color("#abb2c0"),maxf(u,w*0.021),true)
-    draw_circle(pivot,w*0.043,accent,true,-1,true)
-    for side in [-1,1]:
-        var bolt := base.get_center()+base.size*Vector2(0.37*side,-0.28)
-        draw_circle(bolt,w*0.038,Color("#c2c6d0"),true,-1,true)
-        draw_line(bolt-Vector2.ONE*w*0.017,bolt+Vector2.ONE*w*0.017,T.CARBON,u,true)
+    # Chrome rod behind the fixed hydraulic housing. Its exposed lower end and
+    # dark collar are visible below the box, as on a separate cylinder assembly.
+    var pivot := at+Vector2(w*0.48,h*0.753)
+    var rod_top := at+Vector2(w*0.52,h*0.78)
+    var rod_end := at+Vector2(w*0.76,h*0.95)
+    var side := (rod_end-rod_top).normalized().orthogonal()*w*0.084
+    var stops := [-1.0,-0.68,-0.18,0.14,0.64,1.0]
+    var steel := [Color("#343a47"),Color("#737e8a"),Color("#eef0f2"),Color("#bac4c9"),Color("#616b77"),Color("#333943")]
+    for i in stops.size()-1:
+        var a: Vector2 = side*stops[i]
+        var b: Vector2 = side*stops[i+1]
+        draw_polygon(PackedVector2Array([rod_top+a,rod_top+b,rod_end+b,rod_end+a]),
+            PackedColorArray([steel[i],steel[i+1],steel[i+1],steel[i]]))
+    draw_line(rod_end-side,rod_end+side,Color("#20242b"),w*0.056,true)
+    # The perforated lever disappears into the back of the NW box. Its neck
+    # moves with the rubber grip, while the lower pivot stays bolted in place.
+    var neck := at+Vector2(w*0.61,h*0.34+pull)
+    var elbow := at+Vector2(w*0.59,h*0.57+pull*0.4)
+    var arm := PackedVector2Array([neck-Vector2(w*0.078,0),neck+Vector2(w*0.078,0),
+        elbow+Vector2(w*0.082,0),pivot+Vector2(w*0.13,h*0.025),
+        pivot-Vector2(w*0.11,h*0.034),elbow-Vector2(w*0.081,h*0.018)])
+    draw_polygon(arm,PackedColorArray([Color("#535a65"),Color("#242932"),Color("#292d35"),
+        Color("#181c22"),Color("#343b46"),Color("#6d7680")]))
+    for i in 4:
+        var bore := neck.lerp(elbow,(i+1)/5.0)
+        draw_circle(bore,w*0.038,Color("#101219"),true,-1,true)
+    var grip := Rect2(at+Vector2(w*0.439,h*0.056+pull),Vector2(w*0.36,h*0.33))
+    var rubber := STYLE.shape(grip,w*0.114,0)
+    var shades := PackedColorArray()
+    for point in rubber:
+        var x := (point.x-grip.position.x)/grip.size.x
+        shades.append(Color("#53505a").lerp(Color("#171820"),x))
+    draw_polygon(rubber,shades)
+    for i in 12:
+        var y := grip.position.y+grip.size.y*(0.16+i*0.061)
+        var inset := grip.size.x*(0.105+absf(i-5.5)*0.008)
+        var left := Vector2(grip.position.x+inset,y)
+        var right := Vector2(grip.end.x-inset,y-h*0.006)
+        draw_line(left,right,Color("#121319"),h*0.009,true)
+        draw_line(left-Vector2(0,u),right-Vector2(0,u),Color("#585660"),u,true)
+    # A narrow anodised crown, inset into the black tip.
+    var cap := Rect2(grip.position+grip.size*Vector2(0.21,0.037),Vector2(grip.size.x*0.58,h*0.008))
+    _round_part(cap,accent,cap.size.y*0.5)
+    _round_part(Rect2(grip.position.x+w*0.058,grip.end.y-h*0.009,grip.size.x-w*0.116,h*0.020),Color("#292d34"),u*2)
+    var base := Rect2(at+Vector2(w*0.15,h*0.693),Vector2(w*0.70,h*0.192))
+    _round_part(base,Color("#14151c"),w*0.088)
+    for bolt_x in [0.13,0.87]:
+        var bolt := base.position+base.size*Vector2(bolt_x,0.19)
+        draw_circle(bolt,w*0.034,Color("#8c929a"),true,-1,true)
+        draw_line(bolt-Vector2.ONE*w*0.015,bolt+Vector2.ONE*w*0.015,T.CARBON,u,true)
     var logo_h := base.size.y*0.35
     var logo_size := Vector2(logo_h*NW_MASK.get_width()/NW_MASK.get_height(),logo_h)
-    var logo := Rect2(base.get_center()+Vector2(0,base.size.y*0.075)-logo_size*0.5,logo_size)
-    draw_texture_rect(NW_MASK,Rect2(logo.position+Vector2.ONE*u,logo.size),false,Color("#101119"))
-    draw_texture_rect(NW_MASK,logo,false,Color("#8f97a8"))
-    var edge := base.position+Vector2(base.size.x*0.28,base.size.y*0.89)
-    draw_line(edge,edge+Vector2(base.size.x*0.44,0),Color(accent,0.83),1.5*u,true)
+    var logo := Rect2(base.get_center()+Vector2(0,base.size.y*0.06)-logo_size*0.5,logo_size)
+    draw_texture_rect(NW_MASK,Rect2(logo.position+Vector2.ONE*u,logo.size),false,Color("#090a10"))
+    draw_texture_rect(NW_MASK,logo,false,Color("#666875"))
 
-func _metal_plate(rect: Rect2, fill: Color, edge: Color, radius: float, u: float) -> void:
-    _hardware.bg_color = fill
-    _hardware.border_color = edge
+func _round_part(rect: Rect2, colour: Color, radius: float) -> void:
+    _hardware.bg_color = colour
     _hardware.set_corner_radius_all(maxi(1,roundi(radius)))
-    _hardware.set_border_width_all(maxi(1,roundi(u)))
     draw_style_box(_hardware,rect)
 
 func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array = PackedVector2Array()) -> void:
@@ -356,30 +353,22 @@ func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array
         var under := pedal_face(rect, false, rect.size.y*0.075)
         points = STYLE.shape(face, rect.size.x*0.14, PEDAL_SKEW)
         plate = STYLE.shape(under, rect.size.x*0.14, PEDAL_SKEW)
-    draw_colored_polygon(plate, T.CARBON)
-    var rim := plate.duplicate()
-    rim.append(plate[0])
-    draw_polyline(rim, T.ACTION if gas or pressed else T.MUTED, 1.6*u, true)
-    var upper := Color("#773B14") if gas or pressed else Color("#484D5A")
-    var middle := T.ACTION_FILL if gas or pressed else T.GRAPHITE
-    var lower := Color("#41200D") if gas or pressed else T.PANEL
+    draw_colored_polygon(plate,Color(T.CARBON,0.19))
+    var upper := Color("#d57939") if gas or pressed else Color("#656372")
+    var lower := Color("#6d381e") if gas or pressed else Color("#2c2d38")
     var colours := PackedColorArray()
     for point in points:
-        var t := clampf((point.y-face.position.y)/face.size.y, 0, 1)
-        colours.append(upper.lerp(middle, t*2) if t < 0.5 else middle.lerp(lower, t*2-1))
-    draw_polygon(points, colours)
-    rim = points.duplicate()
-    rim.append(points[0])
-    draw_polyline(rim, T.ACTION_HOT if pressed else (T.ACTION if gas else T.MUTED), (2.6 if pressed else 1.6)*u, true)
-    # Rubber tread and its machined upper edge follow the lean of the pedal.
-    for k in 4:
-        var rel := Vector2(0.5, 0.17+k*0.11)
-        var c := STYLE.skew_point(face.position + face.size*rel, face, PEDAL_SKEW)
-        var half := Vector2(face.size.x*0.30, 0)
-        draw_line(c-half, c+half, T.CARBON, face.size.y*0.035, true)
-        draw_line(c-half, c+half, Color(T.TEXT, 0.38), u, true)
-    var caption := Rect2(face.position+face.size*Vector2(0.10,0.62),face.size*Vector2(0.78,0.26))
-    Paint.label(self, caption, label, face.size.x*0.27, T.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
+        var t := clampf((point.y-face.position.y)/face.size.y,0,1)
+        colours.append(Color(upper.lerp(lower,t),0.75 if pressed else 0.52))
+    draw_polygon(points,colours)
+    # Different tread directions keep the pedals legible without captions.
+    var count := 3 if gas else 5
+    for k in count:
+        var start := Vector2(0.34+k*0.17,0.18) if gas else Vector2(0.20,0.23+k*0.13)
+        var end := start+Vector2(-0.10,0.64) if gas else start+Vector2(0.60,-0.045)
+        var a := STYLE.skew_point(face.position+face.size*start,face,PEDAL_SKEW)
+        var b := STYLE.skew_point(face.position+face.size*end,face,PEDAL_SKEW)
+        draw_line(a,b,Color(T.CARBON,0.55),maxf(u,face.size.x*0.067),true)
 
 static func _bounds(pts: PackedVector2Array) -> Rect2:
     var lo := Vector2(INF,INF)

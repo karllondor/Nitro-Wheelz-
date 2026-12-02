@@ -75,7 +75,7 @@ func run() -> void:
     Style._portrait_instruments(cutout_layout,safe_area,[notch])
     for slot in ["lap","name","chase","total","stars","lap_time"]:
         verify(not Rect2(cutout_layout[slot]).intersects(notch),"text under central punch hole: "+slot)
-    verify(Rect2(cutout_layout.lap).position.y < 20 and Rect2(cutout_layout.stars).position.y < 20,"side columns not raised around punch hole")
+    verify(Rect2(cutout_layout.lap).position.y < 20 and Rect2(cutout_layout.total_label).position.y < 20,"side columns not raised around punch hole")
     var fallback := Style.metrics(screen,"mobile")
     Style._portrait_instruments(fallback,safe_area)
     verify(Rect2(fallback.header).position.y>=safe_area.position.y,"uniform status band invaded")
@@ -88,7 +88,9 @@ func run() -> void:
     hud.score = 100
     verify(hud.bank_target() == "NEXT   400","bank did not advance target")
     hud.score = 900
-    verify(hud.bank_target() == "PB   1,200","three stars point to actual PB")
+    verify(hud.bank_target() == "PB   1.2k","three stars point to actual PB")
+    for pair in [[1000,"1k"],[10000,"10k"],[100000,"100k"],[1000000,"1m"],[24750,"24.75k"]]:
+        verify(HUD.tier_label(pair[0])==pair[1],"abbreviated target "+str(pair))
     hud.park_mode = true
     verify(hud.bank_target().is_empty(),"Park local target")
     hud.park_mode = false

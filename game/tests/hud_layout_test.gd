@@ -58,6 +58,14 @@ func _run() -> void:
             "speedometer":m["speed"],"drift angle":m["angle"],
             "joystick":Rect2(stick_c-Vector2(stick_r,stick_r),Vector2(stick_r,stick_r)*2.0),
             "handbrake":t["drift"],"brake":t["brake"],"gas":t["gas"],"header":m["header"]}
+        if m.portrait:
+            var instruments := m.duplicate()
+            STYLE._portrait_instruments(instruments,Rect2(Vector2.ZERO,s))
+            below.header = instruments.header
+            below.combo = instruments.score
+            below.speedometer = instruments.speed
+            below.map = instruments.map
+            below.erase("drift angle")  # printed inside the speedometer
         var keys: Array = below.keys()
         for i in range(keys.size()):
             for j in range(i+1,keys.size()):

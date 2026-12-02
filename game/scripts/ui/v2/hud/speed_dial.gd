@@ -35,7 +35,6 @@ func _draw() -> void:
     if r <= 0.0:
         return
     draw_circle(Vector2.ZERO, r, Color(T.CARBON, 0.90), true, -1.0, true)
-    draw_arc(Vector2.ZERO, r * 0.984, 0, TAU, 72, Color(T.MUTED, 0.49), maxf(1.0, r * 0.012), true)
     draw_arc(Vector2.ZERO, r * 0.908, START, START + SWEEP, 72, Color("#59463A"), r * 0.045, true)
     for k in 21:
         var theta := START + SWEEP * k / 20.0
@@ -62,5 +61,4 @@ func _draw_readout() -> void:
     Paint.label(_readout, Rect2(-r*0.74,-r*0.34,r*1.48,r*0.70), _speed, r*0.59, T.TEXT, HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(_readout, Rect2(-r*0.52,r*0.30,r*1.04,r*0.18), "KM/H", r*0.15, T.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
     var bar := Rect2(-r*0.57,r*0.57,r*1.14,r*0.26)
-    _readout.draw_line(bar.position, Vector2(bar.end.x,bar.position.y), T.BORDER, maxf(1.0,r*0.012))
     Paint.label(_readout, bar, _angle, r*0.180, T.ACTION_HOT, HORIZONTAL_ALIGNMENT_CENTER)
