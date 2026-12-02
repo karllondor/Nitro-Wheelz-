@@ -51,6 +51,7 @@ var drag_recorded: bool = false
 var pending_drive: bool = false
 var last_saved_path: String = ""
 var last_saved_name: String = ""
+var clean_data: Dictionary = {}
 var map_view: Control
 var header_name: Label
 var help_check: CheckBox
@@ -139,6 +140,7 @@ func _adopt(raw: Dictionary, path: String, copy_name: String) -> void:
     zoom_level = 1.0
     pan_offset = Vector2.ZERO
     open_kind = TOOLS.kind_of(data)
+    clean_data = data.duplicate(true)
 
 func _redraw() -> void:
     queue_redraw()
@@ -401,7 +403,8 @@ func _save_undo_snapshot() -> void:
         "add_mode":add_mode,
         "zoom":zoom_level,
         "last_saved_path":last_saved_path,
-        "last_saved_name":last_saved_name
+        "last_saved_name":last_saved_name,
+        "clean_data":clean_data
     })
     if undo_stack.size()>48:
         undo_stack.pop_front()
@@ -417,6 +420,7 @@ func _undo() -> void:
     zoom_level = float(state["zoom"])
     last_saved_path = str(state["last_saved_path"])
     last_saved_name = str(state["last_saved_name"])
+    clean_data = state.clean_data
     _update_header()
     pointer = -999
     drag_recorded = false
@@ -642,10 +646,12 @@ func _request_rename() -> void:
                 return result.error
             last_saved_name = result.data.name
             data.name = last_saved_name
+            clean_data.name = last_saved_name
             for state in undo_stack:
                 if state.last_saved_path == path:
                     state.last_saved_name = last_saved_name
                     state.data.name = last_saved_name
+                    state.clean_data.name = last_saved_name
             _update_header()
             _status("RENAMED • "+last_saved_name,true)
             return "",title)
@@ -685,6 +691,7 @@ func _persist_track(title: String, expected: String = "") -> bool:
             save_hint.text = result.error
         return false
     data = result.data
+    clean_data = data.duplicate(true)
     last_saved_path = result.path
     last_saved_name = data.name
     STORE.mark_recent(last_saved_path)
@@ -930,7 +937,19 @@ func _reset_shape() -> void:
         _fit_view()
         _validate()
 
+func _leave_editor(action: Callable) -> void:
+    if data == clean_data:
+        action.call_deferred()
+        return
+    _release_canvas_input()
+    FILE_DIALOG.show(self, "UNSAVED CHANGES", "Leave this circuit and discard unsaved edits?", "DISCARD", func() -> String:
+        action.call_deferred()
+        return "")
+
 func _back() -> void:
+    _leave_editor(_return_to_menu)
+
+func _return_to_menu() -> void:
     ProjectSettings.set_setting("nitro/boot_page", ProjectSettings.get_setting("nitro/builder_return", "build"))
     get_tree().change_scene_to_file("res://scenes/boot.tscn")
 
@@ -1039,8 +1058,9 @@ func _load_path(path: String,builtin_name: String = "") -> void:
     if TOOLS.is_open_route(raw):
         _close_dialog()
         if TOOLS.kind_of(raw) == "terrain":
-            ProjectSettings.set_setting("nitro/terrain_edit_track",path)
-            get_tree().change_scene_to_file("res://scenes/terrain_builder.tscn")
+            _leave_editor(func():
+                ProjectSettings.set_setting("nitro/terrain_edit_track",path)
+                get_tree().change_scene_to_file("res://scenes/terrain_builder.tscn"))
         else:
             _status("POINT-TO-POINT ROUTES CAN'T BE SHAPED HERE",false)
         return
