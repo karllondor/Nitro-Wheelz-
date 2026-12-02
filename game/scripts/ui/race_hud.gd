@@ -310,7 +310,7 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     var h: float = m.header.size.y
     draw_rect(m.header_glass,Paint.GLASS)
     _draw_bank(m,u)
-    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER,false)
+    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
     if not event_cue.is_empty():

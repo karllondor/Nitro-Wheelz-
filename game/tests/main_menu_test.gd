@@ -36,6 +36,15 @@ func _run() -> void:
         if not (menu.find_child(n,true,false) is Button):
             _fail("Main page is missing "+n)
             return
+    var developer := menu.find_child("DEVELOPER",true,false) as Button
+    if developer.icon == null or not developer.text.is_empty() or developer.accessibility_name != "Developer":
+        _fail("The Developer shortcut needs a named icon-only button")
+        return
+    developer.pressed.emit()
+    if str(menu.get("page_name")) != "dev":
+        _fail("The terminal icon must open the Developer page")
+        return
+    menu.call("show_page","main")
     # Each entry keeps its v0.1.64 route.
     menu.set("navigate_enabled",false)
     (menu.find_child("PARK",true,false) as Button).pressed.emit()

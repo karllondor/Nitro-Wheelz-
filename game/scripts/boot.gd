@@ -380,6 +380,23 @@ func _main_page() -> void:
     else:
         _main_mobile()
 
+func _developer_button() -> Button:
+    var button := UI.button("",func(): show_page("dev"),L,"NWGhost","","DEVELOPER")
+    var target := float(L.target)
+    var icon_size := roundi(target*0.60)
+    button.custom_minimum_size = Vector2.ONE*target
+    button.icon = ICONS.texture("terminal",icon_size,float(L.z))
+    button.expand_icon = true
+    button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    button.add_theme_constant_override("icon_max_width",icon_size)
+    button.tooltip_text = "Developer"
+    button.accessibility_name = button.tooltip_text
+    # The terminal draws its own frame. Keep the theme's separate keyboard focus ring.
+    var clear := StyleBoxEmpty.new()
+    for state in ["normal","hover","pressed","hover_pressed"]:
+        button.add_theme_stylebox_override(state,clear)
+    return button
+
 ## Desktop / Web (reference pc-main.png): angled nav rail left, hero right / centre, three real-data cards bottom.
 func _main_desktop() -> void:
     var u: float = ui_unit
@@ -397,10 +414,7 @@ func _main_desktop() -> void:
     nav.add_child(UI.spacer())
     var tools := UI.hbox(12.0*u,"Main tools")
     nav.add_child(tools)
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(0.0,44.0*u)
-    dev.clip_text = false
-    tools.add_child(dev)
+    tools.add_child(_developer_button())
     if not OS.has_feature("mobile"):
         var quit: Button = UI.button("QUIT",func(): get_tree().quit(),L,"NWGhost","exit","QUIT")
         quit.custom_minimum_size = Vector2(0.0,44.0*u)
@@ -457,9 +471,7 @@ func _main_mobile() -> void:
     var park_b: Button = UI.nav("PARK  •  %d / %d LESSONS" % [park.x,park.y],"cone",func(): show_page("park"),L,false,"PARK")
     page.add_child(park_b)
     var tools := UI.hbox(14.0*u,"Main tools")
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(300.0*u,float(L.target)*0.8)
-    tools.add_child(dev)
+    tools.add_child(_developer_button())
     tools.add_child(UI.spacer(false))
     tools.add_child(_stamp_label())
     page.add_child(tools)
