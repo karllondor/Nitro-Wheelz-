@@ -1,0 +1,269 @@
+{
+  "failed": [],
+  "profile": "web",
+  "states": {
+    "01-idle": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "TOP-DOWN",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 0.0,
+      "time": 0.0,
+      "track": "benchmark_oval"
+    },
+    "02-acceleration": {
+      "angle": -0.00000000505435989393272,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "TOP-DOWN",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 57.0099140167236,
+      "time": 1.5,
+      "track": "benchmark_oval"
+    },
+    "03-drift": {
+      "angle": 31.8080360527587,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE",
+      "chain": 111,
+      "events": [],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 86.0487121582031,
+      "time": 1.875,
+      "track": "benchmark_oval"
+    },
+    "04-transition": {
+      "angle": -35.816081131464,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE",
+      "chain": 113,
+      "events": [
+        {
+          "age": 0.0,
+          "text": "TRANSITION  +0.25x"
+        }
+      ],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.25,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 86.0273918151856,
+      "time": 1.88333333333333,
+      "track": "benchmark_oval"
+    },
+    "05-banking": {
+      "angle": 0.0000000293135637366561,
+      "bank_progress": 0.462962962962963,
+      "banked": 0,
+      "camera": "CHASE",
+      "chain": 113,
+      "events": [
+        {
+          "age": 0.416666666666667,
+          "text": "TRANSITION  +0.25x"
+        }
+      ],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.25,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 78.6389831542969,
+      "time": 2.29999999999999,
+      "track": "benchmark_oval"
+    },
+    "06-banked": {
+      "angle": 0.0000000162940136608501,
+      "bank_progress": 0.0,
+      "banked": 141,
+      "camera": "CHASE",
+      "chain": 0,
+      "events": [
+        {
+          "age": 0.924999999999999,
+          "text": "TRANSITION  +0.25x"
+        },
+        {
+          "age": 0.0166666666666667,
+          "text": "BANKED  +141"
+        }
+      ],
+      "flights": [
+        {
+          "amount": 141,
+          "t": 0.0666666666666667
+        }
+      ],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 70.7372932434082,
+      "time": 2.80833333333333,
+      "track": "benchmark_oval"
+    },
+    "07-loss": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 141,
+      "camera": "CHASE",
+      "chain": 0,
+      "events": [
+        {
+          "age": 1.18333333333333,
+          "text": "TRANSITION  +0.25x"
+        },
+        {
+          "age": 0.275,
+          "text": "BANKED  +141"
+        },
+        {
+          "age": 0.00833333333333333,
+          "text": "WALL!  CHAIN LOST"
+        }
+      ],
+      "flights": [
+        {
+          "amount": 141,
+          "t": 0.133333333333333
+        }
+      ],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": true,
+      "speed_kmh": 9.3167667388916,
+      "time": 3.06666666666666,
+      "track": "benchmark_oval"
+    },
+    "08-night-reverse": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE CLOSE",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "NIGHT",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": true,
+      "speed_kmh": 30.6,
+      "time": 0.0,
+      "track": "benchmark_oval"
+    },
+    "09-pause": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE CLOSE",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "NIGHT",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": true,
+      "reverse": true,
+      "speed_kmh": 30.6,
+      "time": 0.0,
+      "track": "benchmark_oval"
+    },
+    "10-resume": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE CLOSE",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "NIGHT",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": true,
+      "speed_kmh": 30.6,
+      "time": 0.0,
+      "track": "benchmark_oval"
+    },
+    "11-restart": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "CHASE CLOSE",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "NIGHT",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 0.0,
+      "time": 0.0,
+      "track": "benchmark_oval"
+    },
+    "12-open-route": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "TOP-DOWN",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": false,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 39.5371513366699,
+      "time": 0.999999999999999,
+      "track": "route_7"
+    },
+    "13-park": {
+      "angle": 0.0,
+      "bank_progress": 0.0,
+      "banked": 0,
+      "camera": "TOP-DOWN",
+      "chain": 0,
+      "events": [],
+      "flights": [],
+      "lighting": "DAY",
+      "multiplier": 1.0,
+      "park": true,
+      "paused": false,
+      "reverse": false,
+      "speed_kmh": 39.5371513366699,
+      "time": 0.999999999999999,
+      "track": "nitro_wheelz_park"
+    }
+  }
+}

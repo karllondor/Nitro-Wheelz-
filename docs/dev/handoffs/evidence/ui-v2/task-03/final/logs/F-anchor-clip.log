@@ -1,0 +1,35 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+NITRO_BACK 2026-12-02 08:02:46 APP START v0.1.64
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _handbrake (res://scripts/ui/race_touch.gd:290)
+       [1] _draw (res://scripts/ui/race_touch.gd:244)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] _handbrake (res://scripts/ui/race_touch.gd:290)
+       [1] _draw (res://scripts/ui/race_touch.gd:244)
+FAIL: pc (800, 600) clipped header
+FAIL: pc (1280, 720) clipped header
+FAIL: pc (1920, 1080) clipped header
+FAIL: pc (2560, 1440) clipped header
+FAIL: pc (3440, 1440) clipped header
+FAIL: web (800, 600) clipped header
+FAIL: web (1280, 720) clipped header
+FAIL: web (1920, 1080) clipped header
+FAIL: web (2560, 1440) clipped header
+FAIL: web (3440, 1440) clipped header
+FAIL: mobile (720, 1280) clipped header
+FAIL: mobile (1080, 1920) clipped header
+FAIL: mobile (1080, 2160) clipped header
+FAIL: mobile (1080, 2400) clipped header
+FAIL: mobile (1440, 3200) clipped header
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

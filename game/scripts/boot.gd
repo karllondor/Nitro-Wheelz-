@@ -18,7 +18,6 @@ const PARK_TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const AVATAR = preload("res://scripts/ui/avatar.gd")
 const EDIT_TOOLS = preload("res://scripts/world/track_edit_tools.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
-const ICONS = preload("res://scripts/ui/ui_icons.gd")
 ## v0.1.65 UI/UX 2.0 (Task 01): one shared design system for every menu page.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -380,6 +379,14 @@ func _main_page() -> void:
     else:
         _main_mobile()
 
+func _developer_button() -> Button:
+    var button := UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","terminal")
+    if not compact:
+        button.custom_minimum_size.x = 300.0*ui_unit
+    button.tooltip_text = "Developer"
+    button.accessibility_name = button.tooltip_text
+    return button
+
 ## Desktop / Web (reference pc-main.png): angled nav rail left, hero right / centre, three real-data cards bottom.
 func _main_desktop() -> void:
     var u: float = ui_unit
@@ -397,10 +404,7 @@ func _main_desktop() -> void:
     nav.add_child(UI.spacer())
     var tools := UI.hbox(12.0*u,"Main tools")
     nav.add_child(tools)
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(0.0,44.0*u)
-    dev.clip_text = false
-    tools.add_child(dev)
+    tools.add_child(_developer_button())
     if not OS.has_feature("mobile"):
         var quit: Button = UI.button("QUIT",func(): get_tree().quit(),L,"NWGhost","exit","QUIT")
         quit.custom_minimum_size = Vector2(0.0,44.0*u)
@@ -457,9 +461,7 @@ func _main_mobile() -> void:
     var park_b: Button = UI.nav("PARK  •  %d / %d LESSONS" % [park.x,park.y],"cone",func(): show_page("park"),L,false,"PARK")
     page.add_child(park_b)
     var tools := UI.hbox(14.0*u,"Main tools")
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(300.0*u,float(L.target)*0.8)
-    tools.add_child(dev)
+    tools.add_child(_developer_button())
     tools.add_child(UI.spacer(false))
     tools.add_child(_stamp_label())
     page.add_child(tools)

@@ -1,8 +1,6 @@
 extends Control
 class_name NitroRaceDesktopActions
-## Mouse-first CAMERA and PAUSE on Linux/Windows/macOS/Web.
-## These used to exist only in NitroRaceTouch (hidden on PC/Web).
-## Neither the desktop overlay nor its parent captures gameplay mouse input.
+## Clickable Web race controls. Native PC uses the race keyboard/gamepad bindings.
 
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
@@ -15,6 +13,8 @@ var pause_button: Button
 
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_IGNORE
+    if STYLE.platform_profile() != "web":
+        return
     STYLE.ensure_settings()
     camera_button = _make_button("Camera", "CAMERA", "C: switch camera")
     pause_button = _make_button("Pause", "PAUSE", "Esc: pause game")
@@ -37,16 +37,15 @@ func _make_button(node_name: String, label: String, hint: String) -> Button:
 ## Glass buttons in the HUD language (accent edge, Exo 2, translucent) sized from the live desktop metrics, so they are the
 ## same real size on every window of one height and always match the hit rectangles the metrics describe.
 func _style_button(button: Button, u: float) -> void:
-    for state in ["normal","hover","focus","pressed"]:
-        var box: StyleBoxFlat = STYLE.button_box(maxf(u,0.4),state)
-        box.bg_color.a = 0.61 if state == "normal" else 0.87
-        box.shadow_size = 0 if state == "normal" else int(4.0*u)
-        box.set_corner_radius_all(maxi(4,int(8.0*u)))
-        box.content_margin_left = 8.0*u
-        box.content_margin_right = 8.0*u
-        box.content_margin_top = 2.0*u
-        box.content_margin_bottom = 2.0*u
-        button.add_theme_stylebox_override(state,box)
+    for state in ["normal","hover","pressed"]:
+        var face := StyleBoxFlat.new()
+        face.bg_color = Color(0.065,0.067,0.105,0.77) if state == "normal" else Color(0.21,0.16,0.25,0.91)
+        face.set_corner_radius_all(maxi(2,roundi(8*u)))
+        face.content_margin_left = 8.0*u
+        face.content_margin_right = 8.0*u
+        face.content_margin_top = 2.0*u
+        face.content_margin_bottom = 2.0*u
+        button.add_theme_stylebox_override(state,face)
     button.add_theme_font_override("font",STYLE.BOLD)
     button.add_theme_font_size_override("font_size",maxi(9,int(15.0*u)))
 

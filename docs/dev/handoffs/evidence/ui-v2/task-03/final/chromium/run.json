@@ -1,0 +1,17 @@
+{
+  "chromium": "156.0.8078.79",
+  "webgl2": true,
+  "throttle_image_delta": 18.912680844907406,
+  "sizes": [
+    [
+      1280,
+      720
+    ],
+    [
+      800,
+      600
+    ]
+  ],
+  "tested": "9377173ed54cffc96dc2ad00b5eb351342e3a1a2",
+  "errors": []
+}
