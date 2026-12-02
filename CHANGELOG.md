@@ -1,3 +1,7 @@
+## Pending v0.1.65 integration
+
+- Developer rendering LAB lasts for the application session. AUTO recovery is verified before accepting LAB, and explicit profiles remain persistent. Android RAM diagnostics use physical memory and distinguish unavailable readings from insufficient RAM. Larger production shadow atlases depend on matching native qualification. [Task B implementation and QA](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)
+
 # v0.1.64 (versionCode 64) — Rendering integration and Park QA candidate
 
 - Correct kerb winding and paint UVs for shadow receiving (01B).

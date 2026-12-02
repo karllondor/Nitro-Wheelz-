@@ -1,3 +1,14 @@
+## v0.1.65 Task B — Rendering LAB and hardware
+
+| Check | Result |
+| --- | --- |
+| Application-session selection, cold recovery, persistence failure and qualification policy | **PASS** on Godot 4.7.2 Linux headless |
+| 4096, 8192 and 16384 D16 depth framebuffers and separate 150% / 200% render sizes | **PASS** on native Linux llvmpipe |
+| 33.3 ms p95 frame budget | **FAIL** on llvmpipe |
+| Owner Android device and hardware-backed desktop GPU | **NOT RUN** |
+
+[Task B measurements and CI status location](dev/handoffs/v0165-task-b-hardware-quality-lab.md)
+
 ## v0.1.64 — Combined rendering and Park candidate
 
 | Scope | Status before latest combined CI |

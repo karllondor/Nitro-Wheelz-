@@ -1,3 +1,7 @@
+# v0.1.65 Task B draft
+
+Rendering LAB lifecycle, Android physical RAM detection, and native qualification diagnostics are implemented on the dedicated Task B branch. The local Godot lifecycle and policy checks passed. Device qualification remains pending. [Technical handoff, CI status location and native evidence](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)
+
 # v0.1.64 QA candidate — rendering sprint and Park owner QA
 
 Combined candidate on integration/v0164-rendering-qa, PR #90. [Integrated handoff and known limitations](docs/dev/handoffs/v0164-rendering-integration.md). Do not declare released until the exact combined CI and signed Android artifact are verified. Hardware acceptance remains pending.
