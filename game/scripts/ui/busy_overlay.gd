@@ -30,7 +30,7 @@ var _poster_tex: Texture2D = null
 var _view: Control
 var _t0: int = 0
 var _car_box := Rect2()
-var _custom_still := false
+var _floor_plate := false
 var _hero_tex: Texture2D = null
 
 static func open(parent: Node, text: String, small: bool = false, with_poster: bool = false) -> NitroBusy:
@@ -58,11 +58,15 @@ func _ready() -> void:
         var car := CARS.selected()
         _car_box = NWData.car_box(car)
         var key := PORTRAIT.identity(car)
-        if PORTRAIT.matches(car, key):
+        var factory := PORTRAIT.factory_plate(car)
+        if factory != "" and ResourceLoader.exists(factory):
+            _hero_tex = load(factory)
+            _floor_plate = true
+        elif PORTRAIT.matches(car, key):
             var still := Image.load_from_file(PORTRAIT.path(car))
             if still != null and not still.is_empty():
                 _hero_tex = ImageTexture.create_from_image(still)
-                _custom_still = true
+                _floor_plate = true
         if not key.is_empty() and _hero_tex == null and DisplayServer.get_name() != "headless":
             # Old saves can predate the Garage still. Render once without holding the loading job open.
             RenderingServer.frame_post_draw.connect(_request_custom_still, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
@@ -91,7 +95,7 @@ func _request_custom_still() -> void:
 
 func _use_custom_still(still: Image) -> void:
     _hero_tex = ImageTexture.create_from_image(still)
-    _custom_still = true
+    _floor_plate = true
 
 func set_progress(f: float) -> void:
     progress = clampf(f,0.0,1.0)
@@ -180,7 +184,7 @@ func _draw_vehicle(s: Vector2, t: float) -> void:
     _view.draw_texture_rect(glow,Rect2(Vector2(s.x*0.60,s.y*0.50)-gr,gr*2.0),false,Color(1,1,1,0.8))
     var center := Vector2(0.5 if portrait else 0.60, 0.55 if portrait else 0.60) * s
     var stage := Rect2(0, s.y*0.23, s.x, s.y*0.48)
-    if _custom_still:
+    if _floor_plate:
         var extent := _hero_tex.get_size()
         extent *= minf(s.x*(0.90 if portrait else 0.70)/extent.x, stage.size.y/extent.y)
         var body := Rect2(center - Vector2(extent.x*0.5, extent.y*0.55), extent)

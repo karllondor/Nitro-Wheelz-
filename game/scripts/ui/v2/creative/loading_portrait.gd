@@ -3,6 +3,12 @@ extends RefCounted
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const LOOK = preload("res://scripts/vehicles/car_cosmetics.gd")
 
+static func factory_plate(car: String) -> String:
+    var profile := CARS.cosmetic_profile(car)
+    if CARS.factory_test_models() and LOOK.is_signature(LOOK.current(car, profile), profile):
+        return "res://assets/ui/v2/loading/%s.webp" % car
+    return ""
+
 static func identity(car: String) -> String:
     var profile := CARS.cosmetic_profile(car)
     var choice := LOOK.current(car, profile)
