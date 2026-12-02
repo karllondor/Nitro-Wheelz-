@@ -437,9 +437,21 @@ func _close_dialog() -> void:
         dialog_previous_focus = null
 
 func _isolate_dialog_focus() -> void:
+    _release_canvas_input()
     dialog_previous_focus = get_viewport().gui_get_focus_owner()
     for item in workspace.find_children("*", "Button", true, false):
         (item as Button).focus_mode = Control.FOCUS_NONE
+
+func _release_canvas_input() -> void:
+    var edited: bool = drag_recorded
+    touches.clear()
+    pinch_active = false
+    pointer = -999
+    pan_pointer = -999
+    drag_recorded = false
+    grab_offset = Vector2.ZERO
+    if edited:
+        _validate()
 
 func _modal_button(parent: Node,caption: String,action: Callable,scale: float) -> Button:
     var button := Button.new()
@@ -613,6 +625,7 @@ func _save_dialog() -> void:
     var title := str(saved.get("name","TRACK"))
     var drive := pending_drive
     pending_drive = false
+    _release_canvas_input()
     FILE_DIALOG.show(self,"SAVE TRACK","Replace the saved layout of “%s”?" % title,"SAVE",func() -> String:
         if path != last_saved_path or not _persist_track(title,expected):
             return "COULD NOT SAVE • REOPEN OR USE SAVE AS"
@@ -628,6 +641,7 @@ func _request_rename() -> void:
         return
     var expected := FileAccess.get_sha256(path)
     var title := str(raw.get("name","TRACK"))
+    _release_canvas_input()
     FILE_DIALOG.show(self,"RENAME TRACK","Rename the saved track. Your layout edits stay in the editor.",
         "RENAME",func(new_name: String) -> String:
             var result := STORE.rename(path,new_name,expected)

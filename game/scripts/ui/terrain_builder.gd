@@ -159,6 +159,7 @@ var stroke_pos: Vector2 = Vector2(-1,-1)
 var g_twist_on: bool = false
 var g_plane_y: float = 0.0
 var dialog: Control
+var dialog_previous_focus: Control
 ## Saved track being edited (SAVE overwrites it; SAVE AS NEW makes a copy).
 var loaded_path: String = ""
 var loaded_name: String = ""
@@ -937,8 +938,12 @@ func pick(screen: Vector2) -> Vector2i:
 # ------------------------------------------------------------------ input
 
 func _unhandled_input(event: InputEvent) -> void:
-    if dialog != null or get_node_or_null("Track file dialog") != null:
-        touches.clear()
+    if dialog != null:
+        if event.is_action_pressed("ui_cancel"):
+            _close_dialog()
+            get_viewport().set_input_as_handled()
+        return
+    if get_node_or_null("Track file dialog") != null:
         return
     _sync_map_rect()
     # v0.1.32: while the terrain adapts (compact UPDATING pill) the map can
@@ -1736,6 +1741,18 @@ func _persist_track(title: String, expected: String = "") -> String:
 
 func _modal(title: String, height: float) -> VBoxContainer:
     _close_dialog()
+    touches.clear()
+    gesture_active = false
+    orbit_pointer = -1
+    if pan_pointer != -1:
+        _end_pan()
+    if stroke_active:
+        stroke_pointer = -1
+        stroke_pos = Vector2(-1, -1)
+        end_stroke()
+    dialog_previous_focus = get_viewport().gui_get_focus_owner()
+    for button in buttons.values():
+        button.focus_mode = Control.FOCUS_NONE
     var s: Vector2 = get_viewport().get_visible_rect().size
     var layer := CanvasLayer.new()
     layer.layer = 40
@@ -1743,7 +1760,7 @@ func _modal(title: String, height: float) -> VBoxContainer:
     var root := Control.new()
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
-    root.theme = STYLE.screen_theme(ui_unit)
+    root.theme = ui_root.theme
     layer.add_child(root)
     dialog = root
     var shade := ColorRect.new()
@@ -1768,8 +1785,14 @@ func _modal(title: String, height: float) -> VBoxContainer:
 
 func _close_dialog() -> void:
     if dialog != null:
+        dialog.hide()
         dialog.get_parent().queue_free()
         dialog = null
+        for button in buttons.values():
+            button.focus_mode = Control.FOCUS_ALL
+        if is_instance_valid(dialog_previous_focus):
+            dialog_previous_focus.grab_focus()
+        dialog_previous_focus = null
 
 func _dialog_button(parent: Control, text: String, cb: Callable, primary: bool = false) -> Button:
     var b := Button.new()
@@ -1802,7 +1825,8 @@ static func terrain_tracks() -> Array[Dictionary]:
 func _open_tracks() -> void:
     var list: Array[Dictionary] = terrain_tracks()
     var box: VBoxContainer = _modal("MY TRACKS",get_viewport().get_visible_rect().size.y*0.66)
-    var scroll := ScrollContainer.new()
+    var scroll := NitroTouchScroll.new()
+    scroll.unit = ui_unit
     scroll.custom_minimum_size.y = get_viewport().get_visible_rect().size.y*0.46
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     box.add_child(scroll)
@@ -1826,7 +1850,7 @@ func _open_tracks() -> void:
             _open_saved(str(t["path"])))
         b.custom_minimum_size.y = 84*ui_unit
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-    _dialog_button(box,"CLOSE",_close_dialog)
+    _dialog_button(box,"CLOSE",_close_dialog).grab_focus()
 
 func _open_saved(path: String) -> void:
     var shaped := STORE.read(path)
