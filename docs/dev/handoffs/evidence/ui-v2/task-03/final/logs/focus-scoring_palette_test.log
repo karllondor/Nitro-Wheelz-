@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 08:18:17 APP START v0.1.64
+PASS: scoring callout colours (#66) - every scorer / judge event text is classified (a new one fails here), RED = WALL / SPIN CHAIN LOST + MISSED, GOLD = BANKED, VIOLET #9774C8 = TRANSITION / KERB CLIP / zone bonuses / WALL KISS (not red), WHITE = other, identical for all six accents (a bonus is never red with the RED accent), four colours distinct and readable on the dark outline over DAWN / DAY / GOLDEN HOUR / NIGHT skies and white clouds, the real scorer's TRANSITION / KERB CLIP / BANKED / WALL events colour correctly and its points are unchanged; NOT proven: appearance on the owner's phone

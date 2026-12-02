@@ -1,0 +1,88 @@
+# Gameplay HUD and controls · Task 03 · #97
+
+Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 commit `650760cd585efb0309b6bcb65b61f2440a2524ef` as the common base. Task 03 branches directly from that commit. PR #95 is the stack parent on `feat/v0165-ui-v2-main-experience`. The working branch is `feat/v0165-ui-v2-gameplay-hud`. The final production revision and capture revision are `9377173ed54cffc96dc2ad00b5eb351342e3a1a2`. Subsequent commits package evidence and this handoff. The PR supplies the review head.
+
+The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
+
+## Implementation
+
+| Checkpoint | Commit | Changes and evidence |
+| --- | --- | --- |
+| A | `2b78d95` | Recorded race, geometry, control state and the original static-road performance sample on the approved tree. |
+| B | `64c57de` | Desktop/Web race card, lap and time, bank/target, minimap, mouse actions and responsive 200 km/h dial. Fixed dial print and dynamic readout use separate canvas items. |
+| C | `c97b331` | Portrait instruments, actual viewport safe area, mechanical GAS/BRAKE, joystick and icon buttons. The brake face fits above the gesture inset while its hit rectangle keeps its original extent. Idle touch hardware retains its draw list. |
+| D | `d10209b` | Original NW engraving, bolts and 12 ribs. Pressing the full rectangle switches the cap to action orange and translates the moving parts by exactly 6% of lever height. The base remains fixed. |
+| E | `80b88bb` | Live chain, exact multiplier, grace progress, secured score, three banked-only targets, bounded score flights, pulse and semantic callouts. Restart clears transient score feedback. |
+| F | `e9de78a`, `9377173` | Cross-profile assertions, deliberate negative controls, callback timing, two-peer LAN captures. Runtime review identified a portrait LAN name/map overlap. The HUD now reserves the existing multiplayer label rectangles. |
+
+Production changes are confined to `race_hud.gd`, `hud_style.gd`, `race_touch.gd`, the declared `race_desktop_actions.gd::_style_button`, and the two drawing scripts under `game/scripts/ui/v2/hud/`. Driving, scoring, progression, camera, networking, Park logic, shared theme, settings persistence, assets, orientation and release identities retain their base bytes. The asset check also validates hashes against `origin/main`. The user's accent styles the idle hardware. Action, loss, bank and bonus feedback use fixed colours. The map uses actual track points, preserves open endpoints and invalidates both caches on track replacement. Park draws speed and angle, leaves the race cards hidden, and keeps its existing controls and lesson gate.
+
+## Runtime evidence
+
+The [evidence directory](evidence/ui-v2/task-03/) contains full-resolution JPEGs derived from live frame buffers, trace JSON, logs, comparison sheets and checksums. Native captures use the official Godot 4.7.2 stable `ed1daf0bf`, Linux x86-64, OpenGL Compatibility on Debian 13, Mesa llvmpipe LLVM 19.1.7. User data for every run is isolated.
+
+| Scenario | Verification |
+| --- | --- |
+| Desktop and Web geometry | 800×600, 1280×720, 1920×1080, 2560×1440 and 3440×1440 desktop. Live anchor tests run at every size for PC and Web. The matrix includes all three camera frames on PC/Web at 1280×720. |
+| Portrait | 720×1280, 1080×1920, 1080×2160, 1080×2400 and 1440×3200. All three camera frames at 720×1280. Simulated top/bottom insets of 56/42 design units plus a horizontal-inset anchor test. The runtime driver records the resolved units and stretch. |
+| Touch | Five exact matches against the approved base, 11 pointer transitions per size. The trace covers steering + GAS + handbrake, drag off the lever, two fingers, staggered release, finger reuse and BRAKE + handbrake. The seven protected source method bodies also match by hash. |
+| Solo scoring | `states-{pc,mobile,web}` exercise the production Oval, real drive inputs and real race physics/scorer at 120 Hz. For repeatability, the driver seeds vehicle poses for the signed drifts and the wall hit. A 113-point chain at ×1.25 banks 141 once. Wall loss leaves 141 secured. The manifest records actual event ages, grace progress and flight amount. |
+| Modes and lighting | Acceleration, reverse, NIGHT, pause, resume, restart, Park Free and a saved open Touge generated from seed 7. Route endpoint assertions use the compiled centerline. Park's solo internal clock advances with throttle but is hidden. |
+| Multiplayer | Host + independent guest ENet session over 127.0.0.1, actual shared countdown, zero timer and drive freeze, movement after GO, synchronized restart. The cyan world marker and remote name are visible. The LAN score card carries no local star/PB claim. |
+| Negative controls | The same live geometry/scoring assertions reject an injected clipped header and a red transition under every personal accent. Both runs exit 1 as intended. The unchanged run exits 0. |
+
+The state directory named `states-web` is the native engine exercising its Web layout. The separate Chromium evidence comes from executing the exported WebAssembly game with pointer and keyboard input. The F5 evidence uses the normal project boot and menu navigation. The saved route was seeded into an isolated player profile before selecting Drive. All three camera modes are the production modes.
+
+## Local QA results
+
+- Pinned import, trusted-base art/structure gate, large-file gate, eight project Python tests and 36 OCR/release-tool Python tests passed. All 16 explicitly rerun gameplay checks passed, including both HUD layouts, touch input, both pedal tests, score palette, map topology/marker, three circuits, Android UX, Park tutorial/layout/stunts and pause. The Android UX check runs in Godot on Linux.
+- The full repository runner completed import and the preceding tests, then stopped at the network interpolation assertion. Running its remaining 28 entries separately yielded 27 immediate passes and one desktop menu timeout at the existing 150 s budget. Isolated reruns at that same limit passed on the approved tree in 33.45 s and on Task 03 in 30.60 s.
+- The unmodified headless interpolation test failed on Task 03 at 0.64 m, then at 0.62 m and 0.61 m on focused reruns. The matched unmodified base run passed. A scratch diagnostic added timing observations around the original assertion, leaving its threshold intact. This reproduced the same failure on the approved base (0.79 m) and Task 03 (0.48 m). Both sampled a roughly 1.6 ms wall interval after a much longer engine frame. The test remains red on Task 03. The probe diff and logs are included for a networking follow-up.
+- The two-process scored round and damage scenarios passed with each peer as host. The first shared-Park scenario timed out under load. A separate unchanged-budget rerun passed with both hosts. The native Task 03 LAN capture independently passed countdown, GO and restart in both layouts.
+- Normal project boot passed on the built-in circuit, the saved open route and Park. Each run drove with the OS keyboard, switched through all three cameras, opened the pause modal and resumed. Real Chromium 156.0.8078.79 ran the local WebGL2 export, keyboard/mouse driving and cameras, pause/resume/restart, and a live 800×600 resize. The earlier extended browser run also passed the four lighting presets, headlights and brake signals.
+- The full logs include software-driver V-Sync warnings. Some runs printed resource diagnostics at engine shutdown. A verbose reproduction identifies the existing music playback and Ogg packet sequence for `night_drift.ogg`. The callback fixture also reports retained resources on the base.
+
+## Performance
+
+Matched sequential measurements ran after the local rendering checks exited, on the same software GPU. Both drivers use the production Oval, DAY, CHASE, 1280×720 and LOW shadows for the full-scene measurement. Each run warms up for 24 frames and measures 90. Callback figures are a separate 91-sample active HUD fixture. They measure CPU time in the HUD root's process/draw methods. Separate child draw callbacks and GPU work fall outside that CPU measurement.
+
+| Measurement | Approved base | Task 03 |
+| --- | ---: | ---: |
+| Full-scene frame p50 / p95 | 166.75 / 229.91 ms | 165.99 / 213.35 ms |
+| Median scene draw calls | 156 | 166 |
+| Reported video memory | 64.50 MiB | 65.02 MiB |
+| HUD root process p50 / p95 | 10 / 13 µs | 9 / 27 µs |
+| HUD root draw p50 / p95 | 806 / 2,093 µs | 531 / 1,567 µs |
+
+The final scene uses ten additional draw calls and about 0.52 MiB more reported video memory. The single pair showed a lower frame p95 and a shorter median root draw. The initial approved-base sample at checkpoint A recorded 302.34 / 369.21 ms, illustrating variation on this software renderer. Device FPS and physical GPU performance remain unmeasured. Raw series and engine descriptions are in [performance evidence](evidence/ui-v2/task-03/final/performance/).
+
+## Input lifecycle findings for separate owner review
+
+The same diagnostic was run against the approved tree and Task 03. A canceled screen-touch event releases precisely its own pointer. A synthetic focus-out/focus-in pair without an OS cancel leaves a held handbrake at 1. A genuine backend cancel after focus restoration returns it to 0. Physical Android focus delivery is unverified.
+
+Touching Pause clears all driving axes immediately. The pause press returns from its signal and stores its own neutral pointer after the layer disabled input. If the finger is released during the modal, solo restart can retain that pause-zone entry. Both trees report `contacts[6].zone == "pause"` with all four axes at zero. A direct solo restart with GAS and the lever still physically held also retains both values on both revisions. The results handoff clears both contacts and hides the controls. Restart from results restores the HUD with zero contacts. The strict empty-contact and held-restart assertions remain red on both trees. See the [final lifecycle logs](evidence/ui-v2/task-03/final/logs/).
+
+## Reproduction
+
+Use an isolated `XDG_DATA_HOME` and a render display. Create /tmp/nw03 first. Replace the absolute output path with a writable local directory.
+
+```sh
+git fetch origin
+git switch feat/v0165-ui-v2-gameplay-hud
+git merge-base --is-ancestor 650760cd585efb0309b6bcb65b61f2440a2524ef HEAD
+godot --version
+godot --headless --path game --editor --import
+OUT_DIR=/tmp/nw03 TESTED_SHA="$(git rev-parse HEAD)" godot --path game --audio-driver Dummy --resolution 1280x720 --script res://tests/ui_v2_hud_capture.gd
+NW_PROFILE=mobile OUT_DIR=/tmp/nw03 godot --path game --audio-driver Dummy --resolution 720x1280 --fixed-fps 60 --script res://tests/ui_v2_hud_states.gd
+NW_PROFILE=mobile OUT_DIR=/tmp/nw03 godot --path game --audio-driver Dummy --resolution 720x1280 --script res://tests/ui_v2_hud_lan.gd
+godot --path game --audio-driver Dummy --script res://tests/ui_v2_hud_contract.gd
+python3 docs/dev/handoffs/evidence/ui-v2/task-03/verify_touch.py
+python3 tools/check_project.py --base-ref origin/main
+python3 tools/check_large_files.py
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+bash tools/run_godot_checks.sh
+```
+
+Use `NEGATIVE=clip` and `NEGATIVE=semantic` to exercise rejection. The separate lifecycle reproduction is `ui_v2_touch_contract.gd` at 720×1280. Whole-race timings use `ui_v2_hud_perf.gd` at 1280×720. Root callback timings use `ui_v2_hud_cost.gd --fixed-fps 60`. For a fresh baseline, put the same measurement scripts into a detached worktree of the approved SHA.
+
+Task 04 owns integrated acceptance, physical Android multitouch, a real Xbox controller, two phones on Wi-Fi, final builds and stamping. The task-local checks are ready for Task 04 to register after integration. The shared suite, ledger and changelog retain their existing contents.

@@ -64,8 +64,25 @@ func _run() -> void:
     race._restart()
     print("SOLO RESTART contacts=", touch.contacts, " axes=", [touch.steer,touch.throttle,touch.brake,touch.handbrake])
     check(not race.paused and touch.contacts.is_empty() and race.hud.score == 0, "restart after release")
+    touch.release_all()
+    finger(11, gas, true)
+    finger(12, edge, true)
+    race._restart()
+    print("SOLO RESTART while held axes=", [touch.steer,touch.throttle,touch.brake,touch.handbrake])
+    check(touch.throttle == 0 and touch.handbrake == 0, "solo restart with a held pedal")
+    # Exercise the real finish handoff while two distinct touch contacts exist.
+    finger(11, gas, true)
+    finger(12, edge, true)
+    race.finished = true
+    race._show_results()
+    check(touch.contacts.is_empty() and touch.handbrake == 0 and touch.throttle == 0
+        and not touch.visible and not race.hud.visible and race.results_open, "finish clears and hides controls")
+    race._restart()
+    check(touch.visible and race.hud.visible and not race.results_open and touch.contacts.is_empty(), "restart from finish")
+    print("FINISH + restart contacts=",touch.contacts," hud=",race.hud.visible," result=",race.results_open)
     race.queue_free()
-    await process_frame
+    for frame in 4:
+        await process_frame
     for message in errors:
         printerr("FAIL: ", message)
     if errors.is_empty():

@@ -1,0 +1,100 @@
+WorkerThreadPool: 5 threads, 1 max low-priority.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+TextServer: Added interface "Dummy"
+TextServer: Added interface "ICU / HarfBuzz / Graphite (Built-in)"
+SDL: Init OK!
+Accessibility: AccessKit driver loaded.
+Xshape 1.1 detected.
+Xinerama 1.1 detected.
+Xrandr 1.6 detected.
+Xrender 0.11 detected.
+Xinput 2.2 detected.
+XInput: Refreshing devices.
+XInput: No touch devices found.
+Input method started.
+Detecting GPUs, set DRI_PRIME in the environment to override GPU detection logic.
+Only one GPU found, using default.
+Accessibility: window 0 adapter created.
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+XcursorGetTheme could not get cursor theme
+Failed loading custom cursor: crossed_circle
+DBus 1.16.2 detected.
+Using "default" pen tablet driver...
+Shader 'CanvasSdfShaderGLES3' SHA256: e1fc4015d45db07fce0346b99c312728ab006030520ec796da1461e1428345c5
+Shader 'SkeletonShaderGLES3' SHA256: e42116215ed2a92dea7085176e3b3f1089edcb71a3405ab67073ce8e77114587
+Shader 'ParticlesShaderGLES3' SHA256: ffb4401639aafac71f9f113685cb6db157587dac2f1a352495327188f37419b2
+Shader 'ParticlesCopyShaderGLES3' SHA256: 826f4c822241d48a5251f5069f9781b034e657d580e0c94bb916da952bee53b5
+Shader 'CopyShaderGLES3' SHA256: 8e9443aa4b684ddd8943bffac4063cca51daba573b73bd6ebb6a15a023b35d42
+Shader 'CubemapFilterShaderGLES3' SHA256: 7d0f7673e184bb74d9f911e0aa90b55d157f7c33b79e4672b4fca4fb3573ac00
+Shader 'GlowShaderGLES3' SHA256: 427cfd9bd0cc4045ecaa4bc4f23055a2a40660411d8e1663897a7c2cd3c80665
+Shader 'PostShaderGLES3' SHA256: d42fe4516c6fdc8d420760c688277f65a0eb2c3ab6939c556404e04b25605697
+Shader 'FeedShaderGLES3' SHA256: 9c5f15371d9ed62661ff3bb3ecc28f82cb15be9a4be89518b1f6fd8d372fbe4b
+Shader 'CanvasShaderGLES3' SHA256: 16f1396f2f5ac39d277138cd33a6d284e2d97309f2a547816c220d0ef0318826
+Shader 'CanvasOcclusionShaderGLES3' SHA256: 6baa8caaecef40c331cf27f156879d8ca7d8bf94ec84f8168903490f61264d2d
+Shader 'SceneShaderGLES3' SHA256: 31a20b10164e4dec5c32d2d55b7815f3753e61e5a14deee17dcbc8ad8ddad8d8
+Shader 'SkyShaderGLES3' SHA256: 018037c76675d5aa479b8d6fab4462587586616124093692f099b74ed4b847ef
+Shader 'TexBlitShaderGLES3' SHA256: 164ea8204afa014fcb0dc8b854e570f311fcde3c83c12332ea81730620f6a63d
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+TextServer: Primary interface set to: "ICU / HarfBuzz / Graphite (Built-in)".
+CORE API HASH: 2004498165
+EDITOR API HASH: 1696660745
+Loading resource: res://tests/ui_v2_hud_cost.gd remapped: res://tests/ui_v2_hud_cost.gd
+Loading resource: res://assets/fonts/Exo2-ExtraBoldItalic.woff2 remapped: res://assets/fonts/Exo2-ExtraBoldItalic.woff2
+Loading resource: res://.godot/imported/Exo2-ExtraBoldItalic.woff2-4bc7fb5b328f6bc7940ba8993dfb8dd5.fontdata remapped: res://.godot/imported/Exo2-ExtraBoldItalic.woff2-4bc7fb5b328f6bc7940ba8993dfb8dd5.fontdata
+Completed load for: 'res://assets/fonts/Exo2-ExtraBoldItalic.woff2' remapped 'res://assets/fonts/Exo2-ExtraBoldItalic.woff2' at thread -1
+Loading resource: res://assets/fonts/Exo2-SemiBoldItalic.woff2 remapped: res://assets/fonts/Exo2-SemiBoldItalic.woff2
+Loading resource: res://.godot/imported/Exo2-SemiBoldItalic.woff2-d07d26d23232cd60813fbc285252581d.fontdata remapped: res://.godot/imported/Exo2-SemiBoldItalic.woff2-d07d26d23232cd60813fbc285252581d.fontdata
+Completed load for: 'res://assets/fonts/Exo2-SemiBoldItalic.woff2' remapped 'res://assets/fonts/Exo2-SemiBoldItalic.woff2' at thread -1
+Loading resource: res://assets/brand/nitro_wheelz_logo.svg remapped: res://assets/brand/nitro_wheelz_logo.svg
+Loading resource: res://.godot/imported/nitro_wheelz_logo.svg-f0c4ec201e3566c421a18661abb6db0d.ctex remapped: res://.godot/imported/nitro_wheelz_logo.svg-f0c4ec201e3566c421a18661abb6db0d.ctex
+Completed load for: 'res://assets/brand/nitro_wheelz_logo.svg' remapped 'res://assets/brand/nitro_wheelz_logo.svg' at thread -1
+Loading resource: res://assets/shaders/road_lighting.gdshader remapped: res://assets/shaders/road_lighting.gdshader
+Completed load for: 'res://assets/shaders/road_lighting.gdshader' remapped 'res://assets/shaders/road_lighting.gdshader' at thread -1
+Loading resource: res://assets/shaders/pavement_paint.gdshader remapped: res://assets/shaders/pavement_paint.gdshader
+Completed load for: 'res://assets/shaders/pavement_paint.gdshader' remapped 'res://assets/shaders/pavement_paint.gdshader' at thread -1
+Loading resource: res://assets/shaders/park_verge.gdshader remapped: res://assets/shaders/park_verge.gdshader
+Completed load for: 'res://assets/shaders/park_verge.gdshader' remapped 'res://assets/shaders/park_verge.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_atlas.gdshader remapped: res://assets/shaders/nitro_car_atlas.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_atlas.gdshader' remapped 'res://assets/shaders/nitro_car_atlas.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_paint.gdshader remapped: res://assets/shaders/nitro_car_paint.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_paint.gdshader' remapped 'res://assets/shaders/nitro_car_paint.gdshader' at thread -1
+Loading resource: res://assets/shaders/nitro_car_glass.gdshader remapped: res://assets/shaders/nitro_car_glass.gdshader
+Completed load for: 'res://assets/shaders/nitro_car_glass.gdshader' remapped 'res://assets/shaders/nitro_car_glass.gdshader' at thread -1
+Loading resource: res://assets/shaders/soft_shadow.gdshader remapped: res://assets/shaders/soft_shadow.gdshader
+Completed load for: 'res://assets/shaders/soft_shadow.gdshader' remapped 'res://assets/shaders/soft_shadow.gdshader' at thread -1
+Loading resource: res://assets/shaders/diecast_paint.gdshader remapped: res://assets/shaders/diecast_paint.gdshader
+Completed load for: 'res://assets/shaders/diecast_paint.gdshader' remapped 'res://assets/shaders/diecast_paint.gdshader' at thread -1
+Loading resource: res://assets/fonts/Exo2-ItalicVF.ttf remapped: res://assets/fonts/Exo2-ItalicVF.ttf
+Loading resource: res://.godot/imported/Exo2-ItalicVF.ttf-67b783f25774c5ab5deed5b9ada7327a.fontdata remapped: res://.godot/imported/Exo2-ItalicVF.ttf-67b783f25774c5ab5deed5b9ada7327a.fontdata
+Completed load for: 'res://assets/fonts/Exo2-ItalicVF.ttf' remapped 'res://assets/fonts/Exo2-ItalicVF.ttf' at thread -1
+Completed load for: 'res://tests/ui_v2_hud_cost.gd' remapped 'res://tests/ui_v2_hud_cost.gd' at thread -1
+SceneTreeFTI: traversal method DEFAULT
+Loading resource: res://scripts/audio/music_player.gd remapped: res://scripts/audio/music_player.gd
+Completed load for: 'res://scripts/audio/music_player.gd' remapped 'res://scripts/audio/music_player.gd' at thread -1
+Loading resource: res://scripts/ui/android_back.gd remapped: res://scripts/ui/android_back.gd
+Completed load for: 'res://scripts/ui/android_back.gd' remapped 'res://scripts/ui/android_back.gd' at thread -1
+Loaded system CA certificates
+Loading resource: res://assets/music/night_drift.ogg remapped: res://assets/music/night_drift.ogg
+Loading resource: res://.godot/imported/night_drift.ogg-cc1e7bd905578f2bbaa1bbbe6a7b5922.oggvorbisstr remapped: res://.godot/imported/night_drift.ogg-cc1e7bd905578f2bbaa1bbbe6a7b5922.oggvorbisstr
+Completed load for: 'res://assets/music/night_drift.ogg' remapped 'res://assets/music/night_drift.ogg' at thread -1
+NITRO_BACK 2026-12-02 08:34:00 APP START v0.1.64
+HUD CPU {"root_draw":{"p50_us":517,"p95_us":733,"samples":91},"root_update":{"p50_us":7,"p95_us":10,"samples":91}}
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit.
+   at: clear (core/io/resource.cpp:817)
+XR: Clearing primary interface
+XR: Removed interface "Native mobile"
+XR: Removed interface "OpenXR"
+Accessibility: window 0 adapter destroyed.
+Leaked instance: OggPacketSequence:9223372080643311130 - Reference count: 3
+Leaked instance: AudioStreamOggVorbis:9223372080660088347 - Reference count: 1
+Leaked instance: AudioStreamPlaybackOggVorbis:9223372080760751647 - Reference count: 1
+Leaked instance: OggPacketSequencePlayback:9223372080777528864 - Reference count: 1
+Hint: Leaked instances typically happen when nodes are removed from the scene tree (with `remove_child()`) but not freed (with `free()` or `queue_free()`).
+Resource still in use: res://assets/music/night_drift.ogg::OggPacketSequence_nduct (OggPacketSequence)
+Resource still in use: res://assets/music/night_drift.ogg (AudioStreamOggVorbis)
+Orphan StringName: Master (static: 0, total: 2)
+StringName: 1 unclaimed string names at exit.

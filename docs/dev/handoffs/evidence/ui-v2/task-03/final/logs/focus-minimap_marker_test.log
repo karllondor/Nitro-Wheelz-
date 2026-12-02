@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 08:18:36 APP START v0.1.64
+PASS: minimap player marker (#28) - solid red disc (alpha 1, no white / light stroke) on a dark halo, larger than the old 5.5 dot, identical for six accents and every UI scale, >= 3:1 against the white route line, the black map and the HUD glass; the drawing code uses this spec and no longer strokes the dot; NOT proven: how it reads on the owner's phone
