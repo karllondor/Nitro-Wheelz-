@@ -239,26 +239,27 @@ func _input_checks(profile: String) -> String:
             or marks.focus_mark_length <= 0.0 or marks.edge_w < 2.0:
         return profile+": the focused button needs visible corner marks independent of selection"
     menu.call("show_page","dev")
+    (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
     var wall_mode := TERRAIN.retaining_wall_mode()
     var wall_start: int = TERRAIN.WALL_MODES.find(wall_mode)
     for step in range(TERRAIN.WALL_MODES.size()):
-        var wall: Button = menu.find_child("Retaining walls",true,false)
+        var wall: OptionButton = menu.find_child("Retaining walls",true,false)
         var expected: String = TERRAIN.WALL_MODES[(wall_start+step)%TERRAIN.WALL_MODES.size()]
         var terrain := TERRAIN.new().setup({})
         var applied: String = terrain.wall_mode
         terrain.free()
-        if wall == null or not wall.text.begins_with("RETAINING WALLS: "+expected.to_upper()) \
+        if wall == null or wall.get_item_text(wall.selected) != expected.to_upper() \
                 or applied != expected:
             return profile+": terrain mode did not match the Developer setting "+expected
-        wall.pressed.emit()
+        wall.get_popup().index_pressed.emit((wall.selected + 1) % wall.item_count)
     var quality_start: int = ENV.shadow_quality()
     for step in range(ENV.SHADOW_QUALITY_NAMES.size()):
-        var quality: Button = menu.find_child("Render quality",true,false)
+        var quality: OptionButton = menu.find_child("Render quality",true,false)
         var selected := (quality_start+step)%ENV.SHADOW_QUALITY_NAMES.size()
-        if quality == null or not quality.text.begins_with("RENDER QUALITY: "+ENV.SHADOW_QUALITY_NAMES[selected]) \
+        if quality == null or quality.selected != selected or quality.item_count != ENV.SHADOW_QUALITY_NAMES.size() \
                 or ENV.shadow_quality() != selected:
             return profile+": render quality did not match the Developer setting"
-        quality.pressed.emit()
+        quality.get_popup().index_pressed.emit((quality.selected + 1) % quality.item_count)
     menu.queue_free()
     await _frames(2)
     return ""

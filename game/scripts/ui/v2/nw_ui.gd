@@ -153,6 +153,26 @@ static func caption(text: String, L: Dictionary, icon_name: String = "", colour:
     row.add_child(l)
     return row
 
+static func settings_heading(caption_text: String, subtitle: String, L: Dictionary, th: Theme,
+        icon_name: String = "", illustration: Texture2D = null) -> Control:
+    var band := panel("NWInset", "Settings section header")
+    var skin: StyleBoxFlat = th.get_stylebox("panel", "NWInset").duplicate()
+    skin.bg_color = Color("#211B35", 0.93)
+    skin.border_width_bottom = maxi(1, roundi(float(L.u)))
+    skin.border_color = Color(T.BRAND, 0.62)
+    band.add_theme_stylebox_override("panel", skin)
+    var content := vbox(2.0 * float(L.u))
+    var heading := caption(caption_text, L, icon_name)
+    if illustration != null:
+        var mark := icon("", L, 0.9)
+        mark.texture = illustration
+        heading.add_child(mark)
+        heading.move_child(mark, 0)
+    content.add_child(heading)
+    content.add_child(label(subtitle, "NWSmall", true))
+    band.add_child(content)
+    return band
+
 ## Three-star (current authoritative system) strip as vector icons; `of` stays 3 until a five-star migration is approved.
 static func stars(n: int, L: Dictionary, k: float = 1.0, of: int = 3) -> HBoxContainer:
     var row := hbox(3.0 * float(L.u), "Stars %d of %d" % [n, of])

@@ -118,8 +118,13 @@ func _run() -> void:
     if menu.find_child("Audio mode",true,false) != null:
         _fail("The recorded-SFX audio mode switch was removed with the recordings")
         return
-    if menu.find_child("Baseline physics",true,false) == null or menu.find_child("Audio benchmark",true,false) == null:
-        _fail("DEVELOPER needs the baseline-physics switch and the audio benchmark")
+    (menu.find_child("Developer tab vehicle", true, false) as Button).pressed.emit()
+    if menu.find_child("Baseline physics", true, false) == null:
+        _fail("DEVELOPER > VEHICLE needs the baseline-physics switch")
+        return
+    (menu.find_child("Developer tab tools", true, false) as Button).pressed.emit()
+    if menu.find_child("Audio benchmark", true, false) == null:
+        _fail("DEVELOPER > TOOLS needs the audio benchmark")
         return
     var report: String = menu.call("audio_benchmark")
     # v0.1.36: the Lada engine is the 13B rotary (was an I4); the benchmark lists the engines of the cars.

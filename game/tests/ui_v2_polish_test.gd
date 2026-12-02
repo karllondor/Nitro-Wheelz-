@@ -222,6 +222,19 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
         menu.call("show_page",pg)
         await _frames(4)
         _audit(menu,tag0+" "+pg)
+        if pg == "dev":
+            for category in ["diagnostics", "vehicle", "graphics", "tools"]:
+                var tab := menu.find_child("Developer tab " + category, true, false) as Button
+                if tab == null or tab.icon == null:
+                    _note(tag0 + " Developer: missing tab or icon for " + category)
+                    continue
+                tab.pressed.emit()
+                await _frames()
+                _audit(menu, tag0 + " Developer " + category)
+                var content := menu.find_child("Developer options scroll", true, false) as ScrollContainer
+                var tabs := menu.find_child("Developer categories", true, false) as GridContainer
+                if not _view().encloses(tabs.get_global_rect()) or content.get_global_rect().intersects(tabs.get_global_rect()):
+                    _note(tag0 + " Developer: category rail does not fit beside or above " + category)
         if pg == "main":
             for item in ["DRIVE", "GARAGE", "TRACKS", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
                 var tile := menu.find_child(item, true, false) as Button

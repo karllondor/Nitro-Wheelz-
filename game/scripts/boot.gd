@@ -8,7 +8,6 @@ const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const SYNTH = preload("res://scripts/audio/engine_synth.gd")
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
-const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const TERRAIN_TRACK = preload("res://scripts/world/terrain/terrain_track.gd")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const PROGRESS = preload("res://scripts/player/player_progress.gd")
@@ -26,6 +25,7 @@ const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 const GRAPHICS = preload("res://scripts/ui/v2/nw_graphics_settings.gd")
+const DEVELOPER_PANEL = preload("res://scripts/ui/v2/nw_developer_panel.gd")
 ## v0.1.35 flow (owner: "garage: no track, track: no car" was confusing): ONE
 ## RACE SETUP page (track + car + DRIVE) joins the track list and the garage.
 ##   main DRIVE -> setup;  setup TRACK -> track list (pick -> back to setup);
@@ -72,6 +72,7 @@ var _backdrop: Control
 var _safe: MarginContainer
 var _body: HBoxContainer
 var page_name: String = ""
+var _developer_tab: String = "diagnostics"
 var status_label: Label
 ## Tests / tools: do not really change scene; the request is recorded instead.
 var navigate_enabled: bool = true
@@ -223,12 +224,14 @@ func _relayout() -> void:
 
 ## Column width per page: full-width compositions (main, setup, tracks, profile, settings, records) or a centred form.
 func _apply_page_layout(which: String) -> void:
-    var full: bool = not compact or ["main","setup","drive","profile","settings","records"].has(which)
+    var full: bool = not compact or ["main","setup","drive","profile","settings","records","dev","elev"].has(which)
     _column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if full else Control.SIZE_SHRINK_CENTER
     _column.custom_minimum_size.x = 0.0 if full else minf(float(L.size.x)-float(L.margin_l)-float(L.margin_r),
-        (980.0 if ["dev","track_trash"].has(which) else 760.0)*ui_unit)
+        (980.0 if which == "track_trash" else 760.0)*ui_unit)
     # The page scrolls only when its content is taller than the window (expanding children fill it otherwise).
-    page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    var developer_workspace: bool = which == "dev" or which == "elev"
+    page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if developer_workspace else ScrollContainer.SCROLL_MODE_AUTO
+    page_scroll.set_process_input(not developer_workspace)
     var bd: NWBackdrop = _backdrop as NWBackdrop
     bd.style = ("main" if which == "main" else "plain") if compact else ("mobile" if which == "main" else "mobile_plain")
     bd.plate_texture = MAIN_PADDOCK if which == "main" else null
@@ -347,6 +350,8 @@ func show_page(which: String) -> void:
     footer.visible = footer.get_child_count() > 0
     _fit_page()
     var first := page.find_child("Tab " + settings_tab, true, false) as Control if which == "settings" else null
+    if which == "dev":
+        first = page.find_child("Developer tab " + _developer_tab, true, false) as Control
     if first == null:
         for child in page.find_children("*","Button",true,false):
             var b: Button = child
@@ -1041,13 +1046,13 @@ func _settings_page() -> void:
     scroll.add_child(content)
     match settings_tab:
         "graphics":
-            content.add_child(_settings_heading("GRAPHICS", "Applies to the next race", "monitor"))
+            content.add_child(UI.settings_heading("GRAPHICS", "Applies to the next race", L, theme, "monitor"))
             GRAPHICS.build(content,L,func(): show_page("settings"))
         "controls":
-            content.add_child(_settings_heading("CONTROLS", "Default bindings", "car"))
+            content.add_child(UI.settings_heading("CONTROLS", "Default bindings", L, theme, "car"))
             _controls_overview(content)
         _:
-            content.add_child(_settings_heading("SOUND & STYLE", "Volume, driver name and HUD accent", "speaker"))
+            content.add_child(UI.settings_heading("SOUND & STYLE", "Volume, driver name and HUD accent", L, theme, "speaker"))
             var panel: NitroSettingsPanel = SETTINGS.new()
             panel.name = "Settings panel"
             panel.v2 = true
@@ -1056,19 +1061,6 @@ func _settings_page() -> void:
             panel.accent_changed.connect(func(_a: String) -> void:
                 call_deferred("show_page","settings"))
     _small("◀  BACK",func(): show_page("main"))
-
-func _settings_heading(caption: String, subtitle: String, icon_name: String) -> Control:
-    var band := UI.panel("NWInset", "Settings section header")
-    var skin: StyleBoxFlat = theme.get_stylebox("panel", "NWInset").duplicate()
-    skin.bg_color = Color("#211B35", 0.93)
-    skin.border_width_bottom = maxi(1, roundi(ui_unit))
-    skin.border_color = Color(T.BRAND, 0.62)
-    band.add_theme_stylebox_override("panel", skin)
-    var content := UI.vbox(2.0 * ui_unit)
-    content.add_child(UI.caption(caption, L, icon_name))
-    content.add_child(UI.label(subtitle, "NWSmall", true))
-    band.add_child(content)
-    return band
 
 ## Read-only binding overview (the actual default bindings; nothing here rebinds input).
 func _controls_overview(content: VBoxContainer) -> void:
@@ -1083,241 +1075,29 @@ func _controls_overview(content: VBoxContainer) -> void:
         content.add_child(card)
     content.add_child(UI.label("Bindings are shown for reference; this version has no rebinding.","NWSmall",true))
 
-## Diagnostic overlays drawn over the game (touch hitboxes + map rectangle, audio debug, terrain telemetry).
-static func active_overlays() -> PackedStringArray:
-    var out: PackedStringArray = []
-    if load("res://scripts/ui/touch_diagnostics.gd").enabled():
-        out.append("TOUCH")
-    if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
-        out.append("AUDIO")
-    if bool(PHYS_DEV.load_settings().get("telemetry",false)):
-        out.append("TELEMETRY")
-    return out
-## v0.1.52 (issue #65): one switch that turns every diagnostic overlay off (the green / red outlines are the TOUCH
-## DIAGNOSTICS overlay, an intended developer tool; its switch used to be below the bottom of the phone screen).
-static func overlays_off() -> void:
-    load("res://scripts/ui/touch_diagnostics.gd").set_enabled(false)
-    load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(false)
-    PHYS_DEV.set_value("telemetry",false)
 func _dev_page() -> void:
     _title("DEVELOPER")
-    var diagnostics := _dev_section("DIAGNOSTICS", "wrench")
-    _into = diagnostics
-    var on: PackedStringArray = active_overlays()
-    var ov: Button = _big("DIAGNOSTIC OVERLAYS: "+(" + ".join(on)+" ON\nTAP TO TURN ALL OFF" if not on.is_empty() else "ALL OFF"),func():
-        overlays_off()
-        show_page("dev"))
-    ov.name = "Overlays off"
-    ov.disabled = on.is_empty()
-    _mark(ov,not on.is_empty())
-    if OS.has_feature("debug") and OS.has_feature("android"):
-        _small("PARK DAMAGE FRAME TEST",func():
-            var probe = load("res://tests/park_damage_capture.gd").new()
-            probe.interactive = true
-            get_tree().root.add_child(probe))
-    _big("CONTROLLER DIAGNOSTICS",func(): _go("res://scenes/dev/input_monitor.tscn")).name = "Diagnostics"
-    _into = _dev_section("VEHICLE & PHYSICS", "car")
-    # v0.1.38 (owner decision 2026-11-22, #25): the physics mode used by the NEXT race. ARCADE_PLUS
-    # (default) = the approved arcade handling with credible top speeds; REAL_POWER_TEST = a power-curve
-    # drivetrain with game-shifted gears for a same-car A/B test. Runs in REAL_POWER_TEST are not saved.
-    var pmode: String = CARS.physics_mode()
-    var real_on: bool = pmode == CARS.MODE_REAL_POWER
-    var mode_b: Button = _big("ACTIVE PHYSICS MODE:\n"+pmode+(" (DEFAULT)" if not real_on else "  •  RUNS NOT SAVED")+"\nAPPLIES TO THE NEXT RACE • TAP TO SWITCH",func():
-        CARS.set_physics_mode(CARS.MODE_ARCADE_PLUS if CARS.physics_mode() == CARS.MODE_REAL_POWER else CARS.MODE_REAL_POWER)
-        show_page("dev"))
-    mode_b.name = "Physics mode"
-    _mark(mode_b,real_on)
-    # Way back to the old handling: every car on the Lada baseline physics.
-    var forced: bool = CARS.baseline_physics_forced()
-    var phys: Button = _big("BASELINE PHYSICS FOR ALL CARS: "+("ON" if forced else "OFF"),func():
-        CARS.set_baseline_physics_forced(not CARS.baseline_physics_forced())
-        show_page("dev"))
-    phys.name = "Baseline physics"
-    _mark(phys,forced)
-    # v0.1.34: the Car Factory GLB models are the normal player-visible cars;
-    # this switch shows the earlier procedural Lada / RYU-32 for comparison
-    # (looks only, saves untouched).
-    var fac: bool = CARS.factory_test_models()
-    var fac_b: Button = _big("CAR FACTORY GLB CARS: "+("ON" if fac else "OFF")+"\nDEFAULT ON • OFF = EARLIER PROCEDURAL LADA / RYU-32",func():
-        CARS.set_factory_test_models(not CARS.factory_test_models())
-        show_page("dev"))
-    fac_b.name = "Factory test models"
-    fac_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    _mark(fac_b,not fac)
-    _into = diagnostics
-    var dbg_on: bool = load("res://scripts/ui/audio_debug_overlay.gd").enabled()
-    var dbg_b: Button = _big("AUDIO DEBUG OVERLAY: "+("ON" if dbg_on else "OFF"),func():
-        load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(not dbg_on)
-        show_page("dev"))
-    dbg_b.name = "Audio debug"
-    _mark(dbg_b,dbg_on)
-    _into = _dev_section("GRAPHICS & TERRAIN", "monitor")
-    # Issue #20: strength of the foliage sway (trees); lets a phone test tell wind
-    # from any other movement. DEFAULT 1.0 / HALF 0.5 / OFF 0.0.
-    var wind: float = float(load("res://scripts/dev_settings.gd").get_value("developer","vegetation_wind",1.0))
-    var wind_steps: Array = [1.0,0.5,0.0]
-    var wind_names: Array = ["DEFAULT","HALF","OFF"]
-    var wind_i: int = 0
-    for wi in range(wind_steps.size()):
-        if absf(float(wind_steps[wi])-wind) < 0.01:
-            wind_i = wi
-    var wind_b: Button = _big("VEGETATION WIND: "+str(wind_names[wind_i])+"\nTREE SWAY • TERRAIN TRACKS",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","vegetation_wind",float(wind_steps[(wind_i+1)%wind_steps.size()]))
-        show_page("dev"))
-    wind_b.name = "Vegetation wind"
-    _mark(wind_b,wind_i != 0)
-    var terrain = preload("res://scripts/world/terrain/terrain_world.gd")
-    var walls: String = terrain.retaining_wall_mode()
-    var wall_b: Button = _big("RETAINING WALLS: "+walls.to_upper()+"\nNEXT TERRAIN LOAD",func():
-        var next: int = (terrain.WALL_MODES.find(walls)+1)%terrain.WALL_MODES.size()
-        load("res://scripts/dev_settings.gd").set_value("developer","retaining_walls",terrain.WALL_MODES[next])
-        show_page("dev"))
-    wall_b.name = "Retaining walls"
-    _mark(wall_b,walls != "all")
-    # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
-    var env = load("res://scripts/lighting/race_environment.gd")
-    var sq: int = env.shadow_quality()
-    var quality_hint: String = "ONE RACE • AUTO NEXT LAUNCH • MAY BE REFUSED" if sq >= env.TRIAL_BASE else "NEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS"
-    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\n"+quality_hint,func():
-        load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
-        show_page("dev"))
-    sq_b.name = "Render quality"
-    _mark(sq_b,sq != 0)
-    var polished: bool = env.surface_polish_enabled()
-    var polish_button: Button = _big("SURFACE POLISH: "+("ON" if polished else "OFF")+"\nNEXT RACE • SAME RENDER QUALITY",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","surface_polish",not polished)
-        show_page("dev"))
-    polish_button.name = "Surface polish"
-    _mark(polish_button,polished)
-    var ts: bool = env.tree_shadows()
-    var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)
-        show_page("dev"))
-    ts_b.name = "Tree sun shadows"
-    _mark(ts_b,ts)
-    # Issue #54 FOREST LAB (developer only): the eight tree species on TOUGE routes, CLASSIC by default.
-    var lab = load("res://scripts/world/forest_lab/forest_lab_settings.gd")
-    var lab_on: bool = lab.mode() == "lab"
-    var lab_b: Button = _big("FOREST LAB: "+("ON" if lab_on else "CLASSIC")+"\nNEW TREES • TOUGE ROUTES ONLY",func():
-        lab.set_mode("classic" if lab_on else "lab")
-        show_page("dev"))
-    lab_b.name = "Forest lab mode"
-    _mark(lab_b,lab_on)
-    var lab_den: int = int(lab.read()["density"])
-    var lab_d: Button = _big("FOREST DENSITY: "+str(lab.DENSITY_NAMES[lab_den])+"\nFOREST LAB ONLY",func():
-        lab.write_value("density",(lab_den+1)%3)
-        show_page("dev"))
-    lab_d.name = "Forest density"
-    var designer: Button = _big("TREE DESIGNER"+"\nINSPECT • TUNE • SAVE PRESETS",func(): _go("res://scenes/forest_lab_designer.tscn"))
-    designer.name = "Tree designer"
-    _icon(designer,"forward",true)
-    var elev_b: Button = _big("ELEVATION PHYSICS"+"\nTERRAIN TRACKS",func(): show_page("elev"))
-    elev_b.name = "Elevation physics"
-    _icon(elev_b,"forward",true)
-    _into = diagnostics
-    # v0.1.32 mobile QA: touch / hitbox / input-order / FPS / wheel-angle
-    # overlay in the Track Builder and the race.
-    var td_on: bool = load("res://scripts/ui/touch_diagnostics.gd").enabled()
-    var td_b: Button = _big("TOUCH DIAGNOSTICS: "+("ON" if td_on else "OFF")+"\nTOUCH IDS • HITBOXES • FPS • WHEELS",func():
-        load("res://scripts/ui/touch_diagnostics.gd").set_enabled(not td_on)
-        show_page("dev"))
-    td_b.name = "Touch diagnostics"
-    _mark(td_b,td_on)
-    # Issue #16: hide ONE visual layer of the car in a race so a phone test can
-    # tell which layer draws a black shape during the first drift.
-    var layers: Array = ["off","smoke","skid","shadow","wheels"]
-    var hidden: String = str(load("res://scripts/dev_settings.gd").get_value("developer","hide_layer","off"))
-    if not layers.has(hidden):
-        hidden = "off"
-    var iso_b: Button = _big("DRIFT LAYER ISOLATION: "+("OFF" if hidden == "off" else "HIDE "+hidden.to_upper())+"\nTYRE SMOKE • SKID MARKS • CONTACT SHADOW • WHEELS",func():
-        var next: String = str(layers[(layers.find(hidden)+1)%layers.size()])
-        load("res://scripts/dev_settings.gd").set_value("developer","hide_layer",next)
-        show_page("dev"))
-    iso_b.name = "Drift layer isolation"
-    _mark(iso_b,hidden != "off")
-    _into = null
-    # v0.1.54: the last system BACK events (kept across restarts) so a phone report can say what happened.
-    var nav: Node = get_tree().root.get_node_or_null("AndroidBack")
-    if nav != null and nav.has_method("log_lines"):
-        var back_log := Label.new()
-        back_log.name = "System back log"
-        back_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        back_log.add_theme_font_size_override("font_size",int(13*ui_unit))
-        back_log.add_theme_color_override("font_color",STYLE.DIM)
-        back_log.text = "SYSTEM BACK LOG (latest last):\n"+"\n".join(nav.call("log_lines",3 if compact else 6))
-        page.add_child(back_log)
-    var dev_info := Label.new()
-    dev_info.name = "Developer preset info"
-    dev_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    dev_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    dev_info.add_theme_font_size_override("font_size",int(15*ui_unit))
-    dev_info.add_theme_color_override("font_color",STYLE.MUTED)
-    dev_info.text = "Developer options are stored apart from your game settings."
-    _into = _dev_section("PRESETS & BENCHMARK", "speaker")
-    _big("RESET DEVELOPER DEFAULTS",func():
-        load("res://scripts/dev_settings.gd").reset_defaults()
-        show_page("dev")).name = "Developer reset"
-    _big("EXPORT DEVELOPER PRESET",func():
-        var path: String = load("res://scripts/dev_settings.gd").export_preset()
-        dev_info.text = "Saved %s (also copied to the clipboard)" % ProjectSettings.globalize_path(path)).name = "Developer export"
-    var bench_label := Label.new()
-    bench_label.name = "Benchmark result"
-    bench_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    bench_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    bench_label.add_theme_font_size_override("font_size",int(16*ui_unit))
-    bench_label.add_theme_color_override("font_color",STYLE.MUTED)
-    _big("AUDIO BENCHMARK",func(): bench_label.text = audio_benchmark()).name = "Audio benchmark"
-    _into = null
-    page.add_child(dev_info)
-    page.add_child(bench_label)
-    var info := Label.new()
-    info.text = "Godot %s  •  %s renderer" % [Engine.get_version_info().get("string",""),
-        str(ProjectSettings.get_setting("rendering/renderer/rendering_method","?"))]
-    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    info.add_theme_font_size_override("font_size",int(15*ui_unit))
-    info.add_theme_color_override("font_color",STYLE.MUTED)
-    page.add_child(info)
-    _small("◀  BACK",func(): show_page("main"))
-
-func _dev_section(caption: String, icon_name: String) -> Container:
-    var panel := UI.card(caption, L, icon_name, "NWGlass")
-    var body := UI.body(panel)
+    var panel := DEVELOPER_PANEL.new()
+    panel.name = "Developer panel"
+    panel.theme = theme
     page.add_child(panel)
-    return _grid(body) if compact else body
-## DEVELOPER > ELEVATION PHYSICS (terrain tracks only; flat tracks never
-## change). Local setting, switchable at any time, no regeneration.
+    panel.category_changed.connect(func(category: String): _developer_tab = category)
+    panel.build(L, _developer_tab, _go, show_page.bind("elev"), audio_benchmark)
+    _developer_back("main")
+
 func _elevation_page() -> void:
     _title("ELEVATION PHYSICS")
-    var s: Dictionary = PHYS_DEV.load_settings()
-    var grade: int = int(s["grade_force"])
-    var g: Button = _big("GRADE FORCE: %d %%" % grade,func():
-        PHYS_DEV.set_value("grade_force",PHYS_DEV.next_grade(int(PHYS_DEV.load_settings()["grade_force"])))
-        show_page("elev"))
-    g.name = "Grade force"
-    _mark(g,grade > 0)
-    for item in [["camera_pitch","CAMERA PITCH"],["banking","BANKING / BODY ROLL"],["suspension","SUSPENSION (VISUAL)"],
-            ["telemetry","TELEMETRY OVERLAY"]]:
-        var key: String = str(item[0])
-        var on: bool = bool(s[key])
-        var b: Button = _big("%s: %s" % [str(item[1]),"ON" if on else "OFF"],func():
-            PHYS_DEV.set_value(key,not bool(PHYS_DEV.load_settings()[key]))
-            show_page("elev"))
-        b.name = str(item[1])
-        _mark(b,on)
-    var smooth: bool = str(s["grounding"]) == "smooth"
-    var gr: Button = _big("GROUNDING: %s" % ("SMOOTH" if smooth else "SNAP"),func():
-        PHYS_DEV.set_value("grounding","snap" if str(PHYS_DEV.load_settings()["grounding"]) == "smooth" else "smooth")
-        show_page("elev"))
-    gr.name = "Grounding"
-    var note := Label.new()
-    note.text = "0 % = the flat arcade handling. Grade force adds g·sin(slope) along the road; the other switches are visual or readouts."
-    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    note.add_theme_font_size_override("font_size",int(14*ui_unit))
-    note.add_theme_color_override("font_color",STYLE.MUTED)
-    page.add_child(note)
-    _small("◀  BACK",func(): show_page("dev"))
+    var panel := DEVELOPER_PANEL.new()
+    panel.name = "Elevation settings panel"
+    panel.theme = theme
+    page.add_child(panel)
+    panel.build_elevation(L)
+    _developer_back("dev")
+
+func _developer_back(destination: String) -> void:
+    var back := _small("◀  BACK", show_page.bind(destination))
+    if not compact:
+        back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 # ------------------------------------------------------------------ helpers
 
