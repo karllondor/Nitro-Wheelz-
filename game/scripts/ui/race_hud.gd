@@ -653,8 +653,10 @@ func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
         col.a = alpha
         var px: float = size*pop
         var pos := Vector2(0.0,y-age*18.0*u)
-        draw_string_outline(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),
-            maxi(1,roundi(2.0*u)),Color(0,0,0,CALLOUT_OUTLINE_ALPHA*alpha))
+        # The pre-UX two-unit shadow stays readable at fractional viewport scales.
+        var outline := Color(0,0,0,CALLOUT_OUTLINE_ALPHA*alpha)
+        for offset: Vector2 in [Vector2.LEFT,Vector2.RIGHT,Vector2.UP,Vector2.DOWN]:
+            draw_string(STYLE.BOLD,pos+offset*2.0*u,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),outline)
         draw_string(STYLE.BOLD,pos,txt,HORIZONTAL_ALIGNMENT_CENTER,s.x,int(px),col)
         y -= size*1.35
 
