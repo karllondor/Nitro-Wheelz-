@@ -42,18 +42,14 @@ func shot(name_: String, condition: bool) -> void:
         "park":h.park_mode,"speed_kmh":h.speed,"reverse":h.reversing,"angle":h.drift_degrees,
         "chain":h.drift_score,"multiplier":h.combo,"banked":h.score,"bank_progress":h.bank_progress,
         "time":h.race_time,"paused":h.paused,"events":h.score_events.duplicate(true),"flights":h._flights.duplicate(true)}
-    if Style.profile_override == "mobile" and name_ in ["03-drift","04-transition","05-banking","06-banked"]:
-        var caption: String = h._portrait_chain_caption(h.drift_score>0,h.bank_progress>0.001)
-        var payout: int = race.scorer.pending_total()-race.scorer.total
-        var expected := ""
-        match name_:
-            "04-transition": expected = "%s PTS TO BANK" % Tokens.group(payout)
-            "05-banking": expected = "BANKING  +%s" % Tokens.group(payout)
-            "06-banked": expected = "CHAIN ENDED"
-        if caption != expected or h._scorer != race.scorer:
-            errors.append(name_+" portrait bank caption")
-        report[name_]["portrait_caption"] = caption
-        report[name_]["payout"] = payout
+    if Style.profile_override == "mobile":
+        var bank: Dictionary = h._portrait_bank_event()
+        if name_ == "06-banked":
+            if bank.get("text","") != "BANKED  +%s" % Tokens.group(race.scorer.total):
+                errors.append("portrait confirmation must match the secured score")
+        elif name_ in ["03-drift","04-transition","05-banking","07-loss","11-restart"] and not bank.is_empty():
+            errors.append(name_+" has an unrelated bank confirmation")
+        report[name_]["bank_confirmation"] = bank.get("text","")
     if root.get_texture().get_image().save_png(out.path_join(name_+".png")) != OK:
         errors.append("write "+name_)
     print("STATE ", name_, " ", JSON.stringify(report[name_]))

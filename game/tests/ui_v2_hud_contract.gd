@@ -77,18 +77,12 @@ func run() -> void:
                             verify(safe.has_point(point) and Geometry2D.is_point_in_polygon(point,g.gas_shape), "gas outside safe/active polygon")
                 for part in ["drift","brake","gas"]:
                     verify(not Rect2(m.score).intersects(g[part]), "chain over "+part)
-    var scorer := NitroDriftScorer.new()
-    hud._scorer = scorer
-    scorer.total = 800
-    scorer.chain_points = 9.49
-    hud._shown_chain = scorer.chain_score()
-    verify(hud._portrait_chain_caption(true,false) == "", "duplicate live payout")
-    verify(hud._portrait_chain_caption(true,true) == "BANKING", "duplicate grace-period payout")
-    scorer.multiplier = 1.25
-    hud._shown_combo = scorer.multiplier
-    verify(hud._portrait_chain_caption(true,false) == "12 PTS TO BANK", "unrounded scorer payout")
-    verify(hud._portrait_chain_caption(true,true) == "BANKING  +12", "grace-period payout")
-    verify(hud._portrait_chain_caption(false,false) == "CHAIN ENDED", "stale payout after chain end")
+    verify(hud._portrait_bank_event().is_empty(),"confirmation before a bank")
+    hud.score_events.assign([{"text":"BANKED  +12","age":0.3},{"text":"TRANSITION  +0.25x","age":0.1}])
+    verify(hud._portrait_bank_event().get("text") == "BANKED  +12","confirmed bank lost behind bonus")
+    hud.score_events.append({"text":"WALL!  CHAIN LOST","age":0})
+    verify(hud._portrait_bank_event().is_empty(),"stale confirmation after loss")
+    hud.score_events.clear()
     var safe_area := Rect2(0,48,720,1200)
     var notch := Rect2(315,0,90,48)
     var screen := Vector2(720,1280)

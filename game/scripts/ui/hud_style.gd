@@ -234,9 +234,9 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     var bank := rows[2]
     m.bank_panel = bank
     m.total_label = Rect2(bank.position,bank.size*Vector2(1,0.22))
-    m.total = Rect2(bank.position+bank.size*Vector2(0,0.19),bank.size*Vector2(1,0.41))
-    m.stars = Rect2(bank.position+bank.size*Vector2(0,0.62),bank.size*Vector2(1,0.24))
-    m.bank_bar = Rect2(bank.position+bank.size*Vector2(0,0.90),bank.size*Vector2(1,0.055))
+    m.total = Rect2(bank.position+bank.size*Vector2(0,0.22),bank.size*Vector2(1,0.5125))
+    m.stars = Rect2(bank.position+bank.size*Vector2(0,0.735),bank.size*Vector2(1,0.20))
+    m.bank_bar = Rect2(bank.position+bank.size*Vector2(0,0.945),bank.size*Vector2(1,0.055))
     var centre := rows[1]
     m.name = Rect2(centre.position+centre.size*Vector2(0,0.08),centre.size*Vector2(1,0.37))
     m.lap_time = Rect2(centre.position+centre.size*Vector2(0,0.48),centre.size*Vector2(1,0.39))

@@ -2,6 +2,7 @@ extends Control
 class_name NitroRaceHUD
 ## Live race instruments. The race owns every displayed value and the scoring timeline.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const DRIFT_BAND = preload("res://assets/ui/v2/hud/drift_band.tres")
 const Paint = preload("res://scripts/ui/v2/hud/instrument_paint.gd")
 const TrackProjection = preload("res://scripts/ui/v2/hud/track_map_projection.gd")
 const MapFace = preload("res://scripts/ui/v2/hud/race_minimap.gd")
@@ -74,7 +75,6 @@ var _projection := TrackProjection.new()
 var _map_heading := Vector2.ZERO
 var _map_face: MapFace
 var _map_progress := -INF
-var _scorer: NitroDriftScorer
 var _vehicle: NitroDriveModel
 var _cum: PackedFloat32Array = PackedFloat32Array()
 var _cum_points: int = -1
@@ -101,8 +101,6 @@ func _ready() -> void:
     var race := get_parent().get_parent() if get_parent() is CanvasLayer else null
     if race != null and "model" in race:
         _vehicle = race.get("model") as NitroDriveModel
-    if race != null and "scorer" in race:
-        _scorer = race.get("scorer") as NitroDriftScorer
     _map_face = MapFace.new()
     add_child(_map_face)
     _dial = Dial.new()
@@ -268,7 +266,7 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     var h: float = m.header.size.y
     draw_rect(m.header_glass,Paint.GLASS)
     _draw_bank(m,u)
-    Paint.label(self,m.name,track_name.to_upper(),h*0.16,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER,false)
+    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER,false)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
     if not event_cue.is_empty():
@@ -276,7 +274,7 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
         Paint.label(self,m.chase,event_cue.to_upper(),h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.35)),"LAP",h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.34),r.size*Vector2(1,0.63)),
-        "%d/%d" % [lap,lap_limit],h*0.34,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+        "%d/%d" % [lap,lap_limit],h*0.425,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     _draw_progress_segments(m.progress,u)
 
 func shows_local_targets() -> bool:
@@ -569,41 +567,67 @@ func _draw_chase(r: Rect2, u: float) -> void:
 ## add to the BANKED SCORE. Banks when you straighten up; the bar shows the
 ## grace time before it banks. Only visible while a combo is running.
 func _draw_chain(r: Rect2, u: float) -> void:
+    if _profile == "mobile" and _layout.portrait:
+        _draw_portrait_chain(r,u)
+        return
     if chain_alpha <= 0.01:
         return
     var banking := bank_progress > 0.001
     var live := drift_score > 0
     var tint: Color = PALETTE.GOLD if banking else (T.ACTION if live else T.MUTED)
-    if _profile == "mobile" and _layout.portrait:
-        _draw_portrait_chain(r,u,live,banking)
-    else:
-        _draw_wide_chain(r,u,live,banking,tint)
+    _draw_wide_chain(r,u,live,banking,tint)
     if banking:
         var bar := Rect2(r.position+r.size*Vector2(0.14,0.98),Vector2(r.size.x*0.72,maxf(u,r.size.y*0.02)))
         draw_rect(bar, Color(T.MUTED,0.55*chain_alpha))
         draw_rect(Rect2(bar.position, Vector2(bar.size.x*clampf(bank_progress,0,1),bar.size.y)), Color(tint,chain_alpha))
 
-func _draw_portrait_chain(r: Rect2, u: float, live: bool, banking: bool) -> void:
-    var shadow := Vector2(0.6,1.25)*u
-    var number := Rect2(r.position,r.size*Vector2(1.0,0.48))
-    var combo_row := Rect2(r.position+r.size*Vector2(0,0.48),r.size*Vector2(1.0,0.23))
-    Paint.label(self,number,T.group(_shown_chain),number.size.y,Color(T.TEXT,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
-    var multiplier := "×"+str(snappedf(_shown_combo,0.01))+"  COMBO"
-    Paint.label(self,combo_row,multiplier,combo_row.size.y,Color(T.ACTION,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
-    var caption := _portrait_chain_caption(live,banking)
-    if not caption.is_empty():
-        var footer := Rect2(r.position+r.size*Vector2(0,0.75),r.size*Vector2(1.0,0.19))
-        var colour := PALETTE.GOLD if banking else T.TEXT
-        Paint.label(self,footer,caption,footer.size.y,Color(colour,chain_alpha),HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
+## The scorer owns the amount and lifetime of the confirmation, including forced banks.
+func _portrait_bank_event() -> Dictionary:
+    for i in range(score_events.size()-1,-1,-1):
+        var event := score_events[i]
+        var message := str(event.get("text",""))
+        if message.begins_with("BANKED"):
+            return event
+        if message.ends_with("CHAIN LOST"):
+            break
+    return {}
 
-func _portrait_chain_caption(live: bool, banking: bool) -> String:
-    if not live:
-        return "CHAIN ENDED"
-    # The scorer applies the multiplier before rounding. The main readout is already rounded.
-    var pending := _scorer.pending_total()-_scorer.total if _scorer != null else roundi(_shown_chain*_shown_combo)
-    if pending == _shown_chain:
-        return "BANKING" if banking else ""
-    return ("BANKING  +%s" if banking else "%s PTS TO BANK") % T.group(pending)
+func _draw_portrait_chain(r: Rect2, u: float) -> void:
+    var row := Rect2(r.position,r.size*Vector2(1.0,0.51))
+    var shadow := Vector2(0.6,1.25)*u
+    if chain_alpha > 0.01:
+        draw_texture_rect(DRIFT_BAND,row,false,Color(1,1,1,chain_alpha))
+        _draw_portrait_score_row(row,u,shadow)
+    var progress := clampf(bank_progress,0,1)
+    var caption := "BANKING"
+    var alpha := chain_alpha
+    if progress <= 0.001:
+        var bank := _portrait_bank_event()
+        if bank.is_empty():
+            return
+        caption = str(bank.text)
+        alpha = clampf(1.6-float(bank.get("age",0.0)),0,1)
+        progress = 1.0
+    var status := Rect2(r.position+r.size*Vector2(0,0.53),r.size*Vector2(1,0.26))
+    var orange := Color(T.ACTION,alpha)
+    Paint.label(self,status,caption,status.size.y,orange,HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
+    var bar := Rect2(r.position+r.size*Vector2(0.19,0.84),Vector2(r.size.x*0.62,maxf(2.5*u,r.size.y*0.025)))
+    draw_rect(bar,Color(T.CARBON,0.45*alpha))
+    draw_rect(Rect2(bar.position,Vector2(bar.size.x*progress,bar.size.y)),orange)
+
+func _draw_portrait_score_row(r: Rect2, u: float, shadow: Vector2) -> void:
+    var points := T.group(_shown_chain)
+    var multiplier := "×"+String.num(_shown_combo,2).rstrip("0").trim_suffix(".")
+    var font: Font = T.FONT_BOLD
+    var gap := 10.0*u
+    var px := maxi(1,floori(r.size.y))
+    var width := font.get_string_size(points,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    px = maxi(1,floori(px*minf(r.size.y/font.get_height(px),(r.size.x*0.92-gap)/maxf(1.0,width))))
+    var number_w := font.get_string_size(points,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    var combo_w := font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    var start := Vector2(r.get_center().x-(number_w+gap+combo_w)*0.5,r.get_center().y-font.get_height(px)*0.5+font.get_ascent(px))
+    Paint.text_run(self,font,start,points,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(T.TEXT,chain_alpha),0,shadow)
+    Paint.text_run(self,font,start+Vector2(number_w+gap,0),multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(T.REWARD,chain_alpha),0,shadow)
 
 func _draw_wide_chain(r: Rect2, u: float, live: bool, banking: bool, tint: Color) -> void:
     var caption := ("BANKING" if banking else "DRIFT PTS") if live else "CHAIN ENDED"
@@ -633,7 +657,9 @@ func _draw_wide_chain(r: Rect2, u: float, live: bool, banking: bool, tint: Color
 func _draw_flights(m: Dictionary, u: float) -> void:
     if _flights.is_empty():
         return
-    var from: Vector2 = Rect2(m["score"]).get_center()
+    var cluster: Rect2 = m.score
+    var portrait: bool = _profile == "mobile" and m.portrait
+    var from := cluster.position+cluster.size*Vector2(0.88,0.28) if portrait else cluster.get_center()
     var st: Rect2 = m["total"]
     var to: Vector2 = Vector2(st.end.x-st.size.x*0.35,st.position.y+st.size.y*0.35)
     var hh: float = Rect2(m["header"]).size.y
@@ -641,7 +667,7 @@ func _draw_flights(m: Dictionary, u: float) -> void:
         var t: float = float(f["t"])
         var e: float = 1.0-pow(1.0-t,3.0)
         var p: Vector2 = from.lerp(to,e)+Vector2(0,-sin(t*PI)*hh*0.25)
-        var col: Color = STYLE.GOLD
+        var col: Color = T.ACTION if portrait else STYLE.GOLD
         col.a = 1.0-pow(t,4.0)
         var txt: String = "+"+_score_string(int(f["amount"]))
         var size: float = hh*lerpf(0.26,0.14,e)
@@ -679,6 +705,9 @@ func _draw_callouts(anchor: Vector2, s: Vector2, u: float) -> void:
     # Newest nearest the car, at most three stacked upwards.
     for k in range(score_events.size()-1,maxi(-1,score_events.size()-4),-1):
         var e: Dictionary = score_events[k]
+        # Portrait gives the scorer's bank event its own row beside the combo.
+        if _profile == "mobile" and _layout.portrait and str(e.get("text","")).begins_with("BANKED"):
+            continue
         var age: float = float(e.get("age",0.0))
         var alpha: float = clampf(1.6-age,0.0,1.0)
         var pop: float = 1.0+0.25*clampf(1.0-age*6.0,0.0,1.0)

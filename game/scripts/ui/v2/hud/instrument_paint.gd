@@ -27,11 +27,16 @@ static func label(ci: CanvasItem, r: Rect2, caption: String, target: float, colo
     px = maxi(1, floori(px * minf(1.0, minf(r.size.x / maxf(width, 1.0), r.size.y / maxf(height, 1.0)))))
     var baseline := r.position.y + (r.size.y - font.get_height(px)) * 0.5 + font.get_ascent(px)
     var origin := Vector2(r.position.x,baseline)
+    text_run(ci,font,origin,caption,align,r.size.x,px,colour,outline,shadow_offset)
+
+## Draw a measured run. Adjacent runs can share one baseline and font size.
+static func text_run(ci: CanvasItem, font: Font, origin: Vector2, caption: String, align: HorizontalAlignment,
+        width: float, px: int, colour: Color, outline: int, shadow_offset: Vector2) -> void:
     if shadow_offset != Vector2.ZERO:
         var shadow := origin+shadow_offset
         var spread := maxi(1,roundi(shadow_offset.length()))
-        ci.draw_string_outline(font,shadow,caption,align,r.size.x,px,spread,Color(0.03,0.025,0.05,colour.a*0.44))
-        ci.draw_string(font,shadow,caption,align,r.size.x,px,Color(0.03,0.025,0.05,colour.a*0.67))
+        ci.draw_string_outline(font,shadow,caption,align,width,px,spread,Color(0.03,0.025,0.05,colour.a*0.44))
+        ci.draw_string(font,shadow,caption,align,width,px,Color(0.03,0.025,0.05,colour.a*0.67))
     if outline > 0:
-        ci.draw_string_outline(font,origin,caption,align,r.size.x,px,outline,Color(0.055,0.05,0.085,colour.a))
-    ci.draw_string(font, origin, caption, align, r.size.x, px, colour)
+        ci.draw_string_outline(font,origin,caption,align,width,px,outline,Color(0.055,0.05,0.085,colour.a))
+    ci.draw_string(font, origin, caption, align, width, px, colour)
