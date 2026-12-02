@@ -37,10 +37,10 @@ static func build(u: float, mobile: bool) -> Theme:
     th.set_font("font", "NWNavPrimary", hero_font)
     _button(th, "NWPrimary", u, "primary", T.TEXT, T.BUTTON * u * type_k * 1.1, T.LEAN_NAV, row_h)
     _button(th, "NWSelected", u, "selected", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
-    _button(th, "NWGhost", u, "ghost", T.MUTED, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
+    _button(th, "NWGhost", u, "ghost", T.TEXT, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
     _button(th, "NWDanger", u, "danger", Color("#FF9C9C"), T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWChip", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
-    _button(th, "NWTab", u, "tab", T.MUTED, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
+    _button(th, "NWTab", u, "tab", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
     _button(th, "NWTabOn", u, "selected", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
     # segmented pickers (time of day, vehicle lights: 3-4 toggles in one narrow row): same faces and states, a gentler
     # lean and tighter side padding so the row fits the pause side column at 800 x 600

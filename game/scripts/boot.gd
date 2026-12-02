@@ -531,15 +531,16 @@ func _stamp_label() -> Label:
     return l
 
 ## Bottom cards (reference: daily challenge / garage progress / latest PB) with REAL data only: Park tutorial lessons,
-## the selected car, the personal best on the selected track. Each card is one native button.
+## the selected car and the personal best on the selected track.
 func _main_cards() -> Array:
     var u: float = ui_unit
     var out: Array = []
     var park: Vector2i = DATA.park_progress()
-    var c1: Button = _card_button("Park progress",func(): show_page("park"))
-    var b1: VBoxContainer = _card_body(c1)
+    var c1 := UI.panel("NWGlass", "Park progress")
+    var b1 := UI.vbox(6.0*u, "Card body")
+    b1.alignment = BoxContainer.ALIGNMENT_CENTER
+    c1.add_child(b1)
     b1.add_child(_card_caption("PARK LESSONS","cone"))
-    # the title is the Park's name (runtime OCR checks click it); no second "DRIVE" caption on the main page
     var pt := UI.label("NITRO WHEELZ PARK","NWBody",true)
     pt.add_theme_font_override("font",T.FONT_BOLD)
     pt.add_theme_font_size_override("font_size",roundi(T.BUTTON*u))
@@ -760,9 +761,11 @@ func _category(title: String, sub: String, icon_name: String, action: Callable, 
 func _scroll_to(node_name: String) -> void:
     var target: Control = page.find_child(node_name,true,false) as Control
     var sc: ScrollContainer = page.find_child("Track list scroll",true,false) as ScrollContainer
-    if target != null and sc != null:
+    if sc == null:
+        sc = page_scroll
+    if target != null:
         sc.ensure_control_visible(target)
-        sc.scroll_vertical = int(target.position.y)
+        sc.scroll_vertical += roundi(target.global_position.y - sc.global_position.y)
 
 ## One track card: compiled outline, name, best score / time, three stars. Hover / focus feeds the inspector.
 func _track_card(title: String, path: String, id: String, builtin: bool) -> Button:
@@ -1005,7 +1008,7 @@ func _icon(button: Button, icon: String, right: bool = false) -> void:
 
 func _section(parent: Node, txt: String) -> void:
     var l := UI.label(txt,"NWKicker" if txt.begins_with("MY") else "NWCaps")
-    l.name = "Section "+txt
+    l.name = "Section MY TRACKS" if txt.begins_with("MY TRACKS") else "Section "+txt
     l.add_theme_font_size_override("font_size",roundi((17.0 if compact else 24.0)*ui_unit))
     parent.add_child(l)
 
@@ -1201,6 +1204,8 @@ func _open_garage(from_page: String) -> void:
 func _open_track_list(from: String) -> void:
     ProjectSettings.set_setting("nitro/track_return",from)
     show_page("drive")
+    if from == "build":
+        _scroll_to.call_deferred("Section MY TRACKS")
 
 ## YOUR RACE (v0.1.35 RACE SETUP, v0.1.65 composition): the real track preview (compiled outline, kind, length, best,
 ## stars), the selected car (hero render of its in-game model, paint, note), the existing time-of-day choice and DRIVE.

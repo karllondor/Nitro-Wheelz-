@@ -1206,7 +1206,9 @@ func _spawn_car() -> void:
 
 func _queue_portrait() -> void:
     var key := PORTRAIT.identity(active_variant)
-    if PORTRAIT.factory_plate(active_variant) != "" or PORTRAIT.matches(active_variant, key) or DisplayServer.get_name() == "headless":
+    if DisplayServer.get_name() == "headless":
+        return
+    if not loading_portrait_only and (PORTRAIT.factory_plate(active_variant) != "" or PORTRAIT.matches(active_variant, key)):
         return
     if not RenderingServer.frame_post_draw.is_connected(_capture_portrait):
         RenderingServer.frame_post_draw.connect(_capture_portrait, CONNECT_ONE_SHOT)

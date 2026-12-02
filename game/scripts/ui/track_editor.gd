@@ -351,7 +351,7 @@ func _make_ui() -> void:
     if mobile:
         var inspector_row := Rect2(status_rect.end.x - 222.0 * u, status_rect.position.y, 222.0 * u, row)
         message_label.size.x -= 236.0 * u
-        var toggle := _workspace_button("DETAILS", _toggle_inspector, inspector_row, "Node properties", "NWSelected" if inspector_open else "")
+        var toggle := _workspace_button("HIDE" if inspector_open else "DETAILS", _toggle_inspector, inspector_row, "Node properties", "NWSelected" if inspector_open else "")
         toggle.tooltip_text = "Track and selected node properties"
         if inspector_open:
             inspector_details = UI.label("", "NWSmall", true)
