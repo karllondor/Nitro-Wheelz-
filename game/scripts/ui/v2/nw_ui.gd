@@ -298,7 +298,7 @@ static func developer_shortcut(L: Dictionary, action: Callable) -> Button:
     b.name = "DEVELOPER"
     b.accessibility_name = "Developer"
     b.tooltip_text = "Developer tools"
-    b.icon = preload("res://assets/ui/v2/developer/tools.svg")
+    b.icon = preload("res://assets/ui/v2/developer/code.svg")
     b.expand_icon = true
     b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     var side: float = L.target

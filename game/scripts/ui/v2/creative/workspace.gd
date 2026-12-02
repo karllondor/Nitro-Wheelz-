@@ -57,6 +57,7 @@ static func editor_theme(layout: Dictionary) -> Theme:
         for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
             var face := result.get_stylebox(state, type) as NWSlantBox
             face.slant = 0.0
+            face.vertical_inset = 2.0 * layout.u
             face.corner_radius = 4.0 * layout.u
             face.content_margin_left = 5.0 * layout.u
             face.content_margin_right = 5.0 * layout.u
@@ -69,7 +70,7 @@ static func edit_bounds(layout: Dictionary) -> Rect2:
 ## Keep the shell flush with the window; safe insets only constrain interactive content.
 static func editor_layout(vp: Viewport) -> Dictionary:
     var layout := T.layout(vp)
-    layout.target = (54.0 if layout.mobile else 44.0) * layout.u
+    layout.target = (T.MOBILE_TARGET if layout.mobile else 48.0) * layout.u
     return layout
 
 static func dock(parent: Control, content: Rect2, layout: Dictionary, top: bool) -> void:

@@ -338,6 +338,8 @@ func show_page(which: String) -> void:
     page_scroll.set_deferred("scroll_vertical",0)
 
 ## Global header for navigation context and the editable driver profile.
+var developer_origin := "main"
+
 func _build_top(which: String) -> void:
     var crumbs := {"setup":"PLAY  /  FREESTYLE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
         "park":"PLAY  /  NITRO WHEELZ PARK","profile":"DRIVER  /  PLAYER CARD","records":"DRIVER  /  LEADERBOARDS",
@@ -346,8 +348,11 @@ func _build_top(which: String) -> void:
     bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _top.custom_minimum_size.y = bar.custom_minimum_size.y
     _top.add_child(bar)
-    if which == "main":
-        bar.add_child(UI.developer_shortcut(L, show_page.bind("dev")))
+    var returns_to_developer: bool = which == "profile" and ProjectSettings.get_setting("nitro/profile_return", "main") == "dev"
+    if which not in ["welcome", "dev", "elev"] and not returns_to_developer:
+        bar.add_child(UI.developer_shortcut(L, func():
+            developer_origin = which
+            show_page("dev")))
 
 func _open_player_card() -> void:
     if page_name == "profile":
@@ -1074,7 +1079,7 @@ func _dev_page() -> void:
     page.add_child(panel)
     panel.category_changed.connect(func(category: String): _developer_tab = category)
     panel.build(L, _developer_tab, _go, show_page.bind("elev"), audio_benchmark)
-    _developer_back("main")
+    _developer_back(developer_origin)
 
 func _elevation_page() -> void:
     _title("ELEVATION PHYSICS")

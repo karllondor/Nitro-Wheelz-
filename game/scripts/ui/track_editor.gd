@@ -272,12 +272,13 @@ func _make_ui() -> void:
     WORK.dock(workspace, header, layout, true)
     var title := UI.label("NODE EDITOR", "NWSection")
     title.add_theme_font_size_override("font_size", roundi(24 * u))
-    WORK.place(workspace, title, Rect2(header.position + Vector2(8, 0)*u, Vector2(bounds.size.x*0.45, 29*u)))
+    var text_origin := header.position + Vector2(0, (heading - 54*u) * 0.5)
+    WORK.place(workspace, title, Rect2(text_origin + Vector2(8, 0)*u, Vector2(bounds.size.x*0.45, 29*u)))
     header_name = UI.label("", "NWSmall")
     header_name.name = "Saved track name"
     header_name.clip_text = true
     header_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    WORK.place(workspace, header_name, Rect2(header.position + Vector2(8, 28)*u, Vector2(bounds.size.x*0.45, 24*u)))
+    WORK.place(workspace, header_name, Rect2(text_origin + Vector2(8, 28)*u, Vector2(bounds.size.x*0.45, 24*u)))
     var header_actions := Rect2(header.end.x - 258*u, header.position.y, 258*u, row)
     _workspace_button("NEW", _request_new, WORK.cell(header_actions, gap, 3, 0), "START NEW")
     _workspace_button("BACK", _back, WORK.cell(header_actions, gap, 3, 1))

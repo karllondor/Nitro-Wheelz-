@@ -147,12 +147,17 @@ static func _safe_insets(vp: Viewport, u: float) -> Vector4:
         return simulated_insets * u
     if vp == null or DisplayServer.get_name() == "headless" or not OS.has_feature("mobile"):
         return Vector4.ZERO
-    var screen: Vector2i = DisplayServer.screen_get_size()
-    var sa: Rect2i = DisplayServer.get_display_safe_area()
-    if screen.x <= 0 or sa.size.x <= 0:
+    # The OS can already exclude status/navigation bars from the game window.
+    # Convert the display safe rectangle into this viewport before taking insets.
+    var display_safe := Rect2(DisplayServer.get_display_safe_area())
+    var window_rect := vp.get_visible_rect()
+    if not display_safe.has_area():
         return Vector4.ZERO
-    var z: float = _stretch(vp)
-    return Vector4(float(sa.position.x), float(sa.position.y), float(screen.x - sa.end.x), float(screen.y - sa.end.y)) / z
+    var usable := (vp.get_screen_transform().affine_inverse() * display_safe).intersection(window_rect)
+    if not usable.has_area():
+        return Vector4.ZERO
+    return Vector4(usable.position.x - window_rect.position.x, usable.position.y - window_rect.position.y,
+        window_rect.end.x - usable.end.x, window_rect.end.y - usable.end.y)
 
 static func space(i: int, u: float) -> float:
     return SPACE[clampi(i, 0, SPACE.size() - 1)] * u

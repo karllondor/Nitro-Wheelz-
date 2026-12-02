@@ -98,7 +98,7 @@ func _draw() -> void:
     if tutorial == null:
         return
     var s: Vector2 = get_viewport_rect().size
-    var m: Dictionary = STYLE.metrics(s)
+    var m: Dictionary = STYLE.live_metrics(get_viewport())
     var u: float = float(m["unit"])
     if not is_equal_approx(_face_unit, u):
         _face_unit = u
@@ -134,16 +134,15 @@ func _fit_lines(txt: String, base: float, width: float, lines: int) -> float:
 func _draw_card(m: Dictionary, u: float) -> void:
     var r: Rect2 = m["header"]
     draw_style_box(_guide_face,r)
-    var dead: Rect2 = m["dead"]
-    var top: float = r.position.y+r.size.y*0.06
-    if bool(m["portrait"]) and dead.intersects(r):
-        top = maxf(top,dead.end.y)
+    var top := r.position.y + r.size.y * 0.06
+    if bool(m.portrait):
+        top = maxf(top, STYLE.safe_play_rect(get_viewport()).position.y)
     var pad: float = r.size.x*0.035
     var left: float = r.position.x+pad
     var avail: float = r.size.x-pad*2.0
     # lesson number + title only: the instruction itself is the big banner below (readable on a phone)
     var title: String = "%d/%d  %s" % [tutorial.lesson_index+1,TUTORIAL.LESSONS.size(),tutorial.title_text()]
-    var title_px: float = r.size.y*0.36
+    var title_px := maxf(8.0, minf(r.size.y * 0.36, (r.end.y - top) * 0.58))
     STYLE.text(self,Vector2(left,top+title_px*1.05),title,STYLE.fit_size(title,title_px,avail),NWTokens.REWARD,HORIZONTAL_ALIGNMENT_LEFT,-1.0,true)
     # progress bar along the bottom of the card
     var bar := Rect2(r.position.x+pad,r.end.y-r.size.y*0.16,r.size.x-pad*2.0,maxf(4.0,r.size.y*0.07))
@@ -187,7 +186,7 @@ func _button(rect: Rect2, label: String, enabled: bool, u: float) -> void:
 ## Pulsing outline on the touch target the lesson is about. Uses the rectangles the
 ## touch input itself uses, so what glows is exactly what reacts.
 func _draw_highlight(u: float) -> void:
-    if touch == null:
+    if touch == null or not touch.is_visible_in_tree():
         return
     var key: String = str(tutorial.lesson()["highlight"])
     if key == "" or tutorial.phase != "active":
@@ -268,9 +267,7 @@ func _draw_coach(s: Vector2, m: Dictionary, u: float) -> void:
         lines.append(n)
         total += size*1.32*float(n)
     var plate := Rect2(pad,top,width,total)
-    draw_rect(plate,Color(0.01,0.012,0.03,0.82),true)
-    var edge: Color = Color(rows[0]["c"])
-    draw_rect(plate,edge,false,2.5*u)
+    draw_style_box(_guide_face, plate)
     var y: float = top+big*0.25
     for i in range(rows.size()):
         y += float(sizes[i])*1.05
@@ -363,7 +360,7 @@ func _draw_overlay(s: Vector2, u: float) -> void:
 ## Full-size first card: what the controls are (labels over the REAL touch targets) and how the
 ## lessons work. The car stands still; a tap (or 14 s) starts lesson 1.
 func _draw_welcome(s: Vector2, u: float) -> void:
-    draw_rect(Rect2(Vector2.ZERO,s), Color(NWTokens.CARBON, 0.70))
+    draw_rect(Rect2(Vector2.ZERO,s), Color(NWTokens.CARBON, 0.39))
     var width := minf(s.x * 0.91, s.y * 0.95)
     var unit := minf(width / 600.0, s.y / 760.0)
     var card := Rect2((s.x - width) * 0.5, s.y * 0.055, width, 206 * unit)
@@ -378,23 +375,17 @@ func _draw_welcome(s: Vector2, u: float) -> void:
     draw_line(Vector2(x, y + 162*unit), Vector2(x + inner, y + 162*unit), NWTokens.BORDER, unit)
     var action := "TAP TO START" if s.y >= s.x else "CLICK TO START"
     STYLE.text(self, Vector2(x, y + 190*unit), action, 19*unit, NWTokens.REWARD)
-    if touch != null:
+    if touch != null and touch.is_visible_in_tree():
         var geo: Dictionary = touch._layout()
-        var col := Color(NWTokens.REWARD, 0.78)
-        var w: float = 2.0*u
         var lab: Dictionary = TUTORIAL.WELCOME_LABELS
         var c: Vector2 = geo["joystick_center"]
         var radius: float = float(geo["joystick_radius"])
-        draw_arc(c,radius*1.15,0.0,TAU,64,col,w,true)
         _label(TUTORIAL.txt(lab["steer"]),Vector2(c.x+radius*0.3,c.y-radius*1.5),s,u)
-        _outline(PackedVector2Array(geo["gas_shape"]),col,w,6.0*u)
         var gas: Rect2 = geo["gas"]
         _label(TUTORIAL.txt(lab["gas"]),Vector2(gas.get_center().x,gas.position.y-s.y*0.03),s,u)
         var brake: Rect2 = geo["brake"]
-        _outline(TOUCH.brake_shape(brake),col,w,6.0*u)
         _label(TUTORIAL.txt(lab["brake"]),Vector2(brake.get_center().x-s.x*0.05,brake.position.y-s.y*0.03),s,u)
         var drift: Rect2 = geo["drift"]
-        draw_rect(drift.grow(5.0*u),col,false,w)
         _label(TUTORIAL.txt(lab["drift"]),Vector2(drift.get_center().x,drift.position.y-s.y*0.03),s,u)
 
 ## A readable label plate centred on `at`, kept inside the screen.

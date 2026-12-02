@@ -145,7 +145,8 @@ func _run() -> void:
         _fail("Saved builder track must carry its world theme + seed")
         return
     # v0.1.23 layout: all eight actions, two bottom rows, compact bar, FIT.
-    var view: Vector2 = scene.get_viewport().get_visible_rect().size
+    var layout := preload("res://scripts/ui/v2/creative/workspace.gd").editor_layout(scene.get_viewport())
+    var safe := preload("res://scripts/ui/v2/creative/workspace.gd").edit_bounds(layout)
     var names: Array = ["DRAW","ERASE","↶ UNDO","CLEAR","GENERATE","SAVE","DRIVE","BACK"]
     var buttons: Dictionary = scene.get("buttons")
     var ys: Dictionary = {}
@@ -154,7 +155,7 @@ func _run() -> void:
         if b == null:
             _fail("Builder lost the "+n+" button")
             return
-        if b.position.y < view.y*0.78 or b.size.y < view.y*0.06:
+        if not safe.grow(1.0).encloses(b.get_rect()) or not is_equal_approx(b.size.y, layout.target):
             _fail(n+" must stay a large button in the bottom rows")
             return
         ys[int(round(b.position.y))] = true
@@ -163,7 +164,10 @@ func _run() -> void:
         return
     var map: Rect2 = scene.get("map_rect")
     var header: Rect2 = scene.get("header_rect")
-    if header.size.y > maxf(view.y*0.07,66.0*float(scene.get("ui_unit"))) or map.position.y < header.end.y or map.end.y > (buttons["DRAW"] as Button).position.y:
+    if not header.position.is_equal_approx(safe.position) or not is_equal_approx((buttons["BACK"] as Button).get_rect().end.y, safe.end.y):
+        _fail("Tools must reach both safe edges")
+        return
+    if map.position.y < header.end.y or not is_equal_approx(map.end.y, (buttons["DRAW"] as Button).position.y):
         _fail("Compact bar / paint area / button rows overlap")
         return
     if scene.find_child("FIT",true,false) == null:

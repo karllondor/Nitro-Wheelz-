@@ -425,7 +425,7 @@ func _build_ui() -> void:
     var gap: float = (4.0 if mobile else 5.0) * ui_unit
     var row: float = layout.target
     var step: float = row + gap
-    var header_height: float = (70.0 if mobile else 52.0) * ui_unit
+    var header_height: float = maxf(row, 52.0 * ui_unit)
     header_rect = Rect2(bounds.position, Vector2(bounds.size.x, header_height))
     WORK.dock(ui_root, header_rect, layout, true)
     WORK.title(ui_root, Rect2(bounds.position + Vector2(8, 3) * ui_unit,
@@ -435,7 +435,7 @@ func _build_ui() -> void:
     var top: float = header_rect.end.y + gap
     var setup_bottom: float = bounds.end.y - row
     var setup_start: float = setup_bottom - 3.0 * step
-    var setup_y: float = setup_start - (160.0 if mobile else 92.0) * ui_unit
+    var setup_y: float = setup_start - (74.0 if mobile else 58.0) * ui_unit
     map_rect_setup = Rect2(bounds.position.x, top, bounds.size.x, setup_y - gap - top)
     setup_box = Control.new()
     setup_box.name = "Setup"

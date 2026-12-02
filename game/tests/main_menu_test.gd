@@ -129,6 +129,14 @@ func _run() -> void:
     if panel == null or panel.find_child("Slider engine",true,false) == null or panel.find_child("Accent swatches",true,false) == null:
         _fail("SETTINGS page must hold the shared settings panel")
         return
+    var shortcut := menu.find_child("DEVELOPER", true, false) as Button
+    if shortcut == null or shortcut.icon != preload("res://assets/ui/v2/developer/code.svg"):
+        _fail("Settings needs the code shortcut")
+        return
+    shortcut.pressed.emit()
+    if menu.page_name != "dev" or menu.go_back() != "back" or menu.page_name != "settings":
+        _fail("Developer Back must return to the originating menu")
+        return
     menu.call("show_page","dev")
     await process_frame
     if menu.find_child("Diagnostics",true,false) == null:
