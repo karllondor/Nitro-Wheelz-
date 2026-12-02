@@ -1,3 +1,7 @@
+## Unreleased · Task C rendering
+
+Keep uphill tree casters in the near cascade, stabilize the RYU-32 projected roof and wheel arches, and set Dawn to 25° and Golden Hour to 30°. [Task C shadow diagnosis and capture evidence](docs/dev/handoffs/v0165-task-c.md).
+
 ## Pending v0.1.65 integration
 
 - Developer rendering LAB lasts for the application session. AUTO recovery is verified before accepting LAB, and explicit profiles remain persistent. Android RAM diagnostics use physical memory and distinguish unavailable readings from insufficient RAM. Larger production shadow atlases depend on matching native qualification. [Task B implementation and QA](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)

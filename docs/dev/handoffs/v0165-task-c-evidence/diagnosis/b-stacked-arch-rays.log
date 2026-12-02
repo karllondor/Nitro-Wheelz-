@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 14:22:15 APP START v0.1.64
+ARCH degrees=10 coarse_missed=5 fixed_missed=0 physical_clear=1340 clear_preserved=1340 coarse_extra=3 wheel_hits=3560
+ARCH degrees=17 coarse_missed=5 fixed_missed=0 physical_clear=683 clear_preserved=683 coarse_extra=2 wheel_hits=4178
+ARCH degrees=45 coarse_missed=71 fixed_missed=3 physical_clear=31 clear_preserved=31 coarse_extra=7 wheel_hits=1212
+PASS: RYU side-on opaque ray coverage improves and valid clearance persists

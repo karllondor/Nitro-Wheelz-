@@ -29,13 +29,13 @@ const DAY_SUN_ENERGY := 1.15
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
     TIME.Preset.DAWN: {
-        "angle": Vector2(-10, 38), "sun": Color("#ffbc94"), "energy": 0.64,
+        "angle": Vector2(-25, 38), "sun": Color("#ffbc94"), "energy": 0.64,
         "ambient": Color("#8595d7"), "ambient_energy": 0.54,
         "sky": Color("#364475"), "horizon": Color("#b47987"), "haze": Color("#7579a1"),
         "art": Color(0.55, 0.55, 0.73), "reflection": 0.58
     },
     TIME.Preset.GOLDEN_HOUR: {
-        "angle": Vector2(-17, -64), "sun": Color("#ffb870"), "energy": 1.03,
+        "angle": Vector2(-30, -64), "sun": Color("#ffb870"), "energy": 1.03,
         "ambient": Color("#d5bcab"), "ambient_energy": 0.57,
         "sky": Color("#675f8a"), "horizon": Color("#e2a06e"), "haze": Color("#ac816f"),
         "art": Color(0.86, 0.72, 0.61), "reflection": 0.78

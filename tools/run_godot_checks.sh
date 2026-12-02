@@ -24,6 +24,13 @@ trap 'rm -rf "$LOG_DIR"' EXIT
 # completed by then, so a process still alive 20 s after its PASS line is
 # killed and reported as a WARNING (never silently). A hang before PASS, an
 # error line or a non-zero exit is still a failure.
+check_log() {
+    if grep -Eq 'SCRIPT ERROR|ERROR:|FAIL:' "$LOG_DIR/$1.log"; then
+        echo "FAIL: Godot reported runtime/parse errors in $1" >&2
+        exit 4
+    fi
+}
+
 run_spec() {
     local spec="$1" limit="$2" log="$LOG_DIR/$1.log"
     local entry=(--script "res://tests/$spec.gd")
@@ -71,11 +78,11 @@ for spec in import smoke_test input_test driving_test mobile_visual_test track_d
     else
         run_spec "$spec" "$LIMIT"
     fi
-    if grep -Eq 'SCRIPT ERROR|ERROR:|FAIL:' "$LOG_DIR/$spec.log"; then
-        echo "FAIL: Godot reported runtime/parse errors in $spec" >&2
-        exit 4
-    fi
+    check_log "$spec"
 done
+
+run_spec task_c_arch_rays 45
+check_log task_c_arch_rays
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage

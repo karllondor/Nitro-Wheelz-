@@ -17,8 +17,11 @@ const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const WHEEL_NODES: Array[String] = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"]
 
 # The ordinary and split-bumper Ladas have distinct body meshes. Wheels and
-# detachable bumpers retain their own animated casters.
+# detachable bumpers retain their own animated casters. RYU uses its own
+# opaque body geometry at a fixed detail level for the shadow pass.
+const RYU_BODY := "res://assets/cars/ryu32/ryu32.glb"
 const BODY_SHADOWS := {
+    RYU_BODY: {0: "res://scripts/vehicles/shadow_meshes/ryu32.res"},
     "res://assets/cars/lada_2106/lada_2106.glb": {
         1: "res://scripts/vehicles/shadow_meshes/red.res",
         2: "res://scripts/vehicles/shadow_meshes/white.res",
@@ -70,10 +73,12 @@ func _ready() -> void:
     _make_shadow(model)
 
 func _install_body_shadow(model: Dictionary) -> void:
-    var variants: Dictionary = BODY_SHADOWS.get(model.get("glb", ""), {})
+    var path := str(model.get("glb", ""))
+    var variants: Dictionary = BODY_SHADOWS.get(path, {})
     if not variants.has(variant_slot):
         return
-    var source := body.find_child("Lada_2106_Body", true, false) as MeshInstance3D
+    var body_name := "RYU32_Body" if path == RYU_BODY else "Lada_2106_Body"
+    var source := body.find_child(body_name, true, false) as MeshInstance3D
     if source == null or not source.mesh is ArrayMesh or source.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
         return
     var depth_mesh := load(variants[variant_slot]) as ArrayMesh
