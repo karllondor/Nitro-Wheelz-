@@ -43,6 +43,13 @@ func shot(name_: String, condition: bool) -> void:
         "chain":h.drift_score,"multiplier":h.combo,"banked":h.score,"bank_progress":h.bank_progress,
         "time":h.race_time,"paused":h.paused,"events":h.score_events.duplicate(true),"flights":h._flights.duplicate(true)}
     if Style.profile_override == "mobile":
+        if OS.get_cmdline_user_args().has("--digital-meter"):
+            var voice = race.sfx.synth
+            report[name_]["rpm"] = voice.rpm
+            report[name_]["limit_rpm"] = voice.limit_rpm
+            report[name_]["rev_fraction"] = h._rev_fraction()
+            if h._dial.visible or not is_equal_approx(h._rev_fraction(),clampf(voice.rpm/voice.limit_rpm,0.0,1.0)):
+                errors.append(name_+" digital RPM source")
         var bank: Dictionary = h._portrait_bank_event()
         if name_ == "06-banked":
             if bank.get("text","") != "BANKED  +%s" % Tokens.group(race.scorer.total):
@@ -141,8 +148,13 @@ func run() -> void:
             errors.append("lesson card and dial")
         race.park.toggle_tutorial()
         var free_drive: Dictionary = race.hud._instrument_layout()
-        if race.park.guide.card_visible() or free_drive.speed.position.y < free_drive.camera.end.y or free_drive.speed.position.x <= free_drive.score.end.x:
-            errors.append("free drive dial")
+        if race.park.guide.card_visible():
+            errors.append("guide still visible in free drive")
+        if OS.get_cmdline_user_args().has("--digital-meter"):
+            if lesson.speed != lesson.digital_meter or free_drive.speed != free_drive.digital_meter:
+                errors.append("Park digital meter above steering")
+        elif free_drive.speed.position.y < free_drive.camera.end.y or free_drive.speed.position.x <= free_drive.score.end.x:
+            errors.append("free drive analog dial")
     race.queue_free()
     await process_frame
     var f := FileAccess.open(out.path_join("states.json"),FileAccess.WRITE)
