@@ -269,8 +269,8 @@ func _button(rect: Rect2, icon: String, u: float) -> void:
     Icons.draw(self, icon, Rect2(rect.get_center()-Vector2.ONE*side*0.5, Vector2.ONE*side), T.TEXT, u)
 
 func _handbrake(rect: Rect2, pressed: bool) -> void:
-    # Lever reference: black ribbed grip with pink cap, chrome shaft and a
-    # black base with pink neon. The WHOLE drawn rectangle is the target.
+    # The base and bolts are fixed. Only the grip, cap and shaft top travel.
+    var accent: Color = T.ACTION if pressed else STYLE.PINK
     var u: float = _ui_scale()
     var x: float = rect.position.x
     var y: float = rect.position.y
@@ -291,7 +291,7 @@ func _handbrake(rect: Rect2, pressed: bool) -> void:
     # Same frame as every other control (owner): thin edge all round, neon
     # only along the lower-right corner.
     draw_polyline(outline,STYLE.EDGE,maxf(1.0,1.5*u),true)
-    STYLE.glow_line(self,STYLE.glow_path(base,w*0.17,0.0),STYLE.PINK,2.2*u,1.6 if pressed else 1.0)
+    STYLE.glow_line(self,STYLE.glow_path(base,w*0.17,0.0),accent,2.2*u,1.6 if pressed else 1.0)
     for side in [-1.0,1.0]:
         var bolt := Vector2(cx+side*base.size.x*0.32,base.position.y+base.size.y*0.17)
         draw_circle(bolt,w*0.045,Color(0.55,0.56,0.60))
@@ -338,16 +338,16 @@ func _handbrake(rect: Rect2, pressed: bool) -> void:
             Color(0.0,0.0,0.0,0.6),1.2*u,true)
     draw_line(Vector2(grip.position.x+w*0.06,grip.position.y+grip.size.y*0.12),
         Vector2(grip.position.x+w*0.06,grip.end.y-grip.size.y*0.10),Color(1,1,1,0.16),2.0*u,true)
-    # Pink cap.
+    # The orange cap changes on the same binary state as the grip travel.
     var cap := Rect2(cx-w*0.19,grip.position.y-h*0.03,w*0.38,h*0.055)
     var cap_box := StyleBoxFlat.new()
-    cap_box.bg_color = STYLE.PINK
+    cap_box.bg_color = accent
     cap_box.set_corner_radius_all(int(w*0.10))
-    cap_box.shadow_color = Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,0.55 if pressed else 0.35)
+    cap_box.shadow_color = Color(accent,0.55 if pressed else 0.35)
     cap_box.shadow_size = int(10.0*u)
     draw_style_box(cap_box,cap)
     draw_line(Vector2(cap.position.x+w*0.06,cap.position.y+cap.size.y*0.32),
-        Vector2(cap.end.x-w*0.06,cap.position.y+cap.size.y*0.32),Color(1,0.75,0.88,0.9),2.0*u,true)
+        Vector2(cap.end.x-w*0.06,cap.position.y+cap.size.y*0.32),accent.lightened(0.60),2.0*u,true)
 
 func _pedal(rect: Rect2, label: String, pressed: bool, shape: PackedVector2Array = PackedVector2Array()) -> void:
     if not rect.has_area():
