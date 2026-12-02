@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-02 07:55:11 APP START v0.1.64
+PASS: node editor v0.1.42 - a Terrain Builder circuit opens with its landscape (water shown, TERRAIN OK), OPEN lists terrain / tile / node circuits and all built-in copies, SET START makes the selected node knot 0 driving to the next node (road, length and heights unchanged), REVERSE, UNDO, a node over the sea is red and cannot be saved, SAVE AS re-solves heights + keeps the world + marks it node-shaped, the race starts on knot 0 towards knot 1, the Terrain Builder refuses node-shaped tiles and the menu routes them to the node editor, built-in circuits open as copies, editor workspace actions without overlap

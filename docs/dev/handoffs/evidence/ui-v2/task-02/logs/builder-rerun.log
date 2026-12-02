@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 07:48:01 APP START v0.1.64
+builder touch: map rect [P: (320.0, 130.56), S: (639.9999, 1057.28)], strip point (448.0, 1179.84) -> SCENE, drag drift 0.000 m over 24 steps, pinch 1834 -> 1030 m, view 1
+PASS: Track Builder touch - the strip above the BUILD buttons belongs to the map (one finger + pinch), MOVE drag keeps the ground point under the finger in the Tatry (no inversion / jump), no fling on release, pinch + pan in that strip, no terrain fit and a fixed pitch while the camera moves, map moves during UPDATING while world-changing buttons wait
