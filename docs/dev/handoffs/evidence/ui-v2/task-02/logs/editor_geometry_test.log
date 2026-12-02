@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-02 07:42:25 APP START v0.1.64
+PASS: complex shapes valid + closed loops, every problem reported at its exact stretch (2 hairpins = 2 reports), AUTO-SMOOTH fixes hairpins / close sections / stacked knots locally (far knots unchanged, bounded moves), refuses a figure-eight, SAVE AS exact, race road == editor preview (edges, width, start), EDIT TRACK from results, finger targets, grab offset, pinch-then-pan

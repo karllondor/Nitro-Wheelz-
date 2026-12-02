@@ -86,8 +86,9 @@ func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
         sw.tooltip_text = accent.to_upper()
         sw.custom_minimum_size = Vector2(50.0,50.0)*sc*row_scale
         var selected: bool = accent == STYLE.accent_name
-        for state in ["normal","hover","pressed","focus"]:
+        for state in ["normal","hover","pressed"]:
             sw.add_theme_stylebox_override(state,_swatch_box(STYLE.ACCENTS[accent],selected))
+        sw.add_theme_stylebox_override("focus",STYLE.button_box(sc,"focus"))
         sw.pressed.connect(choose_accent.bind(accent))
         row.add_child(sw)
 
@@ -184,11 +185,11 @@ func _swatch_box(colour: Color, selected: bool) -> StyleBoxFlat:
     var b := StyleBoxFlat.new()
     b.bg_color = colour
     b.set_corner_radius_all(int(25.0*sc))
-    b.border_color = Color.WHITE if selected else Color(0,0,0,0.55)
+    b.border_color = NWTokens.SELECTION if selected else NWTokens.BORDER
     if v2:
         b.set_corner_radius_all(int(10.0*sc))
     b.set_border_width_all(int((4.0 if selected else 2.0)*sc))
-    # v0.1.65 owner polish: no outer glow in the v2 menus (a scroll area cut it off); the white ring marks selection
+    # v0.1.65 owner polish: no outer glow in the v2 menus (a scroll area cut it off); the star-coloured ring marks selection
     b.shadow_color = Color(colour.r,colour.g,colour.b,0.55 if selected and not v2 else 0.0)
     b.shadow_size = int(10.0*sc) if selected and not v2 else 0
     return b

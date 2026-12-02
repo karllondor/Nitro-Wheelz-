@@ -212,25 +212,43 @@ func _run() -> void:
                     return
                 report.append("%s/%s@%.0f lane %.1f/%.2f hb %.1f/%.1f" % [variant,mode.substr(0,2),kmh,s2["drift"],s2["yaw"],s3["drift"],s3["end_drift"]])
 
-    # 5) Developer switch on the DEVELOPER page; A never saves a record (the run is shown, not stored).
+    # 5) The Developer Vehicle picker changes the mode and explains the record gate.
     var menu: Control = BOOT.instantiate()
     root.add_child(menu)
     await process_frame
-    menu.call("show_page","dev")
+    menu.call("show_page", "dev")
     await process_frame
-    var btn: Button = menu.find_child("Physics mode",true,false)
-    if btn == null or not btn.text.contains("ARCADE_PLUS") or not btn.text.contains("ACTIVE PHYSICS MODE"):
-        _fail("DEVELOPER must show 'ACTIVE PHYSICS MODE: ARCADE_PLUS' (default)")
+    var vehicle := menu.find_child("Developer tab vehicle", true, false) as Button
+    if vehicle == null:
+        _fail("DEVELOPER must offer the Vehicle tab")
         return
-    btn.pressed.emit()
+    vehicle.pressed.emit()
     await process_frame
-    await process_frame
-    if CARS.physics_mode() != CARS.MODE_REAL_POWER:
-        _fail("the DEVELOPER row must switch to REAL_POWER_TEST")
+    var picker := menu.find_child("Physics mode", true, false) as OptionButton
+    if picker == null or picker.selected < 0 or picker.get_item_text(picker.selected) != "ARCADE PLUS":
+        _fail("DEVELOPER Vehicle must show ARCADE PLUS as the default physics mode")
         return
-    var btn2: Button = menu.find_child("Physics mode",true,false)
-    if btn2 == null or not btn2.text.contains("REAL_POWER_TEST") or not btn2.text.contains("NOT SAVED"):
-        _fail("DEVELOPER must say that REAL_POWER_TEST runs are not saved")
+    var real_power := -1
+    for index in picker.item_count:
+        if picker.get_item_text(index) == "REAL POWER TEST":
+            real_power = index
+            break
+    if real_power < 0:
+        _fail("DEVELOPER Vehicle must offer REAL POWER TEST")
+        return
+    picker.get_popup().index_pressed.emit(real_power)
+    await process_frame
+    if CARS.physics_mode() != CARS.MODE_REAL_POWER or picker.selected != real_power:
+        _fail("the DEVELOPER picker must select and activate REAL POWER TEST")
+        return
+    var row := menu.find_child("Physics mode row", true, false) as Control
+    var has_warning := false
+    for label in row.find_children("*", "Label", true, false) if row != null else []:
+        if label.is_visible_in_tree() and label.text.contains("Real Power Test runs are not saved."):
+            has_warning = true
+            break
+    if not has_warning:
+        _fail("DEVELOPER Vehicle must say that Real Power Test runs are not saved")
         return
     menu.queue_free()
     await process_frame

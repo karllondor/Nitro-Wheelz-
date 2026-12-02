@@ -2,9 +2,9 @@ extends Control
 class_name NWBackdrop
 ## UI/UX 2.0 screen backdrop (owner polish 2026-12-01): the APPROVED empty underground-garage plate
 ## (assets/ui/v2/backdrop/garage_background.png, owner art; no baked car, no UI) cover-fitted behind the menus, with
-## cached gradient shades that keep text and buttons readable, plus a few flat angled brand strokes. Drawn once per
+## Cached gradient shades keep text and buttons readable. Drawn once per
 ## resize: one texture region, a handful of gradient quads and triangles. No shader, no blur, no per-frame work.
-## The plate's own lettering is generated art, not the authoritative logo: the menus show the official SVG logo.
+## The garage plate includes its own environmental signage.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const PLATE_PATH: String = "res://assets/ui/v2/backdrop/garage_background.png"
 ## Where the plate's floor meets the far wall (fraction of the plate height) and where a car stands well on the floor.
@@ -18,6 +18,7 @@ var style: String = "plain"
 var plate_area: Rect2 = Rect2()
 ## Which part of the plate a cover crop keeps (0..1 per axis).
 var plate_focus: Vector2 = Vector2(0.62, 0.55)
+var plate_texture: Texture2D
 static var _glow: GradientTexture2D
 static var _plate: Texture2D
 static var _fades: Dictionary = {}
@@ -36,8 +37,8 @@ static func plate() -> Texture2D:
     return _plate
 
 ## The rect the whole plate would occupy when cover-fitted into `area` keeping `focus` (may exceed the area).
-static func cover(area: Rect2, focus: Vector2) -> Rect2:
-    var tex: Texture2D = plate()
+static func cover(area: Rect2, focus: Vector2, override_plate: Texture2D = null) -> Rect2:
+    var tex: Texture2D = override_plate if override_plate != null else plate()
     var ts: Vector2 = tex.get_size() if tex != null else Vector2(1672.0, 941.0)
     var k: float = maxf(area.size.x / ts.x, area.size.y / ts.y)
     var size: Vector2 = ts * k
@@ -85,10 +86,10 @@ static func fade(a0: float, a1: float, horizontal: bool) -> Texture2D:
     return _fades[key]
 
 func _plate_draw(area: Rect2) -> void:
-    var tex: Texture2D = plate()
+    var tex: Texture2D = plate_texture if plate_texture != null else plate()
     if tex == null or area.size.x < 1.0 or area.size.y < 1.0:
         return
-    var full: Rect2 = cover(area, plate_focus)
+    var full: Rect2 = cover(area, plate_focus, tex)
     var k: float = full.size.x / tex.get_size().x
     var src := Rect2((area.position - full.position) / k, area.size / k)
     draw_texture_rect_region(tex, area, src)
@@ -99,12 +100,12 @@ func _draw() -> void:
     var mobile: bool = style.begins_with("mobile")
     var full := Rect2(Vector2.ZERO, s)
     match style:
-        "main":
+        "main", "garage":
             _plate_draw(full)
             # nav side and card band stay readable; the hero area keeps the plate's own light
             draw_texture_rect(fade(0.92, 0.0, true), Rect2(0, 0, s.x * 0.50, s.y), false)
             draw_texture_rect(fade(0.0, 0.80, false), Rect2(0, s.y * 0.62, s.x, s.y * 0.38), false)
-            # the header (logo, profile chip) reads over a deeper top shade; it also quiets the plate's generated
+            # the profile chip reads over a deeper top shade; it also quiets the plate's generated
             # banner lettering, which is scenery, not the official logo
             draw_texture_rect(fade(0.86, 0.0, false), Rect2(0, 0, s.x, s.y * 0.34), false)
         "mobile":
@@ -119,18 +120,3 @@ func _draw() -> void:
             var gc: Vector2 = s * (Vector2(0.5, 0.30) if mobile else Vector2(0.55, 0.50))
             var gr: Vector2 = (Vector2(s.x * 0.85, s.y * 0.30) if mobile else Vector2(s.x * 0.45, s.y * 0.6))
             draw_texture_rect(glow_texture(), Rect2(gc - gr, gr * 2.0), false, Color(1, 1, 1, 0.40))
-    # angled paint strokes: bottom-left corner, a thin accent at the right edge
-    var k2: float = minf(s.x, s.y)
-    _stroke(Vector2(-0.02 * s.x, s.y - 0.10 * k2), 0.32 * k2, 0.05 * k2, Color(T.BRAND, 0.50))
-    _stroke(Vector2(-0.04 * s.x, s.y - 0.03 * k2), 0.42 * k2, 0.035 * k2, Color(T.BRAND, 0.32))
-    _stroke(Vector2(0.01 * s.x, s.y - 0.17 * k2), 0.16 * k2, 0.018 * k2, Color(T.BRAND_SOFT, 0.40))
-    if not mobile:
-        _stroke(Vector2(s.x - 0.20 * k2, s.y - 0.05 * k2), 0.30 * k2, 0.03 * k2, Color(T.BRAND, 0.36))
-    else:
-        _stroke(Vector2(s.x - 0.32 * k2, s.y - 0.06 * k2), 0.40 * k2, 0.04 * k2, Color(T.BRAND, 0.36))
-
-## A forward-slanted parallelogram stroke starting at p (bottom-left), length l, thickness t.
-func _stroke(p: Vector2, l: float, t: float, colour: Color) -> void:
-    var slant: float = t * 1.4
-    draw_colored_polygon(PackedVector2Array([p, p + Vector2(l, -t * 0.25), p + Vector2(l + slant, -t * 1.25),
-        p + Vector2(slant, -t)]), colour)

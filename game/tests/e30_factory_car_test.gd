@@ -166,8 +166,7 @@ func _checks() -> String:
     garage.call("_signature")
     if not str((garage.get("version_label") as Label).text).contains("ORIGINAL"):
         return "Garage SIGNATURE must show the original state"
-    # v0.3: controlled framing fitted to the real car, still inside the card
-    # at every angle (the garage re-fits the lens every frame).
+    # Fixed framing keeps the real model inside the card throughout a full turn.
     var cam: Camera3D = garage.get("camera")
     var tt: Node3D = garage.get("turntable")
     var vp_size: Vector2 = Vector2((garage.get("preview") as SubViewport).size)
@@ -175,7 +174,6 @@ func _checks() -> String:
     var probe: Array[Vector3] = []
     for deg in range(0,360,15):
         tt.rotation.y = deg_to_rad(float(deg))
-        garage.call("_frame_camera",1.0)
         probe = _car_corners(preview)
         for corner in probe:
             var sp: Vector2 = cam.unproject_position(corner)

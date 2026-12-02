@@ -1,0 +1,32 @@
+test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed (__main__.ConfirmationTests.test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed) ... ok
+test_broken_navigation_cannot_pass (__main__.ConfirmationTests.test_broken_navigation_cannot_pass) ... ok
+test_hud_behind_pause_cannot_satisfy_arrival (__main__.ConfirmationTests.test_hud_behind_pause_cannot_satisfy_arrival) ... ok
+test_missed_pause_heading_cannot_satisfy_arrival (__main__.ConfirmationTests.test_missed_pause_heading_cannot_satisfy_arrival) ... ok
+test_persistently_slow_input_fails_instead_of_claiming_recovery (__main__.ConfirmationTests.test_persistently_slow_input_fails_instead_of_claiming_recovery) ... ok
+test_reacquires_the_changed_prompt_position (__main__.ConfirmationTests.test_reacquires_the_changed_prompt_position) ... ok
+test_rearms_after_confirmation_expires (__main__.ConfirmationTests.test_rearms_after_confirmation_expires) ... ok
+test_recovers_when_confirmation_click_is_dropped (__main__.ConfirmationTests.test_recovers_when_confirmation_click_is_dropped) ... ok
+test_recovers_when_first_click_is_dropped (__main__.ConfirmationTests.test_recovers_when_first_click_is_dropped) ... ok
+test_retry_cannot_click_through_to_the_destination (__main__.ConfirmationTests.test_retry_cannot_click_through_to_the_destination) ... ok
+test_single_press_pause_navigation (__main__.ConfirmationTests.test_single_press_pause_navigation) ... ok
+test_single_press_retries_and_requires_real_navigation (__main__.ConfirmationTests.test_single_press_retries_and_requires_real_navigation) ... ok
+test_slow_observation_is_kept_outside_the_confirmation_pair (__main__.ConfirmationTests.test_slow_observation_is_kept_outside_the_confirmation_pair) ... ok
+test_buttons_match_the_measured_1280x720_layout (__main__.LayoutMetricTests.test_buttons_match_the_measured_1280x720_layout) ... ok
+test_constants_still_match_the_game_source (__main__.LayoutMetricTests.test_constants_still_match_the_game_source) ... ok
+test_web_profile_insets_small_windows (__main__.LayoutMetricTests.test_web_profile_insets_small_windows) ... ok
+test_area_limits_the_search (__main__.MatcherTests.test_area_limits_the_search) ... ok
+test_finds_exact_label_near_its_true_position (__main__.MatcherTests.test_finds_exact_label_near_its_true_position) ... ok
+test_finds_selected_accent_button_text (__main__.MatcherTests.test_finds_selected_accent_button_text) ... ok
+test_rejects_misread_and_similar_text (__main__.MatcherTests.test_rejects_misread_and_similar_text) ... ok
+test_rejects_partial_blank_and_different_screens (__main__.MatcherTests.test_rejects_partial_blank_and_different_screens) ... ok
+test_selected_option_is_measured_by_its_accent_fill (__main__.MatcherTests.test_selected_option_is_measured_by_its_accent_fill) ... /workspace/work/nitro-task02/tools/qa_platform_runtime.py:200: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(image.crop(box).convert("RGB").getdata())
+ok
+test_words_must_share_one_line_in_order (__main__.MatcherTests.test_words_must_share_one_line_in_order) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 42.659s
+
+OK
+
+Negative control. The added test failed with 2 clicks instead of 1 against the preceding OCR harness.

@@ -47,15 +47,16 @@ func _ready() -> void:
     STYLE.ensure_settings()
     var vp: Vector2 = get_viewport_rect().size
     var portrait: bool = vp.y > vp.x
-    ui_unit = clampf(vp.x/700.0,1.0,2.2) if portrait else 1.0
-    theme = STYLE.screen_theme(ui_unit)
+    var layout := NWTokens.layout(get_viewport())
+    ui_unit = layout.u
+    theme = NWTheme.build(ui_unit, portrait)
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var bg := ColorRect.new()
     bg.color = Color(0.05,0.045,0.08)
     add_child(bg)
     bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _build_viewport(portrait)
-    _build_panel(portrait)
+    _build_panel(portrait, layout.safe)
     _sync_ui()
 
 func _process(_delta: float) -> void:
@@ -234,8 +235,9 @@ func _rebuild() -> void:
 
 # ------------------------------------------------------------------------------------------ UI side
 
-func _build_panel(portrait: bool) -> void:
+func _build_panel(portrait: bool, safe: Vector4) -> void:
     var panel := PanelContainer.new()
+    panel.theme_type_variation = "NWGlass"
     panel.name = "Panel"
     add_child(panel)
     if portrait:
@@ -248,13 +250,17 @@ func _build_panel(portrait: bool) -> void:
         panel.anchor_right = 1.0
         panel.anchor_top = 0.0
         panel.anchor_bottom = 1.0
-    panel.offset_left = 0.0
-    panel.offset_right = 0.0
-    panel.offset_top = 0.0
-    panel.offset_bottom = 0.0
+    panel.offset_left = safe.x if portrait else 0.0
+    panel.offset_right = -safe.z
+    panel.offset_top = 0.0 if portrait else safe.y
+    panel.offset_bottom = -safe.w
+    var stack := VBoxContainer.new()
+    panel.add_child(stack)
     var scroll := ScrollContainer.new()
+    scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.follow_focus = true
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-    panel.add_child(scroll)
+    stack.add_child(scroll)
     var col := VBoxContainer.new()
     col.name = "Controls"
     col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -267,7 +273,8 @@ func _build_panel(portrait: bool) -> void:
     col.add_child(title)
     _info = Label.new()
     _info.add_theme_font_size_override("font_size",int(15.0*ui_unit))
-    _info.add_theme_color_override("font_color",STYLE.GOLD_LIGHT)
+    _info.add_theme_color_override("font_color",NWTokens.SELECTED_TEXT)
+    _info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     col.add_child(_info)
     var pick := HFlowContainer.new()
     col.add_child(pick)
@@ -303,6 +310,7 @@ func _build_panel(portrait: bool) -> void:
     _load_pick = OptionButton.new()
     _load_pick.name = "Load preset"
     _load_pick.custom_minimum_size = Vector2(190.0*ui_unit,48.0*ui_unit)
+    _load_pick.get_popup().max_size.y = roundi(get_viewport_rect().size.y * 0.48)
     prow.add_child(_load_pick)
     _btn(prow,"LOAD",func(): load_preset(_load_pick.get_item_text(_load_pick.selected) if _load_pick.item_count > 0 else ""))
     _btn(prow,"DELETE",func(): delete_preset(_load_pick.get_item_text(_load_pick.selected) if _load_pick.item_count > 0 else ""))
@@ -317,7 +325,7 @@ func _build_panel(portrait: bool) -> void:
     _status.add_theme_font_size_override("font_size",int(15.0*ui_unit))
     _status.add_theme_color_override("font_color",Color(1.0,0.78,0.45))
     col.add_child(_status)
-    _btn(col,"BACK",func(): back())
+    _btn(stack,"BACK",back)
     _refresh_preset_list()
 
 func _btn(parent: Node, caption: String, action: Callable) -> Button:
@@ -326,7 +334,7 @@ func _btn(parent: Node, caption: String, action: Callable) -> Button:
     b.name = caption
     b.custom_minimum_size = Vector2(118.0*ui_unit,48.0*ui_unit)
     b.add_theme_font_size_override("font_size",int(15.0*ui_unit))
-    STYLE.style_button(b,ui_unit)
+    b.theme_type_variation = "NWGhost"
     b.pressed.connect(action)
     parent.add_child(b)
     return b
@@ -338,6 +346,7 @@ func _option(nm: String, items: Array, selected: int, on_pick: Callable) -> Opti
     o.add_theme_font_size_override("font_size",int(15.0*ui_unit))
     for it in items:
         o.add_item(str(it))
+    o.get_popup().max_size.y = roundi(get_viewport_rect().size.y * 0.48)
     o.select(selected)
     o.item_selected.connect(on_pick)
     return o

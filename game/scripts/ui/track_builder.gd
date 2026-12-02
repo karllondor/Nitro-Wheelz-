@@ -13,6 +13,8 @@ const STYLE = preload("res://scripts/ui/hud_style.gd")
 const GRASS = preload("res://assets/surfaces/grass_night.webp")
 const DRAFT: String = "user://nitro_builder_draft.json"
 const STORE = preload("res://scripts/world/player_track_store.gd")
+const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const BUILT: String = "user://nitro_track_built.json"
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
 const TILT_DEG: float = 68.0
@@ -174,54 +176,37 @@ func _strip(st: SurfaceTool, a: Vector2, b: Vector2, width: float, col: Color) -
 # --------------------------------------------------------------------- ui
 
 func _build_ui() -> void:
-    var s: Vector2 = get_viewport().get_visible_rect().size
-    ui_unit = clampf(s.x/700.0,0.85,1.8)
+    var layout := WORK.editor_layout(get_viewport())
+    var bounds := WORK.edit_bounds(layout)
+    var s: Vector2 = layout.size
+    ui_unit = layout.u
+    var row: float = layout.target
+    var gap: float = (4.0 if layout.mobile else 5.0) * ui_unit
     ui_layer = CanvasLayer.new()
     ui_layer.layer = 8
     add_child(ui_layer)
     var root := Control.new()
     root.name = "Builder UI"
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.theme = STYLE.screen_theme(ui_unit)
+    root.theme = WORK.editor_theme(layout)
     ui_layer.add_child(root)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    # Compact floating title / status bar (owner brief: world full screen).
-    var safe_top: float = maxf(0.0,float(DisplayServer.get_display_safe_area().position.y)) if DisplayServer.get_name() != "headless" else 0.0
-    header_rect = Rect2(s.x*0.022,s.y*0.010+safe_top,s.x*0.956,maxf(s.y*0.056,62.0*ui_unit))
-    var header := Panel.new()
-    header.name = "Compact header"
-    header.mouse_filter = Control.MOUSE_FILTER_STOP
-    header.position = header_rect.position
-    header.size = header_rect.size
-    var hb: StyleBoxFlat = STYLE.modal_box(ui_unit)
-    hb.bg_color.a = 0.72
-    header.add_theme_stylebox_override("panel",hb)
-    root.add_child(header)
-    title_label = Label.new()
-    title_label.text = "TRACK BUILDER 3D • JAPAN DRIFT TOWN"
-    title_label.position = header_rect.position+Vector2(s.x*0.03,header_rect.size.y*0.06)
-    title_label.size = Vector2(header_rect.size.x*0.78,header_rect.size.y*0.46)
-    title_label.add_theme_font_override("font",STYLE.BOLD)
-    title_label.add_theme_font_size_override("font_size",int(17.0*ui_unit))
-    title_label.add_theme_color_override("font_color",STYLE.WHITE)
-    title_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(title_label)
-    status_label = Label.new()
-    status_label.position = header_rect.position+Vector2(s.x*0.03,header_rect.size.y*0.50)
-    status_label.size = Vector2(header_rect.size.x*0.78,header_rect.size.y*0.44)
+    header_rect = Rect2(bounds.position, Vector2(bounds.size.x, maxf(row, 54 * ui_unit)))
+    WORK.dock(root, header_rect, layout, true)
+    var labels := UI.vbox(0.0)
+    labels.alignment = BoxContainer.ALIGNMENT_CENTER
+    title_label = UI.label("TRACK BUILDER 3D • JAPAN DRIFT TOWN", "NWData")
+    title_label.add_theme_font_size_override("font_size", floori(STYLE.fit_size(title_label.text,
+        23 * ui_unit, bounds.size.x - 128 * ui_unit)))
+    title_label.clip_text = true
+    labels.add_child(title_label)
+    status_label = UI.label("", "NWSmall")
     status_label.clip_text = true
-    status_label.add_theme_font_size_override("font_size",int(13.0*ui_unit))
-    status_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    root.add_child(status_label)
-    var fit := Button.new()
-    fit.name = "FIT"
-    fit.text = "FIT"
-    fit.position = Vector2(header_rect.end.x-header_rect.size.y*1.55,header_rect.position.y+header_rect.size.y*0.12)
-    fit.size = Vector2(header_rect.size.y*1.45,header_rect.size.y*0.76)
-    fit.add_theme_font_size_override("font_size",int(15.0*ui_unit))
-    STYLE.style_button(fit,ui_unit)
-    fit.pressed.connect(func(): _fit_camera(false))
-    root.add_child(fit)
+    labels.add_child(status_label)
+    WORK.place(root, labels, Rect2(bounds.position + Vector2(8 * ui_unit, 0),
+        Vector2(bounds.size.x - 123 * ui_unit, header_rect.size.y)))
+    WORK.button(root, Rect2(header_rect.end.x - 108 * ui_unit, header_rect.position.y, 108 * ui_unit, row),
+        layout, "FIT", _fit_camera.bind(false))
     hint_label = Label.new()
     hint_label.text = "TAP THE GRASS TO PLACE ROAD\nTAP NEXT TO AN END TO EXTEND IT\nDRAG TO LAY A WHOLE STRIP"
     hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -237,41 +222,40 @@ func _build_ui() -> void:
     var rows: Array = [
         [["DRAW","_set_draw"],["ERASE","_set_erase"],["↶ UNDO","_undo"],["CLEAR","_clear"]],
         [["GENERATE","_generate"],["SAVE","_save"],["DRIVE","_drive"],["BACK","_back"]]]
-    # Two bottom rows (same eight actions, same order), above the system
-    # gesture bar.
-    var safe_bottom: float = 0.0
-    if DisplayServer.get_name() != "headless":
-        var sa: Rect2i = DisplayServer.get_display_safe_area()
-        if sa.size.y > 0:
-            safe_bottom = clampf(s.y-float(sa.end.y),0.0,s.y*0.05)
-    for r in range(rows.size()):
-        var row: Array = rows[r]
-        var gap: float = s.x*0.018
-        var bw: float = (s.x*0.956-gap*float(row.size()-1))/float(row.size())
-        for k in range(row.size()):
-            var item: Array = row[k]
-            var button := Button.new()
-            button.text = str(item[0])
-            button.name = str(item[0])
-            button.position = Vector2(s.x*0.022+float(k)*(bw+gap),s.y*(0.832+0.081*float(r))-safe_bottom)
-            button.size = Vector2(bw,s.y*0.070)
-            button.add_theme_font_size_override("font_size",int(19.0*ui_unit))
-            button.pressed.connect(Callable(self,str(item[1])))
-            STYLE.style_button(button,ui_unit)
-            root.add_child(button)
+    var tools := Rect2(bounds.position.x, bounds.end.y - 2 * row - gap, bounds.size.x, row)
+    WORK.dock(root, Rect2(tools.position, Vector2(bounds.size.x, 2 * row + gap)), layout, false)
+    for items: Array in rows:
+        for k in items.size():
+            var item: Array = items[k]
+            var button := WORK.button(root, WORK.cell(tools, gap, items.size(), k), layout,
+                str(item[0]), Callable(self, str(item[1])))
+            if item[1] == "_undo":
+                WORK.tool_icon(button, preload("res://assets/ui/v2/tools/undo.svg"), "Undo", layout)
+            elif item[1] == "_clear":
+                WORK.tool_icon(button, preload("res://assets/ui/v2/tools/clear.svg"), "Clear", layout)
             buttons[str(item[0])] = button
-    # Paintable area: everything between the bar and the buttons (the world
-    # also renders behind both; the controls swallow their own touches).
-    var top: float = header_rect.end.y+s.y*0.006
-    map_rect = Rect2(0.0,top,s.x,s.y*0.826-safe_bottom-top)
+        tools.position.y += row + gap
+    map_rect = Rect2(bounds.position.x, header_rect.end.y, bounds.size.x,
+        bounds.end.y - 2 * row - gap - header_rect.end.y)
     _refresh_mode_buttons()
 
 func _refresh_mode_buttons() -> void:
-    STYLE.style_button(buttons["DRAW"],ui_unit,mode == "draw")
-    STYLE.style_button(buttons["ERASE"],ui_unit,mode == "erase")
-    STYLE.style_button(buttons["DRIVE"],ui_unit,loop_ok)
+    buttons["DRAW"].theme_type_variation = "NWSelected" if mode == "draw" else &""
+    buttons["ERASE"].theme_type_variation = "NWSelected" if mode == "erase" else &""
+    buttons["DRIVE"].theme_type_variation = "NWSelected" if loop_ok else &""
 
 func _on_resize() -> void:
+    if ui_layer == null:
+        return
+    var previous_text := status_label.text
+    var previous_color := status_label.get_theme_color("font_color")
+    ui_layer.hide()
+    ui_layer.queue_free()
+    buttons.clear()
+    _build_ui()
+    hint_label.visible = grid.tile_count() == 0
+    status_label.text = previous_text
+    status_label.add_theme_color_override("font_color", previous_color)
     _fit_camera(true)
 
 ## Occupied road bounds (+ one tile of scenery) or the whole grid when empty.
@@ -577,6 +561,7 @@ func _drive() -> void:
     get_tree().change_scene_to_file("res://scenes/race.tscn")
 
 func _back() -> void:
+    ProjectSettings.set_setting("nitro/boot_page", ProjectSettings.get_setting("nitro/builder_return", "build"))
     get_tree().change_scene_to_file("res://scenes/boot.tscn")
 
 # ------------------------------------------------------------ persistence
