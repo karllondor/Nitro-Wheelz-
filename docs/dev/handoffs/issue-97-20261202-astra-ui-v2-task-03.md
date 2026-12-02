@@ -4,6 +4,14 @@ Prepared for owner review on 2026-12-02. The owner explicitly approved Task 01 c
 
 The task specification and the 32 original reference images were read at `6b147a9a31b56a4d3cfe3da56d088580616c6dcc`. The four comparisons include actual baseline and final engine frames. The landscape phone concept supplies styling only. The implementation follows the existing portrait driving geometry. The executor was Codex, GPT-6, working alone. The dispatch requested Astra and High. The runtime does not expose the precise model variant or an independently verifiable effort setting.
 
+## Owner revision · Developer shortcut and portrait track title
+
+The main menu uses a rounded terminal prompt for Developer in its portrait and desktop/Web layouts. The control retains its native Button focus, tooltip, accessible name and route. Its square target measures 88 × 88 px in the 720 × 1280 phone simulation and 44 × 44 px at 1280 × 720. The portrait race header now uses Exo 2 ExtraBold Italic for the track name in both meter variants. Its height and baseline match the previous frame. PC and Web race cards already use this weight.
+
+[Before and after](evidence/ui-v2/task-03/terminal-shortcut/przed-i-po.png) · [Terminal SVG](evidence/ui-v2/task-03/terminal-shortcut/terminal.svg) · [Runtime checks](evidence/ui-v2/task-03/terminal-shortcut/runtime.json)
+
+Implementation `c092a422645830a90b5a45ea553a804103b859b9` follows `80907a8819895682b53bf4fc7a7a3bf2ab3d32cb`. Source and Linux PCK runs opened Developer through touch, mouse and keyboard and returned to the main menu. Chromium 156 also passed a mouse click and Escape return in the release WebGL2 export. The Shin-Kawa captures cover all three cameras. The menu, SVG rasterization, Android UI and HUD layout checks passed. Physical phone verification remains with Task 04.
+
 ## Owner revision · two portrait speed meters
 
 [Analog and digital on the same Shin-Kawa corner](evidence/ui-v2/task-03/meter-options/liczniki-a-b.png) · [Header and bank changes](evidence/ui-v2/task-03/meter-options/panel-i-bank.png) · [Full-size analog](evidence/ui-v2/task-03/meter-options/a-analogowy-1080.png) · [Full-size digital](evidence/ui-v2/task-03/meter-options/b-cyfrowy-1080.png)
