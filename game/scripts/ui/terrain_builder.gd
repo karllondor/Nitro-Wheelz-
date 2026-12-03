@@ -101,6 +101,7 @@ var ui_root: Control
 var header_rect: Rect2 = Rect2()
 var map_rect: Rect2 = Rect2()
 var title_label: Label
+var editor_title: Label
 var status_label: Label
 var desc_label: Label
 var setup_box: Control
@@ -428,15 +429,17 @@ func _build_ui() -> void:
     var step: float = row + gap
     var header_height: float = maxf(row, 52.0 * ui_unit)
     header_rect = Rect2(bounds.position, Vector2(bounds.size.x, header_height))
-    WORK.dock(ui_root, header_rect, layout, true)
-    WORK.title(ui_root, Rect2(bounds.position + Vector2(8, 3) * ui_unit,
-        Vector2(bounds.size.x - 140.0 * ui_unit, header_height)), layout, "TERRAIN BUILDER")
-    var header_button_y: float = header_rect.position.y + (header_height - row) * 0.5
-    _button(ui_root, "BACK", "_back", Rect2(bounds.end.x - 128.0 * ui_unit, header_button_y, 128.0 * ui_unit, row), "BACK")
+    var header := WORK.editor_header(ui_root, header_rect, layout, "TERRAIN BUILDER", _guarded.bind("_back"), _help)
+    editor_title = header.title
+    title_label = header.name
+    buttons["BACK"] = header.back
+    buttons["HELP"] = header.help
     var top: float = header_rect.end.y + gap
-    var setup_bottom: float = bounds.end.y - row
+    var bottom := WORK.editor_bottom(bounds, layout)
+    var files_y := bottom - row
+    var setup_bottom := files_y - step
     var setup_start: float = setup_bottom - 3.0 * step
-    var setup_y: float = setup_start - (74.0 if mobile else 58.0) * ui_unit
+    var setup_y: float = setup_start - (65.0 if mobile else 54.0) * ui_unit
     map_rect_setup = Rect2(bounds.position.x, top, bounds.size.x, setup_y - gap - top)
     setup_box = Control.new()
     setup_box.name = "Setup"
@@ -452,7 +455,7 @@ func _build_ui() -> void:
     _landscape_row()
     _row(setup_box, [["PRACTICE","_pick_event","practice"],["CLUB EVENT","_pick_event","club"],["PRO EVENT","_pick_event","pro"]],
         setup_start + 2.0 * step, row, left, width, "event_")
-    _row(setup_box, [["GENERATE TERRAIN","_generate_pressed",null],["OPEN","_open_tracks",null],["VIEW","_cycle_view",null],
+    _row(setup_box, [["GENERATE TERRAIN","_generate_pressed",null],["VIEW","_cycle_view",null],
         ["DRAW ROAD","_enter_build",null]], setup_bottom, row, left, width, "")
     desc_label = UI.label("", "NWSmall", true)
     desc_label.name = "Landscape description"
@@ -480,18 +483,13 @@ func _build_ui() -> void:
         ["REDO","_redo",null], ["CLEAR","_clear",null]]
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
-    var tools_y: float = bounds.end.y - (2.0 * step + row)
-    var info_height := 36.0 * ui_unit if mobile else gap
+    var tools_y: float = files_y - 2.0 * step
+    var info_height := 30.0 * ui_unit
     if terrain_details_open:
         info_height += step + (72.0 * ui_unit if mobile else 0)
     map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - info_height - top)
     WORK.dock(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout, false)
     var status_rect := Rect2(left, map_rect_build.end.y, width, 36.0 * ui_unit)
-    if not mobile:
-        var status_width := minf(width * 0.32, 350 * ui_unit)
-        status_rect = Rect2(left, map_rect_build.end.y, status_width - inset, 2 * step + row)
-        left += status_width
-        width -= status_width
     _row(build_box, tool_items, tools_y, row, left, width, "")
     var options := Rect2(left, tools_y + step, width, row)
     var mode_cell := WORK.cell(options, gap, 5, 0)
@@ -503,19 +501,13 @@ func _build_ui() -> void:
     var extra := Rect2(left, tools_y - step, width, row)
     _button(build_box, "CLOSE LOOP", "_close_loop", WORK.cell(extra, gap, 2, 0), "b_CLOSE").visible = terrain_details_open
     _button(build_box, "SURFACE", "_toggle_surface", WORK.cell(extra, gap, 2, 1), "SURFACE").visible = terrain_details_open
-    _row(build_box, files, tools_y + 2.0 * step, row, left, width, "b_")
+    _row(ui_root, files, files_y, row, bounds.position.x, bounds.size.x, "b_")
     var floating := Rect2(map_rect_build.end - Vector2(row + gap, row + gap), Vector2(row, row))
     _button(build_box, "FIT", "_fit", floating, "FIT").set_meta("map_tool", true)
     floating.position.y -= step
     _button(build_box, "MOVE", "_toggle_pan", floating, "MOVE").set_meta("map_tool", true)
     for key in TOOL_ICONS:
         WORK.tool_icon(buttons[key], TOOL_ICONS[key], str(key).capitalize(), layout)
-    title_label = UI.label("", "NWSmall")
-    title_label.name = "Title"
-    title_label.clip_text = true
-    title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    WORK.place(ui_root, title_label, Rect2(header_rect.position + Vector2(8.0 if mobile else 320.0, 38.0 if mobile else 12.0) * ui_unit,
-        Vector2(header_rect.size.x - 350.0 * ui_unit, 27.0 * ui_unit)))
     status_label = UI.label("", "NWSmall", true)
     status_label.name = "Status"
     if mobile:
@@ -532,6 +524,26 @@ func _build_ui() -> void:
     _enter_setup_ui_only()
     _refresh_titles()
 
+func _help() -> void:
+    if stage == "setup":
+        FILE_DIALOG.editor_list(self, ui_root, "TERRAIN BUILDER HELP",
+            "Choose a country, landscape and event. GENERATE TERRAIN creates the world; DRAW ROAD opens Track Builder 3D.
+
+" +
+            "Drag to move the map. Pinch to zoom and twist two fingers to rotate. VIEW switches camera modes.
+
+" +
+            "OPEN loads an existing road and its landscape. Available file actions apply to the current road.")
+    else:
+        FILE_DIALOG.editor_list(self, ui_root, "TRACK BUILDER 3D HELP",
+            "DRAW connects adjacent tiles. ERASE removes a tile. MOVE pans without editing. Pinch to zoom and twist to rotate. FIT frames the road.
+
+" +
+            "ROAD switches between a circuit and a point-to-point route. AUTO draws a road and DETAILS exposes surface and closure tools.
+
+" +
+            "UNDO and REDO step through edits. SAVE updates this file, SAVE AS makes a copy, RENAME keeps its identity and DRIVE starts a test run.")
+
 func _toggle_details() -> void:
     terrain_details_open = not terrain_details_open
     _on_resize(false)
@@ -541,12 +553,12 @@ func _sync_map_rect() -> void:
     map_rect = map_rect_build if stage == "build" else map_rect_setup
 
 func _row(parent: Control, items: Array, y: float, h: float, left: float, width: float, prefix: String) -> void:
-    var gap: float = width*0.014
-    var bw: float = (width-gap*float(items.size()-1))/float(items.size())
+    var gap: float = (4.0 if workspace_layout.mobile else 5.0) * ui_unit
+    var row := Rect2(left, y, width, h)
     for k in range(items.size()):
         var it: Array = items[k]
         var key: String = prefix+(str(it[2]) if it[2] != null else str(it[0]))
-        _button(parent,str(it[0]),str(it[1]),Rect2(left+float(k)*(bw+gap),y,bw,h),key,
+        _button(parent,str(it[0]),str(it[1]),WORK.cell(row, gap, items.size(), k),key,
             str(it[2]) if it[2] != null else null)
 
 func _landscape_row() -> void:
@@ -590,13 +602,13 @@ func _refresh_titles() -> void:
         return
     var inf: Dictionary = CAT.info(archetype)
     var pending: bool = is_pending()
-    if pending and world != null:
-        var shown: Dictionary = CAT.info(str(world.desc.get("archetype","")))
-        title_label.text = "%s SELECTED • NOT GENERATED (SHOWING %s)" % [str(inf["name"]),str(shown["short"])]
+    editor_title.text = "TRACK BUILDER 3D" if stage == "build" else "TERRAIN BUILDER"
+    if loaded_name != "":
+        title_label.text = loaded_name.to_upper()
+    elif stage == "build":
+        title_label.text = _default_name()
     else:
-        title_label.text = "%s • %s • SEED %d" % [str(CAT.COUNTRY_NAMES[country]),str(inf["name"]),terrain_seed]
-    if stage == "build" and loaded_name != "":
-        title_label.text = loaded_name+" • "+title_label.text
+        title_label.text = "%s • %s" % [str(CAT.COUNTRY_NAMES[country]), str(inf["name"])]
     if pending_panel != null:
         pending_panel.visible = pending and stage == "setup"
         dim_rect.visible = pending and stage == "setup"
@@ -658,6 +670,8 @@ func _refresh_file_actions() -> void:
     var reason: String = ""
     if busy_running or stroke_active or adapt_pending:
         reason = "Wait for the road fit to finish."
+    elif is_pending():
+        reason = "Generate the selected landscape first."
     elif not track_ok:
         reason = "Finish a valid %s first." % topology
     if _file_gate != reason or (buttons["b_DRIVE"] as Button).disabled != (reason != ""):
@@ -685,11 +699,11 @@ func _on_resize(refit: bool = true) -> void:
 func _enter_setup_ui_only() -> void:
     setup_box.visible = stage != "build"
     build_box.visible = stage == "build"
+    _refresh_titles()
 
 func _enter_setup() -> void:
     stage = "setup"
-    setup_box.visible = true
-    build_box.visible = false
+    _enter_setup_ui_only()
     _show_tiles(false)
     view_index = 0
     _set_view("3D")
@@ -701,8 +715,7 @@ func _enter_build() -> void:
         _status("GENERATE THE SELECTED LANDSCAPE FIRST",false)
         return
     stage = "build"
-    setup_box.visible = false
-    build_box.visible = true
+    _enter_setup_ui_only()
     _show_tiles(true)
     _set_view("TOP" if grid.tile_count() == 0 else "3D")
     _fit()
@@ -953,7 +966,7 @@ func _unhandled_input(event: InputEvent) -> void:
             _close_dialog()
             get_viewport().set_input_as_handled()
         return
-    if get_node_or_null("Track file dialog") != null:
+    if has_node("Track file dialog") or has_node("Editor list dialog"):
         return
     _sync_map_rect()
     # v0.1.32: while the terrain adapts (compact UPDATING pill) the map can
@@ -1850,7 +1863,7 @@ func _open_tracks() -> void:
     scroll.add_child(col)
     _dialog_button(col,"EVENT WORKSHOP  •  TEST ROUTE",func():
         _close_dialog()
-        _open_saved("res://tracks/event_workshop_29.json"))
+        _request_open_saved("res://tracks/event_workshop_29.json"))
     if list.is_empty():
         var none := Label.new()
         none.text = "NO SAVED TERRAIN TRACKS YET\nDRAW A ROAD AND TAP SAVE"
@@ -1861,10 +1874,18 @@ func _open_tracks() -> void:
         var label: String = "%s\n%s • %s" % [str(t["name"]).to_upper(),str(inf.get("name","")),"LOOP" if bool(t["closed"]) else "ROUTE"]
         var b: Button = _dialog_button(col,label,func():
             _close_dialog()
-            _open_saved(str(t["path"])))
+            _request_open_saved(str(t["path"])))
         b.custom_minimum_size.y = 84*ui_unit
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
     _dialog_button(box,"CLOSE",_close_dialog).grab_focus(dialog_focus_hidden)
+
+func _request_open_saved(path: String) -> void:
+    if grid.tile_count() == 0 or _build_signature() == source_signature:
+        _open_saved(path)
+        return
+    FILE_DIALOG.show(self, "UNSAVED CHANGES", "Replace the current road draft?", "DISCARD", func() -> String:
+        _open_saved.call_deferred(path)
+        return "")
 
 func _open_saved(path: String) -> void:
     var shaped := STORE.read(path)

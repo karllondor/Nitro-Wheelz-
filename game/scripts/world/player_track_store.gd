@@ -183,6 +183,9 @@ static func _commit(path: String, data: Dictionary, expected: String) -> Diction
     if error != "":
         DirAccess.remove_absolute(tmp)
         return {"error":error}
+    _invalidate_geometry(path)
+    var previews := load("res://scripts/ui/track_preview_cache.gd")
+    previews.enqueue(path, raw)
     return {"path":path,"data":raw}
 
 static func _race_active() -> bool:
@@ -200,6 +203,7 @@ static func trash(path: String, expected: String) -> String:
     if FileAccess.file_exists(target) or DirAccess.dir_exists_absolute(target) \
             or DirAccess.open(TRASH).is_link(path.get_file()) or DirAccess.rename_absolute(path,target) != OK:
         return "COULD NOT MOVE TRACK TO TRASH"
+    _invalidate_geometry(path)
     if str(ProjectSettings.get_setting("nitro/selected_track","")) == path:
         ProjectSettings.set_setting("nitro/selected_track",FALLBACK)
     if str(ProjectSettings.get_setting("nitro/terrain_edit_track","")) == path:
@@ -219,10 +223,17 @@ static func restore(path: String) -> String:
         return "TRACK IS UNAVAILABLE"
     if FileAccess.file_exists(path) or DirAccess.dir_exists_absolute(path):
         return "A FILE ALREADY USES THIS TRACK SLOT"
-    return "" if DirAccess.rename_absolute(source,path) == OK else "COULD NOT RESTORE TRACK"
+    if DirAccess.rename_absolute(source, path) != OK:
+        return "COULD NOT RESTORE TRACK"
+    _invalidate_geometry(path)
+    return ""
 
 static func mark_recent(path: String) -> void:
     var recent := FileAccess.open(LAST_EDIT,FileAccess.WRITE)
     if recent != null:
         recent.store_string(path)
         recent.close()
+
+
+static func _invalidate_geometry(path: String) -> void:
+    load("res://scripts/ui/v2/nw_data.gd").invalidate_track(path)

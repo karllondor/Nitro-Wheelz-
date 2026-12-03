@@ -34,7 +34,7 @@ const BUILTIN: Array = [
 static func is_open_route(data: Dictionary) -> bool:
     return not bool(data.get("closed",false)) and str(data.get("topology","")) == "open"
 
-## "terrain" (Terrain Builder, has a landscape), "tiles" (3D tile builder) or "nodes" (edited / hand made).
+## "terrain" (Terrain Builder, has a landscape), "tiles" (Tile Builder) or "nodes" (edited / hand made).
 static func kind_of(data: Dictionary) -> String:
     if not TT.world_of(data).is_empty():
         return "terrain"
@@ -72,7 +72,7 @@ static func kind_label(data: Dictionary) -> String:
             var ev: String = event_label(data)
             return "TERRAIN • "+str(CAT.info(str(w["archetype"]))["short"])+(" • "+ev if ev != "" else "")
         "tiles":
-            return "3D TILES"
+            return "TILE BUILDER"
     return "NODES"
 
 # ------------------------------------------------------------------ start / direction

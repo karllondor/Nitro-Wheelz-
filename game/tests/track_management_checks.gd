@@ -170,7 +170,7 @@ func _exercise(boot: Node) -> void:
     var node = NODE_EDITOR.instantiate()
     add_child(node)
     node._close_dialog()
-    await _press(node,"OPEN...")
+    await _press(node,"OPEN")
     _check(node.dialog_overlay != null,"Node Editor OPEN picker")
     node._load_path(legacy)
     _check(node.last_saved_path == legacy and node.last_saved_name == tag+" Renamed","Node Editor OPEN wrong track")
@@ -184,7 +184,7 @@ func _exercise(boot: Node) -> void:
     await _confirm(node)
     _check(STORE.read(legacy).get("id",id) != id and FileAccess.get_sha256(RESULTS.STORAGE) == runs_hash,
         "Edited layout did not update identity independently of historical records")
-    await _press(node,"SAVE AS...")
+    await _press(node,"SAVE AS")
     if node.dialog_overlay != null:
         node.name_input.text = tag
         await _press(node.dialog_overlay,"SAVE")

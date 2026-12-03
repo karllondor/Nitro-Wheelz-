@@ -1,5 +1,5 @@
 extends Node3D
-## Nitro Wheelz 3D TRACK BUILDER (tap-to-build, procedural).
+## Nitro Wheelz TILE BUILDER (tap-to-build, procedural).
 ## Tap the grass: a road tile appears with kerbs, verge, flowers and trees.
 ## Tap next to the end of a road to extend it, drag to lay a strip, erase
 ## with ERASE, or let GENERATE grow a random loop. The preview is drawn by
@@ -16,7 +16,7 @@ const STORE = preload("res://scripts/world/player_track_store.gd")
 const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const BUILT: String = "user://nitro_track_built.json"
-const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
+const FILE_DIALOG = preload("res://scripts/ui/track_file_dialog.gd")
 const TILT_DEG: float = 68.0
 const REBUILD_INTERVAL: float = 0.35
 const PROC_WORLD = preload("res://scripts/world/procedural_world.gd")
@@ -37,6 +37,13 @@ var stroke_pointer: int = -1
 var stroke_last: Vector2i = Vector2i(-1,-1)
 var stroke_changed: bool = false
 var undo_stack: Array[Dictionary] = []
+var redo_stack: Array[Dictionary] = []
+var stroke_before: Dictionary = {}
+var saved_path := ""
+var saved_hash := ""
+var saved_data: Dictionary = {}
+var clean_layout: Dictionary = {}
+var ui_root: Control
 var dirty: bool = true
 var since_rebuild: float = 99.0
 var map_rect: Rect2 = Rect2()
@@ -67,11 +74,15 @@ var header_rect: Rect2 = Rect2()
 func _ready() -> void:
     grid = GRID.new(8,12)
     _load_draft()
+    var requested := str(ProjectSettings.get_setting("nitro/tile_edit_track", ""))
+    ProjectSettings.set_setting("nitro/tile_edit_track", "")
     _build_world()
     _build_ui()
     _fit_camera(true)
     get_viewport().size_changed.connect(_on_resize)
     _rebuild()
+    if requested != "" and requested != saved_path:
+        _confirm_project_change.call_deferred(_open_track.bind(requested))
 
 # ------------------------------------------------------------------ world
 
@@ -186,27 +197,20 @@ func _build_ui() -> void:
     ui_layer.layer = 8
     add_child(ui_layer)
     var root := Control.new()
+    ui_root = root
     root.name = "Builder UI"
     root.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.theme = WORK.editor_theme(layout)
     ui_layer.add_child(root)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     header_rect = Rect2(bounds.position, Vector2(bounds.size.x, maxf(row, 54 * ui_unit)))
-    WORK.dock(root, header_rect, layout, true)
-    var labels := UI.vbox(0.0)
-    labels.alignment = BoxContainer.ALIGNMENT_CENTER
-    title_label = UI.label("TRACK BUILDER 3D • JAPAN DRIFT TOWN", "NWData")
-    title_label.add_theme_font_size_override("font_size", floori(STYLE.fit_size(title_label.text,
-        23 * ui_unit, bounds.size.x - 128 * ui_unit)))
-    title_label.clip_text = true
-    labels.add_child(title_label)
-    status_label = UI.label("", "NWSmall")
+    var header := WORK.editor_header(root, header_rect, layout, "TILE BUILDER", _back, _help)
+    title_label = header.name
+    buttons["BACK"] = header.back
+    buttons["HELP"] = header.help
+    status_label = UI.label("", "NWSmall", false, HORIZONTAL_ALIGNMENT_CENTER)
     status_label.clip_text = true
-    labels.add_child(status_label)
-    WORK.place(root, labels, Rect2(bounds.position + Vector2(8 * ui_unit, 0),
-        Vector2(bounds.size.x - 123 * ui_unit, header_rect.size.y)))
-    WORK.button(root, Rect2(header_rect.end.x - 108 * ui_unit, header_rect.position.y, 108 * ui_unit, row),
-        layout, "FIT", _fit_camera.bind(false))
+    status_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
     hint_label = Label.new()
     hint_label.text = "TAP THE GRASS TO PLACE ROAD\nTAP NEXT TO AN END TO EXTEND IT\nDRAG TO LAY A WHOLE STRIP"
     hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -220,28 +224,54 @@ func _build_ui() -> void:
     hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(hint_label)
     var rows: Array = [
-        [["DRAW","_set_draw"],["ERASE","_set_erase"],["UNDO","_undo"],["CLEAR","_clear"]],
-        [["GENERATE","_generate"],["SAVE","_save"],["DRIVE","_drive"],["BACK","_back"]]]
-    var tools := Rect2(bounds.position.x, bounds.end.y - 2 * row - gap, bounds.size.x, row)
-    WORK.dock(root, Rect2(tools.position, Vector2(bounds.size.x, 2 * row + gap)), layout, false)
+        [["DRAW", _set_draw], ["ERASE", _set_erase], ["UNDO", _undo], ["REDO", _redo], ["NEW", _request_new]],
+        [["GENERATE", _generate], ["CLEAR", _clear]],
+        [["OPEN", _request_open], ["SAVE", _save], ["SAVE AS", _request_save_as], ["RENAME", _request_rename], ["DRIVE", _drive]]]
+    var bottom := WORK.editor_bottom(bounds, layout)
+    var tools := Rect2(bounds.position.x, bottom - 3 * row - 2 * gap, bounds.size.x, row)
+    var status_height := 28.0 * ui_unit
+    var map_end := tools.position.y - status_height
+    WORK.dock(root, Rect2(bounds.position.x, map_end, bounds.size.x, bounds.end.y - map_end), layout, false)
+    WORK.place(root, status_label, Rect2(bounds.position.x, map_end, bounds.size.x, status_height))
     for items: Array in rows:
         for k in items.size():
             var item: Array = items[k]
-            var button := WORK.button(root, WORK.cell(tools, gap, items.size(), k), layout,
-                str(item[0]), Callable(self, str(item[1])))
-            if item[1] == "_undo":
-                WORK.tool_icon(button, "undo", "Undo", layout)
-            elif item[1] == "_clear":
-                WORK.tool_icon(button, "clear", "Clear", layout)
-            buttons[str(item[0])] = button
+            var caption: String = item[0]
+            var button := WORK.button(root, WORK.cell(tools, gap, items.size(), k), layout, caption, item[1])
+            var icon: String = {"UNDO": "undo", "REDO": "redo", "NEW": "new", "CLEAR": "clear", "FIT": "fit"}.get(caption, "")
+            if not icon.is_empty():
+                WORK.tool_icon(button, icon, caption.capitalize(), layout)
+            buttons[caption] = button
         tools.position.y += row + gap
-    map_rect = Rect2(bounds.position.x, header_rect.end.y, bounds.size.x,
-        bounds.end.y - 2 * row - gap - header_rect.end.y)
+    map_rect = Rect2(bounds.position.x, header_rect.end.y + gap, bounds.size.x, map_end - header_rect.end.y - gap)
+    var fit := Rect2(map_rect.end - Vector2(row + gap, row + gap), Vector2(row, row))
+    var fit_button := WORK.button(root, fit, layout, "FIT", _fit_camera.bind(false))
+    WORK.tool_icon(fit_button, "fit", "Fit track", layout)
+    fit_button.set_meta("map_tool", true)
+    buttons["FIT"] = fit_button
     _refresh_mode_buttons()
+
+func _help() -> void:
+    FILE_DIALOG.editor_list(self, ui_root, "TILE BUILDER HELP",
+        "DRAW: tap a tile or drag to connect adjacent tiles. ERASE removes tiles. Connect both ends to form one valid loop.
+
+" +
+        "Pinch to zoom and move two fingers together to pan. On desktop, use the mouse wheel to zoom. FIT frames the road.
+
+" +
+        "GENERATE creates a loop. UNDO and REDO step through edits. NEW starts a separate project. OPEN loads a saved tile circuit. " +
+        "SAVE updates that file, SAVE AS creates a copy, RENAME keeps its identity, and DRIVE tests the loop.")
 
 func _refresh_mode_buttons() -> void:
     buttons["DRAW"].theme_type_variation = "NWSelected" if mode == "draw" else &""
     buttons["ERASE"].theme_type_variation = "NWSelected" if mode == "erase" else &""
+    buttons["UNDO"].disabled = undo_stack.is_empty()
+    buttons["REDO"].disabled = redo_stack.is_empty()
+    for key in ["SAVE", "SAVE AS", "DRIVE"]:
+        buttons[key].disabled = not loop_ok
+    buttons["RENAME"].disabled = saved_path.is_empty()
+    title_label.text = str(saved_data.get("name", "UNTITLED TRACK")).to_upper()
+    title_label.tooltip_text = title_label.text
 
 func _on_resize() -> void:
     if ui_layer == null:
@@ -317,16 +347,22 @@ func _pick(screen: Vector2) -> Vector2i:
     var hit: Vector3 = origin+dir*t
     return grid.cell_at(Vector2(hit.x,hit.z))
 
+func _map_input_at(point: Vector2) -> bool:
+    var fit: Button = buttons["FIT"]
+    return map_rect.has_point(point) and not fit.get_global_rect().has_point(point)
+
 func _unhandled_input(event: InputEvent) -> void:
+    if has_node("Track file dialog") or has_node("Editor list dialog"):
+        return
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
-        if touch.pressed and map_rect.has_point(touch.position):
+        if touch.pressed and _map_input_at(touch.position):
             touches[touch.index] = touch.position
         else:
             touches.erase(touch.index)
         if touch.pressed and touches.size() == 2:
             _begin_pinch()
-        elif touch.pressed and stroke_pointer == -1 and not pinch_active and map_rect.has_point(touch.position):
+        elif touch.pressed and stroke_pointer == -1 and not pinch_active and _map_input_at(touch.position):
             stroke_pointer = touch.index
             begin_stroke(_pick(touch.position))
         elif not touch.pressed and touch.index == stroke_pointer:
@@ -344,12 +380,12 @@ func _unhandled_input(event: InputEvent) -> void:
             move_stroke(_pick(drag.position))
     elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION:
         var mb: InputEventMouseButton = event
-        if mb.pressed and mb.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+        if mb.pressed and _map_input_at(mb.position) and mb.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
             zoom_at(mb.position,cam_size*(0.85 if mb.button_index == MOUSE_BUTTON_WHEEL_UP else 1.18))
             return
         if mb.button_index != MOUSE_BUTTON_LEFT:
             return
-        if mb.pressed and map_rect.has_point(mb.position):
+        if mb.pressed and _map_input_at(mb.position):
             begin_stroke(_pick(mb.position))
         elif not mb.pressed and stroke_active:
             end_stroke()
@@ -365,12 +401,11 @@ func _begin_pinch() -> void:
     if stroke_active:
         stroke_active = false
         stroke_pointer = -1
-        if stroke_changed and not undo_stack.is_empty():
-            grid.restore(undo_stack.pop_back())
+        if stroke_changed:
+            grid.restore(stroke_before.links)
             dirty = true
             _rebuild()
-        elif not stroke_changed and not undo_stack.is_empty():
-            undo_stack.pop_back()
+        stroke_before = {}
     var pts: Array = touches.values()
     pinch_active = true
     pinch_start_dist = maxf((pts[0] as Vector2).distance_to(pts[1]),1.0)
@@ -405,7 +440,7 @@ func zoom_at(screen_pos: Vector2, new_size: float) -> void:
 func begin_stroke(c: Vector2i) -> void:
     if not grid.in_bounds(c):
         return
-    _push_undo()
+    stroke_before = _snapshot()
     stroke_active = true
     stroke_changed = false
     stroke_last = c
@@ -457,8 +492,9 @@ func move_stroke(c: Vector2i) -> void:
 
 func end_stroke() -> void:
     stroke_active = false
-    if not stroke_changed and not undo_stack.is_empty():
-        undo_stack.pop_back()
+    if stroke_changed:
+        _push_undo(stroke_before)
+    stroke_before = {}
     _save_draft()
     _rebuild()
 
@@ -470,10 +506,29 @@ func _flash(c: Vector2i, ok: bool) -> void:
 
 # ---------------------------------------------------------------- actions
 
-func _push_undo() -> void:
-    undo_stack.append(grid.snapshot())
+func _layout_state() -> Dictionary:
+    return {"links": grid.snapshot(), "seed": world_seed}
+
+func _snapshot() -> Dictionary:
+    var state := _layout_state()
+    state.merge({"path": saved_path, "hash": saved_hash, "data": saved_data, "clean": clean_layout})
+    return state
+
+func _push_undo(previous: Dictionary) -> void:
+    undo_stack.append(previous)
     if undo_stack.size() > 64:
         undo_stack.pop_front()
+    redo_stack.clear()
+
+func _restore_snapshot(state: Dictionary) -> void:
+    grid.restore(state.links)
+    world_seed = state.seed
+    saved_path = state.path
+    saved_hash = state.hash
+    saved_data = state.data
+    clean_layout = state.clean
+    _save_draft()
+    _rebuild()
 
 func _set_draw() -> void:
     mode = "draw"
@@ -484,49 +539,162 @@ func _set_erase() -> void:
     _refresh_mode_buttons()
 
 func _undo() -> void:
-    if undo_stack.is_empty():
-        _status("NOTHING TO UNDO",false)
-        return
-    grid.restore(undo_stack.pop_back())
-    _save_draft()
-    _rebuild()
+    if not undo_stack.is_empty():
+        redo_stack.append(_snapshot())
+        _restore_snapshot(undo_stack.pop_back())
+
+func _redo() -> void:
+    if not redo_stack.is_empty():
+        undo_stack.append(_snapshot())
+        _restore_snapshot(redo_stack.pop_back())
 
 func _clear() -> void:
     if grid.tile_count() == 0:
         return
-    _push_undo()
+    _push_undo(_snapshot())
     grid.clear()
     _save_draft()
     _rebuild()
     _fit_camera(false)
 
 func _generate() -> void:
-    _push_undo()
+    var candidate := GRID.new(grid.cols, grid.rows)
     seed_counter += 1
-    var seed: int = int(Time.get_unix_time_from_system())+seed_counter*7919
-    if not grid.generate(seed,rng_target(seed)):
-        _status("GENERATION FAILED • TRY AGAIN",false)
+    var seed := int(Time.get_unix_time_from_system()) + seed_counter * 7919
+    if not candidate.generate(seed, rng_target(seed)):
+        _status("GENERATION FAILED • TRY AGAIN", false)
         return
+    _push_undo(_snapshot())
+    grid.restore(candidate.snapshot())
     _save_draft()
     _rebuild()
     _fit_camera(false)
 
 static func rng_target(seed: int) -> int:
-    return 20+absi(seed)%9
+    return 20 + absi(seed) % 9
+
+func _confirm_project_change(action: Callable) -> void:
+    if _layout_state() == clean_layout or (saved_path.is_empty() and grid.tile_count() == 0):
+        action.call()
+        return
+    FILE_DIALOG.show(self, "UNSAVED CHANGES", "Replace the current tile draft?", "DISCARD", func() -> String:
+        action.call_deferred()
+        return "")
+
+func _request_new() -> void:
+    _confirm_project_change(func():
+        _push_undo(_snapshot())
+        grid.clear()
+        saved_path = ""
+        saved_hash = ""
+        saved_data = {}
+        clean_layout = {}
+        _save_draft()
+        _rebuild()
+        _fit_camera(false))
+
+static func editable_tile_data(raw: Dictionary) -> Dictionary:
+    if raw.is_empty() or not raw.get("builder", {}) is Dictionary:
+        return {}
+    var builder: Dictionary = raw.get("builder", {})
+    if builder.get("cols", 0) != 8 or builder.get("rows", 0) != 12 or builder.get("nodes_edited", false):
+        return {}
+    if raw.has("world"):
+        return raw if TRACK.world_grid(raw) != null else {}
+    var legacy := raw.duplicate(true)
+    legacy.world = {"theme": PROC_WORLD.THEME, "seed": DEFAULT_WORLD_SEED, "version": PROC_WORLD.VERSION}
+    return raw if TRACK.world_grid(legacy) != null else {}
+
+func _load_project(path: String) -> bool:
+    if not STORE.owned_path(path):
+        return false
+    var hash := FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+    var raw := editable_tile_data(STORE.read(path))
+    if raw.is_empty() or hash.is_empty() or FileAccess.get_sha256(path) != hash:
+        return false
+    var candidate := GRID.new(grid.cols, grid.rows)
+    if not candidate.load_builder_data(raw):
+        return false
+    grid.restore(candidate.snapshot())
+    world_seed = int(raw.get("world", {}).get("seed", DEFAULT_WORLD_SEED))
+    saved_path = path
+    saved_hash = hash
+    saved_data = raw
+    clean_layout = _layout_state()
+    return true
+
+func _request_open() -> void:
+    var choices: Array = []
+    for entry in STORE.entries():
+        if not editable_tile_data(entry.raw).is_empty():
+            var path: String = entry.path
+            choices.append([str(entry.name), func(): _confirm_project_change(_open_track.bind(path))])
+    FILE_DIALOG.editor_list(self, ui_root, "OPEN TILE CIRCUIT",
+        "No editable tile circuits have been saved." if choices.is_empty() else "Choose a tile circuit.", choices)
+
+func _open_track(path: String) -> void:
+    var before := _snapshot()
+    if not _load_project(path):
+        _status("COULD NOT OPEN TILE CIRCUIT", false)
+        return
+    _push_undo(before)
+    STORE.mark_recent(path)
+    _save_draft()
+    _rebuild()
+    _fit_camera(false)
 
 func _save() -> bool:
     if not loop_ok:
-        _status("CLOSE ONE VALID LOOP BEFORE SAVING",false)
         return false
-    var stamp: Dictionary = Time.get_datetime_dict_from_system()
-    var title: String = "BUILT %02d-%02d %02d:%02d" % [stamp["day"],stamp["month"],stamp["hour"],stamp["minute"]]
-    var result := STORE.create(_track_data(title,""),title,"built_")
-    if result.has("error"):
-        _status(result.error,false)
-        return false
-    STORE.mark_recent(result.path)
-    _status("SAVED • "+title+" • ALSO EDITABLE IN EDIT TRACK",true)
+    if saved_path.is_empty():
+        _request_save_as()
+    else:
+        FILE_DIALOG.show(self, "SAVE TRACK", "Replace the saved layout of “%s”?" % str(saved_data.name),
+            "SAVE", func() -> String: return _persist(str(saved_data.name), false))
     return true
+
+func _request_save_as() -> void:
+    if not loop_ok:
+        return
+    var title := str(saved_data.get("name", "MY BUILT CIRCUIT"))
+    if not saved_path.is_empty():
+        title = title.left(37) + " COPY"
+    FILE_DIALOG.show(self, "SAVE TRACK", "Name this tile circuit.", "SAVE",
+        func(value: String) -> String: return _persist(value, true), title)
+
+func _persist(title: String, copy: bool) -> String:
+    if not loop_ok:
+        return "CLOSE ONE VALID LOOP BEFORE SAVING"
+    var raw := saved_data if _layout_state() == clean_layout and not saved_data.is_empty() else _track_data(title, "")
+    var result := STORE.create(raw, title, "built_") if copy else STORE.replace(saved_path, raw, saved_hash)
+    if result.has("error"):
+        return result.error
+    _accept_saved(result)
+    _status("SAVED • " + str(saved_data.name), true)
+    return ""
+
+func _accept_saved(result: Dictionary) -> void:
+    saved_path = result.path
+    saved_hash = FileAccess.get_sha256(saved_path)
+    saved_data = result.data
+    clean_layout = _layout_state()
+    STORE.mark_recent(saved_path)
+    _save_draft()
+    _refresh_mode_buttons()
+
+func _request_rename() -> void:
+    if saved_path.is_empty():
+        return
+    FILE_DIALOG.show(self, "RENAME TRACK", "Rename the saved circuit. Unsaved layout edits stay in the editor.",
+        "RENAME", func(title: String) -> String:
+            var result := STORE.rename(saved_path, title, saved_hash)
+            if result.has("error"):
+                return result.error
+            saved_hash = FileAccess.get_sha256(saved_path)
+            saved_data = result.data
+            _save_draft()
+            _refresh_mode_buttons()
+            return "", str(saved_data.name))
 
 func _track_data(title: String, id: String) -> Dictionary:
     var data: Dictionary = grid.to_track_data(title,id)
@@ -554,9 +722,12 @@ func _drive() -> void:
     if not loop_ok:
         _status("CLOSE ONE VALID LOOP TO DRIVE",false)
         return
-    if not _write_track(BUILT,"MY BUILT CIRCUIT","player_built_track"):
-        return
-    ProjectSettings.set_setting("nitro/selected_track",BUILT)
+    var path := saved_path
+    if path.is_empty() or _layout_state() != clean_layout or not FileAccess.file_exists(path) or FileAccess.get_sha256(path) != saved_hash:
+        path = BUILT
+        if not _write_track(path, str(saved_data.get("name", "MY BUILT CIRCUIT")), "player_built_track"):
+            return
+    ProjectSettings.set_setting("nitro/selected_track", path)
     get_tree().change_scene_to_file("res://scenes/race.tscn")
 
 func _back() -> void:
@@ -576,7 +747,7 @@ func _save_draft() -> void:
     var file := FileAccess.open(DRAFT,FileAccess.WRITE)
     if file != null:
         file.store_string(JSON.stringify({"version":1,"cols":grid.cols,"rows":grid.rows,
-            "tiles":tiles,"links":pairs,"world_seed":world_seed}))
+            "tiles":tiles,"links":pairs,"world_seed":world_seed,"saved_path":saved_path,"saved_hash":saved_hash}))
         file.close()
 
 func _load_draft() -> void:
@@ -590,6 +761,13 @@ func _load_draft() -> void:
         grid.add_tile(Vector2i(int(t[0]),int(t[1])))
     for l in raw.get("links",[]):
         grid.link(Vector2i(int(l[0]),int(l[1])),Vector2i(int(l[2]),int(l[3])))
+    var path := str(raw.get("saved_path", ""))
+    var hash := str(raw.get("saved_hash", ""))
+    if STORE.owned_path(path) and not hash.is_empty() and FileAccess.file_exists(path) and FileAccess.get_sha256(path) == hash:
+        var draft := _layout_state()
+        if _load_project(path):
+            grid.restore(draft.links)
+            world_seed = draft.seed
 
 # ---------------------------------------------------------------- preview
 

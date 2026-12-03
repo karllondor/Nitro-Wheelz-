@@ -85,3 +85,35 @@ static func tool_icon(control: Button, icon_name: String, caption: String, layou
     control.add_theme_constant_override("icon_max_width", roundi(26 * float(layout.u)))
     control.tooltip_text = caption
     control.accessibility_name = caption
+
+
+## Symmetric edge cells keep both labels centered in the safe area.
+static func editor_header(parent: Control, rect: Rect2, layout: Dictionary, title_text: String,
+        back: Callable, help: Callable) -> Dictionary:
+    dock(parent, rect, layout, true)
+    var u: float = layout.u
+    var wing := minf(116.0 * u, rect.size.x * 0.23)
+    var back_button := button(parent, Rect2(rect.position, Vector2(wing, rect.size.y)),
+        layout, "BACK", back, "BACK")
+    var help_button := button(parent, Rect2(Vector2(rect.end.x - wing, rect.position.y), Vector2(wing, rect.size.y)),
+        layout, "HELP", help, "HELP")
+    NitroUiIcons.apply(back_button, "back", 20.0 * u, layout.z)
+    NitroUiIcons.apply(help_button, "help", 20.0 * u, layout.z)
+    var labels := UI.vbox(0.0, "Editor heading")
+    labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    labels.alignment = BoxContainer.ALIGNMENT_CENTER
+    var heading := UI.label(title_text, "NWSection", false, HORIZONTAL_ALIGNMENT_CENTER)
+    heading.name = "Editor title"
+    heading.add_theme_font_size_override("font_size", roundi(25.0 * u))
+    var name_label := UI.label("", "NWSmall", false, HORIZONTAL_ALIGNMENT_CENTER)
+    name_label.name = "Saved track name"
+    for label in [heading, name_label]:
+        label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        label.clip_text = true
+        label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        labels.add_child(label)
+    place(parent, labels, rect.grow_individual(-wing, 0, -wing, 0))
+    return {"title": heading, "name": name_label, "back": back_button, "help": help_button}
+
+static func editor_bottom(bounds: Rect2, layout: Dictionary) -> float:
+    return bounds.end.y - 10.0 * float(layout.u)
