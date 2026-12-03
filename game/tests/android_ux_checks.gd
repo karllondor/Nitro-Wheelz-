@@ -47,7 +47,7 @@ func _run() -> void:
     _check(boot != null and boot.has_method("show_page"),"the menu did not start")
     if failures.is_empty():
         await _exercise(boot)
-    var verdict := "PASS: Android UI rescue on device - DEVELOPER scrolls under a real swipe that starts on a button without pressing it, Android BACK returns to the menu without closing the game, one BACK on the main menu asks to press again (navigation ON, the app stays), BACK closes DELETE and RENAME cards without confirming, garage paint swatches shown"
+    var verdict := "PASS: Android real swipe and BACK, safe track dialogs, Garage paint, and portrait digital speed/RPM HUD"
     if not failures.is_empty():
         verdict = "FAIL: "+str(failures)
     print(verdict)
@@ -138,5 +138,15 @@ func _exercise(boot: Node) -> void:
     _check(row != null and (row.get_child_count() > 0 or (garage.find_child("Paint note",true,false) as Label).visible),
         "garage paint swatches missing")
     garage.queue_free()
+    var selected_track: Variant = ProjectSettings.get_setting("nitro/selected_track", "")
+    ProjectSettings.set_setting("nitro/selected_track", "res://tracks/benchmark_oval.json")
+    var race = load("res://scenes/race.tscn").instantiate()
+    get_tree().root.add_child(race)
+    await _shot("ux-race-hud")
+    var hud := race.hud as NitroRaceHUD
+    _check(hud != null and hud._digital_portrait and not hud._dial.visible and hud._rev_fraction() >= 0.0,
+        "Portrait Android must show the digital HUD and receive engine RPM")
+    race.queue_free()
+    ProjectSettings.set_setting("nitro/selected_track", selected_track)
     (boot as CanvasItem).visible = true
     boot.call("show_page","main")

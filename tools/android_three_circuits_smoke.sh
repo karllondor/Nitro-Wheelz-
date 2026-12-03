@@ -16,7 +16,7 @@ case "${NITRO_SMOKE:-circuits}" in
     uxrescue)
         # issue #65 / #59: real adb swipe + Android BACK on the menus, cards and garage (android_ux_checks.gd)
         case_name=uxrescue
-        shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage)
+        shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage ux-race-hud)
         ;;
     circuits)
         case_name=circuits
