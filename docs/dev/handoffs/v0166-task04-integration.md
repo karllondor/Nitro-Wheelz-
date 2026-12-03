@@ -1,6 +1,6 @@
 # Nitro Wheelz v0.1.66 · Task 04 unified QA candidate
 
-Codex Cloud, GPT-6 family. The exact serving variant and reasoning effort were unavailable. Pinned Godot 4.7.2 stable `ed1daf0bf`. Draft target is `qa-channel`; candidate branch is `integration/v0166-unified-qa`. [Task brief](https://github.com/karllondor/Nitro-Wheelz-/blob/249eca36794e77af8a591800c3b6528a5280ba67/docs/design/v0166-visual-polish/tasks/04-integration-qa.md) · [Task 04 claim](https://github.com/karllondor/Nitro-Wheelz-/issues/26#issuecomment-7387713501)
+Codex Cloud, GPT-6 family. The exact serving variant and reasoning effort were unavailable. Pinned Godot 4.7.2 stable `ed1daf0bf`. Integration [PR #108](https://github.com/karllondor/Nitro-Wheelz-/pull/108) targets `qa-channel`; candidate branch is `integration/v0166-unified-qa`. [Task brief](https://github.com/karllondor/Nitro-Wheelz-/blob/249eca36794e77af8a591800c3b6528a5280ba67/docs/design/v0166-visual-polish/tasks/04-integration-qa.md) · [Task 04 claim](https://github.com/karllondor/Nitro-Wheelz-/issues/26#issuecomment-7387713501)
 
 ## Integrated source
 
@@ -29,16 +29,24 @@ The last delivered QA APK was built from the verified QA base. The release job p
 
 The v0.1.66 / 66 stamp updates all version sources and advances the QA upgrade baseline. The Android channel IDs and certificate pin retain their existing values.
 
+## Home system BACK
+
+The original Android smoke log showed `BACK -> ui_cancel (boot/main)` just before the test lost its Boot instance. The same failure reproduced through the AndroidBack autoload on the stamped integrated tree. Home embeds a Garage preview. Its inherited cancel handler requested a new Boot scene before the parent could show the exit prompt. The fix excludes the preview from that handler. The standalone Garage retains its existing BACK path. The negative control and corrected Godot regression use the same input dispatcher.
+
+The Android fixture writes PASS only after every assertion has completed on the live scene. PR #108 runs the existing API 35/36 smoke checks against a signed runner-local build before any QA release. It downloads the previously delivered APK and uploads evidence only. [Before and after regression logs and integrated captures](v0166-task04/README.md)
+
 ## Regression status
 
 | Check | Result |
 | --- | --- |
 | Foundation and protected artwork | Local checks pass against both `origin/main` and `origin/qa-channel`. |
-| Full integrated Godot regression | In progress when this draft was prepared. |
+| Compute, UI, physics and LAN regression | The full pinned suite is attached to the exact [integration PR checks](https://github.com/karllondor/Nitro-Wheelz-/pull/108/checks). The focused Home BACK regression passed with the fix and failed without it. |
 | Integrated Android identity, Foundation, Godot, desktop exports and Linux runtime | See checks on the integration draft for the exact head. |
+| Native Linux and Windows exports | Both exported locally. Runtime and downloadable binaries are attached to [PR #108 checks](https://github.com/karllondor/Nitro-Wheelz-/pull/108/checks). |
+| Software captures | Home, Freestyle, Track Select cache and fallback, editors, portrait HUD and Touge bridge checked on llvmpipe. [Images](v0166-task04/README.md) |
 | Web | Skipped under the existing PR workflow. |
 | v0.1.65 Android emulator replay | Both API 35 and 36 passed in-place installation, six byte-for-byte save comparisons through launch, and real-input Developer scrolling. The original debug fixture failed on a freed Boot instance. The independent normal-launch replay failed to see the first Home BACK prompt on both APIs. Owner handset BACK passed. |
-| v0.1.66 signed upgrade and real system BACK/scroll | NOT RUN pending candidate emulator verification. |
+| v0.1.66 signed upgrade and real system BACK/scroll | The [integration Android job](https://github.com/karllondor/Nitro-Wheelz-/pull/108/checks) records the per-API preflight results. The release check uses the signed APK from the QA merge. |
 | Physical Android and hardware GPU, physical controller, Windows runtime, two-device LAN | NOT RUN. |
 
 ## Owner acceptance checklist
