@@ -1,3 +1,7 @@
+# v0.1.66 unified QA candidate
+
+The QA integration combines the accepted design system, menus and editors, and local shadows and portrait HUD. [Exact source commits, regression evidence and release gates](docs/dev/handoffs/v0166-task04-integration.md).
+
 ## v0.1.66 Task 02A · Menus and editors
 
 Task 02A uses the accepted shared controls for Home, Freestyle, Track Select and the four editor stages. The task-specific handoff records screenshot, test and thumbnail evidence. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
