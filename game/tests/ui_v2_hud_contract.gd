@@ -49,6 +49,10 @@ func run() -> void:
                 verify(lap_bar.size.y >= m.header.size.y*0.05 and lap_bar.position.y > m.bank_bar.end.y,"lap and bank bar separation")
                 verify(m.total.end.y <= m.stars.position.y and m.stars.end.y <= m.bank_bar.position.y,"bank header collisions")
                 if OS.get_cmdline_user_args().has("--digital-meter"):
+                    var meter: Rect2 = m.digital_meter
+                    var old_y: float = m.coach_dial_centre.y-safe.size.x*0.067
+                    verify(meter.position.y > old_y,"digital meter must be lower")
+                    verify(is_equal_approx(hud._digital_angle_rect(meter).size.x,safe.size.x*0.22),"preserve angle text width")
                     verify(Rect2(m.speed) == Rect2(m.digital_meter) and is_equal_approx(m.speed.size.x,safe.size.x*0.35) and is_equal_approx(m.speed.size.y,safe.size.x*0.134) and is_equal_approx(m.speed.position.x,safe.position.x),"digital strip dimensions and safe left edge")
                 else:
                     verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
