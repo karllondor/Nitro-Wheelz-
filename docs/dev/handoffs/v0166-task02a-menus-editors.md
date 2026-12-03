@@ -46,6 +46,7 @@ These readings are from Linux X11 with Mesa llvmpipe, with static memory sampled
 | Desktop menu geometry and portrait text/controls | PASS in existing 8,042-control test and desktop layout suite |
 | Simulated asymmetrical phone insets | PASS for shared header and file cells at 720 × 1280, 1080 × 1920, 1080 × 2400 and 1440 × 3200 |
 | Software-rendered screenshot inspection | PASS for captured views. Some native capture processes report resources still in use during shutdown after writing the frames. |
+| Exported Linux Freestyle OCR | The first run failed at the old time-selector coordinates. The test now anchors on the TIME OF DAY heading and reads GOLDEN HOUR in that panel. The old crop misses the label and the new crop finds it on the captured desktop frame. |
 | Physical Android, hardware GPU, physical gamepad, Windows playback and signed upgrade | NOT RUN |
 | Foundation, pinned Godot, Android export, Linux/Windows build and exported Linux runtime on the PR | See exact-head checks on the draft PR |
 
