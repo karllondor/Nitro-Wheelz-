@@ -1,0 +1,598 @@
+{
+  "version": "NW-ICON-REF-1.0",
+  "base": "ce52eaf731a85e5511ee482bdd9322af03cee2d7",
+  "canvas": "24x24",
+  "intrinsic_px": 96,
+  "stroke": "1.65–1.7 for outline; optical exception pause",
+  "paint": "#f8f9fc",
+  "monochrome": true,
+  "aliases": {
+    "flag": "start-flag",
+    "people": "multiplayer",
+    "wrench": "tools",
+    "gear": "settings",
+    "cone": "park",
+    "star": "star-filled",
+    "star_outline": "star",
+    "chevron_right": "chevron-right",
+    "chevron_down": "chevron-down",
+    "sun": "day",
+    "clear": "trash",
+    "code": "terminal",
+    "refresh": "restart",
+    "help_icon": "help"
+  },
+  "icons": [
+    {
+      "name": "garage",
+      "file": "icons/garage.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/garage.svg",
+      "sha256": "ac03d8dbdeb01a085758f609a6dda59d0efe341b51319bb5a439a72733fe87b6"
+    },
+    {
+      "name": "start-flag",
+      "file": "icons/start-flag.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/start-flag.svg",
+      "sha256": "a7333ed402bbbba719e554466a1ac7cbe28ab1a4cbcc384aa66d5fa73019c7ac"
+    },
+    {
+      "name": "settings",
+      "file": "icons/settings.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/settings.svg",
+      "sha256": "64eb4963497293c0a593b69b7a35bd4eff1b2f42aca4b74380170c7386b92706"
+    },
+    {
+      "name": "builder",
+      "file": "icons/builder.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/builder.svg",
+      "sha256": "31048b49eb37218c0a4b42835ea2d9223fc94e5cd7c4e51cf0f2c0f5808ed8fc"
+    },
+    {
+      "name": "multiplayer",
+      "file": "icons/multiplayer.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/multiplayer.svg",
+      "sha256": "e61c2e21c88f4f1f77223f6c277df00b44f0edb3fe1ec6cf46bb456588f89013"
+    },
+    {
+      "name": "park",
+      "file": "icons/park.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/park.svg",
+      "sha256": "2ae35dc76f29da613c40e6cc7bd69898068c9bb75eb19d1ccd3a4759b398d6ed"
+    },
+    {
+      "name": "tracks",
+      "file": "icons/tracks.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/tracks.svg",
+      "sha256": "8bbfb14346a6173b520e470cbaa588d99edb5c80f28713baf7a4568726604cb8"
+    },
+    {
+      "name": "terminal",
+      "file": "icons/terminal.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/code.svg",
+      "sha256": "7e576b1e2fbddb9937d1f79709cd4fa796e7c33042200dc83b33e2a1cb99021e"
+    },
+    {
+      "name": "diagnostics",
+      "file": "icons/diagnostics.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/diagnostics.svg",
+      "sha256": "8d993e4f0e4411e61a869606d83538306fd998da453f7b2a2eb62661d59fc3fa"
+    },
+    {
+      "name": "graphics",
+      "file": "icons/graphics.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/graphics.svg",
+      "sha256": "6fa4038cd42087e4efa8c7c66651589d128d87633196f6c6278acb16735822a8"
+    },
+    {
+      "name": "tools",
+      "file": "icons/tools.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/tools.svg",
+      "sha256": "f1c722434373e57b93a1829730aad5c8170eb564dcaae6cb1715265b08502612"
+    },
+    {
+      "name": "vehicle",
+      "file": "icons/vehicle.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/vehicle.svg",
+      "sha256": "bfe59852f63dec150bdb953312f475714ae6922b383d0a8da4daaebc5647d211"
+    },
+    {
+      "name": "back",
+      "file": "icons/back.svg",
+      "source": "new",
+      "sha256": "75a8cf5f918ef1fa10c0d8cdd18edcc0da596db556dedba5bdcc29f6327ae065"
+    },
+    {
+      "name": "forward",
+      "file": "icons/forward.svg",
+      "source": "new",
+      "sha256": "9b2f41f96d26c4f9508502ebaff56466df6befe023ae28466825066df47f5db9"
+    },
+    {
+      "name": "chevron-down",
+      "file": "icons/chevron-down.svg",
+      "source": "new",
+      "sha256": "94ae140292c9d748bf06602eba955d376df2d033ff332c41b6beb06599e07c45"
+    },
+    {
+      "name": "chevron-right",
+      "file": "icons/chevron-right.svg",
+      "source": "new",
+      "sha256": "065a0b1de159c1df802dc829809ce542338411febc0cf54a76a4917742a55d5e"
+    },
+    {
+      "name": "play",
+      "file": "icons/play.svg",
+      "source": "new",
+      "sha256": "950a740410b495173630eba6f64d50e72814df69993aebdbda7adfa8bbe77f02"
+    },
+    {
+      "name": "pause",
+      "file": "icons/pause.svg",
+      "source": "new",
+      "sha256": "3b216c6a12c4bffbd609a1f18d97289835be680d33ab162cd6f7d299e7107ad0"
+    },
+    {
+      "name": "restart",
+      "file": "icons/restart.svg",
+      "source": "new",
+      "sha256": "9c03b076115f28f7d43b852c605a2270ffb7e10bd26dc3fc3ba4de786874d69f"
+    },
+    {
+      "name": "edit",
+      "file": "icons/edit.svg",
+      "source": "new",
+      "sha256": "6524ec17375ab6fee01c6ea9d5d70441444fb8a48dae24c7f55cf71c9dc89357"
+    },
+    {
+      "name": "rename",
+      "file": "icons/rename.svg",
+      "source": "new",
+      "sha256": "985eed76a8c42cf78d20590bfa8781509f853782d5c745f02e60342345fb9834"
+    },
+    {
+      "name": "close",
+      "file": "icons/close.svg",
+      "source": "new",
+      "sha256": "b9f5ae13153616a2f49db158c53ec741ead8d30f2ef668adc01088a4cd8a2f40"
+    },
+    {
+      "name": "check",
+      "file": "icons/check.svg",
+      "source": "new",
+      "sha256": "9d0d7ab4f84d96fa3296b916daa24cee7bf9a4169e7067fba90da566b3dd0084"
+    },
+    {
+      "name": "star",
+      "file": "icons/star.svg",
+      "source": "new",
+      "sha256": "9af01b64290786f97d1a2e36b24b0df9a22ba5b28f4a31c6d92a05a37c7384d2"
+    },
+    {
+      "name": "camera",
+      "file": "icons/camera.svg",
+      "source": "new",
+      "sha256": "25ad41c32744b9da49c56a1150668ec6ad89b78b47ed4fae7336e1320d4eb2bc"
+    },
+    {
+      "name": "bolt",
+      "file": "icons/bolt.svg",
+      "source": "new",
+      "sha256": "3eb2c3a36c40446319c887739fb5882d58c1c4162b1bdf714c2dca77ed402082"
+    },
+    {
+      "name": "car",
+      "file": "icons/car.svg",
+      "source": "new",
+      "sha256": "53b2bfd29782b2b0937cd86ed78e51c98f5fecddcfab5bbd86668ede9c537930"
+    },
+    {
+      "name": "drift",
+      "file": "icons/drift.svg",
+      "source": "new",
+      "sha256": "7ae0fc18a55eb7164636dab79de327064a53b459c3614d0054c7ef6b7d57e1e4"
+    },
+    {
+      "name": "trophy",
+      "file": "icons/trophy.svg",
+      "source": "new",
+      "sha256": "89dc5ffcdcce9c5574c85b56f9e1da4fd2ca9cd63b1539743994fcf98d2bf346"
+    },
+    {
+      "name": "timer",
+      "file": "icons/timer.svg",
+      "source": "new",
+      "sha256": "3240fa2e9fcedb62faa8e474de223115c7a6314d84170a146651042c61fc2318"
+    },
+    {
+      "name": "user",
+      "file": "icons/user.svg",
+      "source": "new",
+      "sha256": "897b9e412df25427e8b5525aab7f9241ca98ee45b8a3120805f57510172bac15"
+    },
+    {
+      "name": "trash",
+      "file": "icons/trash.svg",
+      "source": "new",
+      "sha256": "2116a7922a81e5fa21ae4ddfa2eb2c6b730c2a07e22514c4b40d7c6157b482b7"
+    },
+    {
+      "name": "plus",
+      "file": "icons/plus.svg",
+      "source": "new",
+      "sha256": "bae31e1525da131299943c4a3032462c47a1b94677556706892c43cc28fcf1d2"
+    },
+    {
+      "name": "minus",
+      "file": "icons/minus.svg",
+      "source": "new",
+      "sha256": "c848653cb9307f9d0143ce4df0ef6de0c4d8fe85757082bfc76ac36211e7f72b"
+    },
+    {
+      "name": "lan",
+      "file": "icons/lan.svg",
+      "source": "new",
+      "sha256": "67ea273755946fb24bf234d7216963deb81a76538c9a0e83462bbf7598a381ad"
+    },
+    {
+      "name": "paint",
+      "file": "icons/paint.svg",
+      "source": "new",
+      "sha256": "9b13122e2bf3a56176d9a94d2be6eb8fc4c71330226fabce27453b737e180f4c"
+    },
+    {
+      "name": "wheel",
+      "file": "icons/wheel.svg",
+      "source": "new",
+      "sha256": "7c3809e4a99926919cc581364ba706fa8929cfc77caa5ef585601eb8fdbb8e72"
+    },
+    {
+      "name": "stats",
+      "file": "icons/stats.svg",
+      "source": "new",
+      "sha256": "686997f2cce5b657aba80899eef18d2fd38fea80e2c518d3d9454278910717d8"
+    },
+    {
+      "name": "weight",
+      "file": "icons/weight.svg",
+      "source": "new",
+      "sha256": "30adec1dab8df8da1c8d79c778c7c2f442fb198a98408fa39d7e3f264d591c1b"
+    },
+    {
+      "name": "info",
+      "file": "icons/info.svg",
+      "source": "new",
+      "sha256": "ba94f7998aba2e62efc1d66c48bfd3885c8efff0906ca95370eb0b56de465f5d"
+    },
+    {
+      "name": "help",
+      "file": "icons/help.svg",
+      "source": "new",
+      "sha256": "4ce28d1188a4042de0e74b99dbce42970f73f77036f6e6a9782bc05a89c32ebb"
+    },
+    {
+      "name": "lock",
+      "file": "icons/lock.svg",
+      "source": "new",
+      "sha256": "d3e25b1699283d2bc1658933ffdcdc992553be21086b6ac56ccd170067211168"
+    },
+    {
+      "name": "exit",
+      "file": "icons/exit.svg",
+      "source": "new",
+      "sha256": "3effe017cb249d2b7dc3e0aa704fa31fed479d9e2e2d989006db2e239b82cd4a"
+    },
+    {
+      "name": "loop",
+      "file": "icons/loop.svg",
+      "source": "new",
+      "sha256": "d820d95579e03a038c620f68ae9c80bda0ed65b0c265ced8aea9ffa2dfd1a340"
+    },
+    {
+      "name": "route",
+      "file": "icons/route.svg",
+      "source": "new",
+      "sha256": "371dc7e9cef3a226686c25d8e782665203d87912b5a6a984ae5889ecc93d2583"
+    },
+    {
+      "name": "lights",
+      "file": "icons/lights.svg",
+      "source": "new",
+      "sha256": "95179e21a88f803faeee9bd9c213cfa565a9a22f7c7ddbf0a2cf84ac7558d50f"
+    },
+    {
+      "name": "speaker",
+      "file": "icons/speaker.svg",
+      "source": "new",
+      "sha256": "a32845e80b254fe008ad4846f9744fa31145ee3a8307732236b4af499a8ea0b5"
+    },
+    {
+      "name": "mute",
+      "file": "icons/mute.svg",
+      "source": "new",
+      "sha256": "6e3c0546ff598e70b62f7d009ab51bb3d71237b49911edab412bf25b6cd340e9"
+    },
+    {
+      "name": "monitor",
+      "file": "icons/monitor.svg",
+      "source": "new",
+      "sha256": "4a8553fef84b1b8e10359c0cad7903926425dc7c06f6458a537fea3afbdf3d70"
+    },
+    {
+      "name": "new",
+      "file": "icons/new.svg",
+      "source": "new",
+      "sha256": "94e78cb3c11402c1ede89a1c01ccf62d40f61a407e077b0044fc6a4b0cde3dd1"
+    },
+    {
+      "name": "undo",
+      "file": "icons/undo.svg",
+      "source": "new",
+      "sha256": "d622981d86801dcde3c883eb0ee1b3402df725ad94021cbcf1b7faa01be8cb6b"
+    },
+    {
+      "name": "redo",
+      "file": "icons/redo.svg",
+      "source": "new",
+      "sha256": "ec8b214e618863ccc70b58ab4b3550abb91abafae797437fd30639e2993fd99a"
+    },
+    {
+      "name": "node-add",
+      "file": "icons/node-add.svg",
+      "source": "new",
+      "sha256": "064fcc7d5c929a0bdaa8a255686b1ed81d35f428a33c898146bb9a4ad08e1797"
+    },
+    {
+      "name": "node-remove",
+      "file": "icons/node-remove.svg",
+      "source": "new",
+      "sha256": "058d88ed09ed8c96f837c9cce0253f58a2fbd8f6235578655637b43310e7aba4"
+    },
+    {
+      "name": "fit",
+      "file": "icons/fit.svg",
+      "source": "new",
+      "sha256": "eb995665b2497b4c52f721a81b4a676c20c6ad7bafa5c8268d660a57acbf3a6b"
+    },
+    {
+      "name": "pan",
+      "file": "icons/pan.svg",
+      "source": "new",
+      "sha256": "6705f5729f13270feaeb59cc66338bfdb814b89bee17424534dbea25f9495f1e"
+    },
+    {
+      "name": "dawn",
+      "file": "icons/dawn.svg",
+      "source": "new",
+      "sha256": "c448f5068879ae91af29984c3ce596ddcc5486969ec1804546dfc7603dbf16e4"
+    },
+    {
+      "name": "day",
+      "file": "icons/day.svg",
+      "source": "new",
+      "sha256": "ce5ef2a5b674b5ca92fd32642e953cbf9ee066f77e16751e24d85a583a0edc79"
+    },
+    {
+      "name": "golden-hour",
+      "file": "icons/golden-hour.svg",
+      "source": "new",
+      "sha256": "7734fed70d79b3eb6b39bc52af7f3b76550b3669c1cc052cecbb241f39e15711"
+    },
+    {
+      "name": "night",
+      "file": "icons/night.svg",
+      "source": "new",
+      "sha256": "1a9b41c503f6a62e9ad4e5c28dfab56864d977e03bd0a14092a9835d9814171f"
+    },
+    {
+      "name": "open",
+      "file": "icons/open.svg",
+      "source": "new",
+      "sha256": "2237fce3fb6ba64f6614f7bd068a314388db5b7db72af4dea9691bd263f4cebc"
+    },
+    {
+      "name": "save",
+      "file": "icons/save.svg",
+      "source": "new",
+      "sha256": "bdd654debb70cad80c59b5ca7daa102e55bd7787019fbb7442689714e3eca6e0"
+    },
+    {
+      "name": "save-as",
+      "file": "icons/save-as.svg",
+      "source": "new",
+      "sha256": "4d387cb7187d9880fc19c968c9a2425843b657c6706acee3c48abf27299ed372"
+    },
+    {
+      "name": "generate",
+      "file": "icons/generate.svg",
+      "source": "new",
+      "sha256": "2502f5e2431c1dbf0503a89c0f40c11077c8576597e3b1d6ce3686b598dd41d7"
+    },
+    {
+      "name": "draw",
+      "file": "icons/draw.svg",
+      "source": "new",
+      "sha256": "d378b43fc80e3c813086987a2c0ba98689527ca273addc7ce6a141c805e7c34c"
+    },
+    {
+      "name": "erase",
+      "file": "icons/erase.svg",
+      "source": "new",
+      "sha256": "3cab1e37bda07738163a5fe94f189c06facf0e6f6a853f92bbf3824935468c42"
+    },
+    {
+      "name": "reverse",
+      "file": "icons/reverse.svg",
+      "source": "new",
+      "sha256": "0600cbb2fc69323f96dc9a2f28c0343e97e9e147850ed3058de1563b63b7df66"
+    },
+    {
+      "name": "auto-smooth",
+      "file": "icons/auto-smooth.svg",
+      "source": "new",
+      "sha256": "e6abfff97d9a1da497daea51a6865a63ba641905122824b0b0e3fac3115fcc29"
+    },
+    {
+      "name": "terrain",
+      "file": "icons/terrain.svg",
+      "source": "new",
+      "sha256": "4417e722b55f1feae3dee53e57ecb04d38292ba1d0772fe5bd502098c1d7af3e"
+    },
+    {
+      "name": "tiles",
+      "file": "icons/tiles.svg",
+      "source": "new",
+      "sha256": "a4f5a3f11165f3709b91b38762e8e2143c45abd193d362faf5d9c598a0c2794d"
+    },
+    {
+      "name": "nodes",
+      "file": "icons/nodes.svg",
+      "source": "new",
+      "sha256": "ed141dd088f05a5c39e8643a8947e19886dc5e09095dba71fe3b7638c6bfa60b"
+    },
+    {
+      "name": "skin",
+      "file": "icons/skin.svg",
+      "source": "new",
+      "sha256": "632ac2c381e3607a879653e810ae5d7eee6632a024606497dc2b50c8ab4a0c8e"
+    },
+    {
+      "name": "hair",
+      "file": "icons/hair.svg",
+      "source": "new",
+      "sha256": "e73c6c5d8082973f42b2fe5a7c2f03226ebf853364ebf1c9f59a2dd864dbcbf4"
+    },
+    {
+      "name": "shirt",
+      "file": "icons/shirt.svg",
+      "source": "new",
+      "sha256": "16772de3507bc2ebb655b2570ed04ed2f6b6779119f38a2d7696371a7796ffdc"
+    },
+    {
+      "name": "style",
+      "file": "icons/style.svg",
+      "source": "new",
+      "sha256": "6f46f6e88a82aa1143168b113f8940b098c0991cffbdc0f87da22a337638b5cd"
+    },
+    {
+      "name": "visibility",
+      "file": "icons/visibility.svg",
+      "source": "new",
+      "sha256": "208ac70b48b91b8cd3199fef2455b34f7f8ed29405c02287e7bb5c7f0ed421f7"
+    },
+    {
+      "name": "zoom-in",
+      "file": "icons/zoom-in.svg",
+      "source": "new",
+      "sha256": "a482122306d4517c40e896b21376117060f10cf45a935595cea20af1a5653442"
+    },
+    {
+      "name": "zoom-out",
+      "file": "icons/zoom-out.svg",
+      "source": "new",
+      "sha256": "9449336770268f7e0db19f2ff04581f6e5187b177045a74863cf7a527c086b7b"
+    },
+    {
+      "name": "warning",
+      "file": "icons/warning.svg",
+      "source": "new",
+      "sha256": "f62540ac352413d9053cd3a853ddb83c7f1ffeefc3f72ffcc3e888148b6c7f00"
+    },
+    {
+      "name": "filter",
+      "file": "icons/filter.svg",
+      "source": "new",
+      "sha256": "b39bd592095363a7599c86d2bd1d4863e7f5940726e4a235820acb47c4f07f19"
+    },
+    {
+      "name": "controller",
+      "file": "icons/controller.svg",
+      "source": "new",
+      "sha256": "34c1d440933efa097885f5f58861d4bc6153496f30b2dcfe19e4a77b6c8b54b9"
+    },
+    {
+      "name": "rank",
+      "file": "icons/rank.svg",
+      "source": "new",
+      "sha256": "5c735412504e5c93292f911b1d943f46e70dbb545ecc7838a23dfad1a99d02c4"
+    },
+    {
+      "name": "leader",
+      "file": "icons/leader.svg",
+      "source": "new",
+      "sha256": "1cbb80a8e3ec3219d31339c4967f87349a6ac0ac02ff66ad3d0873371adf32ff"
+    },
+    {
+      "name": "ready",
+      "file": "icons/ready.svg",
+      "source": "new",
+      "sha256": "d21b20dbe21279b009c51a12a1d99c24b4c0c7abbfa1ff4790232bd7f8123c93"
+    },
+    {
+      "name": "image",
+      "file": "icons/image.svg",
+      "source": "new",
+      "sha256": "c2880e62d8b5a1063b5c368a98220e746ff95454ebfc4841aea6a8931682ddce"
+    },
+    {
+      "name": "folder",
+      "file": "icons/folder.svg",
+      "source": "new",
+      "sha256": "22b757523993309435d9a35a198799f08af4cfc40edea1ca899215fc1b1641a5"
+    },
+    {
+      "name": "reset",
+      "file": "icons/reset.svg",
+      "source": "new",
+      "sha256": "652f4978b2a2c68c609ea1630f35d7ba807092a6e135251933aaba007662db0b"
+    },
+    {
+      "name": "copy",
+      "file": "icons/copy.svg",
+      "source": "new",
+      "sha256": "453c7891a806c912b5847b9954596884a9a2063cb2698a8ad8afc47acba09425"
+    },
+    {
+      "name": "search",
+      "file": "icons/search.svg",
+      "source": "new",
+      "sha256": "f851ab6ac3c14f98732a906d572046b88bc590b10d3e226de629cef714a4dfc3"
+    },
+    {
+      "name": "grid",
+      "file": "icons/grid.svg",
+      "source": "new",
+      "sha256": "2af40a3af1773ccb4a398b63e6bbb48bd99d1e165e23926a59d4ea4caba3cef8"
+    },
+    {
+      "name": "details",
+      "file": "icons/details.svg",
+      "source": "new",
+      "sha256": "ccdc4a352315ce71ba8287b5aef109108ae85422af0119882719152b568124f9"
+    },
+    {
+      "name": "map",
+      "file": "icons/map.svg",
+      "source": "new",
+      "sha256": "3e481358f9638ecb717eb9843b667a05239cd637d44de6d4a0358a1acf7d8a4b"
+    },
+    {
+      "name": "star-filled",
+      "file": "icons/star-filled.svg",
+      "source": "new",
+      "sha256": "5bf42e4477c273cb27fad08f3caef915ede91ebec8bd47028a04916f658be303"
+    }
+  ],
+  "reference_commit": "249eca36794e77af8a591800c3b6528a5280ba67"
+}

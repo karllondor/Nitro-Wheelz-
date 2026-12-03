@@ -313,7 +313,7 @@ func _menu_write_failure() -> void:
     _check(stage_error == OK, "block render profile writes in the menu test")
     (menu.find_child("Render profile LOW", true, false) as Button).pressed.emit()
     var selected := menu.find_child("Render profile HIGH", true, false) as Button
-    _check(selected.theme_type_variation == "NWSelected" and menu.status_label.text.contains("could not be saved"),
+    _check(selected.theme_type_variation == "NWSegmentOn" and menu.status_label.text.contains("could not be saved"),
         "Settings restores and displays the saved profile when a write fails")
     (menu.find_child("DEVELOPER", true, false) as Button).pressed.emit()
     (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()

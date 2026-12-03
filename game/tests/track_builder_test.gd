@@ -147,7 +147,7 @@ func _run() -> void:
     # v0.1.23 layout: all eight actions, two bottom rows, compact bar, FIT.
     var layout := preload("res://scripts/ui/v2/creative/workspace.gd").editor_layout(scene.get_viewport())
     var safe := preload("res://scripts/ui/v2/creative/workspace.gd").edit_bounds(layout)
-    var names: Array = ["DRAW","ERASE","↶ UNDO","CLEAR","GENERATE","SAVE","DRIVE","BACK"]
+    var names: Array = ["DRAW","ERASE","UNDO","CLEAR","GENERATE","SAVE","DRIVE","BACK"]
     var buttons: Dictionary = scene.get("buttons")
     var ys: Dictionary = {}
     for n in names:

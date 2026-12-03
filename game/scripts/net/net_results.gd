@@ -53,7 +53,6 @@ func show_round(active: NitroNetSession, track_name: String, replay: Callable, l
         cells.append(cell)
     restart = Button.new()
     restart.text = "RESTART RACE"
-    restart.theme_type_variation = "NWPrimary"
     restart.custom_minimum_size.y = float(L.target)
     restart.pressed.connect(replay)
     stack.add_child(restart)

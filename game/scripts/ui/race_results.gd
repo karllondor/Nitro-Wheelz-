@@ -291,7 +291,6 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
     button.position = rect.position
     button.size = rect.size
     button.add_theme_font_size_override("font_size",int(26.0*u*font_scale))
-    button.theme_type_variation = "NWPrimary" if primary else ""
     button.focus_mode = Control.FOCUS_ALL
     # owner polish: icon-led actions like the reference (RETRY / GARAGE); same captions, same callbacks
     var icon_name: String = "restart" if primary else ("edit" if label.begins_with("EDIT") else "garage")
@@ -357,14 +356,14 @@ func _draw_board() -> void:
     var lay: Dictionary = layout(s)
     var k: float = float(lay["k"])
     var u: float = float(lay["u"])
-    _title(Rect2(lay["title"]),k,u)
+    _title(Rect2(lay["title"]),k)
     _hero(Rect2(lay["hero"]),k,u)
     _laps(Rect2(lay["laps"]),k,u)
     _chips(Rect2(lay["chips"]),k,u)
     if data.has("event"):
         _event_summary(Rect2(lay["top"]),k,u)
     elif not bool(data.get("multiplayer",false)):
-        _top_runs(Rect2(lay["top"]),k,u)
+        _top_runs(Rect2(lay["top"]),k)
     var foot: String = "SAVED ON THIS DEVICE ONLY  •  STARS = DRIFT POINTS  •  v"+str(
         ProjectSettings.get_setting("application/config/version","?"))
     var diagnostic: bool = bool(data.get("diagnostic",false))
@@ -384,7 +383,7 @@ func _draw_board() -> void:
 ## Cinematic banner: the approved empty garage plate, the run's car (in-game model render with its own contact shadow
 ## and restrained reflection) standing on its floor, shades for legibility, then track / laps, the headline and the
 ## three-star strip (current three-star rules and tiers; nothing invented).
-func _title(r: Rect2, k: float, u: float) -> void:
+func _title(r: Rect2, k: float) -> void:
     var c: Control = canvas
     var event_run := data.has("event")
     if BACKDROP.plate() != null:
@@ -427,7 +426,7 @@ func _title(r: Rect2, k: float, u: float) -> void:
     STYLE.text(c,Vector2(x0,r.end.y-96.0*k),"STARS EARNED",22.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
     for i in range(3):
         var sc := Vector2(x0+40.0*k+float(i)*92.0*k,r.end.y-46.0*k)
-        STYLE.star(c,sc,34.0*k,i < stars,u)
+        _result_star(c, sc, 34.0 * k, i < stars)
     if not tiers.is_empty():
         var tier_txt: String = "  /  ".join(tiers.map(func(t): return _short_points(int(t))))
         STYLE.text(c,Vector2(x0+300.0*k,r.end.y-34.0*k),tier_txt+" PTS",20.0*k,STYLE.GOLD if stars > 0 else STYLE.DIM,
@@ -668,7 +667,7 @@ static func top_run_columns(width: float) -> Dictionary:
     return {"rank":22.0,"driver":x_driver,"driver_w":driver_w,"car":x_driver+driver_w+gap,"car_w":car_w,
         "stars":x_stars,"stars_w":stars_w,"time":x_time,"time_w":time_w,"points":x_points,"points_w":points_w}
 
-func _top_runs(r: Rect2, k: float, u: float) -> void:
+func _top_runs(r: Rect2, k: float) -> void:
     var c: Control = canvas
     var y: float = _section(r,"TOP RUNS","THIS TRACK  •  LOCAL  •  BY POINTS",k)
     var box := Rect2(r.position.x,y,r.size.x,r.end.y-y)
@@ -723,8 +722,13 @@ func _top_runs(r: Rect2, k: float, u: float) -> void:
             STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,float(lay["car_w"])*k,false)
         var n_st: int = int(run.get("stars",0))
         for si in range(3):
-            STYLE.star(c,Vector2(box.position.x+(float(lay["stars"])+12.0+30.0*si)*k,row.get_center().y),12.0*k,si < n_st,u*0.6)
+            _result_star(c, Vector2(box.position.x+(float(lay["stars"])+12.0+30.0*si)*k,row.get_center().y), 12.0*k, si < n_st)
         STYLE.text(c,Vector2(box.position.x+float(lay["time"])*k,ty),clock(float(run["seconds"])),24.0*k,
             STYLE.GOLD if mine else STYLE.MUTED,HORIZONTAL_ALIGNMENT_RIGHT,float(lay["time_w"])*k,mine)
         STYLE.text(c,Vector2(box.position.x+float(lay["points"])*k,ty),points(int(run["score"])),31.0*k,
             STYLE.GOLD if mine else STYLE.WHITE,HORIZONTAL_ALIGNMENT_RIGHT,float(lay["points_w"])*k,mine)
+
+func _result_star(item: CanvasItem, centre: Vector2, radius: float, filled: bool) -> void:
+    var extent := Vector2.ONE * radius
+    NitroUiIcons.draw(item, "star" if filled else "star_outline", Rect2(centre - extent, extent * 2.0),
+        STYLE.GOLD if filled else STYLE.DIM, STYLE.stretch_scale(get_viewport()))

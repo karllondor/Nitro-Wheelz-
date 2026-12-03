@@ -579,44 +579,6 @@ static func time_string(seconds: float) -> String:
 static func short_time(seconds: float) -> String:
     return "%d:%05.2f" % [int(seconds/60.0),fmod(seconds,60.0)]
 
-## Menu/garage/pause/editor buttons in the same visual language as the HUD.
-static func button_box(unit: float, state: String = "normal") -> StyleBoxFlat:
-    var box := StyleBoxFlat.new()
-    box.skew = Vector2(SKEW*0.6,0.0)
-    box.set_corner_radius_all(int(12.0*unit))
-    box.anti_aliasing = true
-    box.content_margin_left = 14.0*unit
-    box.content_margin_right = 14.0*unit
-    box.content_margin_top = 8.0*unit
-    box.content_margin_bottom = 8.0*unit
-    box.bg_color = NWTokens.GRAPHITE
-    box.border_color = NWTokens.BORDER
-    box.set_border_width_all(maxi(1, roundi(unit)))
-    match state:
-        "hover":
-            box.bg_color = NWTokens.GRAPHITE.lightened(0.08)
-        "focus":
-            box.draw_center = false
-            box.border_color = NWTokens.FOCUS
-            box.set_border_width_all(maxi(2, roundi(2.0 * unit)))
-        "selected", "pressed":
-            box.bg_color = NWTokens.SELECTED_MID
-            box.border_color = NWTokens.SELECTED_ACCENT
-        "disabled":
-            box.bg_color = NWTokens.DISABLED_FILL
-    return box
-
-static func style_button(button: Button, unit: float, selected: bool = false) -> void:
-    button.add_theme_stylebox_override("normal",button_box(unit,"selected" if selected else "normal"))
-    button.add_theme_stylebox_override("hover",button_box(unit,"hover"))
-    button.add_theme_stylebox_override("focus",button_box(unit,"focus"))
-    button.add_theme_stylebox_override("pressed",button_box(unit,"pressed"))
-    button.add_theme_font_override("font",BOLD)
-    button.add_theme_color_override("font_color",NWTokens.SELECTION if selected else WHITE)
-    button.add_theme_color_override("font_hover_color",WHITE)
-    button.add_theme_color_override("font_focus_color",NWTokens.SELECTION if selected else WHITE)
-    button.add_theme_color_override("font_pressed_color",Color(1.0,0.82,0.92))
-
 static func modal_box(unit: float) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = Color(0.035,0.035,0.05,0.985)
@@ -634,16 +596,9 @@ static func desktop_theme(unit: float) -> Theme:
     theme.default_font_size = maxi(11,int(15.0*unit))
     return theme
 
-## Theme for whole screens: Exo 2 italic everywhere and HUD-style buttons.
+## Existing legacy screen typography and modal surface, with the shared button family.
 static func screen_theme(unit: float) -> Theme:
-    var theme := Theme.new()
+    var theme := NWTheme.build(unit, false)
     theme.default_font = SEMI
-    for state in ["normal","hover","focus","pressed"]:
-        theme.set_stylebox(state,"Button",button_box(unit,state))
-    theme.set_font("font","Button",BOLD)
-    theme.set_color("font_color","Button",WHITE)
-    theme.set_color("font_hover_color","Button",WHITE)
-    theme.set_color("font_focus_color","Button",WHITE)
-    theme.set_color("font_pressed_color","Button",Color(1.0,0.82,0.92))
     theme.set_stylebox("panel","PanelContainer",modal_box(unit))
     return theme

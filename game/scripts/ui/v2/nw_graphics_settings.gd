@@ -19,7 +19,7 @@ static func build(content: VBoxContainer, L: Dictionary, refresh: Callable) -> v
     var trial: bool = sq >= int(e.TRIAL_BASE)
     var profile_base: int = int(e.TRIAL_BASE) - 5
     content.add_child(UI.label("RENDER PROFILE","NWCaps"))
-    content.add_child(_chips(range(profile_base, profile_base + 5), names, sq, L, refresh, "Render profile "))
+    content.add_child(_profiles(profile_base, names, sq, L, refresh))
     content.add_child(UI.label("AUTO picks HIGH on desktop, MEDIUM on Android / desktop browsers, LOW on phone browsers, and steps down on slow frames.", "NWSmall", true))
     content.add_child(UI.label("LEGACY RENDER PROFILES  •  ALTERNATIVES OF THE SAME SETTING","NWCaps"))
     if L.mobile:
@@ -54,6 +54,34 @@ static func _save(key: String, value: Variant, refresh: Callable) -> void:
     # Rebuild the controls from the actual values, including after a failed save.
     refresh.call("" if err == OK else "Graphics setting could not be saved (%s)." % error_string(err))
 
+## Equal integer widths within one row. Refit captions only when the available width changes.
+static func _profiles(first: int, names: Array, current: int, L: Dictionary, refresh: Callable) -> Control:
+    var u: float = L.u
+    var gap := maxi(2, roundi(6.0 * u))
+    var row := UI.hbox(gap, "Render profiles")
+    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    for idx in range(first, first + 5):
+        var b := UI.button(str(names[idx]), _save.bind("shadow_quality", idx, refresh), L, "", "", "Render profile " + str(names[idx]))
+        UI.set_selected(b, idx == current, "NWSegment")
+        b.clip_text = true
+        row.add_child(b)
+    var fit := func() -> void:
+        var width := floorf((row.size.x - gap * 4.0) / 5.0)
+        if width <= 0.0:
+            return
+        for child in row.get_children():
+            var b := child as Button
+            b.custom_minimum_size.x = width
+            var margins := b.get_theme_stylebox("normal").get_minimum_size().x
+            var font := b.get_theme_font("font")
+            var pixels := roundi((20.0 if L.mobile else 16.0) * u)
+            while pixels > 1 and font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > width - margins:
+                pixels -= 1
+            b.add_theme_font_size_override("font_size", pixels)
+    row.resized.connect(fit)
+    row.ready.connect(fit)
+    return row
+
 static func _chips(values: Array, names: Array, current: int, L: Dictionary, refresh: Callable, prefix: String) -> Control:
     var u: float = float(L.u)
     var grid := HFlowContainer.new()
@@ -63,7 +91,7 @@ static func _chips(values: Array, names: Array, current: int, L: Dictionary, ref
         var idx: int = int(v)
         var on: bool = idx == current
         var b: Button = UI.button(str(names[idx]), func():
-            _save("shadow_quality", idx, refresh), L, "NWSelected" if on else "", "check" if on else "", prefix + str(names[idx]))
+            _save("shadow_quality", idx, refresh), L, "NWSelected" if on else "", "", prefix + str(names[idx]))
         b.custom_minimum_size.x = 110.0 * u
         b.clip_text = false
         grid.add_child(b)

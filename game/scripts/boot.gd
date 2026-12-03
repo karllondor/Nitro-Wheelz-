@@ -292,6 +292,8 @@ func disarm_exit() -> void:
     _exit_armed_ms = -100000
 
 func show_page(which: String) -> void:
+    var previous := get_viewport().gui_get_focus_owner()
+    var hide_focus := previous == null or not previous.has_focus(true)
     _clear_page()
     page_name = which
     _apply_page_layout(which)
@@ -333,7 +335,7 @@ func show_page(which: String) -> void:
     if first == null:
         first = page.find_child("DRIVE",true,false) as Control
     if first != null:
-        first.grab_focus()
+        first.grab_focus(hide_focus)
     # the focus must not scroll a long page away from its top
     page_scroll.set_deferred("scroll_vertical",0)
 
@@ -379,15 +381,6 @@ const MAIN_ILLUSTRATIONS := [
     preload("res://assets/ui/v2/menu_art/builder.webp"),
     preload("res://assets/ui/v2/menu_art/tracks.webp"),
     preload("res://assets/ui/v2/menu_art/settings.webp"),
-]
-
-const MAIN_ICONS := [
-    preload("res://assets/ui/v2/menu_icons/start-flag.svg"),
-    preload("res://assets/ui/v2/menu_icons/park.svg"),
-    preload("res://assets/ui/v2/menu_icons/garage.svg"),
-    preload("res://assets/ui/v2/menu_icons/multiplayer.svg"),
-    preload("res://assets/ui/v2/menu_icons/builder.svg"),
-    preload("res://assets/ui/v2/menu_icons/settings.svg"),
 ]
 
 func _main_page() -> void:
@@ -479,8 +472,7 @@ func _add_main_navigation(parent: Container) -> void:
     var entries := _nav_items()
     for index in range(entries.size()):
         var item: Array = entries[index]
-        var button := UI.nav(item[0], "", item[1], L, item[2], item[3]) as NWNavButton
-        button.icon = MAIN_ICONS[index]
+        var button := UI.nav(item[0], item[4], item[1], L, item[2], item[3]) as NWNavButton
         button.illustration = MAIN_ILLUSTRATIONS[index]
         if not compact:
             button.custom_minimum_size.y = float(L.target)
@@ -489,15 +481,15 @@ func _add_main_navigation(parent: Container) -> void:
             button.ready.connect(UI.portrait_face.bind(button, L, 76.0 if button.primary else 72.0, 33.0 if button.primary else 27.0))
         parent.add_child(button)
 
-## Caption, action, primary and stable node name.
+## Caption, action, primary, stable node name and icon.
 func _nav_items() -> Array:
     return [
-        ["DRIFT NOW", show_page.bind("setup"), true, "DRIVE"],
-        ["DRIFT PARK", show_page.bind("park"), false, "PARK"],
-        ["GARAGE", _open_garage.bind("main"), false, "GARAGE"],
-        ["MULTIPLAYER", _go.bind("res://scenes/multiplayer_lobby.tscn"), false, "LOCAL MULTIPLAYER"],
-        ["TRACK BUILDER", show_page.bind("build"), false, "TRACK BUILDER"],
-        ["SETTINGS", show_page.bind("settings"), false, "SETTINGS"]]
+        ["DRIFT NOW", show_page.bind("setup"), true, "DRIVE", "start-flag"],
+        ["DRIFT PARK", show_page.bind("park"), false, "PARK", "park"],
+        ["GARAGE", _open_garage.bind("main"), false, "GARAGE", "garage"],
+        ["MULTIPLAYER", _go.bind("res://scenes/multiplayer_lobby.tscn"), false, "LOCAL MULTIPLAYER", "multiplayer"],
+        ["TRACK BUILDER", show_page.bind("build"), false, "TRACK BUILDER", "builder"],
+        ["SETTINGS", show_page.bind("settings"), false, "SETTINGS", "settings"]]
 
 func _stamp_label() -> Label:
     var l := UI.label(_stamp_text,"NWSmall")
@@ -642,7 +634,7 @@ func _drive_page() -> void:
         var rail := UI.vbox(12.0*u,"Track categories")
         rail.custom_minimum_size.x = 270.0*u
         row.add_child(rail)
-        rail.add_child(_category("CIRCUITS","%d" % TRACKS.size(),"flag",func(): _scroll_to("Section CIRCUITS"),true))
+        rail.add_child(_category("CIRCUITS","%d" % TRACKS.size(),"flag",func(): _scroll_to("Section CIRCUITS")))
         rail.add_child(_category("MY TRACKS","%d" % mine.size(),"tracks",func(): _scroll_to("Section MY TRACKS")))
         if not deleted.is_empty():
             var trash: Button = _category("TRACK TRASH","%d" % deleted.size(),"trash",func(): show_page("track_trash"))
@@ -712,8 +704,8 @@ func _drive_page() -> void:
     var back: Button = _small("◀  BACK",_leave_track_list)
     back.name = "Back"
 
-func _category(title: String, sub: String, icon_name: String, action: Callable, on: bool = false) -> Button:
-    var b: Button = UI.button(title,action,L,"NWSelected" if on else "",icon_name,"Category "+title)
+func _category(title: String, sub: String, icon_name: String, action: Callable) -> Button:
+    var b: Button = UI.button(title,action,L,"",icon_name,"Category "+title)
     # the caption stays the exact title (tests and screen readers); the count is a small label inside the tile
     b.alignment = HORIZONTAL_ALIGNMENT_LEFT
     b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -993,7 +985,7 @@ func _move(node: Control, parent: Node) -> Control:
 func _build_page() -> void:
     _title("TRACK BUILDER")
     _big("MY TRACKS  •  MANAGE TRACKS", _open_track_list.bind("build")).name = "Manage tracks"
-    _big("TERRAIN BUILDER\nCOUNTRY • LANDSCAPE • ROAD",func(): _go("res://scenes/terrain_builder.tscn"),true).name = "Terrain builder"
+    _big("TERRAIN BUILDER\nCOUNTRY • LANDSCAPE • ROAD",func(): _go("res://scenes/terrain_builder.tscn")).name = "Terrain builder"
     _big("BUILD • 3D TILES\nTAP TO LAY ROAD",func(): _go("res://scenes/track_builder.tscn")).name = "Builder 3D"
     _big("EDIT NODES\nSHAPE ANY CIRCUIT",func():
         ProjectSettings.set_setting("nitro/editor_open_latest",true)
@@ -1255,7 +1247,6 @@ func _setup_page() -> void:
     side.add_child(lp)
     var selector := LIGHTING_SELECTOR.new()
     selector.name = "Time of day"
-    selector.v2 = true
     UI.body(lp).add_child(selector)
     selector.configure(TIME.LABELS, TIME.selected(), TIME.select, ui_unit*(1.0 if compact else 1.5), true)
     _small("◀  BACK",func(): show_page("main")).name = "Back"
@@ -1281,7 +1272,7 @@ func _park_page() -> void:
     var total: int = PARK_TUTORIAL.LESSONS.size()
     var done: int = PARK_PROGRESS.completed().size()
     var label: String = "START TUTORIAL" if done == 0 else ("CONTINUE TUTORIAL  %d / %d" % [mini(done,total),total])
-    var tut: Button = _big(label,_start_park.bind("tutorial"),true)
+    var tut: Button = _big(label,_start_park.bind("tutorial"))
     tut.name = "Park tutorial"
     if done > 0:
         _big("RESTART TUTORIAL",func(): ProjectSettings.set_setting("nitro/park_reset",true); _start_park("tutorial")).name = "Park tutorial restart"
@@ -1297,6 +1288,8 @@ func _start_park(mode: String) -> void:
 
 ## PLAYER CARD (sprint-01 profile concept, real data only): avatar + editable name + look, total three-star count,
 ## tracks driven with best points / time / stars / runs (tap = drive it again), and a LEADERBOARD per track.
+static var _last_avatar_category := ""
+
 func _profile_page() -> void:
     _title("PLAYER CARD","LOCAL PROFILE  •  THIS DEVICE")
     var u: float = ui_unit
@@ -1352,7 +1345,9 @@ func _profile_page() -> void:
     look.add_theme_constant_override("v_separation",int(8*u))
     cb.add_child(look)
     for part in [["skin","SKIN"],["hair","HAIR"],["style","STYLE"],["shirt","T-SHIRT"]]:
-        var lb: Button = UI.button(str(part[1]),func(): _update_avatar(av, str(part[0])),L,"NWGhost","","Look "+str(part[0]))
+        var category := str(part[0])
+        var variation := "NWTabOn" if category == _last_avatar_category else "NWTab"
+        var lb: Button = UI.button(str(part[1]), _edit_category.bind(av, look, category), L, variation, "", "Look " + category)
         lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         look.add_child(lb)
     var lbb: Button = UI.button("LEADERBOARDS",func(): show_page("records"),L,"","trophy","Leaderboards")
@@ -1400,6 +1395,12 @@ func _profile_page() -> void:
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
         line.add_child(rb)
     _small("◀  BACK",_leave_player_card).name = "Back"
+
+func _edit_category(preview: NitroAvatar, choices: Control, category: String) -> void:
+    _update_avatar(preview, category)
+    _last_avatar_category = category
+    for child in choices.get_children():
+        UI.set_selected(child as Button, child.name == "Look " + category, "NWTab")
 
 func _update_avatar(preview: NitroAvatar, part: String) -> void:
     var look: Dictionary = PROFILE.cycle_avatar(part)
@@ -1486,7 +1487,7 @@ func _records_page() -> void:
         body.add_child(UI.spacer())
         body.add_child(UI.label("Points first; a faster time breaks ties. Multiplayer results are not stored. Historical runs without a driver or car show UNKNOWN.","NWSmall",true))
         if chosen_path != "":
-            var go: Button = UI.button("DRIVE THIS TRACK",_pick_track.bind(chosen_path),L,"NWPrimary","flag","Records drive")
+            var go: Button = UI.button("DRIVE THIS TRACK",_pick_track.bind(chosen_path),L,"","flag","Records drive")
             body.add_child(go)
     _small("◀  BACK",func(): show_page("profile")).name = "Back"
 
@@ -1526,7 +1527,7 @@ func _welcome_page() -> void:
     hint.add_theme_font_size_override("font_size",int(15*ui_unit))
     hint.add_theme_color_override("font_color",STYLE.DIM)
     page.add_child(hint)
-    var go: Button = _big("CONTINUE",func(): _confirm_welcome(input),true)
+    var go: Button = _big("CONTINUE",func(): _confirm_welcome(input))
     go.name = "Welcome continue"
     go.disabled = true
     input.text_changed.connect(func(v: String) -> void: go.disabled = not PROFILE.is_valid_input(v))
@@ -1554,10 +1555,9 @@ func _title(txt: String, subtitle: String = "") -> void:
     page.add_child(h)
 
 ## A full-width page button (primary = orange action). Two-line captions get a taller row.
-func _big(caption: String, action: Callable, primary: bool = false) -> Button:
+func _big(caption: String, action: Callable) -> Button:
     var b := Button.new()
     b.text = caption
-    b.theme_type_variation = "NWPrimary" if primary else ""
     b.focus_mode = Control.FOCUS_ALL
     var two_lines: bool = caption.contains("\n")
     b.custom_minimum_size.y = ((70.0 if two_lines else 54.0) if compact else (128.0 if two_lines else 100.0))*ui_unit
@@ -1627,4 +1627,4 @@ func _go(scene: String) -> void:
 
 ## v0.1.65: on / off and selected states use the shared theme (orange selection, white focus ring).
 func _mark(button: Button, on: bool) -> void:
-    button.theme_type_variation = "NWSelected" if on else ""
+    UI.set_selected(button, on)

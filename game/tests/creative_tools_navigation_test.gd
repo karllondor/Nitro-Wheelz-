@@ -136,7 +136,7 @@ func _run() -> void:
         return
     if not await _scene("res://scenes/terrain_builder.tscn"):
         return
-    if not await _click("DRAW ROAD ▶") or current_scene.stage != "build":
+    if not await _click("DRAW ROAD") or current_scene.stage != "build":
         _fail("Terrain setup did not enter the road workspace")
         return
     await _action("ui_cancel")

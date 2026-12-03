@@ -236,8 +236,8 @@ func _input_checks(profile: String) -> String:
     var focused: StyleBox = drive.get_theme_stylebox("focus")
     var marks := focused as SLANT
     if normal == focused or marks == null or marks.draw_face or marks.edge != T.BUTTON_FOCUS \
-            or marks.edge_w < 2.0:
-        return profile+": the focused button needs visible continuous outline independent of selection"
+            or marks.edge_w < 2.0 or marks.dash_length <= 0.0:
+        return profile+": the focused button needs visible dashed outline independent of selection"
     menu.call("show_page","dev")
     (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
     var wall_mode := TERRAIN.retaining_wall_mode()
@@ -410,6 +410,6 @@ func _run() -> void:
             _fail(err2)
             return
     STYLE.profile_override = ""
-    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus continuous outline, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
+    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus dashed outline, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
     print("NOT RUN: physical mouse, an actual browser, Android")
     quit(0)

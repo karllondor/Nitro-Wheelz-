@@ -220,7 +220,7 @@ func _build_ui() -> void:
     hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(hint_label)
     var rows: Array = [
-        [["DRAW","_set_draw"],["ERASE","_set_erase"],["↶ UNDO","_undo"],["CLEAR","_clear"]],
+        [["DRAW","_set_draw"],["ERASE","_set_erase"],["UNDO","_undo"],["CLEAR","_clear"]],
         [["GENERATE","_generate"],["SAVE","_save"],["DRIVE","_drive"],["BACK","_back"]]]
     var tools := Rect2(bounds.position.x, bounds.end.y - 2 * row - gap, bounds.size.x, row)
     WORK.dock(root, Rect2(tools.position, Vector2(bounds.size.x, 2 * row + gap)), layout, false)
@@ -230,9 +230,9 @@ func _build_ui() -> void:
             var button := WORK.button(root, WORK.cell(tools, gap, items.size(), k), layout,
                 str(item[0]), Callable(self, str(item[1])))
             if item[1] == "_undo":
-                WORK.tool_icon(button, preload("res://assets/ui/v2/tools/undo.svg"), "Undo", layout)
+                WORK.tool_icon(button, "undo", "Undo", layout)
             elif item[1] == "_clear":
-                WORK.tool_icon(button, preload("res://assets/ui/v2/tools/clear.svg"), "Clear", layout)
+                WORK.tool_icon(button, "clear", "Clear", layout)
             buttons[str(item[0])] = button
         tools.position.y += row + gap
     map_rect = Rect2(bounds.position.x, header_rect.end.y, bounds.size.x,
@@ -242,7 +242,6 @@ func _build_ui() -> void:
 func _refresh_mode_buttons() -> void:
     buttons["DRAW"].theme_type_variation = "NWSelected" if mode == "draw" else &""
     buttons["ERASE"].theme_type_variation = "NWSelected" if mode == "erase" else &""
-    buttons["DRIVE"].theme_type_variation = "NWSelected" if loop_ok else &""
 
 func _on_resize() -> void:
     if ui_layer == null:

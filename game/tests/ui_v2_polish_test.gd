@@ -2,7 +2,7 @@ extends SceneTree
 ## UI/UX 2.0 Task 01 owner polish (2026-12-01, docs/dev/handoffs/ui-v2-task-01-owner-polish.md) — headless CI.
 ## Protects FUNCTIONAL and legibility contracts, not the old visual layout:
 ##  1. primary recipe: dark orange automotive gradient, every stop of normal / hover / pressed >= 4.5:1 with Ice White;
-##     selected / plain / nav faces too; states independently distinguishable; focus = white ring without a face;
+##     selected / plain / nav faces too; states independently distinguishable; focus = cool grey dashed inset without a face;
 ##  2. every themed button / card face is drawn INSIDE its own rect (no skew / shadow / expand overhang that a
 ##     ScrollContainer or the window edge would cut off) and the glow / focus ring fit in the inset;
 ##  3. runtime audit of every Task 01 menu page, the garage, the lobby and the pause menu at desktop 800x600, 1280x720,
@@ -76,8 +76,8 @@ func _recipes() -> String:
                         return "%s: states %s and %s look the same" % [type,a,b]
         var f: StyleBox = th.get_stylebox("focus",type)
         if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.BUTTON_FOCUS \
-                or (f as SLANT).edge_w < 2.0:
-            return "%s: focus must use continuous outline without obscuring selection" % type
+                or (f as SLANT).edge_w < 2.0 or (f as SLANT).dash_length <= 0.0:
+            return "%s: focus must use a separate dashed outline without obscuring selection" % type
     return ""
 
 # ------------------------------------------------------------------ 2. in-rect drawing

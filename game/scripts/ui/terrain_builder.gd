@@ -159,6 +159,7 @@ var stroke_pos: Vector2 = Vector2(-1,-1)
 var g_twist_on: bool = false
 var g_plane_y: float = 0.0
 var dialog: Control
+var dialog_focus_hidden := true
 var dialog_previous_focus: Control
 ## Saved track being edited (SAVE overwrites it; SAVE AS NEW makes a copy).
 var loaded_path: String = ""
@@ -400,11 +401,11 @@ func _drape(st: SurfaceTool, a: Vector2, b: Vector2, width: float) -> void:
 # --------------------------------------------------------------------- ui
 
 const TOOL_ICONS := {
-    "↶ UNDO": preload("res://assets/ui/v2/tools/undo.svg"),
-    "REDO": preload("res://assets/ui/v2/tools/redo.svg"),
-    "CLEAR": preload("res://assets/ui/v2/tools/clear.svg"),
-    "FIT": preload("res://assets/ui/v2/tools/fit.svg"),
-    "MOVE": preload("res://assets/ui/v2/tools/pan.svg"),
+    "UNDO": "undo",
+    "REDO": "redo",
+    "CLEAR": "clear",
+    "FIT": "fit",
+    "MOVE": "pan",
 }
 
 func _build_ui() -> void:
@@ -452,7 +453,7 @@ func _build_ui() -> void:
     _row(setup_box, [["PRACTICE","_pick_event","practice"],["CLUB EVENT","_pick_event","club"],["PRO EVENT","_pick_event","pro"]],
         setup_start + 2.0 * step, row, left, width, "event_")
     _row(setup_box, [["GENERATE TERRAIN","_generate_pressed",null],["OPEN","_open_tracks",null],["VIEW","_cycle_view",null],
-        ["DRAW ROAD ▶","_enter_build",null]], setup_bottom, row, left, width, "")
+        ["DRAW ROAD","_enter_build",null]], setup_bottom, row, left, width, "")
     desc_label = UI.label("", "NWSmall", true)
     desc_label.name = "Landscape description"
     WORK.place(setup_box, desc_label, Rect2(left, setup_y + inset, width, setup_start - setup_y - 2.0 * inset))
@@ -475,7 +476,7 @@ func _build_ui() -> void:
     build_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
     ui_root.add_child(build_box)
 
-    var tool_items := [["DRAW","_set_draw",null], ["ERASE","_set_erase",null], ["↶ UNDO","_undo",null],
+    var tool_items := [["DRAW","_set_draw",null], ["ERASE","_set_erase",null], ["UNDO","_undo",null],
         ["REDO","_redo",null], ["CLEAR","_clear",null]]
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
@@ -508,7 +509,7 @@ func _build_ui() -> void:
     floating.position.y -= step
     _button(build_box, "MOVE", "_toggle_pan", floating, "MOVE").set_meta("map_tool", true)
     for key in TOOL_ICONS:
-        WORK.tool_icon(buttons[key], TOOL_ICONS[key], str(key).trim_prefix("↶ ").capitalize(), layout)
+        WORK.tool_icon(buttons[key], TOOL_ICONS[key], str(key).capitalize(), layout)
     title_label = UI.label("", "NWSmall")
     title_label.name = "Title"
     title_label.clip_text = true
@@ -534,7 +535,7 @@ func _build_ui() -> void:
 func _toggle_details() -> void:
     terrain_details_open = not terrain_details_open
     _on_resize(false)
-    (buttons["DETAILS"] as Button).grab_focus()
+    (buttons["DETAILS"] as Button).grab_focus(dialog_focus_hidden)
 
 func _sync_map_rect() -> void:
     map_rect = map_rect_build if stage == "build" else map_rect_setup
@@ -575,9 +576,8 @@ func _guarded(method: String, arg: Variant = null) -> void:
         call(method,arg)
 
 func _button(parent: Control, text: String, method: String, rect: Rect2, key: String, arg: Variant = null) -> Button:
-    var variation := "NWPrimary" if key in ["b_DRIVE", "DRAW ROAD ▶"] else ""
-    var caption: String = text.trim_prefix("↶ ").trim_prefix("↷ ").trim_suffix(" ▶")
-    var b := WORK.button(parent, rect, workspace_layout, caption, _guarded.bind(method, arg), key, variation)
+    var caption: String = text
+    var b := WORK.button(parent, rect, workspace_layout, caption, _guarded.bind(method, arg), key)
     buttons[key] = b
     return b
 
@@ -601,8 +601,8 @@ func _refresh_titles() -> void:
         pending_panel.visible = pending and stage == "setup"
         dim_rect.visible = pending and stage == "setup"
         pending_label.text = "%s • %s\nNOT GENERATED YET\nTAP  GENERATE TERRAIN" % [str(CAT.COUNTRY_NAMES[country]),str(inf["name"])]
-    if buttons.has("DRAW ROAD ▶"):
-        (buttons["DRAW ROAD ▶"] as Button).disabled = pending
+    if buttons.has("DRAW ROAD"):
+        (buttons["DRAW ROAD"] as Button).disabled = pending
     title_label.tooltip_text = title_label.text
     desc_label.text = "%s\nROAD GRADE %s • EVENT %s" % [str(inf["desc"]),str(inf["grade_hint"]),event_mode.to_upper()]
     for c in CAT.COUNTRIES:
@@ -617,7 +617,6 @@ func _refresh_titles() -> void:
     var gen: Button = buttons.get("GENERATE TERRAIN",null)
     if gen != null:
         gen.text = "NEW LANDSCAPE" if generated_key == "%s/%d" % [archetype,terrain_seed] else "GENERATE TERRAIN"
-        gen.theme_type_variation = "NWPrimary" if is_pending() else ""
     if buttons.has("DRAW"):
         buttons["SURFACE"].text="ROAD SURFACE" if road_style=="road" else "CIRCUIT SURFACE"
         buttons["EVENT"].text=TRACK.EVENT_LAYOUT.MODES.get(event_mode,"Practice")
@@ -654,7 +653,7 @@ func _status(text: String, ok: bool) -> void:
 func _refresh_file_actions() -> void:
     if not buttons.has("b_DRIVE"):
         return
-    buttons["↶ UNDO"].disabled = undo_stack.is_empty()
+    buttons["UNDO"].disabled = undo_stack.is_empty()
     buttons["REDO"].disabled = redo_stack.is_empty()
     var reason: String = ""
     if busy_running or stroke_active or adapt_pending:
@@ -1765,6 +1764,7 @@ func _modal(title: String, height: float) -> VBoxContainer:
         stroke_pos = Vector2(-1, -1)
         end_stroke()
     dialog_previous_focus = get_viewport().gui_get_focus_owner()
+    dialog_focus_hidden = dialog_previous_focus == null or not dialog_previous_focus.has_focus(true)
     for button in buttons.values():
         button.focus_mode = Control.FOCUS_NONE
     var s: Vector2 = get_viewport().get_visible_rect().size
@@ -1806,16 +1806,15 @@ func _close_dialog() -> void:
         for button in buttons.values():
             button.focus_mode = Control.FOCUS_ALL
         if is_instance_valid(dialog_previous_focus):
-            dialog_previous_focus.grab_focus()
+            dialog_previous_focus.grab_focus(dialog_focus_hidden)
         dialog_previous_focus = null
 
-func _dialog_button(parent: Control, text: String, cb: Callable, primary: bool = false) -> Button:
+func _dialog_button(parent: Control, text: String, cb: Callable) -> Button:
     var b := Button.new()
     b.text = text
     b.custom_minimum_size = Vector2(0,int(58*ui_unit))
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.add_theme_font_size_override("font_size",int(19*ui_unit))
-    b.theme_type_variation = "NWPrimary" if primary else &""
     b.pressed.connect(cb)
     parent.add_child(b)
     return b
@@ -1865,7 +1864,7 @@ func _open_tracks() -> void:
             _open_saved(str(t["path"])))
         b.custom_minimum_size.y = 84*ui_unit
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-    _dialog_button(box,"CLOSE",_close_dialog).grab_focus()
+    _dialog_button(box,"CLOSE",_close_dialog).grab_focus(dialog_focus_hidden)
 
 func _open_saved(path: String) -> void:
     var shaped := STORE.read(path)

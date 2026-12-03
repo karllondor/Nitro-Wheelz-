@@ -50,18 +50,9 @@ static func cell(row: Rect2, gap: float, count: int, index: int) -> Rect2:
     var width: float = (row.size.x - gap * (count - 1)) / count
     return Rect2(row.position + Vector2((width + gap) * index, 0.0), Vector2(width, row.size.y))
 
-## Editor buttons have the same palette as the menus and a rectangular tool face.
+## Use the shared compact face for the existing editor grid.
 static func editor_theme(layout: Dictionary) -> Theme:
-    var result := NWTheme.build(layout.u, layout.mobile)
-    for type in ["Button", "NWSelected", "NWPrimary"]:
-        for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-            var face := result.get_stylebox(state, type) as NWSlantBox
-            face.slant = 0.0
-            face.vertical_inset = 2.0 * layout.u
-            face.corner_radius = 4.0 * layout.u
-            face.content_margin_left = 5.0 * layout.u
-            face.content_margin_right = 5.0 * layout.u
-    return result
+    return NWTheme.build(layout.u, layout.mobile, true)
 
 static func edit_bounds(layout: Dictionary) -> Rect2:
     var safe: Vector4 = layout.safe
@@ -86,9 +77,9 @@ static func dock(parent: Control, content: Rect2, layout: Dictionary, top: bool)
             face.end.y = layout.size.y
     plate(parent, face, layout)
 
-static func tool_icon(control: Button, texture: Texture2D, caption: String, layout: Dictionary) -> void:
+static func tool_icon(control: Button, icon_name: String, caption: String, layout: Dictionary) -> void:
     control.text = ""
-    control.icon = texture
+    control.icon = NitroUiIcons.texture(icon_name, 26.0 * float(layout.u), float(layout.z))
     control.expand_icon = true
     control.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     control.add_theme_constant_override("icon_max_width", roundi(26 * float(layout.u)))

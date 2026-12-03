@@ -18,6 +18,8 @@ enum Shape { SLANT, CHAMFER }
 @export var draw_face: bool = true
 @export var edge: Color = Color("#606879")
 @export var edge_w: float = 1.0
+@export var dash_length: float = 0.0
+@export var dash_gap: float = 0.0
 @export var face_art: Texture2D
 @export var art_strength: float = 0.0
 @export var corner_radius: float = 0.0
@@ -153,4 +155,22 @@ func _draw(ci: RID, rect: Rect2) -> void:
     if line_col.a > 0.0 and line_w > 0.0:
         var loop := pts.duplicate()
         loop.append(pts[0])
-        rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)
+        if dash_length > 0.0:
+            var segments := PackedVector2Array()
+            var phase := 0.0
+            var period := dash_length + dash_gap
+            for i in range(loop.size() - 1):
+                var length := loop[i].distance_to(loop[i + 1])
+                var direction := loop[i].direction_to(loop[i + 1])
+                var start := -phase
+                while start < length:
+                    var from := maxf(start, 0.0)
+                    var to := minf(start + dash_length, length)
+                    if to > from:
+                        segments.append(loop[i] + direction * from)
+                        segments.append(loop[i] + direction * to)
+                    start += period
+                phase = fposmod(phase + length, period)
+            rs.canvas_item_add_multiline(ci, segments, PackedColorArray([line_col]), line_w, true)
+        else:
+            rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)

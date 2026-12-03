@@ -35,10 +35,9 @@ const EDGE := Color("#606879")
 const DISABLED_FILL := Color("#1B1E27")
 const DISABLED_EDGE := Color("#343846")
 const SELECTION := REWARD
-const FOCUS := SELECTION
-const BUTTON_FOCUS := SELECTION
+const FOCUS := MUTED
+const BUTTON_FOCUS := FOCUS
 const SELECTED_TEXT := SELECTION
-const PRESSED_TEXT := SELECTION
 const BUTTON_OPACITY: float = 0.80
 const SELECTED_EDGE := Color("#30170F")
 const SELECTED_ACCENT := Color("#A85D32")
@@ -81,9 +80,9 @@ const PRIMARY_HOVER_BOTTOM := Color("#60290F")
 const PRIMARY_PRESSED_TOP := Color("#6A2E12")
 const PRIMARY_PRESSED_MID := Color("#57240E")
 const PRIMARY_PRESSED_BOTTOM := Color("#46200C")
-const SELECTED_TOP := Color("#55463A")
-const SELECTED_MID := Color("#513C2B")
-const SELECTED_BOTTOM := Color("#392D27")
+const SELECTED_TOP := Color("#886139")
+const SELECTED_MID := Color("#684B32")
+const SELECTED_BOTTOM := Color("#513624")
 ## Desktop rows 36-44 design units; mobile >= 48 dp. On a 411 dp-wide phone 48 dp = 84 design units of the 720 frame;
 ## every mobile hit target uses at least MOBILE_TARGET (88).
 const DESKTOP_ROW: float = 44.0

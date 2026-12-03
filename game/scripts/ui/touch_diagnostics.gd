@@ -52,10 +52,11 @@ func _ready() -> void:
     var u: float = clampf(minf(s.x,s.y)/700.0,0.8,1.8)
     var off := Button.new()
     off.name = "Diagnostics off"
-    off.text = "DIAG OFF ✕"
+    off.text = "DIAG OFF"
     off.focus_mode = Control.FOCUS_NONE
     off.add_theme_font_size_override("font_size",int(18*u))
-    STYLE.style_button(off,u,true)
+    NWTheme.style_button(off, u, "", 0, true)
+    NitroUiIcons.apply(off, "close", 18.0 * u)
     off.size = Vector2(190,58)*u
     off.position = Vector2(s.x-off.size.x-10.0*u,s.y*0.16+6.0*u)
     off.pressed.connect(turn_off)

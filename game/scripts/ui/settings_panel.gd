@@ -88,7 +88,7 @@ func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
         var selected: bool = accent == STYLE.accent_name
         for state in ["normal","hover","pressed"]:
             sw.add_theme_stylebox_override(state,_swatch_box(STYLE.ACCENTS[accent],selected))
-        sw.add_theme_stylebox_override("focus",STYLE.button_box(sc,"focus"))
+        sw.add_theme_stylebox_override("focus",NWTheme.focus_ring(sc, NWTheme.face(sc, "plain", "normal", 0.0, sw.custom_minimum_size.y)))
         sw.pressed.connect(choose_accent.bind(accent))
         row.add_child(sw)
 
@@ -199,7 +199,7 @@ func _refresh_sound() -> void:
     if v2:
         sound_button.theme_type_variation = "NWSelected" if STYLE.sound_on else ""
     else:
-        STYLE.style_button(sound_button,sc,STYLE.sound_on)
+        NWTheme.style_button(sound_button, sc, "NWSelected" if STYLE.sound_on else "")
 
 func toggle_sound() -> void:
     STYLE.set_sound(not STYLE.sound_on)

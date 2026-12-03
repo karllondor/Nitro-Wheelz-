@@ -379,7 +379,7 @@ func _open_creative(page: String) -> void:
 
 func _focus_creative() -> void:
     if creative_page != "" and is_instance_valid(creative_back):
-        creative_back.grab_focus()
+        creative_back.grab_focus(true)
 
 func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelContainer, facts: VBoxContainer) -> void:
     var mobile: bool = not compact
@@ -405,7 +405,7 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         if show_rail:
             rail.add_child(UI.caption("CUSTOMISE", L, "paint"))
             if COSMETICS.supported(CARS.cosmetic_profile(active_variant)):
-                var paints := UI.button("PAINT", _focus_presets, L, "NWSelected")
+                var paints := UI.button("PAINT", _focus_presets, L)
                 rail.add_child(paints)
     else:
         var categories: BoxContainer = UI.hbox(10.0 * ui_unit) if mobile else rail
@@ -456,14 +456,14 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         if mobile:
             unavailable.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         footer.add_child(unavailable)
-        var drive := UI.button("TEST DRIVE", _drive, L, "NWPrimary", "flag", "Tuning test drive")
+        var drive := UI.button("TEST DRIVE", _drive, L, "", "flag", "Tuning test drive")
         if mobile:
             drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         footer.add_child(drive)
     frame.add_child(footer)
 
 func _focus_presets() -> void:
-    _preset_tab.grab_focus()
+    _preset_tab.grab_focus(true)
 
 func _build_livery(stage: VBoxContainer, inspector: VBoxContainer) -> void:
     var palette: PanelContainer
@@ -634,7 +634,7 @@ func _paint_button(button_name: String, paint: Dictionary, caption: String, call
     selected.offset_right = -4.0 * ui_unit
     selected.offset_top = 4.0 * ui_unit
     selected.offset_bottom = check_size + 4.0 * ui_unit
-    var check := UI.icon("check", L, 0.6, T.BUTTON_FOCUS)
+    var check := UI.icon("check", L, 0.6, T.TEXT)
     check.custom_minimum_size = Vector2.ZERO
     check.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     selected.add_child(check)
@@ -667,7 +667,7 @@ func _focus_selected() -> void:
     if not compact:
         return
     if paint_buttons.has(active_variant) and is_inside_tree() and (paint_buttons[active_variant] as Button).is_inside_tree():
-        (paint_buttons[active_variant] as Button).grab_focus()
+        (paint_buttons[active_variant] as Button).grab_focus(true)
 
 func _open_profile() -> void:
     ProjectSettings.set_setting("nitro/profile_return", "garage")
@@ -694,9 +694,6 @@ func _car_card(v: String) -> Button:
     b.focus_mode = Control.FOCUS_ALL
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.custom_minimum_size.y = (104.0 if compact else 190.0)*u
-    b.flat = true
-    for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-        b.add_theme_stylebox_override(state, StyleBoxEmpty.new())
     b.theme_type_variation = "NWCardButton"
     for k in ["font_color","font_hover_color","font_focus_color","font_pressed_color","font_hover_pressed_color"]:
         b.add_theme_color_override(k,Color(0,0,0,0))
@@ -723,16 +720,6 @@ func _car_card(v: String) -> Button:
     p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     p.clip_text = true
     col.add_child(p)
-    var highlight := ColorRect.new()
-    highlight.name = "Selected underline"
-    highlight.color = T.SELECTION
-    highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    highlight.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-    highlight.offset_left = -18.0 * u
-    highlight.offset_right = 18.0 * u
-    highlight.offset_top = -5.0 * u
-    highlight.offset_bottom = -3.0 * u
-    b.add_child(highlight)
     return b
 
 ## Car facts with provenance (NWData.car_stats: profile JSON, ADR-010); never invented performance ratings.
@@ -1095,12 +1082,9 @@ func _set_status() -> void:
             float(info["wheelbase"]),str(info.get("body","WIDEBODY"))]
     for key in paint_buttons.keys():
         var on: bool = key == active_variant
-        (paint_buttons[key] as Button).theme_type_variation = "NWCardSelected" if on else "NWCardButton"
         var caption := (paint_buttons[key] as Button).find_child("Car caption", true, false) as Label
         caption.add_theme_color_override("font_color", T.SELECTED_TEXT if on else T.TEXT)
-        var chk: Node = (paint_buttons[key] as Node).get_node_or_null("Selected underline")
-        if chk != null:
-            (chk as CanvasItem).visible = on
+        UI.set_selected(paint_buttons[key] as Button, key == active_variant, "NWCardButton")
     _fill_stats()
 
 ## One swatch per paint preset of the selected car; the chosen one is ringed. A car without a palette (the R32
@@ -1266,7 +1250,7 @@ func _action(caption: String,x: float,y: float,w: float,h: float,fn: Callable,sc
     button.position = Vector2(s.x*x,s.y*y)
     button.size = Vector2(s.x*w,s.y*h)
     button.add_theme_font_size_override("font_size",int(18.0*sc))
-    STYLE.style_button(button,sc)
+    THEME_V2.style_button(button, sc)
     button.pressed.connect(fn)
     add_child(button)
     return button

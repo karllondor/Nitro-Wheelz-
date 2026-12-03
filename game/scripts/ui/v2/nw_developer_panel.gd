@@ -15,10 +15,10 @@ const FOREST = preload("res://scripts/world/forest_lab/forest_lab_settings.gd")
 const AUDIO_OVERLAY = preload("res://scripts/ui/audio_debug_overlay.gd")
 const TOUCH_OVERLAY = preload("res://scripts/ui/touch_diagnostics.gd")
 const CATEGORIES := {
-    "diagnostics": ["DIAGNOSTICS", "Live overlays and input checks", preload("res://assets/ui/v2/developer/diagnostics.svg")],
-    "vehicle": ["VEHICLE", "Car models, handling and elevation", preload("res://assets/ui/v2/developer/vehicle.svg")],
-    "graphics": ["GRAPHICS", "Render quality, shadows and terrain", preload("res://assets/ui/v2/developer/graphics.svg")],
-    "tools": ["TOOLS", "Presets, benchmarks and system information", preload("res://assets/ui/v2/developer/tools.svg")],
+    "diagnostics": ["DIAGNOSTICS", "Live overlays and input checks", "diagnostics"],
+    "vehicle": ["VEHICLE", "Car models, handling and elevation", "vehicle"],
+    "graphics": ["GRAPHICS", "Render quality, shadows and terrain", "graphics"],
+    "tools": ["TOOLS", "Presets, benchmarks and system information", "tools"],
 }
 
 var _layout: Dictionary
@@ -54,7 +54,7 @@ func build(layout: Dictionary, category: String, go: Callable, open_elevation: C
     for id in CATEGORIES:
         var data: Array = CATEGORIES[id]
         var tab := UI.button(data[0], select_category.bind(id), _layout, "NWTab", "", "Developer tab " + id)
-        tab.icon = data[2]
+        tab.icon = NitroUiIcons.canonical(str(data[2]))
         tab.expand_icon = true
         tab.toggle_mode = true
         tab.button_group = category_group
@@ -70,7 +70,7 @@ func build(layout: Dictionary, category: String, go: Callable, open_elevation: C
 func build_elevation(layout: Dictionary) -> void:
     _configure(layout)
     _make_sheet(self)
-    _begin_section("TERRAIN HANDLING", "Applies to terrain tracks", CATEGORIES.vehicle[2])
+    _begin_section("TERRAIN HANDLING", "Applies to terrain tracks", NitroUiIcons.canonical(CATEGORIES.vehicle[2]))
     var state: Dictionary = PHYSICS.load_settings()
     _choice("Grade force", "Slope force along the road. At 0% the car uses flat arcade handling.",
         ["0%", "25%", "50%", "75%", "100%"], PHYSICS.GRADE_STEPS.find(int(state.grade_force)), _set_grade)
@@ -103,11 +103,11 @@ func select_category(id: String) -> void:
     for key in _tabs:
         var tab: Button = _tabs[key]
         tab.set_pressed_no_signal(key == id)
-        tab.theme_type_variation = "NWTabOn" if key == id else "NWTab"
+        UI.set_selected(tab, key == id, "NWTab")
         if _mobile:
             UI.portrait_face(tab, _layout, 52.0, 22.0, theme)
     var data: Array = CATEGORIES[id]
-    _begin_section(data[0], data[1], data[2])
+    _begin_section(data[0], data[1], NitroUiIcons.canonical(str(data[2])))
     match id:
         "diagnostics": _build_diagnostics()
         "vehicle": _build_vehicle()
@@ -172,7 +172,7 @@ func _set_switch(control: Control, value: bool) -> void:
         var button := child as Button
         var selected: bool = (button.name == &"ON") == value
         button.set_pressed_no_signal(selected)
-        button.theme_type_variation = "NWSegmentOn" if selected else "NWSegment"
+        UI.set_selected(button, selected, "NWSegment")
         if _mobile:
             UI.portrait_face(button, _layout, 45.0, 19.0, theme)
 

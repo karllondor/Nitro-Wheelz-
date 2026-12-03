@@ -43,6 +43,7 @@ const ZOOM_MAX: float = 6.0
 var add_mode: bool = false
 var invalid_nodes: Dictionary = {}
 var dialog_overlay: ColorRect
+var dialog_focus_hidden := true
 var dialog_previous_focus: Control
 var name_input: LineEdit
 var save_hint: Label
@@ -68,7 +69,6 @@ var problem_ranges: Array[Vector2i] = []
 var problems: Array[Dictionary] = []     # DNA.diagnose(): every problem, exact stretches
 var preview: Dictionary = {}             # DNA.sample_curve() of the current knots
 var grab_offset: Vector2 = Vector2.ZERO  # finger -> node offset while dragging
-var smooth_button: Button
 ## v0.1.42: circuits of the Terrain Builder keep their landscape here. The field is rebuilt from the saved world
 ## descriptor, the road heights are re-solved on it when saving, and stretches that cannot be built are red.
 var terrain_key: String = ""
@@ -117,7 +117,7 @@ func _ready() -> void:
     if not help_hidden():
         _show_dialog("help")
     else:
-        (workspace.get_node("ADD NODE") as Button).grab_focus.call_deferred()
+        (workspace.get_node("ADD NODE") as Button).grab_focus.call_deferred(true)
 
 ## Take a circuit (a parsed track file) as the one being edited. `path` = the file it came from ("" = a copy that
 ## is not saved yet), `copy_name` = a name for such a copy.
@@ -176,8 +176,9 @@ static func _tick_icon(checked: bool, sc: float) -> ImageTexture:
             var edge: bool = x < border or y < border or x >= n-border or y >= n-border
             if edge:
                 img.set_pixel(x,y,Color(0.95,0.95,1.0))
-            elif checked and x >= border*2 and y >= border*2 and x < n-border*2 and y < n-border*2:
-                img.set_pixel(x,y,STYLE.PINK)
+    if checked:
+        var mark := NitroUiIcons.texture("check", n - border * 2, 1.0, NWTokens.REWARD).get_image()
+        img.blend_rect(mark, Rect2i(Vector2i.ZERO, mark.get_size()), Vector2i.ONE * border)
     return ImageTexture.create_from_image(img)
 
 func _close_help() -> void:
@@ -303,30 +304,31 @@ func _make_ui() -> void:
     message_label.name = "Validation line"
     WORK.place(workspace, message_label, status)
     var edits := [
-        ["ADD NODE", _add_point, preload("res://assets/ui/v2/tools/node-add.svg"), "Add node"],
-        ["DELETE NODE", _delete_point, preload("res://assets/ui/v2/tools/node-remove.svg"), "Delete selected node"],
-        ["UNDO", _undo, preload("res://assets/ui/v2/tools/undo.svg"), "Undo"],
-        ["REDO", _redo, preload("res://assets/ui/v2/tools/redo.svg"), "Redo"],
-        ["CLEAR", _request_clear, preload("res://assets/ui/v2/tools/clear.svg"), "Clear all nodes"]]
+        ["ADD NODE", _add_point, "node-add", "Add node"],
+        ["DELETE NODE", _delete_point, "node-remove", "Delete selected node"],
+        ["UNDO", _undo, "undo", "Undo"],
+        ["REDO", _redo, "redo", "Redo"],
+        ["CLEAR", _request_clear, "clear", "Clear all nodes"]]
     for i in edits.size():
         var cell := WORK.cell(tools, gap, edits.size(), i)
-        var button := _workspace_button(edits[i][0], edits[i][1], cell)
+        var button := _workspace_button(edits[i][0], edits[i][1], cell, "", "NWDanger" if edits[i][0] == "CLEAR" else "")
         WORK.tool_icon(button, edits[i][2], edits[i][3], layout)
     var route := [["SET START", _set_start, "Set start"], ["REVERSE", _reverse, "Reverse"], ["AUTO-SMOOTH", _auto_smooth, "Auto smooth"]]
     for i in route.size():
         var cell := WORK.cell(tools, gap, 3, i)
         cell.position.y += step
-        var button := _workspace_button(route[i][0], route[i][1], cell, route[i][2])
-        if i == 2:
-            smooth_button = button
+        _workspace_button(route[i][0], route[i][1], cell, route[i][2])
     var fit := Rect2(canvas.end - Vector2(row + gap, row + gap), Vector2(row,row))
     var fit_button := _workspace_button("FIT", _fit_all, fit)
-    WORK.tool_icon(fit_button, preload("res://assets/ui/v2/tools/fit.svg"), "Fit track", layout)
+    WORK.tool_icon(fit_button, "fit", "Fit track", layout)
     map_tools.append(fit_button)
     if not mobile:
         for i in 2:
             fit.position.y -= step
-            map_tools.append(_workspace_button("−" if i == 0 else "+", _zoom_out if i == 0 else _zoom_in, fit, "Zoom out" if i == 0 else "Zoom in"))
+            var zoom_name := "Zoom out" if i == 0 else "Zoom in"
+            var zoom := _workspace_button("", _zoom_out if i == 0 else _zoom_in, fit, zoom_name)
+            WORK.tool_icon(zoom, "zoom-out" if i == 0 else "zoom-in", zoom_name, layout)
+            map_tools.append(zoom)
     for tool in map_tools:
         tool.set_meta("map_tool", true)
     var actions := [["OPEN...", _request_open, "Open"], ["SAVE", _request_save, "SAVE"], ["SAVE AS...", _request_save_as, "Save as"],
@@ -334,7 +336,7 @@ func _make_ui() -> void:
     var files := Rect2(tools.position.x, files_y, tools.size.x, row)
     for i in actions.size():
         var entry: Array = actions[i]
-        var button := _workspace_button(entry[0], entry[1], WORK.cell(files, gap, 5, i), entry[2], "NWPrimary" if i == 4 else "")
+        var button := _workspace_button(entry[0], entry[1], WORK.cell(files, gap, 5, i), entry[2])
         if i in [1,2,4]:
             file_actions.append(button)
         if i == 3:
@@ -404,12 +406,13 @@ func _close_dialog() -> void:
             for item in workspace.find_children("*", "Button", true, false):
                 (item as Button).focus_mode = Control.FOCUS_ALL
         if is_instance_valid(dialog_previous_focus):
-            dialog_previous_focus.grab_focus()
+            dialog_previous_focus.grab_focus(dialog_focus_hidden)
         dialog_previous_focus = null
 
 func _isolate_dialog_focus() -> void:
     _release_canvas_input()
     dialog_previous_focus = get_viewport().gui_get_focus_owner()
+    dialog_focus_hidden = dialog_previous_focus == null or not dialog_previous_focus.has_focus(true)
     for item in workspace.find_children("*", "Button", true, false):
         (item as Button).focus_mode = Control.FOCUS_NONE
 
@@ -486,11 +489,11 @@ func _show_dialog(kind: String) -> void:
     var row := UI.hbox(float(layout.gap))
     stack.add_child(row)
     if kind == "help":
-        _dialog_action(row, "CLOSE", _close_help, "NWPrimary").grab_focus()
+        _dialog_action(row, "CLOSE", _close_help).grab_focus(dialog_focus_hidden)
     else:
-        _dialog_action(row, "CANCEL", _close_dialog).grab_focus()
+        _dialog_action(row, "CANCEL", _close_dialog).grab_focus(dialog_focus_hidden)
         if kind == "save":
-            _dialog_action(row, "SAVE", _confirm_save, "NWPrimary")
+            _dialog_action(row, "SAVE", _confirm_save)
             name_input.grab_focus()
         else:
             _dialog_action(row, "CIRCLE", _choose_circle)
@@ -764,8 +767,6 @@ func _validate() -> void:
         if problems.size() > 1:
             head = "%d PROBLEMS • %s" % [problems.size(),head]
         _status(head+("  •  TAP AUTO-SMOOTH" if fixable else ""),false)
-    if smooth_button != null:
-        smooth_button.theme_type_variation = "NWSelected" if not ready_to_play and terrain_ok else ""
     _redraw()
 
 ## Player-facing wording for one diagnosed problem.
@@ -1012,7 +1013,7 @@ func _request_open() -> void:
         var builtin_name: String = str(entry["name"]) if bool(entry["builtin"]) else ""
         b.pressed.connect(func(): _load_path(path,builtin_name))
         list.add_child(b)
-    _modal_button(stack,"CANCEL",Callable(self,"_close_dialog"),sc).grab_focus()
+    _modal_button(stack,"CANCEL",Callable(self,"_close_dialog"),sc).grab_focus(dialog_focus_hidden)
 
 ## Load a saved circuit into the editor. `builtin_name` != "" = a built-in circuit, opened as an unsaved copy.
 func _load_path(path: String,builtin_name: String = "") -> void:
