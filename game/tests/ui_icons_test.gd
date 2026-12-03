@@ -6,7 +6,7 @@ extends SceneTree
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 ## Icons the menus, pause menu, garage, desktop HUD buttons and chase line rely on.
-const USED: Array[String] = ["back","play","restart","edit","chevron_right","chevron_down","star","camera","pause","forward","bolt"]
+const USED: Array[String] = ["back","play","restart","edit","chevron_right","chevron_down","star","camera","pause","forward","bolt","terminal"]
 ## Glyphs the old code drew as text; none of them exists in Exo 2 (checked below, so the test fails if a font update adds them).
 const MISSING: Array[int] = [0x25C0,0x25B6,0x25B8,0x25BE,0x270E,0x21BB,0x2605]
 

@@ -44,7 +44,14 @@ func run() -> void:
                 var space_right: float = safe.end.x-safe.size.x*0.013-m.score.end.x-safe.size.x*0.009
                 var previous_radius := minf(original.gauge_radius,space_right*0.5)
                 verify(is_equal_approx(m.gauge_radius,previous_radius*0.85),"compact analog dial radius")
-                verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
+                var lap_bar: Rect2 = m.progress
+                verify(is_equal_approx(lap_bar.position.x,safe.position.x) and is_equal_approx(lap_bar.end.x,safe.end.x),"full-width lap progress")
+                verify(lap_bar.size.y >= m.header.size.y*0.05 and lap_bar.position.y > m.bank_bar.end.y,"lap and bank bar separation")
+                verify(not Rect2(m.total_label).intersects(m.total) and m.total.end.y <= m.stars.position.y,"bank header collisions")
+                if OS.get_cmdline_user_args().has("--digital-meter"):
+                    verify(Rect2(m.speed) == Rect2(m.digital_meter) and is_equal_approx(m.speed.end.x,safe.get_center().x) and is_equal_approx(m.speed.position.x,safe.position.x),"digital strip from safe edge to midpoint")
+                else:
+                    verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
                 verify(Rect2(m.score).position.y < Rect2(m.pause).end.y,"chain unnecessarily pushed down")
             else:
                 verify(is_equal_approx(m.progress.size.y/m.unit,5.0 if profile == "pc" else 2.0),"lap progress thickness: "+profile)
@@ -77,6 +84,20 @@ func run() -> void:
                             verify(safe.has_point(point) and Geometry2D.is_point_in_polygon(point,g.gas_shape), "gas outside safe/active polygon")
                 for part in ["drift","brake","gas"]:
                     verify(not Rect2(m.score).intersects(g[part]), "chain over "+part)
+    verify(hud._rev_fraction() < 0.0,"missing engine should hide the rev line")
+    hud._engine = NitroEngineSynth.new()
+    verify(is_equal_approx(hud._rev_levels().y,hud._engine.gear_end_rpm/hud._engine.limit_rpm),"arcade red range follows car profile")
+    var idle := hud._rev_fraction()
+    for tick in 120:
+        hud._engine.set_state(60.0,1.0,0.5,1.0/120.0)
+    verify(hud._rev_fraction() > idle and is_equal_approx(hud._rev_fraction(),hud._engine.rpm/hud._engine.limit_rpm),"arcade engine rev line")
+    hud._vehicle = NitroDriveModel.new()
+    hud._vehicle.apply_real_power({})
+    var real := hud._vehicle.real
+    verify(is_equal_approx(hud._rev_fraction(),real.rpm_at(0.0)/real.limit_rpm),"diagnostic drivetrain overrides sound revs")
+    verify(is_equal_approx(hud._rev_levels().y,real.shift_up_rpm/real.limit_rpm),"drivetrain red range follows shift point")
+    hud._vehicle = null
+    hud._engine = null
     verify(hud._portrait_bank_event().is_empty(),"confirmation before a bank")
     hud.score_events.assign([{"text":"BANKED  +12","age":0.3},{"text":"TRANSITION  +0.25x","age":0.1}])
     verify(hud._portrait_bank_event().get("text") == "BANKED  +12","confirmed bank lost behind bonus")

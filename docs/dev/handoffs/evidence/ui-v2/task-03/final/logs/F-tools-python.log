@@ -1,0 +1,43 @@
+test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed (test_qa_runtime_ocr.ConfirmationTests.test_ambiguous_hud_arrival_is_rejected_even_if_heading_will_be_missed) ... ok
+test_broken_navigation_cannot_pass (test_qa_runtime_ocr.ConfirmationTests.test_broken_navigation_cannot_pass) ... ok
+test_hud_behind_pause_cannot_satisfy_arrival (test_qa_runtime_ocr.ConfirmationTests.test_hud_behind_pause_cannot_satisfy_arrival) ... ok
+test_missed_pause_heading_cannot_satisfy_arrival (test_qa_runtime_ocr.ConfirmationTests.test_missed_pause_heading_cannot_satisfy_arrival) ... ok
+test_persistently_slow_input_fails_instead_of_claiming_recovery (test_qa_runtime_ocr.ConfirmationTests.test_persistently_slow_input_fails_instead_of_claiming_recovery) ... ok
+test_reacquires_the_changed_prompt_position (test_qa_runtime_ocr.ConfirmationTests.test_reacquires_the_changed_prompt_position) ... ok
+test_rearms_after_confirmation_expires (test_qa_runtime_ocr.ConfirmationTests.test_rearms_after_confirmation_expires) ... ok
+test_recovers_when_confirmation_click_is_dropped (test_qa_runtime_ocr.ConfirmationTests.test_recovers_when_confirmation_click_is_dropped) ... ok
+test_recovers_when_first_click_is_dropped (test_qa_runtime_ocr.ConfirmationTests.test_recovers_when_first_click_is_dropped) ... ok
+test_single_press_pause_navigation (test_qa_runtime_ocr.ConfirmationTests.test_single_press_pause_navigation) ... ok
+test_single_press_retries_and_requires_real_navigation (test_qa_runtime_ocr.ConfirmationTests.test_single_press_retries_and_requires_real_navigation) ... ok
+test_slow_observation_is_kept_outside_the_confirmation_pair (test_qa_runtime_ocr.ConfirmationTests.test_slow_observation_is_kept_outside_the_confirmation_pair) ... ok
+test_buttons_match_the_measured_1280x720_layout (test_qa_runtime_ocr.LayoutMetricTests.test_buttons_match_the_measured_1280x720_layout) ... ok
+test_constants_still_match_the_game_source (test_qa_runtime_ocr.LayoutMetricTests.test_constants_still_match_the_game_source) ... ok
+test_web_profile_insets_small_windows (test_qa_runtime_ocr.LayoutMetricTests.test_web_profile_insets_small_windows) ... ok
+test_area_limits_the_search (test_qa_runtime_ocr.MatcherTests.test_area_limits_the_search) ... ok
+test_finds_exact_label_near_its_true_position (test_qa_runtime_ocr.MatcherTests.test_finds_exact_label_near_its_true_position) ... ok
+test_finds_selected_accent_button_text (test_qa_runtime_ocr.MatcherTests.test_finds_selected_accent_button_text) ... ok
+test_rejects_misread_and_similar_text (test_qa_runtime_ocr.MatcherTests.test_rejects_misread_and_similar_text) ... ok
+test_rejects_partial_blank_and_different_screens (test_qa_runtime_ocr.MatcherTests.test_rejects_partial_blank_and_different_screens) ... ok
+test_selected_option_is_measured_by_its_accent_fill (test_qa_runtime_ocr.MatcherTests.test_selected_option_is_measured_by_its_accent_fill) ... /workspace/work/nitro-task03/hud/tools/qa_platform_runtime.py:200: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  pixels = list(image.crop(box).convert("RGB").getdata())
+ok
+test_words_must_share_one_line_in_order (test_qa_runtime_ocr.MatcherTests.test_words_must_share_one_line_in_order) ... ok
+test_repository_has_only_two_packages (test_release_channel.Audit.test_repository_has_only_two_packages) ... ok
+test_third_package_is_caught (test_release_channel.Audit.test_third_package_is_caught) ... ok
+test_current_code_is_installable_on_qa (test_release_channel.Configure.test_current_code_is_installable_on_qa) ... ok
+test_qa_identity (test_release_channel.Configure.test_qa_identity) ... ok
+test_rollback_refused (test_release_channel.Configure.test_rollback_refused) ... ok
+test_same_code_not_installable (test_release_channel.Configure.test_same_code_not_installable) ... ok
+test_stable_identity (test_release_channel.Configure.test_stable_identity) ... ok
+test_stable_release_needs_matching_tag (test_release_channel.Configure.test_stable_release_needs_matching_tag) ... ok
+test_version_name_must_match (test_release_channel.Configure.test_version_name_must_match) ... ok
+test_main_push_never_uploads (test_release_channel.Resolve.test_main_push_never_uploads) ... ok
+test_other_branches_and_dispatch_never_upload (test_release_channel.Resolve.test_other_branches_and_dispatch_never_upload) ... ok
+test_pull_requests_never_upload (test_release_channel.Resolve.test_pull_requests_never_upload) ... ok
+test_qa_push_uploads (test_release_channel.Resolve.test_qa_push_uploads) ... ok
+test_tag_is_stable_upload (test_release_channel.Resolve.test_tag_is_stable_upload) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 109.329s
+
+OK

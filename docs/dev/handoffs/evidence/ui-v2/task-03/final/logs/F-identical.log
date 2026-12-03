@@ -1,0 +1,12 @@
+PASS (720, 1280) identical targets and 11 normalized pointer transitions
+PASS (1080, 1920) identical targets and 11 normalized pointer transitions
+PASS (1080, 2160) identical targets and 11 normalized pointer transitions
+PASS (1080, 2400) identical targets and 11 normalized pointer transitions
+PASS (1440, 3200) identical targets and 11 normalized pointer transitions
+PASS _layout 853b10da14152437b9c67d442035e423a5f99febdfc6bd29ea375102e2c924a3
+PASS _zone_at 4f59ecb51df5afb94e6232d86f8c3b674178619bc7d2fdc3f7b608f903c00072
+PASS _input 652a609bfbc519b16764d7f78205c3756dbf6b9dfeb91ed59b9c849b4ac8fdad
+PASS _recompute 4dca3f409142b79ef5cf0986362f887bfc41ff7fefec267c3ad6590bc919bdfc
+PASS release_all 29b3baf666d655b5a18a5b1b14b47656a2cbb987eb544cdb1f4790d63c409378
+PASS gas_visual c22c85536dc0193e9ec42f50aaf5e1a6b981c400ecd85e5449e730a23cf54b47
+PASS pedal_face 39c47b4ec15ee76ca451e1518c97c3b149eed421684d515db1ea4e733be54f0e

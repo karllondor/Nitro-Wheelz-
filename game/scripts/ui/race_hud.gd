@@ -3,6 +3,7 @@ class_name NitroRaceHUD
 ## Live race instruments. The race owns every displayed value and the scoring timeline.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const DRIFT_BAND = preload("res://assets/ui/v2/hud/drift_band.tres")
+const DIGITAL_SHADE = preload("res://assets/ui/v2/hud/digital_meter_shade.tres")
 const Paint = preload("res://scripts/ui/v2/hud/instrument_paint.gd")
 const TrackProjection = preload("res://scripts/ui/v2/hud/track_map_projection.gd")
 const MapFace = preload("res://scripts/ui/v2/hud/race_minimap.gd")
@@ -76,6 +77,9 @@ var _map_heading := Vector2.ZERO
 var _map_face: MapFace
 var _map_progress := -INF
 var _vehicle: NitroDriveModel
+var _engine: NitroEngineSynth
+## Temporary owner-review alternative. The normal launch uses the analog dial.
+var _digital_portrait := OS.get_cmdline_user_args().has("--digital-meter")
 var _cum: PackedFloat32Array = PackedFloat32Array()
 var _cum_points: int = -1
 var _cum_closed: bool = true
@@ -101,6 +105,10 @@ func _ready() -> void:
     var race := get_parent().get_parent() if get_parent() is CanvasLayer else null
     if race != null and "model" in race:
         _vehicle = race.get("model") as NitroDriveModel
+    if _digital_portrait and race != null and "sfx" in race:
+        var audio := race.get("sfx") as NitroDriveAudio
+        if audio != null:
+            _engine = audio.synth
     _map_face = MapFace.new()
     add_child(_map_face)
     _dial = Dial.new()
@@ -217,6 +225,9 @@ func _instrument_layout() -> Dictionary:
                 _layout.score.position.y = maxf(_layout.score.position.y,top)
                 if not coach_visible and Rect2(_layout.speed).position.y < top:
                     STYLE.place_portrait_dial(_layout,Vector2(_layout.gauge_centre.x,top+_layout.gauge_radius))
+        if _digital_portrait and profile == "mobile" and _layout.portrait:
+            _layout.speed = _layout.digital_meter
+            _layout.angle = _digital_angle_rect(_layout.speed)
     return _layout
 
 func _draw() -> void:
@@ -235,10 +246,49 @@ func _draw() -> void:
         _draw_chain(m.score, u)
         _draw_callouts(callout_anchor(m, _view_size), _view_size, u)
         _draw_flights(m, u)
-    _dial.update_dial(m.gauge_centre, m.gauge_radius, _needle if desktop else speed_fraction(),
-        ("R " if reversing else "") + str(int(speed)), "DRIFT   %d°" % roundi(absf(drift_degrees)), mode)
+    var speed_text := ("R " if reversing else "") + str(int(speed))
+    var angle_text := "%d°" % roundi(absf(drift_degrees))
+    _dial.visible = not (_digital_portrait and not desktop and m.portrait)
+    if _dial.visible:
+        _dial.update_dial(m.gauge_centre,m.gauge_radius,_needle if desktop else speed_fraction(),speed_text,"DRIFT   "+angle_text,mode)
+    else:
+        _draw_digital_meter(m.speed,speed_text,angle_text)
     if desktop and nitro >= 0.0:
         _draw_nitro_strip(m.nitro, u)
+
+## Current RPM and the start of the red zone as fractions of this car's limiter.
+## In arcade the audio engine owns the live revs. The diagnostic drivetrain has its own shift point.
+func _rev_levels() -> Vector2:
+    if _vehicle != null and _vehicle.real != null:
+        var drive := _vehicle.real
+        if drive.limit_rpm > 0.0:
+            var mps := maxf(_vehicle.signed_forward_speed_mps(),0.0)
+            return (Vector2(drive.rpm_at(mps),drive.shift_up_rpm)/drive.limit_rpm).clampf(0.0,1.0)
+    elif _engine != null and _engine.limit_rpm > 0.0:
+        return (Vector2(_engine.rpm,_engine.gear_end_rpm)/_engine.limit_rpm).clampf(0.0,1.0)
+    return Vector2(-1.0,1.0)
+
+func _rev_fraction() -> float:
+    return _rev_levels().x
+
+static func _digital_angle_rect(r: Rect2) -> Rect2:
+    return Rect2(r.position+r.size*Vector2(0.06,0.695),r.size*Vector2(0.44,0.275))
+
+func _draw_digital_meter(r: Rect2, speed_text: String, angle_text: String) -> void:
+    # Only the backing bleeds through the left safe inset. Its inner edge is fully clear.
+    draw_texture_rect(DIGITAL_SHADE,r.grow_individual(r.position.x,0,0,0),false)
+    var digits := Rect2(r.position+r.size*Vector2(0.06,0.012),r.size*Vector2(0.44,0.585))
+    Paint.label(self,digits,speed_text,digits.size.y,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    var levels := _rev_levels()
+    if levels.x >= 0.0:
+        var bar := Rect2(Vector2(digits.position.x,r.position.y+r.size.y*0.616),Vector2(digits.size.x,r.size.y*0.058))
+        draw_rect(bar,Color(T.MUTED,0.40))
+        var red_width := bar.size.x*(1.0-levels.y)
+        draw_rect(Rect2(bar.end.x-red_width,bar.position.y,red_width,bar.size.y),Color(T.DANGER,0.68))
+        var heat := smoothstep(levels.y-0.10,levels.y,levels.x)
+        draw_rect(Rect2(bar.position,Vector2(bar.size.x*levels.x,bar.size.y)),T.ACTION.lerp(T.DANGER,heat))
+    var angle := _digital_angle_rect(r)
+    Paint.label(self,angle,angle_text,angle.size.y,T.ACTION_HOT,HORIZONTAL_ALIGNMENT_CENTER)
 
 func _draw_race_cards(m: Dictionary, u: float) -> void:
     var r: Rect2 = m.header
@@ -266,7 +316,7 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     var h: float = m.header.size.y
     draw_rect(m.header_glass,Paint.GLASS)
     _draw_bank(m,u)
-    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER,false)
+    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
     if not event_cue.is_empty():
@@ -609,11 +659,11 @@ func _draw_portrait_chain(r: Rect2, u: float) -> void:
         alpha = clampf(1.6-float(bank.get("age",0.0)),0,1)
         progress = 1.0
     var status := Rect2(r.position+r.size*Vector2(0,0.53),r.size*Vector2(1,0.26))
-    var orange := Color(T.ACTION,alpha)
-    Paint.label(self,status,caption,status.size.y,orange,HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
+    var bank_colour := Color(T.REWARD,alpha)
+    Paint.label(self,status,caption,status.size.y,bank_colour,HORIZONTAL_ALIGNMENT_CENTER,true,0,shadow)
     var bar := Rect2(r.position+r.size*Vector2(0.19,0.84),Vector2(r.size.x*0.62,maxf(2.5*u,r.size.y*0.025)))
     draw_rect(bar,Color(T.CARBON,0.45*alpha))
-    draw_rect(Rect2(bar.position,Vector2(bar.size.x*progress,bar.size.y)),orange)
+    draw_rect(Rect2(bar.position,Vector2(bar.size.x*progress,bar.size.y)),bank_colour)
 
 func _draw_portrait_score_row(r: Rect2, u: float, shadow: Vector2) -> void:
     var points := T.group(_shown_chain)
@@ -621,13 +671,16 @@ func _draw_portrait_score_row(r: Rect2, u: float, shadow: Vector2) -> void:
     var font: Font = T.FONT_BOLD
     var gap := 10.0*u
     var px := maxi(1,floori(r.size.y))
-    var width := font.get_string_size(points,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    const MULTIPLIER_SCALE := 0.74
+    var combo_px := maxi(1,roundi(px*MULTIPLIER_SCALE))
+    var width := font.get_string_size(points,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,combo_px).x
     px = maxi(1,floori(px*minf(r.size.y/font.get_height(px),(r.size.x*0.92-gap)/maxf(1.0,width))))
     var number_w := font.get_string_size(points,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
-    var combo_w := font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x
+    combo_px = maxi(1,roundi(px*MULTIPLIER_SCALE))
+    var combo_w := font.get_string_size(multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,combo_px).x
     var start := Vector2(r.get_center().x-(number_w+gap+combo_w)*0.5,r.get_center().y-font.get_height(px)*0.5+font.get_ascent(px))
     Paint.text_run(self,font,start,points,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(T.TEXT,chain_alpha),0,shadow)
-    Paint.text_run(self,font,start+Vector2(number_w+gap,0),multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,px,Color(T.REWARD,chain_alpha),0,shadow)
+    Paint.text_run(self,font,start+Vector2(number_w+gap,0),multiplier,HORIZONTAL_ALIGNMENT_LEFT,-1,combo_px,Color(T.ACTION,chain_alpha),0,shadow)
 
 func _draw_wide_chain(r: Rect2, u: float, live: bool, banking: bool, tint: Color) -> void:
     var caption := ("BANKING" if banking else "DRIFT PTS") if live else "CHAIN ENDED"
@@ -667,7 +720,7 @@ func _draw_flights(m: Dictionary, u: float) -> void:
         var t: float = float(f["t"])
         var e: float = 1.0-pow(1.0-t,3.0)
         var p: Vector2 = from.lerp(to,e)+Vector2(0,-sin(t*PI)*hh*0.25)
-        var col: Color = T.ACTION if portrait else STYLE.GOLD
+        var col: Color = T.REWARD if portrait else STYLE.GOLD
         col.a = 1.0-pow(t,4.0)
         var txt: String = "+"+_score_string(int(f["amount"]))
         var size: float = hh*lerpf(0.26,0.14,e)
