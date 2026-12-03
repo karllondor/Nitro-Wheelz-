@@ -265,7 +265,7 @@ var _exit_armed_ms: int = -100000
 
 func go_back() -> String:
     for child in footer.get_children():
-        if child is Button and (child.has_meta("nw_back") or (child as Button).text.begins_with("◀")) and not (child as Button).disabled:
+        if child is Button and child.has_meta("nw_back") and not (child as Button).disabled:
             (child as Button).pressed.emit()
             return "back"
     if page_name == "main" and (OS.has_feature("mobile") or not navigate_enabled):
@@ -701,7 +701,7 @@ func _drive_page() -> void:
             list.add_child(trash2)
         _section(list,"QUICK")
         list.add_child(UI.button("RANDOM TRACK",_random_track,L,"","bolt","Track random"))
-    var back: Button = _small("◀  BACK",_leave_track_list)
+    var back: Button = _back_button(_leave_track_list)
     back.name = "Back"
 
 func _category(title: String, sub: String, icon_name: String, action: Callable) -> Button:
@@ -924,7 +924,7 @@ func _track_trash_page() -> void:
         list.add_child(button)
     if STORE.entries(true).is_empty():
         list.add_child(UI.label("TRACK TRASH IS EMPTY","NWMuted"))
-    _small("◀  BACK",func(): show_page("drive"))
+    _back_button(func(): show_page("drive"))
 
 static func saved_tracks() -> Array[Dictionary]:
     return STORE.entries()
@@ -991,7 +991,7 @@ func _build_page() -> void:
         ProjectSettings.set_setting("nitro/editor_open_latest",true)
         _go("res://scenes/track_editor.tscn")).name = "Editor nodes"
     _big("GENERATE & DRIVE\nRANDOM VALID LOOP",_random_track).name = "Generate"
-    _small("◀  BACK",func(): show_page("main"))
+    _back_button(func(): show_page("main"))
 
 ## SETTINGS: tabs for the existing player settings (sound + volumes + accent + driver name: settings_panel.gd, stored in
 ## nitro_settings.cfg / nitro_driver.cfg), the existing graphics choices (same developer keys and values as DEVELOPER,
@@ -1049,7 +1049,7 @@ func _settings_page() -> void:
             panel.build(ui_unit*(1.0 if compact else 1.15),false)
             panel.accent_changed.connect(func(_a: String) -> void:
                 call_deferred("show_page","settings"))
-    _small("◀  BACK",func(): show_page("main"))
+    _back_button(func(): show_page("main"))
 
 ## Read-only binding overview (the actual default bindings; nothing here rebinds input).
 func _controls_overview(content: VBoxContainer) -> void:
@@ -1085,7 +1085,7 @@ func _elevation_page() -> void:
     _developer_back("dev")
 
 func _developer_back(destination: String) -> void:
-    var back := _small("◀  BACK", show_page.bind(destination))
+    var back := _back_button(show_page.bind(destination))
     if not compact:
         footer.alignment = BoxContainer.ALIGNMENT_CENTER
         back.custom_minimum_size.x = 260.0 * ui_unit
@@ -1249,7 +1249,7 @@ func _setup_page() -> void:
     selector.name = "Time of day"
     UI.body(lp).add_child(selector)
     selector.configure(TIME.LABELS, TIME.selected(), TIME.select, ui_unit*(1.0 if compact else 1.5), true)
-    _small("◀  BACK",func(): show_page("main")).name = "Back"
+    _back_button(func(): show_page("main")).name = "Back"
     # DRIVE is the sticky primary action of the footer (always on screen, never scrolled away on a phone)
     var go: Button = UI.nav("DRIFT","flag",_race.bind(path),L,true,"Setup drive")
     go.custom_minimum_size = Vector2((360.0 if compact else 0.0)*u,(60.0 if compact else 96.0)*u)
@@ -1280,7 +1280,7 @@ func _park_page() -> void:
     var car: String = CARS.selected()
     var cinfo: Dictionary = CARS.info(car)
     _big("CAR%s%s\n%s • %s" % [":  ",str(cinfo["short"]),str(cinfo["paint"]),"CLICK TO CHANGE" if compact else "TAP TO CHANGE"],func(): _open_garage("park")).name = "Park car"
-    _small("◀  BACK",func(): show_page("main")).name = "Back"
+    _back_button(func(): show_page("main")).name = "Back"
 ## Start the Park in "tutorial" or "free" mode (the same race scene, same pavement).
 func _start_park(mode: String) -> void:
     ProjectSettings.set_setting("nitro/park_mode",mode)
@@ -1394,7 +1394,7 @@ func _profile_page() -> void:
             show_page("records"),L,"NWGhost","trophy","Records "+id)
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
         line.add_child(rb)
-    _small("◀  BACK",_leave_player_card).name = "Back"
+    _back_button(_leave_player_card).name = "Back"
 
 func _edit_category(preview: NitroAvatar, choices: Control, category: String) -> void:
     _update_avatar(preview, category)
@@ -1489,7 +1489,7 @@ func _records_page() -> void:
         if chosen_path != "":
             var go: Button = UI.button("DRIVE THIS TRACK",_pick_track.bind(chosen_path),L,"","flag","Records drive")
             body.add_child(go)
-    _small("◀  BACK",func(): show_page("profile")).name = "Back"
+    _back_button(func(): show_page("profile")).name = "Back"
 
 func _col(l: Label, w: float, right: bool) -> void:
     l.clip_text = true
@@ -1570,24 +1570,14 @@ func _big(caption: String, action: Callable) -> Button:
     (_into if _into != null else page).add_child(b)
     return b
 
-## A secondary button; captions starting with "◀" become the footer BACK (always on screen, thumb size).
-func _small(caption: String, action: Callable) -> Button:
-    var b := Button.new()
-    b.text = caption
-    b.theme_type_variation = "NWGhost"
-    b.focus_mode = Control.FOCUS_ALL
-    b.custom_minimum_size = Vector2(170.0,46.0 if compact else 88.0)*ui_unit
-    b.pressed.connect(action)
-    if caption.begins_with("◀"):
-        b.set_meta("nw_back",true)
-        b.text = caption.trim_prefix("◀").strip_edges()
-        b.theme_type_variation = ""
-        b.custom_minimum_size = Vector2((200.0 if compact else 300.0)*ui_unit,(48.0 if compact else 96.0)*ui_unit)
-        _icon(b,"back")
-        footer.add_child(b)
-        footer.visible = true
-    else:
-        page.add_child(b)
+## A pinned footer BACK action uses the shared vector at every window size.
+func _back_button(action: Callable) -> Button:
+    var b := UI.button("BACK", action, L)
+    b.set_meta("nw_back", true)
+    b.custom_minimum_size = Vector2((200.0 if compact else 300.0)*ui_unit,(48.0 if compact else 96.0)*ui_unit)
+    _icon(b, "back")
+    footer.add_child(b)
+    footer.visible = true
     return b
 
 func _best(track_id: String) -> int:

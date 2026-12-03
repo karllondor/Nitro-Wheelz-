@@ -12,6 +12,8 @@ const TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const TOUCH = preload("res://scripts/ui/race_touch.gd")
 
 var _guide_face: StyleBox
+var _action_face: NWSlantBox
+var _selected_face: NWSlantBox
 var _face_unit := -1.0
 
 var tutorial: NitroParkTutorial = null
@@ -103,6 +105,8 @@ func _draw() -> void:
     if not is_equal_approx(_face_unit, u):
         _face_unit = u
         _guide_face = NWTheme.card_box(u, false)
+        _action_face = NWTheme.face(u, "plain", "normal", NWTokens.LEAN, 58.0 * u)
+        _selected_face = NWTheme.face(u, "selected", "normal", NWTokens.LEAN, 58.0 * u)
     if tutorial.phase == "welcome":
         _draw_welcome(s,u)
         return
@@ -167,19 +171,20 @@ func _draw_actions(m: Dictionary, u: float) -> void:
     _skip_rect = Rect2(left,y,w,h)
     _ghost_rect = Rect2(left+(w+gap),y,w,h)
     _repeat_rect = Rect2(left+(w+gap)*2.0,y,w,h)
-    _button(_skip_rect,"POMIŃ" if TUTORIAL.LANG == "pl" else "SKIP",true,u)
-    _button(_ghost_rect,("DUCH" if TUTORIAL.LANG == "pl" else "GHOST")+(" ●" if ghost_on and has_ghost else ""),has_ghost,u)
-    _button(_repeat_rect,"OD NOWA" if TUTORIAL.LANG == "pl" else "REPEAT",true,u)
+    _button(_skip_rect, "POMIŃ" if TUTORIAL.LANG == "pl" else "SKIP")
+    _button(_ghost_rect, "DUCH" if TUTORIAL.LANG == "pl" else "GHOST", ghost_on and has_ghost)
+    _button(_repeat_rect, "OD NOWA" if TUTORIAL.LANG == "pl" else "REPEAT")
     _actions_bottom = y+h
 
 func _has_demo(l: Dictionary) -> bool:
     return str(l["kind"]) in ["donut","eight","route"]
 
-func _button(rect: Rect2, label: String, enabled: bool, u: float) -> void:
-    draw_style_box(_guide_face,rect)
+## This overlay handles the press before driving input. Use the shared face with the existing hit rectangle.
+func _button(rect: Rect2, label: String, selected: bool = false) -> void:
+    draw_style_box(_selected_face if selected else _action_face, rect)
     var size: float = STYLE.fit_size(label,rect.size.y*0.46,rect.size.x*0.86)
     STYLE.text(self,Vector2(rect.position.x,rect.position.y+rect.size.y*0.66),label,size,
-        STYLE.WHITE if enabled else STYLE.MUTED,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,true)
+        NWTokens.SELECTED_TEXT if selected else NWTokens.TEXT,HORIZONTAL_ALIGNMENT_CENTER,rect.size.x,true)
 
 # ------------------------------------------------------------------ highlight
 

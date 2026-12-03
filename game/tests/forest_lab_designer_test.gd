@@ -147,6 +147,20 @@ func _checks() -> String:
     d.stock_geometry()
     if str(DEV.get_value(S.SECTION,"preset","x")) != "" or not (S.read()["params"] as Dictionary).is_empty():
         return "STOCK GEOMETRY must clear the preset"
+    var delete := d.find_child("DELETE", true, false) as Button
+    delete.pressed.emit()
+    var modal := d.get_node_or_null("Delete forest preset") as NitroMobileModal
+    if modal == null or modal.get_ok_button().theme_type_variation != "NWDanger" or not S.list_presets().has(nm):
+        return "DELETE must show a danger confirmation before deleting the saved preset"
+    modal.get_cancel_button().pressed.emit()
+    await process_frame
+    if not S.list_presets().has(nm):
+        return "cancel must preserve the saved preset"
+    delete.pressed.emit()
+    modal = d.get_node_or_null("Delete forest preset") as NitroMobileModal
+    modal.get_ok_button().pressed.emit()
+    if S.list_presets().has(nm):
+        return "a confirmed DELETE removes the selected preset"
     d.back()
     if d.last_scene != "res://scenes/boot.tscn":
         return "BACK returns to the menu"

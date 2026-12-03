@@ -313,7 +313,7 @@ func _build_panel(portrait: bool, safe: Vector4) -> void:
     _load_pick.get_popup().max_size.y = roundi(get_viewport_rect().size.y * 0.48)
     prow.add_child(_load_pick)
     _btn(prow,"LOAD",func(): load_preset(_load_pick.get_item_text(_load_pick.selected) if _load_pick.item_count > 0 else ""))
-    _btn(prow,"DELETE",func(): delete_preset(_load_pick.get_item_text(_load_pick.selected) if _load_pick.item_count > 0 else ""))
+    _btn(prow, "DELETE", _confirm_delete_preset).theme_type_variation = "NWDanger"
     var trow := HFlowContainer.new()
     col.add_child(trow)
     _btn(trow,"USE ON TOUGE",func(): use_on_touge(_name_edit.text if _name_edit.text != "" else (_load_pick.get_item_text(_load_pick.selected) if _load_pick.item_count > 0 else "")))
@@ -474,6 +474,15 @@ func load_preset(nm: String) -> void:
     apply_data(d)
     _name_edit.text = S.safe_name(nm)
     _say("LOADED PRESET '%s'" % S.safe_name(nm))
+
+func _confirm_delete_preset() -> void:
+    if _load_pick.selected < 0:
+        return
+    var preset := _load_pick.get_item_text(_load_pick.selected)
+    NitroMobileModal.open(self, "Delete forest preset", "DELETE PRESET", 'Delete "%s"?' % preset, "DELETE",
+        func() -> String:
+            delete_preset(preset)
+            return "")
 
 func delete_preset(nm: String) -> void:
     if nm == "":
