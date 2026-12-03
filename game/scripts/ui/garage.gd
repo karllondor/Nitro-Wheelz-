@@ -1256,7 +1256,7 @@ func _action(caption: String,x: float,y: float,w: float,h: float,fn: Callable,sc
     return button
 
 func _unhandled_input(event: InputEvent) -> void:
-    if event.is_action_pressed("ui_cancel"):
+    if not menu_preview_only and event.is_action_pressed("ui_cancel"):
         _back()
 
 ## The garage's own v2 theme (built in _build_ui for this layout).

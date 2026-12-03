@@ -88,6 +88,7 @@ func _checks() -> String:
     var boot: Control = BOOT.instantiate()
     boot.set("navigate_enabled",false)
     root.add_child(boot)
+    current_scene = boot
     await _frames()
     var scroll: ScrollContainer = boot.find_child("Page scroll",true,false)
     var footer: Control = boot.find_child("Page footer",true,false)
@@ -176,8 +177,13 @@ func _checks() -> String:
         return "BACK on DEVELOPER must return to the main menu (%s)" % str(boot.get("page_name"))
     # The main menu never leaves the game on one BACK: the first asks to press again, a second (after the debounce) leaves.
     boot.call("disarm_exit")
-    if str(boot.call("go_back")) != "armed" or not (boot.get("status_label") as Label).text.contains("AGAIN"):
-        return "the first BACK on the main menu must only ask to press again"
+    back_nav.call("forget_last_back")
+    back_nav.call("handle_back")
+    await _frames(3)
+    if not is_instance_valid(boot) or current_scene != boot:
+        return "system BACK on Home must keep the live Boot scene despite its embedded Garage preview"
+    if not (boot.get("status_label") as Label).text.contains("AGAIN"):
+        return "the first system BACK on Home must show the exit prompt"
     if str(boot.call("go_back")) == "quit":
         return "an instant second BACK (a duplicate) must not leave the game"
     boot.set("_exit_armed_ms",Time.get_ticks_msec()-1000)
@@ -279,6 +285,7 @@ func _checks() -> String:
     if TOUCH_DIAG.enabled() or is_instance_valid(d):
         return "DIAG OFF must switch the overlay off and remove it"
     host.queue_free()
+    current_scene = null
     boot.queue_free()
     await _frames()
     # ----------------------------------------------------------------------------------------- garage paint
