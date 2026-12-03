@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "revision": "NW-V0166-reference-1",
+  "base_sha": "ce52eaf731a85e5511ee482bdd9322af03cee2d7",
+  "source_of_truth": [
+    "approved owner Main Menu",
+    "approved Developer Mode",
+    "references/button-states.svg"
+  ],
+  "components": {
+    "geometry": "one shared slanted rounded face; compact sizes from same component; consistent margins; track cards may use asymmetric left slope / vertical right edge",
+    "primary_allowlist": [
+      "DRIFT NOW",
+      "DRIFT",
+      "RESUME"
+    ],
+    "selected": "gold fill and readable gold text, real active value only; no secondary checkmark",
+    "focus": "non-gold outline for controller/keyboard; suppress persistent touch ring; retain accessibility",
+    "neutral": "graphite; no persistent highlight",
+    "danger": "red; confirm destructive action",
+    "disabled": "dim, fixed geometry",
+    "pressed_hover": "transient, no size or state changes",
+    "palette": {
+      "neutral_top": "#2b323e",
+      "neutral_bottom": "#171a24",
+      "primary_top": "#8c6036",
+      "primary_bottom": "#50301b",
+      "selected_top": "#886139",
+      "selected_bottom": "#513624",
+      "reward": "#ffc542",
+      "text": "#f1f2f5",
+      "focus": "#c0c6d2",
+      "danger_text": "#ff9999"
+    },
+    "palette_note": "reference sample colors, reconcile with existing approved NW tokens; do not alter scoring semantics"
+  },
+  "mobile": {
+    "portrait_only": true,
+    "menu_height_delta_pct": [
+      8,
+      12
+    ],
+    "icon_delta_pct": [
+      15,
+      20
+    ],
+    "editor_bottom_gap_reference_px": 10,
+    "quality_profiles": [
+      "AUTO",
+      "LOW",
+      "MEDIUM",
+      "HIGH",
+      "ULTRA"
+    ],
+    "freestyle_order": [
+      "TRACK",
+      "TIME OF DAY",
+      "CAR"
+    ],
+    "freestyle_actions": [
+      "TRACK SELECT",
+      "CAR SELECT"
+    ],
+    "editor_header": [
+      "BACK (left arrow)",
+      "EDITOR TITLE / TRACK NAME",
+      "HELP (?)"
+    ]
+  },
+  "hud": {
+    "digital_width_fraction_start": 0.35,
+    "old_width_fraction": 0.5,
+    "height_fraction": 0.134,
+    "position": "lower and further left, above unchanged joystick hit area",
+    "score_reference_shift_px": {
+      "x": -10,
+      "y": 5
+    },
+    "score_shift_reference": "owner screenshot 691px wide; translate proportionally into design units",
+    "remove": [
+      "BANKED SCORE",
+      "portrait event_cue microtext"
+    ],
+    "preserve": [
+      "lap fraction size",
+      "score thresholds",
+      "progress",
+      "reverse prefix",
+      "RPM thickness and redline",
+      "touch geometry"
+    ],
+    "multiplayer": "reserve layout space only; use authoritative points rank if separately implemented"
+  },
+  "lighting": {
+    "dawn": 25,
+    "golden_hour": 30,
+    "day": 45,
+    "night": "unchanged"
+  },
+  "proposals": [
+    "Tile Builder display name for flat top-down tile editor",
+    "512x288 cached preview starting size",
+    "specific final responsive positions verified by agent"
+  ]
+}
