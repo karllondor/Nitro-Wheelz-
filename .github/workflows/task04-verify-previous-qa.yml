@@ -25,7 +25,8 @@ jobs:
           source tools/channels.env
           apk=(previous-qa/*.apk)
           test "${#apk[@]}" -eq 1
-          (cd previous-qa && sha256sum -c ./*.apk.sha256)
+          recorded="$(cut -d ' ' -f1 "${apk[0]}.sha256")"
+          printf '%s  %s\n' "$recorded" "${apk[0]}" | sha256sum -c -
           sha256sum "${apk[0]}"
           python3 tools/apk_identity.py "${apk[0]}" --expect-package "$QA_PACKAGE" --expect-cert "$SIGNING_CERT_SHA256" --min-version-code 64 | tee identity.txt
           grep -Fx APK_VERSION_CODE=64 identity.txt
