@@ -1,0 +1,2 @@
+TRACK_PREVIEW nitro_track_built_garden_circuit.json time_ms=1054 godot_static_delta_bytes=7434724 jpg_bytes=42112
+TRACK_PREVIEW nitro_track_terrain_workshop_s_bends.json time_ms=6166 godot_static_delta_bytes=12276105 jpg_bytes=45790

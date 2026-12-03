@@ -1,3 +1,7 @@
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A covers the menu and editor changes with headless Godot inputs and a Linux software-rendered screenshot pass. Physical Android, hardware GPU, physical gamepad and signed upgrade remain NOT RUN. [Task 02A evidence](dev/handoffs/v0166-task02a-menus-editors.md)
+
 ## v0.1.66 · Task 01 design system draft
 
 [Native comparisons, test matrix and reproduction commands](dev/handoffs/v0166-task01/gallery.md)

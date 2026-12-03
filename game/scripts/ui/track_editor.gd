@@ -256,9 +256,9 @@ func _make_ui() -> void:
     var step: float = row + gap
     var heading: float = maxf(row, 54.0 * u)
     var body_y: float = bounds.position.y + heading + gap
-    var files_y: float = bounds.end.y - row
+    var files_y: float = WORK.editor_bottom(bounds, layout) - row
     var tool_y: float = files_y - 2.0 * step
-    var canvas_bottom := tool_y - (32.0 * u if mobile else gap)
+    var canvas_bottom := tool_y - 28.0 * u
     canvas = Rect2(bounds.position.x, body_y, bounds.size.x, canvas_bottom - body_y)
     map_tools.clear()
     workspace = Control.new()
@@ -270,20 +270,9 @@ func _make_ui() -> void:
     workspace.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     file_actions.clear()
     var header := Rect2(bounds.position, Vector2(bounds.size.x, heading))
-    WORK.dock(workspace, header, layout, true)
-    var title := UI.label("NODE EDITOR", "NWSection")
-    title.add_theme_font_size_override("font_size", roundi(24 * u))
-    var text_origin := header.position + Vector2(0, (heading - 54*u) * 0.5)
-    WORK.place(workspace, title, Rect2(text_origin + Vector2(8, 0)*u, Vector2(bounds.size.x*0.45, 29*u)))
-    header_name = UI.label("", "NWSmall")
-    header_name.name = "Saved track name"
-    header_name.clip_text = true
-    header_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    WORK.place(workspace, header_name, Rect2(text_origin + Vector2(8, 28)*u, Vector2(bounds.size.x*0.45, 24*u)))
-    var header_actions := Rect2(header.end.x - 258*u, header.position.y, 258*u, row)
-    _workspace_button("NEW", _request_new, WORK.cell(header_actions, gap, 3, 0), "START NEW")
-    _workspace_button("BACK", _back, WORK.cell(header_actions, gap, 3, 1))
-    _workspace_button("HELP", _show_dialog.bind("help"), WORK.cell(header_actions, gap, 3, 2))
+    var header_controls := WORK.editor_header(workspace, header, layout, "NODE EDITOR", _back,
+        _show_dialog.bind("help"))
+    header_name = header_controls.name
 
     map_view = Control.new()
     map_view.name = "Clipped edit window"
@@ -294,12 +283,8 @@ func _make_ui() -> void:
     var dock_y := canvas.end.y
     WORK.dock(workspace, Rect2(bounds.position.x, dock_y, bounds.size.x, bounds.end.y-dock_y), layout, false)
     var tools := Rect2(bounds.position.x, tool_y, bounds.size.x, row)
-    var status := Rect2(bounds.position.x + 8*u, canvas.end.y, bounds.size.x - 16*u, 32*u)
-    if not mobile:
-        var info_width := minf(bounds.size.x * 0.32, 350 * u)
-        tools.position.x += info_width
-        tools.size.x -= info_width + gap
-        status = Rect2(bounds.position.x + 12*u, tool_y, info_width - 24*u, 2*step + row)
+    var status := Rect2(bounds.position.x + 8*u, canvas.end.y, bounds.size.x - 16*u, 28*u)
+
     message_label = UI.label("", "NWSmall", not mobile)
     message_label.name = "Validation line"
     WORK.place(workspace, message_label, status)
@@ -308,10 +293,10 @@ func _make_ui() -> void:
         ["DELETE NODE", _delete_point, "node-remove", "Delete selected node"],
         ["UNDO", _undo, "undo", "Undo"],
         ["REDO", _redo, "redo", "Redo"],
-        ["CLEAR", _request_clear, "clear", "Clear all nodes"]]
+        ["NEW", _request_new, "new", "Start new project"]]
     for i in edits.size():
         var cell := WORK.cell(tools, gap, edits.size(), i)
-        var button := _workspace_button(edits[i][0], edits[i][1], cell, "", "NWDanger" if edits[i][0] == "CLEAR" else "")
+        var button := _workspace_button(edits[i][0], edits[i][1], cell)
         WORK.tool_icon(button, edits[i][2], edits[i][3], layout)
     var route := [["SET START", _set_start, "Set start"], ["REVERSE", _reverse, "Reverse"], ["AUTO-SMOOTH", _auto_smooth, "Auto smooth"]]
     for i in route.size():
@@ -331,7 +316,7 @@ func _make_ui() -> void:
             map_tools.append(zoom)
     for tool in map_tools:
         tool.set_meta("map_tool", true)
-    var actions := [["OPEN...", _request_open, "Open"], ["SAVE", _request_save, "SAVE"], ["SAVE AS...", _request_save_as, "Save as"],
+    var actions := [["OPEN", _request_open, "Open"], ["SAVE", _request_save, "SAVE"], ["SAVE AS", _request_save_as, "Save as"],
         ["RENAME", _request_rename, "RENAME"], ["DRIVE", _drive, "Drive"]]
     var files := Rect2(tools.position.x, files_y, tools.size.x, row)
     for i in actions.size():
@@ -485,7 +470,7 @@ func _show_dialog(kind: String) -> void:
         name_input.custom_minimum_size.y = float(layout.target)
         stack.add_child(name_input)
     else:
-        stack.add_child(UI.label("Unsaved edits will be replaced", "NWMuted", true))
+        stack.add_child(UI.label("Start with an empty map or a circular layout.", "NWMuted", true))
     var row := UI.hbox(float(layout.gap))
     stack.add_child(row)
     if kind == "help":
@@ -496,8 +481,8 @@ func _show_dialog(kind: String) -> void:
             _dialog_action(row, "SAVE", _confirm_save)
             name_input.grab_focus()
         else:
-            _dialog_action(row, "CIRCLE", _choose_circle)
             _dialog_action(row, "BLANK", _choose_blank)
+            _dialog_action(row, "CIRCLE", _choose_circle)
 
 func _dialog_action(parent: Control, caption: String, callback: Callable, variation: String = "") -> Button:
     var button := UI.button(caption, callback, workspace_layout, variation)
@@ -508,11 +493,11 @@ func _dialog_action(parent: Control, caption: String, callback: Callable, variat
 
 func _choose_circle() -> void:
     _close_dialog()
-    _start_new_circle()
+    _leave_editor(_start_new_circle)
 
 func _choose_blank() -> void:
     _close_dialog()
-    _start_new_blank()
+    _leave_editor(_start_new_blank)
 
 
 func _zoom(multiplier: float) -> void:
@@ -537,6 +522,7 @@ func _start_new_circle() -> void:
 func _start_new_blank() -> void:
     _save_undo_snapshot()
     _replace_new_track([],true)
+    _validate()
     _status("BLANK • Tap the map to place 8+ control points",false)
 
 func _replace_new_track(points: Array,adding: bool) -> void:
@@ -909,7 +895,7 @@ func _reset_shape() -> void:
 
 func _leave_editor(action: Callable) -> void:
     if data == clean_data:
-        action.call_deferred()
+        action.call()
         return
     _release_canvas_input()
     FILE_DIALOG.show(self, "UNSAVED CHANGES", "Leave this circuit and discard unsaved edits?", "DISCARD", func() -> String:
@@ -1034,13 +1020,14 @@ func _load_path(path: String,builtin_name: String = "") -> void:
         else:
             _status("POINT-TO-POINT ROUTES CAN'T BE SHAPED HERE",false)
         return
-    _save_undo_snapshot()
     _close_dialog()
-    _adopt(raw,"" if builtin_name != "" else path,("COPY OF "+builtin_name) if builtin_name != "" else "")
-    _fit_view()
-    _sync_terrain()
-    _validate()
-    _update_header()
+    _leave_editor(func():
+        _save_undo_snapshot()
+        _adopt(raw,"" if builtin_name != "" else path,("COPY OF "+builtin_name) if builtin_name != "" else "")
+        _fit_view()
+        _sync_terrain()
+        _validate()
+        _update_header())
 
 ## --- START point + direction ------------------------------------------------------------------------------------
 
@@ -1099,17 +1086,6 @@ func _add_point() -> void:
     data["control_points"] = pts
     selected = idx+1
     _validate()
-
-func _request_clear() -> void:
-    _release_canvas_input()
-    FILE_DIALOG.show(self, "CLEAR NODES", "Remove every node from this draft?", "CLEAR", func() -> String:
-        _save_undo_snapshot()
-        data.control_points = []
-        data.erase("widths_m")
-        selected = -1
-        add_mode = true
-        _validate()
-        return "")
 
 func _delete_point() -> void:
     var pts: Array = data["control_points"]

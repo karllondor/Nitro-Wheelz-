@@ -142,10 +142,14 @@ static func _thousands(v: int) -> String:
 
 static var _geometry: Dictionary = {}
 
+static func invalidate_track(path: String) -> void:
+    _geometry.erase(path)
+
 ## Compiled centreline of a track file (cached): {ok, points: PackedVector2Array, closed, length}. The same compile the
 ## race uses, so a card never shows an invented outline.
 static func track_geometry(path: String) -> Dictionary:
-    if _geometry.has(path):
+    var temporary := path.begins_with("user://") and not STORE.owned_path(path)
+    if not temporary and _geometry.has(path):
         return _geometry[path]
     var out := {"ok": false, "points": PackedVector2Array(), "closed": true, "length": 0.0}
     if path != "" and FileAccess.file_exists(path):
@@ -159,7 +163,8 @@ static func track_geometry(path: String) -> Dictionary:
             if not bool(c["closed"]) and (src.size() - 1) % step != 0:
                 pts.append(src[src.size() - 1])
             out = {"ok": true, "points": pts, "closed": bool(c["closed"]), "length": float(c["length_metres"])}
-    _geometry[path] = out
+    if not temporary and out.ok:
+        _geometry[path] = out
     return out
 
 ## Cached still of a built-in circuit rendered from the real race scene (tests/render_ui_v2_tracks.gd); null for player

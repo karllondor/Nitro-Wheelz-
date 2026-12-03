@@ -1,3 +1,7 @@
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A uses the accepted shared controls for Home, Freestyle, Track Select and the four editor stages. The task-specific handoff records screenshot, test and thumbnail evidence. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
+
 ## v0.1.66 Task 01 design system review
 
 See the [design system handoff](docs/dev/handoffs/v0166-task01-design-system.md) for the component API, control inventory, registry and QA evidence.

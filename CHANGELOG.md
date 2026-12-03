@@ -1,3 +1,7 @@
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A refines Home and Freestyle, adds cached custom-track previews, and gives the editors consistent headers and file controls. Tile Builder supports opening, redo, Save As and rename. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
+
 # Unreleased · Task 01 design system
 
 - Unify native button states, add the approved SVG catalog, and keep the five Graphics profiles in one equal row. [Task 01 handoff](docs/dev/handoffs/v0166-task01-design-system.md)
