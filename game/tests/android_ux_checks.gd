@@ -69,12 +69,18 @@ func _exercise(boot: Node) -> void:
         await get_tree().process_frame
     var bounds := scroll.get_global_rect()
     var start := Vector2.ZERO
-    for node in scroll.find_children("*", "BaseButton", true, false):
-        var option := node as BaseButton
+    var pressed := [false]
+    for node in scroll.find_children("*", "Button", true, false):
+        var option := node as Button
+        option.pressed.connect(func(): pressed[0] = true)
+        if option is OptionButton or not option.is_visible_in_tree():
+            continue
         var center := option.get_global_rect().get_center()
-        if option.is_visible_in_tree() and bounds.grow(-20.0).has_point(center) and center.y > start.y:
+        if bounds.grow(-20.0).has_point(center) and center.y > start.y:
             start = center
-    _check(start.y - bounds.position.y > 130.0, "No visible Graphics option for the device swipe")
+    var bar := scroll.get_v_scroll_bar()
+    _check(bar.max_value - bar.page > 100.0 and start.y - bounds.position.y > 130.0,
+        "Developer Graphics must provide a scrollable pane and a visible switch for the device swipe")
     var quality := boot.find_child("Render quality", true, false) as OptionButton
     var initial_quality := quality.selected
     var screen := scroll.get_viewport().get_screen_transform()
@@ -82,7 +88,8 @@ func _exercise(boot: Node) -> void:
     start = screen * start
     await _shot("ux-dev-top", "%d %d %d" % [roundi(start.x), roundi(start.y), roundi(end.y)])
     _check(scroll.scroll_vertical > 100, "a real swipe on DEVELOPER did not scroll (%d)" % scroll.scroll_vertical)
-    _check(str(boot.get("last_scene")) == "" and quality.selected == initial_quality and not quality.get_popup().visible,
+    _check(not pressed[0] and str(boot.get("last_scene")) == ""
+        and quality.selected == initial_quality and not quality.get_popup().visible,
         "the swipe activated a Developer option")
     # v0.1.54: real navigation is ON for the BACK steps, so a game-side quit on the main menu would really close the app
     # (the smoke script then fails on `pidof`). The v0.1.52 check ran with navigation off and could not see it.

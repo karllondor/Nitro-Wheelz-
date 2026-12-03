@@ -124,7 +124,12 @@ adb shell am force-stop "$pkg"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-adb shell wm size 720x1536
+if [[ "$case_name" == uxrescue ]]; then
+    # The reviewed Developer categories fit without scrolling on taller portrait windows.
+    adb shell wm size 720x1280
+else
+    adb shell wm size 720x1536
+fi
 adb shell wm density 240
 adb shell run-as "$pkg" mkdir -p files
 adb shell run-as "$pkg" rm -f "files/$verdict"
