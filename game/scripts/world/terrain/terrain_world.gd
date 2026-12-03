@@ -956,6 +956,11 @@ func _build_structures() -> void:
             cur_run = []
     if not cur_run.is_empty():
         runs.append(cur_run)
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.roughness = 0.9
+    _add_structure_mesh(st, mat, "Retaining and cliff walls", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
     for run in runs:
         # Include one sample either side so the bridge meets the embankment.
         var idx: Array = []
@@ -968,25 +973,27 @@ func _build_structures() -> void:
             idx.append((last+1)%n)
         if idx.size() < 2:
             continue
+        var span := SurfaceTool.new()
+        span.begin(Mesh.PRIMITIVE_TRIANGLES)
         if arch_style:
-            _arch_bridge(st,samples,hw,rh,nrms,idx,wall_col,count)
+            _arch_bridge(span,samples,hw,rh,nrms,idx,wall_col,count)
         else:
-            _slab_bridge(st,samples,hw,rh,nrms,idx,count)
-    var mesh: ArrayMesh = st.commit()
+            _slab_bridge(span,samples,hw,rh,nrms,idx,count)
+        # Each span has local bounds. The soffit and arch openings are shared
+        # by the colour and shadow passes, including their one-sided faces.
+        _add_structure_mesh(span, mat, "Bridge %d" % first, GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED)
+    structures.set_meta("counts",count)
+
+func _add_structure_mesh(st: SurfaceTool, mat: Material, label: String, casting: GeometryInstance3D.ShadowCastingSetting) -> void:
+    var mesh := st.commit()
     if mesh.get_surface_count() == 0:
-        structures.set_meta("counts",count)
         return
-    var mat := StandardMaterial3D.new()
-    mat.vertex_color_use_as_albedo = true
-    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    mat.roughness = 0.9
     mesh.surface_set_material(0,mat)
     var node := MeshInstance3D.new()
-    node.name = "Retaining walls, bridges, cliff walls"
+    node.name = label
     node.mesh = mesh
-    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    node.cast_shadow = casting
     structures.add_child(node)
-    structures.set_meta("counts",count)
 
 func _retains_grade(height: float, essential_min: float) -> bool:
     return wall_mode == "all" or (wall_mode == "essential" and height >= essential_min)
