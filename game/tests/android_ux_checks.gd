@@ -24,14 +24,14 @@ func _check(ok: bool, message: String) -> void:
 func _wait(seconds: float) -> void:
     await get_tree().create_timer(seconds).timeout
 
-func _shot(label: String) -> void:
+func _shot(label: String, input_points: String = "") -> void:
     for _f in range(4):
         await get_tree().process_frame
     await RenderingServer.frame_post_draw
     if not android:
         return
     var marker := FileAccess.open("user://ready-"+label,FileAccess.WRITE)
-    marker.store_line(label)
+    marker.store_line(input_points if not input_points.is_empty() else label)
     marker.close()
     while not FileAccess.file_exists("user://captured-"+label):
         await _wait(0.15)
@@ -58,14 +58,32 @@ func _run() -> void:
 func _exercise(boot: Node) -> void:
     boot.set("navigate_enabled",false)
     boot.set("last_scene","")
-    boot.call("show_page","dev")
-    var scroll: ScrollContainer = boot.find_child("Page scroll",true,false)
-    _check(scroll != null,"no scrolling page")
+    boot.call("show_page","main")
+    (boot.find_child("DEVELOPER", true, false) as Button).pressed.emit()
+    (boot.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
+    var scroll := boot.find_child("Developer options scroll", true, false) as ScrollContainer
+    _check(scroll != null, "Developer Graphics options are missing their scroll container")
     if scroll == null:
         return
-    await _shot("ux-dev-top")
-    _check(scroll.scroll_vertical > 100,"a real swipe on DEVELOPER did not scroll (%d)" % scroll.scroll_vertical)
-    _check(str(boot.get("last_scene")) == "","the swipe pressed a button (%s)" % str(boot.get("last_scene")))
+    for _frame in range(4):
+        await get_tree().process_frame
+    var bounds := scroll.get_global_rect()
+    var start := Vector2.ZERO
+    for node in scroll.find_children("*", "BaseButton", true, false):
+        var option := node as BaseButton
+        var center := option.get_global_rect().get_center()
+        if option.is_visible_in_tree() and bounds.grow(-20.0).has_point(center) and center.y > start.y:
+            start = center
+    _check(start.y - bounds.position.y > 130.0, "No visible Graphics option for the device swipe")
+    var quality := boot.find_child("Render quality", true, false) as OptionButton
+    var initial_quality := quality.selected
+    var screen := scroll.get_viewport().get_screen_transform()
+    var end := screen * Vector2(start.x, bounds.position.y + 20.0)
+    start = screen * start
+    await _shot("ux-dev-top", "%d %d %d" % [roundi(start.x), roundi(start.y), roundi(end.y)])
+    _check(scroll.scroll_vertical > 100, "a real swipe on DEVELOPER did not scroll (%d)" % scroll.scroll_vertical)
+    _check(str(boot.get("last_scene")) == "" and quality.selected == initial_quality and not quality.get_popup().visible,
+        "the swipe activated a Developer option")
     # v0.1.54: real navigation is ON for the BACK steps, so a game-side quit on the main menu would really close the app
     # (the smoke script then fails on `pidof`). The v0.1.52 check ran with navigation off and could not see it.
     boot.set("navigate_enabled",true)

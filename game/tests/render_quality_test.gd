@@ -8,6 +8,7 @@ const ENV = preload("res://scripts/lighting/race_environment.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const DEV = preload("res://scripts/dev_settings.gd")
 const RACE = preload("res://scenes/race.tscn")
+const BOOT = preload("res://scenes/boot.tscn")
 const PARK = preload("res://scripts/park/park_layout.gd")
 const TRACK := "res://tracks/testandori_raceway.json"
 var failures := PackedStringArray()
@@ -40,6 +41,7 @@ func _run() -> void:
     _receiver_geometry()
     await _race_checks()
     await _trial_lifecycle()
+    await _menu_write_failure()
     await _surface_polish_lifecycle()
     cfg = ConfigFile.new()
     cfg.load(DEV.PATH)
@@ -296,6 +298,38 @@ func _trial_failed_persistence() -> void:
     var race = _start()
     _check(not race.race_environment._cfg.has("trial_mode"), "no experimental settings after failed persistence")
     race.queue_free()
+    await process_frame
+
+func _menu_write_failure() -> void:
+    var high: int = ENV.SHADOW_QUALITY_NAMES.find("HIGH")
+    var low: int = ENV.SHADOW_QUALITY_NAMES.find("LOW")
+    _check(DEV.set_value("developer", "shadow_quality", high) == OK, "persist HIGH for graphics controls")
+    var menu = BOOT.instantiate()
+    root.add_child(menu)
+    await process_frame
+    menu.show_page("settings")
+    (menu.find_child("Tab graphics", true, false) as Button).pressed.emit()
+    var stage_error := DirAccess.make_dir_absolute(DEV.RENDER_SAVE_STAGE)
+    _check(stage_error == OK, "block render profile writes in the menu test")
+    (menu.find_child("Render profile LOW", true, false) as Button).pressed.emit()
+    var selected := menu.find_child("Render profile HIGH", true, false) as Button
+    _check(selected.theme_type_variation == "NWSelected" and menu.status_label.text.contains("could not be saved"),
+        "Settings restores and displays the saved profile when a write fails")
+    (menu.find_child("DEVELOPER", true, false) as Button).pressed.emit()
+    (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
+    var quality := menu.find_child("Render quality", true, false) as OptionButton
+    quality.select(ENV.TRIAL_BASE)
+    quality.item_selected.emit(ENV.TRIAL_BASE)
+    var error_label := menu.find_child("Render quality save error", true, false) as Label
+    _check(quality.selected == high and ENV.shadow_quality() == high and error_label.visible,
+        "Developer restores the actual option and reports denied LAB on failed AUTO persistence")
+    if stage_error == OK:
+        DirAccess.remove_absolute(DEV.RENDER_SAVE_STAGE)
+    quality.select(low)
+    quality.item_selected.emit(low)
+    _check(quality.selected == low and ENV.shadow_quality() == low and not error_label.visible,
+        "Developer displays a successful retry and clears the error")
+    menu.queue_free()
     await process_frame
 
 func _check_cold_option(expected: int, context: String) -> void:

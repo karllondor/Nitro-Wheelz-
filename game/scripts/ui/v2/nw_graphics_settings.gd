@@ -34,23 +34,25 @@ static func build(content: VBoxContainer, L: Dictionary, refresh: Callable) -> v
         legacy.custom_minimum_size.y = L.target
         legacy.get_popup().max_size.y = roundi(L.size.y * 0.45)
         legacy.item_selected.connect(func(idx: int):
-            DEV.set_value("developer", "shadow_quality", idx)
-            refresh.call())
+            _save("shadow_quality", idx, refresh))
         content.add_child(legacy)
     else:
         content.add_child(_chips(range(0, profile_base), names, sq, L, refresh, "Legacy profile "))
     if trial:
-        content.add_child(UI.label("A developer LAB trial (%s) is active for one race; see DEVELOPER." % str(names[sq]), "NWKicker", true))
+        content.add_child(UI.label("%s stays active until you close the app or choose a regular profile. Relaunching restores AUTO." % str(names[sq]), "NWKicker", true))
     content.add_child(UI.rule(L))
     var polished: bool = e.surface_polish_enabled()
     content.add_child(_toggle("SURFACE POLISH", polished, func():
-        DEV.set_value("developer", "surface_polish", not polished)
-        refresh.call(), L, "Graphics surface polish"))
+        _save("surface_polish", not polished, refresh), L, "Graphics surface polish"))
     var ts: bool = e.tree_shadows()
     content.add_child(_toggle("TREE SUN SHADOWS  •  DAY / DAWN / GOLDEN HOUR", ts, func():
-        DEV.set_value("developer", "tree_shadows", not ts)
-        refresh.call(), L, "Graphics tree shadows"))
+        _save("tree_shadows", not ts, refresh), L, "Graphics tree shadows"))
     content.add_child(UI.label("Changes apply to the next race. Same switches as DEVELOPER; stored apart from your game settings.", "NWSmall", true))
+
+static func _save(key: String, value: Variant, refresh: Callable) -> void:
+    var err := DEV.set_value("developer", key, value)
+    # Rebuild the controls from the actual values, including after a failed save.
+    refresh.call("" if err == OK else "Graphics setting could not be saved (%s)." % error_string(err))
 
 static func _chips(values: Array, names: Array, current: int, L: Dictionary, refresh: Callable, prefix: String) -> Control:
     var u: float = float(L.u)
@@ -61,8 +63,7 @@ static func _chips(values: Array, names: Array, current: int, L: Dictionary, ref
         var idx: int = int(v)
         var on: bool = idx == current
         var b: Button = UI.button(str(names[idx]), func():
-            DEV.set_value("developer", "shadow_quality", idx)
-            refresh.call(), L, "NWSelected" if on else "", "check" if on else "", prefix + str(names[idx]))
+            _save("shadow_quality", idx, refresh), L, "NWSelected" if on else "", "check" if on else "", prefix + str(names[idx]))
         b.custom_minimum_size.x = 110.0 * u
         b.clip_text = false
         grid.add_child(b)

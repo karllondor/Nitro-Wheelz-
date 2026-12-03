@@ -191,7 +191,8 @@ func _choice(title: String, summary: String, names: Array, selected: int, apply:
     for value in names:
         control.add_item(str(value))
     control.select(clampi(selected, 0, names.size() - 1))
-    control.item_selected.connect(apply)
+    if apply.is_valid():
+        control.item_selected.connect(apply)
     var popup: PopupMenu = control.get_popup()
     popup.theme = theme
     popup.add_theme_font_size_override("font_size", roundi((16.0 if not _mobile else 20.0) * _unit))
@@ -246,9 +247,20 @@ func _build_vehicle() -> void:
 func _build_graphics() -> void:
     var render_names: Array = RENDER.SHADOW_QUALITY_NAMES.duplicate()
     render_names[3] = "SOFT + 4096 (HP)"
-    var quality := _choice("Render quality", "Applies to the next race. LAB choices are one-race trials and can be refused by the device.",
-        render_names, RENDER.shadow_quality(), _set_value.bind("shadow_quality"))
+    var quality := _choice("Render quality", "Regular profiles persist. LAB lasts until you close the app or choose a regular profile. Relaunching restores AUTO.",
+        render_names, RENDER.shadow_quality(), Callable())
     quality.set_item_tooltip(3, RENDER.SHADOW_QUALITY_NAMES[3])
+    var save_error := UI.label("", "NWError", true)
+    save_error.name = "Render quality save error"
+    save_error.hide()
+    _rows.add_child(save_error)
+    quality.item_selected.connect(func(index: int):
+        var err := DEV.set_value("developer", "shadow_quality", index)
+        quality.select(RENDER.shadow_quality())
+        if err == OK:
+            save_error.hide()
+        else:
+            _message(save_error, "Render quality could not be saved (%s)." % error_string(err)))
     _switch("Surface polish", "Enables the surface effects without changing the render quality profile.",
         RENDER.surface_polish_enabled(), _set_value.bind("surface_polish"))
     _switch("Tree sun shadows", "Enables sun shadows from trees in Day, Dawn and Golden Hour.", RENDER.tree_shadows(), _set_value.bind("tree_shadows"))

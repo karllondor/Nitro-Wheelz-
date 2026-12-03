@@ -1042,7 +1042,9 @@ func _settings_page() -> void:
     match settings_tab:
         "graphics":
             content.add_child(UI.settings_heading("GRAPHICS", "Applies to the next race", L, theme, "monitor"))
-            GRAPHICS.build(content,L,func(): show_page("settings"))
+            GRAPHICS.build(content, L, func(message: String):
+                show_page("settings")
+                status_label.text = message)
         "controls":
             content.add_child(UI.settings_heading("CONTROLS", "Default bindings", L, theme, "car"))
             _controls_overview(content)
