@@ -104,6 +104,25 @@ func _lower_view(track: NitroDriftTrack, idx: int, clearance: float) -> void:
     camera.look_at(bank)
     camera.current = true
     await _shot("lower-stock")
+    var vehicle: Array[Node] = race.car_root.find_children("*","GeometryInstance3D",true,false)
+    await _without_casting(vehicle,"lower-without-vehicle")
+    await _without_casting([track.get_node("Walls from Track DNA edges")],"lower-without-barriers")
+    await _shot("lower-repeat")
+
+func _without_casting(nodes: Array, key: String) -> void:
+    var active := {}
+    for mesh in nodes:
+        if mesh.cast_shadow == CAST_OFF or not mesh.is_visible_in_tree():
+            continue
+        active[mesh] = mesh.cast_shadow
+        if mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+            mesh.hide()
+        else:
+            mesh.cast_shadow = CAST_OFF
+    await _shot(key)
+    for mesh in active:
+        mesh.cast_shadow = active[mesh]
+        mesh.show()
 
 func _audit(track: NitroDriftTrack) -> void:
     race.set_camera_mode(0,false)
