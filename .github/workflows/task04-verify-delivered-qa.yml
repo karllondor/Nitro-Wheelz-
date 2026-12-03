@@ -64,7 +64,9 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
-          script: bash -x tools/android_three_circuits_smoke.sh
+          script: >-
+            bash -x tools/android_three_circuits_smoke.sh &&
+            /usr/bin/python3 tools/task04_android_menu_probe.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
