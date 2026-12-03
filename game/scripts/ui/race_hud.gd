@@ -324,9 +324,11 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
         TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,TextServer.OVERRUN_TRIM_ELLIPSIS)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
-    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.30)),"LAP",h*0.15,T.MUTED)
-    Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.30),r.size*Vector2(1,0.70)),
-        "%d/%d" % [lap,lap_limit],h*0.425,T.TEXT)
+    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.24)),"LAP",h*0.15,T.MUTED)
+    # Retain both original fraction sizes, including the compact event layout.
+    var fraction_h: float = m.lap_fraction_height*(0.70 if not event_cue.is_empty() else 1.0)
+    var fraction := Rect2(r.position.x,r.end.y-fraction_h,r.size.x,fraction_h)
+    Paint.label(self,fraction,"%d/%d" % [lap,lap_limit],h*0.425,T.TEXT)
     _draw_progress_segments(m.progress,u)
 
 func shows_local_targets() -> bool:

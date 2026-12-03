@@ -247,7 +247,8 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     m.lap_time = Rect2(centre.position,centre.size*Vector2(1,0.39))
     var lap_col := rows[0]
     m.name = Rect2(lap_col.position,lap_col.size*Vector2(1,0.27))
-    m.lap = Rect2(lap_col.position+lap_col.size*Vector2(0,0.28),lap_col.size*Vector2(1,0.72))
+    m.lap = Rect2(lap_col.position+lap_col.size*Vector2(0,0.27),lap_col.size*Vector2(1,0.73))
+    m.lap_fraction_height = lap_col.size.y*0.63
     m.progress = Rect2(safe.position.x,bottom-h*0.068,w,h*0.060)
     var instruments_y := bottom+w*0.005
     var shift_x := maxf(0.0,Rect2(m.camera).end.x-right)

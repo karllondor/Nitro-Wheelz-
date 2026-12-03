@@ -11,7 +11,8 @@ func run() -> void:
         race.set_process(false)
         race.hud.track_name = "TOUGE MOUNTAIN INTERNATIONAL CIRCUIT — EASTERN APPROACH"
         race.hud.score = 123456789
-        race.hud.star_tiers.assign([1000,100000,250000000])
+        # Let the normal banked-score animation settle before measuring long text.
+        race.hud._process(1.0)
         race.hud.race_time = 123.45
         race.hud.lap = 2
         race.hud.lap_limit = 3
