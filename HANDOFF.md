@@ -1,3 +1,7 @@
+## v0.1.66 Task 01 design system review
+
+See the [design system handoff](docs/dev/handoffs/v0166-task01-design-system.md) for the component API, control inventory, registry and QA evidence.
+
 # v0.1.65 unified QA integration
 
 The integration combines Tasks 01–03 and B/C from the verified v0.1.64 QA base. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md)

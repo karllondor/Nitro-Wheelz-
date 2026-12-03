@@ -156,6 +156,20 @@ func _build(s: Vector2, action: String, initial_name: Variant) -> void:
     row.add_child(_ok)
     if DESTRUCTIVE.has(action):
         _ok.theme_type_variation = "NWDanger"
+    # Keep keyboard and controller traversal within this overlay while it owns input.
+    var controls: Array[Control] = [_cancel, _ok]
+    if name_edit != null:
+        controls.push_front(name_edit)
+    for i in controls.size():
+        var control := controls[i]
+        var next := control.get_path_to(controls[(i + 1) % controls.size()])
+        var previous_path := control.get_path_to(controls[posmod(i - 1, controls.size())])
+        control.focus_next = next
+        control.focus_previous = previous_path
+        control.focus_neighbor_right = next
+        control.focus_neighbor_bottom = next
+        control.focus_neighbor_left = previous_path
+        control.focus_neighbor_top = previous_path
     if name_edit != null:
         name_edit.grab_focus()
         name_edit.select_all()

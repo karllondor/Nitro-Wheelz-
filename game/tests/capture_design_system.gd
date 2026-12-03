@@ -53,16 +53,21 @@ func _states() -> void:
     var menu := await _menu()
     menu.call("show_page", "main")
     var settings := menu.find_child("SETTINGS", true, false) as Button
+    root.warp_mouse(Vector2.ONE)
     await _shot("home_idle")
     settings.grab_focus()
     await _shot("home_keyboard_focus")
     var motion := InputEventMouseMotion.new()
     motion.position = settings.get_global_rect().get_center()
+    motion.global_position = motion.position
+    root.warp_mouse(motion.position)
+    await process_frame
     root.push_input(motion, true)
     settings.grab_focus(true)
     await _shot("home_hover")
     var press := InputEventMouseButton.new()
     press.position = motion.position
+    press.global_position = motion.position
     press.button_index = MOUSE_BUTTON_LEFT
     press.button_mask = MOUSE_BUTTON_MASK_LEFT
     press.pressed = true

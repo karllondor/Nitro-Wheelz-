@@ -1,3 +1,7 @@
+## v0.1.66 · Task 01 design system draft
+
+[Native comparisons, test matrix and reproduction commands](dev/handoffs/v0166-task01/gallery.md)
+
 ## v0.1.65 · Unified QA integration
 
 [Task 04 exact-head checks, upgrade and owner acceptance](dev/handoffs/v0165-task04-unified-integration.md)

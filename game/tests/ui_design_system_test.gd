@@ -113,6 +113,15 @@ func _run() -> void:
     await _frames()
     var controller := root.gui_get_focus_owner()
     _check(controller != null and controller != keyboard and controller.has_focus(true), "controller moves and displays focus")
+    var modal := NitroMobileModal.open(desktop, "Design QA dialog", "DELETE TRACK", "Delete the test track?", "DELETE",
+        func() -> String: return "")
+    _check(root.gui_get_focus_owner() == modal.get_cancel_button(), "destructive dialog initially focuses Cancel")
+    _key(KEY_TAB)
+    _check(root.gui_get_focus_owner() == modal.get_ok_button(), "Tab reaches Confirm")
+    _key(KEY_TAB)
+    _check(root.gui_get_focus_owner() == modal.get_cancel_button(), "Tab wraps within the modal")
+    modal.queue_free()
+    await _frames(2)
     desktop.queue_free()
     await _frames(2)
 

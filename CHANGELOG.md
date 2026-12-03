@@ -1,3 +1,7 @@
+# Unreleased · Task 01 design system
+
+- Unify native button states, add the approved SVG catalog, and keep the five Graphics profiles in one equal row. [Task 01 handoff](docs/dev/handoffs/v0166-task01-design-system.md)
+
 # v0.1.65 (versionCode 65) — Unified QA candidate
 
 - Integrate the native UI/UX 2.0 menu, Garage, track selection, Settings, Developer and LAN ready room. Creative Tools adds the revised three editor layouts, shared Garage stage, Livery and read-only Tuning. [Creative Tools runtime evidence](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
