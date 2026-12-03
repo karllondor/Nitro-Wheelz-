@@ -55,6 +55,23 @@ verify_installed_version() {
     fi
     echo "PASS: installed $pkg versionName $expected_name versionCode $expected_code"
 }
+compare_save_fixtures() {
+    local phase="$1" file snapshot_dir="$out/saves-$1"
+    mkdir -p "$snapshot_dir"
+    for file in "${upgrade_files[@]}"; do
+        if ! adb shell -T run-as "$pkg" cat "files/$file" > "$snapshot_dir/$file"; then
+            echo "FAIL: unable to read $file $phase" >&2
+            return 1
+        fi
+        if ! cmp "$upgrade_dir/$file" "$snapshot_dir/$file"; then
+            sha256sum "$upgrade_dir/$file" "$snapshot_dir/$file" >&2
+            echo "FAIL: $file changed $phase" >&2
+            return 1
+        fi
+        echo "PASS: $file byte-identical $phase"
+    done
+}
+
 if [[ "$case_name" == hotfix || "$case_name" == tracks || "$case_name" == uxrescue ]]; then
     previous_dir=builds/android-pr45
     previous_version=v0.1.49
@@ -103,8 +120,9 @@ if [[ "$case_name" == hotfix || "$case_name" == tracks || "$case_name" == uxresc
             printf '%s\n' '[tutorial]' 'completed=PackedStringArray("gas", "steer")' 'seen=true' > "$upgrade_dir/nitro_park.cfg"
         fi
         for file in "${upgrade_files[@]}"; do
-            adb shell "run-as $pkg sh -c 'cat > files/$file'" < "$upgrade_dir/$file"
+            adb shell -T "run-as $pkg sh -c 'cat > files/$file'" < "$upgrade_dir/$file"
         done
+        compare_save_fixtures before-upgrade
     elif [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
         echo "FAIL: required previous QA APK is missing from $previous_dir" >&2
         exit 1
@@ -121,6 +139,7 @@ fi
 adb install -r "$apk"
 if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
     verify_installed_version "${target_version#v}" "$(sed -n 's/^version\/code=//p' game/export_presets.cfg)"
+    compare_save_fixtures after-install
 fi
 adb shell am force-stop "$pkg"
 adb shell settings put secure immersive_mode_confirmations confirmed
@@ -190,16 +209,16 @@ for shot in "${shots[@]}"; do
     adb shell run-as "$pkg" touch "files/captured-$shot"
 done
 await_file "$verdict"
-adb exec-out run-as "$pkg" cat "files/$verdict" | tee "$out/verdict.txt"
-grep -q '^PASS:' "$out/verdict.txt"
+adb shell -T run-as "$pkg" cat "files/$verdict" > "$out/verdict.txt"
+cat "$out/verdict.txt"
+if ! grep -aq '^PASS:' "$out/verdict.txt"; then
+    echo "FAIL: the app verdict file did not contain a PASS line" >&2
+    od -An -t x1 -N 256 "$out/verdict.txt" >&2
+    exit 1
+fi
 if [[ -n "$previous" ]]; then
-    {
-        for file in "${upgrade_files[@]}"; do
-            adb exec-out run-as "$pkg" cat "files/$file" | cmp "$upgrade_dir/$file" -
-            echo "PASS: $file is byte-identical after upgrade"
-        done
-        echo "PASS: signed $previous_version to $target_version in-place upgrade of $pkg"
-    } | tee "$out/upgrade-verdict.txt"
+    compare_save_fixtures after-runtime | tee "$out/upgrade-verdict.txt"
+    echo "PASS: signed $previous_version to $target_version in-place upgrade of $pkg" | tee -a "$out/upgrade-verdict.txt"
 fi
 /usr/bin/python3 - "$out" "${#shots[@]}" <<'PYCODE'
 from pathlib import Path
