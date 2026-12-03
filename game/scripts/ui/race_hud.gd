@@ -89,6 +89,9 @@ var _paint := Paint.new()
 var _dial: Dial
 var _network_run := false
 var _layout: Dictionary = {}
+var _title_line := TextLine.new()
+var _title_value := ""
+var _title_px := 0
 var _view_size := Vector2.ZERO
 var _view_scale := 0.0
 var _profile := ""
@@ -318,10 +321,14 @@ func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     _draw_bank(m,u,false)
     var title: Rect2 = m.name
     var font_px := maxi(1,floori(minf(h*0.20,title.size.y/T.FONT_BOLD.get_height(100)*100)))
-    var baseline := title.position.y+(title.size.y-T.FONT_BOLD.get_height(font_px))*0.5+T.FONT_BOLD.get_ascent(font_px)
-    T.FONT_BOLD.draw_string(get_canvas_item(),Vector2(title.position.x,baseline),track_name.to_upper(),
-        HORIZONTAL_ALIGNMENT_LEFT,title.size.x,font_px,T.TEXT,TextServer.JUSTIFICATION_NONE,
-        TextServer.DIRECTION_AUTO,TextServer.ORIENTATION_HORIZONTAL,TextServer.OVERRUN_TRIM_ELLIPSIS)
+    if _title_value != track_name or _title_px != font_px:
+        _title_value = track_name
+        _title_px = font_px
+        _title_line.clear()
+        _title_line.add_string(track_name.to_upper(),T.FONT_BOLD,font_px)
+        _title_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    _title_line.width = title.size.x
+    _title_line.draw(get_canvas_item(),title.position+Vector2(0,(title.size.y-_title_line.get_size().y)*0.5),T.TEXT)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
     Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.24)),"LAP",h*0.15,T.MUTED)

@@ -160,10 +160,31 @@ func _audit(track: NitroDriftTrack) -> void:
     if profile == "HIGH":
         race._apply_time_of_day(TIME.Preset.DAY)
         sun = race.race_environment._sun
+        var details := track.terrain.scenery.venue_info
+        if details.get("pad") != null:
+            var pad: Array = details.pad
+            await _venue_view(venue[0],Vector3(pad[0],details.top,pad[1]),"paddock",46)
+        var pole: Array = details.start_lights
+        var pole_y := track.road_height_at(Vector2(pole[0],pole[1]))
+        await _venue_view(venue[0],Vector3(pole[0],pole_y+2,pole[1]),"start-lights",15)
         for label in ["Rocks pillar","Roadside planting","Roadside stones"]:
             var batch := track.find_child(label,true,false) as GeometryInstance3D
             if batch != null:
                 await _inspect_prop(batch,label.to_lower().replace(" ","-"))
+
+func _venue_view(venue: MeshInstance3D, target: Vector3, key: String, distance: float) -> void:
+    var camera := Camera3D.new()
+    race.add_child(camera)
+    camera.global_position = target+Vector3(0.3,0.85,0.55)*distance
+    camera.look_at(target)
+    camera.current = true
+    var original := venue.cast_shadow
+    await _shot(key+"-on")
+    venue.cast_shadow = CAST_OFF
+    await _shot(key+"-off")
+    venue.cast_shadow = original
+    await _shot(key+"-repeat")
+    camera.free()
 
 func _inspect_prop(batch: GeometryInstance3D, key: String) -> void:
     var point: Vector3
