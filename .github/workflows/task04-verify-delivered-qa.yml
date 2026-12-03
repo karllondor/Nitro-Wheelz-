@@ -16,6 +16,7 @@ jobs:
           run-id: 47008809749
           pattern: Task04-upgrade-and-normal-boot-api*
           path: recorded
+      - run: sudo apt-get install -y tesseract-ocr python3-pil
       - name: Inspect the final views and any application diagnostics
         run: |
           set -euo pipefail
