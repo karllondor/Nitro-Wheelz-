@@ -956,6 +956,11 @@ func _build_structures() -> void:
             cur_run = []
     if not cur_run.is_empty():
         runs.append(cur_run)
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.roughness = 0.9
+    _add_structure_mesh(st, mat, "Retaining and cliff walls", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
     for run in runs:
         # Include one sample either side so the bridge meets the embankment.
         var idx: Array = []
@@ -968,25 +973,27 @@ func _build_structures() -> void:
             idx.append((last+1)%n)
         if idx.size() < 2:
             continue
+        var span := SurfaceTool.new()
+        span.begin(Mesh.PRIMITIVE_TRIANGLES)
         if arch_style:
-            _arch_bridge(st,samples,hw,rh,nrms,idx,wall_col,count)
+            _arch_bridge(span,samples,hw,rh,nrms,idx,wall_col,count)
         else:
-            _slab_bridge(st,samples,hw,rh,nrms,idx,count)
-    var mesh: ArrayMesh = st.commit()
+            _slab_bridge(span,samples,hw,rh,nrms,idx,count)
+        # Each span has local bounds. The soffit and arch openings are shared
+        # by the colour and shadow passes, including their one-sided faces.
+        _add_structure_mesh(span, mat, "Bridge %d" % first, GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED)
+    structures.set_meta("counts",count)
+
+func _add_structure_mesh(st: SurfaceTool, mat: Material, label: String, casting: GeometryInstance3D.ShadowCastingSetting) -> void:
+    var mesh := st.commit()
     if mesh.get_surface_count() == 0:
-        structures.set_meta("counts",count)
         return
-    var mat := StandardMaterial3D.new()
-    mat.vertex_color_use_as_albedo = true
-    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    mat.roughness = 0.9
     mesh.surface_set_material(0,mat)
     var node := MeshInstance3D.new()
-    node.name = "Retaining walls, bridges, cliff walls"
+    node.name = label
     node.mesh = mesh
-    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    node.cast_shadow = casting
     structures.add_child(node)
-    structures.set_meta("counts",count)
 
 func _retains_grade(height: float, essential_min: float) -> bool:
     return wall_mode == "all" or (wall_mode == "essential" and height >= essential_min)
@@ -1158,6 +1165,15 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col:
         st.set_normal(nrm)
         st.add_vertex(p)
 
+## The asphalt above is a receiver. Close the structural cross-section just
+## beneath it so sunlight cannot graze the interior of the visible soffit.
+func _deck_top(st: SurfaceTool, left: Vector2, right: Vector2, next_left: Vector2, next_right: Vector2,
+        road_y: float, next_y: float) -> void:
+    var y := road_y-0.20
+    var y1 := next_y-0.20
+    _quad(st,Vector3(left.x,y,left.y),Vector3(right.x,y,right.y),
+        Vector3(next_right.x,y1,next_right.y),Vector3(next_left.x,y1,next_left.y),Color(0.60,0.60,0.61))
+
 ## Concrete deck slab + girders + wall piers (Japan).
 func _slab_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloat32Array,
         nrms: Array[Vector2], idx: Array, count: Dictionary) -> void:
@@ -1169,6 +1185,7 @@ func _slab_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Arr
         var ri: Vector2 = samples[i2]+nrms[i2]*(hw[i2]+1.2)
         var lj: Vector2 = samples[j2]-nrms[j2]*(hw[j2]+1.2)
         var rj: Vector2 = samples[j2]+nrms[j2]*(hw[j2]+1.2)
+        _deck_top(st,li,ri,lj,rj,rh[i2],rh[j2])
         var yi: float = rh[i2]-1.6
         var yj: float = rh[j2]-1.6
         _quad(st,Vector3(li.x,yi,li.y),Vector3(lj.x,yj,lj.y),Vector3(rj.x,yj,rj.y),Vector3(ri.x,yi,ri.y),Color(0.52,0.52,0.53))
@@ -1243,6 +1260,7 @@ func _arch_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Arr
         var r0: Vector2 = samples[i]+nrms[i]*(hw[i]+1.0)
         var l1: Vector2 = samples[j]-nrms[j]*(hw[j]+1.0)
         var r1: Vector2 = samples[j]+nrms[j]*(hw[j]+1.0)
+        _deck_top(st,l0,r0,l1,r1,rh[i],rh[j])
         _quad(st,Vector3(l0.x,intr[k3],l0.y),Vector3(l1.x,intr[k3+1],l1.y),Vector3(r1.x,intr[k3+1],r1.y),Vector3(r0.x,intr[k3],r0.y),dark)
         count["bridge_m"] = float(count["bridge_m"])+samples[i].distance_to(samples[j])
     # Piers (and abutments at both ends) at every springing point.
