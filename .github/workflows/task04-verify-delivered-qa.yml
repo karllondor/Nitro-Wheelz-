@@ -1,4 +1,4 @@
-name: Task 04 signed QA upgrade verification
+name: Task 04 signed QA upgrade and Android UI verification
 on:
   push:
     branches: [integration/v0165-unified-qa]

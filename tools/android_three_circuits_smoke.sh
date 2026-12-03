@@ -175,8 +175,9 @@ if [[ "$upgrade_only" == true ]]; then
     # This path does not require debug test markers inside the released APK.
     for attempt in {1..45}; do
         adb exec-out screencap -p > "$out/normal-home.png"
-        home_text=$(tesseract "$out/normal-home.png" stdout 2>/dev/null)
-        if grep -Eiq 'DRIFT[[:space:]]+NOW' <<< "$home_text" && grep -Eiq 'GARAGE' <<< "$home_text"; then
+        home_text=$(tesseract "$out/normal-home.png" stdout --psm 11 2>/dev/null)
+        if grep -Eiq 'DRIFT[[:space:]]+PARK' <<< "$home_text" && grep -Eiq 'GARAGE' <<< "$home_text" \
+            && grep -Eiq 'TRACK[[:space:]]+BUILDER' <<< "$home_text"; then
             break
         fi
         if [[ "$attempt" == 45 ]]; then
