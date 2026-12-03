@@ -127,6 +127,36 @@ class CameraFramesTests(unittest.TestCase):
             qa.RuntimeChecks(driver, Path(directory), "pc").cycle_cameras()
             self.assertEqual(driver.presses, 6)
 
+    def test_waits_for_the_original_framing_after_mode_is_saved(self):
+        class Driver:
+            mode = 0
+            presses = 0
+            returning_frames = 0
+
+            def image(self):
+                value = self.mode * 95
+                if self.mode == 0 and self.returning_frames:
+                    value = 100
+                    self.returning_frames -= 1
+                return Image.new("RGB", (100, 72), (value,) * 3)
+
+            def key(self, name, down):
+                if down:
+                    self.presses += 1
+                    self.mode = (self.mode + 1) % 3
+                    if self.mode == 0:
+                        self.returning_frames = 2
+
+            def camera_mode(self):
+                return self.mode
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"):
+            driver = Driver()
+            runtime = qa.RuntimeChecks(driver, Path(directory), "pc")
+            runtime.cycle_cameras()
+            self.assertEqual(driver.presses, 6)
+            self.assertEqual(runtime.verdict["camera_top_down_return_deltas"], [0.0, 0.0])
+
     def test_unchanged_view_still_fails(self):
         class Driver:
             def image(self):
@@ -136,7 +166,7 @@ class CameraFramesTests(unittest.TestCase):
                 pass
 
         with tempfile.TemporaryDirectory() as directory, patch.object(qa.time, "sleep"), \
-                patch.object(qa.time, "monotonic", side_effect=[0, 8]):
+                patch.object(qa.time, "monotonic", side_effect=[0, 0, 8]):
             with self.assertRaisesRegex(AssertionError, "frame delta 0"):
                 qa.RuntimeChecks(Driver(), Path(directory), "pc").cycle_cameras()
 

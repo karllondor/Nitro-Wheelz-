@@ -537,9 +537,22 @@ class RuntimeChecks:
 
     def cycle_cameras(self):
         """Cycle all three views with each platform's primary input and keyboard C."""
-        views = {"TOP-DOWN": self.capture("05-park-top-down")}
+        first = self.capture()
+        deadline = time.monotonic() + 6
+        while True:
+            time.sleep(.25)
+            frame = self.capture()
+            if image_delta(first, frame, foreground(frame)) <= 2:
+                break
+            if time.monotonic() >= deadline:
+                frame.save(self.output / "05-park-top-down-failure.png")
+                raise AssertionError("Park Top-down view did not settle before the camera test")
+            first = frame
+        frame.save(self.output / "05-park-top-down.png")
+        views = {"TOP-DOWN": frame}
         deltas = {}
         order = []
+        returns = []
 
         def step(trigger, expected, label):
             if trigger == "mouse":
@@ -554,31 +567,37 @@ class RuntimeChecks:
                 frame = self.capture()
                 change = image_delta(views[previous], frame, foreground(frame))
                 saved = self.camera_mode()
-                if change > 8 and saved in (None, CAMERA_VIEWS.index(expected)):
+                returned = image_delta(views["TOP-DOWN"], frame, foreground(frame)) if expected == "TOP-DOWN" else None
+                # The setting can be saved ahead of a fully drawn return frame.
+                # Keep the original framing assertion within the observation window.
+                matches_reference = returned is None or returned < min(*deltas.values(), round(change, 2))
+                if change > 8 and saved in (None, CAMERA_VIEWS.index(expected)) and matches_reference:
+                    if returned is not None:
+                        returns.append(round(returned, 2))
                     break
                 if time.monotonic() >= deadline:
                     frame.save(self.output / (label + "-failure.png"))
-                    raise AssertionError(f"{trigger} {previous} to {expected}: frame delta {change}, saved mode {saved}")
+                    raise AssertionError(
+                        f"{trigger} {previous} to {expected}: frame delta {change}, saved mode {saved}, "
+                        f"Top-down reference delta {returned}, transitions {deltas}"
+                    )
                 time.sleep(.1)
             frame.save(self.output / (label + ".png"))
             deltas[f"{previous}>{expected}"] = round(change, 2)
             views.setdefault(expected, frame)
             order.append(expected)
-            return frame
 
         primary = "mouse" if self.profile == "web" else "key"
         step(primary, "CHASE", "06-park-chase")
         step(primary, "CHASE CLOSE", "06b-park-chase-close")
-        back = step("key", "TOP-DOWN", "06c-park-top-down-again")
-        # The loop must return to the original top-down framing, not a new view.
-        returned = image_delta(views["TOP-DOWN"], back, foreground(back))
-        assert returned < min(deltas.values()), f"C did not return to the Top-down view: {returned} vs {deltas}"
+        step("key", "TOP-DOWN", "06c-park-top-down-again")
         step("key", "CHASE", "06d-key-chase")
         step("key", "CHASE CLOSE", "06e-key-chase-close")
         step("key", "TOP-DOWN", "06f-key-top-down")
         close_vs_chase = image_delta(views["CHASE"], views["CHASE CLOSE"], foreground(views["CHASE"]))
         assert close_vs_chase > 8, f"CHASE and CHASE CLOSE look the same: {close_vs_chase}"
         self.verdict["camera_cycle_deltas"] = deltas
+        self.verdict["camera_top_down_return_deltas"] = returns
         return deltas
 
     def park(self):
