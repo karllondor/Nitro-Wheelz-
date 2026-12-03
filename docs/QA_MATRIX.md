@@ -1,15 +1,10 @@
-## UI/UX 2.0 workshop correction
+## v0.1.65 · Unified QA integration
 
-The latest pass covers three editor toolbars, the Developer shortcut and the shared Park HUD, including the two known solo restart input cases. [QA results and screenshot gallery](dev/handoffs/evidence/ui-v2/task-02/editor-edges/README.md)
+[Task 04 exact-head checks, upgrade and owner acceptance](dev/handoffs/v0165-task04-unified-integration.md)
 
-| Check | Result |
-| --- | --- |
-| Editor layout and controls | Tested at 720 × 1280, 1080 × 2340, 1280 × 720 and 800 × 600 |
-| Menu rotation | Press, drag, fixed lens and automatic return verified in portrait and landscape |
-| Ready room | Two live LAN peers and a four-card layout fixture fit at 720 × 1280 and 1280 × 720 |
-| Physical Android, Xbox controller, mobile browser | Not run in this pass |
+Source PR evidence covers the editor layouts, menu car rotation and two-peer Ready Room on simulated portrait and desktop viewports, the LAB session and recovery policy, and shadow continuity and four lighting directions on Linux software GL. The source rendering trials exceeded the 33.3 ms llvmpipe budget. The physical Android handset, physical GPU and the owner's two original off-track reports are pending.
 
-[Runtime gallery and verification details](dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+[Workshop runtime gallery](dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md) · [LAB measurements](dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow captures](dev/handoffs/v0165-task-c.md)
 
 ## v0.1.64 — Combined rendering and Park candidate
 

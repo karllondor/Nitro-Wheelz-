@@ -9,12 +9,17 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 uniform float sway = 1.0;
 
+#include "res://assets/shaders/tree_shadow_depth.gdshaderinc"
+
 void vertex() {
 	vec3 root = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float h = max(VERTEX.y - 0.6, 0.0) * UV.x;
 	float ph = TIME * 1.1 + root.x * 0.045 + root.z * 0.061;
 	VERTEX.x += sin(ph) * sway * h * 0.0042;
 	VERTEX.z += cos(ph * 0.83) * sway * h * 0.0034;
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] == 1.0) {
+		MODELVIEW_MATRIX[3].z -= tree_shadow_depth_offset(MODELVIEW_MATRIX, VERTEX);
+	}
 }
 
 void fragment() {

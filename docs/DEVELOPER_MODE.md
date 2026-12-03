@@ -42,9 +42,9 @@ yaw damping, handbrake grip) with units, RESET per value and saved presets — i
 live in `game/cars/*.json` (`handling`), so such a panel can edit a developer copy of a profile without touching the
 car files. Bugs (map panning, dead touch areas, wheel visuals) are fixed in code, never hidden behind sliders.
 
-## v0.1.64 — One-race rendering LAB
+## Rendering LAB
 
-Open **Developer > Graphics > Render Quality** to select a profile or one of the five trial modes. Enable Touch Diagnostics, choose a trial, and enter a race. Restart within that race session retains the trial. Leaving and re-entering a race (or restarting the app) returns to Auto unless a new trial is selected.
+Open **Developer > Graphics > Render Quality** to choose one of the five LAB trials. Enable **Touch Diagnostics** to view the result in a race. LAB stays selected through race restarts, menu returns, track and car changes, camera changes and Park. Closing and relaunching the application restores AUTO. Choosing a regular profile or resetting Developer defaults ends the trial. The app saves and verifies AUTO before arming LAB. If saving fails, the control shows the active profile and reports the error.
 
 | Trial | Directional atlas submitted if eligible | Linear 3D scale | Requested AA |
 |---|---:|---:|---|
@@ -54,7 +54,7 @@ Open **Developer > Graphics > Render Quality** to select a profile or one of the
 | LAB SS 150% | 4096 | 1.5 | MSAA 2x |
 | LAB SS 200% | 4096 | 2.0 | MSAA 2x |
 
-All use the same ULTRA lighting and per-camera blend rule. Large atlas and supersampling are deliberately not combined. Native Compatibility only, D16, identified non-software adapter, reported viewport bounds, RAM guard (6 GiB for larger atlas/SS, 16 GiB for desktop 16K); mobile 16K additionally needs independent GL allocation qualification of this combined policy. These guards do NOT prove allocation or available VRAM. SS remains inside 8.4 MP and render target side bounds; 1080x2400 at 200% exceeds the proposed budget. Failed selection reports a fallback and never claims the requested setting was observed. A fresh read of the developer config must prove AUTO was saved before allocation. NITRO_RENDER and touch diagnostics show requested/submitted atlas, actual viewport properties and fallback. Headless/browser trials are refused. Actual mobile GPU stability, motion and allocation still require real QA. Do not fabricate a qualification record.
+All variants use the same ULTRA lighting and per-camera blend rule. Large atlases and supersampling are tested separately. LAB requires native Compatibility, D16, an identified hardware adapter and sufficient viewport limits. Larger atlases and supersampling require 6 GiB of system-addressable physical RAM, and desktop 16K requires 16 GiB. Mobile 16K also requires matching native GL allocation and frame-time evidence. Supersampling uses an 8.4 MP budget and respects measured render target limits. At 1080 × 2400, 200% falls back to 100%. NITRO_RENDER logs the selection, requested and submitted atlas, prior verified size when available, configured render resolution and AA, physical RAM and its source, GPU qualification and the fallback reason. Current framebuffer allocation and effective AA require native instrumentation. [Qualification and native measurements](dev/handoffs/v0165-task-b-hardware-quality-lab.md)
 
 ### 01F A/B — SURFACE POLISH
 

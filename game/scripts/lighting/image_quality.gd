@@ -226,8 +226,8 @@ static func restore(viewport: Viewport) -> void:
     viewport.scaling_3d_scale = float(state.scale)
     viewport.remove_meta(META)
 
-## Honest diagnostics for any viewport: what was requested and applied (the module's own record), what
-## the viewport reports, the 3D framebuffer size derived from the native size, and the backend.
+## The viewport configuration gives the calculated 3D size and requested samples.
+## Compatibility exposes neither the allocated 3D framebuffer nor its sample count.
 static func describe(viewport: Viewport) -> Dictionary:
     var d := {
         "rendering_method": RenderingServer.get_current_rendering_method(),
@@ -242,10 +242,14 @@ static func describe(viewport: Viewport) -> Dictionary:
     d["canvas_size"] = [viewport.get_visible_rect().size.x, viewport.get_visible_rect().size.y]
     d["render_scale"] = viewport.scaling_3d_scale
     d["render_3d_px"] = [int(native.x * viewport.scaling_3d_scale), int(native.y * viewport.scaling_3d_scale)]
+    d["render_3d_px_basis"] = "viewport configuration"
+    d["framebuffer_observed_px"] = null
     d["msaa_3d"] = int(viewport.msaa_3d)
     d["msaa_samples_requested"] = msaa_samples(int(viewport.msaa_3d))
+    d["msaa_samples_observed"] = null
     d["scaling_mode"] = int(viewport.scaling_3d_mode)
     d["video_mem_mb"] = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0
+    d["video_mem_scope"] = "Godot-tracked allocations (excludes directional atlas)"
     if not viewport.has_meta(META):
         return d
     var state: Dictionary = viewport.get_meta(META)
@@ -258,7 +262,7 @@ static func describe(viewport: Viewport) -> Dictionary:
     d["auto"] = s.auto
     d["pixel_budget"] = s.pixel_budget
     d["supersampled"] = float(state.applied_scale) > 1.0
-    d["msaa_applied_samples"] = msaa_samples(int(state.msaa_applied))
+    d["msaa_configured_samples"] = msaa_samples(int(state.msaa_applied))
     d["scaled_down"] = float(state.applied_scale) < 1.0
     d["scaling_mode_applied"] = "BILINEAR"
     d["fallbacks"] = (state.fallbacks as Array).duplicate()

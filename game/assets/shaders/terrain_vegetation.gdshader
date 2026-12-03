@@ -22,6 +22,8 @@ uniform float baked = 0.0;
 uniform vec4 bark : source_color = vec4(0.30, 0.22, 0.16, 1.0);
 varying float foliage;
 
+#include "res://assets/shaders/tree_shadow_depth.gdshaderinc"
+
 void vertex() {
 	foliage = UV.x;
 	float h;
@@ -36,6 +38,9 @@ void vertex() {
 	}
 	VERTEX.x += sin(ph) * sway * h * 0.025;
 	VERTEX.z += cos(ph * 0.83) * sway * h * 0.02;
+	if (IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] == 1.0) {
+		MODELVIEW_MATRIX[3].z -= tree_shadow_depth_offset(MODELVIEW_MATRIX, VERTEX);
+	}
 }
 
 void fragment() {

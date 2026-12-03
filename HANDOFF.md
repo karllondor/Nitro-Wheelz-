@@ -1,8 +1,8 @@
-## UI/UX 2.0 workshop correction · owner review
+# v0.1.65 unified QA integration
 
-The latest pass covers three editor toolbars, the Developer shortcut and the shared Park HUD, including the two known solo restart input cases. [QA results and screenshot gallery](docs/dev/handoffs/evidence/ui-v2/task-02/editor-edges/README.md)
+The integration combines Tasks 01–03 and B/C from the verified v0.1.64 QA base. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md)
 
-The Task 02 branch contains the editor, garage, Park and LAN revisions. The gallery includes the two-player ready room and a four-card layout fixture. [Captures and measured map coverage](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+[Main UI](docs/dev/handoffs/issue-91-20261202-claude-ui-v2-task-01-owner-polish.md) · [Creative Tools](docs/dev/handoffs/issue-96-20261202-codex-ui-v2-task-02.md) · [HUD](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md) · [LAB and hardware](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow and lighting](docs/dev/handoffs/v0165-task-c.md)
 
 # v0.1.64 QA candidate — rendering sprint and Park owner QA
 

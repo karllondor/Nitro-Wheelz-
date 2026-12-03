@@ -1,7 +1,9 @@
-# Unreleased · UI/UX 2.0 owner review
+# Unreleased · Unified v0.1.65 QA candidate
 
-- Raised editor touch targets, docked Track Builder 3D, added the code shortcut to menu headers and reused the Task 03 HUD in Drift Park.
-- Docked the track editors, added node redo, unified the garage stage, enabled menu car rotation, refreshed the English Drift Park tutorial and compacted the LAN ready room. [Runtime comparison](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+- Integrate the native UI/UX 2.0 menu, Garage, track selection, Settings, Developer and LAN ready room. Creative Tools adds the revised three editor layouts, shared Garage stage, Livery and read-only Tuning. [Creative Tools runtime evidence](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+- Integrate the gameplay and Park HUD, including portrait digital speed and RPM, three-camera map, banked scoring feedback and mechanical touch controls. [HUD implementation and evidence](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md)
+- Keep render LAB active for the application session and verify AUTO recovery before arming it. Retain persistent regular profiles, Android physical RAM detection and hardware atlas qualification. [Task B evidence](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)
+- Preserve long uphill tree shadows across cascade transitions and stabilize the RYU-32 roof and wheel-arch shadows. Dawn is 25°, Golden Hour 30° and Day 45°. [Task C evidence](docs/dev/handoffs/v0165-task-c.md)
 
 # v0.1.64 (versionCode 64) — Rendering integration and Park QA candidate
 

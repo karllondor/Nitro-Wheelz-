@@ -22,11 +22,7 @@ func _run() -> void:
         if OS.get_environment(key) != "":
             changes[key] = OS.get_environment(key)
     manifest["experimental_overrides"] = changes
-    manifest["context"] = {"engine": Engine.get_version_info().hash, "os": OS.get_name(),
-        "device": OS.get_model_name(), "method": RenderingServer.get_current_rendering_method(),
-        "driver": RenderingServer.get_current_rendering_driver_name(),
-        "vendor": RenderingServer.get_video_adapter_vendor(), "adapter": RenderingServer.get_video_adapter_name(),
-        "api": RenderingServer.get_video_adapter_api_version()}
+    manifest["context"] = preload("res://scripts/lighting/shadow_capabilities.gd").context()
     await super._run()
 
 ## One chase-fit control for the two measured split variants. The far radius, light direction and image
