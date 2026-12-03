@@ -15,7 +15,7 @@ Codex Cloud, GPT-6 family. Exact model variant and reasoning effort were unavail
 
 The working branch is `integration/v0165-unified-qa`. #98 and #99 have #95 as their merge base. #101 descends from #100. Both histories are included through their exact heads.
 
-- `b665c93` resolves UI conflicts. #98 had previously copied #99 HUD sources from `db042fc`. Resolving shared HUD and test files against that content base retains the latest #99 instruments, controls and art, plus #98's independent button styles and pause OCR. The reviewed Home/Settings terminal shortcut stays in #98's shared header with return-to-origin behavior. Menu tests assert visibility, icon, accessibility and navigation. Both OCR fixtures remain active.
+- `b665c93` resolves UI conflicts. #98 had previously copied #99 HUD sources from `db042fc`. Resolving shared HUD and test files against that content base retains the latest #99 instruments, controls and art, plus #98's independent button styles and pause OCR. The reviewed Home/Settings terminal shortcut stays in #98's shared header with return-to-origin behavior. Menu tests assert visibility, icon, accessibility and navigation. Both OCR fixtures remain active. The Linux runtime waits for the rendered camera frame to match its reference within the existing observation limit.
 - `b5fca45` brings in #101 with #100 already in its ancestry. Rendering files merge cleanly. The four conflicted release, Developer and QA documents combine source findings and retain the application-session LAB description.
 - Settings and Developer now refresh the actual selected option and show an error after a failed save. The focused regression blocks the config staging write, exercises both controls and retries after the blocker is removed. The runner includes both UI test sets and the RYU-32 arch check.
 - The two inherited strict touch restart failures are addressed at the reset boundary. Pause can clear its own just-registered contact, and every run reset clears held touch axes. Touch targets and driving bindings retain Task 03 geometry. Native Android portrait launches the existing digital speed/RPM strip. The desktop capture flag remains available for simulated portrait QA.
@@ -34,6 +34,10 @@ A GitHub Actions audit downloaded the original artifact and independently calcul
 | Certificate SHA-256 | `CD:1A:E2:A4:A2:54:19:1A:E4:23:BF:23:A6:BC:C6:0F:A8:2D:36:9D:13:96:51:4B:B1:75:4E:0C:66:9B:7B:E2` |
 
 [Original QA run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46722461011) · [v0.1.64 artifact](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/46722461011/artifacts/15527956191) · [Independent APK verification](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47001985551/job/143896812922)
+
+## Local viewport and input verification
+
+The eight requested desktop and simulated portrait viewport sizes produced 48 native-resolution captures. All 55 driving pointer transitions and the hit geometry matched Task 03. Pinned Godot passed the focused LAB, lighting and touch lifecycle checks and rejected the deliberate HUD clipping and scoring-colour controls. The archived framebuffer run verified 216 hardware-art pixels on two backgrounds with the controls released and held. [Native software-rendered evidence](evidence/task04-unified/README.md)
 
 ## Release gates
 

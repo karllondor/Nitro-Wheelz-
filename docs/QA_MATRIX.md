@@ -4,6 +4,15 @@
 
 Source PR evidence covers the editor layouts, menu car rotation and two-peer Ready Room on simulated portrait and desktop viewports, the LAB session and recovery policy, and shadow continuity and four lighting directions on Linux software GL. The source rendering trials exceeded the 33.3 ms llvmpipe budget. The physical Android handset, physical GPU and the owner's two original off-track reports are pending.
 
+| Unified local check | Result |
+| --- | --- |
+| Godot LAB and failed writes, lighting, portrait geometry and restart | **PASS** on Linux 4.7.2 |
+| Desktop 1920 × 1080, 2560 × 1440, 3440 × 1440, 3840 × 2160 | **PASS** on native Linux with software GL |
+| Portrait 720 × 1280, 1080 × 1920, 1080 × 2400, 1440 × 3200 | **PASS** in simulated portrait with software GL |
+| HUD clipping and scoring-colour negative controls | **PASS**, injected failures rejected |
+
+[Capture matrix and touch geometry](dev/handoffs/evidence/task04-unified/README.md)
+
 [Workshop runtime gallery](dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md) · [LAB measurements](dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow captures](dev/handoffs/v0165-task-c.md)
 
 ## v0.1.64 — Combined rendering and Park candidate
