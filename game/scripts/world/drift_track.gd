@@ -177,7 +177,9 @@ func _terrain_road_steps(desc: Dictionary) -> Array:
                 remove_child(child)
                 child.queue_free()
         _build_visuals()
-    return terrain.set_road_steps(centerline,halfwidths,heights,closed_loop)
+    var steps := terrain.set_road_steps(centerline,halfwidths,heights,closed_loop)
+    steps.append(_fit_bridge_shoulders)
+    return steps
 
 ## Grade (rise / run) of the road along the centreline direction at a
 ## sample_info() result; 0 on flat tracks.
@@ -543,17 +545,7 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in range(_segment_count()):
-        var next_i: int = (i+1)%centerline.size()
-        var y0: float = height+hy(i)
-        var y1: float = height+hy(next_i)
-        var p: Vector3 = Vector3(a[i].x,y0,a[i].y)
-        var q: Vector3 = Vector3(b[i].x,y0,b[i].y)
-        var r: Vector3 = Vector3(a[next_i].x,y1,a[next_i].y)
-        var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
-        var n0: Vector3 = _road_normals[i]
-        var n1: Vector3 = _road_normals[next_i]
-        _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m)
-        _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m)
+        _corridor_segment(st,i,a,b,height,tint,tile_m)
     var arr: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -567,6 +559,52 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
     mesh.name = label
     mesh.mesh = arr
     add_child(mesh)
+
+func _corridor_segment(st: SurfaceTool, i: int, a: Array[Vector2], b: Array[Vector2],
+        height: float, tint: Color, tile_m: float) -> void:
+    var next_i: int = (i+1)%centerline.size()
+    var y0: float = height+hy(i)
+    var y1: float = height+hy(next_i)
+    var p: Vector3 = Vector3(a[i].x,y0,a[i].y)
+    var q: Vector3 = Vector3(b[i].x,y0,b[i].y)
+    var r: Vector3 = Vector3(a[next_i].x,y1,a[next_i].y)
+    var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
+    var n0: Vector3 = _road_normals[i]
+    var n1: Vector3 = _road_normals[next_i]
+    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m)
+    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m)
+
+## Use the same classified runs as the structure below. Partition the existing
+## shoulder footprint into two materials with shared vertices at transitions.
+func _fit_bridge_shoulders() -> void:
+    var classes: PackedInt32Array = terrain.road.get("class",PackedInt32Array())
+    if not classes.has(4):
+        return
+    var shoulder := get_node("Compacted shoulder") as MeshInstance3D
+    var original := shoulder.mesh.surface_get_material(0) as StandardMaterial3D
+    var concrete := original.duplicate() as StandardMaterial3D
+    concrete.albedo_texture = CONCRETE_SLABS
+    var verge := SurfaceTool.new()
+    var deck := SurfaceTool.new()
+    verge.begin(Mesh.PRIMITIVE_TRIANGLES)
+    deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var a := _shift_edge(left_edge,-VERGE_WIDTH)
+    var b := _shift_edge(right_edge,VERGE_WIDTH)
+    var lip := 1.2 if terrain.field.info["country"] == "japan" else 1.0
+    for i in range(classes.size()):
+        if classes[i] == 4:
+            var across := (right_edge[i]-left_edge[i]).normalized()
+            a[i] = left_edge[i]-across*lip
+            b[i] = right_edge[i]+across*lip
+    for i in range(_segment_count()):
+        var on_bridge := classes[i] == 4 or classes[(i+1)%classes.size()] == 4
+        var tint := Color(1.0,1.0,1.03) if on_bridge or shoulder_concrete else runoff_tint
+        _corridor_segment(deck if on_bridge else verge,i,a,b,0.018,tint,6.0)
+    verge.set_material(original)
+    deck.set_material(concrete)
+    var surfaces := verge.commit()
+    shoulder.mesh = deck.commit(surfaces)
+    shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
         na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float = 7.0) -> void:

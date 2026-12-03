@@ -111,6 +111,15 @@ func _run() -> void:
         var ra: Dictionary = TT.generate_loop(ga,wa.field,wa.descriptor(),7)
         var ca: Dictionary = ra["eval"]["compiled"]
         wa.set_road(ca["centerline"],ca["halfwidths"],ca["heights"],true)
+        if wa.road["class"].has(4):
+            var spans := wa.structures.find_children("Bridge *","MeshInstance3D",false,false)
+            if spans.is_empty():
+                _fail("%s: classified bridge lacks a structural caster" % a)
+                return
+            for bridge_mesh in spans:
+                if bridge_mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED or bridge_mesh.get_aabb().size.y <= 0:
+                    _fail("%s: bridge geometry must cast from both faces" % a)
+                    return
         var verts: Array[int] = []
         for mode in ["practice","club","pro"]:
             wa.desc["event_mode"] = mode
@@ -123,9 +132,14 @@ func _run() -> void:
                 _fail("%s: exactly one venue expected" % a)
                 return
             var mi: MeshInstance3D = wa.scenery.venue_node.get_child(0)
+            var buildings := mi.get_node_or_null("Venue structures") as MeshInstance3D
+            if buildings == null or buildings.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED or mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+                _fail("%s: venue structures must cast independently of paving and bay paint" % a)
+                return
             var nv: int = 0
-            for si in range(mi.mesh.get_surface_count()):
-                nv += (mi.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+            for batch in [mi,buildings]:
+                for si in range(batch.mesh.get_surface_count()):
+                    nv += (batch.mesh.surface_get_arrays(si)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
             verts.append(nv)
             for q in (vi.get("corners",[]) as Array)+(vi.get("grandstand_corners",[]) as Array):
                 if wa.scenery.road_clearance(Vector2(float(q[0]),float(q[1]))) < PROFILE.VERGE+PROFILE.MARGIN-0.5:

@@ -35,8 +35,8 @@ func run() -> void:
             var safe := Style.safe_play_rect(root)
             var regions := ["header","map_panel","score","speed"]
             if profile == "mobile":
-                verify(Rect2(m.lap).end.x < Rect2(m.name).position.x and Rect2(m.name).end.x < Rect2(m.bank_panel).position.x,"lap / track / bank order")
-                for slot in ["lap","name","chase","bank_panel","stars","lap_time","total","progress"]:
+                verify(m.name.end.y <= m.lap.position.y and m.name.position.x == m.lap.position.x and m.name.end.x < m.lap_time.position.x and m.lap_time.end.x < m.bank_panel.position.x,"track above lap, timer before points")
+                for slot in ["lap","name","bank_panel","stars","lap_time","total","progress"]:
                     verify(Rect2(m.header).encloses(m[slot]),"portrait stat outside shared strip: "+slot)
                 verify(Rect2(m.header_glass).is_equal_approx(Rect2(0,0,root.get_visible_rect().size.x,m.header.end.y)),"full-width square header")
                 verify(is_equal_approx(m.header.size.y,safe.size.x*0.165*0.90),"compact strip height")
@@ -47,9 +47,13 @@ func run() -> void:
                 var lap_bar: Rect2 = m.progress
                 verify(is_equal_approx(lap_bar.position.x,safe.position.x) and is_equal_approx(lap_bar.end.x,safe.end.x),"full-width lap progress")
                 verify(lap_bar.size.y >= m.header.size.y*0.05 and lap_bar.position.y > m.bank_bar.end.y,"lap and bank bar separation")
-                verify(not Rect2(m.total_label).intersects(m.total) and m.total.end.y <= m.stars.position.y,"bank header collisions")
+                verify(m.total.end.y <= m.stars.position.y and m.stars.end.y <= m.bank_bar.position.y,"bank header collisions")
                 if OS.get_cmdline_user_args().has("--digital-meter"):
-                    verify(Rect2(m.speed) == Rect2(m.digital_meter) and is_equal_approx(m.speed.end.x,safe.get_center().x) and is_equal_approx(m.speed.position.x,safe.position.x),"digital strip from safe edge to midpoint")
+                    var meter: Rect2 = m.digital_meter
+                    var old_y: float = m.coach_dial_centre.y-safe.size.x*0.067
+                    verify(meter.position.y > old_y,"digital meter must be lower")
+                    verify(is_equal_approx(hud._digital_angle_rect(meter).size.x,safe.size.x*0.22),"preserve angle text width")
+                    verify(Rect2(m.speed) == Rect2(m.digital_meter) and is_equal_approx(m.speed.size.x,safe.size.x*0.35) and is_equal_approx(m.speed.size.y,safe.size.x*0.134) and is_equal_approx(m.speed.position.x,safe.position.x),"digital strip dimensions and safe left edge")
                 else:
                     verify(m.speed.position.y >= m.camera.end.y and m.speed.position.x > m.score.end.x,"upper-right dial")
                 verify(Rect2(m.score).position.y < Rect2(m.pause).end.y,"chain unnecessarily pushed down")
@@ -109,9 +113,9 @@ func run() -> void:
     var screen := Vector2(720,1280)
     var cutout_layout := Style.metrics(screen,"mobile")
     Style._portrait_instruments(cutout_layout,safe_area,screen,[notch])
-    for slot in ["lap","name","chase","total","stars","lap_time"]:
+    for slot in ["lap","name","total","stars","lap_time"]:
         verify(not Rect2(cutout_layout[slot]).intersects(notch),"text under central punch hole: "+slot)
-    verify(Rect2(cutout_layout.lap).position.y < 20 and Rect2(cutout_layout.total_label).position.y < 20,"side columns not raised around punch hole")
+    verify(Rect2(cutout_layout.name).position.y < 20 and Rect2(cutout_layout.total).position.y < 20,"side columns not raised around punch hole")
     var fallback := Style.metrics(screen,"mobile")
     Style._portrait_instruments(fallback,safe_area,screen)
     verify(Rect2(fallback.header).position.y>=safe_area.position.y,"uniform status band invaded")
