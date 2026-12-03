@@ -1,0 +1,6 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 08:18:01 APP START v0.1.64
+HUD smallest text / short side: banked_label 0.025, name 0.023, chase 0.028, clock 0.030, lap_label 0.021, combo_label 0.025, to_bank 0.022, lap 0.036, combo_value 0.057, score 0.056
+PASS: HUD on 11 screens (phones 16:9-21:9, 360x640, tablets, landscape): no overlaps in the header, with the camera keep-out, COMBO, buttons, speedometer or touch controls; minimap prominent; all text readable
+NOT RUN: readability on the owner's phone

@@ -3,6 +3,10 @@ extends ColorRect
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
+## v0.1.65 UI/UX 2.0: shared tokens / theme. Session-only standings as before (never written to the solo records).
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 
 var session: NitroNetSession
 var table: GridContainer
@@ -12,40 +16,51 @@ var restart: Button
 func show_round(active: NitroNetSession, track_name: String, replay: Callable, leave: Callable) -> void:
     session = active
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    color = Color(0.025,0.025,0.04,0.98)
+    color = Color(T.CARBON, 0.97)
+    var L: Dictionary = T.layout(get_viewport())
+    var u: float = float(L.u)
+    var mobile: bool = bool(L.mobile)
+    var scale_ui: float = u*(1.0 if not mobile else 1.3)
     var center := CenterContainer.new()
     add_child(center)
     center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var card: PanelContainer = UI.panel("NWModal","Session results")
+    card.custom_minimum_size.x = (720.0 if not mobile else 640.0)*u
+    center.add_child(card)
     var stack := VBoxContainer.new()
-    center.add_child(stack)
-    var viewport_size := get_viewport_rect().size
-    var scale_ui := clampf(minf(viewport_size.x/620.0,viewport_size.y/420.0),0.6,2.2)
-    stack.theme = STYLE.screen_theme(scale_ui)
-    stack.add_theme_constant_override("separation",roundi(14*scale_ui))
-    _label(stack,"%s  •  ROUND %d" % [track_name,session.round_id],24*scale_ui)
-    _label(stack,"TANDEM RESULTS",32*scale_ui)
+    card.add_child(stack)
+    theme = THEME_V2.build(u,mobile)
+    stack.add_theme_constant_override("separation",roundi(14*u))
+    stack.add_child(UI.label("%s  •  ROUND %d" % [track_name,session.round_id],"NWCaps"))
+    var head := UI.heading("TANDEM RESULTS","LOCAL MULTIPLAYER  •  THIS SESSION ONLY  •  NOT SAVED",L,true)
+    stack.add_child(head)
     table = GridContainer.new()
     table.columns = 4
-    table.add_theme_constant_override("h_separation",roundi(12*scale_ui))
+    table.add_theme_constant_override("h_separation",roundi(18*u))
+    table.add_theme_constant_override("v_separation",roundi(10*u))
     stack.add_child(table)
     for title in ["DRIVER","CAR","POINTS","TIME"]:
-        _label(table,title,17*scale_ui).modulate = STYLE.PINK_SOFT
+        var h := _label(table,title,0.0)
+        h.theme_type_variation = "NWCaps"
+        h.add_theme_color_override("font_color",T.ACTION_HOT)
     for i in 8:
-        var cell := _label(table,"",18*scale_ui)
+        var cell := _label(table,"",0.0)
+        cell.theme_type_variation = "NWData" if i%4 == 2 else "NWBody"
         if i%4 == 0:
-            cell.custom_minimum_size.x = 142*scale_ui
+            cell.custom_minimum_size.x = 200*scale_ui
             cell.clip_text = true
             cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
         cells.append(cell)
     restart = Button.new()
     restart.text = "RESTART RACE"
+    restart.theme_type_variation = "NWPrimary"
+    restart.custom_minimum_size.y = float(L.target)
     restart.pressed.connect(replay)
-    STYLE.style_button(restart,scale_ui,true)
     stack.add_child(restart)
     var menu := Button.new()
     menu.text = "GARAGE / MENU"
+    menu.custom_minimum_size.y = float(L.target)
     menu.pressed.connect(leave)
-    STYLE.style_button(menu,scale_ui,false)
     stack.add_child(menu)
     session.standings_changed.connect(_refresh)
     session.state_changed.connect(func(_state: int): _refresh())
@@ -54,7 +69,8 @@ func show_round(active: NitroNetSession, track_name: String, replay: Callable, l
 func _label(parent: Node, value: String, px: float) -> Label:
     var label := Label.new()
     label.text = value
-    label.add_theme_font_size_override("font_size",roundi(px))
+    if px > 0.0:
+        label.add_theme_font_size_override("font_size",roundi(px))
     parent.add_child(label)
     return label
 

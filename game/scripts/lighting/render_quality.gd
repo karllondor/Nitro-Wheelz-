@@ -23,9 +23,10 @@ extends RefCounted
 ##    onto themselves and, spanning the track, are drawn into every cascade.
 
 const SHADOW_CAPS := preload("res://scripts/lighting/shadow_capabilities.gd")
+const HARDWARE := SHADOW_CAPS.HARDWARE
 const IQ := preload("res://scripts/lighting/image_quality.gd")
 const SHADOW := "rendering/lights_and_shadows/directional_shadow/"
-## One-race developer A/B trials. Same ULTRA lighting and 2x requested AA.
+## Application-session developer A/B trials. Same ULTRA lighting and 2x requested AA.
 ## Large atlas and supersampling are deliberately tested separately.
 const TRIAL_ATLASES := [0, 4096, 8192, 16384, 4096, 4096]
 const TRIAL_SCALES := [1.0, 1.0, 1.0, 1.0, 1.5, 2.0]
@@ -56,7 +57,8 @@ const FLAT_MAX_HEIGHT := 0.08
 static func is_flat_layer(mesh: MeshInstance3D) -> bool:
     return FLAT_LAYERS.has(str(mesh.name)) or (mesh.mesh != null and mesh.get_aabb().size.y < FLAT_MAX_HEIGHT)
 
-## Integrated atlas policy: HIGH 4096; ULTRA requests 8192 only with a matching qualification.
+## HIGH starts at 4096 and ULTRA requests 8192. Explicit HIGH/ULTRA can use
+## larger tiers when the current installation has matching native evidence.
 ## filter: RenderingServer shadow quality; GLES3 maps HARD/VERY_LOW to 1 tap, LOW/MEDIUM
 ## to 5-tap PCF, HIGH/ULTRA to 13-tap PCF. splits: chase-camera cascades (top-down always
 ## uses 2: its slices all span the whole screen). 4 chase cascades are supported by the
@@ -138,7 +140,7 @@ static func auto_step(resolved: int, where: String, median_ms: float) -> int:
 
 ## Platform selects AUTO and the existing image budget. Shadow promotion is device-specific.
 static func settings(profile: int, where: String = "", force_resolved: int = -1,
-        viewport: Viewport = null, shadow_report: Dictionary = SHADOW_CAPS.load_report()) -> Dictionary:
+        viewport: Viewport = null, shadow_report: Dictionary = SHADOW_CAPS.load_report(), trial_mode: int = 0) -> Dictionary:
     if where == "":
         where = platform()
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
@@ -149,6 +151,9 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     s["resolved"] = NAMES[resolved]
     s["resolved_id"] = resolved
     s["platform"] = where
+    if trial_mode > 0:
+        s["trial_mode"] = trial_mode
+        s["msaa"] = Viewport.MSAA_2X
     resolve_atlas(s, viewport, shadow_report)
     var cls := "web" if where.begins_with("web") else where
     s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
@@ -160,43 +165,54 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     return s
 
 static func trial_settings(mode: int, viewport: Viewport) -> Dictionary:
-    var s := settings(Profile.ULTRA, "", -1, viewport, {})
-    s["trial_mode"] = clampi(mode, 1, TRIAL_ATLASES.size() - 1)
-    s["msaa"] = Viewport.MSAA_2X
-    s["trial_scale_requested"] = TRIAL_SCALES[int(s.trial_mode)]
-    resolve_atlas(s, viewport, SHADOW_CAPS.load_report())
-    return s
+    return settings(Profile.ULTRA, "", -1, viewport, SHADOW_CAPS.load_report(), clampi(mode, 1, TRIAL_ATLASES.size() - 1))
+
+static func requested_atlas(resolved: int, auto: bool, report: Dictionary) -> int:
+    if not auto:
+        if resolved == Profile.HIGH and not SHADOW_CAPS.observed_trial(report, "HIGH", 8192).is_empty():
+            return 8192
+        if resolved == Profile.ULTRA and not SHADOW_CAPS.observed_trial(report, "ULTRA", 16384).is_empty():
+            return 16384
+    return int(PROFILES[resolved].atlas)
 
 static func resolve_atlas(s: Dictionary, viewport: Viewport, report: Dictionary) -> void:
     var depth_bits := 16 if bool(ProjectSettings.get_setting_with_override(SHADOW + "16_bits")) else 24
     var pixels := native_size(viewport) if viewport != null else DisplayServer.window_get_size()
-    var request := int(PROFILES[s.resolved_id].atlas)
     var mode: int = int(s.get("trial_mode", 0))
     var limit := SHADOW_CAPS.viewport_limit()
+    var memory := HARDWARE.physical_memory()
+    var physical := int(memory.bytes) if memory.bytes != null else 0
+    s["physical_memory"] = memory
+    s["gpu_limits"] = SHADOW_CAPS.limits(report, limit)
+    var request := requested_atlas(int(s.resolved_id), s.profile == "AUTO", report)
     if mode == 0:
         s.merge(SHADOW_CAPS.select(request, s.profile == "AUTO", str(s.resolved),
-            depth_bits, pixels, int(s.msaa), report, limit), true)
+            depth_bits, pixels, int(s.msaa), report, limit, str(s.platform), physical), true)
         return
     request = int(TRIAL_ATLASES[mode])
     var scale: float = float(TRIAL_SCALES[mode])
-    var baseline := SHADOW_CAPS.select(4096, false, "ULTRA", depth_bits, pixels, int(s.msaa), {}, limit)
+    var baseline := SHADOW_CAPS.select(4096, false, "LAB", depth_bits, pixels, int(s.msaa), report, limit)
     s.merge(baseline, true)
     s["atlas_requested_px"] = request
     s["trial_scale_requested"] = scale
     s["trial_scale_allowed"] = 1.0
     var reason := SHADOW_CAPS.trial_rejection(request, scale, str(s.platform),
         RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(),
-        limit, int(OS.get_memory_info().get("physical", 0)), depth_bits, pixels, report)
+        limit, physical, depth_bits, pixels, report)
     if DisplayServer.get_name() == "headless" or viewport == null:
         reason = "no live native GPU viewport"
     if reason.is_empty():
+        var qualified := SHADOW_CAPS.select(request, false, "LAB", depth_bits, pixels, int(s.msaa), report, limit)
         s["atlas"] = request
         s["atlas_storage_budget_bytes"] = SHADOW_CAPS.storage_budget(request, depth_bits)
         s["atlas_fallback_reason"] = ""
         s["trial_scale_allowed"] = scale
-        s["trial_status"] = "accepted for one race; allocation not observed"
+        s["atlas_qualification"] = qualified.atlas_qualification
+        s["atlas_qualification_status"] = "eligible for LAB" if qualified.atlas_qualification.is_empty() else "qualified on prior run"
+        s["trial_status"] = "eligible for this application session"
     else:
         s["atlas_fallback_reason"] = reason
+        s["atlas_qualification_status"] = "LAB rejected"
         s["trial_status"] = "rejected: " + reason
     s["trial_max_side"] = mini(limit.x, limit.y)
 
@@ -506,6 +522,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
         "platform": platform(), "os": OS.get_name(),
         "rendering_method": RenderingServer.get_current_rendering_method(),
         "rendering_driver": RenderingServer.get_current_rendering_driver_name(),
+        "vendor": RenderingServer.get_video_adapter_vendor(),
         "adapter": RenderingServer.get_video_adapter_name(),
         "api": RenderingServer.get_video_adapter_api_version(),
         "profile": s.get("profile", "LEGACY"), "resolved": s.get("resolved", "LEGACY"),
@@ -516,17 +533,23 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
     }
     # The public GLES3 setter is void and there is no atlas getter. A local
     # qualification describes a prior observed draw, never this allocation.
+    d["gpu_kind"] = HARDWARE.gpu_kind(d.adapter)
+    d["physical_memory"] = s.physical_memory if s.has("physical_memory") else HARDWARE.physical_memory()
+    d["gpu_limits"] = s.gpu_limits if s.has("gpu_limits") else SHADOW_CAPS.limits({}, SHADOW_CAPS.viewport_limit())
     for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
-            "atlas_qualification", "atlas_budget_bytes", "atlas_storage_budget_bytes", "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed"]:
+            "atlas_qualification", "atlas_qualification_status", "atlas_budget_bytes", "atlas_storage_budget_bytes",
+            "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed"]:
         if s.has(key):
             d[key] = s[key]
     d["atlas_observed_px"] = null
+    d["atlas_previously_verified_px"] = s.get("atlas_qualification", {}).get("width")
     if viewport != null:
         var px := native_size(viewport)
         d["window_px"] = [px.x, px.y]
         d["canvas_size"] = [viewport.get_visible_rect().size.x, viewport.get_visible_rect().size.y]
         d["render_scale"] = viewport.scaling_3d_scale
         d["render_3d_px"] = [int(px.x * viewport.scaling_3d_scale), int(px.y * viewport.scaling_3d_scale)]
+        d["render_3d_px_basis"] = "viewport configuration"
         d["msaa_3d"] = int(viewport.msaa_3d)
     if sun != null:
         d["sun"] = {"name": str(sun.name), "shadow": sun.shadow_enabled, "mode": int(sun.directional_shadow_mode),

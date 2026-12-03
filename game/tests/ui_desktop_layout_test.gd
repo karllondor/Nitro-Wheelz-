@@ -14,6 +14,8 @@ const GARAGE = preload("res://scenes/garage.tscn")
 const PAUSE = preload("res://scripts/ui/race_pause.gd")
 const TERRAIN = preload("res://scripts/world/terrain/terrain_world.gd")
 const ENV = preload("res://scripts/lighting/race_environment.gd")
+const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const WINDOWS: Array[Vector2i] = [Vector2i(1280,720),Vector2i(1920,1080),Vector2i(2560,1440),Vector2i(3440,1440),Vector2i(800,600),Vector2i(768,900)]
 const PAGES: Array[String] = ["main","drive","setup","settings","dev","build","park","profile"]
 ## Short pages must fit the window without a scroll bar (height of the window in real pixels from which this is demanded).
@@ -83,20 +85,35 @@ func _sane(button: Button, tag: String, scroll: ScrollContainer = null) -> Strin
     var is_swatch: bool = str(button.name).begins_with("Accent ") or str(button.name).begins_with("Paint swatch")
     # a button inside a page that scrolls may lie further down (reached by scrolling); it is then simply not on screen yet
     var scrolled_away: bool = scroll != null and scroll.is_ancestor_of(button) and r.position.y >= scroll.get_global_rect().end.y-1.0
-    if not scrolled_away and not _view().grow(0.6).encloses(r):
+    # v0.1.65: lists may scroll inside their own ScrollContainer (track select): the nearest one counts as well
+    var holder: Node = button.get_parent()
+    while holder != null and not scrolled_away:
+        if holder is ScrollContainer and r.position.y >= (holder as ScrollContainer).get_global_rect().end.y-1.0:
+            scrolled_away = true
+        holder = holder.get_parent()
+    # what a scroll container clips away is not on screen: judge the visible part
+    var vis_r: Rect2 = _shown(button)
+    if vis_r.size.x <= 1.0 or vis_r.size.y <= 1.0:
+        scrolled_away = true
+    if not scrolled_away and not _view().grow(0.6).encloses(vis_r):
         return "%s: button %s is off screen %s in %s" % [tag,str(button.name),str(r),str(_view().size)]
     if r.size.y*z < 22.0 or r.size.x*z < 22.0:
         return "%s: button %s is tiny (%.0f x %.0f real px)" % [tag,str(button.name),r.size.x*z,r.size.y*z]
-    if not is_swatch and r.size.y*z > 118.0:
-        return "%s: button %s is oversized (%.0f real px high)" % [tag,str(button.name),r.size.y*z]
+    # v0.1.65 UI/UX 2.0: the desktop composition scales with the window like the reference (pc-main.png), so the caps
+    # are relative to the window height: a control row <= 12 %, a whole-card hit area (track / car / summary card) <= 26 %.
+    var card: bool = ["NWCardButton","NWCardSelected"].has(str(button.theme_type_variation))
+    var cap: float = _view().size.y*(0.26 if card else 0.12)
+    if not is_swatch and r.size.y > cap:
+        return "%s: button %s is oversized (%.0f of %.0f UI units high)" % [tag,str(button.name),r.size.y,_view().size.y]
     if button.text != "":
         var font_px: float = float(button.get_theme_font_size("font_size"))*z
-        if font_px < 10.5 or font_px > 34.0:
-            return "%s: button %s font %.1f real px" % [tag,str(button.name),font_px]
+        var font_units: float = float(button.get_theme_font_size("font_size"))
+        if font_px < 10.5 or font_units > _view().size.y*0.05:
+            return "%s: button %s font %.1f real px (%.0f UI units)" % [tag,str(button.name),font_px,font_units]
     return ""
 
 ## The part of a button a person can see: what a scrolling page clips away cannot overlap anything.
-func _shown(button: Button) -> Rect2:
+func _shown(button: Control) -> Rect2:
     var r: Rect2 = button.get_global_rect()
     var node: Node = button.get_parent()
     while node != null and node != root:
@@ -144,7 +161,7 @@ func _page_checks(profile: String, window: Vector2i) -> String:
         if pg != "main":
             var back: Button = null
             for c in footer.get_children():
-                if c is Button:
+                if c is Button and (c as Button).has_meta("nw_back"):
                     back = c
             if back == null or not back.is_visible_in_tree():
                 return tag+": BACK must sit in the footer"
@@ -157,6 +174,9 @@ func _page_checks(profile: String, window: Vector2i) -> String:
         var page: Control = menu.find_child("Menu page",true,false)
         # the track list grows with the player's saved tracks (other tests leave some behind): only demand one screen without them
         var grows: bool = pg == "drive" and not menu.get_script().saved_tracks().is_empty()
+        # v0.1.65: a portrait window uses the phone layout, whose long lists scroll by design (BACK stays in the footer)
+        if not bool(menu.get("compact")):
+            grows = true
         if NO_SCROLL_FROM.has(pg) and window.y >= int(NO_SCROLL_FROM[pg]) and not grows:
             if page.get_combined_minimum_size().y > scroll.size.y+1.0:
                 return "%s: needs scrolling (content %.0f, room %.0f UI units)" % [tag,page.get_combined_minimum_size().y,scroll.size.y]
@@ -214,29 +234,32 @@ func _input_checks(profile: String) -> String:
     var drive: Button = menu.find_child("DRIVE",true,false)
     var normal: StyleBox = drive.get_theme_stylebox("normal")
     var focused: StyleBox = drive.get_theme_stylebox("focus")
-    if normal == focused or not (focused is StyleBoxFlat) or (focused as StyleBoxFlat).border_color != STYLE.PINK:
-        return profile+": the focused button needs the accent-colour focus style"
+    var marks := focused as SLANT
+    if normal == focused or marks == null or marks.draw_face or marks.edge != T.BUTTON_FOCUS \
+            or marks.edge_w < 2.0:
+        return profile+": the focused button needs visible continuous outline independent of selection"
     menu.call("show_page","dev")
+    (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
     var wall_mode := TERRAIN.retaining_wall_mode()
     var wall_start: int = TERRAIN.WALL_MODES.find(wall_mode)
     for step in range(TERRAIN.WALL_MODES.size()):
-        var wall: Button = menu.find_child("Retaining walls",true,false)
+        var wall: OptionButton = menu.find_child("Retaining walls",true,false)
         var expected: String = TERRAIN.WALL_MODES[(wall_start+step)%TERRAIN.WALL_MODES.size()]
         var terrain := TERRAIN.new().setup({})
         var applied: String = terrain.wall_mode
         terrain.free()
-        if wall == null or not wall.text.begins_with("RETAINING WALLS: "+expected.to_upper()) \
+        if wall == null or wall.get_item_text(wall.selected) != expected.to_upper() \
                 or applied != expected:
             return profile+": terrain mode did not match the Developer setting "+expected
-        wall.pressed.emit()
+        wall.get_popup().index_pressed.emit((wall.selected + 1) % wall.item_count)
     var quality_start: int = ENV.shadow_quality()
     for step in range(ENV.SHADOW_QUALITY_NAMES.size()):
-        var quality: Button = menu.find_child("Render quality",true,false)
+        var quality: OptionButton = menu.find_child("Render quality",true,false)
         var selected := (quality_start+step)%ENV.SHADOW_QUALITY_NAMES.size()
-        if quality == null or not quality.text.begins_with("RENDER QUALITY: "+ENV.SHADOW_QUALITY_NAMES[selected]) \
+        if quality == null or quality.selected != selected or quality.item_count != ENV.SHADOW_QUALITY_NAMES.size() \
                 or ENV.shadow_quality() != selected:
             return profile+": render quality did not match the Developer setting"
-        quality.pressed.emit()
+        quality.get_popup().index_pressed.emit((quality.selected + 1) % quality.item_count)
     menu.queue_free()
     await _frames(2)
     return ""
@@ -269,19 +292,24 @@ func _pause_checks(profile: String, window: Vector2i) -> String:
             return err
         var scroll: ScrollContainer = pause.find_child("Pause options",true,false)
         var panel: Control = scroll.get_child(0)
-        var pr: Rect2 = panel.get_global_rect()
-        if pr.size.x*z > float(window.x)*0.46 or pr.size.x*z < 320.0:
-            return "%s: the pause panel is %.0f real px wide" % [t,pr.size.x*z]
+        # v0.1.65 (sprint-01 pause concept): actions column left, lighting / sound column right, the race visible between
+        for col_name in ["Pause actions","Pause side"]:
+            var col: Control = pause.find_child(col_name,true,false)
+            var pr: Rect2 = col.get_global_rect() if col != null else Rect2()
+            # portrait windows use the phone layout: one full-width column (still inside the window)
+            var max_w: float = float(window.x)*(0.42 if bool(pause.get("compact")) else 1.0)
+            if col == null or pr.size.x*z > max_w or pr.size.x*z < 240.0:
+                return "%s: the %s column is %.0f real px wide" % [t,col_name,pr.size.x*z]
         if not _view().grow(0.6).encloses(scroll.get_global_rect()):
             return t+": the pause panel leaves the window"
         var resume: Button = pause.find_child("RESUME",true,false)
-        if resume.size.y*z > 70.0 or resume.icon == null or resume.text.find("▶") >= 0:
-            return "%s: RESUME must be compact (%.0f real px) with a vector icon" % [t,resume.size.y*z]
+        if resume.size.y > _view().size.y*0.10 or resume.icon == null or resume.text.find("▶") >= 0:
+            return "%s: RESUME must be compact (%.0f UI units) with a vector icon" % [t,resume.size.y]
         var room: float = scroll.size.y
         var need: float = panel.get_combined_minimum_size().y
         if window.y >= 720 and not open and need > room+1.0:
             return "%s: pause menu needs scrolling (%.0f > %.0f)" % [t,need,room]
-        if window.y >= 900 and need > room+1.0:
+        if window.y >= 900 and need > room+1.0 and bool(pause.get("compact")):
             return "%s: pause menu with settings needs scrolling (%.0f > %.0f)" % [t,need,room]
         # a real click on RESUME
         if not open:
@@ -324,9 +352,16 @@ func _garage_checks(profile: String, window: Vector2i) -> String:
         var label: Label = l
         if not label.is_visible_in_tree() or label.text == "":
             continue
-        var lr: Rect2 = label.get_global_rect().grow(-1.0)
+        var lr: Rect2 = _shown(label)
+        if lr.size.x < 3.0 or lr.size.y < 3.0:
+            continue   # empty or scrolled out of its list
+        lr = lr.grow(-1.0)
         for b in list:
-            if lr.intersects(b.get_global_rect().grow(-1.0)):
+            var br: Rect2 = _shown(b)
+            if br.size.x < 3.0 or br.size.y < 3.0:
+                continue   # scrolled out of its list
+            # v0.1.65: a composite button (profile chip, car card) carries its own labels; any OTHER overlap fails
+            if lr.intersects(br.grow(-1.0)) and not b.is_ancestor_of(label):
                 return "%s: label \"%s\" overlaps button %s" % [tag,label.text.left(30),str(b.name)]
         if not _view().grow(0.6).encloses(label.get_global_rect()):
             return "%s: label \"%s\" is off screen" % [tag,label.text.left(30)]
@@ -375,6 +410,6 @@ func _run() -> void:
             _fail(err2)
             return
     STYLE.profile_override = ""
-    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls, real-pixel button / font sizes, no scrolling on short pages, BACK always visible with a vector chevron, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
+    print("PASS: desktop/Web menus on %d window sizes x PC/Web: %d pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus continuous outline, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel" % [WINDOWS.size(),PAGES.size()])
     print("NOT RUN: physical mouse, an actual browser, Android")
     quit(0)

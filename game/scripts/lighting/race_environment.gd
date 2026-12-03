@@ -16,12 +16,10 @@ const RQ = preload("res://scripts/lighting/render_quality.gd")
 ## wall normals, mipmaps), profile ranges and MSAA / 3D render budgets. AUTO is the
 ## default: Android and desktop-browser Web -> MEDIUM (SOFT + 4096 as chosen by the
 ## owner, 100 m), Linux/Windows -> HIGH, phone browsers -> LOW.
-const SHADOW_QUALITY_NAMES := ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096",
-    "AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA",
-    "LAB 4096", "LAB 8192", "LAB 16384", "LAB SS 150%", "LAB SS 200%"]
-const PROFILE_BASE := 5
+const SHADOW_QUALITY_NAMES := DEV.RENDER_QUALITY_NAMES
+const PROFILE_BASE := DEV.RENDER_PROFILE_BASE
 const SHADOW_QUALITY_DEFAULT := PROFILE_BASE + RQ.Profile.AUTO
-const TRIAL_BASE := PROFILE_BASE + RQ.Profile.ULTRA + 1
+const TRIAL_BASE := DEV.RENDER_LAB_BASE
 ## v0.1.62 cascade fit (legacy options): 2 splits, 70 m.
 const LEGACY_FIT := {"splits": 2, "range": 70.0}
 # Artistic afternoon, not a geographical/seasonal solar simulation.
@@ -31,13 +29,13 @@ const DAY_SUN_ENERGY := 1.15
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const LOOKS := {
     TIME.Preset.DAWN: {
-        "angle": Vector2(-10, 38), "sun": Color("#ffbc94"), "energy": 0.64,
+        "angle": Vector2(-25, 38), "sun": Color("#ffbc94"), "energy": 0.64,
         "ambient": Color("#8595d7"), "ambient_energy": 0.54,
         "sky": Color("#364475"), "horizon": Color("#b47987"), "haze": Color("#7579a1"),
         "art": Color(0.55, 0.55, 0.73), "reflection": 0.58
     },
     TIME.Preset.GOLDEN_HOUR: {
-        "angle": Vector2(-17, -64), "sun": Color("#ffb870"), "energy": 1.03,
+        "angle": Vector2(-30, -64), "sun": Color("#ffb870"), "energy": 1.03,
         "ambient": Color("#d5bcab"), "ambient_energy": 0.57,
         "sky": Color("#675f8a"), "horizon": Color("#e2a06e"), "haze": Color("#ac816f"),
         "art": Color(0.86, 0.72, 0.61), "reflection": 0.78
@@ -80,7 +78,7 @@ var _reported := false
 var _gov := {}
 static var _quality_changed := false
 static var _shadow_owner := 0
-var _trial_mode := 0
+var _bound_option := SHADOW_QUALITY_DEFAULT
 var _surface_polish := true
 
 func bind(track: Node3D) -> void:
@@ -106,19 +104,8 @@ func bind(track: Node3D) -> void:
     _fit = {}
     _track = track
     _viewport = track.get_viewport() if track.is_inside_tree() else null
-    # Bind may run twice during terrain construction. Consume the saved
-    # selection only once, and keep the experiment for this race session.
-    if _trial_mode == 0 and shadow_quality() >= TRIAL_BASE:
-        var pending := shadow_quality() - TRIAL_BASE + 1
-        DEV.set_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)
-        var saved := ConfigFile.new()
-        # Never attempt a large allocation unless a fresh read proves the
-        # next launch will start in AUTO, including after a driver/OS kill.
-        if saved.load(DEV.PATH) == OK and int(saved.get_value("developer", "shadow_quality", -1)) == SHADOW_QUALITY_DEFAULT:
-            _trial_mode = pending
-        else:
-            print("NITRO_RENDER trial denied: cannot persist safe next-launch profile")
-    _cfg = RQ.trial_settings(_trial_mode, _viewport) if _trial_mode > 0 else quality_settings(_viewport)
+    _bound_option = shadow_quality()
+    _cfg = _settings_for_option(_bound_option, _viewport)
     walls_repaired = 0
     textures_mipmapped = 0
     flat_casters_off = 0
@@ -175,11 +162,11 @@ func bind(track: Node3D) -> void:
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
-    apply_shadow_quality(_viewport, _cfg)
+    _apply_shadow_quality(_bound_option, _viewport, _cfg)
     _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
         track.tree_exiting.connect(_restore_viewport, CONNECT_ONE_SHOT)
-    if _viewport != null and (int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE or _trial_mode > 0) and not _gov.auto:
+    if _viewport != null and (int(_cfg.get("atlas_requested_px", 0)) > RQ.SHADOW_CAPS.BASELINE or _bound_option >= TRIAL_BASE) and not _gov.auto:
         if not _viewport.size_changed.is_connected(_resize_shadow_atlas):
             _viewport.size_changed.connect(_resize_shadow_atlas)
     if tree_shadows():
@@ -195,31 +182,36 @@ static func surface_polish_enabled() -> bool:
     return bool(DEV.get_value("developer", "surface_polish", true))
 
 static func shadow_quality() -> int:
-    return clampi(int(DEV.get_value("developer", "shadow_quality", SHADOW_QUALITY_DEFAULT)), 0, SHADOW_QUALITY_NAMES.size() - 1)
+    return DEV.render_quality()
 
-## render_quality.gd profile of the stored option, -1 for the legacy options 0-4.
+## Production profile (AUTO during LAB), -1 for legacy options.
 static func quality_profile() -> int:
     var q := shadow_quality()
     if q >= TRIAL_BASE:
-        return RQ.Profile.AUTO # trials only start in bind after persisted recovery
+        return RQ.Profile.AUTO
     return q - PROFILE_BASE if q >= PROFILE_BASE else -1
 
 ## Effective profile settings on this platform ({} for the legacy options).
 static func quality_settings(viewport: Viewport = null) -> Dictionary:
-    var profile := quality_profile()
-    return {} if profile < 0 else RQ.settings(profile, "", -1, viewport)
+    return _settings_for_option(shadow_quality(), viewport)
+
+static func _settings_for_option(option: int, viewport: Viewport) -> Dictionary:
+    if option >= TRIAL_BASE:
+        return RQ.trial_settings(option - TRIAL_BASE + 1, viewport)
+    return {} if option < PROFILE_BASE else RQ.settings(option - PROFILE_BASE, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
 func describe() -> Dictionary:
     var d := RQ.describe(_viewport, _sun, _cfg)
     if _cfg.is_empty():
-        var legacy := _legacy_shadow_settings(shadow_quality())
+        var legacy := _legacy_shadow_settings(_bound_option)
         d["filter"] = legacy.filter
         d["atlas_px"] = legacy.size_px
         d["atlas_16_bits"] = legacy.use_16_bits
         d["atlas_requested_px"] = legacy.size_px
         d["atlas_submitted_px"] = legacy.size_px if _quality_changed else null
-    d["option"] = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else SHADOW_QUALITY_NAMES[shadow_quality()]
+        d["atlas_qualification_status"] = "legacy"
+    d["option"] = SHADOW_QUALITY_NAMES[_bound_option]
     d["walls_repaired_triangles"] = walls_repaired
     d["textures_mipmapped"] = textures_mipmapped
     d["flat_casters_off"] = flat_casters_off
@@ -264,7 +256,7 @@ func _govern() -> void:
     for light in [_preset_sun, _day_light]:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)
-    apply_shadow_quality(_viewport, _cfg)
+    _apply_shadow_quality(_bound_option, _viewport, _cfg)
     _fit = {}
     (_gov.steps as Array).append({"to": _cfg.resolved, "median_ms": median})
     # New shader variants compile after the switch: skip that stutter.
@@ -276,12 +268,12 @@ func _resize_shadow_atlas() -> void:
         return
     var previous := int(_cfg.atlas)
     RQ.resolve_atlas(_cfg, _viewport, RQ.SHADOW_CAPS.load_report())
-    if _trial_mode > 0:
+    if _bound_option >= TRIAL_BASE:
         # Re-evaluate both image and atlas after a native window resize.
         RQ.apply_global(_cfg, _viewport)
     elif previous != int(_cfg.atlas):
         RQ.submit_atlas(_cfg)
-    if previous != int(_cfg.atlas) or _trial_mode > 0:
+    if previous != int(_cfg.atlas) or _bound_option >= TRIAL_BASE:
         _fit = {}
         print("NITRO_RENDER " + JSON.stringify(describe()))
 
@@ -302,14 +294,20 @@ func _restore_viewport() -> void:
 ## Compact owner QA readout, no GPU queries or disk reads per frame.
 func render_diag_text() -> String:
     if _cfg.is_empty() or not is_instance_valid(_viewport):
-        return "RENDER LEGACY"
+        return "RENDER " + SHADOW_QUALITY_NAMES[_bound_option]
     var pixels := RQ.native_size(_viewport)
     var scale := _viewport.scaling_3d_scale
-    var label: String = SHADOW_QUALITY_NAMES[TRIAL_BASE + _trial_mode - 1] if _trial_mode > 0 else str(_cfg.resolved)
-    var line := "RENDER %s  atlas %s/%s submitted" % [label, _cfg.get("atlas_submitted_px", "?"), _cfg.get("atlas_requested_px", "?")]
-    line += "\n3D %dx%d  scale %.2f  AA %dx req." % [int(pixels.x*scale), int(pixels.y*scale), scale, RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    var label: String = SHADOW_QUALITY_NAMES[_bound_option]
+    if _bound_option == SHADOW_QUALITY_DEFAULT:
+        label += " → " + str(_cfg.resolved)
+    var line := "RENDER %s  ATLAS %s req / %s sent" % [label, _cfg.get("atlas_requested_px", "?"), _cfg.get("atlas_submitted_px", "?")]
+    line += "\n3D %dx%d cfg  AA %dx req  ALLOC unmeasured" % [
+        int(pixels.x * scale), int(pixels.y * scale), RQ.IQ.msaa_samples(int(_viewport.msaa_3d))]
+    var memory: Dictionary = _cfg.physical_memory
+    var ram := "unavailable" if memory.bytes == null else "%.2f GiB (%s)" % [float(memory.bytes) / RQ.HARDWARE.GIB, memory.source]
+    line += "\nRAM %s  GPU %s" % [ram, _cfg.atlas_qualification_status]
     if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
-        line += "\nFALLBACK: " + str(_cfg.get("atlas_fallback_reason","")).substr(0,72)
+        line += "\nFALLBACK " + str(_cfg.atlas_fallback_reason)
     return line
 
 static func tree_shadows() -> bool:
@@ -320,8 +318,11 @@ static func tree_shadows() -> bool:
 ## Profiles (5-9) set atlas, filter, MSAA and the 3D render scale via render_quality.
 static func apply_shadow_quality(viewport: Viewport = null, cfg: Dictionary = {}) -> void:
     var quality := shadow_quality()
+    _apply_shadow_quality(quality, viewport, cfg if not cfg.is_empty() else _settings_for_option(quality, viewport))
+
+static func _apply_shadow_quality(quality: int, viewport: Viewport, cfg: Dictionary) -> void:
     if quality >= PROFILE_BASE:
-        RQ.apply_global(cfg if not cfg.is_empty() else quality_settings(viewport), viewport)
+        RQ.apply_global(cfg, viewport)
         _quality_changed = true
         return
     RQ.restore_viewport(viewport)

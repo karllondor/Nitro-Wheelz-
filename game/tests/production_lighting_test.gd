@@ -40,6 +40,10 @@ func _run() -> void:
     var modes: HBoxContainer = race.pause_menu.find_child("VEHICLE LIGHTS", true, false)
     _check(picker != null and modes != null, "Park pause contains both selectors")
     if picker != null:
+        var expected_rotations := {
+            TIME.Preset.DAWN: Vector3(-25, 38, 0), TIME.Preset.GOLDEN_HOUR: Vector3(-30, -64, 0),
+            TIME.Preset.DAY: Vector3(-45, -50, 0), TIME.Preset.NIGHT: Vector3(-48, -21, 0),
+        }
         for preset in [TIME.Preset.DAWN,TIME.Preset.GOLDEN_HOUR,TIME.Preset.DAY,TIME.Preset.NIGHT]:
             (picker.get_node(TIME.LABELS[preset]) as Button).pressed.emit()
             _check(race.time_of_day == preset and race.lamps.spots[0].visible == TIME.requires_headlights(preset),
@@ -50,6 +54,9 @@ func _run() -> void:
             _check(env._day_light.visible == day and env._preset_sun.visible != day
                 and env._sun == (env._day_light if day else env._preset_sun), "only the selected sun is active")
             _check(env._sun.shadow_enabled == (preset != TIME.Preset.NIGHT), "sun shadows follow preset")
+            var expected_rotation: Vector3 = expected_rotations[preset]
+            var expected_direction := Basis.from_euler(expected_rotation * PI / 180.0).z
+            _check(env._sun.basis.z.is_equal_approx(expected_direction), TIME.LABELS[preset] + " sun direction")
             if day:
                 # v0.1.63: the DAY angles are unchanged; the sun is only rolled about its own
                 # axis (render_quality.gd root cause 1), which leaves its direction identical.

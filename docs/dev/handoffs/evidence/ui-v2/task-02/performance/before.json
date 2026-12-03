@@ -1,0 +1,44 @@
+{
+  "livery": {
+    "draw_calls_max": 199,
+    "draw_calls_p50": 199,
+    "frame_ms_p50": 72.18,
+    "frame_ms_p95": 111.428,
+    "reported_texture_mb": 61.120000000000005
+  },
+  "node": {
+    "draw_calls_max": 114,
+    "draw_calls_p50": 114,
+    "frame_ms_p50": 39.269,
+    "frame_ms_p95": 61.238,
+    "reported_texture_mb": 18.59
+  },
+  "node-invalid": {
+    "draw_calls_max": 209,
+    "draw_calls_p50": 209,
+    "frame_ms_p50": 43.735,
+    "frame_ms_p95": 83.265,
+    "reported_texture_mb": 18.26
+  },
+  "terrain": {
+    "draw_calls_max": 249,
+    "draw_calls_p50": 249,
+    "frame_ms_p50": 250.566,
+    "frame_ms_p95": 405.395,
+    "reported_texture_mb": 28.04
+  },
+  "terrain-setup": {
+    "draw_calls_max": 275,
+    "draw_calls_p50": 275,
+    "frame_ms_p50": 286.03,
+    "frame_ms_p95": 625.633,
+    "reported_texture_mb": 27.580000000000002
+  },
+  "tuning": {
+    "draw_calls_max": 199,
+    "draw_calls_p50": 199,
+    "frame_ms_p50": 67.563,
+    "frame_ms_p95": 85.846,
+    "reported_texture_mb": 85.07000000000001
+  }
+}

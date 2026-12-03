@@ -16,7 +16,7 @@ case "${NITRO_SMOKE:-circuits}" in
     uxrescue)
         # issue #65 / #59: real adb swipe + Android BACK on the menus, cards and garage (android_ux_checks.gd)
         case_name=uxrescue
-        shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage)
+        shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage ux-race-hud)
         ;;
     circuits)
         case_name=circuits
@@ -36,8 +36,25 @@ mkdir -p "$out"
 # The preceding signed review may age out of Actions retention. When present,
 # exercise a real Android upgrade and verify that app-private data survives.
 previous=""
-upgrade_track="$out/upgrade-track.json"
-upgrade_runs="$out/upgrade-runs.json"
+upgrade_dir="$out/upgrade-fixtures"
+upgrade_files=(nitro_track_qa_upgrade.json nitro_local_runs.json)
+if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
+    source tools/channels.env
+    current_sha=$(cut -d ' ' -f1 "$apk.sha256")
+    printf '%s  %s\n' "$current_sha" "$apk" | sha256sum -c -
+    upgrade_files+=(nitro_driver.cfg nitro_garage.cfg nitro_settings.cfg nitro_park.cfg)
+fi
+
+verify_installed_version() {
+    local expected_name="$1" expected_code="$2" package_info installed_name
+    package_info=$(adb shell dumpsys package "$pkg")
+    installed_name=$(awk -F= '/^[[:space:]]*versionName=/{print $2;exit}' <<< "$package_info")
+    if [[ "$installed_name" != "$expected_name" ]] || ! grep -Eq "^[[:space:]]*versionCode=$expected_code([[:space:]]|$)" <<< "$package_info"; then
+        echo "FAIL: $pkg did not install as versionName $expected_name and versionCode $expected_code" >&2
+        return 1
+    fi
+    echo "PASS: installed $pkg versionName $expected_name versionCode $expected_code"
+}
 if [[ "$case_name" == hotfix || "$case_name" == tracks || "$case_name" == uxrescue ]]; then
     previous_dir=builds/android-pr45
     previous_version=v0.1.49
@@ -72,11 +89,25 @@ if [[ "$case_name" == hotfix || "$case_name" == tracks || "$case_name" == uxresc
     if [[ -n "$previous" ]]; then
         printf '%s  %s\n' "$previous_sha" "$previous" | sha256sum -c -
         adb install -r "$previous"
+        if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
+            verify_installed_version "${previous_version#v}" "$QA_LAST_VERSION_CODE"
+        fi
         adb shell run-as "$pkg" mkdir -p files
-        cp game/tracks/fuji_speedway_short.json "$upgrade_track"
-        printf '%s\n' '[{"track_id":"driftwood_circuit","seconds":183.24,"score":9900,"stars":1,"driver":"QA","car":"e30"}]' > "$upgrade_runs"
-        adb shell "run-as $pkg sh -c 'cat > files/nitro_track_qa_upgrade.json'" < "$upgrade_track"
-        adb shell "run-as $pkg sh -c 'cat > files/nitro_local_runs.json'" < "$upgrade_runs"
+        mkdir -p "$upgrade_dir"
+        cp game/tracks/fuji_speedway_short.json "$upgrade_dir/nitro_track_qa_upgrade.json"
+        printf '%s\n' '[{"track_id":"driftwood_circuit","seconds":183.24,"score":9900,"stars":1,"driver":"QA","car":"e30"}]' > "$upgrade_dir/nitro_local_runs.json"
+        if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
+            printf '%s\n' '[player]' 'driver_name="Upgrade QA"' '[avatar]' 'skin=2' 'style=2' > "$upgrade_dir/nitro_driver.cfg"
+            printf '%s\n' '[garage]' 'paint="blue"' '[cosmetics_blue]' 'paint_color_hex="#267A80"' 'paint_finish="metallic"' 'livery_id="stripes"' > "$upgrade_dir/nitro_garage.cfg"
+            printf '%s\n' '[ui]' 'accent="pink"' '[audio]' 'sound_on=true' 'music=0.37' 'mix_rev=1' > "$upgrade_dir/nitro_settings.cfg"
+            printf '%s\n' '[tutorial]' 'completed=PackedStringArray("gas", "steer")' 'seen=true' > "$upgrade_dir/nitro_park.cfg"
+        fi
+        for file in "${upgrade_files[@]}"; do
+            adb shell "run-as $pkg sh -c 'cat > files/$file'" < "$upgrade_dir/$file"
+        done
+    elif [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
+        echo "FAIL: required previous QA APK is missing from $previous_dir" >&2
+        exit 1
     else
         echo "SKIP: the signed $previous_version artifact is unavailable" | tee "$out/upgrade-verdict.txt"
     fi
@@ -88,11 +119,19 @@ if [[ "${NITRO_NAV:-buttons}" == gesture ]]; then
     sleep 3
 fi
 adb install -r "$apk"
+if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
+    verify_installed_version "${target_version#v}" "$(sed -n 's/^version\/code=//p' game/export_presets.cfg)"
+fi
 adb shell am force-stop "$pkg"
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
-adb shell wm size 720x1536
+if [[ "$case_name" == uxrescue ]]; then
+    # The reviewed Developer categories fit without scrolling on taller portrait windows.
+    adb shell wm size 720x1280
+else
+    adb shell wm size 720x1536
+fi
 adb shell wm density 240
 adb shell run-as "$pkg" mkdir -p files
 adb shell run-as "$pkg" rm -f "files/$verdict"
@@ -128,7 +167,11 @@ alive() {
 
 after_shot() {
     case "$1" in
-        ux-dev-top) adb shell input swipe 360 1150 360 450 400 ;;
+        ux-dev-top)
+            local x y end_y
+            read -r x y end_y < <(adb exec-out run-as "$pkg" cat files/ready-ux-dev-top)
+            adb shell input swipe "$x" "$y" "$x" "$end_y" 400
+            ;;
         ux-dev-scrolled|ux-delete|ux-rename) adb shell input keyevent KEYCODE_BACK ;;
         ux-main-back) adb shell input keyevent KEYCODE_BACK; alive "one BACK on the main menu" ;;
         ux-gesture)
@@ -150,9 +193,13 @@ await_file "$verdict"
 adb exec-out run-as "$pkg" cat "files/$verdict" | tee "$out/verdict.txt"
 grep -q '^PASS:' "$out/verdict.txt"
 if [[ -n "$previous" ]]; then
-    adb exec-out run-as "$pkg" cat files/nitro_track_qa_upgrade.json | cmp "$upgrade_track" -
-    adb exec-out run-as "$pkg" cat files/nitro_local_runs.json | cmp "$upgrade_runs" -
-    echo "PASS: signed $previous_version to $target_version upgrade, custom track and records byte-identical" | tee "$out/upgrade-verdict.txt"
+    {
+        for file in "${upgrade_files[@]}"; do
+            adb exec-out run-as "$pkg" cat "files/$file" | cmp "$upgrade_dir/$file" -
+            echo "PASS: $file is byte-identical after upgrade"
+        done
+        echo "PASS: signed $previous_version to $target_version in-place upgrade of $pkg"
+    } | tee "$out/upgrade-verdict.txt"
 fi
 /usr/bin/python3 - "$out" "${#shots[@]}" <<'PYCODE'
 from pathlib import Path

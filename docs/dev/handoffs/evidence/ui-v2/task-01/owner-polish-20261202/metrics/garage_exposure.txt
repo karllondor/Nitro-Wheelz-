@@ -1,0 +1,20 @@
+Garage live 3D preview (garage.gd studio, its own SubViewport), captured by tests/render_ui_v2_garage_exposure.gd at
+1920x1080 (Xvfb + llvmpipe). BEFORE = owner-review studio (ambient 0.80, key 1.15, no tone mapping, studio disc);
+AFTER = rebalanced light + AgX on the preview's own Environment (studio disc); FINAL = same light over the approved
+plate (transparent preview, car = alpha >= 200). BEFORE/AFTER car = pixels far from the backdrop corner colour.
+
+red    BEFORE clipped(any ch>=250)   5.3%  blown(all>=245)  4.09%  mean_luma  68.0  yellow-hue -  px 58242
+red    AFTER  clipped(any ch>=250)   0.1%  blown(all>=245)  0.26%  mean_luma  62.4  yellow-hue -  px 60728
+red    FINAL  clipped(any ch>=250)   0.2%  blown(all>=245)  0.35%  mean_luma  72.7  yellow-hue -  px 42855
+white  BEFORE clipped(any ch>=250)   3.4%  blown(all>=245)  2.74%  mean_luma 136.9  yellow-hue -  px 60728
+white  AFTER  clipped(any ch>=250)   0.1%  blown(all>=245)  0.12%  mean_luma 116.9  yellow-hue -  px 60914
+white  FINAL  clipped(any ch>=250)   0.1%  blown(all>=245)  0.12%  mean_luma 120.4  yellow-hue -  px 56350
+blue   BEFORE clipped(any ch>=250)   2.3%  blown(all>=245)  1.49%  mean_luma  59.1  yellow-hue -  px 71550
+blue   AFTER  clipped(any ch>=250)   0.2%  blown(all>=245)  0.08%  mean_luma  58.0  yellow-hue -  px 71979
+blue   FINAL  clipped(any ch>=250)   0.3%  blown(all>=245)  0.11%  mean_luma  61.0  yellow-hue -  px 53459
+e30    BEFORE clipped(any ch>=250)  16.5%  blown(all>=245)  1.03%  mean_luma 114.9  yellow-hue 44 deg  px 63818
+e30    AFTER  clipped(any ch>=250)   0.0%  blown(all>=245)  0.08%  mean_luma 101.2  yellow-hue 43 deg  px 63847
+e30    FINAL  clipped(any ch>=250)   0.1%  blown(all>=245)  0.10%  mean_luma 112.4  yellow-hue 43 deg  px 51458
+flame  BEFORE clipped(any ch>=250)   2.1%  blown(all>=245)  1.05%  mean_luma  68.3  yellow-hue 35 deg  px 63985
+flame  AFTER  clipped(any ch>=250)   0.0%  blown(all>=245)  0.04%  mean_luma  65.3  yellow-hue 34 deg  px 65156
+flame  FINAL  clipped(any ch>=250)   0.0%  blown(all>=245)  0.05%  mean_luma  78.3  yellow-hue 34 deg  px 49985

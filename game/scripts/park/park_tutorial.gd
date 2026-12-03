@@ -15,11 +15,11 @@ const DET = preload("res://scripts/park/park_detectors.gd")
 const PROGRESS = preload("res://scripts/park/park_progress.gd")
 
 ## "pl" is the owner's wording (issue #27 comments), "en" the same in English.
-const LANG: String = "pl"
+const LANG: String = "en"
 
 const LESSONS: Array[Dictionary] = [
     {"id":"gas","kind":"control","highlight":"gas","schematic":false,
-        "title":{"pl":"GAZ","en":"GAS"},
+        "title":{"pl":"GAZ","en":"THROTTLE"},
         "prompt":{"pl":"To jest GAZ — naciśnij i przytrzymaj","en":"This is the GAS — press and hold"},
         "hint":{"pl":"Przytrzymaj GAZ po prawej, aż auto ruszy.","en":"Hold the GAS on the right until the car moves."}},
     {"id":"steer","kind":"control","highlight":"joystick","schematic":false,
@@ -63,13 +63,13 @@ const SUCCESS_TEXT: Array[Dictionary] = [
     {"pl":"DOBRZE!","en":"GOOD!"},{"pl":"ŚWIETNIE!","en":"GREAT!"},{"pl":"TAK TRZYMAJ!","en":"KEEP IT UP!"}]
 const CONE_TEXT: Dictionary = {"pl":"Spokojnie, pachołek jest lekki. Spróbuj jeszcze raz.","en":"Easy, the cone is light. Try again."}
 ## Welcome card before the very first lesson (full size, tap to start; also starts by itself).
-const WELCOME_TITLE: Dictionary = {"pl":"WITAJ W NITRO WHEELZ PARK","en":"WELCOME TO NITRO WHEELZ PARK"}
+const WELCOME_TITLE: Dictionary = {"pl":"WITAJ W NITRO WHEELZ PARK","en":"Welcome to Drift Park"}
 const WELCOME_BODY: Dictionary = {
     "pl":"Lekcje przechodzą dalej same, gdy wykonasz ćwiczenie. POMIŃ możesz w każdej chwili.",
-    "en":"Lessons advance by themselves when you do the exercise. You can SKIP at any time."}
+    "en":"Complete each drill to advance. You can skip a lesson at any time."}
 const WELCOME_LABELS: Dictionary = {
-    "steer":{"pl":"KIEROWNICA","en":"STEERING"},"gas":{"pl":"GAZ","en":"GAS"},
-    "brake":{"pl":"HAMULEC","en":"BRAKE"},"drift":{"pl":"RĘCZNY (DRIFT)","en":"HANDBRAKE (DRIFT)"}}
+    "steer":{"pl":"KIEROWNICA","en":"STEERING"},"gas":{"pl":"GAZ","en":"THROTTLE"},
+    "brake":{"pl":"HAMULEC","en":"BRAKE"},"drift":{"pl":"RĘCZNY (DRIFT)","en":"HANDBRAKE"}}
 const TAP_TEXT: Dictionary = {"pl":"DOTKNIJ, ABY ZACZĄĆ","en":"TAP TO START"}
 ## Navigation texts (the exercise is somewhere on a 340 m pad: say WHERE it is).
 const NAV_GO: Dictionary = {"pl":"JEDŹ DO PIERŚCIENIA","en":"DRIVE TO THE RING"}

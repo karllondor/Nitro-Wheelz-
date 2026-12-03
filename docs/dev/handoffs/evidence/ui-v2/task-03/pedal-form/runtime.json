@@ -1,0 +1,682 @@
+{
+  "art_commit": "523757da2aabbde2d49a2e7c3f997ce3e5fe00ca",
+  "before": "c876eaba2b0a6850eb7e708ecefea4f2554ae1b9",
+  "base": "650760cd585efb0309b6bcb65b61f2440a2524ef",
+  "images": "Godot 4.7.2 Linux, GL Compatibility, Mesa llvmpipe. Mobile is a simulated portrait window. The sole concept crop is from design/ui-ux-v2/references/mobile-chase-hud-portrait.png.",
+  "measurements": {
+    "shaft_luma_8bit": {
+      "before": 166.23,
+      "current": 75.11
+    },
+    "wheel_bounds_px_inclusive": {
+      "neutral": [
+        125,
+        1062,
+        183,
+        1120
+      ],
+      "left": [
+        70,
+        1062,
+        128,
+        1120
+      ]
+    },
+    "fresh_callout_bounds_px_inclusive": {
+      "day": {
+        "04-transition": [
+          100,
+          431,
+          621,
+          469
+        ],
+        "06-banked": [
+          187,
+          414,
+          531,
+          450
+        ],
+        "07-loss": [
+          115,
+          507,
+          610,
+          544
+        ]
+      },
+      "night": {
+        "04-transition": [
+          100,
+          431,
+          621,
+          469
+        ],
+        "06-banked": [
+          187,
+          414,
+          531,
+          450
+        ],
+        "07-loss": [
+          115,
+          507,
+          610,
+          544
+        ]
+      }
+    }
+  },
+  "tests": {
+    "gas_pedal_visual_test": "PASS: GAS pedal (#28) - hit area byte-identical to the accepted geometry on eight screen sizes, slanted face leaning like BRAKE, large and strictly inside the hit polygon at rest and pressed, visible gradual press onto a fixed plate, press follows (never gates) the input, three-pointer steer + GAS + handbrake still work; NOT proven: look and feel on the owner's phone",
+    "ui_v2_hud_contract": "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "android_ux_rescue_test": "PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone",
+    "desktop_hud_layout_test": "PASS: desktop/Web HUD layout on 11 real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score TR, Web actions below / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, Web clicks and native C/Esc, no PC mouse targets, Android layout byte-identical to v0.1.62",
+    "scoring_palette_test": "PASS: scoring callout colours (#66) - every scorer / judge event text is classified (a new one fails here), RED = WALL / SPIN CHAIN LOST + MISSED, GOLD = BANKED, VIOLET #9774C8 = TRANSITION / KERB CLIP / zone bonuses / WALL KISS (not red), WHITE = other, identical for all six accents (a bonus is never red with the RED accent), four colours distinct and readable on the dark outline over DAWN / DAY / GOLDEN HOUR / NIGHT skies and white clouds, the real scorer's TRANSITION / KERB CLIP / BANKED / WALL events colour correctly and its points are unchanged; NOT proven: appearance on the owner's phone",
+    "packed-final": "PASS: 152 framebuffer probes across two backgrounds, with all three controls released and held",
+    "final": "PASS production capture",
+    "touch": "PASS: viewport capture, geometry and independent touch sequences",
+    "final-web/smoke": "PASS: Web score and active Camera/Pause below it at 1280x720 and 800x600",
+    "project": "PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy",
+    "large": "PASS: no tracked non-LFS files above 25 MiB"
+  },
+  "input_comparison": [
+    "PASS (720, 1280) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 1920) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 2160) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 2400) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1440, 3200) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS _zone_at 4f59ecb51df5afb94e6232d86f8c3b674178619bc7d2fdc3f7b608f903c00072",
+    "PASS _input 652a609bfbc519b16764d7f78205c3756dbf6b9dfeb91ed59b9c849b4ac8fdad",
+    "PASS _recompute 4dca3f409142b79ef5cf0986362f887bfc41ff7fefec267c3ad6590bc919bdfc",
+    "PASS release_all 29b3baf666d655b5a18a5b1b14b47656a2cbb987eb544cdb1f4790d63c409378",
+    "PASS gas_visual c22c85536dc0193e9ec42f50aaf5e1a6b981c400ecd85e5449e730a23cf54b47",
+    "PASS pedal_face 39c47b4ec15ee76ca451e1518c97c3b149eed421684d515db1ea4e733be54f0e"
+  ],
+  "runtime_cameras": [
+    "FRAME mobile-chase.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-top-down.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-chase-close.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-top-down.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase-close.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-top-down.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase-close.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-top-down.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase-close.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)"
+  ],
+  "four_fingers": "HELD controls [-0.7680200463843, 1.0, 1.0, 1.0] travel 1.0",
+  "matched_events": {
+    "day": {
+      "04-transition": {
+        "camera": "CHASE",
+        "lighting": "DAY",
+        "chain": 113,
+        "banked": 0,
+        "events": [
+          {
+            "age": 0.0,
+            "text": "TRANSITION  +0.25x"
+          }
+        ]
+      },
+      "06-banked": {
+        "camera": "CHASE",
+        "lighting": "DAY",
+        "chain": 0,
+        "banked": 141,
+        "events": [
+          {
+            "age": 0.924999999999999,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.0166666666666667,
+            "text": "BANKED  +141"
+          }
+        ]
+      },
+      "07-loss": {
+        "camera": "CHASE",
+        "lighting": "DAY",
+        "chain": 0,
+        "banked": 141,
+        "events": [
+          {
+            "age": 1.18333333333333,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.275,
+            "text": "BANKED  +141"
+          },
+          {
+            "age": 0.00833333333333333,
+            "text": "WALL!  CHAIN LOST"
+          }
+        ]
+      }
+    },
+    "night": {
+      "04-transition": {
+        "camera": "CHASE",
+        "lighting": "NIGHT",
+        "chain": 113,
+        "banked": 0,
+        "events": [
+          {
+            "age": 0.0,
+            "text": "TRANSITION  +0.25x"
+          }
+        ]
+      },
+      "06-banked": {
+        "camera": "CHASE",
+        "lighting": "NIGHT",
+        "chain": 0,
+        "banked": 141,
+        "events": [
+          {
+            "age": 0.924999999999999,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.0166666666666667,
+            "text": "BANKED  +141"
+          }
+        ]
+      },
+      "07-loss": {
+        "camera": "CHASE",
+        "lighting": "NIGHT",
+        "chain": 0,
+        "banked": 141,
+        "events": [
+          {
+            "age": 1.18333333333333,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.275,
+            "text": "BANKED  +141"
+          },
+          {
+            "age": 0.00833333333333333,
+            "text": "WALL!  CHAIN LOST"
+          }
+        ]
+      }
+    }
+  },
+  "performance": {
+    "before": {
+      "track": "benchmark_oval",
+      "camera": "CHASE",
+      "state": "solo idle, race process active",
+      "frames_ms": [
+        141.782,
+        130.575,
+        123.721,
+        123.297,
+        144.462,
+        134.953,
+        123.263,
+        201.117,
+        124.108,
+        154.228,
+        138.907,
+        123.428,
+        139.863,
+        145.939,
+        133.139,
+        134.072,
+        119.737,
+        132.952,
+        151.549,
+        160.354,
+        139.507,
+        140.509,
+        143.407,
+        136.777,
+        137.23,
+        137.743,
+        138.23,
+        144.962,
+        143.925,
+        149.272,
+        142.496,
+        143.501,
+        140.697,
+        132.768,
+        140.139,
+        142.064,
+        136.575,
+        126.074,
+        122.803,
+        223.875,
+        128.525,
+        125.983,
+        131.573,
+        131.125,
+        122.397,
+        121.083,
+        124.908,
+        120.89,
+        124.984,
+        137.362,
+        120.628,
+        123.59,
+        133.943,
+        126.634,
+        123.015,
+        122.693,
+        119.797,
+        121.372,
+        124.344,
+        127.293,
+        127.323,
+        130.539,
+        122.843,
+        119.054,
+        129.058,
+        124.583,
+        122.477,
+        125.795,
+        124.997,
+        120.295,
+        130.204,
+        126.734,
+        126.205,
+        121.997,
+        118.806,
+        123.538,
+        122.187,
+        124.643,
+        175.066,
+        144.036,
+        143.366,
+        147.186,
+        141.137,
+        137.01,
+        140.423,
+        134.007,
+        134.108,
+        150.093,
+        143.445,
+        138.242
+      ],
+      "draw_calls": [
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159
+      ],
+      "p50_ms": 131.573,
+      "p95_ms": 154.228,
+      "draws_p50": 159,
+      "video_memory_mib": 66.3695001602173,
+      "touch_callback": {
+        "draw_us_p50_p95": [
+          385,
+          519
+        ],
+        "samples": 100,
+        "update_us_p50_p95": [
+          4,
+          5
+        ]
+      }
+    },
+    "after": {
+      "track": "benchmark_oval",
+      "camera": "CHASE",
+      "state": "solo idle, race process active",
+      "frames_ms": [
+        124.177,
+        123.951,
+        140.397,
+        156.229,
+        144.331,
+        202.376,
+        136.54,
+        136.207,
+        131.645,
+        125.137,
+        144.738,
+        134.67,
+        124.394,
+        128.381,
+        120.999,
+        127.937,
+        120.054,
+        118.487,
+        131.948,
+        123.101,
+        125.611,
+        129.032,
+        120.933,
+        121.07,
+        128.356,
+        134.426,
+        176.852,
+        135.87,
+        125.436,
+        127.883,
+        130.446,
+        133.143,
+        135.81,
+        121.388,
+        124.558,
+        137.684,
+        137.904,
+        145.071,
+        134.343,
+        134.364,
+        140.976,
+        145.516,
+        155.105,
+        151.902,
+        138.088,
+        125.018,
+        131.644,
+        127.963,
+        127.091,
+        130.994,
+        123.887,
+        134.006,
+        124.262,
+        130.201,
+        124.276,
+        125.694,
+        127.887,
+        138.406,
+        143.517,
+        155.384,
+        128.254,
+        139.933,
+        128.635,
+        130.779,
+        140.744,
+        145.653,
+        140.754,
+        127.944,
+        126.687,
+        121.063,
+        121.575,
+        128.026,
+        168.513,
+        135.622,
+        161.533,
+        132.998,
+        127.06,
+        128.74,
+        135.192,
+        124.798,
+        123.362,
+        126.327,
+        120.283,
+        129.737,
+        120.831,
+        121.982,
+        124.499,
+        123.387,
+        121.879,
+        124.841
+      ],
+      "draw_calls": [
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159,
+        159
+      ],
+      "p50_ms": 128.74,
+      "p95_ms": 156.229,
+      "draws_p50": 159,
+      "video_memory_mib": 66.9147996902466,
+      "touch_callback": {
+        "draw_us_p50_p95": [
+          338,
+          500
+        ],
+        "samples": 100,
+        "update_us_p50_p95": [
+          4,
+          5
+        ]
+      }
+    }
+  },
+  "chromium": {
+    "browser": "156.0.8078.79",
+    "rects_clicked": [
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "camera",
+        "rect": [
+          1061.4,
+          83.9,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "pause",
+        "rect": [
+          1174.1,
+          83.9,
+          91.5,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "camera",
+        "rect": [
+          581.8,
+          83.6,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "pause",
+        "rect": [
+          694.4,
+          83.6,
+          91.5,
+          38.7
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "known_restart_diagnostic": {
+    "before": [
+      "FAIL: restart after release",
+      "FAIL: solo restart with a held pedal"
+    ],
+    "current": [
+      "FAIL: restart after release",
+      "FAIL: solo restart with a held pedal"
+    ]
+  },
+  "aperture_negative_control": "Prior art failed the new diagonal vent probes."
+}

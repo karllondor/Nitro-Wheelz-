@@ -4,8 +4,11 @@ extends RefCounted
 ## The shipping race reads it on bind. Without a matching trial it retains the
 ## baseline size and reports the reason in NITRO_RENDER.
 const PATH := "user://nitro_shadow_qualification_v0164.json"
+const SCHEMA := 3
+const POLICY := "camera-aware-native-v0165-task-b"
+const HARDWARE := preload("res://scripts/lighting/render_hardware.gd")
 const BASELINE := 4096
-# A sustained 30 fps is the floor for promoting an explicit developer profile.
+# A sustained 30 fps is the floor for promoting an explicit profile.
 const MAX_P95_MS := 1000.0 / 30.0
 
 ## Window's 4.7.2 constructor copies RenderingServer::get_maximum_viewport_size
@@ -23,8 +26,11 @@ static func viewport_limit() -> Vector2i:
 
 static func context() -> Dictionary:
     return {"engine": Engine.get_version_info().hash, "os": OS.get_name(),
-        "device": OS.get_model_name(), "method": RenderingServer.get_current_rendering_method(),
+        "os_version": OS.get_version(), "device": OS.get_model_name(),
+        "game_version": str(ProjectSettings.get_setting("application/config/version")),
+        "method": RenderingServer.get_current_rendering_method(),
         "driver": RenderingServer.get_current_rendering_driver_name(),
+        "driver_info": " / ".join(OS.get_video_adapter_driver_info()),
         "vendor": RenderingServer.get_video_adapter_vendor(), "adapter": RenderingServer.get_video_adapter_name(),
         "api": RenderingServer.get_video_adapter_api_version()}
 
@@ -33,19 +39,70 @@ static func load_report(path: String = PATH) -> Dictionary:
         return {}
     var file := FileAccess.open(path, FileAccess.READ)
     if file == null or file.get_length() > 64 * 1024:
-        return {}
+        return {"report_status": "unreadable"}
     var data = JSON.parse_string(file.get_as_text())
-    var device := context()
-    if device.method != "gl_compatibility" or device.adapter == "":
-        return {}
-    if data is Dictionary and data.get("schema") == 2 and data.get("policy") == "camera-aware-native-v0164" and data.get("context") == device:
-        return data
-    return {}
+    return validate_report(data, context())
 
-## Bounds for an explicitly requested, one-race experiment. These do not
-## establish GL allocation success or free VRAM. 16K on mobile additionally
-## requires independent measured allocation evidence for the current policy.
-## Performance is measured during QA, not used to silently erase the choice.
+static func validate_report(data: Variant, device: Dictionary) -> Dictionary:
+    if device.method != "gl_compatibility" or HARDWARE.gpu_kind(device.adapter) != "reported_adapter":
+        return {"report_status": "native GPU not identified"}
+    if not data is Dictionary or data.get("schema") != SCHEMA or data.get("policy") != POLICY:
+        return {"report_status": "incompatible qualification format or policy"}
+    if data.get("context") != device:
+        return {"report_status": "engine, device or GPU context changed"}
+    return data
+
+static func limits(report: Dictionary, live_viewport: Vector2i) -> Dictionary:
+    var reported: Dictionary = report.limits if report.get("limits") is Dictionary else {}
+    var result := {"viewport_live": [live_viewport.x, live_viewport.y] if live_viewport != Vector2i.ZERO else null}
+    for key in ["texture", "renderbuffer", "viewport_x", "viewport_y"]:
+        var value := int(_number(reported, key))
+        result[key] = value if value > 0 else null
+    result["record_source"] = "prior native GL observation" if not reported.is_empty() else null
+    return result
+
+static func memory_rejection(atlas: int, scale: float, where: String, physical: int) -> String:
+    var required_gib := 0
+    if atlas == 16384 and where == "desktop":
+        required_gib = 16
+    elif atlas >= 8192 or scale > 1.0:
+        required_gib = 6
+    if required_gib == 0:
+        return ""
+    if physical <= 0:
+        return "physical RAM unavailable (requires %d GiB)" % required_gib
+    if physical < required_gib * HARDWARE.GIB:
+        return "insufficient physical RAM (%.2f GiB, requires %d GiB)" % [
+            float(physical) / HARDWARE.GIB, required_gib]
+    return ""
+
+static func observed_trial(report: Dictionary, profile: String, size: int) -> Dictionary:
+    var trials: Dictionary = report.trials if report.get("trials") is Dictionary else {}
+    var trial = trials.get("%s/%d" % [profile, size])
+    return trial if trial is Dictionary else {}
+
+static func _observation_rejection(trial: Dictionary, size: int, depth_bits: int, window_px: Vector2i, msaa: int) -> String:
+    if trial.is_empty():
+        return "matching depth framebuffer observation unavailable"
+    if trial.get("fbo_complete") == false:
+        return "prior depth framebuffer was incomplete"
+    if trial.get("fbo_complete") != true or trial.get("width") != size or trial.get("height") != size or trial.get("depth_bits") != depth_bits:
+        return "depth framebuffer dimensions or depth format unverified"
+    var samples = trial.get("msaa_observed_samples")
+    var observed_aa: bool = samples == 0 if msaa == Viewport.MSAA_DISABLED else samples in [2, 4, 8, 16, 32]
+    if trial.get("msaa") != msaa or not observed_aa:
+        return "current AA setting has no matching native sample observation"
+    if window_px.x <= 0 or window_px.y <= 0 or _number(trial, "window_width") < window_px.x or _number(trial, "window_height") < window_px.y:
+        return "current viewport exceeds the measured workload"
+    var p95 := _number(trial, "p95_ms")
+    if p95 <= 0.0:
+        return "race frame-time p95 unmeasured"
+    if p95 > MAX_P95_MS:
+        return "race p95 %.1f ms exceeds %.1f ms" % [p95, MAX_P95_MS]
+    return ""
+
+## Bounds for an explicit session experiment. 16K mobile also requires prior
+## allocation and frame timing evidence for the LAB workload.
 static func trial_rejection(atlas: int, scale: float, where: String, method: String,
         adapter: String, limit: Vector2i, physical: int, depth_bits: int,
         pixels: Vector2i, report: Dictionary) -> String:
@@ -55,36 +112,49 @@ static func trial_rejection(atlas: int, scale: float, where: String, method: Str
         return "invalid trial setting"
     if atlas > 4096 and scale > 1.0:
         return "test atlas and supersampling separately"
-    var name := adapter.to_lower()
-    if name.is_empty() or "llvmpipe" in name or "softpipe" in name or "swiftshader" in name or "lavapipe" in name or "software" in name or "dummy" in name:
-        return "real GPU not identified"
+    var gpu := HARDWARE.gpu_kind(adapter)
+    if gpu != "reported_adapter":
+        return "software renderer" if gpu == "software" else "GPU adapter unavailable"
     if depth_bits != 16:
         return "trial requires D16 depth format"
+    if limit.x <= 0 or limit.y <= 0:
+        return "live GL viewport limit unavailable"
     if mini(limit.x, limit.y) < atlas:
-        return "live viewport dimension limit unknown or below atlas request"
-    if (atlas >= 8192 or scale > 1.0) and physical < 6 * 1024 * 1024 * 1024:
-        return "at least 6 GiB reported physical RAM required"
-    if atlas == 16384:
-        if where == "desktop":
-            if physical < 16 * 1024 * 1024 * 1024:
-                return "16K desktop trial requires 16 GiB reported RAM"
-        else:
-            var proof := select(16384, false, "ULTRA", depth_bits, pixels, Viewport.MSAA_2X, report, limit)
-            if int(proof.atlas) != 16384:
-                return "16K mobile needs current independent GL allocation qualification"
+        return "live GL viewport limit %dx%d below %d atlas" % [limit.x, limit.y, atlas]
+    var gl := limits(report, limit)
+    if gl.texture != null and int(gl.texture) < atlas:
+        return "observed GL texture limit %d below %d atlas" % [gl.texture, atlas]
+    var ram_reason := memory_rejection(atlas, scale, where, physical)
+    if not ram_reason.is_empty():
+        return ram_reason
+    var trial := observed_trial(report, "LAB", atlas)
+    if trial.get("fbo_complete") == false:
+        return "prior %d depth framebuffer was incomplete" % atlas
+    var budget := int(_number(report, "budget_bytes"))
+    if budget > 0 and storage_budget(atlas, depth_bits) > budget:
+        return "shadow byte budget %d below %d atlas requirement" % [budget, atlas]
+    if atlas == 16384 and where == "mobile":
+        var proof := select(atlas, false, "LAB", depth_bits, pixels, Viewport.MSAA_2X, report, limit)
+        if int(proof.atlas) != atlas:
+            return "16K mobile qualification required: " + str(proof.atlas_fallback_reason)
     if scale > 1.0:
         if pixels.x <= 0 or pixels.y <= 0:
             return "native image dimensions unknown"
         if float(pixels.x) * float(pixels.y) * scale * scale > 8.4e6:
             return "supersampling exceeds 8.4 MP experiment budget"
-        if maxi(pixels.x, pixels.y) * scale > mini(8192, mini(limit.x, limit.y)):
-            return "supersampling exceeds render target side limit"
+        var target := Vector2(pixels) * scale
+        if target.x > limit.x or target.y > limit.y or maxf(target.x, target.y) > 8192:
+            return "supersampling exceeds viewport or 8192 render target side limit"
+        for key in ["texture", "renderbuffer"]:
+            if gl[key] != null and maxf(target.x, target.y) > float(gl[key]):
+                return "supersampling exceeds observed GL %s limit %d" % [key, gl[key]]
     return ""
 
 ## Tests and the capture tool use the same selector as a race. A dimension limit
 ## is an upper bound. Only a complete, measured attachment admits a larger tier.
 static func select(request: int, auto: bool, profile: String, depth_bits: int,
-        window_px: Vector2i, msaa: int, report: Dictionary, live_viewport: Vector2i) -> Dictionary:
+        window_px: Vector2i, msaa: int, report: Dictionary, live_viewport: Vector2i,
+        where: String = "", physical: int = 0) -> Dictionary:
     var limits: Dictionary = report.limits if report.get("limits") is Dictionary else {}
     var ceiling := mini(request, BASELINE) if auto else request
     var reasons := PackedStringArray()
@@ -114,33 +184,38 @@ static func select(request: int, auto: bool, profile: String, depth_bits: int,
         reasons.append("shadow byte budget %d" % budget)
         while chosen > 0 and storage_budget(chosen, depth_bits) > budget:
             chosen >>= 1
-    var trials: Dictionary = report.trials if report.get("trials") is Dictionary else {}
     var measured: Dictionary = {}
     while chosen > BASELINE:
-        var key := "%s/%d" % [profile, chosen]
-        var trial: Dictionary = trials[key] if trials.get(key) is Dictionary else {}
-        var why := ""
-        if not all_limits or budget == 0 or trial.is_empty():
-            why = "missing device limits, allocation budget or profile trial"
-        elif (trial.get("fbo_complete") != true or trial.get("width") != chosen
-                or trial.get("height") != chosen or trial.get("depth_bits") != depth_bits):
-            why = "depth framebuffer allocation unverified"
-        elif (trial.get("msaa") != msaa or window_px.x <= 0 or window_px.y <= 0
-                or _number(trial, "window_width") < window_px.x or _number(trial, "window_height") < window_px.y):
-            why = "current viewport or AA outside the tested workload"
-        elif _number(trial, "p95_ms") <= 0.0:
-            why = "race p95 unmeasured"
-        elif _number(trial, "p95_ms") > MAX_P95_MS:
-            why = "race p95 %.1f ms exceeds %.1f ms" % [trial.p95_ms, MAX_P95_MS]
-        else:
+        var trial := observed_trial(report, profile, chosen)
+        var why := memory_rejection(chosen, 1.0, where, physical) if not where.is_empty() else ""
+        if why.is_empty():
+            why = _promotion_rejection(report, trial, chosen, depth_bits, window_px, msaa, all_limits, budget)
+        if why.is_empty():
             measured = trial
             break
         reasons.append("%d %s" % [chosen, why])
         chosen >>= 1
+    if chosen == BASELINE and observed_trial(report, profile, chosen).get("fbo_complete") == false:
+        reasons.append("%d depth framebuffer was incomplete" % chosen)
+        chosen >>= 1
     return {"atlas": chosen, "atlas_requested_px": request, "atlas_limit_px": max_px,
         "atlas_live_viewport_max": [live_viewport.x, live_viewport.y],
         "atlas_fallback_reason": ", ".join(reasons), "atlas_qualification": measured,
+        "atlas_qualification_status": "qualified on prior run" if not measured.is_empty() else (
+            "fallback" if chosen < request else "baseline"),
         "atlas_budget_bytes": budget, "atlas_storage_budget_bytes": storage_budget(chosen, depth_bits)}
+
+static func _promotion_rejection(report: Dictionary, trial: Dictionary, size: int, depth_bits: int,
+        window_px: Vector2i, msaa: int, all_limits: bool, budget: int) -> String:
+    if report.is_empty():
+        return "device qualification unavailable"
+    if report.has("report_status"):
+        return str(report.report_status)
+    if not all_limits:
+        return "qualified GL texture or viewport limit unavailable"
+    if budget == 0:
+        return "qualified shadow allocation budget unavailable"
+    return _observation_rejection(trial, size, depth_bits, window_px, msaa)
 
 static func storage_budget(size: int, depth_bits: int) -> int:
     # D24 drivers can allocate a 32-bit word. This is a budget, not VRAM readback.

@@ -1,0 +1,8 @@
+# test_net_rounds.py --park, alternating owner-review tree 56c6a53 (base) and this branch (head), isolated XDG each run, same machine
+base run1 exit=0 secs=78 
+head run1 exit=0 secs=88 
+base run2 exit=1 secs=98 FAIL: KARLL remote height interpolates and only the host owns rigid bodies
+head run2 exit=0 secs=102 
+base run3 exit=0 secs=106 
+head run3 exit=1 secs=50 FAIL: KARLL stunt_end
+PARKDONE

@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-02 13:58:02 APP START v0.1.64
+NITRO_RENDER trial denied: cannot persist and verify AUTO recovery (Can't open file)
+NITRO_BACK 2026-12-02 13:58:19 APP PAUSED
+NITRO_BACK 2026-12-02 13:58:19 APP RESUMED
+Session LAB checked: restart, camera, time of day, app notifications, menu, track/car change, Park, cancellation and cold process
+PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, legacy option unchanged

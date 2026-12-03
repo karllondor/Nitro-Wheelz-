@@ -1,0 +1,30 @@
+{
+  "source": "9377173ed54cffc96dc2ad00b5eb351342e3a1a2",
+  "base": "650760cd585efb0309b6bcb65b61f2440a2524ef",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "date": "2026-12-02",
+  "native": "X11, OpenGL Compatibility, Mesa llvmpipe LLVM 19.1.7, Debian 13",
+  "solo": "benchmark_oval; jp_touge terrain and route seed 7; nitro_wheelz_park; states captured from the real scene with manual 120 Hz physics and fixed 60 Hz animation",
+  "lighting": "DAY, NIGHT; separate extended browser captures cover all four preset transitions",
+  "LAN": "127.0.0.1, actual ENet; two-process scenarios are separate from the single rendered host plus guest session",
+  "web_extended": "From the checkpoint-E working tree before the final portrait LAN spacing change. See chromium/ for the final exported tree.",
+  "native_states": {
+    "pc": 13,
+    "web": 13,
+    "mobile": 13
+  },
+  "screenshots": {
+    "F5-circuit": 7,
+    "F5-park": 6,
+    "F5-route": 7,
+    "chromium": 9,
+    "comparison": 4,
+    "lan-mobile": 3,
+    "lan-pc": 3,
+    "layouts": 18,
+    "states-mobile": 13,
+    "states-pc": 13,
+    "states-web": 13,
+    "web-extended": 7
+  }
+}

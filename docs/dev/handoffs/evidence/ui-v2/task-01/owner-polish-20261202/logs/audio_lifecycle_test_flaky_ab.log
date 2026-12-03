@@ -1,0 +1,27 @@
+# audio_lifecycle_test: CI failure on 356505c (run 46812661043): 'A refill over its budget must stop once the urgent minimum is queued (fill 848, over 1)'
+# Every file the test loads (audio scripts, test, overlay, project.godot) is byte-identical between 9472ed0 and this branch.
+# Local runs, isolated XDG each, same machine:
+head run1: PASS: audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the 
+head run2: PASS: audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the 
+head run3: PASS: audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the 
+head run4: PASS: audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the 
+head run5: FAIL: A refill over its budget must stop once the urgent minimum is queued (fill 848, over 4)
+9472ed0 run1: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run2: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run3: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run4: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run5: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run6: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run7: PASS: audio is created silent and unfed, activate() is expli
+9472ed0 run8: PASS: audio is created silent and unfed, activate() is expli
+alternating 1: 9472ed0 PASS / head PASS
+alternating 2: 9472ed0 PASS / head PASS
+alternating 3: 9472ed0 PASS / head PASS
+alternating 4: 9472ed0 PASS / head PASS
+alternating 5: 9472ed0 PASS / head PASS
+alternating 6: 9472ed0 PASS / head PASS
+alternating 7: 9472ed0 PASS / head PASS
+alternating 8: 9472ed0 PASS / head PASS
+alternating 9: 9472ed0 PASS / head PASS
+alternating 10: 9472ed0 PASS / head PASS
+# Total: head 1 FAIL in 15, 9472ed0 0 in 18 (not observed there). Timing-dependent check (1 us refill budget) whose code is identical on both trees, so the failure is not attributable to this branch; CI passes on 00fbc05.

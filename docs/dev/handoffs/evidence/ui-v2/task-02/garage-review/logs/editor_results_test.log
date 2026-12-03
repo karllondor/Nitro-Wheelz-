@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 08:31:13 APP START v0.1.64
+PASS: clipped edit window + help popup layout, AUTO-SMOOTH of tight corners, drag/add/delete/UNDO, circle/blank, zoom + pan/pinch/FIT, red invalid knots, readable dialogs, named save, local records
+NOT RUN: real phone touch interaction, full 3-lap UI screenshot and online leaderboard

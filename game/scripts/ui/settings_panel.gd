@@ -15,6 +15,9 @@ var sliders: Dictionary = {}
 
 ## `row_scale` < 1 gives the compact desktop / Web rows (v0.1.63); 1.0 is the unchanged phone layout.
 var row_scale: float = 1.0
+## v0.1.65 UI/UX 2.0: true = the shared NWTheme styles the rows (graphite / orange selection / white focus); the stored
+## settings, ranges (0-100 step 5), node names and signals are unchanged.
+var v2: bool = false
 
 func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
     sc = scale
@@ -29,7 +32,7 @@ func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
     head.text = "SETTINGS"
     head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     head.add_theme_font_override("font",STYLE.BOLD)
-    head.add_theme_color_override("font_color",STYLE.PINK_SOFT)
+    head.add_theme_color_override("font_color",STYLE.PINK_SOFT if not v2 else Color("#FFA640"))
     head.add_theme_font_size_override("font_size",int(18.0*sc))
     if show_header:
         add_child(head)
@@ -68,13 +71,13 @@ func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
     for spec in [["engine","ENGINE"],["tyres","TYRES"],["fx","EFFECTS"],["music","MUSIC"]]:
         add_child(_volume_row(str(spec[0]),str(spec[1])))
     var accent_label := Label.new()
-    accent_label.text = "ACCENT COLOUR"
+    accent_label.text = "ACCENT COLOUR" if not v2 else "HUD ACCENT COLOUR  •  RACE HUD, PAUSE AND SCORING GLOW"
     accent_label.add_theme_color_override("font_color",STYLE.MUTED)
     accent_label.add_theme_font_size_override("font_size",int(15.0*sc))
     add_child(accent_label)
     var row := HBoxContainer.new()
     row.name = "Accent swatches"
-    row.alignment = BoxContainer.ALIGNMENT_CENTER
+    row.alignment = BoxContainer.ALIGNMENT_CENTER if not v2 else BoxContainer.ALIGNMENT_BEGIN
     row.add_theme_constant_override("separation",int(10.0*sc))
     add_child(row)
     for accent in STYLE.ACCENT_ORDER:
@@ -83,8 +86,9 @@ func build(scale: float, show_header: bool = true, rows: float = 1.0) -> void:
         sw.tooltip_text = accent.to_upper()
         sw.custom_minimum_size = Vector2(50.0,50.0)*sc*row_scale
         var selected: bool = accent == STYLE.accent_name
-        for state in ["normal","hover","pressed","focus"]:
+        for state in ["normal","hover","pressed"]:
             sw.add_theme_stylebox_override(state,_swatch_box(STYLE.ACCENTS[accent],selected))
+        sw.add_theme_stylebox_override("focus",STYLE.button_box(sc,"focus"))
         sw.pressed.connect(choose_accent.bind(accent))
         row.add_child(sw)
 
@@ -126,7 +130,13 @@ func _volume_row(group: String, title: String) -> Control:
     slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     slider.custom_minimum_size.y = 40.0*sc*row_scale
-    _style_slider(slider)
+    if v2:
+        slider.focus_mode = Control.FOCUS_ALL
+        var knob: ImageTexture = _knob(int(26.0*sc),Color("#FF8200"))
+        slider.add_theme_icon_override("grabber",knob)
+        slider.add_theme_icon_override("grabber_highlight",knob)
+    else:
+        _style_slider(slider)
     row.add_child(slider)
     var pct := Label.new()
     pct.custom_minimum_size.x = 64.0*sc
@@ -157,7 +167,9 @@ func _style_slider(slider: HSlider) -> void:
     slider.add_theme_icon_override("grabber",knob)
     slider.add_theme_icon_override("grabber_highlight",knob)
 
-static func _knob(n: int) -> ImageTexture:
+static func _knob(n: int, ring: Color = Color(0,0,0,0)) -> ImageTexture:
+    if ring.a == 0.0:
+        ring = STYLE.PINK
     var img := Image.create(n,n,false,Image.FORMAT_RGBA8)
     img.fill(Color(0,0,0,0))
     var c: float = (float(n)-1.0)*0.5
@@ -166,22 +178,28 @@ static func _knob(n: int) -> ImageTexture:
             var d: float = Vector2(x-c,y-c).length()
             if d <= c:
                 var edge: float = clampf(c-d,0.0,1.0)
-                img.set_pixel(x,y,Color(0.96,0.96,0.98,edge) if d < c-2.0 else Color(STYLE.PINK.r,STYLE.PINK.g,STYLE.PINK.b,edge))
+                img.set_pixel(x,y,Color(0.96,0.96,0.98,edge) if d < c-2.0 else Color(ring.r,ring.g,ring.b,edge))
     return ImageTexture.create_from_image(img)
 
 func _swatch_box(colour: Color, selected: bool) -> StyleBoxFlat:
     var b := StyleBoxFlat.new()
     b.bg_color = colour
     b.set_corner_radius_all(int(25.0*sc))
-    b.border_color = Color.WHITE if selected else Color(0,0,0,0.55)
+    b.border_color = NWTokens.SELECTION if selected else NWTokens.BORDER
+    if v2:
+        b.set_corner_radius_all(int(10.0*sc))
     b.set_border_width_all(int((4.0 if selected else 2.0)*sc))
-    b.shadow_color = Color(colour.r,colour.g,colour.b,0.55 if selected else 0.0)
-    b.shadow_size = int(10.0*sc) if selected else 0
+    # v0.1.65 owner polish: no outer glow in the v2 menus (a scroll area cut it off); the star-coloured ring marks selection
+    b.shadow_color = Color(colour.r,colour.g,colour.b,0.55 if selected and not v2 else 0.0)
+    b.shadow_size = int(10.0*sc) if selected and not v2 else 0
     return b
 
 func _refresh_sound() -> void:
     sound_button.text = "SOUND  ON" if STYLE.sound_on else "SOUND  OFF"
-    STYLE.style_button(sound_button,sc,STYLE.sound_on)
+    if v2:
+        sound_button.theme_type_variation = "NWSelected" if STYLE.sound_on else ""
+    else:
+        STYLE.style_button(sound_button,sc,STYLE.sound_on)
 
 func toggle_sound() -> void:
     STYLE.set_sound(not STYLE.sound_on)

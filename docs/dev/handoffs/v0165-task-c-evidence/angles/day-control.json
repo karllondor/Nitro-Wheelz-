@@ -1,0 +1,44 @@
+[
+  {
+    "track": "fuji",
+    "camera": "top",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  },
+  {
+    "track": "fuji",
+    "camera": "chase",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  },
+  {
+    "track": "fuji",
+    "camera": "chase-close",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  },
+  {
+    "track": "touge",
+    "camera": "top",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  },
+  {
+    "track": "touge",
+    "camera": "chase",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  },
+  {
+    "track": "touge",
+    "camera": "chase-close",
+    "maximum_channel_delta": 0,
+    "mean_abs_channel_delta": 0.0,
+    "pixels_over_3": 0
+  }
+]

@@ -138,7 +138,8 @@ jobs:
           if ! { unzip -p "$APK" AndroidManifest.xml | strings -e l; unzip -p "$APK" AndroidManifest.xml | strings; } | grep -q 'android.permission.INTERNET'; then
             echo "FAIL: android.permission.INTERNET missing from the APK manifest"; exit 1
           fi
-          sha256sum "$APK" > "$APK.sha256"
+          sha256sum "$APK" | tee "$APK.sha256"
+          cat "$APK.sha256" >> "$GITHUB_STEP_SUMMARY"
           echo "BUILT: $APK (not yet tested on a real Android device)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Verify the APK identity from the APK itself (package, signer, versionCode)
         env:

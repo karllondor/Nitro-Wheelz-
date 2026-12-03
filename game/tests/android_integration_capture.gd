@@ -177,7 +177,7 @@ func run() -> void:
     await until(func(): return scene_is("res://scenes/track_editor.tscn"),20.0)
     var ed: Node = tree.current_scene
     var loaded: bool = await until(func(): return ed.get("terrain_field") != null and bool(ed.get("ready_to_play")),30.0)
-    note(loaded,"node editor opened the terrain circuit with its landscape: "+str(ed.get("message_label").text))
+    note(loaded,"node editor opened the terrain circuit with its landscape: "+str(ed.get("message_label").tooltip_text))
     if ed.get("dialog_overlay") != null:
         ed.call("_close_help")
     var n: int = (ed.get("data")["control_points"] as Array).size()

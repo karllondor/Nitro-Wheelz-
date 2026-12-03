@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 00:46:04 APP START v0.1.64
+PASS: driver profile - name cleaned (collapsed spaces, <= 14, DRIVER when empty) and saved locally, SETTINGS field saves it, new runs store driver + exact car, older runs stay UNKNOWN (not backfilled), TOP RUNS columns = DRIVER | CAR | STARS | TIME | POINTS, results screen fits portrait + landscape

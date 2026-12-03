@@ -1,6 +1,6 @@
 extends SceneTree
 ## Desktop / Web racing HUD (v0.1.63, Task 02). Runs in Linux headless CI.
-##  * layout: the approved arrangement (track card top left, banked score + CAMERA + PAUSE top right, minimap bottom left,
+##  * layout: the approved arrangement (track card top left, banked score top right, Web buttons below, minimap bottom left,
 ##    analogue speedometer bottom right with the NITRO strip under it) for real window sizes 640x360 ... 4K, ultrawide,
 ##    portrait browser, PC and Web profile: nothing off screen, nothing overlapping, readable real-pixel sizes,
 ##  * the metrics are computed from the REAL window (stretch_scale), because the project stretches canvas_items / expand,
@@ -29,7 +29,7 @@ func _fail(message: String) -> void:
     quit(1)
 
 func _overlaps(a: Rect2, b: Rect2) -> bool:
-    return a.grow(-0.5).intersects(b.grow(-0.5))
+    return a.has_area() and b.has_area() and a.grow(-0.5).intersects(b.grow(-0.5))
 
 ## What the engine does for this project (canvas_items, expand, 1280x720 base): real pixels per UI unit and the UI viewport.
 static func stretch(window: Vector2) -> float:
@@ -64,8 +64,8 @@ func _layout_checks() -> String:
             if not Rect2(m["speed"]).encloses(Rect2(m["angle"])):
                 return tag+": drift angle outside the dial"
             # reading order of the track card and the dial / nitro stack
-            if not (Rect2(m["name"]).end.y <= Rect2(m["lap"]).position.y+0.5 and Rect2(m["lap"]).end.y <= Rect2(m["chase"]).position.y+0.5 \
-                    and Rect2(m["chase"]).end.y <= Rect2(m["progress"]).position.y+0.5):
+            if not (Rect2(m["name"]).end.y <= Rect2(m["lap"]).position.y+0.5 and Rect2(m["lap"]).end.y <= Rect2(m["lap_time"]).position.y+0.5 \
+                    and Rect2(m["lap_time"]).end.y <= Rect2(m["progress"]).position.y+0.5):
                 return tag+": track card rows in the wrong vertical order"
             if Rect2(m["nitro"]).position.y < Rect2(m["speed"]).end.y-0.5:
                 return tag+": the NITRO strip must be reserved BELOW the speedometer"
@@ -73,26 +73,37 @@ func _layout_checks() -> String:
             var c: Vector2 = viewport.size*0.5
             if Rect2(m["header"]).get_center().x > c.x or Rect2(m["header"]).get_center().y > c.y:
                 return tag+": track card must be top left"
-            if Rect2(m["pause"]).get_center().x < c.x or Rect2(m["pause"]).get_center().y > c.y or Rect2(m["camera"]).get_center().x < c.x:
-                return tag+": CAMERA / PAUSE must be top right"
+            var bank: Rect2 = m.bank_panel
+            if not is_equal_approx(bank.end.x,s.x-Rect2(m.header).position.x) or not is_equal_approx(bank.position.y,Rect2(m.header).position.y):
+                return tag+": score card must occupy the top-right corner"
+            if profile == "web":
+                if Rect2(m.camera).position.y < bank.end.y or not is_equal_approx(m.pause.end.x,bank.end.x) or m.camera.end.x >= m.pause.position.x:
+                    return tag+": Web actions must be below the bank, CAMERA left of PAUSE"
+            elif m.camera != Rect2() or m.pause != Rect2():
+                return tag+": native PC must not reserve action rectangles"
             if Rect2(m["map_panel"]).get_center().x > c.x or Rect2(m["map_panel"]).get_center().y < c.y:
                 return tag+": minimap must be bottom left"
             if Rect2(m["speed"]).get_center().x < c.x or Rect2(m["speed"]).get_center().y < c.y:
                 return tag+": speedometer must be bottom right"
             # a HUD is compact: real pixels, not a share of whatever the display is
             var phys_h: float = Rect2(m["camera"]).size.y*z
-            if phys_h < 32.0 or phys_h > 76.0 or Rect2(m["camera"]).size.x*z < 84.0:
+            if profile == "web" and (phys_h < 32.0 or phys_h > 76.0 or Rect2(m["camera"]).size.x*z < 84.0):
                 return tag+": CAMERA / PAUSE %.0f x %.0f real px" % [Rect2(m["camera"]).size.x*z,phys_h]
             var dial: float = float(m["gauge_radius"])*2.0*z
             if dial < 140.0 or (window.y >= 720.0 and (dial < window.y*0.12 or dial > window.y*0.31)):
                 return tag+": speedometer %.0f real px across (%.0f %% of the window height)" % [dial,100.0*dial/window.y]
+            var base_size := STYLE.fitted_metrics(s,z,"web")
+            var factor := 1.20 if profile=="pc" else 1.0
+            if not is_equal_approx(m.gauge_radius,base_size.gauge_radius*factor) or not is_equal_approx(m.map.size.x,base_size.map.size.x*factor):
+                return tag+": incorrect instrument magnification"
             var phys_unit: float = float(m["unit"])*z
             if phys_unit < 0.87:
                 return tag+": desktop text would be below the readable minimum (unit %.2f)" % phys_unit
             if window.x >= 960.0:
                 var occupied: float = 0.0
                 for key in ["header","bank_panel","camera","pause","map_panel","speed"]:
-                    occupied += Rect2(m[key]).get_area()
+                    var mask_fraction := PI/4.0 if key in ["map_panel","speed"] else 1.0
+                    occupied += Rect2(m[key]).get_area()*mask_fraction
                 if occupied/(s.x*s.y) > 0.17:
                     return tag+": HUD covers %.0f %% of the screen" % (100.0*occupied/(s.x*s.y))
     # the old bug: sizing from the stretched viewport made the HUD 1.5x / 2x too large; real pixels must be (nearly) the same
@@ -112,7 +123,9 @@ func _mobile_checks() -> String:
     var touch: NitroRaceTouch = TOUCH.new()
     root.add_child(touch)
     await process_frame
-    var ok: bool = touch._layout(Vector2(720,1600))["camera"] == STYLE.metrics(Vector2(720,1600))["camera"]
+    var portrait := STYLE.metrics(Vector2(720,1600))
+    STYLE._portrait_instruments(portrait,Rect2(0,0,720,1600),Vector2(720,1600))
+    var ok: bool = touch._layout(Vector2(720,1600)).camera == portrait.camera
     touch.queue_free()
     await process_frame
     return "" if ok else "mobile camera hit-zone diverged from drawing"
@@ -188,29 +201,39 @@ func _run() -> void:
         await process_frame
         await process_frame
         var actions: NitroRaceDesktopActions = race.get("desktop_actions")
-        if actions == null or actions.camera_button == null or actions.pause_button == null:
-            _fail("desktop CAMERA/PAUSE controls not instanced")
-            return
-        if not actions.visible or race.get("touch").visible:
-            _fail("PC/Web action layer not selected")
+        var web: bool = profile == "web"
+        if actions == null or race.get("touch").visible:
+            _fail(profile+": unexpected race control layer")
             return
         var m: Dictionary = STYLE.live_metrics(root)
-        for entry in [[actions.camera_button,"camera"],[actions.pause_button,"pause"]]:
-            var button: Button = entry[0]
-            if not button.get_global_rect().is_equal_approx(Rect2(m[entry[1]])):
-                _fail("%s: %s hit rectangle %s differs from the drawn rectangle %s" % [profile,entry[1],str(button.get_global_rect()),str(m[entry[1]])])
-                return
-            if button.icon == null or button.text == "":
-                _fail("%s: %s needs a vector icon and a caption" % [profile,entry[1]])
-                return
-        # real mouse clicks at the button centres (window coordinates)
         var old_camera: int = int(race.get("camera_mode"))
-        for step in range(1,4):
-            _click(Rect2(m["camera"]).get_center())
-            await process_frame
-            await process_frame
-            if int(race.get("camera_mode")) != (old_camera+step)%3:
-                _fail(profile+": a mouse click on CAMERA did not advance the three-mode cycle")
+        if web:
+            for entry in [[actions.camera_button,"camera"],[actions.pause_button,"pause"]]:
+                var button: Button = entry[0]
+                if button == null or not button.is_visible_in_tree() or not button.get_global_rect().is_equal_approx(m[entry[1]]):
+                    _fail("Web "+str(entry[1])+": visible button and hit rectangle must agree")
+                    return
+                if button.icon == null or button.text == "":
+                    _fail("Web actions need an icon and caption")
+                    return
+            for step in range(1,4):
+                _click(Rect2(m.camera).get_center())
+                await process_frame
+                await process_frame
+                if race.camera_mode != (old_camera+step)%3:
+                    _fail("Web CAMERA click did not advance the cycle")
+                    return
+        else:
+            if actions.get_child_count() != 0:
+                _fail("native PC created on-screen actions")
+                return
+            var web_metrics := STYLE.fitted_metrics(root.get_visible_rect().size,STYLE.stretch_scale(root),"web")
+            for action in ["camera","pause"]:
+                _click(Rect2(web_metrics[action]).get_center())
+                await process_frame
+                await process_frame
+            if race.camera_mode != old_camera or race.paused:
+                _fail("native PC captured clicks in an empty HUD area")
                 return
         var key := InputEventKey.new()
         key.physical_keycode = KEY_C
@@ -221,23 +244,41 @@ func _run() -> void:
         if int(race.get("camera_mode")) != (old_camera+1)%3:
             _fail(profile+": C did not advance the camera")
             return
-        _click(Rect2(m["pause"]).get_center())
+        if web:
+            _click(Rect2(m.pause).get_center())
+        else:
+            key.physical_keycode = KEY_ESCAPE
+            key.pressed = true
+            root.push_input(key)
+            key.pressed = false
+            root.push_input(key)
         await process_frame
         await process_frame
         if not bool(race.get("paused")) or actions.visible:
-            _fail(profile+": a mouse click on PAUSE did not open the pause menu")
+            _fail(profile+": pause input did not open the pause menu")
             return
         race.call("_toggle_pause")
-        if bool(race.get("paused")) or not actions.visible:
+        if race.paused or (web and not actions.pause_button.is_visible_in_tree()) or (not web and actions.get_child_count() != 0):
             _fail("RESUME did not restore PC/Web actions")
             return
+        if not web:
+            for step in range(1,4):
+                _pad(JOY_BUTTON_Y)
+                if race.camera_mode != (old_camera+1+step)%3:
+                    _fail("Xbox Y did not advance the native camera")
+                    return
+            _pad(JOY_BUTTON_START)
+            if not race.paused:
+                _fail("Xbox Menu did not pause the native race")
+                return
+            race.call("_toggle_pause")
         race.call("_show_results")
         if actions.visible:
             _fail("actions leaked into results screen")
             return
         race.call("_restart")
-        if not actions.visible:
-            _fail("restart did not restore desktop actions")
+        if (web and not actions.pause_button.is_visible_in_tree()) or (not web and actions.get_child_count() != 0):
+            _fail("restart restored the wrong platform controls")
             return
         race.queue_free()
         await process_frame
@@ -255,7 +296,7 @@ func _run() -> void:
     else:
         DirAccess.remove_absolute(preference)
     STYLE.profile_override = ""
-    print("PASS: desktop/Web HUD layout on %d real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score+CAMERA+PAUSE TR / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, live mouse clicks on CAMERA and PAUSE, Android layout byte-identical to v0.1.62" % WINDOWS.size())
+    print("PASS: desktop/Web HUD layout on %d real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score TR, Web actions below / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, Web clicks and native C/Esc, no PC mouse targets, Android layout byte-identical to v0.1.62" % WINDOWS.size())
     print("NOT RUN: physical mouse, Android touchscreen, actual browser, 60 fps feel")
     quit(0)
 
@@ -270,3 +311,10 @@ func _click(p: Vector2) -> void:
         e.pressed = pressed
         e.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
         Input.parse_input_event(e)
+
+func _pad(index: JoyButton) -> void:
+    for pressed in [true,false]:
+        var event := InputEventJoypadButton.new()
+        event.button_index = index
+        event.pressed = pressed
+        root.push_input(event)

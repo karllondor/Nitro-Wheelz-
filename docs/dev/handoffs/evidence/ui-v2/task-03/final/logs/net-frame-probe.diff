@@ -1,0 +1,12 @@
+--- game/tests/net_race_test.gd
++++ scratch/net-context.gd
+@@ -230,0 +231,2 @@
++    var prior_wall_dt := 0.0
++    var prior_engine_dt := 0.0
+@@ -244,0 +247,3 @@
++                print("FRAME CONTEXT prev_wall_ms=",prior_wall_dt*1000," current_wall_ms=",dt*1000,
++                    " prev_engine_ms=",prior_engine_dt*1000," current_engine_ms=",net.get_process_delta_time()*1000,
++                    " view=",net.remote_view.quality())
+@@ -246,0 +252,2 @@
++        prior_wall_dt = dt
++        prior_engine_dt = net.get_process_delta_time()

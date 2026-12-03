@@ -105,8 +105,8 @@ func _run() -> void:
     if tex.get_width() != int((editor.get("terrain_field") as NitroTerrainField).nx):
         _fail("terrain picture size")
         return
-    if not str(editor.get("message_label").text).contains("TERRAIN OK"):
-        _fail("status must say TERRAIN OK: "+str(editor.get("message_label").text))
+    if not str(editor.get("message_label").tooltip_text).contains("TERRAIN OK"):
+        _fail("status must say TERRAIN OK: "+str(editor.get("message_label").tooltip_text))
         return
     # ---- SET START
     var before: Array = _pts(ed)
@@ -179,8 +179,8 @@ func _run() -> void:
     if not wet:
         _fail("could not put the test road over the sea")
         return
-    if bool(editor.get("ready_to_play")) or not str(editor.get("message_label").text).begins_with("TERRAIN"):
-        _fail("a road over the sea must be refused with a terrain message: "+str(editor.get("message_label").text))
+    if bool(editor.get("ready_to_play")) or not str(editor.get("message_label").tooltip_text).begins_with("TERRAIN"):
+        _fail("a road over the sea must be refused with a terrain message: "+str(editor.get("message_label").tooltip_text))
         return
     if (editor.get("invalid_nodes") as Dictionary).is_empty():
         _fail("the nodes over the sea must be red")
@@ -211,10 +211,10 @@ func _run() -> void:
         if moved_index >= 0:
             break
     if moved_index < 0:
-        _fail("no small shaping move keeps the circuit valid: "+str(editor.get("message_label").text))
+        _fail("no small shaping move keeps the circuit valid: "+str(editor.get("message_label").tooltip_text))
         return
     if not bool(editor.call("_persist_track","QA Node Shaped Terrain")):
-        _fail("SAVE AS of a shaped terrain circuit failed: "+str(editor.get("message_label").text))
+        _fail("SAVE AS of a shaped terrain circuit failed: "+str(editor.get("message_label").tooltip_text))
         return
     var saved_path: String = str(editor.get("last_saved_path"))
     var saved: Dictionary = _read(saved_path)
@@ -313,35 +313,35 @@ func _run() -> void:
     if editor.get("terrain_field") == null or TT.world_of(editor.get("data")).is_empty():
         _fail("opening the saved terrain circuit again restores its landscape")
         return
-    # ---- layout: four rows of buttons, no overlap, finger sized
+    # ---- layout: the workspace owns the tools, distinct from the interactive canvas
     var view: Vector2 = editor.get_viewport_rect().size
     var canvas: Rect2 = editor.get("canvas")
     var label: Label = editor.get("message_label")
     var rects: Array = []
-    for b in editor.find_children("*","Button",true,false):
+    var workspace: Control = editor.get("workspace")
+    var minimum: float = float(editor.get("workspace_layout").target)
+    for b in workspace.find_children("*","Button",true,false):
         var bb: Button = b
-        if bb.get_parent() != editor:
+        if not bb.is_visible_in_tree():
             continue
-        var r := Rect2(bb.position,bb.size)
-        if canvas.encloses(r) or canvas.intersects(r) and r.position.y < canvas.end.y-4.0:
-            continue          # zoom strip floats inside the map on purpose
-        rects.append([bb.text,r])
+        var r := bb.get_global_rect()
+        rects.append([str(bb.name).to_upper(),r,bb.has_meta("map_tool")])
     if rects.size() < 11:
-        _fail("expected the bottom button rows, got %d" % rects.size())
+        _fail("expected the editor workspace actions, got %d" % rects.size())
         return
     for i in range(rects.size()):
         var ri: Rect2 = rects[i][1]
-        if ri.position.x < 0.0 or ri.end.x > view.x or ri.end.y > view.y or ri.size.y < view.y*0.045:
+        if ri.position.x < 0.0 or ri.end.x > view.x or ri.end.y > view.y or ri.size.y < minimum - 1.0:
             _fail("button '%s' off screen or too small" % str(rects[i][0]))
             return
-        if ri.intersects(Rect2(label.position,label.size)) or ri.intersects(canvas):
+        if ri.intersects(label.get_global_rect()) or (ri.intersects(canvas) and not rects[i][2]):
             _fail("button '%s' overlaps the validation line or the map" % str(rects[i][0]))
             return
         for j in range(i+1,rects.size()):
             if ri.intersects(rects[j][1]):
                 _fail("buttons '%s' and '%s' overlap" % [str(rects[i][0]),str(rects[j][0])])
                 return
-    for caption in ["SET START","REVERSE","OPEN...","SAVE AS...","START NEW","BACK","DRIVE","ADD NODE","DELETE NODE","AUTO-SMOOTH"]:
+    for caption in ["SET START","REVERSE","OPEN","SAVE AS","START NEW","BACK","DRIVE","ADD NODE","DELETE NODE","AUTO SMOOTH","REDO","CLEAR"]:
         var seen: bool = false
         for r2 in rects:
             if str(r2[0]).ends_with(caption):
@@ -352,6 +352,6 @@ func _run() -> void:
     editor.queue_free()
     await process_frame
     _restore_marker()
-    print("PASS: node editor v0.1.42 - a Terrain Builder circuit opens with its landscape (water shown, TERRAIN OK), OPEN lists terrain / tile / node circuits and all built-in copies, SET START makes the selected node knot 0 driving to the next node (road, length and heights unchanged), REVERSE, UNDO, a node over the sea is red and cannot be saved, SAVE AS re-solves heights + keeps the world + marks it node-shaped, the race starts on knot 0 towards knot 1, the Terrain Builder refuses node-shaped tiles and the menu routes them to the node editor, built-in circuits open as copies, four button rows without overlap")
+    print("PASS: node editor v0.1.42 - a Terrain Builder circuit opens with its landscape (water shown, TERRAIN OK), OPEN lists terrain / tile / node circuits and all built-in copies, SET START makes the selected node knot 0 driving to the next node (road, length and heights unchanged), REVERSE, UNDO, a node over the sea is red and cannot be saved, SAVE AS re-solves heights + keeps the world + marks it node-shaped, the race starts on knot 0 towards knot 1, the Terrain Builder refuses node-shaped tiles and the menu routes them to the node editor, built-in circuits open as copies, editor workspace actions without overlap")
     print("NOT RUN: finger feel and the layout on a real phone, open point-to-point routes (still edited in the Terrain Builder)")
     quit(0)

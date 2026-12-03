@@ -3,6 +3,7 @@ extends SceneTree
 const BOOT = preload("res://scenes/boot.tscn")
 const RACE = preload("res://scenes/race.tscn")
 const RESULTS = preload("res://scripts/ui/race_results.gd")
+const LOADING = preload("res://scripts/ui/busy_overlay.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -11,9 +12,14 @@ func _run() -> void:
     var menu: Control = BOOT.instantiate()
     root.add_child(menu)
     await process_frame
-    var logo: TextureRect = menu.find_child("Nitro Wheelz Graffiti Crown Logo",true,false) as TextureRect
-    if logo == null or logo.texture == null or logo.texture.get_width() < 100:
-        _fail("Owner-provided logo missing from top of menu")
+    for page in ["main", "settings", "dev"]:
+        menu.call("show_page", page)
+        if menu.find_child("Nitro Wheelz Graffiti Crown Logo", true, false) != null \
+                or menu.find_child("Main title logo", true, false) != null:
+            _fail("The logo belongs to loading art and must not be duplicated in " + page)
+            return
+    if LOADING.LOGO == null or LOADING.LOGO.get_width() < 100:
+        _fail("Owner-provided logo is missing from loading art")
         return
     menu.queue_free()
     await process_frame

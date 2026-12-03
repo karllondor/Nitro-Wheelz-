@@ -3,7 +3,7 @@ extends SceneTree
 ## -> draw -> automatic terrain adaptation -> SAVE / LOAD / DRIVE.
 ##  * three countries, their landscapes, event modes; GENERATE again = new seed
 ##  * red tiles refuse road (with the reason), amber accepted
-##  * DRAW / ERASE / UNDO / REDO / CLEAR restore the exact road AND world
+##  * DRAW / ERASE / UNDO / CLEAR restore the exact road AND world
 ##  * CLOSE LOOP connects the ends over buildable tiles; ROUTE mode drives
 ##    an open start-finish road
 ##  * multi-touch: pinch zoom + twist rotate never paint a tile
@@ -98,7 +98,7 @@ func _run() -> void:
     if b.stage != "build" or b.setup_box.visible or not b.build_box.visible:
         _fail("DRAW ROAD must switch to the build bar")
         return
-    for c2 in ["DRAW","ERASE","↶ UNDO","↷ REDO","CLEAR","b_LOOP","b_CLOSE","b_AUTO","b_VIEW","b_SAVE","b_DRIVE"]:
+    for c2 in ["DRAW","ERASE","↶ UNDO","CLEAR","b_LOOP","b_CLOSE","b_AUTO","b_VIEW","b_SAVE","b_DRIVE"]:
         if not b.buttons.has(c2):
             _fail("Build button missing: "+c2)
             return
@@ -146,9 +146,12 @@ func _run() -> void:
     if b.grid.tile_count() != 0 or height_hash(b.world) != flat_hash:
         _fail("UNDO must restore the empty road AND the untouched terrain")
         return
-    b._redo()
+    b.begin_stroke(strip[0])
+    for cell in strip.slice(1):
+        b.move_stroke(cell)
+    b.end_stroke()
     if not same_links(b.grid.snapshot(),drawn_links) or height_hash(b.world) != drawn_hash:
-        _fail("REDO must restore the same road and the same adapted terrain")
+        _fail("Drawing the same strip again must reproduce the road and its adapted terrain")
         return
     b._set_erase()
     b.begin_stroke(strip[3])
@@ -293,5 +296,5 @@ func _run() -> void:
     DirAccess.remove_absolute(saved)
     DirAccess.remove_absolute(b.DRIVE_PATH)
     DirAccess.remove_absolute(DRAFT)
-    print("PASS: terrain builder - 3 countries / 8 landscapes / events, GENERATE + new landscape, red tiles refused with reason, draw adapts terrain, UNDO/REDO/ERASE/CLEAR restore road + terrain, pinch/twist without painting, AUTO loop, CLOSE LOOP, SAVE -> race world identical (terrain, structures, scenery, road), EDIT reopens, ROUTE mode + DRIVE file")
+    print("PASS: terrain builder - 3 countries / 8 landscapes / events, GENERATE + new landscape, red tiles refused with reason, draw adapts terrain, UNDO/ERASE/CLEAR restore road + terrain, pinch/twist without painting, AUTO loop, CLOSE LOOP, SAVE -> race world identical (terrain, structures, scenery, road), EDIT reopens, ROUTE mode + DRIVE file")
     quit(0)

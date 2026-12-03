@@ -1,3 +1,9 @@
+# v0.1.65 unified QA integration
+
+The integration combines Tasks 01–03 and B/C from the verified v0.1.64 QA base. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md)
+
+[Main UI](docs/dev/handoffs/issue-91-20261202-claude-ui-v2-task-01-owner-polish.md) · [Creative Tools](docs/dev/handoffs/issue-96-20261202-codex-ui-v2-task-02.md) · [HUD](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md) · [LAB and hardware](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow and lighting](docs/dev/handoffs/v0165-task-c.md)
+
 # v0.1.64 QA candidate — rendering sprint and Park owner QA
 
 Combined candidate on integration/v0164-rendering-qa, PR #90. [Integrated handoff and known limitations](docs/dev/handoffs/v0164-rendering-integration.md). Do not declare released until the exact combined CI and signed Android artifact are verified. Hardware acceptance remains pending.

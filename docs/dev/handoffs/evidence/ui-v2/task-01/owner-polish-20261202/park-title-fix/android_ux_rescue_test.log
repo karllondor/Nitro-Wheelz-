@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 03:56:54 APP START v0.1.64
+NITRO_BACK 2026-12-02 03:56:55 BACK -> ui_cancel (no scene)
+NITRO_BACK 2026-12-02 03:56:55 BACK -> ui_cancel (no scene)
+NITRO_BACK 2026-12-02 03:56:55 BACK ignored (duplicate 1 ms after the previous)
+NITRO_BACK 2026-12-02 03:56:55 BACK on the main menu (first press) -> asks to press again
+NITRO_BACK 2026-12-02 03:56:55 BACK on the main menu (second press) -> leave the game
+NITRO_BACK 2026-12-02 03:56:55 BACK on the main menu (first press) -> asks to press again
+NITRO_BACK 2026-12-02 03:56:56 BACK -> card closed (no scene)
+PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone

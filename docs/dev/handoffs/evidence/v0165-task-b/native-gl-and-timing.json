@@ -1,0 +1,379 @@
+{
+  "atlas4096": {
+    "native_log": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4",
+      "PROCESS elapsed_s=45.32 peak_rss_kib=1056512 exit=0"
+    ],
+    "completion": "atlas4096-fuji_speedway_short.json",
+    "atlas_override": [
+      4096,
+      true
+    ],
+    "timing": {
+      "frame_ms": [
+        269.71,
+        274.822,
+        269.259,
+        259.647,
+        259.171,
+        264.41,
+        264.122,
+        259.723,
+        271.679,
+        257.611,
+        281.189,
+        286.224,
+        282.01,
+        286.474,
+        365.851,
+        296.664,
+        272.287,
+        258.843,
+        325.328,
+        336.962,
+        295.608,
+        296.461,
+        292.307,
+        345.336
+      ],
+      "frame_ms_median": 278.0055,
+      "frame_ms_p90": 336.962,
+      "frame_ms_p95": 345.336,
+      "shadow_draw_calls": 0,
+      "shadow_primitives": 129534,
+      "texture_mem_bytes": 63422761,
+      "video_mem_bytes": 83129333,
+      "visible_draw_calls": 146,
+      "visible_primitives": 198410
+    }
+  },
+  "atlas8192": {
+    "native_log": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=8192x8192 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "PROCESS elapsed_s=30.44 peak_rss_kib=760688 exit=0"
+    ],
+    "completion": "atlas8192-fuji_speedway_short.json",
+    "atlas_override": [
+      8192,
+      true
+    ],
+    "timing": {
+      "frame_ms": [
+        619.868,
+        688.194,
+        541.374,
+        842.47,
+        722.808,
+        528.912,
+        481.938,
+        401.094,
+        308.018,
+        297.798,
+        278.629,
+        292.912,
+        286.694,
+        288.17,
+        311.62,
+        284.283,
+        371.613,
+        534.67,
+        462.381,
+        482.515,
+        294.866,
+        298.147,
+        297.753,
+        287.927
+      ],
+      "frame_ms_median": 341.6165,
+      "frame_ms_p90": 688.194,
+      "frame_ms_p95": 722.808,
+      "shadow_draw_calls": 0,
+      "shadow_primitives": 129534,
+      "texture_mem_bytes": 63422761,
+      "video_mem_bytes": 83129333,
+      "visible_draw_calls": 146,
+      "visible_primitives": 198410
+    }
+  },
+  "atlas16384": {
+    "native_log": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=16384x16384 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "PROCESS elapsed_s=23.12 peak_rss_kib=1155292 exit=0"
+    ],
+    "completion": "atlas16384-fuji_speedway_short.json",
+    "atlas_override": [
+      16384,
+      true
+    ],
+    "timing": {
+      "frame_ms": [
+        435.35,
+        498.263,
+        401.295,
+        343.109,
+        380.652,
+        375.865,
+        353.18,
+        357.727,
+        366.684,
+        376.265,
+        369.234,
+        357.72,
+        358.977,
+        361.577,
+        358.667,
+        392.046,
+        412.426,
+        368.866,
+        385.964,
+        381.46,
+        477.822,
+        374.49,
+        354.058,
+        374.314
+      ],
+      "frame_ms_median": 374.402,
+      "frame_ms_p90": 435.35,
+      "frame_ms_p95": 477.822,
+      "shadow_draw_calls": 0,
+      "shadow_primitives": 129534,
+      "texture_mem_bytes": 63422761,
+      "video_mem_bytes": 83129333,
+      "visible_draw_calls": 146,
+      "visible_primitives": 198410
+    }
+  },
+  "supersampling": {
+    "native_log": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "ATLAS_GL texture=60 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4",
+      "MSAA_GL size=1920x1080 format=0x8059 requested=4 observed=4",
+      "MSAA_GL size=1920x1080 format=0x88f0 requested=4 observed=4",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4",
+      "MSAA_GL size=1440x810 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=1440x810 format=0x88f0 requested=2 observed=4",
+      "MSAA_GL size=1920x1080 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=1920x1080 format=0x88f0 requested=2 observed=4",
+      "PROCESS elapsed_s=112.66 peak_rss_kib=801660 exit=0"
+    ],
+    "completion": "fuji_speedway_short.json",
+    "variants": {
+      "native": {
+        "frame_ms_max": 504.622009277344,
+        "frame_ms_median": 352.359985351562,
+        "frame_ms_p90": 411.481994628906,
+        "frame_ms_p95": 440.346008300781,
+        "render_cpu_ms": 344.732332865397,
+        "render_gpu_ms": 344.754788716634,
+        "samples": 24,
+        "shadow_draw_calls": 0,
+        "shadow_primitives": 76268,
+        "texture_mem_mb": 60.484658241272,
+        "video_mem_mb": 81.3098192214966,
+        "visible_draw_calls": 172,
+        "visible_primitives": 221936,
+        "warmup_frames": 8
+      },
+      "ss150": {
+        "frame_ms_max": 627.216003417969,
+        "frame_ms_median": 564.494018554688,
+        "frame_ms_p90": 587.924011230469,
+        "frame_ms_p95": 590.169006347656,
+        "render_cpu_ms": 526.034253438314,
+        "render_gpu_ms": 526.167873382568,
+        "samples": 24,
+        "shadow_draw_calls": 0,
+        "shadow_primitives": 76268,
+        "texture_mem_mb": 75.316201210022,
+        "video_mem_mb": 96.1413621902466,
+        "visible_draw_calls": 172,
+        "visible_primitives": 221936,
+        "warmup_frames": 8
+      },
+      "ss200": {
+        "frame_ms_max": 1069.65100097656,
+        "frame_ms_median": 798.471008300781,
+        "frame_ms_p90": 877.526977539062,
+        "frame_ms_p95": 923.413024902344,
+        "render_cpu_ms": 807.670842488607,
+        "render_gpu_ms": 807.617841084798,
+        "samples": 24,
+        "shadow_draw_calls": 0,
+        "shadow_primitives": 76268,
+        "texture_mem_mb": 96.080361366272,
+        "video_mem_mb": 116.905522346497,
+        "visible_draw_calls": 172,
+        "visible_primitives": 221936,
+        "warmup_frames": 8
+      }
+    }
+  },
+  "lab-16384-rejected": {
+    "native_log": [
+      "Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org",
+      "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)",
+      "ATLAS_GL texture=63 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384",
+      "MSAA_GL size=960x540 format=0x8059 requested=2 observed=4",
+      "MSAA_GL size=960x540 format=0x88f0 requested=2 observed=4"
+    ],
+    "completion": "lab-16384-rejected-fuji_speedway_short.json",
+    "race_diagnostics": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "anisotropic_level": 2,
+      "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "atlas_16_bits": true,
+      "atlas_budget_bytes": 0,
+      "atlas_fallback_reason": "software renderer",
+      "atlas_limit_px": 16384,
+      "atlas_live_viewport_max": [
+        16384,
+        16384
+      ],
+      "atlas_observed_px": null,
+      "atlas_previously_verified_px": null,
+      "atlas_px": 4096,
+      "atlas_qualification": {},
+      "atlas_qualification_status": "LAB rejected",
+      "atlas_requested_px": 16384,
+      "atlas_storage_budget_bytes": 33554432,
+      "atlas_submitted_px": 4096,
+      "canvas_size": [
+        1280.0,
+        720.0
+      ],
+      "filter": 4,
+      "flat_casters_off": 44,
+      "gpu_kind": "software",
+      "gpu_limits": {
+        "record_source": null,
+        "renderbuffer": null,
+        "texture": null,
+        "viewport_live": [
+          16384,
+          16384
+        ],
+        "viewport_x": null,
+        "viewport_y": null
+      },
+      "image": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+        "applied": true,
+        "auto": false,
+        "canvas_size": [
+          1280.0,
+          720.0
+        ],
+        "capabilities": {
+          "fsr": false,
+          "fxaa": false,
+          "msaa": true,
+          "rendering_method": "gl_compatibility",
+          "scaling_bilinear": true,
+          "supersampling": true,
+          "taa": false
+        },
+        "fallbacks": [],
+        "framebuffer_observed_px": null,
+        "hud_native": true,
+        "msaa_3d": 1,
+        "msaa_configured_samples": 2,
+        "msaa_samples_observed": null,
+        "msaa_samples_requested": 2,
+        "native_px": [
+          960,
+          540
+        ],
+        "pixel_budget": 0.0,
+        "platform": "desktop",
+        "profile": "ULTRA",
+        "render_3d_px": [
+          960,
+          540
+        ],
+        "render_3d_px_basis": "viewport configuration",
+        "render_scale": 1.0,
+        "rendering_driver": "opengl3",
+        "rendering_method": "gl_compatibility",
+        "resolved": "ULTRA",
+        "resolved_id": 4,
+        "scaled_down": false,
+        "scaling_mode": 0,
+        "scaling_mode_applied": "BILINEAR",
+        "sharpen": 0.0,
+        "supersampled": false,
+        "video_mem_mb": 64.64905834198,
+        "video_mem_scope": "Godot-tracked allocations (excludes directional atlas)"
+      },
+      "msaa_3d": 1,
+      "option": "LAB 16384",
+      "os": "Linux",
+      "physical_memory": {
+        "bytes": 18882637824,
+        "source": "Godot OS.get_memory_info physical",
+        "status": "available"
+      },
+      "platform": "desktop",
+      "profile": "ULTRA",
+      "render_3d_px": [
+        960,
+        540
+      ],
+      "render_3d_px_basis": "viewport configuration",
+      "render_scale": 1.0,
+      "rendering_driver": "opengl3",
+      "rendering_method": "gl_compatibility",
+      "resolved": "ULTRA",
+      "sun": {
+        "bias": 0.100000001490116,
+        "blend_splits": false,
+        "fade_start": 0.699999988079071,
+        "mode": 1,
+        "name": "Afternoon DAY Sun",
+        "normal_bias": 2.5,
+        "range": 140.0,
+        "roll": 90.0,
+        "shadow": true,
+        "split_1": 0.400000005960464,
+        "split_2": 0.200000002980232,
+        "split_3": 0.5
+      },
+      "surface_polish": true,
+      "textures_mipmapped": 4,
+      "tree_sun_shadows": false,
+      "trial_mode": 3,
+      "trial_scale_allowed": 1.0,
+      "trial_scale_requested": 1.0,
+      "trial_status": "rejected: software renderer",
+      "vendor": "Mesa",
+      "walls_repaired_triangles": 12762,
+      "window_px": [
+        960,
+        540
+      ]
+    }
+  }
+}

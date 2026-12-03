@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 03:53:52 APP START v0.1.64
+OK: primary gradient >= 4.5:1 on every stop and state; states distinct; focus ring independent
+OK: every button / card face is drawn inside its own rect (glow and focus ring in the inset)
+  1280x720 main: Park card title wraps to 2 lines
+  1920x1080 main: Park card title wraps to 2 lines
+FAIL: ui v2 polish: 2 clipping / truncation problems over 5540 checked controls
