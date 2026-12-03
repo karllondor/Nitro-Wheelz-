@@ -1,0 +1,504 @@
+{
+  "version": "NW-ICON-REF-1.0",
+  "base": "ce52eaf731a85e5511ee482bdd9322af03cee2d7",
+  "canvas": "24x24",
+  "intrinsic_px": 96,
+  "stroke": "1.65–1.7 for outline; optical exception pause",
+  "paint": "#f8f9fc",
+  "monochrome": true,
+  "aliases": {
+    "flag": "start-flag",
+    "people": "multiplayer",
+    "wrench": "tools",
+    "gear": "settings",
+    "cone": "park",
+    "star": "star-filled",
+    "star_outline": "star",
+    "chevron_right": "chevron-right",
+    "chevron_down": "chevron-down",
+    "sun": "day",
+    "clear": "trash",
+    "code": "terminal",
+    "refresh": "restart",
+    "help_icon": "help"
+  },
+  "icons": [
+    {
+      "name": "garage",
+      "file": "icons/garage.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/garage.svg"
+    },
+    {
+      "name": "start-flag",
+      "file": "icons/start-flag.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/start-flag.svg"
+    },
+    {
+      "name": "settings",
+      "file": "icons/settings.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/settings.svg"
+    },
+    {
+      "name": "builder",
+      "file": "icons/builder.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/builder.svg"
+    },
+    {
+      "name": "multiplayer",
+      "file": "icons/multiplayer.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/multiplayer.svg"
+    },
+    {
+      "name": "park",
+      "file": "icons/park.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/park.svg"
+    },
+    {
+      "name": "tracks",
+      "file": "icons/tracks.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/menu_icons/tracks.svg"
+    },
+    {
+      "name": "terminal",
+      "file": "icons/terminal.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/code.svg"
+    },
+    {
+      "name": "diagnostics",
+      "file": "icons/diagnostics.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/diagnostics.svg"
+    },
+    {
+      "name": "graphics",
+      "file": "icons/graphics.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/graphics.svg"
+    },
+    {
+      "name": "tools",
+      "file": "icons/tools.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/tools.svg"
+    },
+    {
+      "name": "vehicle",
+      "file": "icons/vehicle.svg",
+      "source": "approved",
+      "origin": "game/assets/ui/v2/developer/vehicle.svg"
+    },
+    {
+      "name": "back",
+      "file": "icons/back.svg",
+      "source": "new"
+    },
+    {
+      "name": "forward",
+      "file": "icons/forward.svg",
+      "source": "new"
+    },
+    {
+      "name": "chevron-down",
+      "file": "icons/chevron-down.svg",
+      "source": "new"
+    },
+    {
+      "name": "chevron-right",
+      "file": "icons/chevron-right.svg",
+      "source": "new"
+    },
+    {
+      "name": "play",
+      "file": "icons/play.svg",
+      "source": "new"
+    },
+    {
+      "name": "pause",
+      "file": "icons/pause.svg",
+      "source": "new"
+    },
+    {
+      "name": "restart",
+      "file": "icons/restart.svg",
+      "source": "new"
+    },
+    {
+      "name": "edit",
+      "file": "icons/edit.svg",
+      "source": "new"
+    },
+    {
+      "name": "rename",
+      "file": "icons/rename.svg",
+      "source": "new"
+    },
+    {
+      "name": "close",
+      "file": "icons/close.svg",
+      "source": "new"
+    },
+    {
+      "name": "check",
+      "file": "icons/check.svg",
+      "source": "new"
+    },
+    {
+      "name": "star",
+      "file": "icons/star.svg",
+      "source": "new"
+    },
+    {
+      "name": "camera",
+      "file": "icons/camera.svg",
+      "source": "new"
+    },
+    {
+      "name": "bolt",
+      "file": "icons/bolt.svg",
+      "source": "new"
+    },
+    {
+      "name": "car",
+      "file": "icons/car.svg",
+      "source": "new"
+    },
+    {
+      "name": "drift",
+      "file": "icons/drift.svg",
+      "source": "new"
+    },
+    {
+      "name": "trophy",
+      "file": "icons/trophy.svg",
+      "source": "new"
+    },
+    {
+      "name": "timer",
+      "file": "icons/timer.svg",
+      "source": "new"
+    },
+    {
+      "name": "user",
+      "file": "icons/user.svg",
+      "source": "new"
+    },
+    {
+      "name": "trash",
+      "file": "icons/trash.svg",
+      "source": "new"
+    },
+    {
+      "name": "plus",
+      "file": "icons/plus.svg",
+      "source": "new"
+    },
+    {
+      "name": "minus",
+      "file": "icons/minus.svg",
+      "source": "new"
+    },
+    {
+      "name": "lan",
+      "file": "icons/lan.svg",
+      "source": "new"
+    },
+    {
+      "name": "paint",
+      "file": "icons/paint.svg",
+      "source": "new"
+    },
+    {
+      "name": "wheel",
+      "file": "icons/wheel.svg",
+      "source": "new"
+    },
+    {
+      "name": "stats",
+      "file": "icons/stats.svg",
+      "source": "new"
+    },
+    {
+      "name": "weight",
+      "file": "icons/weight.svg",
+      "source": "new"
+    },
+    {
+      "name": "info",
+      "file": "icons/info.svg",
+      "source": "new"
+    },
+    {
+      "name": "help",
+      "file": "icons/help.svg",
+      "source": "new"
+    },
+    {
+      "name": "lock",
+      "file": "icons/lock.svg",
+      "source": "new"
+    },
+    {
+      "name": "exit",
+      "file": "icons/exit.svg",
+      "source": "new"
+    },
+    {
+      "name": "loop",
+      "file": "icons/loop.svg",
+      "source": "new"
+    },
+    {
+      "name": "route",
+      "file": "icons/route.svg",
+      "source": "new"
+    },
+    {
+      "name": "lights",
+      "file": "icons/lights.svg",
+      "source": "new"
+    },
+    {
+      "name": "speaker",
+      "file": "icons/speaker.svg",
+      "source": "new"
+    },
+    {
+      "name": "mute",
+      "file": "icons/mute.svg",
+      "source": "new"
+    },
+    {
+      "name": "monitor",
+      "file": "icons/monitor.svg",
+      "source": "new"
+    },
+    {
+      "name": "new",
+      "file": "icons/new.svg",
+      "source": "new"
+    },
+    {
+      "name": "undo",
+      "file": "icons/undo.svg",
+      "source": "new"
+    },
+    {
+      "name": "redo",
+      "file": "icons/redo.svg",
+      "source": "new"
+    },
+    {
+      "name": "node-add",
+      "file": "icons/node-add.svg",
+      "source": "new"
+    },
+    {
+      "name": "node-remove",
+      "file": "icons/node-remove.svg",
+      "source": "new"
+    },
+    {
+      "name": "fit",
+      "file": "icons/fit.svg",
+      "source": "new"
+    },
+    {
+      "name": "pan",
+      "file": "icons/pan.svg",
+      "source": "new"
+    },
+    {
+      "name": "dawn",
+      "file": "icons/dawn.svg",
+      "source": "new"
+    },
+    {
+      "name": "day",
+      "file": "icons/day.svg",
+      "source": "new"
+    },
+    {
+      "name": "golden-hour",
+      "file": "icons/golden-hour.svg",
+      "source": "new"
+    },
+    {
+      "name": "night",
+      "file": "icons/night.svg",
+      "source": "new"
+    },
+    {
+      "name": "open",
+      "file": "icons/open.svg",
+      "source": "new"
+    },
+    {
+      "name": "save",
+      "file": "icons/save.svg",
+      "source": "new"
+    },
+    {
+      "name": "save-as",
+      "file": "icons/save-as.svg",
+      "source": "new"
+    },
+    {
+      "name": "generate",
+      "file": "icons/generate.svg",
+      "source": "new"
+    },
+    {
+      "name": "draw",
+      "file": "icons/draw.svg",
+      "source": "new"
+    },
+    {
+      "name": "erase",
+      "file": "icons/erase.svg",
+      "source": "new"
+    },
+    {
+      "name": "reverse",
+      "file": "icons/reverse.svg",
+      "source": "new"
+    },
+    {
+      "name": "auto-smooth",
+      "file": "icons/auto-smooth.svg",
+      "source": "new"
+    },
+    {
+      "name": "terrain",
+      "file": "icons/terrain.svg",
+      "source": "new"
+    },
+    {
+      "name": "tiles",
+      "file": "icons/tiles.svg",
+      "source": "new"
+    },
+    {
+      "name": "nodes",
+      "file": "icons/nodes.svg",
+      "source": "new"
+    },
+    {
+      "name": "skin",
+      "file": "icons/skin.svg",
+      "source": "new"
+    },
+    {
+      "name": "hair",
+      "file": "icons/hair.svg",
+      "source": "new"
+    },
+    {
+      "name": "shirt",
+      "file": "icons/shirt.svg",
+      "source": "new"
+    },
+    {
+      "name": "style",
+      "file": "icons/style.svg",
+      "source": "new"
+    },
+    {
+      "name": "visibility",
+      "file": "icons/visibility.svg",
+      "source": "new"
+    },
+    {
+      "name": "zoom-in",
+      "file": "icons/zoom-in.svg",
+      "source": "new"
+    },
+    {
+      "name": "zoom-out",
+      "file": "icons/zoom-out.svg",
+      "source": "new"
+    },
+    {
+      "name": "warning",
+      "file": "icons/warning.svg",
+      "source": "new"
+    },
+    {
+      "name": "filter",
+      "file": "icons/filter.svg",
+      "source": "new"
+    },
+    {
+      "name": "controller",
+      "file": "icons/controller.svg",
+      "source": "new"
+    },
+    {
+      "name": "rank",
+      "file": "icons/rank.svg",
+      "source": "new"
+    },
+    {
+      "name": "leader",
+      "file": "icons/leader.svg",
+      "source": "new"
+    },
+    {
+      "name": "ready",
+      "file": "icons/ready.svg",
+      "source": "new"
+    },
+    {
+      "name": "image",
+      "file": "icons/image.svg",
+      "source": "new"
+    },
+    {
+      "name": "folder",
+      "file": "icons/folder.svg",
+      "source": "new"
+    },
+    {
+      "name": "reset",
+      "file": "icons/reset.svg",
+      "source": "new"
+    },
+    {
+      "name": "copy",
+      "file": "icons/copy.svg",
+      "source": "new"
+    },
+    {
+      "name": "search",
+      "file": "icons/search.svg",
+      "source": "new"
+    },
+    {
+      "name": "grid",
+      "file": "icons/grid.svg",
+      "source": "new"
+    },
+    {
+      "name": "details",
+      "file": "icons/details.svg",
+      "source": "new"
+    },
+    {
+      "name": "map",
+      "file": "icons/map.svg",
+      "source": "new"
+    },
+    {
+      "name": "star-filled",
+      "file": "icons/star-filled.svg",
+      "source": "new"
+    }
+  ]
+}

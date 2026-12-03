@@ -1,0 +1,302 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1308" height="1702" viewBox="0 0 1308 1702"><rect width="100%" height="100%" fill="#10121b"/><g font-family="sans-serif"><text x="26" y="39" font-size="25" font-weight="bold" fill="#f1f2f5">NITRO WHEELZ / UI VECTOR LIBRARY</text><text x="26" y="66" font-size="14" fill="#a8b0bf">93 standalone SVGs • 24-unit grid • reference v1.0 • original approved menu/developer assets preserved</text><rect x="26" y="82" width="1256" height="2" fill="#a36cff"/><g transform="translate(24 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m2.5 9 9.5-5.4L21.5 9v11h-4V10.7h-11V20h-4zm4 4.8h11m-11 3.1h11m-11 3.1h11"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">garage</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(204 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 21 4.4-18m-.5 2.1c5.1-2.7 9.3 3 14.5.2l-2.3 10c-5.3 2.7-9.2-3-14.6-.2"/>
+  </g>
+  <path fill="#f8f9fc" d="M7 5.2c1.5-.7 2.7-.8 4.1-.5l-.8 3.3c-1.4-.2-2.7-.1-4.1.6zm7.6.8c1.2.6 2.4 1.1 3.7 1.2l-.8 3.3c-1.3-.1-2.5-.6-3.7-1.2zm-4.3 2c1.3.3 2.5.8 3.5 1.3l-.8 3.3c-1.1-.6-2.3-1-3.5-1.3zM6.2 8.6l-.8 3.3c1.4-.7 2.7-.9 4.1-.6l-.8 3.3c-1.3-.1-2.8.1-4.1.7zm11.3 1.9c1.2.1 2.2-.1 3.1-.6l-.8 3.3c-.9.5-2 .8-3.1.7zm-4.5 2.1c1.2.6 2.4 1.1 3.7 1.3l-.8 2.8c-1.2-.3-2.4-.7-3.6-1.3z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">start-flag</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(384 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12.00 4.00L13.15 2.07L15.00 2.46L15.26 4.70L17.66 6.34L19.84 5.79L20.87 7.38L19.47 9.14L20.00 12.00L21.93 13.15L21.54 15.00L19.30 15.26L17.66 17.66L18.21 19.84L16.62 20.87L14.86 19.47L12.00 20.00L10.85 21.93L9.00 21.54L8.74 19.30L6.34 17.66L4.16 18.21L3.13 16.62L4.53 14.86L4.00 12.00L2.07 10.85L2.46 9.00L4.70 8.74L6.34 6.34L5.79 4.16L7.38 3.13L9.14 4.53Z"/><circle cx="12" cy="12" r="3.6"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">settings</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(564 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9.8 4a4.3 4.3 0 0 0-5.2-1.5L7 4.9 6.5 7l-2.1.5L2 5.1a4.3 4.3 0 0 0 5.6 5.5l9.6 9.5a2 2 0 1 0 2.9-2.9l-9.6-9.6A4.3 4.3 0 0 0 9.8 4Z"/>
+    <path d="m14.3 9.5 2.1-2.1.7-2.3 3.3-2.3 1 1-2.3 3.3-2.3.7-2.1 2.1M8.5 13.6l-5.2 5.2a1.5 1.5 0 0 0 2.1 2.1l5.2-5.2"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">builder</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(744 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="8.5" cy="7.8" r="3.1"/><path d="M2.4 19v-1.2a6.1 5 0 0 1 12.2 0V19zm14.1-8.8a2.7 2.7 0 1 0-1.9-4.6m2.2 7.4c2.8.2 4.8 2.2 4.8 4.5V19h-4.2"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">multiplayer</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(924 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24"><path d="M21 7h6l8 29H13L21 7Z"/><path d="M19 17h10M16 27h16M9 36h30l3 5H6l3-5Z"/></svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">park</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(1104 108)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" d="M4.6 15.8h11.9c1.4 0 1.5-2.2.1-2.2H7.3C4.3 13.6 3 11.7 3 9.4c0-2.4 2-4.3 4.5-4.3h6.2c3-.1 3.7-2.2 5.7-1.4 2 .8 2.5 2.8 2.2 4.8-.3 1.3-1.8 1.6-2.7.8-.7-.6-.7-1.6-1.3-1.5-.8.3-1.7 1.1-3.6 1.1H7.3c-1 0-1 1.4 0 1.4h9.3c2.8 0 4.9 1.7 4.9 4.3 0 2.7-2 4.9-4.9 4.9H4.6a1.9 1.9 0 1 1 0-3.7Zm3.5.2v3.3m2.5-3.3v3.3"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">tracks</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(24 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f1f2f5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="26" height="26" rx="4.5"/>
+    <path d="M9.5 12.5l3.5 3.5-3.5 3.5M17.5 19.5h5"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">terminal</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(204 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5"/>
+    <path d="M3 12h5l2.2-4.5 2.9 9 2.7-6 1.1 1.5H21"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">diagnostics</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(384 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.5" y="3.5" width="19" height="14" rx="1.5"/>
+    <path d="M8 21h8m-4-3.5V21M4.5 13.5l5-5 4.2 4.3 2.1-2.1 3.7 3.9"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">graphics</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(564 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M11.8 3.2a4.1 4.1 0 0 0-5 5.8L2.7 13a1.9 1.9 0 0 0 2.7 2.7l4.1-4.1a4.1 4.1 0 0 0 5.8-5l-2.9 2.9L10 7.1z"/>
+    <path d="M11 16.3h3.2m3 0H22M11 20.5h6.2m3 0H22"/>
+    <rect x="14.2" y="15" width="3" height="2.6" rx=".5"/>
+    <rect x="17.2" y="19.2" width="3" height="2.6" rx=".5"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">tools</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(744 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <g fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m5 10 2.25-5h9.5L19 10m-14 0-2 2v6h18v-6l-2-2H5m-2 8v2h3v-2m12 0v2h3v-2"/>
+    <path d="M5.8 13.8h2.5m7.4 0h2.5m-8.4 1.8h4.4"/>
+  </g>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">vehicle</text><text x="86" y="91" text-anchor="middle" fill="#FFC542" font-size="10">PRESERVED</text></g>
+<g transform="translate(924 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M20 12H4m7-7-7 7 7 7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">back</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 220)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16m-7-7 7 7-7 7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">forward</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 9l7 7 7-7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">chevron-down</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">chevron-right</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="#f8f9fc" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 4.5 20 12 7 19.5z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">play</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M8 5v14M16 5v14"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">pause</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M20.5 9A9 9 0 1 0 21 14m-.5-10v5h-5"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">restart</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.4-5.5L16.8 3.1l4.1 4.1L9.5 18.6 4 20zm10.4-14.5 4.1 4.1"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">edit</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 332)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 5h9m-9 7h5m-5 7h7m1-4 6.5-6.5 3 3L15 18l-4 1z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">rename</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 5l14 14M19 5 5 19"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">close</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.5 5 5 10-11"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">check</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 2.7l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">star</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 7.5h4l1.7-2.8h6.6L17 7.5h4v12H3zM15.7 13.2a3.7 3.7 0 1 1-7.4 0 3.7 3.7 0 1 1 7.4 0z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">camera</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m13 2.5-9 11h7l-1 8 10-12h-7z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">bolt</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 16v-4l3-1.2 3-5.3h7l4 5.3 1 1.2v4M8 16h8M6 18.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm12 0a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8 10.8h10"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">car</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 444)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M6 15v-4l2.6-1 2.6-4.4h5.1l3 4.4L22 11v4m-11 0h6m-9 2.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zm11 0a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8zM2 6h5M1 10h3m-2 10c3 1 6 1 9 0"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">drift</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 4h10v5a5 5 0 0 1-10 0zm0 2H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 2v5m-5 2h10m-8-2h6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">trophy</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM9.5 2.5h5M12 2.5V5m0 4v4l3 1.5M18 5l2-2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">timer</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3.5 21v-1a8.5 8.5 0 0 1 17 0v1z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">user</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 6.5h17m-14 0 1 14h9l1-14M9 6.5V3.5h6v3m-5 3v7m4-7v7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">trash</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 4v16M4 12h16"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">plus</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 12h16"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">minus</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 556)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4v.2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">lan</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20.5c3.8 0 6-1.5 6-4 0-2-1.5-3.4-3.2-3.4-3.6 0-1.9 5.4-4.8 6.5.7.6 1.3.9 2 .9zM10 13.7l9-10 2 2-10 9"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">paint</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm0-5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v5m8.6 1.3-4.8 1.6m1.5 8.4-3-4m-7.6 4 3-4m-6.4-6 4.8 1.6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">wheel</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 20.5h17m-15-3V12m4.5 5.5V7m4.5 10.5v-7m4.5 7V3.5"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">stats</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M6.5 8.5h11l3 12h-17zM9 8.5v-2a3 3 0 0 1 6 0v2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">weight</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6m0-10v.2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">info</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm-3-12a3 3 0 1 1 4.6 2.5c-1.4.8-1.6 1.5-1.6 2.5m0 3v.2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">help</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 668)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 11h14v10H5zm3-0V7a4 4 0 0 1 8 0v4m-4 4v2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">lock</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M13 4h7v16h-7m-3-13-5 5 5 5m-5-5h11"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">exit</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 6h10a6 6 0 0 1 0 12H7A6 6 0 0 1 7 6z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">loop</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm14-8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM7 14.3l3-3.3h4l3-2.6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">route</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9.5 5.5a6.5 6.5 0 0 0 0 13zM13.5 7l7-2m-7 7h7m-7 5 7 2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">lights</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 9h4L13 5v14l-5.5-4h-4zM16 9a4.5 4.5 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">speaker</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 9h4L13 5v14l-5.5-4h-4zm12.5 0 5 6m0-6-5 6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">mute</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 780)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2.5 4h19v13.5h-19zM8 21h8m-4-3.5V21"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">monitor</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 3h9l5 5v13H5zm9 0v5h5m-7 3v7m-3.5-3.5h7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">new</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M9 4l-6 6 6 6m-5-6h9a7 7 0 0 1 7 7v2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">undo</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m15 4 6 6-6 6m5-6h-9a7 7 0 0 0-7 7v2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">redo</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v10M7 12h10"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">node-add</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM7 12h10"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">node-remove</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5m9-7v6m-3-3h6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">fit</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 892)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2.8 6-6 6-3 0-5-1.5-7-4l-2.5-3a1.7 1.7 0 0 1 2.5-2z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">pan</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 17h18m-16 4h14m-12-7a5 5 0 0 1 10 0M12 2v6m-3-3 3-3 3 3M3 9l2 2m16-2-2 2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">dawn</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-15v2.5m0 15V22M2 12h2.5m15 0H22M4.9 4.9l1.8 1.8m10.6 10.6 1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">day</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 17h20M5 21h14m-12-7a5 5 0 0 1 10 0M12 2v6m-3-3 3 3 3-3M3 9l2 2m16-2-2 2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">golden-hour</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A9 9 0 0 1 8.5 3.5 9 9 0 1 0 20.5 15.5zM17 3v6m-3-3h6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">night</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2.5 6h7l2 2h10l-3 12h-16zm0 3V5.5"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">open</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.5h13.5l3.5 3.5v13.5h-17zM7 3.5v6h8v-6M7 20.5v-7h10v7"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">save</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 1004)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.5h12l4 4v4M3.5 3.5v17h8m-4.5-17v6h7v-6M7 20.5v-7h5M17.5 13v8m-4-4h8"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">save-as</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16v12H4zm2-3v3m12-3v3M6 20h12M8 10h.1m7.9 4h.1M8 14h.1m7.9-4h.1"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">generate</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 20l1.8-6.1L17 2.7l4.3 4.3-11.2 11.2L4 20zm3-7 4 4m3-11 4 4"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">draw</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 14 12.7 4.3a2 2 0 0 1 2.8 0l4.2 4.2a2 2 0 0 1 0 2.8L11 20H8zM7.5 9.5l9 9M11 20h10"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">erase</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 8h18m-5-5 5 5-5 5M21 16H3m5-5-5 5 5 5"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">reverse</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 19c2-12 6-16 9-9s5 7 9-5M3 16v6m-3-3h6m15-17v6m-3-3h6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">auto-smooth</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2.5 19 9 7l3 5 3-6 6.5 13zM7 11l2 2 2-1m4-3 2 2 1.5-1"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">terrain</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 1116)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.5h17v17h-17zm0 8.5h17m-8.5-8.5v17M8 3.5v5h8v-5"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">tiles</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 17 9 6l11 4m-1 2-5 7M4 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm5-11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm11 4a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm-6 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">nodes</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM8 10h.1m7.9 0h.1M8 15q4 3 8 0"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">skin</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 13V9a8 8 0 0 1 16 0v4M4 10c4 1 8-3 9-5 1 4 4 5 7 5M6 14v3a6 6 0 0 0 12 0v-3"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">hair</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m8 3-5 3.5-1 5 5 1v8.5h10v-8.5l5-1-1-5L16 3a4 4 0 0 1-8 0z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">shirt</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l-2 5h-8zM3 10h18m-15 0v4a6 6 0 0 0 12 0v-4m-8 8 2 3 2-3"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">style</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M2 12q10-14 20 0Q12 26 2 12zm10 4a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">visibility</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 1228)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zm5.3-2.2L21 21M10.5 6.5v8m-4-4h8"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">zoom-in</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zm5.3-2.2L21 21m-14.5-10.5h8"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">zoom-out</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 3 22 20H2zM12 9v5m0 3v.2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">warning</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4h18l-7 9v6l-4 2v-8z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">filter</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M7 6h10c3 0 4 2.5 4.5 5l.5 5c.2 2-2 3-3.5 1.5l-3-3h-7l-3 3C4 19 1.8 18 2 16l.5-5C3 8.5 4 6 7 6zm0 3v6m-3-3h6m7-2h.1m2 3h.1"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">controller</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 20v-6h6v6m0 0V8h6v12m0 0V3.5h6V20M3 20h18"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">rank</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m3 6 4.5 5 4.5-7 4.5 7L21 6l-2 12H5zM5 21h14"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">leader</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 1340)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zm-4-9 3 3 6-6"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">ready</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 4h18v16H3zm1 12 5-5 4 4 3-3 5 5M16 8h.2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">image</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3 6h7l2 2h9v12H3z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">folder</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(384 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M5 8a8 8 0 1 1-1 7M3 3v6h6M12 8v5l3 2"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">reset</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(564 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M8 3h12v13H8zM4 8v13h12"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">copy</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(744 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16zm5.6-2.4L22 22"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">search</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(924 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M3.5 3.5h7v7h-7zm10 0h7v7h-7zm-10 10h7v7h-7zm10 0h7v7h-7z"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">grid</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(1104 1452)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-6 3v4"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">details</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(24 1564)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24">
+  <path fill="none" stroke="#f8f9fc" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/>
+</svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">map</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g>
+<g transform="translate(204 1564)"><rect x="2" y="2" width="168" height="102" rx="10" fill="#20242e" stroke="#3a4050"/><svg x="66" y="12" width="42" height="42" viewBox="0 0 24 24"><path fill="#f8f9fc" d="M12 2.7l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg><text x="86" y="73" text-anchor="middle" fill="#f1f2f5" font-size="13" font-weight="600">star-filled</text><text x="86" y="91" text-anchor="middle" fill="#8b94a7" font-size="10">NEW VECTOR</text></g></g></svg>
