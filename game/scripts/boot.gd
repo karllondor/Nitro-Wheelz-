@@ -1246,6 +1246,10 @@ static func _track_info(path: String) -> Dictionary:
     return {"id": "", "name": "TRACK UNAVAILABLE", "path": path}
 
 func _pick_track(path: String) -> void:
+    if STORE.owned_path(path):
+        var raw := STORE.read(path)
+        if not raw.is_empty():
+            PREVIEWS.enqueue(path, raw)
     ProjectSettings.set_setting("nitro/selected_track",path)
     PROFILE.set_last_track(path)
     _after_track_pick()

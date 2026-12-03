@@ -1,5 +1,5 @@
 extends Node
-## One offscreen still at a time, queued by a committed Track Store write.
+## One offscreen still at a time, queued by a committed write or an explicit track selection.
 ## List consumers only read existing files. The route overlay remains available on a cache miss.
 
 const TRACK = preload("res://scripts/world/drift_track.gd")
@@ -96,7 +96,8 @@ func _drain() -> void:
         # Let the save dialog close and avoid a render during Track Select.
         await get_tree().create_timer(0.35).timeout
         var current := get_tree().current_scene
-        if current != null and current.scene_file_path in ["res://scenes/boot.tscn", "res://scenes/race.tscn"]:
+        if current != null and (current.scene_file_path == "res://scenes/race.tscn" or
+                (current.scene_file_path == "res://scenes/boot.tscn" and current.get("page_name") in ["drive", "track_trash"])):
             await get_tree().create_timer(1.0).timeout
             continue
         var path: String = jobs.keys().front()
