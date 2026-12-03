@@ -40,6 +40,8 @@ upgrade_dir="$out/upgrade-fixtures"
 upgrade_files=(nitro_track_qa_upgrade.json nitro_local_runs.json)
 if [[ "$case_name" == uxrescue && -n "${NITRO_PREV_DIR:-}" ]]; then
     source tools/channels.env
+    current_sha=$(cut -d ' ' -f1 "$apk.sha256")
+    printf '%s  %s\n' "$current_sha" "$apk" | sha256sum -c -
     upgrade_files+=(nitro_driver.cfg nitro_garage.cfg nitro_settings.cfg nitro_park.cfg)
 fi
 
