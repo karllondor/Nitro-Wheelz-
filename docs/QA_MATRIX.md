@@ -10,6 +10,10 @@ Source PR evidence covers the editor layouts, menu car rotation and two-peer Rea
 | Desktop 1920 × 1080, 2560 × 1440, 3440 × 1440, 3840 × 2160 | **PASS** on native Linux with software GL |
 | Portrait 720 × 1280, 1080 × 1920, 1080 × 2400, 1440 × 3200 | **PASS** in simulated portrait with software GL |
 | HUD clipping and scoring-colour negative controls | **PASS**, injected failures rejected |
+| Exact unified PR head and protected assets, Godot full regression, QA identity, Linux/Windows exports and Linux runtime | **PASS** on GitHub Actions |
+| Signed QA APK Android 15 and 16 in-place upgrade, normal boot, track, records/stars, profile, cosmetics, settings and Park data | **PASS** for both emulators |
+| Original Android debug UI jobs and first Home BACK exit prompt | **FAIL**, documented in the integration handoff |
+| Physical Android, hardware GPU, Windows runtime, physical gamepad and two-device LAN | **NOT RUN** |
 
 [Capture matrix and touch geometry](dev/handoffs/evidence/task04-unified/README.md)
 

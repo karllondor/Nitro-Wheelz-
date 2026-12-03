@@ -1,6 +1,6 @@
 # v0.1.65 unified QA integration
 
-The integration combines Tasks 01–03 and B/C from the verified v0.1.64 QA base. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md)
+The QA merge combines Tasks 01–03 and B/C at `ce52eaf731a85e5511ee482bdd9322af03cee2d7`. The signed APK passed the two emulator upgrades and save checks. Home system BACK and physical owner acceptance remain open. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md) · [Download signed v0.1.65 QA APK](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47006480458/artifacts/15673270675)
 
 [Main UI](docs/dev/handoffs/issue-91-20261202-claude-ui-v2-task-01-owner-polish.md) · [Creative Tools](docs/dev/handoffs/issue-96-20261202-codex-ui-v2-task-02.md) · [HUD](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md) · [LAB and hardware](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow and lighting](docs/dev/handoffs/v0165-task-c.md)
 
