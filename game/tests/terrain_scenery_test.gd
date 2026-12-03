@@ -116,8 +116,8 @@ func _run() -> void:
             if spans.is_empty():
                 _fail("%s: classified bridge lacks a structural caster" % a)
                 return
-            for span in spans:
-                if span.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED or span.get_aabb().size.y <= 0:
+            for bridge_mesh in spans:
+                if bridge_mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED or bridge_mesh.get_aabb().size.y <= 0:
                     _fail("%s: bridge geometry must cast from both faces" % a)
                     return
         var verts: Array[int] = []
