@@ -1,4 +1,4 @@
-name: Task 04 signed QA upgrade and Android UI verification
+name: Task 04 Android BACK evidence review
 on:
   push:
     branches: [integration/v0165-unified-qa]
@@ -7,82 +7,34 @@ permissions:
   contents: read
   actions: read
 jobs:
-  upgrade:
-    name: Android API ${{ matrix.api }} signed upgrade verification
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - api: 35
-            nav: buttons
-          - api: 36
-            nav: gesture
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Recover the original v0.1.65 signed QA APK
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 47006480458
-          name: Nitro-Wheelz-QA_v0.1.65_code65_ce52eaf731a85e5511ee482bdd9322af03cee2d7-Android
-          path: builds/android
-      - name: Recover the verified v0.1.64 QA baseline
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ github.token }}
-          run-id: 46722461011
-          name: Nitro-Wheelz-QA_v0.1.64_code64_49a888eaec43a7689fd55853491ec5d61917da88-Android
-          path: builds/android-prev
-      - name: Verify the release payload before installing it
-        run: |
-          set -euo pipefail
-          source tools/channels.env
-          apk=(builds/android/*.apk)
-          test "${#apk[@]}" -eq 1
-          printf '%s  %s\n' 3d3ae4c97782ae0a5e0042f7243e95dc31aae65a2969614a978b5f5ea8390ca4 "${apk[0]}" | sha256sum -c -
-          python3 tools/apk_identity.py "${apk[0]}" --expect-package "$QA_PACKAGE" --expect-cert "$SIGNING_CERT_SHA256" --min-version-code 65
-          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)"
-          "$signer" verify --verbose --print-certs "${apk[0]}"
-      - name: Enable emulator acceleration
-        run: |
-          sudo chmod 666 /dev/kvm
-          sudo apt-get install -y python3-pil tesseract-ocr
-      - uses: reactivecircus/android-emulator-runner@v2
-        env:
-          NITRO_PKG: com.karllondor.nitrowheelz.review.pr45
-          NITRO_SMOKE: upgrade
-          NITRO_NAV: ${{ matrix.nav }}
-          NITRO_PREV_DIR: builds/android-prev
-          NITRO_PREV_SHA: 26e69b510c46d5d834b4a3080f2ca93b7f90166043190ef31c74a21fcd8ddb2c
-          NITRO_PREV_VERSION: v0.1.64
-        with:
-          api-level: ${{ matrix.api }}
-          arch: x86_64
-          target: google_apis
-          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
-          script: >-
-            bash -x tools/android_three_circuits_smoke.sh &&
-            /usr/bin/python3 tools/task04_android_menu_probe.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: Task04-upgrade-and-normal-boot-api${{ matrix.api }}
-          path: builds/uxrescue-android/
-
-  diagnose-ux-fixture:
-    name: Read original Android UI fixture logs
+  back-evidence:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 47006480458
-          pattern: QA-device-evidence-api*
-          path: initial-evidence
-      - name: Summarize the app-side smoke fixture
+          run-id: 47008809749
+          pattern: Task04-upgrade-and-normal-boot-api*
+          path: recorded
+      - name: Inspect the final views and any application diagnostics
         run: |
-          find initial-evidence -name godot.log -print -exec grep -Ein 'SCRIPT ERROR|NITRO_BACK|failed|PASS:|FAIL:|GESTURE BACK|android_ux_checks' {} \;
+          set -euo pipefail
+          for path in recorded/*; do
+            echo "$path"
+            cat "$path/upgrade-verdict.txt"
+            tesseract "$path/normal-home-single-back.png" stdout --psm 11 2>/dev/null
+            grep -Ei 'SCRIPT ERROR|NITRO_BACK|failed' "$path/godot.log" || true
+          done
+          /usr/bin/python3 - <<'PY'
+          import base64
+          import io
+          from pathlib import Path
+          from PIL import Image
+
+          for path in sorted(Path("recorded").glob("*/normal-home-single-back.png")):
+              result = io.BytesIO()
+              with Image.open(path) as image:
+                  image.thumbnail((240, 425))
+                  image.convert("RGB").save(result, "JPEG", quality=57)
+              print("TASK04_FRAME", path.parent.name, base64.b64encode(result.getvalue()).decode())
+          PY
