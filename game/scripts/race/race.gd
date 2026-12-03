@@ -1199,6 +1199,7 @@ func _reset_run() -> void:
     if hud != null:
         hud.visible = true
     if touch != null:
+        touch.release_all()
         touch.visible = HUD_STYLE.platform_profile() == "mobile"
         touch.set_process_input(true)
     if desktop_actions != null:
@@ -1210,7 +1211,6 @@ func _reset_run() -> void:
         park.restart()
     if net != null:
         net.on_restart()
-        touch.release_all()
         road_y = track.road_height_at(model.position)
         car_y = road_y
     if sfx != null:

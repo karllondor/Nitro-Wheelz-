@@ -141,6 +141,8 @@ func _input(event: InputEvent) -> void:
             return
         if touch.pressed:
             var zone: String = _zone_at(touch.position)
+            # Pause and restart can synchronously clear the touch layer.
+            contacts[touch.index] = {"zone":zone,"pos":touch.position}
             if zone == "camera":
                 camera_requested.emit()
             elif zone == "pause":
@@ -149,7 +151,6 @@ func _input(event: InputEvent) -> void:
                 restart_requested.emit()
             elif zone == "menu":
                 menu_requested.emit()
-            contacts[touch.index] = {"zone":zone,"pos":touch.position}
         else:
             contacts.erase(touch.index)
         _recompute()

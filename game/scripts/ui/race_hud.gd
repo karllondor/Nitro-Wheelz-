@@ -78,8 +78,8 @@ var _map_face: MapFace
 var _map_progress := -INF
 var _vehicle: NitroDriveModel
 var _engine: NitroEngineSynth
-## Temporary owner-review alternative. The normal launch uses the analog dial.
-var _digital_portrait := OS.get_cmdline_user_args().has("--digital-meter")
+## The portrait Android build uses the digital strip. The flag also exercises it in desktop QA.
+var _digital_portrait := OS.has_feature("android") or OS.get_cmdline_user_args().has("--digital-meter")
 var _cum: PackedFloat32Array = PackedFloat32Array()
 var _cum_points: int = -1
 var _cum_closed: bool = true
