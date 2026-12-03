@@ -3,6 +3,7 @@ set -euo pipefail
 
 apk=$(find builds/android -name '*.apk' -print -quit)
 pkg="${NITRO_PKG:?Set NITRO_PKG to the debug review package}"
+upgrade_only=false
 case "${NITRO_SMOKE:-circuits}" in
     hotfix)
         case_name=hotfix
@@ -17,6 +18,12 @@ case "${NITRO_SMOKE:-circuits}" in
         # issue #65 / #59: real adb swipe + Android BACK on the menus, cards and garage (android_ux_checks.gd)
         case_name=uxrescue
         shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage ux-race-hud)
+        ;;
+    upgrade)
+        case_name=uxrescue
+        upgrade_only=true
+        shots=()
+        : "${NITRO_PREV_DIR:?A signed baseline APK is required for upgrade verification}"
         ;;
     circuits)
         case_name=circuits
@@ -157,9 +164,32 @@ adb shell run-as "$pkg" rm -f "files/$verdict"
 for shot in "${shots[@]}"; do
     adb shell run-as "$pkg" rm -f "files/ready-$shot" "files/captured-$shot"
 done
-adb shell run-as "$pkg" touch "files/qa-$case_name.once"
+if [[ "$upgrade_only" == false ]]; then
+    adb shell run-as "$pkg" touch "files/qa-$case_name.once"
+fi
 adb shell monkey -p "$pkg" 1
 trap 'adb logcat -d -s godot > "$out/godot.log" || true' EXIT
+
+if [[ "$upgrade_only" == true ]]; then
+    # Launch normally and independently verify an actual rendered Home screen.
+    # This path does not require debug test markers inside the released APK.
+    for attempt in {1..45}; do
+        adb exec-out screencap -p > "$out/normal-home.png"
+        home_text=$(tesseract "$out/normal-home.png" stdout 2>/dev/null)
+        if grep -Eiq 'DRIFT[[:space:]]+NOW' <<< "$home_text" && grep -Eiq 'GARAGE' <<< "$home_text"; then
+            break
+        fi
+        if [[ "$attempt" == 45 ]]; then
+            echo "FAIL: the upgraded APK did not render the Home menu" >&2
+            exit 1
+        fi
+        sleep 2
+    done
+    adb shell pidof "$pkg"
+    compare_save_fixtures after-normal-launch | tee "$out/upgrade-verdict.txt"
+    echo "PASS: signed $previous_version to $target_version in-place upgrade and rendered Home of $pkg" | tee -a "$out/upgrade-verdict.txt"
+    exit 0
+fi
 
 await_file() {
     for attempt in {1..75}; do

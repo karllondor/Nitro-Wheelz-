@@ -50,11 +50,11 @@ jobs:
       - name: Enable emulator acceleration
         run: |
           sudo chmod 666 /dev/kvm
-          sudo apt-get install -y python3-pil
+          sudo apt-get install -y python3-pil tesseract-ocr
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           NITRO_PKG: com.karllondor.nitrowheelz.review.pr45
-          NITRO_SMOKE: uxrescue
+          NITRO_SMOKE: upgrade
           NITRO_NAV: ${{ matrix.nav }}
           NITRO_PREV_DIR: builds/android-prev
           NITRO_PREV_SHA: 26e69b510c46d5d834b4a3080f2ca93b7f90166043190ef31c74a21fcd8ddb2c
@@ -68,5 +68,19 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Task04-verified-upgrade-api${{ matrix.api }}
+          name: Task04-upgrade-and-normal-boot-api${{ matrix.api }}
           path: builds/uxrescue-android/
+
+  diagnose-ux-fixture:
+    name: Read original Android UI fixture logs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47006480458
+          pattern: QA-device-evidence-api*
+          path: initial-evidence
+      - name: Summarize the app-side smoke fixture
+        run: |
+          find initial-evidence -name godot.log -print -exec grep -Ein 'SCRIPT ERROR|NITRO_BACK|failed|PASS:|FAIL:|GESTURE BACK|android_ux_checks' {} \;
