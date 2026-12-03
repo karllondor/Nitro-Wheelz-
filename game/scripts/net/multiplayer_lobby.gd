@@ -54,13 +54,13 @@ func _ready() -> void:
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
     margin.add_theme_constant_override("margin_right",roundi(float(L.margin_r)))
-    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t)))
+    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t) if compact else L.safe.y + 6.0 * ui_unit))
     margin.add_theme_constant_override("margin_bottom",roundi(float(L.margin_b)))
     add_child(margin)
     var frame := UI.vbox(14.0*ui_unit,"Lobby frame")
     margin.add_child(frame)
     # no profile chip here: leaving the lobby from the header would drop a live session
-    frame.add_child(UI.top_bar(L,Callable(),"LOCAL MULTIPLAYER  •  LAN / 2 PLAYERS" if compact else "",false))
+
     var scroll: ScrollContainer = load("res://scripts/ui/touch_scroll.gd").new()
     scroll.name = "Lobby scroll"
     scroll.set("unit",ui_unit)
@@ -80,7 +80,7 @@ func _ready() -> void:
     center.add_child(column)
     page = VBoxContainer.new()
     page.name = "Lobby page"
-    page.add_theme_constant_override("separation",int((12 if compact else 16)*ui_unit))
+    page.add_theme_constant_override("separation",int((12 if compact else 8)*ui_unit))
     column.add_child(page)
     status = Label.new()
     status.name = "Status"
@@ -468,7 +468,10 @@ func _lobby_page() -> void:
     _title("PARK FREE ROAM" if session.is_park() else "READY ROOM")
     var u: float = ui_unit
     var other_name: String = str(session.other.get("name","PLAYER"))
-    var roster: BoxContainer = UI.hbox(14.0*u,"Roster") if compact else UI.vbox(12.0*u,"Roster")
+    var roster := GridContainer.new()
+    roster.name = "Roster"
+    roster.add_theme_constant_override("h_separation", roundi(12 * u))
+    roster.add_theme_constant_override("v_separation", roundi(8 * u))
     page.add_child(roster)
     _player_card("YOU  •  %s" % ("HOST" if session.is_host else "GUEST"),str(session.me["name"]),str(session.me["car"]),bool(session.me["ready"]),roster)
     _player_card("OTHER PLAYER  •  %s" % ("GUEST" if session.is_host else "HOST"),other_name,str(session.other.get("car","red")),bool(session.other.get("ready",false)),roster)
@@ -484,11 +487,11 @@ func _lobby_page() -> void:
     selector.v2 = true
     sb.add_child(UI.label("TIME OF DAY","NWCaps"))
     sb.add_child(selector)
-    selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), u*(1.0 if compact else 1.5), true)
+    selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), u*(1.0 if compact else 1.15), true)
     var fp_ok: bool = bool(session.other.get("fp_ok",false)) if session.is_host else true
     if session.is_host and not fp_ok:
         _label("THE OTHER PHONE HAS NOT CONFIRMED THIS TRACK YET",15,Color(1.0,0.78,0.4))
-    var actions: BoxContainer = UI.hbox(12.0*u,"Lobby actions") if compact else UI.vbox(12.0*u,"Lobby actions")
+    var actions: BoxContainer = UI.hbox(8.0*u,"Lobby actions")
     page.add_child(actions)
     var ready_caption: String = "NOT READY" if bool(session.me["ready"]) else "READY"
     var rb: Button = _big(ready_caption,ready_toggle,not bool(session.me["ready"]))
@@ -511,9 +514,22 @@ func _lobby_page() -> void:
     leave.theme_type_variation = "NWDanger"
     _move(leave,actions)
     for c in actions.get_children():
+        (c as Control).custom_minimum_size = Vector2(0, 60 * u)
         (c as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
     ping_label = _label("",14,STYLE.DIM)
     ping_label.name = "Connection"
+
+func _fit_roster(roster: GridContainer) -> void:
+    if not is_instance_valid(roster) or not roster.is_inside_tree():
+        return
+    var count := roster.get_child_count()
+    if compact:
+        roster.columns = clampi(count, 1, 4)
+    else:
+        roster.columns = 1 if count <= 2 and L.size.y / ui_unit >= 1160 else 2
+    var normal_height := 100.0 if compact else clampf(L.size.y / ui_unit * 0.115, 88.0, 180.0)
+    for art: TextureRect in roster.find_children("Player car", "TextureRect", true, false):
+        art.custom_minimum_size.y = (normal_height if count <= 2 else normal_height * 0.55) * ui_unit
 
 func _move(c: Control, parent: Node) -> void:
     c.get_parent().remove_child(c)
@@ -521,17 +537,17 @@ func _move(c: Control, parent: Node) -> void:
 
 func _player_card(role: String, who: String, car: String, ready: bool, parent: Node = null) -> void:
     var u: float = ui_unit
-    var panel: PanelContainer = UI.card("",L,"","NWCardSelected" if ready else "NWCard","Player "+who)
+    var panel: PanelContainer = UI.card("",L,"","NWCard","Player "+who)
     panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     (parent if parent != null else page).add_child(panel)
     var box: VBoxContainer = UI.body(panel)
-    var a := UI.label(role,"NWCaps")
+    var a := UI.label(role,"NWCaps",true)
     box.add_child(a)
     var art := TextureRect.new()
     art.texture = DATA.car_thumb(CARS.valid(car))
     art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    art.custom_minimum_size.y = (120.0 if compact else 170.0)*u
+    art.name = "Player car"
     art.mouse_filter = Control.MOUSE_FILTER_IGNORE
     box.add_child(art)
     var b := UI.label("%s  •  %s" % [who,car_text(car)],"NWData",true)
@@ -539,6 +555,8 @@ func _player_card(role: String, who: String, car: String, ready: bool, parent: N
     var c := UI.label("READY" if ready else "NOT READY","NWCaps")
     c.add_theme_color_override("font_color",T.SUCCESS if ready else T.DISABLED)
     box.add_child(c)
+    if parent is GridContainer:
+        _fit_roster(parent)
 
 ## Host: TRACK < name >; the joiner only reads it (the host decides, both must press READY again after a change).
 func _track_row() -> void:
@@ -555,15 +573,17 @@ func _track_row() -> void:
         row.add_theme_constant_override("separation",int(10*ui_unit))
         page.add_child(row)
         var prev: Button = _small("<",func(): cycle_track(-1),row)
+        prev.custom_minimum_size = Vector2(66, 54) * ui_unit
         prev.name = "TRACK PREVIOUS"
         var l := Label.new()
         l.text = "TRACK: "+name_text
         l.name = "Track name"
-        l.theme_type_variation = "NWData"
+        l.theme_type_variation = "NWBody"
         l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
         row.add_child(l)
         var nxt: Button = _small(">",func(): cycle_track(1),row)
+        nxt.custom_minimum_size = prev.custom_minimum_size
         nxt.name = "TRACK NEXT"
     else:
         var l2 := _label("TRACK: "+name_text,22,STYLE.WHITE,true)

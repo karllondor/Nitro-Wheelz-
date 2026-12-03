@@ -23,19 +23,25 @@ const ACTION := Color("#FF8200")
 const ACTION_FILL := Color("#63300C")
 const ACTION_HOT := Color("#FFA640")
 const REWARD := Color("#FFC542")
-const TEXT := Color("#F8F9FC")
+const TEXT := Color("#F1F2F5")
 const MUTED := Color("#C0C6D2")
-const DISABLED := Color("#9299AB")
+const DISABLED := Color("#686D79")
 const DANGER := Color("#E95555")
 const SUCCESS := Color("#4FD18B")
 const BORDER := Color("#535968")
 ## Interaction states (DESIGN_TOKENS.json "states").
 const FACE := Color("#222633")
 const EDGE := Color("#606879")
-const DISABLED_FILL := Color("#191C25")
+const DISABLED_FILL := Color("#1B1E27")
 const DISABLED_EDGE := Color("#343846")
-## Focus is white and independent of selection (orange): a focused selected tile shows both.
-const FOCUS := TEXT
+const SELECTION := REWARD
+const FOCUS := SELECTION
+const BUTTON_FOCUS := SELECTION
+const SELECTED_TEXT := SELECTION
+const PRESSED_TEXT := SELECTION
+const BUTTON_OPACITY: float = 0.80
+const SELECTED_EDGE := Color("#30170F")
+const SELECTED_ACCENT := Color("#A85D32")
 
 # ---------------------------------------------------------------- type (design units)
 const TITLE: float = 36.0
@@ -56,8 +62,8 @@ const FOCUS_W: float = 3.0
 ## replaced skewed StyleBoxFlat buttons (drawn outside their rect, clipped by scroll areas) with NWSlantBox.
 const SKEW: float = 0.16
 ## Owner polish 2026-12-01 — stronger lean, drawn inside the rect (NWSlantBox): horizontal run per px of face height.
-const LEAN: float = 0.30
-const LEAN_NAV: float = 0.36
+const LEAN: float = 0.11
+const LEAN_NAV: float = 0.14
 const LEAN_CARD: float = 0.14
 ## Upper bound of the lean run (design units) so tall tiles keep the angle without losing width.
 const LEAN_MAX: float = 40.0
@@ -66,21 +72,18 @@ const LEAN_MAX_CARD: float = 22.0
 const INSET: float = 4.0
 const INSET_GLOW: float = 8.0
 const GLOW: float = 7.0
-## Approved primary (owner 2026-12-01): dark orange automotive gradient around #B34D00, bright #FF8200 edge, restrained
-## glow, Ice White caption. Every stop keeps >= 4.5:1 with TEXT (ui_v2_polish_test checks each state).
-const PRIMARY_TOP := Color("#B65000")
-const PRIMARY_MID := Color("#A84800")
-const PRIMARY_BOTTOM := Color("#7E3500")
-const PRIMARY_HOVER_TOP := Color("#B85000")
-const PRIMARY_HOVER_MID := Color("#B04B00")
-const PRIMARY_HOVER_BOTTOM := Color("#883A00")
-const PRIMARY_PRESSED_TOP := Color("#8F3D00")
-const PRIMARY_PRESSED_MID := Color("#7E3500")
-const PRIMARY_PRESSED_BOTTOM := Color("#642A00")
-## Selected (orange selection, not an action): deep burnt orange with the bright edge.
-const SELECTED_TOP := Color("#7A3A12")
-const SELECTED_MID := Color("#6E3410")
-const SELECTED_BOTTOM := Color("#5A2A0A")
+const PRIMARY_TOP := Color("#844C27")
+const PRIMARY_MID := Color("#513C2B")
+const PRIMARY_BOTTOM := Color("#60351C")
+const PRIMARY_HOVER_TOP := Color("#87421B")
+const PRIMARY_HOVER_MID := Color("#783718")
+const PRIMARY_HOVER_BOTTOM := Color("#60290F")
+const PRIMARY_PRESSED_TOP := Color("#6A2E12")
+const PRIMARY_PRESSED_MID := Color("#57240E")
+const PRIMARY_PRESSED_BOTTOM := Color("#46200C")
+const SELECTED_TOP := Color("#55463A")
+const SELECTED_MID := Color("#513C2B")
+const SELECTED_BOTTOM := Color("#392D27")
 ## Desktop rows 36-44 design units; mobile >= 48 dp. On a 411 dp-wide phone 48 dp = 84 design units of the 720 frame;
 ## every mobile hit target uses at least MOBILE_TARGET (88).
 const DESKTOP_ROW: float = 44.0
@@ -92,7 +95,6 @@ const TRANSITION_MS: float = 170.0
 
 const FONT_BOLD = preload("res://assets/fonts/Exo2-ExtraBoldItalic.woff2")
 const FONT_SEMI = preload("res://assets/fonts/Exo2-SemiBoldItalic.woff2")
-const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 
 ## Tests and screenshot tools force a layout ("desktop" | "mobile"); the game never sets it.
 static var mode_override: String = ""
@@ -145,12 +147,17 @@ static func _safe_insets(vp: Viewport, u: float) -> Vector4:
         return simulated_insets * u
     if vp == null or DisplayServer.get_name() == "headless" or not OS.has_feature("mobile"):
         return Vector4.ZERO
-    var screen: Vector2i = DisplayServer.screen_get_size()
-    var sa: Rect2i = DisplayServer.get_display_safe_area()
-    if screen.x <= 0 or sa.size.x <= 0:
+    # The OS can already exclude status/navigation bars from the game window.
+    # Convert the display safe rectangle into this viewport before taking insets.
+    var display_safe := Rect2(DisplayServer.get_display_safe_area())
+    var window_rect := vp.get_visible_rect()
+    if not display_safe.has_area():
         return Vector4.ZERO
-    var z: float = _stretch(vp)
-    return Vector4(float(sa.position.x), float(sa.position.y), float(screen.x - sa.end.x), float(screen.y - sa.end.y)) / z
+    var usable := (vp.get_screen_transform().affine_inverse() * display_safe).intersection(window_rect)
+    if not usable.has_area():
+        return Vector4.ZERO
+    return Vector4(usable.position.x - window_rect.position.x, usable.position.y - window_rect.position.y,
+        window_rect.end.x - usable.end.x, window_rect.end.y - usable.end.y)
 
 static func space(i: int, u: float) -> float:
     return SPACE[clampi(i, 0, SPACE.size() - 1)] * u

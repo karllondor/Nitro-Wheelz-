@@ -107,9 +107,9 @@ func _run() -> void:
         _fail("the node editor lost the surface / event of the circuit")
         return
     if editor.get("terrain_field") == null or not bool(editor.get("ready_to_play")):
-        _fail("the Club ROAD circuit must open valid with its landscape: "+str(editor.get("message_label").text))
+        _fail("the Club ROAD circuit must open valid with its landscape: "+str(editor.get("message_label").tooltip_text))
         return
-    var status: String = str(editor.get("message_label").text)
+    var status: String = str(editor.get("message_label").tooltip_text)
     if not status.contains("CLUB EVENT • ROAD") or not status.contains("TERRAIN OK"):
         _fail("the status must show the event and the surface: "+status)
         return
@@ -145,7 +145,7 @@ func _run() -> void:
         _fail("no small shaping move keeps the Club ROAD circuit valid")
         return
     if not bool(editor.call("_persist_track","QA Club Road Shaped")):
-        _fail("SAVE AS failed: "+str(editor.get("message_label").text))
+        _fail("SAVE AS failed: "+str(editor.get("message_label").tooltip_text))
         return
     var shaped_path: String = str(editor.get("last_saved_path"))
     var shaped: Dictionary = _read(shaped_path)

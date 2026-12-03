@@ -218,6 +218,7 @@ func _checks() -> String:
     # ---- garage
     var garage: Control = (load("res://scenes/garage.tscn") as PackedScene).instantiate()
     garage.set("navigate_enabled",false)
+    ProjectSettings.set_setting("nitro/garage_return","setup")
     root.add_child(garage)
     await process_frame
     var tb: Button = garage.find_child("Garage track",true,false) as Button
@@ -231,8 +232,20 @@ func _checks() -> String:
     (garage.find_child("Garage back",true,false) as Button).pressed.emit()
     if str(ProjectSettings.get_setting("nitro/boot_page","")) != "setup":
         return "Garage BACK must return to where it was opened from"
-    (garage.find_child("Garage drive",true,false) as Button).pressed.emit()
-    if not str(garage.get("last_scene")).ends_with("race.tscn"):
+    var choice := garage.find_child("Garage drive",true,false) as Button
+    ProjectSettings.set_setting("nitro/garage_return","setup")
+    choice.pressed.emit()
+    if choice.text != "SELECT" or str(ProjectSettings.get_setting("nitro/boot_page","")) != "setup":
+        return "Garage SELECT must return to Freestyle"
+    garage.queue_free()
+    await process_frame
+    garage = (load("res://scenes/garage.tscn") as PackedScene).instantiate()
+    garage.set("navigate_enabled",false)
+    root.add_child(garage)
+    await process_frame
+    choice = garage.find_child("Garage drive",true,false) as Button
+    choice.pressed.emit()
+    if choice.text != "DRIFT" or not str(garage.get("last_scene")).ends_with("race.tscn"):
         return "Garage DRIVE must start the race on the selected track"
     garage.queue_free()
     await process_frame

@@ -47,18 +47,19 @@ func _over_carbon(c: Color) -> Color:
 
 func _recipes() -> String:
     for state in ["normal","hover","pressed"]:
-        for kind in ["primary","selected","plain","nav"]:
+        for kind in ["primary","selected","card_on","plain","nav"]:
             var r: Dictionary = THEME_V2.recipe(kind,state)
             for stop in ["top","mid","bottom"]:
-                var c: Color = _over_carbon(r[stop])
+                var fill: Color = r[stop]
+                if not is_equal_approx(fill.a, T.BUTTON_OPACITY):
+                    return "%s %s %s must have 80%% face opacity" % [kind,state,stop]
+                var c: Color = _over_carbon(fill)
                 var ratio: float = T.contrast(T.TEXT,c)
                 if ratio < 4.5:
                     return "%s %s %s stop %s gives %.2f:1 with Ice White (needs 4.5)" % [kind,state,stop,c.to_html(false),ratio]
-    var p: Dictionary = THEME_V2.recipe("primary","normal")
-    if Color(p.mid).to_html(false).substr(0,2) < "9a" or absf(Color(p.mid).h-Color("#B34D00").h) > 0.03:
-        return "primary fill must stay a dark orange around #B34D00 (got %s)" % Color(p.mid).to_html(false)
-    if Color(p.edge) != T.ACTION or float(p.glow) <= 0.0 or float(p.glow) > 0.6:
-        return "primary needs the bright #FF8200 edge and a restrained glow"
+            if kind in ["primary", "selected", "card_on"]:
+                if Color(r.edge) != T.SELECTED_EDGE or T.contrast(T.TEXT, r.edge) <= T.contrast(T.TEXT, r.bottom):
+                    return "%s %s outline must be darker than the face" % [kind,state]
     var th: Theme = THEME_V2.build(1.0,false)
     for type in BUTTON_TYPES:
         var seen: Dictionary = {}
@@ -74,8 +75,9 @@ func _recipes() -> String:
                     if a < b and str(seen[a]) == str(seen[b]):
                         return "%s: states %s and %s look the same" % [type,a,b]
         var f: StyleBox = th.get_stylebox("focus",type)
-        if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.FOCUS:
-            return "%s: focus must be a white ring without a face (independent of selection)" % type
+        if not (f is SLANT) or (f as SLANT).draw_face or (f as SLANT).edge != T.BUTTON_FOCUS \
+                or (f as SLANT).edge_w < 2.0:
+            return "%s: focus must use continuous outline without obscuring selection" % type
     return ""
 
 # ------------------------------------------------------------------ 2. in-rect drawing
@@ -220,6 +222,33 @@ func _screens(size: Vector2i, insets: Vector4) -> void:
         menu.call("show_page",pg)
         await _frames(4)
         _audit(menu,tag0+" "+pg)
+        if pg == "dev":
+            for category in ["diagnostics", "vehicle", "graphics", "tools"]:
+                var tab := menu.find_child("Developer tab " + category, true, false) as Button
+                if tab == null or tab.icon == null:
+                    _note(tag0 + " Developer: missing tab or icon for " + category)
+                    continue
+                tab.pressed.emit()
+                await _frames()
+                _audit(menu, tag0 + " Developer " + category)
+                var content := menu.find_child("Developer options scroll", true, false) as ScrollContainer
+                var tabs := menu.find_child("Developer categories", true, false) as GridContainer
+                if not _view().encloses(tabs.get_global_rect()) or content.get_global_rect().intersects(tabs.get_global_rect()):
+                    _note(tag0 + " Developer: category rail does not fit beside or above " + category)
+        if pg == "main":
+            for item in ["DRIVE", "PARK", "GARAGE", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
+                var tile := menu.find_child(item, true, false) as Button
+                var face := tile.get_theme_stylebox("normal") as SLANT if tile != null else null
+                if face == null or face.face_art == null or face.corner_radius <= 0.0:
+                    _note(tag0 + " main: missing illustrated face on " + item)
+                elif item == "DRIVE" and (face.glow.a <= 0.0 or face.edge == T.SELECTED_EDGE):
+                    _note(tag0 + " main: DRIFT NOW lost its illuminated amber outline")
+            if size.y > size.x:
+                var page_scroll := menu.find_child("Page scroll", true, false) as ScrollContainer
+                for route in ["DRIVE", "PARK", "GARAGE", "LOCAL MULTIPLAYER", "TRACK BUILDER", "SETTINGS"]:
+                    var button := menu.find_child(route, true, false) as Button
+                    if button == null or not page_scroll.get_global_rect().grow(1.0).encloses(button.get_global_rect()):
+                        _note(tag0 + " main: route needs scrolling to be fully visible: " + route)
         # the exported-build OCR check (tools/qa_platform_runtime.py, 1280x720) reads the Park card title as ONE line
         if pg == "main" and size.x >= 1280 and size.x > size.y:
             var pt: Label = menu.find_child("Park title",true,false) as Label

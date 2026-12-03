@@ -12,26 +12,13 @@ func _run() -> void:
     var editor: Control = EDITOR.new()
     root.add_child(editor)
     await process_frame
-    # Layout per owner sketch: no logo/instruction text, clipped edit window
-    # above every bottom button, help shown as a first-open popup.
+    # The editor keeps the map clipped and the workspace controls outside it.
     if editor.find_child("Nitro Wheelz brand mark",true,false) != null:
         _fail("Editor logo should be removed")
         return
     var view: Control = editor.find_child("Clipped edit window",true,false) as Control
     if view == null or not view.clip_contents:
         _fail("Map must draw inside a clipped edit window")
-        return
-    var edit_rect: Rect2 = editor.get("canvas")
-    var strip: Rect2 = editor.get("zoom_strip")
-    for child in editor.get_children():
-        if child is Button and not strip.encloses(Rect2(child.position,child.size)):
-            var b := Rect2(child.position,child.size)
-            if b.intersects(edit_rect):
-                _fail("Button "+str(child.text)+" overlaps the edit window")
-                return
-    var status: Label = editor.find_child("Validation line",true,false) as Label
-    if status == null or status.position.y < edit_rect.end.y:
-        _fail("Validation line must sit under the edit window")
         return
     var help: CheckBox = editor.find_child("Do not show again",true,false) as CheckBox
     if editor.get("dialog_overlay") == null or help == null:
@@ -44,6 +31,20 @@ func _run() -> void:
         return
     EDITOR.set_help_hidden(false)
     await process_frame
+    var edit_rect := view.get_global_rect()
+    var buttons: Array[Node] = editor.workspace.find_children("*", "Button", true, false)
+    if buttons.is_empty():
+        _fail("Editor workspace has no controls")
+        return
+    for entry in buttons:
+        var button := entry as Button
+        if button.is_visible_in_tree() and not button.has_meta("map_tool") and edit_rect.intersects(button.get_global_rect()):
+            _fail("Button " + button.text + " overlaps the edit window")
+            return
+    var status: Label = editor.find_child("Validation line",true,false) as Label
+    if status == null or edit_rect.intersects(status.get_global_rect()):
+        _fail("Validation line must stay outside the edit window")
+        return
     var data: Dictionary = editor.get("data")
     var initial_count: int = (data["control_points"] as Array).size()
     if initial_count < 8 or not bool(editor.get("ready_to_play")):

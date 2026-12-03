@@ -18,6 +18,9 @@ enum Shape { SLANT, CHAMFER }
 @export var draw_face: bool = true
 @export var edge: Color = Color("#606879")
 @export var edge_w: float = 1.0
+@export var face_art: Texture2D
+@export var art_strength: float = 0.0
+@export var corner_radius: float = 0.0
 ## Heavier lower lip (the old 3-unit bottom border of the action buttons), drawn in `lip` colour.
 @export var lip: Color = Color(0, 0, 0, 0)
 @export var lip_w: float = 0.0
@@ -35,13 +38,11 @@ enum Shape { SLANT, CHAMFER }
 @export var cut: float = 12.0
 ## Space between the control rect and the face (holds glow, focus ring, edge half-width).
 @export var inset: float = 3.0
-## Focus rings: a band in this colour fills the gap between the face's outer edge (inset `band_inset`) and the ring,
-## so a white ring and a bright face edge / glow never merge into one closed frame around the caption.
-@export var band: Color = Color(0, 0, 0, 0)
-@export var band_inset: float = 0.0
+@export var vertical_inset: float = -1.0
 
 func face_rect(rect: Rect2) -> Rect2:
-    return rect.grow(-inset)
+    var y: float = inset if vertical_inset < 0.0 else vertical_inset
+    return rect.grow_individual(-inset, -y, -inset, -y)
 
 func run(r: Rect2) -> float:
     if shape != Shape.SLANT:
@@ -50,10 +51,7 @@ func run(r: Rect2) -> float:
 
 ## Face polygon (clockwise from the top-left).
 func points(rect: Rect2) -> PackedVector2Array:
-    return _points_at(rect, inset)
-
-func _points_at(rect: Rect2, ins: float) -> PackedVector2Array:
-    var r: Rect2 = rect.grow(-ins)
+    var r: Rect2 = face_rect(rect)
     if shape == Shape.CHAMFER:
         var c: float = minf(cut, minf(r.size.x, r.size.y) * 0.4)
         return PackedVector2Array([Vector2(r.position.x + c, r.position.y), Vector2(r.end.x, r.position.y),
@@ -70,12 +68,46 @@ func _xl(r: Rect2, dx: float, y: float) -> float:
 func _xr(r: Rect2, dx: float, y: float) -> float:
     return r.end.x - dx * clampf((y - r.position.y) / maxf(r.size.y, 0.001), 0.0, 1.0)
 
+func _rounded_face(quad: PackedVector2Array, radius: float) -> PackedVector2Array:
+    var inset_outline := Geometry2D.offset_polygon(quad, -radius, Geometry2D.JOIN_MITER)
+    if inset_outline.is_empty():
+        return quad
+    var rounded := Geometry2D.offset_polygon(inset_outline[0], radius, Geometry2D.JOIN_ROUND)
+    return rounded[0] if not rounded.is_empty() else quad
+
+func _draw_face_art(ci: RID, quad: PackedVector2Array, outline: PackedVector2Array, face: Rect2) -> void:
+    # Fade the vignette in behind the caption, with UVs cropped to the wide face.
+    const ART_START := 0.33
+    var aspect: float = face.size.x * (1.0 - ART_START) / face.size.y
+    var source: Vector2 = face_art.get_size()
+    var height: float = minf(source.x / source.y / aspect, 1.0)
+    var top: float = (1.0 - height) * 0.54
+    var art_quad := PackedVector2Array([quad[0].lerp(quad[1], ART_START), quad[1],
+        quad[2], quad[3].lerp(quad[2], ART_START)])
+    var regions := Geometry2D.intersect_polygons(art_quad, outline)
+    if regions.is_empty():
+        return
+    var art_points := regions[0]
+    var uvs := PackedVector2Array()
+    var shades := PackedColorArray()
+    var dx: float = run(face)
+    for point in art_points:
+        var y: float = clampf((point.y - face.position.y) / face.size.y, 0.0, 1.0)
+        var left: float = _xl(face, dx, point.y)
+        var x: float = (point.x - left) / maxf(1.0, _xr(face, dx, point.y) - left)
+        var fade: float = clampf((x - ART_START) / (1.0 - ART_START), 0.0, 1.0)
+        uvs.append(Vector2(fade, top + height * y))
+        shades.append(Color(0.77, 0.77, 0.83, art_strength * fade))
+    RenderingServer.canvas_item_add_polygon(ci, art_points, shades, uvs, face_art.get_rid())
+
 func _draw(ci: RID, rect: Rect2) -> void:
     var r: Rect2 = face_rect(rect)
     if r.size.x < 2.0 or r.size.y < 2.0:
         return
     var rs := RenderingServer
-    var pts: PackedVector2Array = points(rect)
+    var quad: PackedVector2Array = points(rect)
+    var radius: float = minf(corner_radius, r.size.y * 0.22)
+    var pts: PackedVector2Array = _rounded_face(quad, radius) if radius > 0.0 else quad
     var dx: float = run(r)
     # restrained glow: a few translucent rings, outermost first, all inside the inset
     if glow.a > 0.0 and glow_w > 0.5:
@@ -88,7 +120,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
             var a: float = glow.a * (1.0 - float(i - 1) / float(rings)) * 0.42
             rs.canvas_item_add_polygon(ci, grown[0], PackedColorArray([Color(glow, a)]))
     if draw_face:
-        if shape == Shape.SLANT:
+        if shape == Shape.SLANT and radius <= 0.0:
             var ym: float = r.position.y + r.size.y * 0.5
             var top := PackedVector2Array([pts[0], pts[1], Vector2(_xr(r, dx, ym), ym), Vector2(_xl(r, dx, ym), ym)])
             var bottom := PackedVector2Array([Vector2(_xl(r, dx, ym), ym), Vector2(_xr(r, dx, ym), ym), pts[2], pts[3]])
@@ -100,22 +132,18 @@ func _draw(ci: RID, rect: Rect2) -> void:
                 var t: float = clampf((p.y - r.position.y) / r.size.y, 0.0, 1.0)
                 cols.append(fill_top.lerp(fill_mid, t * 2.0) if t < 0.5 else fill_mid.lerp(fill_bottom, (t - 0.5) * 2.0))
             rs.canvas_item_add_polygon(ci, pts, cols)
-        if lip.a > 0.0 and lip_w > 0.5 and shape == Shape.SLANT:
+        if face_art != null and art_strength > 0.0 and shape == Shape.SLANT:
+            _draw_face_art(ci, quad, pts, r)
+        if lip.a > 0.0 and lip_w > 0.5 and shape == Shape.SLANT and radius <= 0.0:
             var y0: float = r.end.y - lip_w
             rs.canvas_item_add_polygon(ci, PackedVector2Array([Vector2(_xl(r, dx, y0), y0), Vector2(_xr(r, dx, y0), y0),
                 pts[2], pts[3]]), PackedColorArray([lip]))
         if sheen.a > 0.0:
             var ys: float = r.position.y + maxf(edge_w, 1.0) + sheen_w * 0.5
-            var x0: float = (_xl(r, dx, ys) if shape == Shape.SLANT else r.position.x + cut * 0.6) + edge_w + 2.0
-            var x1: float = (_xr(r, dx, ys) if shape == Shape.SLANT else r.end.x) - edge_w - 2.0
+            var x0: float = (_xl(r, dx, ys) if shape == Shape.SLANT else r.position.x + cut * 0.6) + edge_w + 2.0 + radius
+            var x1: float = (_xr(r, dx, ys) if shape == Shape.SLANT else r.end.x) - edge_w - 2.0 - radius
             if x1 > x0:
                 rs.canvas_item_add_line(ci, Vector2(x0, ys), Vector2(x1, ys), sheen, sheen_w, true)
-    if band.a > 0.0:
-        var gap: float = band_inset - (inset + edge_w * 0.5)
-        if gap > 0.5:
-            var mid: PackedVector2Array = _points_at(rect, inset + edge_w * 0.5 + gap * 0.5)
-            mid.append(mid[0])
-            rs.canvas_item_add_polyline(ci, mid, PackedColorArray([band]), gap, true)
     var line_col: Color = edge
     var line_w: float = edge_w
     if line_col.a <= 0.0 and draw_face:

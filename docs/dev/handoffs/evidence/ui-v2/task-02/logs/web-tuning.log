@@ -1,0 +1,12 @@
+GET / 200
+GET /index.png 200
+GET /index.js 200
+GET /index.wasm 200
+GET /index.pck 200
+GET /index.icon.png 200
+GET /index.audio.position.worklet.js 200
+GET /index.audio.worklet.js 200
+Observed WELCOME
+Observed BUILDER
+Observed CAR FACTS
+Chromium 156.0.8078.79, WebGL2. Captured both Tuning screens for visual verification.

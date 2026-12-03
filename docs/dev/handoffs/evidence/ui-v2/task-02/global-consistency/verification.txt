@@ -1,0 +1,73 @@
+Godot 4.7.2 / GL compatibility / isolated test data
+
+Godot test output
+
+android_ux_rescue_test — PASS: Android UI rescue (#65/#59) on 1080x2340 and 1080x1920 portrait windows - subpages keep BACK on screen, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone
+builder_touch_test — PASS: Track Builder touch - the strip above the BUILD buttons belongs to the map (one finger + pinch), MOVE drag keeps the ground point under the finger in the Tatry (no inversion / jump), no fling on release, pinch + pan in that strip, no terrain fit and a fixed pitch while the camera moves, map moves during UPDATING while world-changing buttons wait
+car_factory_default_test — PASS: Car Factory GLB cars are the default (also with the old opt-in key left at false), DEVELOPER switch OFF = procedural Lada / RYU-32 (E30 / FLAME stay GLB), presets + SIGNATURE for Lada RED / WHITE / RYU-32 / E30 and none for FLAME, PAINT / WHEELS saved per car and worn by the next car built, RYU-32 stripes = a PAINT preset, handling + engine profiles untouched
+creative_tools_navigation_test — PASS: normal Main Menu > Builder > Node Save As, Open, Drive and Edit Track return; Terrain setup and Back; Garage > Livery > Tuning > Test Drive via native input
+creative_tools_test — PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1280, 720)
+editor_geometry_test — PASS: complex shapes valid + closed loops, every problem reported at its exact stretch (2 hairpins = 2 reports), AUTO-SMOOTH fixes hairpins / close sections / stacked knots locally (far knots unchanged, bounded moves), refuses a figure-eight, SAVE AS exact, race road == editor preview (edges, width, start), EDIT TRACK from results, finger targets, grab offset, pinch-then-pan
+forest_lab_designer_test — PASS: FOREST LAB Tree Designer - builds (3D preview + panel), eight species, 10 sliders + forest scale all real, an edit moves the preview geometry and is remembered per species, EDITED / COMPARE / GALLERY / STAND / LOD BOTH build what they say, presets save / refuse silent overwrite / confirm / load / paste, USE ON TOUGE and STOCK GEOMETRY set the developer preset, DEVELOPER > FOREST LAB (default CLASSIC) / DENSITY / TREE DESIGNER work; NOT proven: touch orbit and pinch feel on a phone
+garage_audio_test — PASS: 4.166m/2.424m Lada, red/white/blue garage, synth-only car audio (no recorded SFX)
+loading_screen_test — PASS: loading screen - key art ships as an engine-readable JPEG (941x1672) and is the boot splash; the poster overlay is opened by the boot and race loading calls, fits by height on 9:16 .. 9:21 phones, tablets and landscape without cropping the logo or stretching, falls back to the plain card without art, and draws
+node_editor_open_test — PASS: node editor v0.1.42 - a Terrain Builder circuit opens with its landscape (water shown, TERRAIN OK), OPEN lists terrain / tile / node circuits and all built-in copies, SET START makes the selected node knot 0 driving to the next node (road, length and heights unchanged), REVERSE, UNDO, a node over the sea is red and cannot be saved, SAVE AS re-solves heights + keeps the world + marks it node-shaped, the race starts on knot 0 towards knot 1, the Terrain Builder refuses node-shaped tiles and the menu routes them to the node editor, built-in circuits open as copies, editor workspace actions without overlap
+terrain_builder_test — PASS: terrain builder - 3 countries / 8 landscapes / events, GENERATE + new landscape, red tiles refused with reason, draw adapts terrain, UNDO/REDO/ERASE/CLEAR restore road + terrain, pinch/twist without painting, AUTO loop, CLOSE LOOP, SAVE -> race world identical (terrain, structures, scenery, road), EDIT reopens, ROUTE mode + DRIVE file
+terrain_water_road_test — PASS: Ojców stream vs road - water held >= 2.0 m below the road surface over every bridge section (8 loops, 1113 road samples over the stream, minimum clearance 2.20 m), natural level kept elsewhere, no step steeper than 0.9, clear / undo / fresh world give the identical ribbon, control: the v0.1.33 level was within 0.3 m of the asphalt or above it on 1108 samples (16 s)
+track_management_test — PASS: My Tracks duplicate protection, rename, undoable deletion, identity and both editor workflows
+ui_desktop_layout_test — PASS: desktop/Web menus on 6 window sizes x PC/Web: 8 pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus continuous outline, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel
+ui_v2_polish_test — PASS: no clipped face, truncated caption or overflowing label over 7990 controls (4 desktop + 3 portrait windows)
+
+Layout matrix
+
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1080, 1920)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1080, 2340)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1366, 768)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1920, 1080)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (2560, 1080)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (720, 1280)
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (800, 600)
+
+Cold and warm selected-car loading
+1280x720 loading-cold PASS: actual custom paint and stripes, cold migration and cache lookup; (648.0, 218.0)
+1280x720 loading-warm PASS: actual custom paint and stripes, cold migration and cache lookup; (648.0, 218.0)
+720x1280 loading-cold PASS: actual custom paint and stripes, cold migration and cache lookup; (648.0, 218.0)
+720x1280 loading-warm PASS: actual custom paint and stripes, cold migration and cache lookup; (648.0, 218.0)
+
+Measured Settings scroll travel in window pixels
+scroll-after-1280x720
+RANGE (1280, 720) sound Page scroll 0.0
+RANGE (1280, 720) sound Settings scroll 0.0
+RANGE (1280, 720) controls Page scroll 0.0
+RANGE (1280, 720) controls Settings scroll 0.0
+RANGE (1280, 720) graphics Page scroll 0.0
+RANGE (1280, 720) graphics Settings scroll 0.0
+scroll-after-720x1280
+RANGE (720, 1280) sound Page scroll 0.0
+RANGE (720, 1280) sound Settings scroll 0.0
+RANGE (720, 1280) controls Page scroll 0.0
+RANGE (720, 1280) controls Settings scroll 0.0
+RANGE (720, 1280) graphics Page scroll 0.0
+RANGE (720, 1280) graphics Settings scroll 0.0
+scroll-baseline-1280x720
+RANGE (1280, 720) sound Page scroll 0.0
+RANGE (1280, 720) sound Settings scroll 10.0
+RANGE (1280, 720) controls Page scroll 0.0
+RANGE (1280, 720) controls Settings scroll 0.0
+RANGE (1280, 720) graphics Page scroll 0.0
+RANGE (1280, 720) graphics Settings scroll 10.0
+scroll-baseline-720x1280
+RANGE (720, 1280) sound Page scroll 0.0
+RANGE (720, 1280) sound Settings scroll 0.0
+RANGE (720, 1280) controls Page scroll 0.0
+RANGE (720, 1280) controls Settings scroll 0.0
+RANGE (720, 1280) graphics Page scroll 228.4
+RANGE (720, 1280) graphics Settings scroll 0.0
+
+Eight Python repository tests passed. Project structure / trusted asset hashes and tracked file-size checks passed.
+
+PASS: Chromium 156.0.8078.79 Settings and Developer graphics through visible menu controls
+PASS: Chromium 156.0.8078.79, WebGL2 and normal route through Garage, Livery Editor and Tuning
+Node Editor first-run Help opened
+Node Editor Help dismissed and tools visible
+Terrain Builder tools visible

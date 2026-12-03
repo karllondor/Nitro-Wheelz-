@@ -24,12 +24,33 @@ func _run() -> void:
     root.add_child(menu)
     await process_frame
     var main: Array[String] = _names(menu)
-    if main != ["DRIVE","GARAGE","TRACKS","LOCAL MULTIPLAYER","TRACK BUILDER","SETTINGS"]:
-        _fail("Main navigation must be DRIFT NOW / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS, got "+str(main))
+    if main != ["DRIVE","PARK","GARAGE","LOCAL MULTIPLAYER","TRACK BUILDER","SETTINGS"]:
+        _fail("Main navigation must be DRIFT NOW / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS, got "+str(main))
         return
     var drift: Button = menu.find_child("DRIVE",true,false) as Button
     if drift == null or drift.text != "DRIFT NOW" or drift.theme_type_variation != "NWNavPrimary" or not drift.has_focus():
         _fail("DRIFT NOW must be the focused primary (orange) action")
+        return
+    var hero = menu.find_child("Hero car", true, false)
+    var down := InputEventScreenTouch.new()
+    down.index = 4
+    down.pressed = true
+    down.position = hero.display.get_global_rect().get_center()
+    hero._input(down)
+    var drag := InputEventScreenDrag.new()
+    drag.index = down.index
+    drag.relative = Vector2(64, 0)
+    var yaw: float = hero.turntable.rotation.y
+    var lens: float = hero.camera.fov
+    hero._input(drag)
+    if is_equal_approx(hero.turntable.rotation.y, yaw) or not is_equal_approx(hero.camera.fov, lens):
+        _fail("Menu car did not rotate at a fixed focal length")
+        return
+    down.pressed = false
+    hero._input(down)
+    await create_timer(0.65).timeout
+    if not is_equal_approx(hero.turntable.rotation.y, yaw):
+        _fail("Menu car did not return to its original angle")
         return
     # Park stays one click away (bottom card on desktop), next to the real selected car and personal best cards.
     for n in ["PARK","Main car","Main best","PROFILE","DEVELOPER"]:
@@ -43,7 +64,8 @@ func _run() -> void:
         _fail("PARK must open the Park page")
         return
     menu.call("show_page","main")
-    (menu.find_child("TRACKS",true,false) as Button).pressed.emit()
+    (menu.find_child("DRIVE",true,false) as Button).pressed.emit()
+    (menu.find_child("Setup track",true,false) as Button).pressed.emit()
     if str(menu.get("page_name")) != "drive" or str(ProjectSettings.get_setting("nitro/track_return","")) != "setup":
         _fail("TRACKS must open the track list that returns to YOUR RACE")
         return
@@ -107,6 +129,14 @@ func _run() -> void:
     if panel == null or panel.find_child("Slider engine",true,false) == null or panel.find_child("Accent swatches",true,false) == null:
         _fail("SETTINGS page must hold the shared settings panel")
         return
+    var shortcut := menu.find_child("DEVELOPER", true, false) as Button
+    if shortcut == null or shortcut.icon != preload("res://assets/ui/v2/developer/code.svg"):
+        _fail("Settings needs the code shortcut")
+        return
+    shortcut.pressed.emit()
+    if menu.page_name != "dev" or menu.go_back() != "back" or menu.page_name != "settings":
+        _fail("Developer Back must return to the originating menu")
+        return
     menu.call("show_page","dev")
     await process_frame
     if menu.find_child("Diagnostics",true,false) == null:
@@ -118,8 +148,13 @@ func _run() -> void:
     if menu.find_child("Audio mode",true,false) != null:
         _fail("The recorded-SFX audio mode switch was removed with the recordings")
         return
-    if menu.find_child("Baseline physics",true,false) == null or menu.find_child("Audio benchmark",true,false) == null:
-        _fail("DEVELOPER needs the baseline-physics switch and the audio benchmark")
+    (menu.find_child("Developer tab vehicle", true, false) as Button).pressed.emit()
+    if menu.find_child("Baseline physics", true, false) == null:
+        _fail("DEVELOPER > VEHICLE needs the baseline-physics switch")
+        return
+    (menu.find_child("Developer tab tools", true, false) as Button).pressed.emit()
+    if menu.find_child("Audio benchmark", true, false) == null:
+        _fail("DEVELOPER > TOOLS needs the audio benchmark")
         return
     var report: String = menu.call("audio_benchmark")
     # v0.1.36: the Lada engine is the 13B rotary (was an I4); the benchmark lists the engines of the cars.
@@ -128,7 +163,7 @@ func _run() -> void:
         return
     menu.queue_free()
     await process_frame
-    print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
+    print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
     print("NOT RUN: thumb reach and readability on the owner's phone")
     quit(0)
 

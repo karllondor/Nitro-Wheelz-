@@ -13,8 +13,9 @@ class_name NitroBusy
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 ## v0.1.65 UI/UX 2.0 (sprint-01 loading concept): shared tokens; NO permanent bar — an indeterminate spinner unless a
 ## caller reports REAL progress (set_progress >= 0). Landscape windows show the selected car's hero render (its in-game
-## model) with the original logo; portrait phones keep the owner's key-art poster. Same API and lifecycle.
+## model) with the original logo; portrait phones use the same car and reflective floor. Same API and lifecycle.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const PORTRAIT = preload("res://scripts/ui/v2/creative/loading_portrait.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 const POSTER_PATH: String = "res://assets/brand/loading_screen.jpg"
@@ -28,6 +29,8 @@ var poster: bool = false
 var _poster_tex: Texture2D = null
 var _view: Control
 var _t0: int = 0
+var _car_box := Rect2()
+var _floor_plate := false
 var _hero_tex: Texture2D = null
 
 static func open(parent: Node, text: String, small: bool = false, with_poster: bool = false) -> NitroBusy:
@@ -52,13 +55,28 @@ static func poster_rect(screen: Vector2, art: Vector2) -> Rect2:
 func _ready() -> void:
     _t0 = Time.get_ticks_msec()
     if poster:
-        if ResourceLoader.exists(POSTER_PATH):
-            _poster_tex = load(POSTER_PATH) as Texture2D
-        if _poster_tex == null:
-            poster = false      # art missing: fall back to the plain loading card
-        var hero_path: String = "res://assets/ui/v2/hero/car_%s.png" % CARS.selected()
-        if ResourceLoader.exists(hero_path):
+        var car := CARS.selected()
+        _car_box = NWData.car_box(car)
+        var key := PORTRAIT.identity(car)
+        var factory := PORTRAIT.factory_plate(car)
+        if factory != "" and ResourceLoader.exists(factory):
+            _hero_tex = load(factory)
+            _floor_plate = true
+        elif PORTRAIT.matches(car, key):
+            var still := Image.load_from_file(PORTRAIT.path(car))
+            if still != null and not still.is_empty():
+                _hero_tex = ImageTexture.create_from_image(still)
+                _floor_plate = true
+        if not key.is_empty() and _hero_tex == null and DisplayServer.get_name() != "headless":
+            # Old saves can predate the Garage still. Render once without holding the loading job open.
+            RenderingServer.frame_post_draw.connect(_request_custom_still, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+        var hero_path: String = "res://assets/ui/v2/hero/car_%s.png" % car
+        if _hero_tex == null and ResourceLoader.exists(hero_path):
             _hero_tex = load(hero_path) as Texture2D
+        if _hero_tex == null:
+            if ResourceLoader.exists(POSTER_PATH):
+                _poster_tex = load(POSTER_PATH) as Texture2D
+            poster = _poster_tex != null
     _view = Control.new()
     _view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     # v0.1.32: the compact pill (quick terrain updates) lets touches through
@@ -66,6 +84,18 @@ func _ready() -> void:
     _view.mouse_filter = Control.MOUSE_FILTER_IGNORE if compact else Control.MOUSE_FILTER_STOP
     _view.draw.connect(_draw_view)
     add_child(_view)
+
+func _request_custom_still() -> void:
+    if is_queued_for_deletion():
+        return
+    var studio = load("res://scripts/ui/garage.gd").new()
+    studio.loading_portrait_only = true
+    studio.portrait_ready.connect(_use_custom_still, CONNECT_ONE_SHOT)
+    add_child(studio)
+
+func _use_custom_still(still: Image) -> void:
+    _hero_tex = ImageTexture.create_from_image(still)
+    _floor_plate = true
 
 func set_progress(f: float) -> void:
     progress = clampf(f,0.0,1.0)
@@ -126,9 +156,8 @@ func _draw_poster(s: Vector2, u: float, t: float) -> void:
     # Size the bar by the art's width (not the screen's): a wide window must not
     # get a bar bigger than the poster.
     u = clampf(minf(s.x,s.y*0.5625)/720.0,0.5,2.0)
-    var landscape: bool = s.x > s.y*1.05 and _hero_tex != null
-    if landscape:
-        _draw_landscape(s,t)
+    if _hero_tex != null:
+        _draw_vehicle(s,t)
         return
     _view.draw_rect(Rect2(Vector2.ZERO,s),POSTER_BG)
     _view.draw_texture_rect(_poster_tex,poster_rect(s,_poster_tex.get_size()),false)
@@ -144,21 +173,29 @@ func _draw_poster(s: Vector2, u: float, t: float) -> void:
     var box := Rect2(Vector2((s.x-bw)*0.5,s.y-bh-maxf(s.y*0.035,24.0*u)),Vector2(bw,bh))
     _status(box,u,t)
 
-## Landscape loading (sprint-01 pc-loading concept): carbon + brand glow, the selected car's hero render, the original
+## Vehicle loading (sprint-01 pc-loading concept): carbon + brand glow, the selected car's hero render, the original
 ## logo, and a small status pill bottom-left. Static art, one texture, no shader.
-func _draw_landscape(s: Vector2, t: float) -> void:
-    var u: float = minf(s.x/1280.0,s.y/720.0)
+func _draw_vehicle(s: Vector2, t: float) -> void:
+    var portrait := s.y > s.x
+    var u: float = s.x / 720.0 if portrait else minf(s.x/1280.0,s.y/720.0)
     _view.draw_rect(Rect2(Vector2.ZERO,s),T.CARBON)
     var glow: Texture2D = load("res://scripts/ui/v2/nw_backdrop.gd").glow_texture()
     var gr := Vector2(s.x*0.42,s.y*0.62)
     _view.draw_texture_rect(glow,Rect2(Vector2(s.x*0.60,s.y*0.50)-gr,gr*2.0),false,Color(1,1,1,0.8))
-    var h: float = s.y*1.05
-    var w: float = h*16.0/9.0
-    _view.draw_texture_rect(_hero_tex,Rect2(Vector2(s.x*0.60-w*0.5,s.y*0.50-h*0.5),Vector2(w,h)),false)
-    var lw: float = 420.0*u
-    var lh: float = lw*float(LOGO.get_height())/maxf(1.0,float(LOGO.get_width()))
-    _view.draw_texture_rect(LOGO,Rect2(Vector2(64.0*u,64.0*u),Vector2(lw,lh)),false)
-    var box := Rect2(Vector2(64.0*u,s.y-150.0*u),Vector2(520.0*u,92.0*u))
+    var center := Vector2(0.5 if portrait else 0.60, 0.55 if portrait else 0.60) * s
+    var stage := Rect2(0, s.y*0.23, s.x, s.y*0.48)
+    if _floor_plate:
+        var extent := _hero_tex.get_size()
+        extent *= minf(s.x*(0.90 if portrait else 0.70)/extent.x, stage.size.y/extent.y)
+        var body := Rect2(center - Vector2(extent.x*0.5, extent.y*0.55), extent)
+        _view.draw_texture_rect(_hero_tex, body, false)
+    else:
+        var framing := NWBackdrop.hero_rect(_car_box, center, s.x*(0.90 if portrait else 0.68), stage)
+        _view.draw_texture_rect(_hero_tex, framing, false)
+    var lw: float = (340.0 if portrait else 420.0)*u
+    var lh: float = lw*LOGO.get_height()/LOGO.get_width()
+    _view.draw_texture_rect(LOGO,Rect2(Vector2((s.x-lw)*0.5 if portrait else 64*u, s.y*0.12 if portrait else 64*u),Vector2(lw,lh)),false)
+    var box := Rect2(Vector2((s.x-520*u)*0.5 if portrait else 64*u, s.y-150*u),Vector2(520*u,92*u))
     _status(box,u,t)
 
 ## The status pill: spinner, title (animated dots), detail, real progress only.

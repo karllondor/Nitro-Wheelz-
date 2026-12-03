@@ -1,0 +1,13 @@
+Observed WELCOME
+Observed BUILDER
+Observed CAR FACTS
+Observed RYU
+Observed LIVERY EDITOR
+Observed STRIPES
+Observed TEAL
+Drag pixel delta 25.08; returned pose delta 0.00
+Chromium 156.0.8078.79, WebGL2. Paint preset, palette selection, fixed-zoom orbit and return passed.
+log: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log: Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+log: NITRO_BACK 2026-12-02 09:09:40 APP START v0.1.64

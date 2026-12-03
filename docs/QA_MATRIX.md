@@ -1,3 +1,16 @@
+## UI/UX 2.0 workshop correction
+
+The latest pass covers three editor toolbars, the Developer shortcut and the shared Park HUD, including the two known solo restart input cases. [QA results and screenshot gallery](dev/handoffs/evidence/ui-v2/task-02/editor-edges/README.md)
+
+| Check | Result |
+| --- | --- |
+| Editor layout and controls | Tested at 720 × 1280, 1080 × 2340, 1280 × 720 and 800 × 600 |
+| Menu rotation | Press, drag, fixed lens and automatic return verified in portrait and landscape |
+| Ready room | Two live LAN peers and a four-card layout fixture fit at 720 × 1280 and 1280 × 720 |
+| Physical Android, Xbox controller, mobile browser | Not run in this pass |
+
+[Runtime gallery and verification details](dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+
 ## v0.1.64 — Combined rendering and Park candidate
 
 | Scope | Status before latest combined CI |

@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-02 07:42:40 APP START v0.1.64
+PASS: E30 Blessed factory car (GLB) in the catalog, Lada/RYU-32 profiles untouched, E30 handling = Lada baseline + confirmed wheelbase + the power-to-weight calibration (drive_accel, drag_coeff; proposed tuning not applied), 3 body materials converted, 4 hubs, budget held, factory dimensions, wheel clearance, cosmetics persist without touching handling, garage = race car, I6 sound

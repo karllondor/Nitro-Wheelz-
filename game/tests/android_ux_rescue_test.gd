@@ -1,7 +1,7 @@
 extends SceneTree
 ## Issue #65 / #59 (v0.1.52) Android UI rescue, on a portrait phone viewport (1080 x 2340 window, canvas_items
 ## stretch -> 1280 x 2773 like the owner's phone):
-##  * every menu page keeps BACK on screen in a footer, the page itself scrolls (DEVELOPER runs past the screen);
+##  * every menu page keeps BACK on screen in a footer, long pages can scroll independently;
 ##  * a finger drag that starts ON a button scrolls the page and does NOT press that button; a still tap presses it;
 ##  * Android BACK (AndroidBack autoload): closes an open confirmation card first (never confirms), otherwise goes
 ##    to the parent page; quit_on_go_back is off (BACK no longer closes the game from any screen);
@@ -56,7 +56,7 @@ func _run() -> void:
         printerr("FAIL: "+err)
         quit(1)
         return
-    print("PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone")
+    print("PASS: Android UI rescue (#65/#59) on 1080x2340 and 1080x1920 portrait windows - subpages keep BACK on screen, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone")
     quit(0)
 
 func _win(p: Vector2) -> Vector2:
@@ -113,33 +113,39 @@ func _checks() -> String:
             return "page %s: BACK must be thumb size (%.0f)" % [pg,r.size.y]
     boot.call("show_page","dev")
     await _frames(3)
-    var page: Control = boot.find_child("Menu page",true,false)
-    if page.get_combined_minimum_size().y <= scroll.size.y:
-        return "DEVELOPER is expected to be longer than the screen here (it scrolls)"
-    var vbar: VScrollBar = scroll.get_v_scroll_bar()
-    if vbar.max_value+0.5 < page.get_combined_minimum_size().y:
-        return "the last DEVELOPER switch must be reachable by scrolling"
     if boot.find_child("Touch diagnostics",true,false) == null or boot.find_child("Overlays off",true,false) == null:
         return "DEVELOPER must keep TOUCH DIAGNOSTICS and offer DIAGNOSTIC OVERLAYS"
     # ------------------------------------------------------------- drag on a button = scroll, still tap = press
-    var diag: Button = boot.find_child("Diagnostics",true,false)
-    var start: Vector2 = diag.get_global_rect().get_center()
+    root.size = Vector2i(1080, 1920)
+    await _frames(4)
+    (boot.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
+    await _frames(3)
+    var options: ScrollContainer = boot.find_child("Developer options scroll", true, false)
+    var vbar: VScrollBar = options.get_v_scroll_bar()
+    options.scroll_vertical = int(ceil(vbar.max_value - vbar.page))
+    await _frames(2)
+    var designer: Button = boot.find_child("Tree designer", true, false)
+    var start: Vector2 = designer.get_global_rect().get_center()
+    var initial_scroll: int = options.scroll_vertical
+    if initial_scroll < 200 or not options.get_global_rect().has_point(start):
+        return "the last Graphics action must be reachable in the Developer options scroll"
     boot.set("last_scene","")
     _touch(start,true)
     await _frames()
     var p: Vector2 = start
     for _i in range(12):
-        p += Vector2(0.0,-40.0)
-        _drag(p,Vector2(0.0,-40.0))
+        p += Vector2(0.0,40.0)
+        _drag(p,Vector2(0.0,40.0))
         await _frames(1)
     _touch(p,false)
     await _frames(3)
-    if scroll.scroll_vertical < 200:
-        return "a drag starting on a button must scroll the page (scroll %d)" % scroll.scroll_vertical
+    if initial_scroll - options.scroll_vertical < 200:
+        return "a drag starting on a Developer button must scroll the options"
     if str(boot.get("last_scene")) != "":
         return "the button under a scrolling finger must not be pressed (%s)" % str(boot.get("last_scene"))
-    scroll.scroll_vertical = 0
-    await _frames(2)
+    (boot.find_child("Developer tab diagnostics", true, false) as Button).pressed.emit()
+    await _frames(3)
+    var diag: Button = boot.find_child("Diagnostics",true,false)
     start = diag.get_global_rect().get_center()
     _touch(start,true)
     await _frames()
@@ -149,6 +155,8 @@ func _checks() -> String:
     await _frames(3)
     if not str(boot.get("last_scene")).ends_with("input_monitor.tscn"):
         return "a still tap must press the button (got '%s')" % str(boot.get("last_scene"))
+    root.size = Vector2i(1080, 2340)
+    await _frames(4)
     # ------------------------------------------------------------------------------------------ Android BACK
     boot.call("show_page","elev")
     await _frames()
@@ -248,14 +256,16 @@ func _checks() -> String:
     boot.call("show_page","dev")
     await _frames()
     var ov: Button = boot.find_child("Overlays off",true,false)
-    if not ov.text.contains("TOUCH") or not ov.text.contains("AUDIO") or not ov.text.contains("TELEMETRY") or ov.disabled:
-        return "DIAGNOSTIC OVERLAYS must list what is on (%s)" % ov.text
+    var overlay_status: Label = boot.find_child("Overlay status", true, false)
+    if not overlay_status.text.contains("TOUCH") or not overlay_status.text.contains("AUDIO") \
+            or not overlay_status.text.contains("TELEMETRY") or ov.disabled:
+        return "DIAGNOSTIC OVERLAYS must list what is on (%s)" % overlay_status.text
     ov.pressed.emit()
     await _frames()
     if TOUCH_DIAG.enabled() or AUDIO_DBG.enabled() or bool(PHYS_DEV.load_settings()["telemetry"]):
         return "DIAGNOSTIC OVERLAYS must turn every overlay off"
-    if not (boot.find_child("Overlays off",true,false) as Button).text.contains("ALL OFF"):
-        return "the switch must then read ALL OFF"
+    if overlay_status.text != "All overlays off" or not ov.disabled:
+        return "the status must then read ALL OFF and disable the clear action"
     TOUCH_DIAG.set_enabled(true)
     var host := Node.new()
     root.add_child(host)

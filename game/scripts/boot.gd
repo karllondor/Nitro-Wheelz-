@@ -8,7 +8,6 @@ const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const SYNTH = preload("res://scripts/audio/engine_synth.gd")
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
-const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const TERRAIN_TRACK = preload("res://scripts/world/terrain/terrain_track.gd")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const PROGRESS = preload("res://scripts/player/player_progress.gd")
@@ -26,6 +25,7 @@ const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 const GRAPHICS = preload("res://scripts/ui/v2/nw_graphics_settings.gd")
+const DEVELOPER_PANEL = preload("res://scripts/ui/v2/nw_developer_panel.gd")
 ## v0.1.35 flow (owner: "garage: no track, track: no car" was confusing): ONE
 ## RACE SETUP page (track + car + DRIVE) joins the track list and the garage.
 ##   main DRIVE -> setup;  setup TRACK -> track list (pick -> back to setup);
@@ -67,11 +67,11 @@ var page_scroll: NitroTouchScroll
 var footer: HBoxContainer
 var _column: VBoxContainer
 var _top: Control
-var _hero: TextureRect
 var _backdrop: Control
 var _safe: MarginContainer
 var _body: HBoxContainer
 var page_name: String = ""
+var _developer_tab: String = "diagnostics"
 var status_label: Label
 ## Tests / tools: do not really change scene; the request is recorded instead.
 var navigate_enabled: bool = true
@@ -96,12 +96,6 @@ func _ready() -> void:
     _backdrop = BACKDROP.new("main")
     _backdrop.name = "Backdrop"
     add_child(_backdrop)
-    _hero = TextureRect.new()
-    _hero.name = "Hero art"
-    _hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    _hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-    _hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    add_child(_hero)
     _safe = MarginContainer.new()
     _safe.name = "Safe area"
     _safe.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -223,39 +217,20 @@ func _relayout() -> void:
 
 ## Column width per page: full-width compositions (main, setup, tracks, profile, settings, records) or a centred form.
 func _apply_page_layout(which: String) -> void:
-    var full: bool = not compact or ["main","setup","drive","profile","settings","records"].has(which)
+    var full: bool = not compact or ["main","setup","drive","profile","settings","records","dev","elev"].has(which)
     _column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if full else Control.SIZE_SHRINK_CENTER
     _column.custom_minimum_size.x = 0.0 if full else minf(float(L.size.x)-float(L.margin_l)-float(L.margin_r),
-        (980.0 if ["dev","track_trash"].has(which) else 760.0)*ui_unit)
+        (980.0 if which == "track_trash" else 760.0)*ui_unit)
     # The page scrolls only when its content is taller than the window (expanding children fill it otherwise).
-    page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+    var fixed_body: bool = which in ["dev", "elev"] or (which == "main" and not compact)
+    page_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if fixed_body else ScrollContainer.SCROLL_MODE_AUTO
+    page_scroll.set_process_input(not fixed_body)
     var bd: NWBackdrop = _backdrop as NWBackdrop
     bd.style = ("main" if which == "main" else "plain") if compact else ("mobile" if which == "main" else "mobile_plain")
-    bd.plate_focus = Vector2(0.62,0.55) if compact else Vector2(0.80,0.50)
+    bd.plate_texture = MAIN_PADDOCK if which == "main" else null
+    bd.plate_focus = Vector2(0.57, 0.62) if compact else Vector2(0.55, 0.65)
     bd.plate_area = Rect2()
     _backdrop.queue_redraw()
-    _place_hero(which)
-
-## Hero placement (owner polish 2026-12-01): the selected car's still (rendered from its in-game model with its own
-## contact shadow and a restrained reflection, assets/ui/v2/hero) stands on the floor of the approved garage plate:
-## its body box (hero_boxes.json) is scaled to the plate and its tyre line put on the plate floor, then kept inside
-## the stage right of the navigation, under the header and above the cards (every window shape).
-func _place_hero(which: String) -> void:
-    _hero.visible = which == "main" and compact
-    if not _hero.visible:
-        return
-    var car: String = CARS.selected()
-    _hero.texture = DATA.car_hero(car)
-    var s: Vector2 = L.size
-    var u: float = ui_unit
-    var plate: Rect2 = BACKDROP.cover(Rect2(Vector2.ZERO,s),(_backdrop as NWBackdrop).plate_focus)
-    var ground: Vector2 = plate.position+plate.size*BACKDROP.PLATE_CAR_GROUND
-    var stage_l: float = float(L.margin_l)+450.0*u
-    var stage_t: float = float(L.margin_t)+86.0*u
-    var stage := Rect2(stage_l,stage_t,s.x-float(L.margin_r)-stage_l,s.y-float(L.margin_b)-150.0*u-stage_t)
-    var r: Rect2 = BACKDROP.hero_rect(DATA.car_box(car),ground,plate.size.x*0.50,stage)
-    _hero.position = r.position
-    _hero.size = r.size
 
 func _clear_page() -> void:
     for holder in [page,footer,_top]:
@@ -266,6 +241,7 @@ func _clear_page() -> void:
     _into = null
     _inspector = null
     _footer_tail = null
+    footer.alignment = BoxContainer.ALIGNMENT_BEGIN
     page.add_theme_constant_override("separation",roundi((14.0 if compact else 18.0)*ui_unit))
     _exit_armed_ms = -100000
 
@@ -335,7 +311,6 @@ func show_page(which: String) -> void:
         "elev": _elevation_page()
         _:
             page_name = "main"
-            _place_hero("main")
             _main_page()
     if compact and footer.get_child_count() > 0:
         var sp: Control = UI.spacer(false)
@@ -346,12 +321,15 @@ func show_page(which: String) -> void:
             footer.move_child(_footer_tail,footer.get_child_count()-1)
     footer.visible = footer.get_child_count() > 0
     _fit_page()
-    var first: Control = null
-    for child in page.find_children("*","Button",true,false):
-        var b: Button = child
-        if not b.disabled and b.focus_mode == Control.FOCUS_ALL:
-            first = b
-            break
+    var first := page.find_child("Tab " + settings_tab, true, false) as Control if which == "settings" else null
+    if which == "dev":
+        first = page.find_child("Developer tab " + _developer_tab, true, false) as Control
+    if first == null:
+        for child in page.find_children("*","Button",true,false):
+            var b: Button = child
+            if not b.disabled and b.focus_mode == Control.FOCUS_ALL:
+                first = b
+                break
     if first == null:
         first = page.find_child("DRIVE",true,false) as Control
     if first != null:
@@ -359,20 +337,58 @@ func show_page(which: String) -> void:
     # the focus must not scroll a long page away from its top
     page_scroll.set_deferred("scroll_vertical",0)
 
-## Global header: logo, breadcrumb, profile chip (the welcome page has no profile yet).
+## Global header for navigation context and the editable driver profile.
+var developer_origin := "main"
+
 func _build_top(which: String) -> void:
-    var crumbs := {"setup":"PLAY  /  YOUR RACE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
+    var crumbs := {"setup":"PLAY  /  FREESTYLE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
         "park":"PLAY  /  NITRO WHEELZ PARK","profile":"DRIVER  /  PLAYER CARD","records":"DRIVER  /  LEADERBOARDS",
         "build":"CREATE  /  TRACK BUILDER","settings":"SETTINGS","dev":"SETTINGS  /  DEVELOPER","elev":"DEVELOPER  /  ELEVATION PHYSICS"}
-    var bar: Control = UI.top_bar(L,func(): show_page("profile"),str(crumbs.get(which,"")) if compact else "",which != "welcome")
+    var bar: Control = UI.top_bar(L,_open_player_card,str(crumbs.get(which,"")) if compact else "",which != "welcome")
     bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _top.custom_minimum_size.y = bar.custom_minimum_size.y
     _top.add_child(bar)
-    if which == "main" and not compact:
-        # phones: the brand sits centred above the hero, the chip stays in the bar
-        pass
+    var returns_to_developer: bool = which == "profile" and ProjectSettings.get_setting("nitro/profile_return", "main") == "dev"
+    if which not in ["welcome", "dev", "elev"] and not returns_to_developer:
+        bar.add_child(UI.developer_shortcut(L, func():
+            developer_origin = which
+            show_page("dev")))
+
+func _open_player_card() -> void:
+    if page_name == "profile":
+        return
+    if page_name != "records":
+        ProjectSettings.set_setting("nitro/profile_return", page_name)
+    show_page("profile")
+
+func _leave_player_card() -> void:
+    var origin := str(ProjectSettings.get_setting("nitro/profile_return", "main"))
+    ProjectSettings.set_setting("nitro/profile_return", "main")
+    if origin == "garage":
+        _go("res://scenes/garage.tscn")
+    else:
+        show_page(origin)
 
 # ------------------------------------------------------------------ MAIN
+
+const MAIN_PADDOCK = preload("res://assets/ui/v2/menu_art/dusk-paddock.jpg")
+const MAIN_ILLUSTRATIONS := [
+    preload("res://assets/ui/v2/menu_art/drift.webp"),
+    preload("res://assets/ui/v2/menu_art/people.webp"),
+    preload("res://assets/ui/v2/menu_art/garage.webp"),
+    preload("res://assets/ui/v2/menu_art/builder.webp"),
+    preload("res://assets/ui/v2/menu_art/tracks.webp"),
+    preload("res://assets/ui/v2/menu_art/settings.webp"),
+]
+
+const MAIN_ICONS := [
+    preload("res://assets/ui/v2/menu_icons/start-flag.svg"),
+    preload("res://assets/ui/v2/menu_icons/park.svg"),
+    preload("res://assets/ui/v2/menu_icons/garage.svg"),
+    preload("res://assets/ui/v2/menu_icons/multiplayer.svg"),
+    preload("res://assets/ui/v2/menu_icons/builder.svg"),
+    preload("res://assets/ui/v2/menu_icons/settings.svg"),
+]
 
 func _main_page() -> void:
     if compact:
@@ -391,16 +407,10 @@ func _main_desktop() -> void:
     nav.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_child(nav)
     nav.add_child(UI.spacer())
-    for item in _nav_items():
-        var b: Button = UI.nav(str(item[0]),str(item[1]),item[2],L,bool(item[3]),str(item[4]))
-        nav.add_child(b)
+    _add_main_navigation(nav)
     nav.add_child(UI.spacer())
     var tools := UI.hbox(12.0*u,"Main tools")
     nav.add_child(tools)
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(0.0,44.0*u)
-    dev.clip_text = false
-    tools.add_child(dev)
     if not OS.has_feature("mobile"):
         var quit: Button = UI.button("QUIT",func(): get_tree().quit(),L,"NWGhost","exit","QUIT")
         quit.custom_minimum_size = Vector2(0.0,44.0*u)
@@ -413,7 +423,9 @@ func _main_desktop() -> void:
     right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     right.size_flags_vertical = Control.SIZE_EXPAND_FILL
     row.add_child(right)
-    right.add_child(UI.spacer())
+    var stage := UI.spacer()
+    right.add_child(stage)
+    _add_menu_car(stage)
     var cards := UI.hbox(16.0*u,"Main cards")
     cards.custom_minimum_size.y = 150.0*u
     right.add_child(cards)
@@ -425,68 +437,67 @@ func _main_desktop() -> void:
     stamp_row.add_child(_stamp_label())
     right.add_child(stamp_row)
 
-## Phones (portrait, mobile-main-portrait.png): logo, hero of the selected car, DRIFT NOW, full-width angled tiles.
+## A single portrait page keeps the car, six main routes and both tools in view.
 func _main_mobile() -> void:
     var u: float = ui_unit
-    page.add_theme_constant_override("separation",roundi(12.0*u))
+    page.add_theme_constant_override("separation", roundi(4.0 * u))
     var stage := Control.new()
     stage.name = "Hero stage"
-    stage.custom_minimum_size.y = 150.0*u
+    stage.custom_minimum_size.y = 138.0 * u
     stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
     stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    stage.clip_contents = true
     page.add_child(stage)
-    var hero := TextureRect.new()
+    _add_menu_car(stage)
+    stage.item_rect_changed.connect(_place_mobile_hero, CONNECT_DEFERRED)
+
+    var inset := MarginContainer.new()
+    inset.name = "Portrait menu gutters"
+    inset.add_theme_constant_override("margin_left", roundi(40.0 * u))
+    inset.add_theme_constant_override("margin_right", roundi(40.0 * u))
+    page.add_child(inset)
+    var nav := UI.vbox(3.0 * u, "Main navigation")
+    inset.add_child(nav)
+    _add_main_navigation(nav)
+
+func _add_menu_car(stage: Control) -> void:
+    var hero = load("res://scripts/ui/garage.gd").new()
     hero.name = "Hero car"
-    hero.texture = DATA.car_hero(CARS.selected())
-    hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-    hero.stretch_mode = TextureRect.STRETCH_SCALE
-    hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hero.menu_preview_only = true
     stage.add_child(hero)
-    # the car stands on the plate floor drawn behind the stage (NWBackdrop "mobile", plate_area = the stage)
-    stage.resized.connect(_place_mobile_hero.bind(stage,hero))
-    var tag := UI.label(str(CARS.info(CARS.selected())["short"]),"NWCaps")
-    tag.name = "Hero caption"
-    tag.add_theme_color_override("font_color",T.MUTED)
-    stage.add_child(tag)
-    tag.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-    tag.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-    tag.grow_vertical = Control.GROW_DIRECTION_BEGIN
-    for item in _nav_items():
-        page.add_child(UI.nav(str(item[0]),str(item[1]),item[2],L,bool(item[3]),str(item[4])))
-    var park: Vector2i = DATA.park_progress()
-    var park_b: Button = UI.nav("PARK  •  %d / %d LESSONS" % [park.x,park.y],"cone",func(): show_page("park"),L,false,"PARK")
-    page.add_child(park_b)
-    var tools := UI.hbox(14.0*u,"Main tools")
-    var dev: Button = UI.button("DEVELOPER",func(): show_page("dev"),L,"NWGhost","wrench","DEVELOPER")
-    dev.custom_minimum_size = Vector2(300.0*u,float(L.target)*0.8)
-    tools.add_child(dev)
-    tools.add_child(UI.spacer(false))
-    tools.add_child(_stamp_label())
-    page.add_child(tools)
+    hero.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-func _place_mobile_hero(stage: Control, hero: TextureRect) -> void:
-    if not is_instance_valid(stage) or not is_instance_valid(hero):
+func _place_mobile_hero() -> void:
+    var stage: Control = page.find_child("Hero stage", true, false)
+    if stage == null:
         return
-    var sz: Vector2 = stage.size
-    var r: Rect2 = BACKDROP.hero_rect(DATA.car_box(CARS.selected()),Vector2(sz.x*0.50,sz.y*0.86),sz.x*0.90,
-        Rect2(Vector2(sz.x*0.02,sz.y*0.02),sz*Vector2(0.96,0.92)))
-    hero.position = r.position
-    hero.size = r.size
     var bd: NWBackdrop = _backdrop as NWBackdrop
-    var top: float = stage.get_global_rect().end.y
-    if absf(bd.plate_area.end.y-(top+24.0*ui_unit)) > 0.5:
-        bd.plate_area = Rect2(0.0,0.0,L.size.x,top+24.0*ui_unit)
-        bd.queue_redraw()
+    bd.plate_area = Rect2(0.0, 0.0, L.size.x, stage.get_global_rect().end.y + 12.0 * ui_unit)
+    bd.queue_redraw()
 
-## [caption, icon, action, primary, node name] — node names kept from v0.1.64 (tests, Android QA scripts).
+func _add_main_navigation(parent: Container) -> void:
+    var entries := _nav_items()
+    for index in range(entries.size()):
+        var item: Array = entries[index]
+        var button := UI.nav(item[0], "", item[1], L, item[2], item[3]) as NWNavButton
+        button.icon = MAIN_ICONS[index]
+        button.illustration = MAIN_ILLUSTRATIONS[index]
+        if not compact:
+            button.custom_minimum_size.y = float(L.target)
+            button.add_theme_constant_override("icon_max_width", roundi((32.0 if button.primary else 29.0) * ui_unit))
+            button.add_theme_constant_override("h_separation", roundi(23.0 * ui_unit))
+            button.ready.connect(UI.portrait_face.bind(button, L, 76.0 if button.primary else 72.0, 33.0 if button.primary else 27.0))
+        parent.add_child(button)
+
+## Caption, action, primary and stable node name.
 func _nav_items() -> Array:
     return [
-        ["DRIFT NOW","drift",func(): show_page("setup"),true,"DRIVE"],
-        ["GARAGE","garage",func(): _open_garage("main"),false,"GARAGE"],
-        ["TRACKS","tracks",func(): _open_track_list("setup"),false,"TRACKS"],
-        ["MULTIPLAYER","people",func(): _go("res://scenes/multiplayer_lobby.tscn"),false,"LOCAL MULTIPLAYER"],
-        ["BUILDER","wrench",func(): show_page("build"),false,"TRACK BUILDER"],
-        ["SETTINGS","gear",func(): show_page("settings"),false,"SETTINGS"]]
+        ["DRIFT NOW", show_page.bind("setup"), true, "DRIVE"],
+        ["DRIFT PARK", show_page.bind("park"), false, "PARK"],
+        ["GARAGE", _open_garage.bind("main"), false, "GARAGE"],
+        ["MULTIPLAYER", _go.bind("res://scenes/multiplayer_lobby.tscn"), false, "LOCAL MULTIPLAYER"],
+        ["TRACK BUILDER", show_page.bind("build"), false, "TRACK BUILDER"],
+        ["SETTINGS", show_page.bind("settings"), false, "SETTINGS"]]
 
 func _stamp_label() -> Label:
     var l := UI.label(_stamp_text,"NWSmall")
@@ -494,15 +505,16 @@ func _stamp_label() -> Label:
     return l
 
 ## Bottom cards (reference: daily challenge / garage progress / latest PB) with REAL data only: Park tutorial lessons,
-## the selected car, the personal best on the selected track. Each card is one native button.
+## the selected car and the personal best on the selected track.
 func _main_cards() -> Array:
     var u: float = ui_unit
     var out: Array = []
     var park: Vector2i = DATA.park_progress()
-    var c1: Button = _card_button("PARK",func(): show_page("park"))
-    var b1: VBoxContainer = _card_body(c1)
+    var c1 := UI.panel("NWGlass", "Park progress")
+    var b1 := UI.vbox(6.0*u, "Card body")
+    b1.alignment = BoxContainer.ALIGNMENT_CENTER
+    c1.add_child(b1)
     b1.add_child(_card_caption("PARK LESSONS","cone"))
-    # the title is the Park's name (runtime OCR checks click it); no second "DRIVE" caption on the main page
     var pt := UI.label("NITRO WHEELZ PARK","NWBody",true)
     pt.add_theme_font_override("font",T.FONT_BOLD)
     pt.add_theme_font_size_override("font_size",roundi(T.BUTTON*u))
@@ -723,9 +735,11 @@ func _category(title: String, sub: String, icon_name: String, action: Callable, 
 func _scroll_to(node_name: String) -> void:
     var target: Control = page.find_child(node_name,true,false) as Control
     var sc: ScrollContainer = page.find_child("Track list scroll",true,false) as ScrollContainer
-    if target != null and sc != null:
+    if sc == null:
+        sc = page_scroll
+    if target != null:
         sc.ensure_control_visible(target)
-        sc.scroll_vertical = int(target.position.y)
+        sc.scroll_vertical += roundi(target.global_position.y - sc.global_position.y)
 
 ## One track card: compiled outline, name, best score / time, three stars. Hover / focus feeds the inspector.
 func _track_card(title: String, path: String, id: String, builtin: bool) -> Button:
@@ -767,6 +781,8 @@ func _track_card(title: String, path: String, id: String, builtin: bool) -> Butt
     lay.add_child(info)
     var name_l := UI.label(title,"NWBody" if compact else "NWData",true)
     name_l.name = "Track title"
+    if selected:
+        name_l.add_theme_color_override("font_color", T.SELECTED_TEXT)
     name_l.add_theme_font_override("font",T.FONT_BOLD)
     name_l.max_lines_visible = 2
     info.add_child(name_l)
@@ -794,7 +810,12 @@ func _track_art(id: String, path: String, map_k: float) -> Control:
         only.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
         frame.add_child(only)
         return frame
-    frame.clip_contents = true
+    frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+    frame.draw.connect(func():
+        var sz := frame.size
+        var lean := minf(T.LEAN_CARD * sz.y, T.LEAN_MAX_CARD * u)
+        frame.draw_colored_polygon(PackedVector2Array([Vector2(lean,0), Vector2(sz.x,0),
+            Vector2(sz.x-lean,sz.y), Vector2(0,sz.y)]), Color.WHITE))
     var pic := TextureRect.new()
     pic.name = "Track preview"
     pic.texture = tex
@@ -804,17 +825,23 @@ func _track_art(id: String, path: String, map_k: float) -> Control:
     pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     frame.add_child(pic)
     var shade := TextureRect.new()
-    shade.texture = BACKDROP.fade(0.0,0.75,true)
+    const MAP_ORIGIN := Vector2(0.62, 0.38)
+    var gradient := Gradient.new()
+    gradient.offsets = PackedFloat32Array([0.0, MAP_ORIGIN.dot(Vector2(0.5, 0.5)), 1.0])
+    gradient.colors = PackedColorArray([Color(T.CARBON, 0), Color(T.CARBON, 0.4), Color(T.CARBON, 0.8)])
+    var fade := GradientTexture2D.new()
+    fade.gradient = gradient
+    fade.fill_to = Vector2.ONE
+    shade.texture = fade
     shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
     shade.stretch_mode = TextureRect.STRETCH_SCALE
     shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
     shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    shade.anchor_left = 0.55
     frame.add_child(shade)
     var map: Control = UI.track_map(path,L,map_k*0.7)
     map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    map.anchor_left = 0.62
-    map.anchor_top = 0.38
+    map.anchor_left = MAP_ORIGIN.x
+    map.anchor_top = MAP_ORIGIN.y
     map.offset_right = -4.0*u
     map.offset_bottom = -4.0*u
     frame.add_child(map)
@@ -955,7 +982,7 @@ func _icon(button: Button, icon: String, right: bool = false) -> void:
 
 func _section(parent: Node, txt: String) -> void:
     var l := UI.label(txt,"NWKicker" if txt.begins_with("MY") else "NWCaps")
-    l.name = "Section "+txt
+    l.name = "Section MY TRACKS" if txt.begins_with("MY TRACKS") else "Section "+txt
     l.add_theme_font_size_override("font_size",roundi((17.0 if compact else 24.0)*ui_unit))
     parent.add_child(l)
 
@@ -965,6 +992,7 @@ func _move(node: Control, parent: Node) -> Control:
     return node
 func _build_page() -> void:
     _title("TRACK BUILDER")
+    _big("MY TRACKS  •  MANAGE TRACKS", _open_track_list.bind("build")).name = "Manage tracks"
     _big("TERRAIN BUILDER\nCOUNTRY • LANDSCAPE • ROAD",func(): _go("res://scenes/terrain_builder.tscn"),true).name = "Terrain builder"
     _big("BUILD • 3D TILES\nTAP TO LAY ROAD",func(): _go("res://scenes/track_builder.tscn")).name = "Builder 3D"
     _big("EDIT NODES\nSHAPE ANY CIRCUIT",func():
@@ -978,9 +1006,10 @@ func _build_page() -> void:
 ## nitro_dev.cfg, next race) and a read-only controls overview. No invented options.
 static var settings_tab: String = "sound"
 func _settings_page() -> void:
-    _title("SETTINGS","SOUND • STYLE • GRAPHICS • CONTROLS")
+    _title("SETTINGS")
+    page.add_theme_constant_override("separation", roundi(4 * ui_unit))
     var u: float = ui_unit
-    var row: BoxContainer = UI.hbox(22.0*u,"Settings layout") if compact else UI.vbox(16.0*u,"Settings layout")
+    var row: BoxContainer = UI.hbox(14.0*u,"Settings layout") if compact else UI.vbox(4.0*u,"Settings layout")
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     page.add_child(row)
     var tabs: BoxContainer = UI.vbox(10.0*u,"Settings tabs") if compact else UI.hbox(8.0*u,"Settings tabs")
@@ -1007,22 +1036,23 @@ func _settings_page() -> void:
     if not compact:
         scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     box.add_child(scroll)
-    var content := UI.vbox(12.0*u,"Settings body")
+    var content := UI.vbox(5.0*u,"Settings body")
     content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(content)
     match settings_tab:
         "graphics":
-            content.add_child(UI.caption("GRAPHICS  •  APPLIES TO THE NEXT RACE",L,"monitor"))
+            content.add_child(UI.settings_heading("GRAPHICS", "Applies to the next race", L, theme, "monitor"))
             GRAPHICS.build(content,L,func(): show_page("settings"))
         "controls":
+            content.add_child(UI.settings_heading("CONTROLS", "Default bindings", L, theme, "car"))
             _controls_overview(content)
         _:
-            content.add_child(UI.caption("SOUND, DRIVER AND HUD ACCENT",L,"speaker"))
+            content.add_child(UI.settings_heading("SOUND & STYLE", "Volume, driver name and HUD accent", L, theme, "speaker"))
             var panel: NitroSettingsPanel = SETTINGS.new()
             panel.name = "Settings panel"
             panel.v2 = true
             content.add_child(panel)
-            panel.build(ui_unit*(1.0 if compact else 1.35),false)
+            panel.build(ui_unit*(1.0 if compact else 1.15),false)
             panel.accent_changed.connect(func(_a: String) -> void:
                 call_deferred("show_page","settings"))
     _small("◀  BACK",func(): show_page("main"))
@@ -1040,233 +1070,32 @@ func _controls_overview(content: VBoxContainer) -> void:
         content.add_child(card)
     content.add_child(UI.label("Bindings are shown for reference; this version has no rebinding.","NWSmall",true))
 
-## Diagnostic overlays drawn over the game (touch hitboxes + map rectangle, audio debug, terrain telemetry).
-static func active_overlays() -> PackedStringArray:
-    var out: PackedStringArray = []
-    if load("res://scripts/ui/touch_diagnostics.gd").enabled():
-        out.append("TOUCH")
-    if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
-        out.append("AUDIO")
-    if bool(PHYS_DEV.load_settings().get("telemetry",false)):
-        out.append("TELEMETRY")
-    return out
-## v0.1.52 (issue #65): one switch that turns every diagnostic overlay off (the green / red outlines are the TOUCH
-## DIAGNOSTICS overlay, an intended developer tool; its switch used to be below the bottom of the phone screen).
-static func overlays_off() -> void:
-    load("res://scripts/ui/touch_diagnostics.gd").set_enabled(false)
-    load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(false)
-    PHYS_DEV.set_value("telemetry",false)
 func _dev_page() -> void:
     _title("DEVELOPER")
-    # Compact desktop / Web: keep two columns where the captions fit.
-    _into = _grid(page) if compact else null
-    var on: PackedStringArray = active_overlays()
-    var ov: Button = _big("DIAGNOSTIC OVERLAYS: "+(" + ".join(on)+" ON\nTAP TO TURN ALL OFF" if not on.is_empty() else "ALL OFF"),func():
-        overlays_off()
-        show_page("dev"))
-    ov.name = "Overlays off"
-    ov.disabled = on.is_empty()
-    _mark(ov,not on.is_empty())
-    if OS.has_feature("debug") and OS.has_feature("android"):
-        _small("PARK DAMAGE FRAME TEST",func():
-            var probe = load("res://tests/park_damage_capture.gd").new()
-            probe.interactive = true
-            get_tree().root.add_child(probe))
-    _big("CONTROLLER DIAGNOSTICS",func(): _go("res://scenes/dev/input_monitor.tscn")).name = "Diagnostics"
-    # v0.1.38 (owner decision 2026-11-22, #25): the physics mode used by the NEXT race. ARCADE_PLUS
-    # (default) = the approved arcade handling with credible top speeds; REAL_POWER_TEST = a power-curve
-    # drivetrain with game-shifted gears for a same-car A/B test. Runs in REAL_POWER_TEST are not saved.
-    var pmode: String = CARS.physics_mode()
-    var real_on: bool = pmode == CARS.MODE_REAL_POWER
-    var mode_b: Button = _big("ACTIVE PHYSICS MODE:\n"+pmode+(" (DEFAULT)" if not real_on else "  •  RUNS NOT SAVED")+"\nAPPLIES TO THE NEXT RACE • TAP TO SWITCH",func():
-        CARS.set_physics_mode(CARS.MODE_ARCADE_PLUS if CARS.physics_mode() == CARS.MODE_REAL_POWER else CARS.MODE_REAL_POWER)
-        show_page("dev"))
-    mode_b.name = "Physics mode"
-    _mark(mode_b,real_on)
-    # Way back to the old handling: every car on the Lada baseline physics.
-    var forced: bool = CARS.baseline_physics_forced()
-    var phys: Button = _big("BASELINE PHYSICS FOR ALL CARS: "+("ON" if forced else "OFF"),func():
-        CARS.set_baseline_physics_forced(not CARS.baseline_physics_forced())
-        show_page("dev"))
-    phys.name = "Baseline physics"
-    _mark(phys,forced)
-    # v0.1.34: the Car Factory GLB models are the normal player-visible cars;
-    # this switch shows the earlier procedural Lada / RYU-32 for comparison
-    # (looks only, saves untouched).
-    var fac: bool = CARS.factory_test_models()
-    var fac_b: Button = _big("CAR FACTORY GLB CARS: "+("ON" if fac else "OFF")+"\nDEFAULT ON • OFF = EARLIER PROCEDURAL LADA / RYU-32",func():
-        CARS.set_factory_test_models(not CARS.factory_test_models())
-        show_page("dev"))
-    fac_b.name = "Factory test models"
-    fac_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    _mark(fac_b,not fac)
-    var dbg_on: bool = load("res://scripts/ui/audio_debug_overlay.gd").enabled()
-    var dbg_b: Button = _big("AUDIO DEBUG OVERLAY: "+("ON" if dbg_on else "OFF"),func():
-        load("res://scripts/ui/audio_debug_overlay.gd").set_enabled(not dbg_on)
-        show_page("dev"))
-    dbg_b.name = "Audio debug"
-    _mark(dbg_b,dbg_on)
-    # Issue #20: strength of the foliage sway (trees); lets a phone test tell wind
-    # from any other movement. DEFAULT 1.0 / HALF 0.5 / OFF 0.0.
-    var wind: float = float(load("res://scripts/dev_settings.gd").get_value("developer","vegetation_wind",1.0))
-    var wind_steps: Array = [1.0,0.5,0.0]
-    var wind_names: Array = ["DEFAULT","HALF","OFF"]
-    var wind_i: int = 0
-    for wi in range(wind_steps.size()):
-        if absf(float(wind_steps[wi])-wind) < 0.01:
-            wind_i = wi
-    var wind_b: Button = _big("VEGETATION WIND: "+str(wind_names[wind_i])+"\nTREE SWAY • TERRAIN TRACKS",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","vegetation_wind",float(wind_steps[(wind_i+1)%wind_steps.size()]))
-        show_page("dev"))
-    wind_b.name = "Vegetation wind"
-    _mark(wind_b,wind_i != 0)
-    var terrain = preload("res://scripts/world/terrain/terrain_world.gd")
-    var walls: String = terrain.retaining_wall_mode()
-    var wall_b: Button = _big("RETAINING WALLS: "+walls.to_upper()+"\nNEXT TERRAIN LOAD",func():
-        var next: int = (terrain.WALL_MODES.find(walls)+1)%terrain.WALL_MODES.size()
-        load("res://scripts/dev_settings.gd").set_value("developer","retaining_walls",terrain.WALL_MODES[next])
-        show_page("dev"))
-    wall_b.name = "Retaining walls"
-    _mark(wall_b,walls != "all")
-    # Issue #48 phone A/B: sun shadow filter / atlas and real tree shadows (DAWN, GOLDEN HOUR).
-    var env = load("res://scripts/lighting/race_environment.gd")
-    var sq: int = env.shadow_quality()
-    var quality_hint: String = "ONE RACE • AUTO NEXT LAUNCH • MAY BE REFUSED" if sq >= env.TRIAL_BASE else "NEXT RACE • COMPARE FPS IN TOUCH DIAGNOSTICS"
-    var sq_b: Button = _big("RENDER QUALITY: "+str(env.SHADOW_QUALITY_NAMES[sq])+"\n"+quality_hint,func():
-        load("res://scripts/dev_settings.gd").set_value("developer","shadow_quality",(sq+1)%env.SHADOW_QUALITY_NAMES.size())
-        show_page("dev"))
-    sq_b.name = "Render quality"
-    _mark(sq_b,sq != 0)
-    var polished: bool = env.surface_polish_enabled()
-    var polish_button: Button = _big("SURFACE POLISH: "+("ON" if polished else "OFF")+"\nNEXT RACE • SAME RENDER QUALITY",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","surface_polish",not polished)
-        show_page("dev"))
-    polish_button.name = "Surface polish"
-    _mark(polish_button,polished)
-    var ts: bool = env.tree_shadows()
-    var ts_b: Button = _big("TREE SUN SHADOWS: "+("ON" if ts else "OFF")+"\nNEXT RACE • DAY / DAWN / GOLDEN HOUR",func():
-        load("res://scripts/dev_settings.gd").set_value("developer","tree_shadows",not ts)
-        show_page("dev"))
-    ts_b.name = "Tree sun shadows"
-    _mark(ts_b,ts)
-    # Issue #54 FOREST LAB (developer only): the eight tree species on TOUGE routes, CLASSIC by default.
-    var lab = load("res://scripts/world/forest_lab/forest_lab_settings.gd")
-    var lab_on: bool = lab.mode() == "lab"
-    var lab_b: Button = _big("FOREST LAB: "+("ON" if lab_on else "CLASSIC")+"\nNEW TREES • TOUGE ROUTES ONLY",func():
-        lab.set_mode("classic" if lab_on else "lab")
-        show_page("dev"))
-    lab_b.name = "Forest lab mode"
-    _mark(lab_b,lab_on)
-    var lab_den: int = int(lab.read()["density"])
-    var lab_d: Button = _big("FOREST DENSITY: "+str(lab.DENSITY_NAMES[lab_den])+"\nFOREST LAB ONLY",func():
-        lab.write_value("density",(lab_den+1)%3)
-        show_page("dev"))
-    lab_d.name = "Forest density"
-    var designer: Button = _big("TREE DESIGNER"+"\nINSPECT • TUNE • SAVE PRESETS",func(): _go("res://scenes/forest_lab_designer.tscn"))
-    designer.name = "Tree designer"
-    _icon(designer,"forward",true)
-    var elev_b: Button = _big("ELEVATION PHYSICS"+"\nTERRAIN TRACKS",func(): show_page("elev"))
-    elev_b.name = "Elevation physics"
-    _icon(elev_b,"forward",true)
-    # v0.1.32 mobile QA: touch / hitbox / input-order / FPS / wheel-angle
-    # overlay in the Track Builder and the race.
-    var td_on: bool = load("res://scripts/ui/touch_diagnostics.gd").enabled()
-    var td_b: Button = _big("TOUCH DIAGNOSTICS: "+("ON" if td_on else "OFF")+"\nTOUCH IDS • HITBOXES • FPS • WHEELS",func():
-        load("res://scripts/ui/touch_diagnostics.gd").set_enabled(not td_on)
-        show_page("dev"))
-    td_b.name = "Touch diagnostics"
-    _mark(td_b,td_on)
-    # Issue #16: hide ONE visual layer of the car in a race so a phone test can
-    # tell which layer draws a black shape during the first drift.
-    var layers: Array = ["off","smoke","skid","shadow","wheels"]
-    var hidden: String = str(load("res://scripts/dev_settings.gd").get_value("developer","hide_layer","off"))
-    if not layers.has(hidden):
-        hidden = "off"
-    var iso_b: Button = _big("DRIFT LAYER ISOLATION: "+("OFF" if hidden == "off" else "HIDE "+hidden.to_upper())+"\nTYRE SMOKE • SKID MARKS • CONTACT SHADOW • WHEELS",func():
-        var next: String = str(layers[(layers.find(hidden)+1)%layers.size()])
-        load("res://scripts/dev_settings.gd").set_value("developer","hide_layer",next)
-        show_page("dev"))
-    iso_b.name = "Drift layer isolation"
-    _mark(iso_b,hidden != "off")
-    if _into is GridContainer and _into.get_combined_minimum_size().x+30.0*ui_unit > get_viewport_rect().size.x:
-        (_into as GridContainer).columns = 1
-    _into = null
-    # v0.1.54: the last system BACK events (kept across restarts) so a phone report can say what happened.
-    var nav: Node = get_tree().root.get_node_or_null("AndroidBack")
-    if nav != null and nav.has_method("log_lines"):
-        var back_log := Label.new()
-        back_log.name = "System back log"
-        back_log.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        back_log.add_theme_font_size_override("font_size",int(13*ui_unit))
-        back_log.add_theme_color_override("font_color",STYLE.DIM)
-        back_log.text = "SYSTEM BACK LOG (latest last):\n"+"\n".join(nav.call("log_lines",3 if compact else 6))
-        page.add_child(back_log)
-    var dev_info := Label.new()
-    dev_info.name = "Developer preset info"
-    dev_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    dev_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    dev_info.add_theme_font_size_override("font_size",int(15*ui_unit))
-    dev_info.add_theme_color_override("font_color",STYLE.MUTED)
-    dev_info.text = "Developer options are stored apart from your game settings."
-    _into = _grid(page) if compact else null
-    _big("RESET DEVELOPER DEFAULTS",func():
-        load("res://scripts/dev_settings.gd").reset_defaults()
-        show_page("dev")).name = "Developer reset"
-    _big("EXPORT DEVELOPER PRESET",func():
-        var path: String = load("res://scripts/dev_settings.gd").export_preset()
-        dev_info.text = "Saved %s (also copied to the clipboard)" % ProjectSettings.globalize_path(path)).name = "Developer export"
-    page.add_child(dev_info)
-    var bench_label := Label.new()
-    bench_label.name = "Benchmark result"
-    bench_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    bench_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    bench_label.add_theme_font_size_override("font_size",int(16*ui_unit))
-    bench_label.add_theme_color_override("font_color",STYLE.MUTED)
-    _big("AUDIO BENCHMARK",func(): bench_label.text = audio_benchmark()).name = "Audio benchmark"
-    _into = null
-    page.add_child(bench_label)
-    var info := Label.new()
-    info.text = "Godot %s  •  %s renderer" % [Engine.get_version_info().get("string",""),
-        str(ProjectSettings.get_setting("rendering/renderer/rendering_method","?"))]
-    info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    info.add_theme_font_size_override("font_size",int(15*ui_unit))
-    info.add_theme_color_override("font_color",STYLE.MUTED)
-    page.add_child(info)
-    _small("◀  BACK",func(): show_page("main"))
-## DEVELOPER > ELEVATION PHYSICS (terrain tracks only; flat tracks never
-## change). Local setting, switchable at any time, no regeneration.
+    page.add_theme_constant_override("separation", roundi(4 * ui_unit))
+    var panel := DEVELOPER_PANEL.new()
+    panel.name = "Developer panel"
+    panel.theme = theme
+    page.add_child(panel)
+    panel.category_changed.connect(func(category: String): _developer_tab = category)
+    panel.build(L, _developer_tab, _go, show_page.bind("elev"), audio_benchmark)
+    _developer_back(developer_origin)
+
 func _elevation_page() -> void:
     _title("ELEVATION PHYSICS")
-    var s: Dictionary = PHYS_DEV.load_settings()
-    var grade: int = int(s["grade_force"])
-    var g: Button = _big("GRADE FORCE: %d %%" % grade,func():
-        PHYS_DEV.set_value("grade_force",PHYS_DEV.next_grade(int(PHYS_DEV.load_settings()["grade_force"])))
-        show_page("elev"))
-    g.name = "Grade force"
-    _mark(g,grade > 0)
-    for item in [["camera_pitch","CAMERA PITCH"],["banking","BANKING / BODY ROLL"],["suspension","SUSPENSION (VISUAL)"],
-            ["telemetry","TELEMETRY OVERLAY"]]:
-        var key: String = str(item[0])
-        var on: bool = bool(s[key])
-        var b: Button = _big("%s: %s" % [str(item[1]),"ON" if on else "OFF"],func():
-            PHYS_DEV.set_value(key,not bool(PHYS_DEV.load_settings()[key]))
-            show_page("elev"))
-        b.name = str(item[1])
-        _mark(b,on)
-    var smooth: bool = str(s["grounding"]) == "smooth"
-    var gr: Button = _big("GROUNDING: %s" % ("SMOOTH" if smooth else "SNAP"),func():
-        PHYS_DEV.set_value("grounding","snap" if str(PHYS_DEV.load_settings()["grounding"]) == "smooth" else "smooth")
-        show_page("elev"))
-    gr.name = "Grounding"
-    var note := Label.new()
-    note.text = "0 % = the flat arcade handling. Grade force adds g·sin(slope) along the road; the other switches are visual or readouts."
-    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    note.add_theme_font_size_override("font_size",int(14*ui_unit))
-    note.add_theme_color_override("font_color",STYLE.MUTED)
-    page.add_child(note)
-    _small("◀  BACK",func(): show_page("dev"))
+    var panel := DEVELOPER_PANEL.new()
+    panel.name = "Elevation settings panel"
+    panel.theme = theme
+    page.add_child(panel)
+    panel.build_elevation(L)
+    _developer_back("dev")
+
+func _developer_back(destination: String) -> void:
+    var back := _small("◀  BACK", show_page.bind(destination))
+    if not compact:
+        footer.alignment = BoxContainer.ALIGNMENT_CENTER
+        back.custom_minimum_size.x = 260.0 * ui_unit
+        UI.portrait_face(back, L, 48.0, 22.0, theme)
 
 # ------------------------------------------------------------------ helpers
 
@@ -1335,25 +1164,27 @@ func _after_track_pick() -> void:
     if back == "garage":
         _go("res://scenes/garage.tscn")
     else:
-        show_page("setup")
+        show_page("build" if back == "build" else "setup")
 func _leave_track_list() -> void:
     var back: String = str(ProjectSettings.get_setting("nitro/track_return","setup"))
     ProjectSettings.set_setting("nitro/track_return","setup")
     if back == "garage":
         _go("res://scenes/garage.tscn")
     else:
-        show_page("setup")
+        show_page("build" if back == "build" else "setup")
 func _open_garage(from_page: String) -> void:
     ProjectSettings.set_setting("nitro/garage_return",from_page)
     _go("res://scenes/garage.tscn")
 func _open_track_list(from: String) -> void:
     ProjectSettings.set_setting("nitro/track_return",from)
     show_page("drive")
+    if from == "build":
+        _scroll_to.call_deferred("Section MY TRACKS")
 
 ## YOUR RACE (v0.1.35 RACE SETUP, v0.1.65 composition): the real track preview (compiled outline, kind, length, best,
 ## stars), the selected car (hero render of its in-game model, paint, note), the existing time-of-day choice and DRIVE.
 func _setup_page() -> void:
-    _title("YOUR RACE","TRACK  •  CAR  •  TIME OF DAY")
+    _title("FREESTYLE","TRACK  •  CAR  •  TIME OF DAY")
     var u: float = ui_unit
     var path: String = _current_track()
     var info: Dictionary = _track_info(path)
@@ -1427,7 +1258,7 @@ func _setup_page() -> void:
     selector.configure(TIME.LABELS, TIME.selected(), TIME.select, ui_unit*(1.0 if compact else 1.5), true)
     _small("◀  BACK",func(): show_page("main")).name = "Back"
     # DRIVE is the sticky primary action of the footer (always on screen, never scrolled away on a phone)
-    var go: Button = UI.nav("DRIVE","flag",_race.bind(path),L,true,"Setup drive")
+    var go: Button = UI.nav("DRIFT","flag",_race.bind(path),L,true,"Setup drive")
     go.custom_minimum_size = Vector2((360.0 if compact else 0.0)*u,(60.0 if compact else 96.0)*u)
     go.size_flags_horizontal = Control.SIZE_SHRINK_END if compact else Control.SIZE_EXPAND_FILL
     footer.add_child(go)
@@ -1519,7 +1350,7 @@ func _profile_page() -> void:
     look.add_theme_constant_override("v_separation",int(8*u))
     cb.add_child(look)
     for part in [["skin","SKIN"],["hair","HAIR"],["style","STYLE"],["shirt","T-SHIRT"]]:
-        var lb: Button = UI.button(str(part[1]),func(): av.set_look(PROFILE.cycle_avatar(str(part[0]))),L,"NWGhost","","Look "+str(part[0]))
+        var lb: Button = UI.button(str(part[1]),func(): _update_avatar(av, str(part[0])),L,"NWGhost","","Look "+str(part[0]))
         lb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         look.add_child(lb)
     var lbb: Button = UI.button("LEADERBOARDS",func(): show_page("records"),L,"","trophy","Leaderboards")
@@ -1566,7 +1397,14 @@ func _profile_page() -> void:
             show_page("records"),L,"NWGhost","trophy","Records "+id)
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
         line.add_child(rb)
-    _small("◀  BACK",func(): show_page("main")).name = "Back"
+    _small("◀  BACK",_leave_player_card).name = "Back"
+
+func _update_avatar(preview: NitroAvatar, part: String) -> void:
+    var look: Dictionary = PROFILE.cycle_avatar(part)
+    preview.set_look(look)
+    var chip := _top.find_child("Avatar", true, false) as NitroAvatar
+    if chip != null:
+        chip.set_look(look)
 
 ## LEADERBOARDS (sprint-02 concept, local only): top runs of one track on THIS device, points first, faster time breaks
 ## ties; driver / car / stars / time / points. Unknown historical driver / car stay UNKNOWN. Multiplayer is never stored.
@@ -1663,7 +1501,7 @@ func _col(l: Label, w: float, right: bool) -> void:
 
 ## FIRST LAUNCH: the player card starts with a name.
 func _welcome_page() -> void:
-    _title("WELCOME, DRIVER")
+    _title("WELCOME DRIVE!")
     var q := Label.new()
     q.text = "WHAT SHOULD WE CALL YOU?"
     q.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1763,10 +1601,17 @@ func _random_track() -> void:
     var creator: Variant = load("res://scripts/world/track_generator.gd").new()
     var result: Dictionary = creator.generate(Time.get_ticks_usec())
     if bool(result.get("ok",false)):
-        _pick_track(str(result["path"]))
+        var path := str(result["path"])
+        if page_name == "build":
+            PROFILE.set_last_track(path)
+            _race(path)
+        else:
+            _pick_track(path)
     else:
         status_label.text = "GENERATION FAILED: "+str(result.get("error","unknown"))
 func _go(scene: String) -> void:
+    if scene in ["res://scenes/track_editor.tscn", "res://scenes/track_builder.tscn", "res://scenes/terrain_builder.tscn"]:
+        ProjectSettings.set_setting("nitro/builder_return", page_name)
     last_scene = scene
     if not navigate_enabled:
         return
