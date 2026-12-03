@@ -89,6 +89,9 @@ var _paint := Paint.new()
 var _dial: Dial
 var _network_run := false
 var _layout: Dictionary = {}
+var _title_line := TextLine.new()
+var _title_value := ""
+var _title_px := 0
 var _view_size := Vector2.ZERO
 var _view_scale := 0.0
 var _profile := ""
@@ -272,12 +275,12 @@ func _rev_fraction() -> float:
     return _rev_levels().x
 
 static func _digital_angle_rect(r: Rect2) -> Rect2:
-    return Rect2(r.position+r.size*Vector2(0.06,0.695),r.size*Vector2(0.44,0.275))
+    return Rect2(r.position+r.size*Vector2(0.015,0.695),r.size*Vector2(0.22/0.35,0.275))
 
 func _draw_digital_meter(r: Rect2, speed_text: String, angle_text: String) -> void:
     # Only the backing bleeds through the left safe inset. Its inner edge is fully clear.
     draw_texture_rect(DIGITAL_SHADE,r.grow_individual(r.position.x,0,0,0),false)
-    var digits := Rect2(r.position+r.size*Vector2(0.06,0.012),r.size*Vector2(0.44,0.585))
+    var digits := Rect2(r.position+r.size*Vector2(0.015,0.012),r.size*Vector2(0.22/0.35,0.585))
     Paint.label(self,digits,speed_text,digits.size.y,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var levels := _rev_levels()
     if levels.x >= 0.0:
@@ -315,16 +318,24 @@ func _icon_stat(r: Rect2, icon: String, value: String, px: float) -> void:
 func _draw_portrait_strip(m: Dictionary, u: float) -> void:
     var h: float = m.header.size.y
     draw_rect(m.header_glass,Paint.GLASS)
-    _draw_bank(m,u)
-    Paint.label(self,m.name,track_name.to_upper(),h*0.20,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    _draw_bank(m,u,false)
+    var title: Rect2 = m.name
+    var font_px := maxi(1,floori(minf(h*0.20,title.size.y/T.FONT_BOLD.get_height(100)*100)))
+    if _title_value != track_name or _title_px != font_px:
+        _title_value = track_name
+        _title_px = font_px
+        _title_line.clear()
+        _title_line.add_string(track_name.to_upper(),T.FONT_BOLD,font_px)
+        _title_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    _title_line.width = title.size.x
+    _title_line.draw(get_canvas_item(),title.position+Vector2(0,(title.size.y-_title_line.get_size().y)*0.5),T.TEXT)
     Paint.label(self,m.lap_time,STYLE.time_string(race_time),h*0.27,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     var r: Rect2 = m.lap
-    if not event_cue.is_empty():
-        r.size.y *= 0.70
-        Paint.label(self,m.chase,event_cue.to_upper(),h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
-    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.35)),"LAP",h*0.15,T.MUTED,HORIZONTAL_ALIGNMENT_CENTER)
-    Paint.label(self,Rect2(r.position+r.size*Vector2(0,0.34),r.size*Vector2(1,0.63)),
-        "%d/%d" % [lap,lap_limit],h*0.425,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
+    Paint.label(self,Rect2(r.position,r.size*Vector2(1,0.24)),"LAP",h*0.15,T.MUTED)
+    # Retain both original fraction sizes, including the compact event layout.
+    var fraction_h: float = m.lap_fraction_height*(0.70 if not event_cue.is_empty() else 1.0)
+    var fraction := Rect2(r.position.x,r.end.y-fraction_h,r.size.x,fraction_h)
+    Paint.label(self,fraction,"%d/%d" % [lap,lap_limit],h*0.425,T.TEXT)
     _draw_progress_segments(m.progress,u)
 
 func shows_local_targets() -> bool:
@@ -338,9 +349,10 @@ static func tier_label(value: int) -> String:
     var divisor := 1000000.0 if million else 1000.0
     return String.num(value/divisor,6 if million else 3).rstrip("0").trim_suffix(".")+("m" if million else "k")
 
-func _draw_bank(m: Dictionary, u: float) -> void:
-    var label: Rect2 = m.total_label
-    Paint.label(self,label,"BANKED SCORE",label.size.y*0.88,T.MUTED)
+func _draw_bank(m: Dictionary, u: float, show_label: bool = true) -> void:
+    if show_label:
+        var label: Rect2 = m.total_label
+        Paint.label(self,label,"BANKED SCORE",label.size.y*0.88,T.MUTED)
     var digits: Rect2 = m.total
     Paint.label(self,digits,_score_string(score),digits.size.y*(1.0+0.10*_score_pulse),T.REWARD,HORIZONTAL_ALIGNMENT_RIGHT)
     if not shows_local_targets():

@@ -34,21 +34,6 @@ func _make_button(node_name: String, label: String, hint: String) -> Button:
     add_child(button)
     return button
 
-## Glass buttons in the HUD language (accent edge, Exo 2, translucent) sized from the live desktop metrics, so they are the
-## same real size on every window of one height and always match the hit rectangles the metrics describe.
-func _style_button(button: Button, u: float) -> void:
-    for state in ["normal","hover","pressed"]:
-        var face := StyleBoxFlat.new()
-        face.bg_color = Color(0.065,0.067,0.105,0.77) if state == "normal" else Color(0.21,0.16,0.25,0.91)
-        face.set_corner_radius_all(maxi(2,roundi(8*u)))
-        face.content_margin_left = 8.0*u
-        face.content_margin_right = 8.0*u
-        face.content_margin_top = 2.0*u
-        face.content_margin_bottom = 2.0*u
-        button.add_theme_stylebox_override(state,face)
-    button.add_theme_font_override("font",STYLE.BOLD)
-    button.add_theme_font_size_override("font_size",maxi(9,int(15.0*u)))
-
 func _refresh_geometry() -> void:
     if camera_button == null or pause_button == null:
         return
@@ -63,5 +48,5 @@ func _refresh_geometry() -> void:
     var z: float = STYLE.stretch_scale(get_viewport())
     for entry in [[camera_button,"camera"],[pause_button,"pause"]]:
         var button: Button = entry[0]
-        _style_button(button,u)
+        NWTheme.style_button(button, u, "", maxi(9, int(15.0 * u)), true)
         ICONS.apply(button,str(entry[1]),17.0*u,z)

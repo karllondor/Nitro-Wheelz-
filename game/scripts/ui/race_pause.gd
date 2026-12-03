@@ -200,7 +200,7 @@ func _build() -> void:
         side.add_child(UI.spacer())
     (func() -> void:
         if is_instance_valid(resume) and resume.is_inside_tree():
-            resume.grab_focus()).call_deferred()
+            resume.grab_focus(true)).call_deferred()
 
 func _fit_pause_scroll(scroll_ref: WeakRef, panel_ref: WeakRef, viewport_height: float) -> void:
     var scroll: ScrollContainer = scroll_ref.get_ref()
@@ -214,7 +214,6 @@ func _lighting_row(parent: Control, title: String, options: Array, value: int, o
     parent.add_child(column)
     var row := LIGHTING_SELECTOR.new()
     row.name = title
-    row.v2 = true
     column.add_child(row)
     var key := "time" if icons else "mode"
     var action := Callable()
@@ -236,7 +235,7 @@ func _menu_button(parent: Control, text: String, cb: Callable, sc: float, h: flo
     var btn := Button.new()
     btn.text = text
     btn.focus_mode = Control.FOCUS_ALL
-    btn.theme_type_variation = "NWPrimary" if primary else ""
+    btn.theme_type_variation = "NWPrimary" if primary and THEME_V2.PRIMARY_LABELS.has(text) else ""
     btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
     btn.custom_minimum_size.y = ((64.0 if primary else 52.0) if compact else (112.0 if primary else 92.0))*_unit
     btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL

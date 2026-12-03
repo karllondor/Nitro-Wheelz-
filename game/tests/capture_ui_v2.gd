@@ -191,7 +191,7 @@ func _run() -> void:
             race.add_child(layer)
             var view = RESULTS.new()
             layer.add_child(view)
-            view.call("show_race", "shin_kawa_v2", "SHIN-KAWA", 95.31, 13120, 0.0, Callable(), Callable(),
+            view.call("show_race", "shin_kawa_v2", "SHIN-KAWA", 95.31, 13120, 0.0, func(): pass, func(): pass,
                 {"best_chain": 4210, "transitions": 18, "kerb_clips": 2, "chains_lost": 1, "length_m": 1100.0, "lap_limit": 3,
                 "laps": [{"time": 32.4, "score": 4020}, {"time": 31.6, "score": 4480}, {"time": 31.31, "score": 4620}]})
             await _shot("race_results", 12)

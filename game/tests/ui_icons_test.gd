@@ -1,8 +1,5 @@
 extends SceneTree
-## v0.1.63 vector icons (Task 02): the shipped Exo 2 fonts have no arrows / triangles / stars, and a Web export has no system
-## font to fall back on. Every UI icon is an SVG rasterised at run time (no font, no import step); this test proves each one
-## draws real shapes at every size and colour, is cached, follows the window's real pixel scale, and that the old glyphs really
-## are missing from the fonts (so the icons are needed and not decoration).
+## All approved/candidate SVGs must import as native vectors, stay visible at menu sizes and share the cache.
 const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 ## Icons the menus, pause menu, garage, desktop HUD buttons and chase line rely on.
@@ -33,7 +30,7 @@ func _run() -> void:
             _fail("U+%04X is now in the Exo 2 fonts: re-check whether its icon is still needed" % code)
             return
     for icon in USED:
-        if not ICONS.SHAPES.has(icon):
+        if ICONS.svg(icon).is_empty():
             _fail("icon %s is not defined" % icon)
             return
         for px in [14.0,18.0,28.0]:
@@ -47,11 +44,29 @@ func _run() -> void:
                     _fail("icon %s is %dx%d, expected %dx%d real pixels" % [icon,tex.get_width(),tex.get_height(),side,side])
                     return
                 var cov: float = _coverage(tex)
-                if cov < 0.06 or cov > 0.80:
+                # The supplied outline vectors use thinner strokes than the former generated set.
+                if cov < 0.025 or cov > 0.80:
                     _fail("icon %s %.0f px x%.1f covers %.0f %% of its square (blank or solid)" % [icon,px,z,100.0*cov])
                     return
         if ICONS.texture(icon,18.0,1.0) != ICONS.texture(icon,18.0,1.0):
             _fail("icon %s is not cached" % icon)
+            return
+    if ICONS.names().size() != 93 or ICONS.canonical("star") == ICONS.canonical("star-filled"):
+        _fail("expected 93 distinct SVG paths with separate star variants")
+        return
+    for name in ICONS.names():
+        var source := ICONS.canonical(name)
+        if source == null or source.get_source().is_empty():
+            _fail("%s did not import as a native DPITexture" % name)
+            return
+        for side in [18,24,32,48]:
+            var sample := ICONS.raster(name, side)
+            if sample == null or sample.get_size() != Vector2.ONE * side or _coverage(sample) < 0.02 or _coverage(sample) > 0.80:
+                _fail("%s is missing, blank, solid or incorrectly sized at %d px" % [name, side])
+                return
+    for alias in ICONS.ALIASES:
+        if ICONS.texture(alias, 24.0) != ICONS.raster(ICONS.ALIASES[alias], 24.0):
+            _fail("%s does not resolve to its canonical cached raster" % alias)
             return
     # colour: the SVG carries the requested colour (white icons are tinted by the button's icon colours)
     var gold: Texture2D = ICONS.texture("star",24.0,1.0,STYLE.GOLD)
@@ -76,6 +91,6 @@ func _run() -> void:
     if ICONS.texture("no_such_icon",18.0) != null or ICONS.svg("no_such_icon") != "":
         _fail("an unknown icon must return null, not a blank texture")
         return
-    print("PASS: %d vector icons x 3 sizes x 3 window scales rasterise to real shapes (6-80 %% coverage), are cached and tinted, ICONS.apply sets a crisp real-pixel icon; the replaced glyphs (U+25C0 U+25B6 U+25B8 U+25BE U+270E U+21BB U+2605) are confirmed missing from Exo 2" % USED.size())
+    print("PASS: 93 SVGs import and render at 18/24/32/48 px; %d legacy vector keys x 3 sizes x 3 window scales rasterise to real shapes (2.5–80 %% coverage), are cached and tinted, ICONS.apply sets a crisp real-pixel icon; the replaced glyphs (U+25C0 U+25B6 U+25B8 U+25BE U+270E U+21BB U+2605) are confirmed missing from Exo 2" % USED.size())
     print("NOT RUN: a real Web export render of the icons")
     quit(0)

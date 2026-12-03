@@ -1,3 +1,18 @@
+# v0.1.66 (versionCode 66) — Unified QA candidate
+
+- Unify the native control family and vector icon registry. Keep keyboard and controller focus separate from active selections and retain the five equal Graphics profiles.
+- Refine Home, Freestyle, Track Select and the editor workspaces. Cache saved-track previews and retain a route-outline fallback. Tile Builder supports Open, Save As, Rename and Redo.
+- Restore local bridge and venue casters, use concrete shoulders at bridge spans and fit the portrait HUD around the existing touch controls.
+- [Combined verification and owner acceptance checklist](docs/dev/handoffs/v0166-task04-integration.md).
+
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A refines Home and Freestyle, adds cached custom-track previews, and gives the editors consistent headers and file controls. Tile Builder supports opening, redo, Save As and rename. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
+
+# Unreleased · Task 01 design system
+
+- Unify native button states, add the approved SVG catalog, and keep the five Graphics profiles in one equal row. [Task 01 handoff](docs/dev/handoffs/v0166-task01-design-system.md)
+
 # v0.1.65 (versionCode 65) — Unified QA candidate
 
 - Integrate the native UI/UX 2.0 menu, Garage, track selection, Settings, Developer and LAN ready room. Creative Tools adds the revised three editor layouts, shared Garage stage, Livery and read-only Tuning. [Creative Tools runtime evidence](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)

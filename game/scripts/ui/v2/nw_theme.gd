@@ -9,13 +9,16 @@ class_name NWTheme
 ##                   | NWInset (recessed well) | NWModal
 ##   Label:          NWTitle | NWSection | NWData | NWDataGold | NWDataOrange | NWBody | NWMuted | NWCaps | NWKicker
 ##                   | NWError | NWSmall   (label and button variation names never collide: a Label draws "normal")
-## Continuous outlines indicate focus independently of a selected button's dark outline.
+## Native focus visibility and selection are independent. All button variations use the same face factory.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const SLANT = preload("res://scripts/ui/v2/nw_slant_box.gd")
 
 ## Built per screen (cheap: a few dozen StyleBoxFlat); deliberately not cached in a static, which would keep fonts
 ## alive past engine shutdown.
-static func build(u: float, mobile: bool) -> Theme:
+const PRIMARY_LABELS := ["DRIFT NOW", "DRIFT", "RESUME"]
+const STATES := ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]
+
+static func build(u: float, mobile: bool, compact: bool = false) -> Theme:
     var th := Theme.new()
     var type_k: float = 1.0 if not mobile else 1.35
     th.default_font = T.FONT_SEMI
@@ -28,19 +31,19 @@ static func build(u: float, mobile: bool) -> Theme:
     var card_h: float = (176.0 if not mobile else 150.0) * u
     _button(th, "Button", u, "plain", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWNav", u, "nav", T.TEXT, (T.DATA if not mobile else 34.0) * u, T.LEAN_NAV, nav_h)
-    _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 49.0) * u, T.LEAN_NAV, hero_h)
+    _button(th, "NWNavPrimary", u, "primary", T.TEXT, (30.0 if not mobile else 49.0) * u, T.LEAN_NAV, hero_h, 1)
     # DRIFT NOW: a wider word space (0.35 em) keeps the two words apart for the exported-build OCR check
     # (tools/qa_platform_runtime.py); with the tight bold-italic default it read "DRIFTNOW" or nothing at 1280x720
     var hero_font := FontVariation.new()
     hero_font.base_font = T.FONT_BOLD
     hero_font.spacing_space = roundi(0.35 * float(th.get_font_size("font_size", "NWNavPrimary")))
     th.set_font("font", "NWNavPrimary", hero_font)
-    _button(th, "NWPrimary", u, "primary", T.TEXT, T.BUTTON * u * type_k * 1.1, T.LEAN_NAV, row_h)
+    _button(th, "NWPrimary", u, "primary", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
     _button(th, "NWSelected", u, "selected", T.TEXT, T.BUTTON * u * type_k, T.LEAN, row_h)
-    _button(th, "NWGhost", u, "ghost", T.TEXT, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
-    _button(th, "NWDanger", u, "danger", Color("#FF9C9C"), T.BUTTON * u * type_k, T.LEAN, row_h)
-    _button(th, "NWChip", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
-    _button(th, "NWTab", u, "tab", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
+    _button(th, "NWGhost", u, "plain", T.TEXT, T.LABEL * u * type_k * 1.1, T.LEAN, row_h)
+    _button(th, "NWDanger", u, "danger", Color("#FF9999"), T.BUTTON * u * type_k, T.LEAN, row_h)
+    _button(th, "NWChip", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN, row_h)
+    _button(th, "NWTab", u, "plain", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
     _button(th, "NWTabOn", u, "selected", T.TEXT, T.LABEL * u * type_k * 1.15, T.LEAN, row_h)
     # segmented pickers (time of day, vehicle lights: 3-4 toggles in one narrow row): same faces and states, a gentler
     # lean and tighter side padding so the row fits the pause side column at 800 x 600
@@ -67,9 +70,15 @@ static func build(u: float, mobile: bool) -> Theme:
         th.set_type_variation(v, "Button")
     th.set_font("font", "Button", T.FONT_BOLD)
     th.set_font("font", "OptionButton", T.FONT_BOLD)
-    _button(th, "OptionButton", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN * 0.7, row_h)
-    _button(th, "CheckButton", u, "clear", T.TEXT, T.BODY * u * type_k, 0.0, row_h)
-    th.set_font("font", "CheckButton", T.FONT_BOLD)
+    _button(th, "OptionButton", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN, row_h)
+    _button(th, "CheckButton", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN, row_h)
+    _button(th, "CheckBox", u, "plain", T.TEXT, T.BODY * u * type_k, T.LEAN, row_h)
+    th.set_icon("arrow", "OptionButton", NitroUiIcons.texture("chevron-down", 18.0 * u))
+    th.set_constant("arrow_margin", "OptionButton", roundi(13.0 * u))
+    if compact:
+        for type in ["Button", "NWSelected", "NWDanger", "CheckBox"]:
+            for state in STATES:
+                compact_face(th.get_stylebox(state, type) as SLANT, u)
     # ---------------------------------------------------------- panels
     th.set_stylebox("panel", "PanelContainer", _panel(u, Color(T.PANEL, 0.94), Color(T.BORDER, 0.75), T.RADIUS_PANEL, 0.0, 16.0))
     th.set_stylebox("panel", "NWCard", card_box(u, false))
@@ -88,12 +97,19 @@ static func build(u: float, mobile: bool) -> Theme:
     menu.bg_color = Color("#191B28")
     th.set_stylebox("panel", "PopupMenu", menu)
     var hover: StyleBoxFlat = menu.duplicate()
-    hover.bg_color = T.SELECTED_MID
+    hover.bg_color = T.GRAPHITE.lightened(0.10)
     hover.set_border_width_all(0)
     th.set_stylebox("hover", "PopupMenu", hover)
     th.set_color("font_color", "PopupMenu", T.TEXT)
-    th.set_color("font_hover_color", "PopupMenu", T.SELECTED_TEXT)
+    th.set_color("font_hover_color", "PopupMenu", T.TEXT)
     th.set_font("font", "PopupMenu", T.FONT_SEMI)
+    # An unfilled popup row retains a single non-redundant current-value tick.
+    var tick := NitroUiIcons.texture("check", 18.0 * u)
+    var empty_icon := ImageTexture.create_from_image(Image.create_empty(tick.get_width(), tick.get_height(), false, Image.FORMAT_RGBA8))
+    for icon_name in ["checked", "radio_checked", "checked_disabled", "radio_checked_disabled"]:
+        th.set_icon(icon_name, "PopupMenu", tick)
+    for icon_name in ["unchecked", "radio_unchecked", "unchecked_disabled", "radio_unchecked_disabled"]:
+        th.set_icon(icon_name, "PopupMenu", empty_icon)
     # ---------------------------------------------------------- labels
     th.set_color("font_color", "Label", T.TEXT)
     th.set_font("font", "Label", T.FONT_SEMI)
@@ -187,42 +203,22 @@ static func recipe(kind: String, state: String) -> Dictionary:
                 r.merge({"top": T.SELECTED_TOP.lightened(0.06), "lip": T.SELECTED_ACCENT.lightened(0.13)}, true)
             elif state == "pressed":
                 r.merge({"top": T.SELECTED_BOTTOM, "mid": T.SELECTED_BOTTOM}, true)
-        "ghost":
-            r = {"top": Color(T.GRAPHITE, 0.55), "mid": Color(T.CARBON, 0.62), "bottom": Color(T.CARBON, 0.70),
-                "edge": Color(T.BORDER, 0.95), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
-        "danger":
-            r = {"top": Color("#33181C"), "mid": Color("#2A1518"), "bottom": Color("#211013"), "edge": T.DANGER, "w": 1.5,
-                "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
-        "tab":
-            r = {"top": Color(T.GRAPHITE, 0.80), "mid": Color(T.FACE, 0.75), "bottom": Color(T.PANEL, 0.80),
-                "edge": Color(T.EDGE, 0.7), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.06}
-        "card":
-            r = {"top": Color(T.GRAPHITE, 0.92), "mid": Color(T.PANEL, 0.92), "bottom": Color("#13151E", 0.94),
-                "edge": Color(T.BORDER, 0.9), "w": 1.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.08}
         "nav":
             r = {"top": Color("#2E3445", 0.92), "mid": Color(T.FACE, 0.90), "bottom": Color("#191C26", 0.92),
                 "edge": Color(T.EDGE, 0.85), "w": 1.0, "glow": 0.0, "lip": Color(T.BRAND, 0.55), "sheen": 0.10}
-        "clear":
-            r = {"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0),
-                "w": 0.0, "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
         _:
-            r = {"top": Color("#2E3445"), "mid": Color("#252A35"), "bottom": Color("#1C2029"), "edge": T.EDGE, "w": 1.0,
-                "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.10}
-    if state == "hover" and not ["primary", "selected", "card_on", "clear"].has(kind):
+            r = {"top": Color("#2B323E"), "mid": Color("#212631"), "bottom": Color("#171A24"), "edge": T.EDGE, "w": 1.0,
+                "glow": 0.0, "lip": Color.TRANSPARENT, "sheen": 0.10}
+    if state == "hover" and kind not in ["primary", "selected", "card_on"]:
         r.merge({"top": (r.top as Color).lightened(0.10), "mid": (r.mid as Color).lightened(0.08),
-            "edge": Color(T.ACTION_HOT, 0.85)}, true)
-    elif state == "pressed" and not ["primary", "selected", "card_on", "clear"].has(kind):
-        r.merge({"top": (r.bottom as Color), "mid": (r.bottom as Color).darkened(0.1)}, true)
+            "edge": (r.edge as Color).lightened(0.17)}, true)
+    elif state == "pressed" and kind not in ["primary", "selected", "card_on"]:
+        r.merge({"top": r.mid, "mid": r.bottom, "bottom": (r.bottom as Color).darkened(0.10)}, true)
     elif state == "disabled":
-        r = {"top": T.DISABLED_FILL, "mid": T.DISABLED_FILL, "bottom": T.DISABLED_FILL, "edge": T.DISABLED_EDGE, "w": 1.0,
-            "glow": 0.0, "lip": Color(0, 0, 0, 0), "sheen": 0.0}
-        if kind == "clear":
-            r.merge({"top": Color(0, 0, 0, 0), "mid": Color(0, 0, 0, 0), "bottom": Color(0, 0, 0, 0), "edge": Color(0, 0, 0, 0)}, true)
-    if state == "pressed" and kind not in ["danger", "clear"]:
-        r.merge({"top": Color("#9D6036"), "mid": Color("#945429"), "bottom": Color("#814823")}, true)
-    if kind != "clear":
-        for stop in ["top", "mid", "bottom"]:
-            r[stop] = Color(r[stop], T.BUTTON_OPACITY)
+        r = {"top": Color("#242833"), "mid": Color("#20232C"), "bottom": Color("#1B1D26"),
+            "edge": T.DISABLED_EDGE, "w": 1.0, "glow": 0.0, "lip": Color.TRANSPARENT, "sheen": 0.0}
+    for stop in ["top", "mid", "bottom"]:
+        r[stop] = Color(r[stop], T.BUTTON_OPACITY)
     return r
 
 ## One face of a recipe. `lean` = horizontal run per px of height; `nominal_h` sizes the text margins for the lean.
@@ -245,7 +241,8 @@ static func face(u: float, kind: String, state: String, lean: float, nominal_h: 
     b.glow_w = T.GLOW * u
     b.slant = lean
     b.slant_max = (T.LEAN_MAX_CARD if kind.begins_with("card") else T.LEAN_MAX) * u
-    var glow_inset: bool = (kind == "primary") if wide < 0 else wide == 1
+    b.corner_radius = (12.0 if wide == 1 else T.RADIUS_CONTROL) * u
+    var glow_inset: bool = wide == 1
     b.inset = maxf(3.0, (T.INSET_GLOW if glow_inset else T.INSET) * u)
     var run: float = minf(lean * maxf(nominal_h - 2.0 * b.inset, 0.0), b.slant_max)
     var pad_x: float = (14.0 if lean > 0.0 else 12.0) * u
@@ -256,7 +253,7 @@ static func face(u: float, kind: String, state: String, lean: float, nominal_h: 
     b.content_margin_bottom = b.inset + 4.0 * u
     return b
 
-## Continuous focus outlines leave the dark selection outline and the caption visible.
+## Dashed focus goes inside the face and leaves its role border visible.
 static func focus_ring(u: float, normal: SLANT) -> SLANT:
     var f: SLANT = normal.duplicate()
     f.draw_face = false
@@ -264,8 +261,12 @@ static func focus_ring(u: float, normal: SLANT) -> SLANT:
     f.lip = Color(0, 0, 0, 0)
     f.sheen = Color(0, 0, 0, 0)
     f.edge = T.BUTTON_FOCUS
-    f.edge_w = maxf(2.0, T.FOCUS_W * u)
-    f.inset = minf(normal.inset, f.edge_w * 0.5 + 1.0)
+    f.edge_w = maxf(2.0, 1.2 * u)
+    f.dash_length = 4.0 * u
+    f.dash_gap = 3.0 * u
+    var inner := 3.0 * u
+    f.vertical_inset = (normal.inset if normal.vertical_inset < 0.0 else normal.vertical_inset) + inner
+    f.inset += inner
     return f
 
 ## A button family: normal / hover / pressed / focus / disabled styleboxes and font colours.
@@ -276,9 +277,6 @@ static func _button(th: Theme, type: String, u: float, kind: String, font: Color
     var normal: SLANT = face(u, kind, "normal", lean, nominal_h, wide)
     var hover: SLANT = face(u, kind, "hover", lean, nominal_h, wide)
     var pressed: SLANT = face(u, kind, "pressed", lean, nominal_h, wide)
-    # pressed face sinks 2 units; the hit rectangle does not move
-    pressed.content_margin_top = normal.content_margin_top + 2.0 * u
-    pressed.content_margin_bottom = maxf(0.0, normal.content_margin_bottom - 2.0 * u)
     var disabled: SLANT = face(u, kind, "disabled", lean, nominal_h, wide)
     th.set_stylebox("normal", type, normal)
     th.set_stylebox("hover", type, hover)
@@ -288,17 +286,55 @@ static func _button(th: Theme, type: String, u: float, kind: String, font: Color
     th.set_stylebox("focus", type, focus_ring(u, normal))
     th.set_color("font_color", type, font)
     th.set_color("font_hover_color", type, font)
-    th.set_color("font_pressed_color", type, T.PRESSED_TEXT)
-    th.set_color("font_hover_pressed_color", type, T.PRESSED_TEXT)
+    th.set_color("font_pressed_color", type, font)
+    th.set_color("font_hover_pressed_color", type, font)
     th.set_color("font_focus_color", type, font)
     th.set_color("font_disabled_color", type, T.DISABLED)
     th.set_color("icon_normal_color", type, font)
     th.set_color("icon_hover_color", type, font)
-    th.set_color("icon_pressed_color", type, T.SELECTION)
+    th.set_color("icon_pressed_color", type, font)
+    th.set_color("icon_hover_pressed_color", type, font)
     th.set_color("icon_focus_color", type, font)
     th.set_color("icon_disabled_color", type, Color(T.DISABLED, 0.7))
     th.set_font("font", type, T.FONT_BOLD)
     th.set_font_size("font_size", type, roundi(size))
+
+## Tight cells and compact visible faces retain the standard slant and rounded corners.
+static func compact_face(box: SLANT, u: float, inset_y: float = -1.0, side_margin: float = 10.0) -> void:
+    var focus := not box.draw_face
+    box.inset = (5.0 if focus else 2.0) * u
+    var y := 2.0 * u if inset_y < 0.0 else inset_y
+    box.vertical_inset = y + (3.0 * u if focus else 0.0)
+    box.slant = 0.10
+    box.slant_max = 9.0 * u
+    box.corner_radius = 6.0 * u
+    box.content_margin_left = side_margin * u
+    box.content_margin_right = side_margin * u
+    box.content_margin_top = y
+    box.content_margin_bottom = y
+
+## Apply the same family to standalone legacy controls without replacing their containing theme.
+static func style_button(button: Button, u: float, variation: String = "", font_size: int = 0,
+        compact: bool = false) -> void:
+    var kind := "plain"
+    var foreground := T.TEXT
+    match variation:
+        "NWSelected": kind = "selected"
+        "NWDanger":
+            kind = "danger"
+            foreground = Color("#FF9999")
+    var local := Theme.new()
+    _button(local, "Button", u, kind, foreground, font_size if font_size > 0 else 20.0 * u, T.LEAN, T.DESKTOP_ROW * u)
+    for state in STATES:
+        var box := local.get_stylebox(state, "Button") as SLANT
+        if compact and state != "hover_pressed": # same resource as pressed
+            compact_face(box, u)
+        button.add_theme_stylebox_override(state, box)
+    button.add_theme_font_override("font", T.FONT_BOLD)
+    for colour in local.get_color_list("Button"):
+        button.add_theme_color_override(colour, local.get_color(colour, "Button"))
+    if font_size > 0:
+        button.add_theme_font_size_override("font_size", font_size)
 
 ## Angular information card (chamfered corners, graphite gradient); `hot` = orange-edged highlight card.
 static func card_box(u: float, hot: bool, pad: float = 14.0) -> SLANT:

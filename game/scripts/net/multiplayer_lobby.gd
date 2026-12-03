@@ -120,12 +120,11 @@ func _label(txt: String, size: float, col: Color, bold: bool = false) -> Label:
     page.add_child(l)
     return l
 
-func _big(caption: String, action: Callable, primary: bool = false) -> Button:
+func _big(caption: String, action: Callable) -> Button:
     var b := Button.new()
     b.text = caption
     b.name = caption
     b.focus_mode = Control.FOCUS_ALL
-    b.theme_type_variation = "NWPrimary" if primary else ""
     b.custom_minimum_size.y = (56.0 if compact else 100.0)*ui_unit
     b.pressed.connect(action)
     page.add_child(b)
@@ -450,7 +449,7 @@ func _join_page() -> void:
     _style_input(ip_input)
     ip_input.text_submitted.connect(func(_t: String): connect_now())
     page.add_child(ip_input)
-    _big("CONNECT",connect_now,true)
+    _big("CONNECT",connect_now)
     _big("BACK",leave_session)
     _label("NO INTERNET NEEDED. IF IT FAILS: SAME WI-FI OR THE HOST'S HOTSPOT? HOST ALREADY PRESSED HOST GAME?",14,STYLE.DIM)
 
@@ -484,7 +483,6 @@ func _lobby_page() -> void:
     page = saved_page
     var selector := LIGHTING_SELECTOR.new()
     selector.name = "Time of day"
-    selector.v2 = true
     sb.add_child(UI.label("TIME OF DAY","NWCaps"))
     sb.add_child(selector)
     selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), u*(1.0 if compact else 1.15), true)
@@ -494,13 +492,13 @@ func _lobby_page() -> void:
     var actions: BoxContainer = UI.hbox(8.0*u,"Lobby actions")
     page.add_child(actions)
     var ready_caption: String = "NOT READY" if bool(session.me["ready"]) else "READY"
-    var rb: Button = _big(ready_caption,ready_toggle,not bool(session.me["ready"]))
+    var rb: Button = _big(ready_caption,ready_toggle)
+    NWUI.set_selected(rb, bool(session.me["ready"]))
     rb.name = "READY"
-    rb.icon = UI.icon_tex("check",UI.icon_px(L),L)
     rb.expand_icon = true
     _move(rb,actions)
     if session.is_host:
-        var start: Button = _big("OPEN PARK" if session.is_park() else "START",start_game,true)
+        var start: Button = _big("OPEN PARK" if session.is_park() else "START",start_game)
         start.icon = UI.icon_tex("flag",UI.icon_px(L),L)
         start.expand_icon = true
         start.disabled = not session.can_start()

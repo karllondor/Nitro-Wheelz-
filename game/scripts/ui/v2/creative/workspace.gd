@@ -50,18 +50,9 @@ static func cell(row: Rect2, gap: float, count: int, index: int) -> Rect2:
     var width: float = (row.size.x - gap * (count - 1)) / count
     return Rect2(row.position + Vector2((width + gap) * index, 0.0), Vector2(width, row.size.y))
 
-## Editor buttons have the same palette as the menus and a rectangular tool face.
+## Use the shared compact face for the existing editor grid.
 static func editor_theme(layout: Dictionary) -> Theme:
-    var result := NWTheme.build(layout.u, layout.mobile)
-    for type in ["Button", "NWSelected", "NWPrimary"]:
-        for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
-            var face := result.get_stylebox(state, type) as NWSlantBox
-            face.slant = 0.0
-            face.vertical_inset = 2.0 * layout.u
-            face.corner_radius = 4.0 * layout.u
-            face.content_margin_left = 5.0 * layout.u
-            face.content_margin_right = 5.0 * layout.u
-    return result
+    return NWTheme.build(layout.u, layout.mobile, true)
 
 static func edit_bounds(layout: Dictionary) -> Rect2:
     var safe: Vector4 = layout.safe
@@ -86,11 +77,43 @@ static func dock(parent: Control, content: Rect2, layout: Dictionary, top: bool)
             face.end.y = layout.size.y
     plate(parent, face, layout)
 
-static func tool_icon(control: Button, texture: Texture2D, caption: String, layout: Dictionary) -> void:
+static func tool_icon(control: Button, icon_name: String, caption: String, layout: Dictionary) -> void:
     control.text = ""
-    control.icon = texture
+    control.icon = NitroUiIcons.texture(icon_name, 26.0 * float(layout.u), float(layout.z))
     control.expand_icon = true
     control.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     control.add_theme_constant_override("icon_max_width", roundi(26 * float(layout.u)))
     control.tooltip_text = caption
     control.accessibility_name = caption
+
+
+## Symmetric edge cells keep both labels centered in the safe area.
+static func editor_header(parent: Control, rect: Rect2, layout: Dictionary, title_text: String,
+        back: Callable, help: Callable) -> Dictionary:
+    dock(parent, rect, layout, true)
+    var u: float = layout.u
+    var wing := minf(116.0 * u, rect.size.x * 0.23)
+    var back_button := button(parent, Rect2(rect.position, Vector2(wing, rect.size.y)),
+        layout, "BACK", back, "BACK")
+    var help_button := button(parent, Rect2(Vector2(rect.end.x - wing, rect.position.y), Vector2(wing, rect.size.y)),
+        layout, "HELP", help, "HELP")
+    NitroUiIcons.apply(back_button, "back", 20.0 * u, layout.z)
+    NitroUiIcons.apply(help_button, "help", 20.0 * u, layout.z)
+    var labels := UI.vbox(0.0, "Editor heading")
+    labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    labels.alignment = BoxContainer.ALIGNMENT_CENTER
+    var heading := UI.label(title_text, "NWSection", false, HORIZONTAL_ALIGNMENT_CENTER)
+    heading.name = "Editor title"
+    heading.add_theme_font_size_override("font_size", roundi(25.0 * u))
+    var name_label := UI.label("", "NWSmall", false, HORIZONTAL_ALIGNMENT_CENTER)
+    name_label.name = "Saved track name"
+    for label in [heading, name_label]:
+        label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        label.clip_text = true
+        label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+        labels.add_child(label)
+    place(parent, labels, rect.grow_individual(-wing, 0, -wing, 0))
+    return {"title": heading, "name": name_label, "back": back_button, "help": help_button}
+
+static func editor_bottom(bounds: Rect2, layout: Dictionary) -> float:
+    return bounds.end.y - 10.0 * float(layout.u)

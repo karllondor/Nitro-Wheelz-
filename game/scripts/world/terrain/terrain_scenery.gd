@@ -885,7 +885,7 @@ func _scatter_rocks(node: Node3D, id: Vector2i, x0: float, z0: float, span: floa
     var gk: Array = groups.keys()
     gk.sort()
     for v in gk:
-        _multimesh(node,"Rocks "+str(v),_rock_mesh(str(v)),_rock_mat,groups[v][0],groups[v][1],false)
+        _multimesh(node,"Rocks "+str(v),_rock_mesh(str(v)),_rock_mat,groups[v][0],groups[v][1],v == "pillar")
 
 ## Irish field boundaries: hawthorn hedgerows (hills) / dry-stone walls
 ## (coast), following the same field pattern as the ground tint.
@@ -1576,6 +1576,7 @@ func _build_venue() -> void:
     var mode: String = str(world.desc.get("event_mode","club"))
     var venue: String = str(info["venue"])
     var acc = MODS.Acc.new()
+    var structures := MODS.Acc.new()
     var n: int = samples.size()
     var p0: Vector2 = samples[0]
     var t0: Vector2 = (samples[1]-samples[0]).normalized()
@@ -1584,7 +1585,7 @@ func _build_venue() -> void:
     var w0: float = hw[0]
     # Start gantry over the road (club / pro), timing hut for practice.
     if mode != "practice":
-        _gantry(acc,p0,t0,nrm,w0,y0,venue)
+        _gantry(structures,p0,t0,nrm,w0,y0,venue)
     # Paddock pad beside the start (not for a mountain-pass start).
     var pad_w: float = 30.0 if mode == "practice" else (40.0 if mode == "club" else 56.0)
     var pad_d: float = 16.0 if mode == "practice" else 24.0
@@ -1640,7 +1641,7 @@ func _build_venue() -> void:
         var nb: Vector2 = best["n"]
         venue_rect = best["rect"]
         _pad(acc,c2,tb,nb*side2,pad_w,pad_d,float(best["lo"])-1.2,top,venue)
-        _paddock_items(acc,c2,tb,nb*side2,pad_w,pad_d,top,mode,venue)
+        _paddock_items(acc,structures,c2,tb,nb*side2,pad_w,pad_d,top,mode,venue)
         var corners: Array = []
         for cu in [-0.5,0.5]:
             for cv in [-0.5,0.5]:
@@ -1651,7 +1652,7 @@ func _build_venue() -> void:
     else:
         venue_info = {"pad":null,"mode":mode,"venue":venue,"reason":"NO ROOM NEXT TO THE START"}
     if mode == "pro" and venue != "touge_start":
-        var gs: Dictionary = _grandstand(acc,samples,hw,rh,closed,-(float(best.get("side",1.0))))
+        var gs: Dictionary = _grandstand(structures,samples,hw,rh,closed,-(float(best.get("side",1.0))))
         venue_info["grandstand"] = not gs.is_empty()
         if gs.is_empty():
             venue_info.erase("grandstand_corners")
@@ -1659,14 +1660,19 @@ func _build_venue() -> void:
         venue_info["stone_walls"] = _roadside_walls(acc)
     # v0.1.27 start lights before the start line (every event), and real
     # start / finish areas instead of a cut-off road on open routes.
-    _start_lights(acc,samples,hw,rh,closed)
+    _start_lights(structures,samples,hw,rh,closed)
     if not closed:
-        venue_info["route_ends"] = _route_ends(acc,samples,hw,rh,mode,venue)
+        venue_info["route_ends"] = _route_ends(acc,structures,samples,hw,rh,mode,venue)
     var mi := MeshInstance3D.new()
     mi.name = "Venue %s (%s)" % [venue,mode]
     mi.mesh = acc.commit(_mats[0],_mats[1])
     mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     venue_node.add_child(mi)
+    var built := MeshInstance3D.new()
+    built.name = "Venue structures"
+    built.mesh = structures.commit(_mats[0],_mats[1])
+    built.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+    mi.add_child(built)
     if venue_rect.size != Vector2.ZERO:
         venue_keep.append(venue_rect)
 
@@ -1701,8 +1707,9 @@ func _pad(acc, c: Vector2, t: Vector2, nrm: Vector2, w: float, d: float, bottom:
 ## building with three numbered bays and a race-control tower, pop-up
 ## tents, ambulance + fire engine on standby, flags and cones; never an
 ## endless row of garages). v = 0 is the road side of the pad.
-func _paddock_items(acc, c: Vector2, t: Vector2, nrm: Vector2, w: float, d: float, top: float, mode: String, venue: String) -> void:
+func _paddock_items(acc, structures, c: Vector2, t: Vector2, nrm: Vector2, w: float, d: float, top: float, mode: String, venue: String) -> void:
     acc.set_frame(_frame(c,t,nrm,w,d))
+    structures.set_frame(_frame(c,t,nrm,w,d))
     var canopy: Array[Color] = [Color(0.92,0.20,0.22),Color(0.98,0.98,0.96),Color(0.20,0.36,0.70)]
     var building: Color = Color(0.20,0.21,0.24)
     if venue == "paddock_eu":
@@ -1713,22 +1720,22 @@ func _paddock_items(acc, c: Vector2, t: Vector2, nrm: Vector2, w: float, d: floa
     if big:
         # Pit building: 3 bays (21 m) along the back of the pad + tower.
         var x0: float = 2.0
-        acc.box(x0,x0+22.0,d-8.5,d-0.5,top,top+5.2,building,false,Color(0.30,0.31,0.34))
+        structures.box(x0,x0+22.0,d-8.5,d-0.5,top,top+5.2,building,false,Color(0.30,0.31,0.34))
         for bay in range(3):
             var u0: float = x0+0.8+float(bay)*7.0
-            acc.box(u0,u0+5.6,d-8.56,d-8.5,top,top+3.6,Color(0.08,0.08,0.09))          # open bay
-            acc.box(u0+2.2,u0+3.4,d-8.6,d-8.56,top+4.0,top+4.8,Color(0.95,0.95,0.95),true) # bay number plate
-        acc.box(x0,x0+22.0,d-8.62,d-8.5,top+5.2,top+5.9,canopy[0],true)                # fascia strip
-        acc.box(x0+23.0,x0+29.0,d-7.0,d-1.0,top,top+7.0,Color(0.86,0.86,0.84),false,Color(0.30,0.31,0.33))
-        acc.box(x0+22.6,x0+29.4,d-7.4,d-0.6,top+7.0,top+9.6,Color(0.18,0.30,0.40))     # glazed control room
-        acc.box(x0+22.4,x0+29.6,d-7.6,d-0.4,top+9.6,top+10.1,Color(0.25,0.25,0.27))
+            structures.box(u0,u0+5.6,d-8.56,d-8.5,top,top+3.6,Color(0.08,0.08,0.09))          # open bay
+            structures.box(u0+2.2,u0+3.4,d-8.6,d-8.56,top+4.0,top+4.8,Color(0.95,0.95,0.95),true) # bay number plate
+        structures.box(x0,x0+22.0,d-8.62,d-8.5,top+5.2,top+5.9,canopy[0],true)                # fascia strip
+        structures.box(x0+23.0,x0+29.0,d-7.0,d-1.0,top,top+7.0,Color(0.86,0.86,0.84),false,Color(0.30,0.31,0.33))
+        structures.box(x0+22.6,x0+29.4,d-7.4,d-0.6,top+7.0,top+9.6,Color(0.18,0.30,0.40))     # glazed control room
+        structures.box(x0+22.4,x0+29.6,d-7.6,d-0.4,top+9.6,top+10.1,Color(0.25,0.25,0.27))
         # Ambulance + fire engine on standby near the exit.
         acc.box(w-14.0,w-8.4,2.6,4.8,top,top+2.5,Color(0.98,0.85,0.10),false,Color(0.95,0.95,0.95))
         acc.box(w-7.4,w-0.8,2.4,4.9,top,top+3.0,Color(0.80,0.10,0.10),false,Color(0.70,0.08,0.08))
     else:
         # Practice / mountain-pass start: one timing cabin.
-        acc.box(w-8.0,w-1.5,d-6.0,d-1.0,top,top+3.0,Color(0.90,0.90,0.88),false,Color(0.34,0.35,0.37))
-        acc.box(w-7.6,w-1.9,d-6.05,d-5.95,top+1.2,top+2.3,Color(0.25,0.35,0.45))
+        structures.box(w-8.0,w-1.5,d-6.0,d-1.0,top,top+3.0,Color(0.90,0.90,0.88),false,Color(0.34,0.35,0.37))
+        structures.box(w-7.6,w-1.9,d-6.05,d-5.95,top+1.2,top+2.3,Color(0.25,0.35,0.45))
     var tents: int = 1 if mode == "practice" else (2 if mode == "club" else 4)
     if venue == "touge_start":
         tents = 0 if mode == "practice" else 1
@@ -1789,7 +1796,7 @@ func _start_lights(acc, samples: Array[Vector2], hw: PackedFloat32Array, rh: Pac
 ## Open routes: a staging paddock behind the start (team vans, cars,
 ## gazebos, flags) and a parc ferme after the finish, both as paved areas
 ## that continue the road past its end barriers. Returns what was built.
-func _route_ends(acc, samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloat32Array, mode: String,
+func _route_ends(acc, structures, samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloat32Array, mode: String,
         venue: String) -> Dictionary:
     var out: Dictionary = {}
     var n: int = samples.size()
@@ -1801,6 +1808,7 @@ func _route_ends(acc, samples: Array[Vector2], hw: PackedFloat32Array, rh: Packe
         var y: float = float(pad["y"])
         var fr: Array = [pad["o"],pad["u"],pad["v"]]
         acc.set_frame(fr)
+        structures.set_frame(fr)
         var c: Vector2 = (fr[0] as Vector2)+(fr[1] as Vector2)*w*0.5+(fr[2] as Vector2)*d*0.5
         var lo: float = INF
         for a in [0.0,0.5,1.0]:
@@ -1844,13 +1852,13 @@ func _route_ends(acc, samples: Array[Vector2], hw: PackedFloat32Array, rh: Packe
             if mode != "practice":
                 pass
             else:
-                acc.box(0.8,1.1,0.4,0.7,y,y+5.5,Color(0.80,0.80,0.80))
-                acc.box(w-1.1,w-0.8,0.4,0.7,y,y+5.5,Color(0.80,0.80,0.80))
-                acc.box(0.8,w-0.8,0.45,0.65,y+4.3,y+5.4,STYLE_BANNER(venue),true)
+                structures.box(0.8,1.1,0.4,0.7,y,y+5.5,Color(0.80,0.80,0.80))
+                structures.box(w-1.1,w-0.8,0.4,0.7,y,y+5.5,Color(0.80,0.80,0.80))
+                structures.box(0.8,w-0.8,0.45,0.65,y+4.3,y+5.4,STYLE_BANNER(venue),true)
         else:
             # Parc ferme: marshal cabin, checkered flag posts, cones.
-            acc.box(1.2,6.2,6.0,10.0,y,y+2.8,Color(0.90,0.90,0.88),false,Color(0.32,0.33,0.35))
-            acc.box(1.0,6.4,5.94,6.0,y+1.3,y+2.2,Color(0.22,0.32,0.42))
+            structures.box(1.2,6.2,6.0,10.0,y,y+2.8,Color(0.90,0.90,0.88),false,Color(0.32,0.33,0.35))
+            structures.box(1.0,6.4,5.94,6.0,y+1.3,y+2.2,Color(0.22,0.32,0.42))
             for fk in range(4):
                 var fu: float = 8.0+float(fk)*(w-10.0)/3.0
                 acc.box(fu,fu+0.1,2.0,2.1,y,y+4.5,Color(0.8,0.8,0.8))
@@ -2439,7 +2447,7 @@ func _rock_mesh(variant: String = "boulder") -> ArrayMesh:
     return mesh
 
 func _multimesh(parent: Node3D, label: String, mesh: Mesh, material: Material,
-        transforms: Array, colours: Array, custom: bool = true) -> void:
+        transforms: Array, colours: Array, cast: bool = false) -> void:
     if transforms.is_empty():
         return
     var mm := MultiMesh.new()
@@ -2458,7 +2466,7 @@ func _multimesh(parent: Node3D, label: String, mesh: Mesh, material: Material,
     node.name = label
     node.multimesh = mm
     node.material_override = material
-    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     node.position = origin
     if draw_range > 0.0:
         node.visibility_range_end = draw_range

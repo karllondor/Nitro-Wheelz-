@@ -216,13 +216,19 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     var h := w*0.1485
     var pad := w*0.018
     var iw := right-left-2*pad
-    var columns := [Rect2(left+pad,top,iw*0.18,h),Rect2(left+pad+iw*0.205,top,iw*0.35,h),
-        Rect2(left+pad+iw*0.58,top,iw*0.42+pad,h)]
+    var bank_shift := w*Vector2(-10.0,5.0)/691.0
+    var columns := [Rect2(left+pad,top,iw*0.35,h),Rect2(left+pad+iw*0.365,top,iw*0.19,h),
+        Rect2(left+pad+iw*0.58+bank_shift.x,top,iw*0.42+pad,h)]
     var dips := PackedFloat32Array([0,0,0])
     if localized:
         for i in columns.size():
             for obstruction in cutouts:
-                if columns[i].intersects(obstruction.grow(gap_top)):
+                var inset := obstruction.grow(gap_top)
+                # A centre camera may graze the shifted bank's left padding.
+                # Keep the score at its normal height if the column can fit beside it.
+                if i == 2 and columns[i].position.x < inset.end.x and inset.end.x-columns[i].position.x < w*0.035:
+                    columns[i] = Rect2(inset.end.x,top,columns[i].end.x-inset.end.x,h)
+                if columns[i].intersects(inset):
                     dips[i] = maxf(dips[i],obstruction.end.y+gap_top-top)
     var bottom := top+h+maxf(dips[0],maxf(dips[1],dips[2]))*0.72
     m.header = Rect2(safe.position.x,top,w,bottom-top)
@@ -232,19 +238,17 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
         var y := top+dips[i]+h*0.035
         rows.append(Rect2(columns[i].position.x,y,columns[i].size.x,bottom-h*0.065-y))
     var bank := rows[2]
-    bank.position.y -= h*0.035
+    bank.position.y += bank_shift.y-h*0.035
     m.bank_panel = bank
-    # A shared top row puts the total's ink equally far from the safe top and right.
-    m.total_label = Rect2(bank.position+bank.size*Vector2(0,0.12),bank.size*Vector2(0.40,0.22))
-    m.total = Rect2(bank.position+bank.size*Vector2(0.415,0),bank.size*Vector2(0.585,0.5125))
+    m.total = Rect2(bank.position,bank.size*Vector2(1,0.5125))
     m.stars = Rect2(bank.position+bank.size*Vector2(0,0.53),bank.size*Vector2(1,0.20))
     m.bank_bar = Rect2(bank.position+bank.size*Vector2(0,0.77),bank.size*Vector2(1,0.05))
     var centre := rows[1]
-    m.name = Rect2(centre.position+centre.size*Vector2(0,0.08),centre.size*Vector2(1,0.37))
-    m.lap_time = Rect2(centre.position+centre.size*Vector2(0,0.48),centre.size*Vector2(1,0.39))
+    m.lap_time = Rect2(centre.position,centre.size*Vector2(1,0.39))
     var lap_col := rows[0]
-    m.lap = lap_col
-    m.chase = Rect2(lap_col.position+lap_col.size*Vector2(0,0.70),lap_col.size*Vector2(1,0.27))
+    m.name = Rect2(lap_col.position,lap_col.size*Vector2(1,0.27))
+    m.lap = Rect2(lap_col.position+lap_col.size*Vector2(0,0.27),lap_col.size*Vector2(1,0.73))
+    m.lap_fraction_height = lap_col.size.y*0.63
     m.progress = Rect2(safe.position.x,bottom-h*0.068,w,h*0.060)
     var instruments_y := bottom+w*0.005
     var shift_x := maxf(0.0,Rect2(m.camera).end.x-right)
@@ -264,7 +268,7 @@ static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vec
     var coach_centre := Vector2(maxf(m.gauge_centre.x,left+radius),m.gauge_centre.y+w*0.040)
     m.coach_dial_centre = coach_centre
     # The alternate meter returns to the former instrument slot above the thumb pad.
-    m.digital_meter = Rect2(safe.position.x,coach_centre.y-w*0.067,w*0.5,w*0.134)
+    m.digital_meter = Rect2(safe.position.x,coach_centre.y-w*0.012,w*0.35,w*0.134)
     m.callout_limit = coach_centre.y-radius-viewport_size.x*0.02
     radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)*0.85
     m.gauge_radius = radius
@@ -579,44 +583,6 @@ static func time_string(seconds: float) -> String:
 static func short_time(seconds: float) -> String:
     return "%d:%05.2f" % [int(seconds/60.0),fmod(seconds,60.0)]
 
-## Menu/garage/pause/editor buttons in the same visual language as the HUD.
-static func button_box(unit: float, state: String = "normal") -> StyleBoxFlat:
-    var box := StyleBoxFlat.new()
-    box.skew = Vector2(SKEW*0.6,0.0)
-    box.set_corner_radius_all(int(12.0*unit))
-    box.anti_aliasing = true
-    box.content_margin_left = 14.0*unit
-    box.content_margin_right = 14.0*unit
-    box.content_margin_top = 8.0*unit
-    box.content_margin_bottom = 8.0*unit
-    box.bg_color = NWTokens.GRAPHITE
-    box.border_color = NWTokens.BORDER
-    box.set_border_width_all(maxi(1, roundi(unit)))
-    match state:
-        "hover":
-            box.bg_color = NWTokens.GRAPHITE.lightened(0.08)
-        "focus":
-            box.draw_center = false
-            box.border_color = NWTokens.FOCUS
-            box.set_border_width_all(maxi(2, roundi(2.0 * unit)))
-        "selected", "pressed":
-            box.bg_color = NWTokens.SELECTED_MID
-            box.border_color = NWTokens.SELECTED_ACCENT
-        "disabled":
-            box.bg_color = NWTokens.DISABLED_FILL
-    return box
-
-static func style_button(button: Button, unit: float, selected: bool = false) -> void:
-    button.add_theme_stylebox_override("normal",button_box(unit,"selected" if selected else "normal"))
-    button.add_theme_stylebox_override("hover",button_box(unit,"hover"))
-    button.add_theme_stylebox_override("focus",button_box(unit,"focus"))
-    button.add_theme_stylebox_override("pressed",button_box(unit,"pressed"))
-    button.add_theme_font_override("font",BOLD)
-    button.add_theme_color_override("font_color",NWTokens.SELECTION if selected else WHITE)
-    button.add_theme_color_override("font_hover_color",WHITE)
-    button.add_theme_color_override("font_focus_color",NWTokens.SELECTION if selected else WHITE)
-    button.add_theme_color_override("font_pressed_color",Color(1.0,0.82,0.92))
-
 static func modal_box(unit: float) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = Color(0.035,0.035,0.05,0.985)
@@ -634,16 +600,9 @@ static func desktop_theme(unit: float) -> Theme:
     theme.default_font_size = maxi(11,int(15.0*unit))
     return theme
 
-## Theme for whole screens: Exo 2 italic everywhere and HUD-style buttons.
+## Existing legacy screen typography and modal surface, with the shared button family.
 static func screen_theme(unit: float) -> Theme:
-    var theme := Theme.new()
+    var theme := NWTheme.build(unit, false)
     theme.default_font = SEMI
-    for state in ["normal","hover","focus","pressed"]:
-        theme.set_stylebox(state,"Button",button_box(unit,state))
-    theme.set_font("font","Button",BOLD)
-    theme.set_color("font_color","Button",WHITE)
-    theme.set_color("font_hover_color","Button",WHITE)
-    theme.set_color("font_focus_color","Button",WHITE)
-    theme.set_color("font_pressed_color","Button",Color(1.0,0.82,0.92))
     theme.set_stylebox("panel","PanelContainer",modal_box(unit))
     return theme

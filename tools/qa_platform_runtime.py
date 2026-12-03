@@ -498,8 +498,11 @@ class RuntimeChecks:
         self.go("DRIFT NOW", "FREESTYLE")
         setup = self.capture("02-race-setup")
         width, height = setup.size
-        # Read the time selector in its panel so the track artwork cannot affect OCR segmentation.
-        self.expect("GOLDEN HOUR", (width // 2, int(height * .69), width, int(height * .90)))
+        # Anchor the preset to the Time of Day panel above the car in Freestyle.
+        right_top = (width // 2, int(height * .18), width, int(height * .36))
+        _, heading_y = self.expect("TIME OF DAY", right_top)
+        preset_row = (width // 2, heading_y + int(height * .035), width, heading_y + int(height * .115))
+        self.expect("GOLDEN HOUR", preset_row)
         # The car name also contains DRIFT. Only the footer launches a session.
         race_card = (0, 0, width//3, height//5)
         self.go("DRIFT", "LAP", area=(width // 2, int(height * .82), width, height), arrives_area=race_card)

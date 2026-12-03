@@ -46,7 +46,7 @@ static func button(text: String, cb: Callable, L: Dictionary, variation: String 
     var b := Button.new()
     b.text = text
     b.name = node_name if node_name != "" else text
-    b.theme_type_variation = variation
+    b.theme_type_variation = variation if variation != "NWPrimary" or NWTheme.PRIMARY_LABELS.has(text) else ""
     b.focus_mode = Control.FOCUS_ALL
     b.custom_minimum_size.y = float(L.target)
     # owner polish 2026-12-01: a caption is never cut; the button's minimum width includes its text
@@ -58,6 +58,14 @@ static func button(text: String, cb: Callable, L: Dictionary, variation: String 
         b.pressed.connect(cb)
     fit_caption(b)
     return b
+
+## Set the actual value/category selected by the caller. Focus remains native and independent.
+static func set_selected(control: Button, selected: bool, family: String = "") -> void:
+    match family:
+        "NWTab": control.theme_type_variation = "NWTabOn" if selected else "NWTab"
+        "NWSegment": control.theme_type_variation = "NWSegmentOn" if selected else "NWSegment"
+        "NWCardButton": control.theme_type_variation = "NWCardSelected" if selected else "NWCardButton"
+        _: control.theme_type_variation = "NWSelected" if selected else ""
 
 ## A button whose icon is expanded does not count the icon in its minimum width: once in the tree (theme known), the
 ## minimum width grows to margins + icon + caption, so a caption is never cut (unless the caller wraps it instead).
@@ -83,11 +91,10 @@ static func pad_to_face(c: Control, th: Theme, variation: String, u: float) -> v
     c.offset_bottom = -((sb.content_margin_bottom if sb != null else 8.0 * u) + 2.0 * u)
 
 static func nav(text: String, icon_name: String, cb: Callable, L: Dictionary, primary: bool = false, node_name: String = "") -> Button:
+    primary = primary and NWTheme.PRIMARY_LABELS.has(text)
     var b: Button = NAV.new(text, primary, float(L.u))
     b.name = node_name if node_name != "" else text
-    if icon_name == "flag":
-        b.icon = preload("res://assets/ui/v2/menu_icons/start-flag.svg")
-    elif not icon_name.is_empty():
+    if not icon_name.is_empty():
         b.icon = ICONS.texture(icon_name, icon_px(L, 1.5), float(L.z))
     var h: float = (58.0 if not bool(L.mobile) else 88.0) * float(L.u)
     if primary:
@@ -109,14 +116,7 @@ static func portrait_face(button: Button, L: Dictionary, height: float, font_siz
         if not original is SLANT:
             continue
         var face: SLANT = original.duplicate()
-        face.slant = 0.10
-        face.slant_max = 9.0 * u
-        face.corner_radius = 6.0 * u
-        face.vertical_inset = inset_y
-        face.content_margin_top = inset_y
-        face.content_margin_bottom = inset_y
-        face.content_margin_left = 16.0 * u
-        face.content_margin_right = 16.0 * u
+        NWTheme.compact_face(face, u, inset_y, 16.0)
         button.add_theme_stylebox_override(state, face)
     button.add_theme_font_size_override("font_size", roundi(font_size * u))
 
@@ -298,21 +298,14 @@ static func developer_shortcut(L: Dictionary, action: Callable) -> Button:
     b.name = "DEVELOPER"
     b.accessibility_name = "Developer"
     b.tooltip_text = "Developer tools"
-    b.icon = preload("res://assets/ui/v2/developer/code.svg")
+    b.icon = ICONS.canonical("terminal")
     b.expand_icon = true
     b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
     var side: float = L.target * (0.75 if L.mobile else 1.0)
     b.custom_minimum_size = Vector2.ONE * side
     b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     b.add_theme_constant_override("icon_max_width", roundi(side * 0.44))
-    for state in ["normal", "hover", "pressed", "focus"]:
-        var skin := StyleBoxFlat.new()
-        skin.set_corner_radius_all(ceil(side * 0.5))
-        skin.bg_color = T.SELECTED_MID if state == "pressed" else T.GRAPHITE
-        skin.border_color = T.FOCUS if state == "focus" else T.BORDER
-        skin.set_border_width_all(maxi(1, roundi(L.u * (2.0 if state == "focus" else 1.0))))
-        skin.draw_center = state != "focus"
-        b.add_theme_stylebox_override(state, skin)
+    NWTheme.style_button(b, float(L.u), "", 0, true)
     b.pressed.connect(action)
     return b
 
@@ -329,7 +322,10 @@ static func profile_chip(L: Dictionary, on_profile: Callable) -> Button:
     row.mouse_filter = Control.MOUSE_FILTER_IGNORE
     row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     row.alignment = BoxContainer.ALIGNMENT_END
-    row.add_child(avatar(h))
+    row.offset_right = -10.0 * u
+    var profile_avatar := avatar(h - 10.0 * u)
+    profile_avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    row.add_child(profile_avatar)
     var col := vbox(0.0)
     col.alignment = BoxContainer.ALIGNMENT_CENTER
     var name_l := label(DATA.driver_name().to_upper(), "NWData")
@@ -348,6 +344,12 @@ static func profile_chip(L: Dictionary, on_profile: Callable) -> Button:
     var tw: float = maxf(font.get_string_size(name_l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, roundi(T.DATA * u * (1.35 if mobile else 1.0))).x,
         90.0 * u)
     chip.custom_minimum_size = Vector2(h + 10.0 * u + tw + 12.0 * u, h)
+    chip.ready.connect(func() -> void:
+        var face := chip.get_theme_stylebox("normal") as NWSlantBox
+        var inner := face.inset if face != null else 4.0 * u
+        chip.custom_minimum_size.y = maxf(h, col.get_combined_minimum_size().y + 2.0 * inner + 2.0)
+        row.offset_left = inner
+        row.offset_right = -inner)
     if on_profile.is_valid():
         chip.pressed.connect(on_profile)
     return chip

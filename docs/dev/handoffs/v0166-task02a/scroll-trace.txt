@@ -1,0 +1,3 @@
+TRACK_SCROLL origin=Track custom delta=25 samples=20 elapsed_us=165593 frame_ms_p50=6.883 frame_ms_p95=7.184
+TRACK_SCROLL origin=Edit custom_list_qa_00_track_42d8d697 delta=130 samples=7 elapsed_us=76122 frame_ms_p50=6.887 frame_ms_p95=7.344
+TRACK_SCROLL origin=DELETE delta=-36 samples=12 elapsed_us=110430 frame_ms_p50=6.87 frame_ms_p95=7.215

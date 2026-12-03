@@ -58,11 +58,11 @@ func _run() -> void:
             _fail("Main page is missing "+n)
             return
     var developer := menu.find_child("DEVELOPER", true, false) as Button
-    if developer.icon != preload("res://assets/ui/v2/developer/code.svg") or developer.accessibility_name != "Developer":
+    if developer.icon != NitroUiIcons.canonical("terminal") or developer.accessibility_name != "Developer":
         _fail("The Home Developer shortcut needs its terminal icon and accessible name")
         return
-    var face := developer.get_theme_stylebox("normal") as StyleBoxFlat
-    if developer.flat or face == null or not face.draw_center or not developer.is_visible_in_tree() or developer.size.x <= 0.0:
+    var face := developer.get_theme_stylebox("normal") as NWSlantBox
+    if developer.flat or face == null or not face.draw_face or not developer.is_visible_in_tree() or developer.size.x <= 0.0:
         _fail("Home needs a visible Developer button face")
         return
     developer.pressed.emit()
@@ -142,7 +142,7 @@ func _run() -> void:
         _fail("SETTINGS page must hold the shared settings panel")
         return
     var shortcut := menu.find_child("DEVELOPER", true, false) as Button
-    if shortcut == null or shortcut.icon != preload("res://assets/ui/v2/developer/code.svg"):
+    if shortcut == null or shortcut.icon != NitroUiIcons.canonical("terminal"):
         _fail("Settings needs the code shortcut")
         return
     shortcut.pressed.emit()

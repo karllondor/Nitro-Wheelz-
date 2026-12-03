@@ -18,6 +18,8 @@ enum Shape { SLANT, CHAMFER }
 @export var draw_face: bool = true
 @export var edge: Color = Color("#606879")
 @export var edge_w: float = 1.0
+@export var dash_length: float = 0.0
+@export var dash_gap: float = 0.0
 @export var face_art: Texture2D
 @export var art_strength: float = 0.0
 @export var corner_radius: float = 0.0
@@ -34,6 +36,7 @@ enum Shape { SLANT, CHAMFER }
 @export var slant: float = 0.3
 ## Upper bound of the slant run in px (tall tiles keep a consistent angle without eating their width).
 @export var slant_max: float = 48.0
+@export var vertical_right_edge := false
 ## Chamfer size in px (CHAMFER shape: top-left and bottom-right corners cut).
 @export var cut: float = 12.0
 ## Space between the control rect and the face (holds glow, focus ring, edge half-width).
@@ -59,16 +62,18 @@ func points(rect: Rect2) -> PackedVector2Array:
             Vector2(r.position.x, r.position.y + c)])
     var dx: float = run(r)
     return PackedVector2Array([Vector2(r.position.x + dx, r.position.y), Vector2(r.end.x, r.position.y),
-        Vector2(r.end.x - dx, r.end.y), Vector2(r.position.x, r.end.y)])
+        Vector2(r.end.x if vertical_right_edge else r.end.x - dx, r.end.y), Vector2(r.position.x, r.end.y)])
 
 ## Left / right x of the face at height y (SLANT; CHAMFER returns the straight sides).
 func _xl(r: Rect2, dx: float, y: float) -> float:
     return r.position.x + dx * (1.0 - clampf((y - r.position.y) / maxf(r.size.y, 0.001), 0.0, 1.0))
 
 func _xr(r: Rect2, dx: float, y: float) -> float:
+    if vertical_right_edge:
+        return r.end.x
     return r.end.x - dx * clampf((y - r.position.y) / maxf(r.size.y, 0.001), 0.0, 1.0)
 
-func _rounded_face(quad: PackedVector2Array, radius: float) -> PackedVector2Array:
+static func rounded_polygon(quad: PackedVector2Array, radius: float) -> PackedVector2Array:
     var inset_outline := Geometry2D.offset_polygon(quad, -radius, Geometry2D.JOIN_MITER)
     if inset_outline.is_empty():
         return quad
@@ -107,7 +112,7 @@ func _draw(ci: RID, rect: Rect2) -> void:
     var rs := RenderingServer
     var quad: PackedVector2Array = points(rect)
     var radius: float = minf(corner_radius, r.size.y * 0.22)
-    var pts: PackedVector2Array = _rounded_face(quad, radius) if radius > 0.0 else quad
+    var pts: PackedVector2Array = rounded_polygon(quad, radius) if radius > 0.0 else quad
     var dx: float = run(r)
     # restrained glow: a few translucent rings, outermost first, all inside the inset
     if glow.a > 0.0 and glow_w > 0.5:
@@ -153,4 +158,22 @@ func _draw(ci: RID, rect: Rect2) -> void:
     if line_col.a > 0.0 and line_w > 0.0:
         var loop := pts.duplicate()
         loop.append(pts[0])
-        rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)
+        if dash_length > 0.0:
+            var segments := PackedVector2Array()
+            var phase := 0.0
+            var period := dash_length + dash_gap
+            for i in range(loop.size() - 1):
+                var length := loop[i].distance_to(loop[i + 1])
+                var direction := loop[i].direction_to(loop[i + 1])
+                var start := -phase
+                while start < length:
+                    var from := maxf(start, 0.0)
+                    var to := minf(start + dash_length, length)
+                    if to > from:
+                        segments.append(loop[i] + direction * from)
+                        segments.append(loop[i] + direction * to)
+                    start += period
+                phase = fposmod(phase + length, period)
+            rs.canvas_item_add_multiline(ci, segments, PackedColorArray([line_col]), line_w, true)
+        else:
+            rs.canvas_item_add_polyline(ci, loop, PackedColorArray([line_col]), line_w, true)

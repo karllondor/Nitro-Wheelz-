@@ -341,7 +341,7 @@ func _run() -> void:
             if ri.intersects(rects[j][1]):
                 _fail("buttons '%s' and '%s' overlap" % [str(rects[i][0]),str(rects[j][0])])
                 return
-    for caption in ["SET START","REVERSE","OPEN","SAVE AS","START NEW","BACK","DRIVE","ADD NODE","DELETE NODE","AUTO SMOOTH","REDO","CLEAR"]:
+    for caption in ["SET START","REVERSE","OPEN","SAVE AS","NEW","BACK","HELP","DRIVE","ADD NODE","DELETE NODE","AUTO SMOOTH","REDO"]:
         var seen: bool = false
         for r2 in rects:
             if str(r2[0]).ends_with(caption):

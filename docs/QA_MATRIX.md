@@ -1,3 +1,15 @@
+## v0.1.66 · Unified QA candidate
+
+The integrated test matrix covers the shared controls, menu/editor file workflows, portrait HUD, three cameras, bridge rendering, Park, LAN and save failures. The signed Android upgrade and system BACK checks use API 35 and 36. Physical Android, hardware GPU, Windows runtime, physical controller and two-device LAN require separate verification. [Task 04 results](dev/handoffs/v0166-task04-integration.md).
+
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A covers the menu and editor changes with headless Godot inputs and a Linux software-rendered screenshot pass. Physical Android, hardware GPU, physical gamepad and signed upgrade remain NOT RUN. [Task 02A evidence](dev/handoffs/v0166-task02a-menus-editors.md)
+
+## v0.1.66 · Task 01 design system draft
+
+[Native comparisons, test matrix and reproduction commands](dev/handoffs/v0166-task01/gallery.md)
+
 ## v0.1.65 · Unified QA integration
 
 [Task 04 exact-head checks, upgrade and owner acceptance](dev/handoffs/v0165-task04-unified-integration.md)

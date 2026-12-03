@@ -1,0 +1,17 @@
+Negative control on stamped integrated source 8803c69b6527f722843b5372fbc72826aabee916, with the new test only
+NITRO_BACK 2026-12-03 18:17:30 BACK -> ui_cancel (boot/elev)
+NITRO_BACK 2026-12-03 18:17:30 BACK -> ui_cancel (boot/dev)
+NITRO_BACK 2026-12-03 18:17:30 BACK ignored (duplicate 1 ms after the previous)
+NITRO_BACK 2026-12-03 18:17:30 BACK -> ui_cancel (boot/main)
+FAIL: system BACK on Home must keep the live Boot scene despite its embedded Garage preview
+
+Corrected integrated source, with Garage preview listening disabled for ui_cancel
+NITRO_BACK 2026-12-03 18:18:16 BACK -> ui_cancel (boot/elev)
+NITRO_BACK 2026-12-03 18:18:16 BACK -> ui_cancel (boot/dev)
+NITRO_BACK 2026-12-03 18:18:16 BACK ignored (duplicate 1 ms after the previous)
+NITRO_BACK 2026-12-03 18:18:16 BACK -> ui_cancel (boot/main)
+NITRO_BACK 2026-12-03 18:18:16 BACK on the main menu (first press) -> asks to press again
+NITRO_BACK 2026-12-03 18:18:16 BACK on the main menu (second press) -> leave the game
+NITRO_BACK 2026-12-03 18:18:16 BACK on the main menu (first press) -> asks to press again
+NITRO_BACK 2026-12-03 18:18:16 BACK -> card closed (boot/drive)
+PASS: Android UI rescue (#65/#59) on 1080x2340 and 1080x1920 portrait windows - subpages keep BACK on screen, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone
