@@ -18,6 +18,16 @@ func _run() -> void:
     seed(1)
     DEV.set_value("developer","tree_shadows",true)
     DEV.set_value("developer","shadow_quality",DEV.RENDER_QUALITY_NAMES.find(profile))
+    var city := OS.get_environment("CITY") == "1"
+    if city:
+        var route: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(fixture))
+        route.world.archetype = "jp_city"
+        route.world.country = "japan"
+        route.erase("elevation")
+        fixture = "user://task02b-city.json"
+        var file := FileAccess.open(fixture,FileAccess.WRITE)
+        file.store_string(JSON.stringify(route))
+        file.close()
     ProjectSettings.set_setting("nitro/selected_track",fixture)
     ProjectSettings.set_setting("nitro/car_variant","blue")
     race = RACE.instantiate()
@@ -30,6 +40,18 @@ func _run() -> void:
     _freeze_animation(race)
 
     var track: NitroDriftTrack = race.track
+    if city:
+        race._apply_time_of_day(TIME.Preset.DAY)
+        sun = race.race_environment._sun
+        var block := track.find_child("City blocks",true,false) as MeshInstance3D
+        if block == null:
+            printerr("Missing production city chunk")
+            quit(1)
+            return
+        manifest = {"revision":OS.get_environment("REVISION"),"cases":{},"quality":race.race_environment.describe()}
+        await _inspect_prop(block,"city-block")
+        _write_capture()
+        return
     var world := track.terrain
     var classes: PackedInt32Array = world.road["class"]
     var idx := -1
@@ -71,6 +93,9 @@ func _run() -> void:
                     manifest.cases[key] = await _measure()
         if OS.get_environment("MOTION") != "1":
             await _lower_view(track,idx,clearance)
+    _write_capture()
+
+func _write_capture() -> void:
     manifest["poses"] = poses
     manifest["resolution"] = str(root.get_texture().get_image().get_size())
     var file := FileAccess.open(out.path_join("capture.json"),FileAccess.WRITE)
