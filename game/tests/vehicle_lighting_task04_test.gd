@@ -52,9 +52,10 @@ func _check_car(variant: String) -> void:
             var position := LAMPS.POSITION if driving else 0
             lamps.set_local(preset, false, false)
             _check(lamps.bits == position and _spill_visible(spills, driving), variant + " position state")
+            var position_energy: float = spills[0].light_energy
             lamps.set_local(preset, true, false)
             _check(lamps.bits == (position | LAMPS.BRAKING) and _spill_visible(spills, true)
-                and spills.all(func(light: SpotLight3D) -> bool: return light.light_energy > LAMPS.TAIL_ENERGY)
+                and spills.all(func(light: SpotLight3D) -> bool: return light.light_energy > position_energy)
                 and not lamps.get_replay_state().reverse,
                 variant + " same-tick STOP spill with brake only")
             lamps.set_local(preset, false, true, true)
@@ -72,6 +73,15 @@ func _check_car(variant: String) -> void:
     lamps.set_replay_state(snapshot.lamp_bits, snapshot.reverse)
     _check(lamps.get_replay_state() == snapshot and not lamps.spots[0].visible and _spill_visible(spills, true),
         variant + " replay restore bypasses current mode")
+    var day_energy: float = spills[0].light_energy
+    var day_angle: float = spills[0].spot_angle
+    lamps.set_reflection(0.31)
+    _check(lamps.get_replay_state() == snapshot and _spill_visible(spills, true)
+        and spills[0].light_energy > day_energy and spills[0].spot_angle > day_angle,
+        variant + " night reflection level widens and brightens active rear spill")
+    lamps.set_reflection(1.0)
+    _check(is_equal_approx(spills[0].light_energy, day_energy) and is_equal_approx(spills[0].spot_angle, day_angle),
+        variant + " daylight restores short rear spill while STOP remains active")
     for lens in lamps._reverse_lenses:
         _check(lens.visible, variant + " reverse lens visible immediately after restore")
     lamps.set_rear_spill_enabled(false)

@@ -107,11 +107,8 @@ func setup(car: Node3D, variant: String) -> void:
         var spill := SpotLight3D.new()
         spill.name = "Left rear lamp spill" if side < 0.0 else "Right rear lamp spill"
         spill.position = Vector3(side * tail.x, tail.y, tail.z + 0.12)
-        spill.rotation_degrees = Vector3(-REAR_DOWN_DEGREES, 180.0 + side * REAR_TOE_DEGREES, 0.0)
-        spill.light_color = REAR_COLOR
         spill.light_specular = 0.0
         spill.spot_range = REAR_RANGE
-        spill.spot_angle = REAR_ANGLE
         spill.spot_attenuation = 0.92
         spill.shadow_enabled = false
         spill.visible = false
@@ -208,6 +205,7 @@ func set_reflection(value: float) -> void:
         _paint.set_shader_parameter("road_reflection", value)
     for material in _atlas:
         material.set_shader_parameter("road_reflection", value)
+    _apply_rear_spill()
 
 func _apply() -> void:
     var driving := (bits & POSITION) != 0
@@ -234,8 +232,21 @@ func _apply() -> void:
     _apply_rear_spill()
 
 func _apply_rear_spill() -> void:
+    # Race, LAN and replay already pass the scene's reflection level per preset.
+    # Keep the stronger pavement glow for low ambient light.
+    var night := 1.0 - smoothstep(0.31, 0.78, _reflection)
+    var braking := (bits & BRAKING) != 0
+    var energy := lerpf(16.0, STOP_ENERGY, night) if braking else lerpf(4.8, TAIL_ENERGY, night)
+    var down := lerpf(47.0, REAR_DOWN_DEGREES, night)
+    var toe := lerpf(12.0, REAR_TOE_DEGREES, night)
+    var angle := lerpf(33.0, REAR_ANGLE, night)
+    var color := Color("#ff3448").lerp(REAR_COLOR, night)
     var visible := _rear_spill_enabled and bits != 0
-    var energy := STOP_ENERGY if (bits & BRAKING) != 0 else TAIL_ENERGY
-    for spill in rear_spots:
+    for i in rear_spots.size():
+        var spill := rear_spots[i]
+        var side := -1.0 if i == 0 else 1.0
+        spill.rotation_degrees = Vector3(-down, 180.0 + side * toe, 0.0)
+        spill.spot_angle = angle
+        spill.light_color = color
         spill.visible = visible
         spill.light_energy = energy
