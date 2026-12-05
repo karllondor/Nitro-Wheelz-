@@ -212,6 +212,7 @@ def warm_selection_fraction(image, box):
 
 
 CAMERA_VIEWS = ("TOP-DOWN", "CHASE", "CHASE CLOSE")
+BRAKE_LENS_DELTA = 8.0
 
 
 class RuntimeChecks:
@@ -486,6 +487,59 @@ class RuntimeChecks:
     def switch_lamps(self, label):
         return self.pause_option("VEHICLE LIGHTS", label, ("AUTO", "ON", "OFF"))
 
+    def _observe_brake_lenses(self, reference, lit, label, timeout):
+        start = time.monotonic()
+        polls = 0
+        while True:
+            frame = self.capture()
+            signals = rear_lens_signal(frame)
+            polls += 1
+            brighter = [v > baseline + BRAKE_LENS_DELTA for v, baseline in zip(signals, reference)]
+            matched = all(brighter) if lit else not any(brighter)
+            elapsed = time.monotonic() - start
+            if matched or elapsed >= timeout:
+                frame.save(self.output / (label + ".png"))
+                self.verdict.setdefault("rear_lens_observations", {})[label] = {
+                    "polls": polls, "elapsed_ms": round(elapsed * 1000), "matched": matched,
+                    "red_excess": [round(v, 2) for v in signals],
+                }
+                return frame, matched
+            time.sleep(.1)
+
+    def check_brake_lenses(self, timeout=12):
+        released = self.capture("12-day-released-off")
+        reference = rear_lens_signal(released)
+        samples = [released]
+        cases = (("13-day-handbrake-off", ("Space",)),
+                 ("14-day-combined-brakes-off", ("Space", "s")),
+                 ("15-day-brake-off", ("s",)))
+        for label, keys in cases:
+            # Keep the actual X11/browser keys down while observing. A fixed
+            # sleep can sample the earlier frame on a slow software renderer.
+            try:
+                for key in keys:
+                    self.driver.key(key, True)
+                time.sleep(.32)
+                frame, _ = self._observe_brake_lenses(reference, True, label, timeout)
+                samples.append(frame)
+            finally:
+                for key in reversed(keys):
+                    self.driver.key(key, False)
+            # Establish a fresh dark baseline before every independent input
+            # case so a previous held input cannot satisfy the next case.
+            _, cleared = self._observe_brake_lenses(reference, False, label + "-released", timeout)
+            if not cleared:
+                self.save()
+                raise AssertionError(f"Both brake lamp clusters must clear after releasing {keys}")
+
+        counts = [red_pixels(frame) for frame in samples]
+        signals = [rear_lens_signal(frame) for frame in samples]
+        self.verdict.update(red_pixels_released_handbrake_combined_brake=counts,
+                            rear_lens_red_excess=[[round(v, 2) for v in pair] for pair in signals])
+        self.save()  # preserve measurement even on failure
+        assert all(pair[i] > signals[0][i] + BRAKE_LENS_DELTA for pair in signals[1:] for i in range(2)), (
+            f"Both brake lamp clusters must stand out in every input state: {signals}; whole-car red counts {counts}")
+
     # ---- scripted sessions --------------------------------------------------
     def official(self):
         self.expect("WELCOME")
@@ -635,28 +689,8 @@ class RuntimeChecks:
         self.capture("11-night-chase-position")
         self.switch_time("DAY")
         self.switch_lamps("OFF")
-        released = self.capture("12-day-released-off")
-        self.driver.key("Space", True)
-        time.sleep(.32)
-        handbrake = self.capture("13-day-handbrake-off")
-        self.driver.key("s", True)
-        time.sleep(.22)
-        combined = self.capture("14-day-combined-brakes-off")
-        self.driver.key("Space", False)
-        time.sleep(.21)
-        brake = self.capture("15-day-brake-off")
-        self.driver.key("s", False)
-        counts = [red_pixels(frame) for frame in (released, handbrake, combined, brake)]
-        # A bright DAY sun saturates red body paint; a whole-car threshold
-        # is no longer a valid lamp measurement. Require a measurable increase
-        # in BOTH lamp clusters for each input, with the car tracked in reverse.
-        signals = [rear_lens_signal(frame) for frame in (released, handbrake, combined, brake)]
-        self.verdict.update(park_camera_delta=round(delta, 2), night_beam_pixels_gain=gain,
-                            red_pixels_released_handbrake_combined_brake=counts,
-                            rear_lens_red_excess=[[round(v, 2) for v in pair] for pair in signals])
-        self.save()  # preserve measurement even on failure
-        assert all(pair[i] > signals[0][i] + 8.0 for pair in signals[1:] for i in range(2)), (
-            f"Both brake lamp clusters must stand out in every input state: {signals}; whole-car red counts {counts}")
+        self.verdict.update(park_camera_delta=round(delta, 2), night_beam_pixels_gain=gain)
+        self.check_brake_lenses()
 
     def run(self):
         self.official()

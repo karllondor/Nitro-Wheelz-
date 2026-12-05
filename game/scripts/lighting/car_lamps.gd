@@ -2,15 +2,14 @@ extends RefCounted
 ## Light amounts and placements are car-local (-Z is the front).
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const ATLAS_SHADER = preload("res://assets/shaders/nitro_car_atlas.gdshader")
-const LAB_ENERGY := 1.9
-const ENERGY := LAB_ENERGY * 8.0
+const ENERGY := 25.8
 const RANGE := 64.8
 const ANGLE := 22.0 # Godot's angular radius, not the full cone.
 const DOWN_DEGREES := 4.0
 const TOE_DEGREES := 10.0
 const ANGLE_ATTENUATION := 2.6
-const TAIL_ENERGY := 1.35
-const STOP_ENERGY := 4.5
+const TAIL_ENERGY := 2.4
+const STOP_ENERGY := 7.2
 const REAR_RANGE := 2.65
 
 enum Mode { AUTO, ON, OFF }

@@ -1,6 +1,7 @@
 extends SceneTree
 ## Run on a GL display with fixed render quality. Pass an absolute output directory,
-## then optionally "probe", "receivers", or "perf".
+## then optionally "probe", "receivers", "rear", or "perf". Add "correction"
+## to compare against the original Task 04 rig at the same pose and exposure.
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
@@ -10,6 +11,10 @@ const RACE = preload("res://scenes/race.tscn")
 var race
 var out: String
 var failures := 0
+var correction := false
+const PREVIOUS_ENERGY := 15.2
+const PREVIOUS_TAIL := 1.35
+const PREVIOUS_STOP := 4.5
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -21,6 +26,7 @@ func _run() -> void:
         quit(2)
         return
     out = args[0]
+    correction = args.has("correction")
     DirAccess.make_dir_recursive_absolute(out)
     ProjectSettings.set_setting("nitro/park_mode", "free")
     ProjectSettings.set_setting("nitro/selected_track", NET.PARK_PATH)
@@ -33,6 +39,10 @@ func _run() -> void:
     elif args.has("perf"):
         _launch("white")
         await _performance()
+    elif args.has("rear"):
+        _launch("white")
+        await _rear()
+        await _stacked_surfaces()
     else:
         var variants := [args[1]] if args.size() == 2 and CARS.ORDER.has(args[1]) else CARS.ORDER
         for variant in variants:
@@ -59,6 +69,11 @@ func _launch(variant: String, track := NET.PARK_PATH) -> void:
         race.park.air.reset()
         _pose(Vector2(-5.0, 30.0), 0.0)
     race._apply_time_of_day(TIME.Preset.NIGHT)
+    # The Task 01 draft can be tested with the same camera and fixed cloud phase.
+    var atmosphere: Node = race.track.get_node_or_null("Race atmosphere")
+    if atmosphere != null and atmosphere.has_method("set_phase"):
+        atmosphere.set_process(false)
+        atmosphere.call("set_phase", 0.0)
 
 func _pose(at: Vector2, heading: float) -> void:
     race.model.reset(at, heading)
@@ -87,12 +102,13 @@ func _camera_matrix(variant: String) -> void:
     view.queue_free()
     await process_frame
 
-func _beam(radius: float, stock: bool) -> void:
+func _beam(radius: float, stock: bool, energy := LAMPS.ENERGY) -> void:
     for i in race.lamps.spots.size():
         var beam: SpotLight3D = race.lamps.spots[i]
         var side := -1.0 if i == 0 else 1.0
         beam.spot_range = 54.0 if stock else LAMPS.RANGE
         beam.spot_angle = radius
+        beam.light_energy = PREVIOUS_ENERGY if stock else energy
         beam.spot_angle_attenuation = 0.84 if stock else LAMPS.ANGLE_ATTENUATION
         var tilt := 2.35 if stock else LAMPS.DOWN_DEGREES
         var toe := 2.0 if stock else LAMPS.TOE_DEGREES
@@ -114,16 +130,20 @@ func _probe() -> void:
     var unlit := await _shot("beam-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_rear_spill_enabled(false)
-    for radius in [18.5, 22.0, 25.0]:
-        _beam(radius, radius == 18.5)
-        var lit := await _shot("beam-%.1f" % radius)
+    var profiles := [["18.5", 18.5, PREVIOUS_ENERGY], ["22.0", 22.0, LAMPS.ENERGY],
+        ["25.0", 25.0, LAMPS.ENERGY]]
+    if correction:
+        profiles[0] = ["previous-22.0", 22.0, PREVIOUS_ENERGY]
+    for profile in profiles:
+        _beam(profile[1], profile[1] == 18.5, profile[2])
+        var lit := await _shot("beam-" + str(profile[0]))
         for distance in [6, 10, 15, 20, 30, 40, 45, 48, 50, 52, 54, 56, 58, 60, 62, 64]:
             var samples := PackedStringArray()
             for x in [-10, -6, -4, -2, 0, 2, 4, 6, 10]:
                 var p := view.unproject_position(Vector3(origin.x + x, 0.05, origin.z - distance))
                 samples.append("%.1f" % (_delta(lit, unlit, p).get_luminance() * 255.0))
-            print("BEAM radius=%.1f distance=%d xs=-10,-6,-4,-2,0,2,4,6,10 luma8=%s" %
-                [radius, distance, ",".join(samples)])
+            print("BEAM profile=%s distance=%d xs=-10,-6,-4,-2,0,2,4,6,10 luma8=%s" %
+                [profile[0], distance, ",".join(samples)])
     view.queue_free()
 
 func _receivers() -> void:
@@ -133,10 +153,14 @@ func _receivers() -> void:
     await _shot("testandori-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_rear_spill_enabled(false)
-    _beam(18.5, true)
-    await _shot("testandori-stock")
+    _beam(22.0 if correction else 18.5, not correction, PREVIOUS_ENERGY)
+    await _shot("testandori-before" if correction else "testandori-stock")
     _beam(LAMPS.ANGLE, false)
     await _shot("testandori-candidate")
+    if correction:
+        _beam(25.0, false)
+        await _shot("testandori-25")
+        _beam(LAMPS.ANGLE, false)
     race.set_camera_mode(0, false)
     await _shot("testandori-candidate-top")
 
@@ -151,8 +175,17 @@ func _rear() -> void:
     var unlit := await _shot("rear-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     var tail := await _shot("rear-tail")
+    var spill := race.car_root.get_node("Rear lamp spill") as SpotLight3D
+    var previous_tail: Image
+    var previous_stop: Image
+    if correction:
+        spill.light_energy = PREVIOUS_TAIL
+        previous_tail = await _shot("rear-previous-tail")
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING)
     var stop := await _shot("rear-stop")
+    if correction:
+        spill.light_energy = PREVIOUS_STOP
+        previous_stop = await _shot("rear-previous-stop")
     race.lamps.set_replay_state(LAMPS.POSITION, true)
     await _shot("rear-reverse")
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING, true)
@@ -162,6 +195,10 @@ func _rear() -> void:
         var t := _delta(tail, unlit, p)
         var b := _delta(stop, unlit, p)
         print("REAR distance=%.1f tail_rgb8=%s brake_rgb8=%s" % [distance, t * 255.0, b * 255.0])
+        if correction:
+            var old_tail := _delta(previous_tail, unlit, p).r * 255.0
+            var old_stop := _delta(previous_stop, unlit, p).r * 255.0
+            print("REAR_PREVIOUS distance=%.1f tail_red8=%.1f brake_red8=%.1f" % [distance, old_tail, old_stop])
     race._apply_time_of_day(TIME.Preset.DAY)
     race._set_lamp_mode(LAMPS.Mode.OFF)
     await _shot("rear-day-off")
@@ -203,9 +240,12 @@ func _performance() -> void:
     race.set_camera_mode(1, false)
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING)
-    for stock in [true, false, false, true, true, false]:
-        _beam(18.5 if stock else LAMPS.ANGLE, stock)
+    var spill := race.car_root.get_node("Rear lamp spill") as SpotLight3D
+    for before in [true, false, false, true, true, false]:
+        var stock: bool = before and not correction
+        _beam(18.5 if stock else LAMPS.ANGLE, stock, PREVIOUS_ENERGY if before else LAMPS.ENERGY)
         race.lamps.set_rear_spill_enabled(not stock)
+        spill.light_energy = PREVIOUS_STOP if before else LAMPS.STOP_ENERGY
         for i in 45:
             await process_frame
         var samples := PackedFloat32Array()
@@ -220,8 +260,9 @@ func _performance() -> void:
         var rss_mib := 0.0
         if OS.get_name() == "Linux" and OS.execute("ps", ["-o", "rss=", "-p", str(OS.get_process_id())], rss) == 0:
             rss_mib = float(str(rss[0]).strip_edges()) / 1024.0
+        var label := "stock" if stock else ("before" if before else "candidate")
         print("FRAME %s p50_ms=%.2f p95_ms=%.2f p50_fps=%.1f static_mib=%.1f rss_mib=%.1f draw_calls=%d" %
-            ["stock" if stock else "candidate", samples[59], samples[113], 1000.0 / samples[59],
+            [label, samples[59], samples[113], 1000.0 / samples[59],
             OS.get_static_memory_usage() / 1048576.0, rss_mib,
             Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 
