@@ -8,7 +8,7 @@ const SKY_ONLY_SHADER = preload("res://assets/shaders/race_cloud_sky_only.gdshad
 const NOISE = preload("res://assets/shaders/race_cloud_banks.png")
 const LOOKS := {
     TIME.Preset.DAWN: {
-        "angle": Vector2(-25, 38), "sun": Color("#fac4a4"), "energy": 0.64,
+        "angle": Vector2(-25, 38), "sun": Color("#efc5a9"), "energy": 0.64,
         "ambient": Color("#9eaccf"), "ambient_energy": 0.55, "reflection": 0.58, "art": Color(0.55, 0.55, 0.73),
         "sky": Color("#7878b5"), "middle": Color("#e2b6ba"), "horizon": Color("#ffd1a6"), "haze": Color("#d7babc"),
         "disc": Color("#fff3d2"), "cloud_base": Color("#ad9bb1"), "cloud_top": Color("#f9e1d1"),
@@ -35,6 +35,8 @@ const LOOKS := {
 
 var cloud_seed := 0
 var phase_seconds := 0.0
+var clouds_enabled := true
+var _night := false
 var _clouds := ShaderMaterial.new()
 var _previous_tick := 0
 
@@ -63,9 +65,29 @@ func setup(track: Node3D, cloud_layer_enabled: bool) -> void:
     set_clouds_enabled(cloud_layer_enabled)
 
 func set_clouds_enabled(enabled: bool) -> void:
-    visible = enabled
+    clouds_enabled = enabled
     set_process(enabled)
     _previous_tick = 0
+    _configure_visibility()
+
+func _configure_visibility() -> void:
+    var monitor_camera := clouds_enabled and _night
+    if monitor_camera and not RenderingServer.frame_pre_draw.is_connected(_cull_night_sky):
+        RenderingServer.frame_pre_draw.connect(_cull_night_sky)
+    elif not monitor_camera and RenderingServer.frame_pre_draw.is_connected(_cull_night_sky):
+        RenderingServer.frame_pre_draw.disconnect(_cull_night_sky)
+    if monitor_camera:
+        _cull_night_sky()
+    else:
+        visible = clouds_enabled
+
+func _cull_night_sky() -> void:
+    # All orthographic rays are parallel. With no opaque NIGHT shadow term,
+    # the shader would discard every sample below this horizon cutoff.
+    var viewport := get_viewport()
+    var camera := viewport.get_camera_3d()
+    visible = viewport.use_xr or camera == null or camera.projection != Camera3D.PROJECTION_ORTHOGONAL \
+        or -camera.global_basis.z.normalized().y >= 0.018
 
 func _process(_delta: float) -> void:
     # Godot caps frame delta after slow frames. Wind is expressed in real
@@ -109,10 +131,15 @@ func apply(env: Environment, preset: int, to_light: Vector3, ambient: Color) -> 
     env.ambient_light_sky_contribution = 0.0
     env.ambient_light_color = ambient
     env.ambient_light_energy = look.ambient_energy
-    env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+    # At NIGHT the car shaders still supply their calibrated body/glass
+    # reflections. Sampling the very dark sky on every opaque surface added
+    # 34 ms on the software GL control for a mean 0.13/255 channel difference.
+    env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED if preset == TIME.Preset.NIGHT else Environment.REFLECTION_SOURCE_SKY
     env.fog_light_color = look.haze
     env.fog_sky_affect = 0.0
-    var shader := SKY_ONLY_SHADER if preset == TIME.Preset.NIGHT else CLOUD_SHADER
+    _night = preset == TIME.Preset.NIGHT
+    _configure_visibility()
+    var shader := SKY_ONLY_SHADER if _night else CLOUD_SHADER
     if _clouds.shader != shader:
         _clouds.shader = shader
     _clouds.set_shader_parameter("to_light", to_light)

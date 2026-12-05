@@ -85,6 +85,23 @@ func _run() -> void:
         failures.append("paused disable/enable did not restore identical framebuffer and phase")
     if world.environment.sky != sky or binding._sun.transform != light_before:
         failures.append("cloud toggle disturbed the sky or light")
+    binding.apply(TOD.Preset.NIGHT, true)
+    camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+    camera.look_at(camera.position + Vector3.DOWN, Vector3.FORWARD)
+    var overhead := await _frame()
+    if weather.visible or not binding.atmosphere_state().clouds:
+        failures.append("NIGHT overhead failed to cull the sky-only draw")
+    binding.set_animated_clouds_enabled(false)
+    var overhead_off := await _frame()
+    if overhead.get_data() != overhead_off.get_data():
+        failures.append("NIGHT overhead culling removed visible pixels")
+    binding.set_animated_clouds_enabled(true)
+    camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+    camera.look_at(camera.position + direction)
+    await _frame()
+    if not weather.visible:
+        failures.append("returning to a horizon view did not restore NIGHT clouds")
+    binding.apply(TOD.Preset.DAY, false)
     get_tree().paused = false
     weather.set_process(false)
     # WebGL2 panorama readback can return identical data even after a positive

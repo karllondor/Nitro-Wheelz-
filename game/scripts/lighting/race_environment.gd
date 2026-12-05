@@ -534,7 +534,7 @@ func set_animated_clouds_enabled(enabled: bool) -> Error:
         var error := DEV.set_value("developer", "atmosphere_clouds", enabled)
         if error != OK:
             return error
-    if is_instance_valid(_atmosphere) and _atmosphere.visible != enabled:
+    if is_instance_valid(_atmosphere) and _atmosphere.clouds_enabled != enabled:
         _atmosphere.set_clouds_enabled(enabled)
     return OK
 
@@ -543,7 +543,7 @@ func atmosphere_state() -> Dictionary:
     if not is_instance_valid(_atmosphere):
         return {}
     return {"preset": _preset, "seed": _atmosphere.cloud_seed, "phase_seconds": _atmosphere.phase_seconds,
-        "clouds": _atmosphere.visible}
+        "clouds": _atmosphere.clouds_enabled}
 
 static func reflection(preset: int) -> float:
     return 1.0 if preset == TIME.Preset.DAY else float(LOOKS[preset].reflection)

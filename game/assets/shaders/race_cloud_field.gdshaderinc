@@ -18,9 +18,17 @@ varying vec3 ray_origin;
 varying vec2 bank_offset;
 varying vec2 wisp_offset;
 #ifdef PROJECT_CLOUD_SHADOWS
-varying vec2 projected_origin;
-varying vec2 projected_ray;
+varying vec4 projected_uv;
+varying vec4 projected_uv_ray;
 #endif
+
+vec2 upper_uv(vec2 uv) {
+    return vec2(dot(uv, vec2(0.68, 0.73)), dot(uv, vec2(-0.73, 0.68)) * 1.62);
+}
+
+vec4 field_uv(vec2 metres) {
+    return vec4(metres / 1080.0, upper_uv(metres / 471.0));
+}
 
 void vertex() {
     vec4 near_view = INV_PROJECTION_MATRIX * vec4(VERTEX.xy, 1.0, 1.0);
@@ -33,13 +41,14 @@ void vertex() {
         ray_origin += mat3(INV_VIEW_MATRIX) * vec3(near_point.xy, 0.0);
     }
     bank_offset = (seed_offset - vec2(5.4, 1.9) * phase_seconds) / 1080.0;
-    wisp_offset = (seed_offset - vec2(2.2, -2.8) * phase_seconds) / 471.0;
+    wisp_offset = upper_uv((seed_offset - vec2(2.2, -2.8) * phase_seconds) / 471.0);
     #ifdef PROJECT_CLOUD_SHADOWS
         // Project the view-ray origin and slope along sunlight once per vertex.
         // A depth sample then locates the true receiver, including bridge decks.
         vec2 sun_slope = to_light.xz / max(to_light.y, 0.001);
-        projected_origin = ray_origin.xz + (CLOUD_HEIGHT - ray_origin.y) * sun_slope;
-        projected_ray = view_ray.xz - view_ray.y * sun_slope;
+        projected_uv = field_uv(ray_origin.xz + (CLOUD_HEIGHT - ray_origin.y) * sun_slope)
+            + vec4(bank_offset, wisp_offset);
+        projected_uv_ray = field_uv(view_ray.xz - view_ray.y * sun_slope);
         POSITION = vec4(VERTEX.xy, 1.0, 1.0);
     #else
         POSITION = vec4(VERTEX.xy, CLIP_SPACE_FAR, 1.0);
@@ -48,7 +57,9 @@ void vertex() {
 
 void fragment() {
     bool sky_pixel = true;
-    vec2 footprint;
+    vec4 uv;
+    vec4 bank;
+    float wisp;
     vec3 direction = vec3(0.0);
     #ifdef PROJECT_CLOUD_SHADOWS
         float depth = textureLod(scene_depth, SCREEN_UV, 0.0).r;
@@ -60,7 +71,11 @@ void fragment() {
             if (ray_origin.y - view_ray.y * z >= CLOUD_HEIGHT) {
                 discard;
             }
-            footprint = projected_origin - projected_ray * z;
+            uv = projected_uv - projected_uv_ray * z;
+            // Ground receives soft transmittance. The 128² mip removes small
+            // sky detail and avoids anisotropic/derivative work on silhouettes.
+            bank = textureLod(noise_map, uv.xy, 2.0);
+            wisp = textureLod(noise_map, uv.zw, 2.0).a;
         }
     #endif
     if (sky_pixel) {
@@ -68,12 +83,11 @@ void fragment() {
         if (direction.y < 0.018 || ray_origin.y >= CLOUD_HEIGHT) {
             discard;
         }
-        footprint = ray_origin.xz + view_ray.xz * ((CLOUD_HEIGHT - ray_origin.y) / view_ray.y);
+        vec2 footprint = ray_origin.xz + view_ray.xz * ((CLOUD_HEIGHT - ray_origin.y) / view_ray.y);
+        uv = field_uv(footprint) + vec4(bank_offset, wisp_offset);
+        bank = texture(noise_map, uv.xy);
+        wisp = texture(noise_map, uv.zw).a;
     }
-    vec4 bank = texture(noise_map, footprint / 1080.0 + bank_offset);
-    vec2 upper = footprint / 471.0 + wisp_offset;
-    vec2 stretched = vec2(dot(upper, vec2(0.68, 0.73)), dot(upper, vec2(-0.73, 0.68)) * 1.62);
-    float wisp = texture(noise_map, stretched).a;
     float density = 0.68 * bank.r + 0.32 * wisp;
     float mask = smoothstep(coverage - 0.055, coverage + 0.10, density);
     if (sky_pixel) {

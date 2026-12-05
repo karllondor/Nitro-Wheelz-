@@ -37,8 +37,9 @@ func _run() -> void:
     manifest = {"adapter": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
         "revision": OS.get_environment("REVISION"), "quality": race.race_environment.describe(), "station_m": station, "cases": {}}
     var weather: Node = race.track.get_node_or_null("Race atmosphere")
+    var animated := weather != null and race.race_environment.atmosphere_state().clouds
     if weather != null:
-        manifest["animated_clouds"] = weather.visible
+        manifest["animated_clouds"] = animated
     for mode in 3:
         race.set_camera_mode(mode, false)
         for preset in TIME.LABELS.size():
@@ -51,7 +52,7 @@ func _run() -> void:
                 state["timing"] = await _measure()
             state["allocator_bytes"] = OS.get_static_memory_usage()
             manifest.cases[key] = state
-            if weather != null and weather.visible:
+            if animated:
                 weather.set_process(false)
                 weather.set_phase(12.0)
             await _shot(key)
@@ -59,12 +60,12 @@ func _run() -> void:
                 sun.shadow_enabled = false
                 await _shot("overhead-without-directional-shadows")
                 sun.shadow_enabled = true
-            if weather != null and weather.visible:
+            if animated:
                 weather.set_process(true)
             print("CAPTURE ", key)
     race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
     sun = race.race_environment._sun
-    if weather != null and weather.visible:
+    if animated:
         weather.set_process(false)
         weather.set_phase(12.0)
     if not vista:
@@ -89,7 +90,7 @@ func _run() -> void:
         race._apply_time_of_day(TIME.Preset.DAY)
         sun = race.race_environment._sun
         diagnostic.look_at(diagnostic.global_position + Vector3(-1, 0.22, 0.4))
-        if weather != null and weather.visible:
+        if animated:
             weather.set_phase(0.0)
             weather.set_process(true)
         var start := Time.get_ticks_msec()
