@@ -72,3 +72,29 @@ RUN after
 BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":15.0384589790315,"frames":120,"mode":"studio","p50_ms":63.295,"p95_ms":87.969,"rss_kib":496308,"static_bytes":81639851,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
 RUN before
 BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":17.440516936922,"frames":120,"mode":"studio","p50_ms":51.683,"p95_ms":80.971,"rss_kib":494364,"static_bytes":81428612,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
+
+Panel spacing revision
+360x800
+PLAYER window=(360, 800) smallest_button_px=44.2 logical_scale=3.55555555555556
+PANEL window=(360, 800) padding_px=(16.03125, 16.03125, 16.03125, 16.03125) bottom_inset_px=16.0000076293945
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+PLAYER window=(390, 844) smallest_button_px=47.8 logical_scale=3.55555555555556
+PANEL window=(390, 844) padding_px=(17.36719, 17.36719, 17.36719, 17.36719) bottom_inset_px=17.3333415985107
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+PLAYER window=(960, 540) smallest_button_px=36.0 logical_scale=1.09090909090909
+PANEL window=(960, 540) padding_px=(12.75, 12.75, 12.75, 12.75) bottom_inset_px=13.0909423828125
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+browser
+log PLAYER window=(800, 600) smallest_button_px=35.6 logical_scale=1.28
+log PANEL window=(800, 600) padding_px=(12.5, 12.5, 12.5, 12.5) bottom_inset_px=12.8000259399414
+log ASSERTIONS 66 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79

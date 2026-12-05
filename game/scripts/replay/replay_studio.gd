@@ -98,10 +98,11 @@ func _place() -> void:
     if not bar.is_inside_tree():
         return
     var safe := Style.safe_play_rect(get_viewport())
-    var width := minf(safe.size.x - 16.0 * layout_unit, 476.0 * layout_unit)
+    var available := safe.grow(-Controls.PANEL_MARGIN * layout_unit)
+    var width := minf(available.size.x, 476.0 * layout_unit)
     bar.size = Vector2(width, bar.get_combined_minimum_size().y)
-    bar.position = Vector2(safe.get_center().x - bar.size.x * 0.5,
-        lerpf(surface.size.y + 2, safe.end.y - bar.size.y - 8.0 * layout_unit, progress))
+    bar.position = Vector2(available.get_center().x - bar.size.x * 0.5,
+        lerpf(surface.size.y + 2, available.end.y - bar.size.y, progress))
 
 func _set_progress(value: float) -> void:
     progress = value

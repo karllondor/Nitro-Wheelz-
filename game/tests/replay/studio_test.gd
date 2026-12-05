@@ -44,6 +44,17 @@ func _run() -> void:
     check(studio.state==studio.PAUSED and studio.seconds==0,"Paused first frame")
     await _snap("paused")
     _check_player_controls()
+    _check_panel_margins("paused")
+    var original_insets := NWTokens.simulated_insets
+    NWTokens.simulated_insets = Vector4(12, 22, 4, 28)
+    studio._layout()
+    await get_tree().process_frame
+    await get_tree().process_frame
+    _check_panel_margins("system insets")
+    NWTokens.simulated_insets = original_insets
+    studio._layout()
+    await get_tree().process_frame
+    await get_tree().process_frame
     _click(studio.bar.picker.get_global_rect().get_center())
     await get_tree().process_frame
     var back_event := InputEventAction.new()
@@ -138,6 +149,7 @@ func _run() -> void:
     _touch(0,free+Vector2(45,12),false)
     _click(studio.hot_zone().get_center())
     check(studio.state==studio.EDITING and studio.seconds==5.0 and not studio.stage.camera.transform.is_equal_approx(original),"Orbit, pan, pinch and hot-zone editing lock")
+    _check_panel_margins("manual")
     await _snap("manual")
     _press("Photo preview")
     check(studio.state==studio.PHOTO and not studio.bar.visible,"Photo hides controls")
@@ -208,6 +220,25 @@ func _run() -> void:
         tree.change_scene_to_file("res://scenes/replay/library.tscn")
     else:
         get_tree().quit(1 if failures else 0)
+
+func _check_panel_margins(view: String) -> void:
+    var safe := NitroHudStyle.safe_play_rect(get_viewport())
+    var panel: Rect2 = studio.bar.get_global_rect()
+    var content: Rect2 = studio.bar.rows.get_global_rect()
+    var inside := Vector4(content.position.x - panel.position.x, content.position.y - panel.position.y,
+        panel.end.x - content.end.x, panel.end.y - content.end.y)
+    var target: float = 16.0 * studio.layout_unit
+    var padding_ok := true
+    for value in [inside.x, inside.y, inside.z, inside.w]:
+        padding_ok = padding_ok and absf(value - target) <= 1.0
+    check(padding_ok, "Equal content padding in " + view)
+    var outside := safe.grow(-target + 1.0)
+    check(outside.encloses(panel) and absf(safe.end.y - panel.end.y - target) <= 1.0,
+        "Panel clears the safe edges in " + view)
+    if view == "paused":
+        var px := get_viewport().get_screen_transform().get_scale().x
+        print("PANEL window=", DisplayServer.window_get_size(), " padding_px=", inside * px,
+            " bottom_inset_px=", (safe.end.y - panel.end.y) * px)
 
 func _check_player_controls() -> void:
     var controls = studio.bar
@@ -310,6 +341,7 @@ func _pick(id: int) -> void:
     await get_tree().process_frame
     check(studio.bar.camera_list.visible, "Circular camera control opens the picker")
     if id == Director.CHASE:
+        _check_panel_margins("camera list")
         await _snap("camera-list")
     var shot: Button = studio.bar.shots[id]
     studio.bar.camera_list.ensure_control_visible(shot)

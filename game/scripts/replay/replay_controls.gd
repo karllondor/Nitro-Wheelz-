@@ -5,6 +5,7 @@ const Director = preload("replay_director.gd")
 const BACK_FIVE = preload("res://scenes/replay/icons/back-five.svg")
 const FORWARD_FIVE = preload("res://scenes/replay/icons/forward-five.svg")
 const APERTURE = preload("res://scenes/replay/icons/aperture.svg")
+const PANEL_MARGIN := 16.0
 const SPEEDS := [0.5, 1.0, 2.0]
 const MODES := ["Drone", "Trackside", "Orbit", "Low chase", "Wheel", "Top-down", "Chase", "Close chase", "Bumper", "Auto", "Manual"]
 
@@ -195,13 +196,12 @@ static func _box(fill: Color, edge: Color, radius: float, border: float = 0) -> 
 func apply_scale(u: float) -> void:
     scale_unit = u
     var panel := _box(Color("141722f8"), T.BORDER, 16*u, u)
-    panel.content_margin_left = 12*u
-    panel.content_margin_right = 12*u
-    panel.content_margin_top = 4*u
-    panel.content_margin_bottom = 9*u
+    for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+        panel.set_content_margin(side, roundf(PANEL_MARGIN * u))
     add_theme_stylebox_override("panel", panel)
-    for box in [rows, normal, edit]:
-        box.add_theme_constant_override("separation", 0)
+    rows.add_theme_constant_override("separation", roundi(8*u))
+    edit.add_theme_constant_override("separation", roundi(8*u))
+    normal.add_theme_constant_override("separation", 0) # The scrubber includes its own touch area.
     for row in find_children("*", "HBoxContainer", true, false):
         row.add_theme_constant_override("separation", roundi(4*u))
     duration.add_theme_color_override("font_color", T.MUTED)
