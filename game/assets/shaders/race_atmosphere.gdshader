@@ -21,10 +21,13 @@ float starlight(vec3 ray) {
     vec2 grid = vec2(fract(atan(ray.z, ray.x) / TAU + 0.5) * columns, row);
     vec2 cell = floor(grid);
     float h = star_hash(cell);
+    if (h < 0.91) {
+        return 0.0;
+    }
     vec2 centre = 0.25 + 0.5 * vec2(star_hash(cell + 37.0), star_hash(cell + 91.0));
     float radius = mix(0.036, 0.073, star_hash(cell + 11.0));
     float dist = length(fract(grid) - centre);
-    return step(0.91, h) * (1.0 - smoothstep(radius * 0.45, radius + 0.047, dist))
+    return (1.0 - smoothstep(radius * 0.45, radius + 0.047, dist))
         * smoothstep(0.02, 0.23, ray.y) * mix(0.13, 0.43, star_hash(cell + 19.0));
 }
 
@@ -39,7 +42,7 @@ void sky() {
     float distance_to_light = length(ray - to_light);
     float disc = 1.0 - smoothstep(radius - 0.0015, radius + 0.0015, distance_to_light);
     float halo = exp(-distance_to_light * (moon ? 16.0 : 5.6));
-    if (moon) {
+    if (moon && ray.y > 0.02) {
         color += vec3(0.78, 0.86, 1.0) * starlight(ray);
     }
     color = mix(color, disc_color.rgb, halo * (moon ? 0.22 : 0.57));

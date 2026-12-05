@@ -11,6 +11,9 @@ func _run() -> void:
         return
     DirAccess.make_dir_recursive_absolute(out)
     seed(1)
+    var clouds_option := OS.get_environment("CLOUDS_ENABLED")
+    if clouds_option in ["0", "1"]:
+        DEV.set_value("developer", "atmosphere_clouds", clouds_option == "1")
     DEV.set_value("developer", "tree_shadows", true)
     DEV.set_render_quality(DEV.RENDER_QUALITY_NAMES.find("HIGH"))
     ProjectSettings.set_setting("nitro/selected_track", fixture)
@@ -34,6 +37,8 @@ func _run() -> void:
     manifest = {"adapter": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
         "revision": OS.get_environment("REVISION"), "quality": race.race_environment.describe(), "station_m": station, "cases": {}}
     var weather: Node = race.track.get_node_or_null("Race atmosphere")
+    if weather != null:
+        manifest["animated_clouds"] = weather.visible
     for mode in 3:
         race.set_camera_mode(mode, false)
         for preset in TIME.LABELS.size():
@@ -46,7 +51,7 @@ func _run() -> void:
                 state["timing"] = await _measure()
             state["allocator_bytes"] = OS.get_static_memory_usage()
             manifest.cases[key] = state
-            if weather != null:
+            if weather != null and weather.visible:
                 weather.set_process(false)
                 weather.set_phase(12.0)
             await _shot(key)
@@ -54,12 +59,12 @@ func _run() -> void:
                 sun.shadow_enabled = false
                 await _shot("overhead-without-directional-shadows")
                 sun.shadow_enabled = true
-            if weather != null:
+            if weather != null and weather.visible:
                 weather.set_process(true)
             print("CAPTURE ", key)
     race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
     sun = race.race_environment._sun
-    if weather != null:
+    if weather != null and weather.visible:
         weather.set_process(false)
         weather.set_phase(12.0)
     if not vista:
@@ -74,11 +79,17 @@ func _run() -> void:
         sun = race.race_environment._sun
         diagnostic.look_at(diagnostic.global_position + sun.global_basis.z + Vector3.DOWN * 0.32)
         await _shot("sky-" + TIME.LABELS[preset].to_lower().replace(" ", "-"))
+        if vista and preset == TIME.Preset.DAWN and OS.get_environment("PAINT_CONTROL") == "1":
+            var paint := track.get_node("Road paint") as MeshInstance3D
+            paint.hide()
+            await _shot("dawn-without-event-paint")
+            paint.show()
+            await _shot("dawn-restored-paint")
     if OS.get_environment("CLOUD_MINUTE") == "1":
         race._apply_time_of_day(TIME.Preset.DAY)
         sun = race.race_environment._sun
         diagnostic.look_at(diagnostic.global_position + Vector3(-1, 0.22, 0.4))
-        if weather != null:
+        if weather != null and weather.visible:
             weather.set_phase(0.0)
             weather.set_process(true)
         var start := Time.get_ticks_msec()

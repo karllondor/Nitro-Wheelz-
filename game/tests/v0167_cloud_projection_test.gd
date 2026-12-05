@@ -44,7 +44,14 @@ func _run() -> void:
     track.add_child(world)
     track.add_child(DirectionalLight3D.new())
     var binding := ENV.new()
+    var saved_clouds := ENV.animated_clouds_enabled()
+    if binding.set_animated_clouds_enabled(false) != OK:
+        failures.append("pre-bind toggle did not save")
     binding.bind(track)
+    if binding._atmosphere.visible or binding._atmosphere.is_processing():
+        failures.append("OFF did not survive bind")
+    if binding.set_animated_clouds_enabled(true) != OK:
+        failures.append("live enable failed")
     binding.apply(TOD.Preset.DAY, false)
     binding.bind(track)
     binding.apply(TOD.Preset.DAY, false)
@@ -59,7 +66,27 @@ func _run() -> void:
     camera.current = true
     camera.position = Vector3.UP
     camera.look_at(camera.position + direction)
-    await _frame()
+    weather.set_phase(12.0)
+    var clouds_on := await _frame()
+    var light_before := binding._sun.transform
+    get_tree().paused = true
+    if binding.set_animated_clouds_enabled(false) != OK:
+        failures.append("live disable failed")
+    var clear := await _frame()
+    var held := binding.atmosphere_state()
+    if held.clouds or held.phase_seconds != 12.0 or weather.is_processing() or ENV.animated_clouds_enabled():
+        failures.append("OFF did not hold clock, draw and preference")
+    if clear.get_data() == clouds_on.get_data():
+        failures.append("disabling clouds did not alter the rendered sky")
+    binding.set_animated_clouds_enabled(true)
+    binding.set_animated_clouds_enabled(true)
+    var restored := await _frame()
+    if restored.get_data() != clouds_on.get_data() or binding.atmosphere_state().phase_seconds != 12.0:
+        failures.append("paused disable/enable did not restore identical framebuffer and phase")
+    if world.environment.sky != sky or binding._sun.transform != light_before:
+        failures.append("cloud toggle disturbed the sky or light")
+    get_tree().paused = false
+    weather.set_process(false)
     # WebGL2 panorama readback can return identical data even after a positive
     # control. On Web the framebuffer trace measures actual cubemap draws.
     var radiance: Image
@@ -138,6 +165,7 @@ func _run() -> void:
             failures.append("returning to phase zero changed the image")
         elif seconds == 60 and _correlation(first_shadows, shadows) > 0.90:
             failures.append("shadow field failed to advect in 60 s")
+    binding.set_animated_clouds_enabled(saved_clouds)
     if not failures.is_empty():
         printerr("FAIL: ", ", ".join(failures))
     else:

@@ -152,7 +152,7 @@ func bind(track: Node3D) -> void:
             _legacy_cloud_shadows.append(plane)
             plane.hide()
     _atmosphere = ATMOSPHERE.new()
-    _atmosphere.setup(track, bool(DEV.get_value("developer", "atmosphere_clouds", true)))
+    _atmosphere.setup(track, animated_clouds_enabled())
     _apply_shadow_quality(_bound_option, _viewport, _cfg)
     _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
@@ -522,6 +522,21 @@ func apply(preset: int, headlights: bool) -> void:
         # the renderer as it actually runs on this device.
         _reported = true
         print("NITRO_RENDER " + JSON.stringify(describe()))
+
+## Task 09 can read this preference from a menu before a race exists.
+static func animated_clouds_enabled() -> bool:
+    return bool(DEV.get_value("developer", "atmosphere_clouds", true))
+
+## Persist first, then update this binding immediately, including while paused.
+## OFF freezes wind and skips the cloud draw. ON resumes from the held phase.
+func set_animated_clouds_enabled(enabled: bool) -> Error:
+    if enabled != animated_clouds_enabled():
+        var error := DEV.set_value("developer", "atmosphere_clouds", enabled)
+        if error != OK:
+            return error
+    if is_instance_valid(_atmosphere) and _atmosphere.visible != enabled:
+        _atmosphere.set_clouds_enabled(enabled)
+    return OK
 
 ## Read-only snapshot for replay and vehicle lighting. TimeOfDay IDs are shared with LAN.
 func atmosphere_state() -> Dictionary:

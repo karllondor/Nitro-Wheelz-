@@ -5,13 +5,13 @@ const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const SKY_SHADER = preload("res://assets/shaders/race_atmosphere.gdshader")
 const CLOUD_SHADER = preload("res://assets/shaders/race_clouds.gdshader")
 const SKY_ONLY_SHADER = preload("res://assets/shaders/race_cloud_sky_only.gdshader")
-const NOISE = preload("res://assets/surfaces/cloud_noise.png")
+const NOISE = preload("res://assets/shaders/race_cloud_banks.png")
 const LOOKS := {
     TIME.Preset.DAWN: {
-        "angle": Vector2(-25, 38), "sun": Color("#ffbc94"), "energy": 0.64,
-        "ambient": Color("#97a6d8"), "ambient_energy": 0.55, "reflection": 0.58, "art": Color(0.55, 0.55, 0.73),
-        "sky": Color("#7878b5"), "middle": Color("#e7aabc"), "horizon": Color("#ffd1a6"), "haze": Color("#d9b4bd"),
-        "disc": Color("#fff3d2"), "cloud_base": Color("#aa91b3"), "cloud_top": Color("#ffe1d2"),
+        "angle": Vector2(-25, 38), "sun": Color("#fac4a4"), "energy": 0.64,
+        "ambient": Color("#9eaccf"), "ambient_energy": 0.55, "reflection": 0.58, "art": Color(0.55, 0.55, 0.73),
+        "sky": Color("#7878b5"), "middle": Color("#e2b6ba"), "horizon": Color("#ffd1a6"), "haze": Color("#d7babc"),
+        "disc": Color("#fff3d2"), "cloud_base": Color("#ad9bb1"), "cloud_top": Color("#f9e1d1"),
         "coverage": 0.48, "opacity": 0.84, "shadow_strength": 0.066},
     TIME.Preset.DAY: {
         "angle": Vector2(-45, -50), "sun": Color(1.0, 0.96, 0.90), "energy": 1.15,
@@ -60,8 +60,12 @@ func setup(track: Node3D, cloud_layer_enabled: bool) -> void:
     gi_mode = GeometryInstance3D.GI_MODE_DISABLED
     RenderingServer.instance_set_ignore_culling(get_instance(), true)
     track.add_child(self)
-    visible = cloud_layer_enabled
-    set_process(cloud_layer_enabled)
+    set_clouds_enabled(cloud_layer_enabled)
+
+func set_clouds_enabled(enabled: bool) -> void:
+    visible = enabled
+    set_process(enabled)
+    _previous_tick = 0
 
 func _process(_delta: float) -> void:
     # Godot caps frame delta after slow frames. Wind is expressed in real
