@@ -1,0 +1,117 @@
+{
+  "terrain3d_release": "v1.1.0-stable",
+  "source_commit": "629bbd65526bbdc3d1aa371840c7028055c30b02",
+  "godot_cpp_submodule": "60b5a4196de8442b43b32ba68ebe1e79cfcb762f",
+  "release_zip_sha256": "51b78bc758f5759cbc8eaaab14e5cf4e8661717e265fdd760f5abf945f15b243",
+  "libraries": [
+    {
+      "name": "libterrain.android.debug.arm32.so",
+      "bytes": 3355452,
+      "sha256": "70e6b30bb6ee93d64d343ed9fba85f3785a2827bd876ad007e425340b1aab84c"
+    },
+    {
+      "name": "libterrain.android.debug.arm64.so",
+      "bytes": 3499544,
+      "sha256": "6db6d56e1a28d528c1f32a725414232806634c2fae84f102e60faf0a045c99b4"
+    },
+    {
+      "name": "libterrain.android.release.arm32.so",
+      "bytes": 2391440,
+      "sha256": "2a6f90cb7dbc1e84a1e774781471742b7cb92818476da2a46ae12ca928df3f9e"
+    },
+    {
+      "name": "libterrain.android.release.arm64.so",
+      "bytes": 2771808,
+      "sha256": "1b898230838f32df9d712f604767cbad6dcfba2763c6858484ef46f0d61f973a"
+    },
+    {
+      "name": "libterrain.linux.debug.x86_64.so",
+      "bytes": 4464496,
+      "sha256": "fe606ca576e76064679d0cc816cde121b1398c47689378accbd90841443799cd"
+    },
+    {
+      "name": "libterrain.linux.release.x86_64.so",
+      "bytes": 3752608,
+      "sha256": "cfa04d936965e8874f4487129416e806090f98e2bb9bb49d13b20942545a5fe7"
+    },
+    {
+      "name": "libterrain.web.release.wasm32.nothreads.wasm",
+      "bytes": 2117798,
+      "sha256": "abdcca16f5ea443ed30ebc6e9687ecdc03351eb2c597e503513a97e5e41e398d"
+    },
+    {
+      "name": "libterrain.web.release.wasm32.threads.wasm",
+      "bytes": 2182592,
+      "sha256": "8ae76c85272c35771e5e86ad5802dc6c726f004f574b370af1f43c64490a36ec"
+    },
+    {
+      "name": "libterrain.windows.debug.arm64.dll",
+      "bytes": 3450880,
+      "sha256": "c736ebc968217a24284f2c43ace6d215cd4bdc16f754458109e302b90d0713a0"
+    },
+    {
+      "name": "libterrain.windows.debug.x86_64.dll",
+      "bytes": 4594176,
+      "sha256": "33b89e08aeeb29da543ae12d9d88e39ce1cd570dfda47a745acc6b7d5a36c1da"
+    },
+    {
+      "name": "libterrain.windows.release.arm64.dll",
+      "bytes": 2726912,
+      "sha256": "7205c16c5f7f239728fdd449bf835ea02a9f606aca1a514986f759265d904124"
+    },
+    {
+      "name": "libterrain.windows.release.x86_64.dll",
+      "bytes": 3878912,
+      "sha256": "7ada91d28444a6cdb23f79b70f0461a9ffb62f345af79a1df7b9a4d47be8ef92"
+    }
+  ],
+  "android_builds": {
+    "original": {
+      "apk_bytes": 64663298,
+      "sha256": "0f0e2c637c597f4ee218ee833bb6488c2d504bd5a196c75af0efedaeba9c6f3f",
+      "abi": "arm64-v8a",
+      "target_sdk": 36,
+      "min_sdk": 24,
+      "signed": false,
+      "16k_zipalign_check": "PASS",
+      "libraries": {
+        "lib/arm64-v8a/libc++_shared.so": {
+          "bytes": 1374336,
+          "compressed_bytes": 454850,
+          "sha256": "c4c2fe5cbcb1fba0003a31fc7ab29a9bb12df6cc187ec45a806462540e83d93b"
+        },
+        "lib/arm64-v8a/libgodot_android.so": {
+          "bytes": 71114944,
+          "compressed_bytes": 24023949,
+          "sha256": "6b1cbfa830c7f6addec89bb5a4a444be53b3527472668fede03ca8637e040198"
+        }
+      }
+    },
+    "native": {
+      "apk_bytes": 67448619,
+      "sha256": "3c818f7fbd5fec477acfa6cad15e4286245360afd8c3274953d6bbc89ec716a9",
+      "abi": "arm64-v8a",
+      "target_sdk": 36,
+      "min_sdk": 24,
+      "signed": false,
+      "16k_zipalign_check": "PASS",
+      "libraries": {
+        "lib/arm64-v8a/libc++_shared.so": {
+          "bytes": 1374336,
+          "compressed_bytes": 454850,
+          "sha256": "c4c2fe5cbcb1fba0003a31fc7ab29a9bb12df6cc187ec45a806462540e83d93b"
+        },
+        "lib/arm64-v8a/libgodot_android.so": {
+          "bytes": 71114944,
+          "compressed_bytes": 24023949,
+          "sha256": "6b1cbfa830c7f6addec89bb5a4a444be53b3527472668fede03ca8637e040198"
+        },
+        "lib/arm64-v8a/libterrain.android.release.arm64.so": {
+          "bytes": 2771808,
+          "compressed_bytes": 2771808,
+          "sha256": "1b898230838f32df9d712f604767cbad6dcfba2763c6858484ef46f0d61f973a"
+        }
+      }
+    }
+  }
+}
