@@ -1,0 +1,210 @@
+{
+  "ai_hubs": {
+    "front_+1": {
+      "R": 0.3087,
+      "trimmed": 0.0,
+      "votes": 5743.0,
+      "x_in": 0.6871,
+      "x_out": 0.9689,
+      "y": 1.1868,
+      "z": 0.3064
+    },
+    "front_-1": {
+      "R": 0.3125,
+      "trimmed": 0.0,
+      "votes": 5845.0,
+      "x_in": 0.6851,
+      "x_out": 0.9707,
+      "y": 1.1873,
+      "z": 0.3115
+    },
+    "rear_+1": {
+      "R": 0.3011,
+      "trimmed": 1369.0,
+      "votes": 5774.0,
+      "x_in": 0.6895,
+      "x_out": 0.972,
+      "y": -1.213,
+      "z": 0.322
+    },
+    "rear_-1": {
+      "R": 0.3013,
+      "trimmed": 1311.0,
+      "votes": 5732.0,
+      "x_in": 0.6886,
+      "x_out": 0.9731,
+      "y": -1.2129,
+      "z": 0.3218
+    }
+  },
+  "body_lowered_m": {
+    "front": 0.0055,
+    "rake_deg": 0.36,
+    "rear": -0.0096
+  },
+  "build_seconds": 383.6,
+  "dimensions": {
+    "front_overhang_m": 0.966,
+    "height_m": 1.432,
+    "hub_height_front_m": 0.309,
+    "hub_height_rear_m": 0.3219,
+    "length_m": 4.306,
+    "lowest_body_point_m": 0.02,
+    "rear_overhang_m": 0.941,
+    "roof_height_m": 1.384,
+    "track_front_m": 1.691,
+    "track_rear_m": 1.67,
+    "wheelbase_m": 2.4,
+    "width_body_m": 1.926,
+    "width_overall_m": 1.945
+  },
+  "faces_per_logical_key": {},
+  "flat_colour_faces": 863389,
+  "glass": {
+    "hatch": {
+      "area_m2": 1.2483,
+      "faces": 61955,
+      "rms_off_quadric_mm": 12.8
+    },
+    "side_front_L": {
+      "area_m2": 0.5736,
+      "faces": 30067,
+      "rms_off_quadric_mm": 10.79
+    },
+    "side_front_R": {
+      "area_m2": 0.5845,
+      "faces": 30610,
+      "rms_off_quadric_mm": 11.09
+    },
+    "side_rear_L": {
+      "area_m2": 0.3474,
+      "faces": 23816,
+      "rms_off_quadric_mm": 10.72
+    },
+    "side_rear_R": {
+      "area_m2": 0.3457,
+      "faces": 23813,
+      "rms_off_quadric_mm": 10.77
+    },
+    "windscreen": {
+      "area_m2": 1.1595,
+      "faces": 71276,
+      "rms_off_quadric_mm": 13.69
+    }
+  },
+  "glb": "game/assets/cars/a86/a86_kaiju.glb",
+  "hubs": {
+    "front": {
+      "ai_tread_outer_x": 0.9698,
+      "ai_tyre_radius": 0.3106,
+      "fitment": {
+        "design": "wheel_mesh_cyan",
+        "fitment": "235_45r16_8_5j"
+      },
+      "x": 0.8455,
+      "y": 1.187,
+      "z": 0.309
+    },
+    "rear": {
+      "ai_tread_outer_x": 0.9726,
+      "ai_tyre_radius": 0.3012,
+      "fitment": {
+        "design": "wheel_mesh_cyan",
+        "fitment": "265_40r17_9_5j"
+      },
+      "x": 0.8348,
+      "y": -1.213,
+      "z": 0.3219
+    }
+  },
+  "id": "a86_kaiju",
+  "lods": {
+    "hq": {
+      "glb": "game/assets/cars/a86/a86_kaiju_hq.glb",
+      "texture_px": 4096,
+      "triangles": {
+        "A86_Body": 135745
+      },
+      "triangles_body_per_material": {
+        "NW_Atlas": 576,
+        "NW_Body.001": 128057,
+        "NW_Glass": 7112
+      }
+    },
+    "race": {
+      "glb": "game/assets/cars/a86/a86_kaiju.glb",
+      "texture_px": 2048,
+      "triangles": {
+        "A86_Body": 23501
+      },
+      "triangles_body_per_material": {
+        "NW_Atlas": 576,
+        "NW_Body": 20863,
+        "NW_Glass": 2062
+      }
+    }
+  },
+  "name": "KAIJU",
+  "orientation": "Blender +Y nose / +Z up / +X right (glTF -> Godot -Z nose)",
+  "popup_open_lamp_centres": {},
+  "source": "kaiju_source.glb",
+  "source_sha256": "00a9de8ff4aad41aa78d8f1edd18c26da5320d10b147c20c36ada9ef285b46a4",
+  "source_triangles": 1497408,
+  "triangles": {
+    "A86_Body": 23501
+  },
+  "triangles_body_per_material": {
+    "NW_Atlas": 576,
+    "NW_Body": 20863,
+    "NW_Glass": 2062
+  },
+  "uniform_scale": 3.863883,
+  "wheels": {
+    "front": {
+      "design": "wheel_mesh_cyan",
+      "fitment": "235_45r16_8_5j"
+    },
+    "rear": {
+      "design": "wheel_mesh_cyan",
+      "fitment": "265_40r17_9_5j"
+    }
+  },
+  "zones": {
+    "badge": {
+      "area_m2": 0.0075,
+      "faces": 570
+    },
+    "exhaust_bore": {
+      "area_m2": 0.1154,
+      "faces": 8368
+    },
+    "exhaust_tip": {
+      "area_m2": 0.0134,
+      "faces": 1604
+    },
+    "fog": {
+      "area_m2": 0.041,
+      "faces": 2935
+    },
+    "headlamp": {
+      "area_m2": 0.0728,
+      "faces": 4830
+    },
+    "plate": {
+      "area_m2": 0.0084,
+      "faces": 534
+    },
+    "rear_indicator": {
+      "area_m2": 0.0534,
+      "faces": 6749
+    },
+    "rear_panel": {
+      "area_m2": 0.0803,
+      "faces": 4402
+    },
+    "rear_reverse": {
+      "area_m2": 0.0331,
+      "faces": 3681
+    }
+  }
+}

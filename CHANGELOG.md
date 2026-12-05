@@ -1,3 +1,11 @@
+# v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
+
+- Two new cars from the A86 workshop: KITSUNE (3S-GE turbo I4, pop-up xenon lamps) and KAIJU (1UZ-FE turbo V8), rebuilt from the owner's AI concepts with a baked texture body on Wheel Factory 2.0 wheels. Race bodies stay inside the 42 000-triangle race view; the garage loads the high-detail body only at render quality HIGH or ULTRA; LOW, MEDIUM and the Android app's AUTO (= MEDIUM) show the race body, and the race always uses the race body. Switching cars in the garage keeps memory flat (session probe: ten switches and two garage re-entries). [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)
+- Glass rebuilt as one smooth pane per window, cut along a rounded outline with an even black seal: no painted-in reflection strips, ragged frame edges or wavy panes.
+- Multiplayer: the other player's car shows reverse lamps and rolls its wheels backwards when it reverses (signed speed instead of velocity.length()).
+- Garage car cards fit seven cars without clipped names.
+- Engine sound is unchanged in this build (Engine Synth 2.0 and engine start-up are the next checkpoint).
+
 # v0.1.66 (versionCode 66) — Unified QA candidate
 
 - Unify the native control family and vector icon registry. Keep keyboard and controller focus separate from active selections and retain the five equal Graphics profiles.

@@ -1,0 +1,2009 @@
+{
+ "budgets": {
+  "Caliper_L_HQ": 1200,
+  "Caliper_L_LOD0": 200,
+  "Caliper_R_HQ": 1200,
+  "Caliper_R_LOD0": 200,
+  "Wheel_HQ": 40000,
+  "Wheel_LOD0": 3800,
+  "Wheel_LOD1": 1000,
+  "Wheel_LOD2": 600
+ },
+ "errors": [],
+ "legacy": {
+  "wheel_lada_5spoke": {
+   "crown_radius_range_mm": 0.0,
+   "facet_shading_deg_max": 0.0,
+   "file": "wheel_lada_5spoke.glb",
+   "max_angular_gap_deg": 9.001,
+   "objects": 1,
+   "outline_segments": 40,
+   "radius_m": 0.2956,
+   "sagitta_px_garage_1080p": 0.158,
+   "silhouette_sagitta_mm": 0.911,
+   "triangles": 2522,
+   "tyre_radius_m": 0.2956
+  },
+  "wheel_lada_mesh": {
+   "crown_radius_range_mm": 0.0,
+   "facet_shading_deg_max": 0.0,
+   "file": "wheel_lada_mesh.glb",
+   "max_angular_gap_deg": 9.001,
+   "objects": 1,
+   "outline_segments": 40,
+   "radius_m": 0.2956,
+   "sagitta_px_garage_1080p": 0.158,
+   "silhouette_sagitta_mm": 0.911,
+   "triangles": 2710,
+   "tyre_radius_m": 0.2956
+  },
+  "wheel_nw_deep_dish": {
+   "crown_radius_range_mm": 0.0,
+   "facet_shading_deg_max": 0.0,
+   "file": "wheel_nw_deep_dish.glb",
+   "max_angular_gap_deg": 9.001,
+   "objects": 1,
+   "outline_segments": 40,
+   "radius_m": 0.2906,
+   "sagitta_px_garage_1080p": 0.155,
+   "silhouette_sagitta_mm": 0.896,
+   "triangles": 2988,
+   "tyre_radius_m": 0.2906
+  },
+  "wheel_ryu_5spoke": {
+   "crown_radius_range_mm": 0.0,
+   "facet_shading_deg_max": 0.0,
+   "file": "wheel_ryu_5spoke.glb",
+   "max_angular_gap_deg": 9.001,
+   "objects": 1,
+   "outline_segments": 40,
+   "radius_m": 0.3306,
+   "sagitta_px_garage_1080p": 0.176,
+   "silhouette_sagitta_mm": 1.019,
+   "triangles": 2522,
+   "tyre_radius_m": 0.3306
+  },
+  "wheel_signature_e30": {
+   "crown_radius_range_mm": 0.0,
+   "facet_shading_deg_max": 0.0,
+   "file": "wheel_signature_e30.glb",
+   "max_angular_gap_deg": 10.004,
+   "objects": 1,
+   "outline_segments": 36,
+   "radius_m": 0.2906,
+   "sagitta_px_garage_1080p": 0.192,
+   "silhouette_sagitta_mm": 1.107,
+   "triangles": 3016,
+   "tyre_radius_m": 0.2906
+  }
+ },
+ "min_clearance_mm": 1.0,
+ "pass": true,
+ "repeat_build": {
+  "command": "python tools/car_factory/blender/build_wheels_v2.py --out <tmp>",
+  "different": [],
+  "identical": [
+   "nw_wheel_albedo.png",
+   "nw_wheel_normal.png",
+   "nw_wheel_orm.png",
+   "wheel_five05_black__225_45r16_8j.glb",
+   "wheel_five05_black__245_40r16_9j.glb",
+   "wheel_five05_silver__225_45r16_8j.glb",
+   "wheel_five05_silver__245_40r16_9j.glb",
+   "wheel_mesh_cyan__235_45r16_8_5j.glb",
+   "wheel_mesh_cyan__265_40r17_9_5j.glb",
+   "wheel_tri03_crimson__225_45r16_8j.glb",
+   "wheel_tri03_crimson__245_40r16_9j.glb",
+   "wheels_v2.json"
+  ]
+ },
+ "source_tyre": {
+  "from": "tools/car_factory/data/wheel_source_profile.json (wheel_source_measure.py)",
+  "metres_per_unit": 0.4853091743529225,
+  "radius_range_mm": 6.43,
+  "radius_std_mm": 1.64,
+  "sectors": 360
+ },
+ "symmetry_tolerance_m": 5e-06,
+ "textures": {
+  "tread_seam": {
+   "mean_neighbour_step": 0.00809,
+   "mean_seam_step": 0.00394,
+   "ratio": 0.487
+  }
+ },
+ "tool": {
+  "blender": "5.3.0",
+  "script": "tools/car_factory/blender/wheel_qa_v2.py"
+ },
+ "wheels": {
+  "wheel_five05_black__225_45r16_8j": {
+   "bytes": 1049132,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_five05_black__225_45r16_8j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3184,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.4635909750606287e-08,
+      "points": 4840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 2346
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.29,
+      "tyre_radius_m": 0.30445,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22592,
+     "triangles": 28932,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.9320133446820597e-08,
+      "points": 6696
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 1.195,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13392,
+      "volume_l": 32.7625
+     },
+     "tyre_width_m": 0.23673
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.6118849391984317e-08,
+      "points": 840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 316
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.119,
+      "silhouette_sagitta_mm": 1.669,
+      "tyre_radius_m": 0.30445,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 3184,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 2.460108988924071e-08,
+      "points": 450
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 900,
+      "volume_l": 32.4808
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.004,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.058,
+      "silhouette_sagitta_mm": 2.605,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 888,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.6214559230715865e-08,
+      "points": 312
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 624,
+      "volume_l": 31.4417
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.626,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.7101233019992565e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 31.0049
+     },
+     "tyre_width_m": 0.23686
+    }
+   },
+   "sha256": "198723ccb4acf899a60ea8a8c641f6fc8d19c867a753531ebdee67f6ce849fc9"
+  },
+  "wheel_five05_black__245_40r16_9j": {
+   "bytes": 1067884,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_five05_black__245_40r16_9j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3304,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.4635909750606287e-08,
+      "points": 4840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 2346
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.001,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.287,
+      "tyre_radius_m": 0.3012,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.24748,
+     "triangles": 29508,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.8596683142870132e-08,
+      "points": 6984
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 1.195,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13968,
+      "volume_l": 34.6587
+     },
+     "tyre_width_m": 0.26298
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.6118849391984317e-08,
+      "points": 840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 316
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.118,
+      "silhouette_sagitta_mm": 1.651,
+      "tyre_radius_m": 0.3012,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 3304,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 1.99204898344026e-08,
+      "points": 510
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 1020,
+      "volume_l": 34.3755
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.057,
+      "silhouette_sagitta_mm": 2.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 984,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.5117298422438665e-08,
+      "points": 360
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 720,
+      "volume_l": 33.292
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25068,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.2361229861865464e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 32.8127
+     },
+     "tyre_width_m": 0.26311
+    }
+   },
+   "sha256": "e9ba961e4dae287eb214e0c444efc47ea9713252da880fedeafbc16d06cdc38a"
+  },
+  "wheel_five05_silver__225_45r16_8j": {
+   "bytes": 1049132,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_five05_silver__225_45r16_8j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3184,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.4635909750606287e-08,
+      "points": 4840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 2346
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.29,
+      "tyre_radius_m": 0.30445,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22592,
+     "triangles": 28932,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.9320133446820597e-08,
+      "points": 6696
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 1.195,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13392,
+      "volume_l": 32.7625
+     },
+     "tyre_width_m": 0.23673
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.6118849391984317e-08,
+      "points": 840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 316
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.119,
+      "silhouette_sagitta_mm": 1.669,
+      "tyre_radius_m": 0.30445,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 3184,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 2.460108988924071e-08,
+      "points": 450
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 900,
+      "volume_l": 32.4808
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.004,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.058,
+      "silhouette_sagitta_mm": 2.605,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 888,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.6214559230715865e-08,
+      "points": 312
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 624,
+      "volume_l": 31.4417
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.626,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.7101233019992565e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 31.0049
+     },
+     "tyre_width_m": 0.23686
+    }
+   },
+   "sha256": "04ca25dfcbe4e504e8d80ce3dcde21f57079e22bdc10ca32df2060f7178e9bc4"
+  },
+  "wheel_five05_silver__245_40r16_9j": {
+   "bytes": 1067884,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_five05_silver__245_40r16_9j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3304,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.4635909750606287e-08,
+      "points": 4840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 2346
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.001,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.287,
+      "tyre_radius_m": 0.3012,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.24748,
+     "triangles": 29508,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.8596683142870132e-08,
+      "points": 6984
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 1.195,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13968,
+      "volume_l": 34.6587
+     },
+     "tyre_width_m": 0.26298
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 1.6118849391984317e-08,
+      "points": 840
+     },
+     "hub_lug_symmetry": {
+      "fold": 5,
+      "matched": 1.0,
+      "max_miss_m": 6.967223482705926e-09,
+      "points": 316
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.118,
+      "silhouette_sagitta_mm": 1.651,
+      "tyre_radius_m": 0.3012,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 3304,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 1.99204898344026e-08,
+      "points": 510
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 1020,
+      "volume_l": 34.3755
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.057,
+      "silhouette_sagitta_mm": 2.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 984,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.5117298422438665e-08,
+      "points": 360
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 720,
+      "volume_l": 33.292
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25068,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.2361229861865464e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 32.8127
+     },
+     "tyre_width_m": 0.26311
+    }
+   },
+   "sha256": "9c8ac831043d34bef722907cc097d7ca00bc8ddc838f64b03c6e8f6723c811db"
+  },
+  "wheel_mesh_cyan__235_45r16_8_5j": {
+   "bytes": 1183512,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_mesh_cyan__235_45r16_8_5j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3552,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.06,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.06,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.752577926012251e-08,
+      "points": 7656
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 1.164153268142648e-10,
+      "points": 2089
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30895,
+     "nominal_section_m": 0.235,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 0.294,
+      "tyre_radius_m": 0.30895,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2329,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.23635,
+     "triangles": 32652,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.872031075840572e-08,
+      "points": 6408
+     },
+     "tyre_radius_m": 0.30895,
+     "tyre_rim_clearance_mm": 1.389,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 12816,
+      "volume_l": 36.3046
+     },
+     "tyre_width_m": 0.24998
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.350902651592058e-08,
+      "points": 1152
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 1.164153268142648e-10,
+      "points": 285
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30895,
+     "nominal_section_m": 0.235,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.121,
+      "silhouette_sagitta_mm": 1.693,
+      "tyre_radius_m": 0.30895,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2329,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.2395,
+     "triangles": 3552,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 2.178863086127798e-08,
+      "points": 450
+     },
+     "tyre_radius_m": 0.30895,
+     "tyre_rim_clearance_mm": 2.088,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 900,
+      "volume_l": 35.9938
+     },
+     "tyre_width_m": 0.24998
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30895,
+     "nominal_section_m": 0.235,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.004,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.059,
+      "silhouette_sagitta_mm": 2.643,
+      "tyre_radius_m": 0.30895,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2329,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.2395,
+     "triangles": 984,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 2.50776092137184e-08,
+      "points": 360
+     },
+     "tyre_radius_m": 0.30895,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 720,
+      "volume_l": 35.7895
+     },
+     "tyre_width_m": 0.24998
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30895,
+     "nominal_section_m": 0.235,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.004,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.052,
+      "silhouette_sagitta_mm": 4.695,
+      "tyre_radius_m": 0.30895,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2329,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.2395,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 2.110288658255728e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.30895,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 34.3821
+     },
+     "tyre_width_m": 0.24998
+    }
+   },
+   "sha256": "0526c56ff07c93206d8dd390cc916a6f26d54b11923e61182b1bb5b7bc491b44"
+  },
+  "wheel_mesh_cyan__265_40r17_9_5j": {
+   "bytes": 1197016,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_mesh_cyan__265_40r17_9_5j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3608,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.086,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.086,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.5378609513208355e-08,
+      "points": 7680
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 7.465118329310105e-09,
+      "points": 2193
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3219,
+     "nominal_section_m": 0.265,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.001,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.053,
+      "silhouette_sagitta_mm": 0.307,
+      "tyre_radius_m": 0.3219,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2583,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.26565,
+     "triangles": 33196,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.9882387373735074e-08,
+      "points": 6552
+     },
+     "tyre_radius_m": 0.3219,
+     "tyre_rim_clearance_mm": 1.4,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13104,
+      "volume_l": 42.8695
+     },
+     "tyre_width_m": 0.27671
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.4558012864933343e-08,
+      "points": 1176
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 7.465118329310105e-09,
+      "points": 289
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3219,
+     "nominal_section_m": 0.265,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.126,
+      "silhouette_sagitta_mm": 1.764,
+      "tyre_radius_m": 0.3219,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2583,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.26818,
+     "triangles": 3608,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 1.882876712134967e-08,
+      "points": 450
+     },
+     "tyre_radius_m": 0.3219,
+     "tyre_rim_clearance_mm": 2.059,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 900,
+      "volume_l": 42.4925
+     },
+     "tyre_width_m": 0.27671
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3219,
+     "nominal_section_m": 0.265,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.061,
+      "silhouette_sagitta_mm": 2.754,
+      "tyre_radius_m": 0.3219,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2583,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.26818,
+     "triangles": 984,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 2.7947215807421704e-08,
+      "points": 360
+     },
+     "tyre_radius_m": 0.3219,
+     "tyre_rim_clearance_mm": 3.51,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 720,
+      "volume_l": 42.2513
+     },
+     "tyre_width_m": 0.27671
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3219,
+     "nominal_section_m": 0.265,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.054,
+      "silhouette_sagitta_mm": 4.891,
+      "tyre_radius_m": 0.3219,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2583,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.26818,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.9102623257939292e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.3219,
+     "tyre_rim_clearance_mm": 5.069,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 40.5987
+     },
+     "tyre_width_m": 0.27671
+    }
+   },
+   "sha256": "b843334fe3315d630c7fecc46305712392eb0a67ad22f373d14671407bd2974e"
+  },
+  "wheel_tri03_crimson__225_45r16_8j": {
+   "bytes": 990936,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_tri03_crimson__225_45r16_8j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 2897,
+    "within": true
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.006,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 3,
+      "matched": 1.0,
+      "max_miss_m": 1.3774304393598046e-08,
+      "points": 4374
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 3.725290305400808e-09,
+      "points": 1905
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.29,
+      "tyre_radius_m": 0.30445,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22592,
+     "triangles": 27478,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.9320133446820597e-08,
+      "points": 6696
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 1.389,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13392,
+      "volume_l": 32.7625
+     },
+     "tyre_width_m": 0.23673
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 3,
+      "matched": 1.0,
+      "max_miss_m": 1.4862261613721815e-08,
+      "points": 726
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 3.725290305400808e-09,
+      "points": 281
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.119,
+      "silhouette_sagitta_mm": 1.669,
+      "tyre_radius_m": 0.30445,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 2897,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 2.460108988924071e-08,
+      "points": 450
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 900,
+      "volume_l": 32.4808
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.004,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.058,
+      "silhouette_sagitta_mm": 2.605,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 792,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.6214559230715865e-08,
+      "points": 312
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 624,
+      "volume_l": 31.4417
+     },
+     "tyre_width_m": 0.23686
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.30445,
+     "nominal_section_m": 0.225,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.626,
+      "tyre_radius_m": 0.30445,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2202,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.22842,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.7101233019992565e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.30445,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 31.0049
+     },
+     "tyre_width_m": 0.23686
+    }
+   },
+   "sha256": "1f5e73bae0e04d83ade13aca8b6563534ad7fd2d577ff157c7096c07370cbade"
+  },
+  "wheel_tri03_crimson__245_40r16_9j": {
+   "bytes": 1011012,
+   "draw_calls_per_car": {
+    "calipers": 4,
+    "materials": 1,
+    "wheels": 4
+   },
+   "errors": [],
+   "file": "game/assets/cars/wheels/v2/wheel_tri03_crimson__245_40r16_9j.glb",
+   "lod0_vs_target": {
+    "target": 3000,
+    "triangles": 3077,
+    "within": false
+   },
+   "lods": {
+    "Caliper_L_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_L_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "mirror_of_right": true,
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Caliper_R_HQ": {
+     "budget": 1200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 1.8,
+     "triangles": 764
+    },
+    "Caliper_R_LOD0": {
+     "budget": 200,
+     "inboard": true,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "swept_clearance_mm": 2.003,
+     "triangles": 108
+    },
+    "Wheel_HQ": {
+     "budget": 40000,
+     "face_symmetry": {
+      "fold": 3,
+      "matched": 1.0,
+      "max_miss_m": 1.3774304393598046e-08,
+      "points": 4374
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 3.725290305400808e-09,
+      "points": 1905
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.001,
+      "max_angular_gap_deg": 5.002,
+      "mm_per_px_1080p": 5.78,
+      "outline_segments": 72,
+      "sagitta_px_1080p": 0.05,
+      "silhouette_sagitta_mm": 0.287,
+      "tyre_radius_m": 0.3012,
+      "view": "garage turntable, 9.6 m, fov 36 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.24748,
+     "triangles": 28054,
+     "tyre_lathe_symmetry": {
+      "fold": 72,
+      "matched": 1.0,
+      "max_miss_m": 2.8596683142870132e-08,
+      "points": 6984
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 1.389,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 13968,
+      "volume_l": 34.6587
+     },
+     "tyre_width_m": 0.26298
+    },
+    "Wheel_LOD0": {
+     "budget": 3800,
+     "face_symmetry": {
+      "fold": 3,
+      "matched": 1.0,
+      "max_miss_m": 1.4862261613721815e-08,
+      "points": 756
+     },
+     "hub_lug_symmetry": {
+      "fold": 4,
+      "matched": 1.0,
+      "max_miss_m": 3.725290305400808e-09,
+      "points": 281
+     },
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 12.003,
+      "mm_per_px_1080p": 14.0,
+      "outline_segments": 30,
+      "sagitta_px_1080p": 0.118,
+      "silhouette_sagitta_mm": 1.651,
+      "tyre_radius_m": 0.3012,
+      "view": "closest race view, chase 11 m, fov 69 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 3077,
+     "tyre_lathe_symmetry": {
+      "fold": 30,
+      "matched": 1.0,
+      "max_miss_m": 1.99204898344026e-08,
+      "points": 510
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 2.717,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 1020,
+      "volume_l": 34.3755
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD1": {
+     "budget": 1000,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.002,
+      "max_angular_gap_deg": 15.0,
+      "mm_per_px_1080p": 44.99,
+      "outline_segments": 24,
+      "sagitta_px_1080p": 0.057,
+      "silhouette_sagitta_mm": 2.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD1 begins, 30 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25052,
+     "triangles": 888,
+     "tyre_lathe_symmetry": {
+      "fold": 24,
+      "matched": 1.0,
+      "max_miss_m": 1.5117298422438665e-08,
+      "points": 360
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 3.401,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 720,
+      "volume_l": 33.292
+     },
+     "tyre_width_m": 0.26311
+    },
+    "Wheel_LOD2": {
+     "budget": 600,
+     "materials": [
+      "NW_Wheel"
+     ],
+     "nominal_radius_m": 0.3012,
+     "nominal_section_m": 0.245,
+     "outline": {
+      "crown_radius_range_mm": 0.0,
+      "facet_shading_deg_max": 0.003,
+      "max_angular_gap_deg": 20.002,
+      "mm_per_px_1080p": 89.98,
+      "outline_segments": 18,
+      "sagitta_px_1080p": 0.051,
+      "silhouette_sagitta_mm": 4.577,
+      "tyre_radius_m": 0.3012,
+      "view": "LOD2 begins, 60 m, fov 78 deg"
+     },
+     "rim_flange_width_m": 0.2456,
+     "rim_points_inside_tyre": 0,
+     "section_width_m": 0.25068,
+     "triangles": 594,
+     "tyre_lathe_symmetry": {
+      "fold": 18,
+      "matched": 1.0,
+      "max_miss_m": 1.2361229861865464e-08,
+      "points": 234
+     },
+     "tyre_radius_m": 0.3012,
+     "tyre_rim_clearance_mm": 4.876,
+     "tyre_shell": {
+      "boundary_edges": 0,
+      "non_manifold_edges": 0,
+      "repeated_directed_edges": 0,
+      "triangles": 468,
+      "volume_l": 32.8127
+     },
+     "tyre_width_m": 0.26311
+    }
+   },
+   "sha256": "7d9a86d3b37ebff0c460673ba30f676aa5a6a8694fad66e766896f82fdee798d"
+  }
+ }
+}

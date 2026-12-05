@@ -1,0 +1,4 @@
+10 m: LOD0 (LOD0 < 30 m, LOD1 < 60 m, LOD2 from 60 m)
+25 m: LOD0 (LOD0 < 30 m, LOD1 < 60 m, LOD2 from 60 m)
+45 m: LOD1 (LOD0 < 30 m, LOD1 < 60 m, LOD2 from 60 m)
+80 m: LOD2 (LOD0 < 30 m, LOD1 < 60 m, LOD2 from 60 m)

@@ -1,0 +1,42 @@
+{
+  "quality_option": "AUTO",
+  "hq_allowed": true,
+  "cars": {
+    "e30": {
+      "texture_mb": 84.5,
+      "video_mb": 94.7,
+      "buffer_mb": 10.2,
+      "static_mb": 58.8,
+      "spawn_ms_first_frame": 256.9,
+      "loaded_glb": "res://assets/cars/e30_blessed/e30_blessed.glb",
+      "albedo_px": 0,
+      "mean_frame_ms_desktop_xvfb": 93.0
+    },
+    "a86_kitsune": {
+      "texture_mb": 195.2,
+      "video_mb": 214.9,
+      "buffer_mb": 19.8,
+      "static_mb": 59.3,
+      "spawn_ms_first_frame": 1759.7,
+      "loaded_glb": "res://assets/cars/a86/a86_kitsune_hq.glb",
+      "albedo_px": 4096,
+      "mean_frame_ms_desktop_xvfb": 178.65
+    },
+    "a86_kaiju": {
+      "texture_mb": 207.2,
+      "video_mb": 231.4,
+      "buffer_mb": 24.3,
+      "static_mb": 59.5,
+      "spawn_ms_first_frame": 1381.2,
+      "loaded_glb": "res://assets/cars/a86/a86_kaiju_hq.glb",
+      "albedo_px": 4096,
+      "mean_frame_ms_desktop_xvfb": 210.82
+    }
+  },
+  "garage_only": {
+    "texture_mb": 60.9,
+    "video_mb": 70.0,
+    "buffer_mb": 9.1,
+    "static_mb": 58.7
+  }
+}

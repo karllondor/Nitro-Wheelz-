@@ -17,10 +17,26 @@ uniform bool road_lights_enabled = false;
 uniform vec2 road_lamp_limits = vec2(-1.88, 1.82);
 uniform vec2 road_lamp_levels = vec2(0.0);
 uniform float road_reflection = 1.0;
+// Issue #109 (A86 cars): lamp TAGS instead of the position masks above. The
+// Car Factory recipe writes a lamp id into UV2.y of every lamp face (Blender
+// VariantMask y = tag; glTF flips V, so tag = 1 - UV2.y): 1 main headlamp,
+// 2 fog, 3 tail / brake, 4 indicator / marker, 5 reverse. Off (default) for
+// every other car, which keeps their calibrated position-based lamps.
+uniform bool lamp_tags = false;
+uniform vec3 lamp_main_rgb : source_color = vec3(1.0, 0.91, 0.74);
+uniform vec3 lamp_fog_rgb : source_color = vec3(1.0, 0.78, 0.12);
+uniform vec3 lamp_tail_rgb : source_color = vec3(0.85, 0.022, 0.032);
+uniform vec3 lamp_indicator_rgb : source_color = vec3(1.0, 0.46, 0.04);
+uniform vec3 lamp_reverse_rgb : source_color = vec3(0.95, 0.95, 0.92);
+// main, fog, tail (0.52 = position, 1 = brake), indicator; reverse separately.
+uniform vec4 lamp_tag_levels = vec4(0.0);
+uniform float lamp_reverse_level = 0.0;
 varying vec3 part_position;
+varying float lamp_tag;
 
 void vertex() {
 	part_position = VERTEX;
+	lamp_tag = lamp_tags ? floor(1.5 - UV2.y) : 0.0;
 	if (UV2.x > 0.5 && abs(UV2.x - variant_slot) > 0.25) {
 		VERTEX = vec3(0.0);
 	}
@@ -69,7 +85,7 @@ void fragment() {
 	vec3 baked = texture(emission_tex, UV).rgb;
 	vec3 fixture = baked * emission_energy;
 	float daylight_rear_lens = 0.0;
-	if (road_lights_enabled && abs(part_position.x) > 0.25) {
+	if (road_lights_enabled && !lamp_tags && abs(part_position.x) > 0.25) {
 		if (part_position.z < road_lamp_limits.x && part_position.y > 0.37 && part_position.y < 0.78) {
 			float lens = smoothstep(0.019, 0.14, min(baked.r, min(baked.g, baked.b)));
 			fixture = mix(fixture, vec3(1.0, 0.91, 0.74) * lens * road_lamp_levels.x, step(0.004, lens));
@@ -88,6 +104,23 @@ void fragment() {
 			}
 			fixture = mix(fixture, lamp * lens, step(0.004, lens));
 		}
+	}
+	if (lamp_tags && lamp_tag > 0.5) {
+		float t = lamp_tag;
+		vec3 lamp = vec3(0.0);
+		if (t < 1.5) { lamp = lamp_main_rgb * lamp_tag_levels.x * 3.2; }
+		else if (t < 2.5) { lamp = lamp_fog_rgb * lamp_tag_levels.y * 2.4; }
+		else if (t < 3.5) {
+			lamp = lamp_tail_rgb * lamp_tag_levels.z;
+			if (road_reflection >= 0.99) {
+				daylight_rear_lens = 1.0;
+				lamp = mix(lamp, lamp_tail_rgb * 2.8, smoothstep(0.52, 1.0, lamp_tag_levels.z));
+			}
+		}
+		else if (t < 4.5) { lamp = lamp_indicator_rgb * lamp_tag_levels.w * 2.0; }
+		else { lamp = lamp_reverse_rgb * lamp_reverse_level * 2.2; }
+		// an unlit lens keeps a faint glint of its own colour (no fake glow)
+		fixture = baked * emission_energy * 0.25 + lamp;
 	}
 	ALBEDO *= mix(1.0, 0.12, daylight_rear_lens);
 	SPECULAR *= mix(1.0, 0.12, daylight_rear_lens);

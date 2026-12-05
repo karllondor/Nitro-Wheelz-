@@ -10,6 +10,9 @@ class_name NitroCarCosmetics
 
 const GARAGE_PATH: String = "user://nitro_garage.cfg"
 const WHEELS_PATH: String = "res://assets/cars/wheels/wheels.json"
+## Wheel Factory 2.0 (tools/car_factory/blender/build_wheels_v2.py): per-fitment
+## GLBs with LODs and calipers. Merged into wheels(); the legacy file stays untouched.
+const WHEELS_V2_PATH: String = "res://assets/cars/wheels/v2/wheels_v2.json"
 const SAVE_FIELDS: Array[String] = ["paint_color_hex","paint_finish","wheel_asset_id","wheel_finish","livery_id"]
 const FINISHES: Dictionary = {
     # roughness, metallic, gloss (studio reflection), clear-coat rim
@@ -22,7 +25,13 @@ static var _wheels: Dictionary = {}
 static func wheels() -> Dictionary:
     if _wheels.is_empty():
         var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(WHEELS_PATH))
-        _wheels = raw.get("wheels",{}) if raw is Dictionary else {}
+        _wheels = (raw.get("wheels",{}) as Dictionary).duplicate() if raw is Dictionary else {}
+        if FileAccess.file_exists(WHEELS_V2_PATH):
+            var v2: Variant = JSON.parse_string(FileAccess.get_file_as_string(WHEELS_V2_PATH))
+            if v2 is Dictionary:
+                var list: Dictionary = v2.get("wheels",{})
+                for id in list.keys():
+                    _wheels[id] = list[id]
     return _wheels
 
 static func block(profile: Dictionary) -> Dictionary:

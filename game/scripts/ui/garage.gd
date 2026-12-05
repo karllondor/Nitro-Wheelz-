@@ -720,7 +720,26 @@ func _car_card(v: String) -> Button:
     p.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     p.clip_text = true
     col.add_child(p)
+    # more cars than the row was drawn for (A86 pair, #109) make the cards narrower: the names keep
+    # their theme size when they fit and shrink only as far as their card needs (never clipped)
+    for l in [n, p]:
+        (l as Label).resized.connect(_fit_caption.bind(l))
     return b
+
+func _fit_caption(l: Label) -> void:
+    if not l.is_inside_tree() or l.size.x <= 0.0:
+        return
+    if not l.has_meta("fit_base"):
+        l.set_meta("fit_base", l.get_theme_font_size("font_size"))
+    var base: int = int(l.get_meta("fit_base"))
+    var font: Font = l.get_theme_font("font")
+    var need: float = font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, base).x
+    var room: float = l.size.x - 2.0
+    var fs: int = base
+    if need > room:
+        fs = maxi(roundi(float(base) * 0.55), int(floor(float(base) * room / need)))
+    if l.get_theme_font_size("font_size") != fs:
+        l.add_theme_font_size_override("font_size", fs)
 
 ## Car facts with provenance (NWData.car_stats: profile JSON, ADR-010); never invented performance ratings.
 func _fill_stats() -> void:
@@ -769,7 +788,7 @@ func _build_studio() -> void:
     _apply_studio()
 
 ## Per-paint exposure of the garage preview (owner polish 2026-12-01: light paints were washed out / clipped).
-const STUDIO_EXPOSURE: Dictionary = {"white": 0.96, "e30": 1.0, "red": 1.08, "flame": 1.05, "blue": 1.05}
+const STUDIO_EXPOSURE: Dictionary = {"white": 0.96, "e30": 1.0, "red": 1.08, "flame": 1.05, "blue": 1.05, "a86_kitsune": 0.94, "a86_kaiju": 1.04}
 
 func _apply_studio() -> void:
     if studio_env == null:
@@ -1181,6 +1200,9 @@ func _spawn_car() -> void:
         car = null
     car = CARS.make(active_variant)
     car.set("shadow_height",0.012)
+    # Wheel Factory 2.0: the garage shows the HQ wheel LOD (race cars use LOD0..2).
+    if car is NitroGlbCar:
+        (car as NitroGlbCar).showroom = true
     car.name = str(CARS.info(active_variant)["name"])+" "+active_variant
     turntable.add_child(car)
     _polish_preview_paint()

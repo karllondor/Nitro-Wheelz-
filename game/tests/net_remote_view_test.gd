@@ -266,6 +266,22 @@ static func _wall_at(table: Array, sim_ms: float) -> float:
 # ------------------------------------------------------------------------------------------------------------ run
 
 func _run() -> void:
+    # ---- issue #109: the remote speed is SIGNED (reverse lamps / wheel roll of the other player's car).
+    # drive_model.gd forward() = (sin h, -cos h); heading 0.7 rad, 6 m/s backwards and 9 m/s forwards.
+    var h: float = 0.7
+    var fwd := Vector2(sin(h),-cos(h))
+    var back_s := {"ms":0.0,"x":0.0,"z":0.0,"heading":h,"vx":-6.0*fwd.x,"vz":-6.0*fwd.y,"yaw":0.0,"steer":0.0}
+    var fwd_s := {"ms":50.0,"x":0.0,"z":0.0,"heading":h,"vx":9.0*fwd.x,"vz":9.0*fwd.y,"yaw":0.0,"steer":0.0}
+    if absf(VIEW.signed_speed(back_s)+6.0) > 1e-4 or absf(VIEW.signed_speed(fwd_s)-9.0) > 1e-4:
+        _fail("signed remote speed: reverse %.3f (want -6), forward %.3f (want 9)" % [VIEW.signed_speed(back_s),VIEW.signed_speed(fwd_s)])
+        return
+    var rev_buf: Array[Dictionary] = [back_s,back_s.duplicate()]
+    rev_buf[1]["ms"] = 50.0
+    var mid: Dictionary = VIEW.interpolate(rev_buf,25.0)
+    var ahead: Dictionary = VIEW.interpolate(rev_buf,120.0)
+    if float(mid["speed"]) > -5.9 or float(ahead["speed"]) > -5.9:
+        _fail("a reversing remote car must keep a negative speed when interpolated (%.3f) and extrapolated (%.3f)" % [float(mid["speed"]),float(ahead["speed"])])
+        return
     # ---- unit behaviour first
     var view := VIEW.new()
     if not view.step(1000.0,0.016).is_empty():

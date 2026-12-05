@@ -1,0 +1,352 @@
+{
+  "id": "a86_kitsune",
+  "name": "KITSUNE",
+  "role": "A86 KITSUNE (issue #109): a light, high-revving turbo four in a panda-livery hatch. Agile and precise: the sharper turn-in, the easier catch, less outright speed than KAIJU.",
+  "spec": "3S-GE TURBO I4 • 420 PS • 480 NM • 1050 KG",
+  "provenance": {
+    "confirmed": [
+      "Owner tuning table (issue #109, docs/dev/tasks/A86_WORKSHOP_MASTER.md): 3S-GE BEAMS Blacktop turbo, 1,998 cc inline-four DOHC 16V, bore x stroke 86 x 86 mm, firing order 1-3-4-2, 420 PS at 7,800 rpm, 480 Nm, idle 1,000 / limiter 8,500 rpm, boost 1.2 bar, 1,050 kg (400 PS/t), RWD 2-way LSD, 6-speed sequential (the game shifts), tyres 225/45R16 front / 245/40R16 rear.",
+      "Body: the owner's AI concept (A86_WORKSHOP_INPUTS/kitsune_source.glb, sha256 747b36e6c76b...) rebuilt by tools/car_factory/blender/import_ai_car.py --recipe tools/car_factory/data/a86_kitsune.json; dimensions measured on the built GLB (docs/car_factory/a86/a86_kitsune_build.json): length 4.360 m, width 1.987 m, height 1.359 m, wheelbase 2.400 m, track F 1.699 / R 1.678 m."
+    ],
+    "estimates": [
+      "Gear ratios [2.92, 2.11, 1.67, 1.38, 1.17, 1.0] (a close-ratio 6-speed sequential; the game shifts) and the final drive: NOT given by the owner; chosen so that 6th reaches 255 km/h at the 8500 rpm limiter on the rear tyre.",
+      "Cd*A 0.80 m2 (body + rear wing), efficiency 0.85, rolling 0.012: game estimates."
+    ],
+    "missing": [
+      "Real gear ratios / final drive, a dyno sheet, a weighed mass, aero data."
+    ]
+  },
+  "performance": {
+    "power_ps": 420,
+    "mass_kg": 1050,
+    "power_to_weight_ps_per_t": 400.0,
+    "torque_nm": 480,
+    "torque_table_peak_ps": 419.8,
+    "torque_table_peak_rpm": 7800,
+    "check": "PS = Nm x rpm x 2 pi / 60 / 735.49875: the table's peak 419.8 PS at 7800 rpm matches the stated 420 PS (-0.05 %).",
+    "reference": "The v0.1.36 power-to-weight law anchored on the red Lada (201 PS/t = 3.29 s / 127.8 km/h): 0-100 km/h = 3.29 s x 201 / 400.0 = 1.65 s and top 160.8 km/h in the arcade tune; ARCADE_PLUS lifts the top to 250 km/h."
+  },
+  "handling": {
+    "front_grip": 6.45,
+    "rear_grip": 6.05,
+    "rear_slide_grip": 0.63,
+    "handbrake_grip": 0.1,
+    "reattach_seconds": 0.4,
+    "countersteer_assist": 0.7,
+    "wheelbase": 2.4,
+    "drive_accel": 20.13,
+    "brake_accel": 17.6,
+    "reverse_accel": 4.8,
+    "reverse_limit": 8.5,
+    "handbrake_decel": 2.0,
+    "drag_coeff": 0.00989,
+    "rolling_drag": 0.45,
+    "yaw_damping": 1.26,
+    "yaw_torque_gain": 0.56,
+    "yaw_lateral_budget": 13.8,
+    "slide_yaw_bonus": 2.4,
+    "low_speed_grip_start": 2.7,
+    "top_speed_mps": 50.0,
+    "steer_lock_rest_deg": 37.0,
+    "steer_lock_mid_deg": 23.0,
+    "steer_lock_high_deg": 9.0,
+    "power_loss_base": 0.8,
+    "power_loss_per_mps": 0.022,
+    "power_loss_max": 0.58,
+    "power_entry_kick": 0.24,
+    "flick_yaw_impulse": 0.6,
+    "slide_drive_factor": 0.8,
+    "engine_brake_decel": 1.0
+  },
+  "handling_notes": {
+    "source": "The E30 / Lada chassis numbers (the approved handling) with a sharper front (front_grip 6.45, yaw_torque_gain 0.56, 37 deg lock), a little more countersteer help (0.70) and a quicker reattach: light, short wheelbase (2.40 m), agile and precise. drive_accel / drag_coeff solve the power-to-weight law for 400 PS/t (measured 1.654 s / 160.6 km/h, tests/car_performance_test.gd).",
+    "status": "PROPOSED handling, not owner-approved."
+  },
+  "engine": {
+    "layout": "3S-GE TURBO I4",
+    "cylinders": 4,
+    "firing_order": [
+      1,
+      3,
+      4,
+      2
+    ],
+    "displacement_cc": 1998,
+    "bore_stroke_mm": [
+      86,
+      86
+    ],
+    "idle_rpm": 1000,
+    "limit_rpm": 8500,
+    "shift_floor_rpm": 4600,
+    "gear_end_rpm": 8200,
+    "cylinder_gain": [
+      1.0,
+      0.93,
+      0.97,
+      0.9
+    ],
+    "cylinder_timing": [
+      0.0,
+      0.008,
+      -0.006,
+      0.005
+    ],
+    "boom_hz": 100,
+    "boom_bw": 90,
+    "pipe_hz": 320,
+    "pipe_bw": 130,
+    "rasp_hz": 1050,
+    "rasp_bw": 360,
+    "intake_hz": 640,
+    "intake_bw": 230,
+    "boom_gain": 0.85,
+    "intake_gain": 0.8,
+    "uneven_idle": 0.18,
+    "uneven_high": 0.04,
+    "loudness": 1.12,
+    "bank": [
+      0,
+      1,
+      0,
+      1
+    ],
+    "header_m": [
+      0.42,
+      0.42
+    ],
+    "tail_m": 2.2,
+    "header_reflect": -0.24,
+    "tail_reflect": 0.3,
+    "pipe_damp_hz": 900,
+    "jet": 1.3,
+    "jitter_idle": 0.014,
+    "jitter_high": 0.004,
+    "wander": 0.012,
+    "misfire": 0.22,
+    "mech": 0.62,
+    "mech_hz": 3600,
+    "room": 0.2,
+    "afterfire": 0.6,
+    "turbo": {
+      "level": 1.15,
+      "boost_bar": 1.2,
+      "whistle_hz": [
+        2900,
+        8200
+      ],
+      "spool_seconds": 0.55,
+      "flutter": 1.1
+    },
+    "gear_top_kmh": [
+      84.2,
+      116.6,
+      147.3,
+      178.3,
+      210.3,
+      246.0
+    ]
+  },
+  "engine_notes": {
+    "physical_layout": "Inline-four, firing order 1-3-4-2 (even 180 deg crank: one pulse every 180 deg, the 2nd engine order = RPM/30 dominates); a single turbo on a 4-into-1 manifold, modelled as bank [0,1,0,1].",
+    "character": "Revvy, hard-edged four: thin bark, intake honk, strong compressor whistle and a blow-off flutter, afterfire crackle on lift (left-side exit). Sound-design values; Stage 3 of #109 replaces the synth model.",
+    "not_car_data": "Gear table = the estimated ratios (see provenance); resonances, gains and jitter are sound design."
+  },
+  "model": {
+    "glb": "res://assets/cars/a86/a86_kitsune.glb",
+    "glb_showroom": "res://assets/cars/a86/a86_kitsune_hq.glb",
+    "wheel_radius_m": 0.3044,
+    "wheel_radius_front_m": 0.3044,
+    "wheel_radius_rear_m": 0.3012,
+    "wheel_fitment": {
+      "front": "225_45r16_8j",
+      "rear": "245_40r16_9j"
+    },
+    "camber_deg": {
+      "front": -2.0,
+      "rear": -1.5
+    },
+    "camber_note": "Visual, from the concept renders; cosmetic only, no physics.",
+    "shadow_size_m": [
+      2.54,
+      5.26
+    ],
+    "lamps": {
+      "preset": "kitsune_popup_xenon",
+      "beam_mount": [
+        0.552,
+        0.777,
+        -2.01
+      ],
+      "tail_mount": [
+        0.525,
+        0.73,
+        2.0
+      ],
+      "main_rgb": [
+        0.86,
+        0.92,
+        1.0
+      ],
+      "fog_rgb": [
+        1.0,
+        0.78,
+        0.12
+      ],
+      "tail_rgb": [
+        0.85,
+        0.022,
+        0.032
+      ],
+      "indicator_rgb": [
+        1.0,
+        0.46,
+        0.04
+      ],
+      "reverse_rgb": [
+        0.95,
+        0.95,
+        0.92
+      ],
+      "note": "WHITE xenon main beams in two hinged pop-ups (lit only when open), independent yellow fogs, classic rear: red tail / brake, amber indicator, white reverse."
+    },
+    "popups": {
+      "open_deg": 78.0,
+      "seconds": 0.45
+    }
+  },
+  "cosmetics": {
+    "signature": {
+      "paint_name": "PANDA WHITE",
+      "paint_color_hex": "#ECECE8",
+      "paint_finish": "solid",
+      "wheel_asset_id": "wheel_tri03_crimson",
+      "wheel_finish": "standard",
+      "livery_id": "clean"
+    },
+    "signature_note": "The concept's panda livery: white paint, the black lower body / bonnet / trim are atlas parts (not paint), red TRI-03 wheels.",
+    "paints": [
+      {
+        "name": "PANDA WHITE",
+        "hex": "#ECECE8",
+        "finish": "solid"
+      },
+      {
+        "name": "RACING RED",
+        "hex": "#C8141E",
+        "finish": "solid"
+      },
+      {
+        "name": "NITRO PINK",
+        "hex": "#FF2A8E",
+        "finish": "pearl"
+      },
+      {
+        "name": "SKY BLUE",
+        "hex": "#2F7FD0",
+        "finish": "metallic"
+      },
+      {
+        "name": "GUNMETAL",
+        "hex": "#3A3D44",
+        "finish": "metallic"
+      },
+      {
+        "name": "MIDNIGHT",
+        "hex": "#17181C",
+        "finish": "metallic"
+      }
+    ],
+    "wheels": [
+      "wheel_tri03_crimson",
+      "wheel_five05_black",
+      "wheel_five05_silver",
+      "wheel_mesh_cyan"
+    ]
+  },
+  "presentation": {
+    "garage_framing": "auto"
+  },
+  "arcade_plus": {
+    "top_kmh": 250,
+    "status": "PROPOSED target, not owner-approved",
+    "basis": "The REAL_POWER_TEST top rounded down to 5 km/h: 6th gear at the 8500 rpm limiter (255 km/h, estimated ratios); the power / drag limit is higher, so gearing sets the top."
+  },
+  "real_power": {
+    "power_ps": 420,
+    "mass_kg": 1050,
+    "cda": 0.8,
+    "efficiency": 0.85,
+    "crr": 0.012,
+    "launch_accel": 5.6,
+    "torque_table": [
+      [
+        1000,
+        110
+      ],
+      [
+        2000,
+        155
+      ],
+      [
+        3000,
+        260
+      ],
+      [
+        3500,
+        390
+      ],
+      [
+        4000,
+        460
+      ],
+      [
+        4500,
+        480
+      ],
+      [
+        5500,
+        460
+      ],
+      [
+        6000,
+        445
+      ],
+      [
+        6500,
+        430
+      ],
+      [
+        6800,
+        418
+      ],
+      [
+        7100,
+        398
+      ],
+      [
+        7400,
+        391
+      ],
+      [
+        7800,
+        378
+      ],
+      [
+        8500,
+        330
+      ]
+    ],
+    "provenance": {
+      "confirmed": [
+        "Torque table, power, mass and limiter: the owner's tuning table (issue #109)."
+      ],
+      "estimates": [
+        "Gear table, Cd*A, efficiency, rolling and launch traction: game estimates (see the profile provenance)."
+      ],
+      "missing": [
+        "Boost build-up is not modelled by real_power.gd (steady-state curve)."
+      ]
+    }
+  }
+}

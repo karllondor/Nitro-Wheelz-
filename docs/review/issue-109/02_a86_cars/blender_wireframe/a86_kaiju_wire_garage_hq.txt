@@ -1,0 +1,1 @@
+KAIJU  HQ wheels  pop-ups closed | body 146232 + pop-ups 0 + wheels 131696 + calipers 3056 = 280984 tris | ortho 5.4 m | WIREFRAME (triangles)

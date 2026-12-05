@@ -1,0 +1,44 @@
+source kaiju_source.glb sha256 OK
+source triangles 1497408, welded vertices 748478, degenerate dropped 0
+uniform scale 3.86388 (wheelbase 0.6211 source units -> 2.400 m); x centred by 0.0044 m, y by 0.1364 m
+  hub front -1: y 1.1873 z 0.3170 AI tyre R 0.3125 tread x 0.685..0.971 (ring votes 5845)
+  hub front +1: y 1.1868 z 0.3119 AI tyre R 0.3087 tread x 0.687..0.969 (ring votes 5743)
+  hub rear  -1: y -1.2129 z 0.3122 AI tyre R 0.3013 tread x 0.689..0.973 (ring votes 5732)
+  hub rear  +1: y -1.2130 z 0.3125 AI tyre R 0.3011 tread x 0.689..0.972 (ring votes 5774)
+wheel cut: iso-cut 1497408 -> 1503286 triangles along the wheel cylinders
+wheel cut: 302535 faces removed, 1 floating pieces (157 faces) dropped, main body 1200594 faces; arch trimmed for the spec tyre: front-1 0 faces, front+1 0 faces, rear-1 1311 faces, rear+1 1369 faces
+  pane windscreen: seed 45132 faces (2 components), on-quadric hull 67410, grown to the frame 68322 faces, 1.152 m2
+  pane windscreen: cut along the rounded outline (+8530 triangles): glass 71262 faces 1.159 m2, seal 17560 faces 0.150 m2
+  pane windscreen: 0 cabin vertices poking through the pane moved behind it
+  pane side_front_R: seed 23013 faces (1 components), on-quadric hull 27256, grown to the frame 29101 faces, 0.582 m2
+  pane side_front: cut along the rounded outline (+4402 triangles): glass 30610 faces 0.584 m2, seal 8098 faces 0.065 m2
+  pane side_front: 0 cabin vertices poking through the pane moved behind it
+  pane side_front_L: seed 23614 faces (1 components), on-quadric hull 27357, grown to the frame 28943 faces, 0.572 m2
+  pane side_front: cut along the rounded outline (+4180 triangles): glass 30067 faces 0.574 m2, seal 7707 faces 0.062 m2
+  pane side_front: 0 cabin vertices poking through the pane moved behind it
+  pane side_rear_R: seed 17035 faces (1 components), on-quadric hull 19110, grown to the frame 20839 faces, 0.330 m2
+  pane side_rear: cut along the rounded outline (+2410 triangles): glass 23813 faces 0.346 m2, seal 3524 faces 0.047 m2
+  pane side_rear: 0 cabin vertices poking through the pane moved behind it
+  pane side_rear_L: seed 17653 faces (1 components), on-quadric hull 19581, grown to the frame 21258 faces, 0.332 m2
+  pane side_rear: cut along the rounded outline (+2324 triangles): glass 23816 faces 0.347 m2, seal 3215 faces 0.046 m2
+  pane side_rear: 0 cabin vertices poking through the pane moved behind it
+  pane hatch: seed 36957 faces (1 components), on-quadric hull 51458, grown to the frame 54350 faces, 1.198 m2
+  pane hatch: cut along the rounded outline (+7140 triangles): glass 61955 faces 1.248 m2, seal 12270 faces 0.094 m2
+  pane hatch: 0 cabin vertices poking through the pane moved behind it
+logo / text islands erased: 1122
+Taubin smoothing x2 in 0.6 s
+  window windscreen      71276 faces 1.159 m2, AI surface rms 13.7 mm off its quadric -> projected
+  window side_front_R    30610 faces 0.584 m2, AI surface rms 11.1 mm off its quadric -> projected
+  window side_front_L    30067 faces 0.574 m2, AI surface rms 10.8 mm off its quadric -> projected
+  window side_rear_R     23813 faces 0.346 m2, AI surface rms 10.8 mm off its quadric -> projected
+  window side_rear_L     23816 faces 0.347 m2, AI surface rms 10.7 mm off its quadric -> projected
+  window hatch           61955 faces 1.248 m2, AI surface rms 12.8 mm off its quadric -> projected
+ride height: body lowered front 0.0055 m, rear -0.0096 m (rake 0.36 deg); AI hub - spec tyre radius front 0.0055 / rear -0.0096, spec tyre vs. the cut arch (+10 mm gap; <= 0 = fits) front 0.0000 / rear 0.0001
+[race] decimated 1229580 -> 22925 triangles (glass / pop-up borders cut on the full-resolution classification) in 26.6 s
+[race] texel zones: headlamp 22737, fog 15971, badge 8, rear_indicator 18584, rear_reverse 14970, rear_panel 24971, plate 50, exhaust_tip 4202, exhaust_bore 20818
+[race] UV unwrap + 2048 px albedo / mask bake in 70.4 s; paint texels 14.7 %
+[race] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju.glb (2911316 bytes)
+[hq] decimated 1229580 -> 135169 triangles (glass / pop-up borders cut on the full-resolution classification) in 26.6 s
+[hq] texel zones: headlamp 102081, fog 52304, badge 75, rear_indicator 84955, rear_reverse 66123, rear_panel 88234, plate 267, exhaust_tip 13429, exhaust_bore 74992
+[hq] UV unwrap + 4096 px albedo / mask bake in 177.8 s; paint texels 14.3 %
+[hq] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju_hq.glb (11349248 bytes)
