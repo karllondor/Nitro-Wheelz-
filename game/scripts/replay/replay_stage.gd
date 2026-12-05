@@ -1,0 +1,110 @@
+extends Node3D
+const Take = preload("replay_take.gd")
+const Store = preload("replay_store.gd")
+const Director = preload("replay_director.gd")
+const Effects = preload("replay_effects.gd")
+const Cars = preload("res://scripts/vehicles/car_catalog.gd")
+const Lamps = preload("res://scripts/lighting/car_lamps.gd")
+const Lighting = preload("res://scripts/lighting/race_environment.gd")
+const Audio = preload("res://scripts/audio/drive_audio.gd")
+const Track = preload("res://scripts/world/drift_track.gd")
+var take: Take
+var track: NitroDriftTrack
+var car: Node3D
+var camera := Camera3D.new()
+var director := Director.new()
+var effects := Effects.new()
+var audio := Audio.new()
+var lamps := Lamps.new()
+var environment := Lighting.new()
+var row := PackedFloat32Array()
+var impact_cursor := 0
+var reversed := false
+
+static func availability(data: Take) -> String:
+    if not data or not data.error.is_empty():
+        return data.error if data else "Recording unavailable."
+    if not Store.track_matches(data.meta):
+        return "The recorded track is missing or its layout has changed."
+    var info := Cars.info(data.meta.car)
+    var profile: String = info.get("factory_model",info.profile) if data.meta.car_kind == "factory" else info.profile
+    if FileAccess.get_sha256(profile) != data.meta.car_sha256:
+        return "The recorded car model has changed."
+    return ""
+
+func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting = null) -> void:
+    take = data
+    track = existing_track
+    if not track:
+        track = Track.new()
+        track.track_data_path = take.meta.track_path
+        add_child(track)
+        environment.bind(track)
+    else:
+        environment = existing_lighting
+    var variant: String = take.meta.car
+    match take.meta.car_kind:
+        "factory":
+            var model := Cars.factory_model(variant)
+            var profile: Dictionary = {"model":model.model} if not model.is_empty() else Cars.profile(variant)
+            var cosmetic := Cars.COSMETICS.sanitize(take.meta.cosmetics, Cars.cosmetic_profile(variant))
+            if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
+                cosmetic = model.get("look",{})
+            car = Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
+        "coupe":
+            car = Cars.COUPE.new()
+        "lada":
+            car = Cars.LADA.new()
+            car.paint_variant = variant
+    add_child(car)
+    car.scale = Vector3.ONE*clampf(float(take.meta.get("scale",1.15)),0.5,2.0)
+    lamps.setup(car,variant)
+    lamps.set_reflection(Lighting.reflection(take.meta.preset))
+    add_child(effects)
+    effects.setup(track,take)
+    camera.far = 1100.0
+    add_child(camera)
+    camera.make_current()
+    director.setup(camera,track,take)
+    audio.auto_activate = false
+    add_child(audio)
+    audio.configure_engine(Cars.engine(variant))
+    audio.pause_audio(true)
+    display(0.0,true)
+
+func display(seconds: float, seek := false, dt := 0.0) -> void:
+    row = take.sample(seconds)
+    car.position = Take.position_of(row)
+    car.quaternion = Take.rotation_of(row)
+    for wheel in car.front_wheels:
+        wheel.rotation.y = row[Take.STEER]
+    for wheel in car.rolling_wheels:
+        wheel.rotation.x = row[Take.SPIN]
+    reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0
+    # Existing LAN-safe position/braking interface. A later lamp implementation
+    # may consume the local reverse state separately from its protocol bits.
+    if lamps.has_method("set_replay_state"):
+        lamps.call("set_replay_state",int(row[Take.LAMPS]),reversed)
+    else:
+        lamps.set_remote(int(row[Take.LAMPS]))
+    environment.apply(take.meta.preset,(lamps.bits & Lamps.POSITION) != 0)
+    effects.display(seconds,seek)
+    if seek:
+        impact_cursor = Take.upper(take.impacts,2,seconds)
+        audio.deactivate()
+        audio.reset()
+        audio.pause_audio(true)
+    if dt > 0:
+        audio.drive_tick(row[Take.SPEED],row[Take.DRIFT],row[Take.GAS],row[Take.HANDBRAKE],false,dt)
+        audio.wall_contact(row[Take.SCRAPE])
+        while impact_cursor*2 < take.impacts.size() and take.impacts[impact_cursor*2] <= seconds:
+            audio.wall_event(take.impacts[impact_cursor*2+1])
+            impact_cursor += 1
+    audio.synth.rpm = row[Take.RPM]
+    director.frame(seconds,row)
+    var view := get_viewport().get_visible_rect().size
+    var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
+    environment.fit_shadows(camera,view.aspect(),96.0 if ortho else 83.5,81.0 if ortho else 0.0)
+
+func car_pose() -> Transform3D:
+    return Transform3D(Basis(car.quaternion),car.position)
