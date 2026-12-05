@@ -13,6 +13,7 @@ const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const POWER = preload("res://scripts/driving/real_power.gd")
+const DEV = preload("res://scripts/dev_settings.gd")
 const GARAGE_SCENE = "res://scenes/garage.tscn"
 const BUDGET_TRIANGLES: int = 42000
 const BUDGET_DRAW_CALLS: int = 18
@@ -156,6 +157,13 @@ func _model_checks(id: String) -> String:
     for shader in ["nitro_car_body","nitro_car_atlas","nitro_car_glass","nitro_wheel"]:
         if not (stats["shaders"] as Array).has(shader):
             return id+": material not converted to "+shader
+    # issue #109 audit: the race car loads the race body; the garage (showroom) car its HQ body and texture
+    var race_albedo: Texture2D = glb.paint_material.get_shader_parameter("albedo_tex")
+    if glb.loaded_glb != str(prof["model"]["glb"]) or race_albedo == null or race_albedo.get_width() != 2048:
+        return "%s: race car loaded %s with a %s px albedo (want the race GLB, 2048 px)" % [id,glb.loaded_glb,str(race_albedo.get_width() if race_albedo else 0)]
+    var show_err: String = await _showroom_checks(id,prof,int(stats["tris"]))
+    if show_err != "":
+        return show_err
     # dimensions = catalog / build report
     var b: AABB = _vertex_bounds(glb.body)
     var info: Dictionary = CARS.info(id)
@@ -275,6 +283,47 @@ func _model_checks(id: String) -> String:
     car.queue_free()
     await process_frame
     return ""
+
+func _showroom_checks(id: String, prof: Dictionary, race_tris: int) -> String:
+    var hq_path := str(prof["model"].get("glb_showroom",""))
+    if hq_path == "" or not ResourceLoader.exists(hq_path):
+        return id+": profile model.glb_showroom missing or not imported ("+hq_path+")"
+    if DEV.render_quality() == DEV.RENDER_PROFILE_BASE:   # AUTO (fresh profile): the platform rule
+        if not NitroGlbCar.showroom_hq_allowed("desktop") or not NitroGlbCar.showroom_hq_allowed("mobile") or NitroGlbCar.showroom_hq_allowed("web_mobile"):
+            return id+": HQ garage rule must be desktop yes / Android app yes / phone browser (LOW) no"
+    var car: NitroGlbCar = CARS.make(id)
+    car.showroom = true
+    root.add_child(car)
+    await process_frame
+    var stats: Dictionary = {"tris":0,"calls":0,"shaders":[]}
+    _walk_body(car.body,stats)
+    var tex: Texture2D = car.paint_material.get_shader_parameter("albedo_tex")
+    var mask: Texture2D = car.paint_material.get_shader_parameter("mask_tag_tex")
+    var w: int = tex.get_width() if tex else 0
+    print("%s garage view: loaded %s, body %d triangles, albedo %d px, mask %d px" % [id,car.loaded_glb,stats["tris"],w,mask.get_width() if mask else 0])
+    var err := ""
+    if car.loaded_glb != hq_path:
+        err = id+": the garage car loaded "+car.loaded_glb+" instead of "+hq_path
+    elif w != 4096 or mask == null or mask.get_width() != 4096:
+        err = id+": the garage body must carry its 4096 px albedo / mask"
+    elif int(stats["tris"]) < 100000 or int(stats["tris"]) <= race_tris:
+        err = "%s: the garage body has %d triangles (race view %d): not the HQ body" % [id,stats["tris"],race_tris]
+    car.queue_free()
+    await process_frame
+    return err
+
+## Body meshes only (the wheel hubs are children of the body: skip the mounted wheels / calipers).
+func _walk_body(node: Node, out: Dictionary) -> void:
+    if str(node.name) in ["Rolling wheel","Brake caliper"] or str(node.name).begins_with("Wheel "):
+        return
+    if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+        var mesh: Mesh = (node as MeshInstance3D).mesh
+        for i in mesh.get_surface_count():
+            var arr: Array = mesh.surface_get_arrays(i)
+            var idx = arr[Mesh.ARRAY_INDEX]
+            out["tris"] += (idx.size() if idx != null else (arr[Mesh.ARRAY_VERTEX] as PackedVector3Array).size())/3
+    for c in node.get_children():
+        _walk_body(c,out)
 
 ## Race view: body + everything visible from the chase camera (v2 wheels / calipers LOD0, range begin 0).
 func _walk(node: Node, out: Dictionary) -> void:

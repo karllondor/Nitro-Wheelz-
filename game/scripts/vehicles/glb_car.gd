@@ -25,6 +25,8 @@ const WHEEL_TEXTURE := "res://assets/cars/wheels/v2/nw_wheel_%s.png"
 const WHEEL_LOD_END: Array[float] = [30.0, 60.0]
 const WHEEL_LOD_MARGIN := 1.5
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
+const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
+const RENDER_QUALITY = preload("res://scripts/lighting/render_quality.gd")
 const WHEEL_NODES: Array[String] = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"]
 
 # The ordinary and split-bumper Ladas have distinct body meshes. Wheels and
@@ -63,6 +65,20 @@ static var wheel_lod_scale: float = 1.0
 ## Garage / showroom preview: v2 wheels show their HQ LOD at any distance.
 ## Set before the car enters the tree (or call apply_wheels after changing it).
 var showroom: bool = false
+## Issue #109: the body GLB this car actually loaded (race "glb" or garage "glb_showroom").
+var loaded_glb: String = ""
+
+## Issue #109: may a showroom car load its garage (HQ) body? Follows the existing render quality setting
+## (SETTINGS / DEVELOPER > RENDER QUALITY): every profile that resolves to MEDIUM or better does (desktop AUTO = HIGH,
+## Android app AUTO = MEDIUM); LOW (and AUTO in a phone browser, which resolves to LOW) keeps the race body.
+## Legacy shadow options and LAB trials count as AUTO. The race always uses the race body.
+static func showroom_hq_allowed(where: String = "") -> bool:
+    var option: int = DEV_SETTINGS.render_quality()
+    var profile: int = RENDER_QUALITY.Profile.AUTO
+    if option >= DEV_SETTINGS.RENDER_PROFILE_BASE and option < DEV_SETTINGS.RENDER_LAB_BASE:
+        profile = option - DEV_SETTINGS.RENDER_PROFILE_BASE
+    var resolved: int = RENDER_QUALITY.auto_profile(where) if profile == RENDER_QUALITY.Profile.AUTO else profile
+    return resolved >= RENDER_QUALITY.Profile.MEDIUM
 ## Per-axle tyre radius (stagger) and the requested v2 fitment per axle.
 var wheel_radius_front: float = 0.29
 var wheel_radius_rear: float = 0.29
@@ -102,8 +118,9 @@ func _ready() -> void:
     # Issue #109: a showroom (garage) car may use its high-detail body GLB.
     var glb_path := str(model.get("glb",""))
     var hq_path := str(model.get("glb_showroom",""))
-    if showroom and hq_path != "" and ResourceLoader.exists(hq_path):
+    if showroom and hq_path != "" and showroom_hq_allowed() and ResourceLoader.exists(hq_path):
         glb_path = hq_path
+    loaded_glb = glb_path
     body = _scene(glb_path).instantiate() as Node3D
     body.name = "Factory body"
     add_child(body)

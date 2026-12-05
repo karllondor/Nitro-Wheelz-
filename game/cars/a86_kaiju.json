@@ -171,6 +171,7 @@
   },
   "model": {
     "glb": "res://assets/cars/a86/a86_kaiju.glb",
+    "glb_showroom": "res://assets/cars/a86/a86_kaiju_hq.glb",
     "wheel_radius_m": 0.309,
     "wheel_radius_front_m": 0.309,
     "wheel_radius_rear_m": 0.3219,
