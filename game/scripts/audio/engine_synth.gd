@@ -93,6 +93,32 @@ var misfire: float = 0.10              # overrun lean-misfire probability
 var mech_level: float = 1.0            # valvetrain / timing-chain noise
 var mech_hz: float = 2900.0
 var room: float = 0.20                 # early-reflection level
+# Synth 2.0 low-rpm voicing (issue #109, owner: "idle and low revs sound like flapping, not an engine").
+# Measured cause: at idle 93-96 % of the energy sat below 150 Hz (muffler boom + ~30 Hz firing) and each
+# 1-2 ms pulse was followed by near silence, so a phone speaker (nothing below ~300 Hz) played isolated
+# clicks. Below low_voice_end_rpm the blow-down pulse lasts a fraction of the firing interval, its onset is
+# rounded, the exhaust rings longer (cooler, slower gas), the boom gives way to a broad 150-900 Hz exhaust
+# body (all firing harmonics, no new fixed narrow band) and the random pulse scatter shrinks. The weight
+# reaches 0 at low_voice_end_rpm: from there up the sound is exactly the v0.1.66 synth.
+var low_voice_end_rpm: float = 3600.0
+var low_pulse: float = 0.2          # pulse decay as a fraction of the firing interval
+var low_attack_s: float = 0.0007     # rounded pulse onset (s)
+var low_boom: float = 0.25            # muffler boom gain factor at idle
+var low_pipe: float = 2.5             # pipe body gain factor at idle
+var low_mid: float = 8.0              # broad exhaust-body band gain at idle
+var low_ring: float = 1.5             # header / tail reflection factor at idle
+var low_uneven: float = 0.45          # random pulse-strength scatter factor at idle
+var mid_band: Vector2 = Vector2(140.0,900.0)
+var low_diffuse: float = 0.72       # muffler chamber diffusion (all-pass gain) at idle
+var low_jet: float = 2.6           # tail-pipe flow noise gain factor at idle
+var low_flow: float = 0.6          # flow smoothing: follower time constant / firing interval
+var _lw: float = 0.0
+var _flow: float = 0.0
+var _ap := PackedFloat32Array()   # three all-pass diffusers (muffler chambers), 256 samples each
+var _apw: int = 0
+var _mh2: float = 0.0              # first low-pass stage of the exhaust-body band
+var _ml: float = 0.0
+var _mh: float = 0.0
 # Turbo layer (v0.1.38, white Lada N20B20): compressor whistle that rises with boost and a
 # short flutter / blow-off when the throttle closes. turbo_level 0 (every other engine) =
 # the layer does not run and the sound is bit-identical to before.
@@ -198,6 +224,7 @@ func _init() -> void:
     _hb1.resize(PIPE_BUF)
     _tb.resize(PIPE_BUF)
     _rb.resize(ROOM_BUF)
+    _ap.resize(768)
     _compute_coefs()
 
 func _compute_coefs() -> void:
@@ -258,6 +285,14 @@ func apply_profile(engine: Dictionary) -> void:
             ["wander","wander"],["misfire","misfire"],["jet","jet"],["mech","mech_level"],["mech_hz","mech_hz"],["room","room"]]:
         if engine.has(key[0]):
             set(key[1],float(engine[key[0]]))
+    var lv: Dictionary = engine.get("low_voice",{})
+    for key in ["low_voice_end_rpm","low_pulse","low_attack_s","low_boom","low_pipe","low_mid","low_ring","low_uneven",
+            "low_diffuse","low_jet","low_flow"]:
+        var short: String = key.trim_prefix("low_") if key != "low_voice_end_rpm" else "end_rpm"
+        if lv.has(short):
+            set(key,float(lv[short]))
+    if lv.has("mid_band_hz"):
+        mid_band = Vector2(float(lv["mid_band_hz"][0]),float(lv["mid_band_hz"][1]))
     if engine.has("loudness"):
         master = 0.55*float(engine["loudness"])
     var turbo: Dictionary = engine.get("turbo",{})
@@ -433,7 +468,7 @@ func firing_hz() -> float:
 func _fire() -> float:
     var k: int = _slot
     var rev_t: float = clampf((rpm-idle_rpm)/2500.0,0.0,1.0)
-    var uneven: float = lerpf(uneven_idle,uneven_high,rev_t)
+    var uneven: float = lerpf(uneven_idle,uneven_high,rev_t)*lerpf(1.0,low_uneven,_lw)
     var strength: float = cyl_gain[k]*(1.0+_rng.randf_range(-uneven,uneven))
     strength *= lerpf(0.42,1.0,load)
     if _cut_timer > 0.0:
@@ -474,8 +509,16 @@ func render(frames: int) -> PackedVector2Array:
     var cyc_inc: float = rpm*(1.0+_wander*wander*lerpf(1.0,0.25,rev_t))/120.0/SAMPLE_RATE
     # Sharper pulses and more rasp under load; softer, hollow on overrun.
     var tau: float = lerpf(0.0019,0.0010,load)
+    var att: float = lerpf(0.00010,0.00004,load)
+    _lw = 1.0-smoothstep(idle_rpm+300.0,maxf(low_voice_end_rpm,idle_rpm+400.0),rpm)
+    var lw: float = _lw
+    var voicing: bool = lw > 0.0
+    if voicing:
+        # Pulse shape mostly at idle (lw squared): by ~3000 rpm the sharp v0.1.66 pulse is back.
+        tau = lerpf(tau,maxf(tau,low_pulse/maxf(firing_hz(),1.0)),lw*lw)
+        att = lerpf(att,maxf(att,low_attack_s),lw*lw)
     var env_decay: float = exp(-1.0/(tau*SAMPLE_RATE))
-    var k_att: float = 1.0-exp(-1.0/(lerpf(0.00010,0.00004,load)*SAMPLE_RATE))
+    var k_att: float = 1.0-exp(-1.0/(att*SAMPLE_RATE))
     var pop_decay: float = exp(-1.0/(0.009*SAMPLE_RATE))
     var mech_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
     var rasp: float = lerpf(0.12,0.55,load)
@@ -484,10 +527,31 @@ func render(frames: int) -> PackedVector2Array:
     var g_body: float = 0.55
     var g_boom: float = lerpf(1.0,0.55,rev)*boom_gain
     var g_pipe: float = lerpf(0.55,0.95,load)
+    var g_mid: float = 0.0
+    if voicing:
+        g_boom *= lerpf(1.0,low_boom,lw)
+        g_pipe *= lerpf(1.0,low_pipe,lw)
+        g_mid = low_mid*lw
+    var k_mlo: float = 1.0-exp(-TAU*mid_band.x/SAMPLE_RATE)
+    var k_mhi: float = 1.0-exp(-TAU*mid_band.y/SAMPLE_RATE)
+    var ml: float = _ml
+    var mh: float = _mh
+    var flow: float = _flow
+    var k_flow: float = 1.0
+    var g_ap: float = 0.0
+    if voicing:
+        k_flow = 1.0-exp(-1.0/(low_flow/maxf(firing_hz(),1.0)*SAMPLE_RATE))
+        g_ap = low_diffuse*lw
+    var ap: PackedFloat32Array = _ap
+    _ap = PackedFloat32Array()
+    var apw: int = _apw
+    var mh2: float = _mh2
     var g_rasp: float = lerpf(0.12,0.60,load)*lerpf(0.6,1.4,rev)
     var g_intake: float = lerpf(0.0,0.75,load)*rev*intake_gain
     var g_mech: float = MECH_GAIN*lerpf(1.0,0.55,load)*lerpf(0.8,1.6,rev)
     var g_jet: float = JET_GAIN*jet*lerpf(0.12,1.0,load*load)*lerpf(0.55,1.25,rev)
+    if voicing:
+        g_jet *= lerpf(1.0,low_jet,lw)
     var k_jlp: float = 1.0-exp(-TAU*2400.0/SAMPLE_RATE)
     var k_jhp: float = 1.0-exp(-TAU*500.0/SAMPLE_RATE)
     var amp: float = master*0.66*lerpf(0.85,1.0,load)*lerpf(0.85,1.35,rev)
@@ -523,6 +587,9 @@ func render(frames: int) -> PackedVector2Array:
     var k_damp: float = 1.0-exp(-TAU*pipe_damp_hz/SAMPLE_RATE)
     var hr: float = header_reflect
     var tr: float = tail_reflect
+    if voicing:
+        hr = clampf(hr*lerpf(1.0,low_ring,lw),-0.7,0.7)
+        tr = clampf(tr*lerpf(1.0,low_ring,lw),-0.7,0.7)
     var two_banks: bool = _banks > 1
     var room_g: float = room
     # Tyres: same level for every car (not scaled by engine loudness), kept
@@ -672,6 +739,27 @@ func render(frames: int) -> PackedVector2Array:
         r2 = r1
         r1 = yr
         var ex: float = body*g_body+yb*g_boom*6.0+yp*g_pipe*3.0+yr*g_rasp*2.0
+        if voicing:
+            # Broad exhaust body: every harmonic of the collector signal between ~150 and ~900 Hz. Two poles at the top, so the turbulent rasp above ~1.5 kHz stays in
+            # its own layers; one pole at the bottom.
+            mh2 += (x-mh2)*k_mhi
+            mh += (mh2-mh)*k_mhi
+            ml += (mh-ml)*k_mlo
+            # Muffler chambers: three short all-pass diffusers (3.0 / 4.9 / 7.4 ms) smear every pulse in time
+            # without colouring its spectrum, so the gaps between idle pulses are no longer silent.
+            var d: float = mh-ml
+            var i0: int = apw & 255
+            var v0: float = ap[(apw-67) & 255]
+            var y0a: float = v0-g_ap*d
+            ap[i0] = d+g_ap*y0a
+            var v1: float = ap[256+((apw-109) & 255)]
+            var y1a: float = v1-g_ap*y0a
+            ap[256+i0] = y0a+g_ap*y1a
+            var v2: float = ap[512+((apw-163) & 255)]
+            var y2a: float = v2-g_ap*y1a
+            ap[512+i0] = y1a+g_ap*y2a
+            apw += 1
+            ex += y2a*g_mid
         # Tail pipe: the whole exhaust note rings through its modes.
         tl += (tb[(w-td) & 511]-tl)*k_damp
         var t_out: float = ex+tr*tl
@@ -686,7 +774,12 @@ func render(frames: int) -> PackedVector2Array:
         m1 = ym
         # Turbulent jet at the pipe exit: band-passed noise that breathes
         # with every exhaust pulse (where a real recording's 1-4 kHz is).
-        jh += (noise2*(a0+a1+0.02)-jh)*k_jlp
+        # Low revs: the flow at the tail pipe never stops between pulses (smoothed pulse envelope).
+        flow += (a0+a1-flow)*k_flow
+        var drive_j: float = a0+a1
+        if voicing:
+            drive_j = lerpf(drive_j,flow,lw)
+        jh += (noise2*(drive_j+0.02)-jh)*k_jlp
         jh2 += (jh-jh2)*k_jlp
         jl += (jh2-jl)*k_jhp
         var mix: float = t_out+yi*g_intake*1.6+(jh2-jl)*g_jet
@@ -769,6 +862,12 @@ func render(frames: int) -> PackedVector2Array:
         elif right < -0.8:
             right = -(0.8+0.19*(1.0-exp(-(-right-0.8)/0.19)))
         out[i] = Vector2(left,right)
+    _ml = ml
+    _mh = mh
+    _flow = flow
+    _ap = ap
+    _apw = apw & 0xffff
+    _mh2 = mh2
     _hb0 = hb0
     _hb1 = hb1
     _tb = tb

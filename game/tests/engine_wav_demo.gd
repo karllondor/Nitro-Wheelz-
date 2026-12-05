@@ -60,6 +60,10 @@ func _run() -> void:
     if OS.get_environment("CARS") != "":
         ids = Array(OS.get_environment("CARS").split(","))
     var synth_script: GDScript = load(synth_path)
+    if synth_script == null or not synth_script.can_instantiate():
+        push_error("engine_wav_demo: cannot load synth "+synth_path)
+        quit(1)
+        return
     var metrics := {"synth": synth_path, "sample_rate": 0, "cars": {}}
     for id in ids:
         var prof: Dictionary = CARS.profile(str(id))
