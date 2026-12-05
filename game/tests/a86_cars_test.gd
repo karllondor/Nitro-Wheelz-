@@ -317,6 +317,19 @@ func _showroom_checks(id: String, prof: Dictionary, race_tris: int) -> String:
         err = "%s: the garage body has %d triangles (race view %d): not the HQ body" % [id,stats["tris"],race_tris]
     car.queue_free()
     await process_frame
+    if err == "":
+        # Session memory: spawning the garage car again must not grow the static material cache (HQ bodies are
+        # loaded fresh, so caching their converted materials leaked two entries per switch).
+        var cached: int = NitroGlbCar._converted.size()
+        for i in range(2):
+            var again: NitroGlbCar = CARS.make(id)
+            again.showroom = true
+            root.add_child(again)
+            await process_frame
+            again.queue_free()
+            await process_frame
+        if NitroGlbCar._converted.size() != cached:
+            err = "%s: re-spawning the garage car grew the static material cache %d -> %d" % [id,cached,NitroGlbCar._converted.size()]
     return err
 
 ## Body meshes only (the wheel hubs are children of the body: skip the mounted wheels / calipers).

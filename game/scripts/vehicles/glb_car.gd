@@ -67,6 +67,9 @@ static var wheel_lod_scale: float = 1.0
 var showroom: bool = false
 ## Issue #109: the body GLB this car actually loaded (race "glb" or garage "glb_showroom").
 var loaded_glb: String = ""
+# True while converting an uncached (HQ) body: its source materials are new objects on every load, so their
+# converted copies must not go into the static _converted cache (keys would never repeat; issue #109 session probe).
+var _no_material_cache := false
 
 ## Issue #109: may a showroom car load its garage (HQ) body? Follows the existing render quality setting
 ## (SETTINGS / DEVELOPER > RENDER QUALITY): profiles that resolve to HIGH or ULTRA do (desktop AUTO = HIGH); MEDIUM
@@ -128,7 +131,9 @@ func _ready() -> void:
     body = (_scene(glb_path) if glb_path != hq_path else load(glb_path) as PackedScene).instantiate() as Node3D
     body.name = "Factory body"
     add_child(body)
+    _no_material_cache = glb_path == hq_path
     _convert_materials(body)
+    _no_material_cache = false
     lamp_spec = model.get("lamps",{})
     _find_popups(model.get("popups",{}))
     _install_body_shadow(model)
@@ -237,7 +242,8 @@ func _material_for(src: Material) -> Material:
         atlas.set_shader_parameter("emission_tex",std.emission_texture)
         atlas.set_shader_parameter("variant_slot",float(variant_slot))
         out = atlas
-    _converted[key] = out
+    if not _no_material_cache:
+        _converted[key] = out
     return out
 
 ## The paint material switches to the textured body shader (same paint uniforms) and takes
