@@ -1,7 +1,8 @@
 extends SceneTree
 ## Run on a GL display with fixed render quality. Pass an absolute output directory,
-## then optionally "probe", "receivers", "rear", or "perf". Add "correction"
-## to include the earlier headlight profile or central rear spot in the A/B.
+## then optionally "probe", "receivers", "rear", "reference", or "perf".
+## Add "correction" for the earlier beam or central spot. Use "perf reference"
+## for the matched frame-time comparison with both rear lights active.
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
@@ -12,7 +13,8 @@ var race
 var out: String
 var failures := 0
 var correction := false
-const PREVIOUS_ENERGY := 15.2
+enum BeamProfile { STOCK, EARLIER, PUBLISHED, CURRENT }
+const BEAM_ENERGY := [15.2, 15.2, 25.8, LAMPS.ENERGY]
 const CENTRAL_TAIL := 2.4
 const CENTRAL_STOP := 7.2
 
@@ -38,7 +40,10 @@ func _run() -> void:
         await _receivers()
     elif args.has("perf"):
         _launch("white")
-        await _performance()
+        await _performance(args.has("reference"))
+    elif args.has("reference"):
+        _launch("white", "res://tracks/testandori_raceway.json")
+        await _reference()
     elif args.has("rear"):
         _launch("white")
         await _rear()
@@ -102,16 +107,20 @@ func _camera_matrix(variant: String) -> void:
     view.queue_free()
     await process_frame
 
-func _beam(radius: float, stock: bool, energy := LAMPS.ENERGY) -> void:
+func _beam(radius: float, profile := BeamProfile.CURRENT) -> void:
+    var stock := profile == BeamProfile.STOCK
+    var earlier := profile != BeamProfile.CURRENT
     for i in race.lamps.spots.size():
         var beam: SpotLight3D = race.lamps.spots[i]
         var side := -1.0 if i == 0 else 1.0
         beam.spot_range = 54.0 if stock else LAMPS.RANGE
         beam.spot_angle = radius
-        beam.light_energy = PREVIOUS_ENERGY if stock else energy
+        beam.light_energy = BEAM_ENERGY[profile]
+        beam.light_color = Color("#fff4dc") if earlier else LAMPS.BEAM_COLOR
+        beam.spot_attenuation = 0.72 if earlier else LAMPS.DISTANCE_ATTENUATION
         beam.spot_angle_attenuation = 0.84 if stock else LAMPS.ANGLE_ATTENUATION
-        var tilt := 2.35 if stock else LAMPS.DOWN_DEGREES
-        var toe := 2.0 if stock else LAMPS.TOE_DEGREES
+        var tilt := 2.35 if stock else (4.0 if earlier else LAMPS.DOWN_DEGREES)
+        var toe := 2.0 if stock else (10.0 if earlier else LAMPS.TOE_DEGREES)
         beam.rotation_degrees = Vector3(-tilt, -side * toe, 0.0)
 
 func _probe() -> void:
@@ -130,12 +139,12 @@ func _probe() -> void:
     var unlit := await _shot("beam-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_rear_spill_enabled(false)
-    var profiles := [["18.5", 18.5, PREVIOUS_ENERGY], ["22.0", 22.0, LAMPS.ENERGY],
-        ["25.0", 25.0, LAMPS.ENERGY]]
+    var profiles := [["18.5", 18.5, BeamProfile.STOCK], ["22.0", 22.0, BeamProfile.CURRENT],
+        ["25.0", 25.0, BeamProfile.CURRENT], ["published-22.0", 22.0, BeamProfile.PUBLISHED]]
     if correction:
-        profiles[0] = ["previous-22.0", 22.0, PREVIOUS_ENERGY]
+        profiles[0] = ["previous-22.0", 22.0, BeamProfile.EARLIER]
     for profile in profiles:
-        _beam(profile[1], profile[1] == 18.5, profile[2])
+        _beam(profile[1], profile[2])
         var lit := await _shot("beam-" + str(profile[0]))
         for distance in [6, 10, 15, 20, 30, 40, 45, 48, 50, 52, 54, 56, 58, 60, 62, 64]:
             var samples := PackedStringArray()
@@ -153,16 +162,79 @@ func _receivers() -> void:
     await _shot("testandori-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_rear_spill_enabled(false)
-    _beam(22.0 if correction else 18.5, not correction, PREVIOUS_ENERGY)
+    _beam(22.0 if correction else 18.5, BeamProfile.EARLIER if correction else BeamProfile.STOCK)
     await _shot("testandori-before" if correction else "testandori-stock")
-    _beam(LAMPS.ANGLE, false)
+    _beam(LAMPS.ANGLE)
     await _shot("testandori-candidate")
     if correction:
-        _beam(25.0, false)
+        _beam(25.0)
         await _shot("testandori-25")
-        _beam(LAMPS.ANGLE, false)
+        _beam(LAMPS.ANGLE)
     race.set_camera_mode(0, false)
     await _shot("testandori-candidate-top")
+
+func _reference() -> void:
+    _pose(Vector2(-167.4, 104.0), 0.0)
+    for child in race.get_children():
+        if child is CanvasLayer:
+            child.visible = false
+    var origin: Vector3 = race.car_root.global_position
+    var view := Camera3D.new()
+    view.projection = Camera3D.PROJECTION_ORTHOGONAL
+    view.size = 42.0
+    root.add_child(view)
+    var center := origin + Vector3.FORWARD * 13.0
+    view.position = center + Vector3.UP * 85.0
+    view.look_at(center, Vector3.FORWARD)
+    view.make_current()
+    race._set_lamp_mode(LAMPS.Mode.OFF)
+    var unlit := await _shot("reference-off")
+    race._set_lamp_mode(LAMPS.Mode.ON)
+    Input.action_press("brake")
+    race._read_lamps()
+    if (race.lamps.bits & LAMPS.BRAKING) == 0:
+        failures += 1
+        printerr("Brake input did not enable STOP in the reference capture.")
+    for profile in [["before", 22.0, true], ["22", 22.0, false], ["25", 25.0, false]]:
+        _reference_profile(profile[2], profile[1])
+        var lit := await _shot("reference-" + str(profile[0]))
+        for distance in [5, 6, 10, 20, 30]:
+            var values := PackedStringArray()
+            for x in [-9, -2, 0, 2, 9]:
+                var at: Vector3 = origin + Vector3(x, 0.0, -distance)
+                values.append("%.1f" % (_road_delta(lit, unlit, view, at).get_luminance() * 255.0))
+            print("REFERENCE %s distance=%d xs=-9,-2,0,2,9 luma8=%s" %
+                [profile[0], distance, ",".join(values)])
+        for distance in [2.7, 3.1, 3.5, 4.0]:
+            var values := PackedStringArray()
+            for x in [-0.7, 0.0, 0.7]:
+                var at: Vector3 = origin + Vector3(x, 0.0, distance)
+                values.append("%.1f" % (_road_delta(lit, unlit, view, at).r * 255.0))
+            print("REFERENCE_STOP %s distance=%.1f xs=-0.7,0,0.7 red8=%s" %
+                [profile[0], distance, ",".join(values)])
+    view.projection = Camera3D.PROJECTION_PERSPECTIVE
+    view.fov = 48.0
+    view.position = origin + Vector3(-9.0, 3.4, 7.2)
+    view.look_at(origin + Vector3(0.0, 0.4, -1.6))
+    _reference_profile(true, 22.0)
+    await _shot("reference-side-before")
+    _reference_profile(false, LAMPS.ANGLE)
+    await _shot("reference-side-after")
+    Input.action_release("brake")
+    race._read_lamps()
+    await _shot("reference-side-position")
+    view.queue_free()
+
+func _road_delta(lit: Image, unlit: Image, view: Camera3D, at: Vector3) -> Color:
+    at.y = race.track.road_height_at(Vector2(at.x, at.z)) + 0.03
+    return _delta(lit, unlit, view.unproject_position(at))
+
+func _reference_profile(before: bool, radius: float) -> void:
+    _beam(radius, BeamProfile.PUBLISHED if before else BeamProfile.CURRENT)
+    for spill in race.lamps.rear_spots:
+        spill.light_energy = 12.0 if before else LAMPS.STOP_ENERGY
+        spill.light_color = Color("#ff2437") if before else LAMPS.REAR_COLOR
+        spill.spot_angle = 29.0 if before else LAMPS.REAR_ANGLE
 
 func _rear() -> void:
     var view := Camera3D.new()
@@ -223,6 +295,7 @@ func _central_spill() -> SpotLight3D:
     var central := race.lamps.rear_spots[0].duplicate() as SpotLight3D
     central.position.x = 0.0
     central.rotation_degrees = Vector3(-49.0, 180.0, 0.0)
+    central.light_color = Color("#ff2437")
     central.spot_angle = 40.0
     central.visible = false
     race.car_root.add_child(central)
@@ -266,15 +339,18 @@ func _stacked_surfaces() -> void:
     view.queue_free()
     deck.queue_free()
 
-func _performance() -> void:
+func _performance(reference: bool) -> void:
     race.set_camera_mode(1, false)
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING)
-    var central := _central_spill() if correction else null
+    var central := _central_spill() if correction and not reference else null
     for before in [true, false, false, true, true, false]:
-        var stock: bool = before and not correction
-        _beam(18.5 if stock else LAMPS.ANGLE, stock)
-        race.lamps.set_rear_spill_enabled(not before)
+        var stock: bool = before and not correction and not reference
+        if reference:
+            _reference_profile(before, 22.0 if before else LAMPS.ANGLE)
+        else:
+            _beam(18.5 if stock else LAMPS.ANGLE, BeamProfile.STOCK if stock else BeamProfile.CURRENT)
+            race.lamps.set_rear_spill_enabled(not before)
         if central != null:
             central.visible = before
             central.light_energy = CENTRAL_STOP

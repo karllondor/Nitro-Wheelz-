@@ -2,15 +2,19 @@ extends RefCounted
 ## Light amounts and placements are car-local (-Z is the front).
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const ATLAS_SHADER = preload("res://assets/shaders/nitro_car_atlas.gdshader")
-const ENERGY := 25.8
+const ENERGY := 55.0
 const RANGE := 64.8
 const ANGLE := 22.0 # Godot's angular radius, not the full cone.
-const DOWN_DEGREES := 4.0
-const TOE_DEGREES := 10.0
+const DOWN_DEGREES := 6.5
+const TOE_DEGREES := 9.0
+const DISTANCE_ATTENUATION := 0.50
 const ANGLE_ATTENUATION := 2.6
-const TAIL_ENERGY := 3.2
-const STOP_ENERGY := 12.0
+const BEAM_COLOR := Color("#fff9f1")
+const TAIL_ENERGY := 4.8
+const STOP_ENERGY := 16.0
 const REAR_RANGE := 2.65
+const REAR_ANGLE := 33.0
+const REAR_COLOR := Color("#ff3448")
 
 enum Mode { AUTO, ON, OFF }
 const MODE_LABELS := ["AUTO", "ON", "OFF"]
@@ -85,12 +89,12 @@ func setup(car: Node3D, variant: String) -> void:
         light.name = "Left headlight beam" if side < 0.0 else "Right headlight beam"
         light.position = Vector3(side * mount.x, mount.y, mount.z - 0.025)
         light.rotation_degrees = Vector3(-DOWN_DEGREES, -side * TOE_DEGREES, 0)
-        light.light_color = Color("#fff4dc")
+        light.light_color = BEAM_COLOR
         light.light_energy = ENERGY
         light.light_specular = 0.18
         light.spot_range = RANGE
         light.spot_angle = ANGLE
-        light.spot_attenuation = 0.72
+        light.spot_attenuation = DISTANCE_ATTENUATION
         light.spot_angle_attenuation = ANGLE_ATTENUATION
         light.shadow_enabled = false
         light.visible = false
@@ -102,10 +106,10 @@ func setup(car: Node3D, variant: String) -> void:
         spill.name = "Left rear lamp spill" if side < 0.0 else "Right rear lamp spill"
         spill.position = Vector3(side * tail.x, tail.y, tail.z + 0.12)
         spill.rotation_degrees = Vector3(-47.0, 180.0 + side * 12.0, 0.0)
-        spill.light_color = Color("#ff2437")
+        spill.light_color = REAR_COLOR
         spill.light_specular = 0.0
         spill.spot_range = REAR_RANGE
-        spill.spot_angle = 29.0
+        spill.spot_angle = REAR_ANGLE
         spill.spot_attenuation = 0.92
         spill.shadow_enabled = false
         spill.visible = false

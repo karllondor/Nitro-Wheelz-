@@ -84,3 +84,21 @@ Each rear cluster now has its own shadowless spotlight at the model's lens posit
 The raised-deck control measured +42.9/+41.0 at the two upper asphalt samples and +0.0 at all three lower samples. Godot's production lighting test, per-car lamp test with both GLB and procedural cars, and the disposable-checkout reverse integration probe passed. Run the capture command above with `rear correction` to reproduce the pixel checks.
 
 In the matched 960×540 llvmpipe benchmark with STOP held, p50 and p95 were 50.05/56.66 ms for the central spill and 51.48/61.44 ms for the pair. Both conditions reported 115 draw calls and 102.9 MiB of tracked allocations. [Frame-time samples](evidence/v0167-task04b/rear-stop-split-performance.txt)
+
+## Follow-up · Owner's overhead night reference
+
+The wider illuminated corridor comes from near-neutral white light, a 6.5° downward aim and a slower distance falloff. The two existing 64.8 m spots use energy 55 each. At a 22° radius, both lobes remain distinct near the car and overlap farther along the road. The 25° alternative fills in more of the space between them. Night exposure and the asphalt shader are unchanged. The four vehicle spots still use zero shadow maps. [Testandori overhead comparison](evidence/v0167-task04b/reference-top-ab.jpg) · [Rear three-quarter comparison](evidence/v0167-task04b/reference-side-ab.jpg)
+
+The paired red spill uses two 33° cones with 4.8 position energy and 16.0 STOP energy per lens. At 3.1 m behind the white Lada on Testandori, the left and right STOP samples rose from +40.1/+42.6 to +48.1/+51.3 red-channel units. The center stayed at +0.0. At 4 m, the two samples rose from +3.2/+3.3 to +12.8/+13.2. The Park raised-deck test measured +50.3/+48.8 on the deck and +0.0 at all three lower asphalt samples. [Testandori samples](evidence/v0167-task04b/reference-testandori-samples.txt) · [Park STOP and deck samples](evidence/v0167-task04b/reference-park-rear-samples.txt)
+
+These Park values are 3×3 mean luma8 gains over lights off, sampled at the same NIGHT exposure, LOW profile and 1280×720. Distances are measured from the vehicle origin. Left and right at 6 m are measured 2 m either side of the centerline. [Park samples](evidence/v0167-task04b/reference-park-beam-samples.txt)
+
+| Measurement | Prior 22° | New 22° | New 25° |
+| --- | ---: | ---: | ---: |
+| 6 m, left / center / right | 31.6 / 9.5 / 30.5 | 61.7 / 37.8 / 59.5 | 66.5 / 58.2 / 64.0 |
+| 40 m, center | 12.7 | 39.4 | 43.0 |
+| Last sampled centerline point at +2 luma8 | 58 m | 62 m | 62 m |
+
+The white Lada rendered all four presets and three gameplay cameras. The candidate passed the five-model lamp state test, production lighting and race smoke tests, the protected-art comparison and the X11 raised-deck control. The existing Task 09 reverse adapter passed in a disposable checkout. Task 02's recorder and stage passed forward and backward seeks with the candidate lamp rig and the resolved drivetrain-state adapter. The fixed-phase run with the existing Task 01 draft at `9557ad7a545e3cf1a6fb8c60a3e01a9318a14237` measured +51.8 luma8 at 30 m on the centerline, up from +13.5. [Task 01 samples](evidence/v0167-task04b/reference-task01-samples.txt) · [Task 09 reverse adapter](v0167-task04-reverse-integration.patch) · [Pull request checks](https://github.com/karllondor/Nitro-Wheelz-/pull/117/checks)
+
+Use the capture command above at 1280×720 with `reference` for the Testandori comparison and `probe correction` for the Park measurements. Use `perf reference` at 960×540 to compare the published headlight and rear pair against the candidate with both rear lamps active in each condition.
