@@ -56,9 +56,11 @@ The candidate added 3.54 ms to median frame time in this software test. Both pro
 | Check | Result |
 | --- | --- |
 | Python foundation and approved art | PASS · 9 Python tests. Structure/manifest passes against the pinned base and `origin/main`. |
+| Pinned import and Godot suite | PASS across split runs · Godot import, 95 specs and the race, Park and damage loopback scenarios. The initial run stopped at the audio fill threshold. `audio_lifecycle_test` passed standalone on both the pinned base and the candidate, and the remaining suite specs passed on resume. |
 | Native GL matrix | PASS · DAWN, DAY, GOLDEN HOUR and NIGHT in TOP-DOWN, CHASE and CHASE CLOSE for all five catalog variants. |
+| Web release export and Chromium | PASS · Chromium 156 with WebGL2/SwiftShader. The repo runtime check cycled all cameras and presets, verified NIGHT AUTO/OFF/ON and both DAY brake lenses, then repeated camera and pause controls at 800×600. NIGHT AUTO and ON each lit 22,011 additional asphalt pixels in the capture mask. |
 | Scene-based beam, pavement, receiver and lens checks | PASS · Fixed-exposure Park A/B and Testandori corner; front and rear lens views, rear STOP, OFF-mode braking and raised-deck comparison. |
-| Focused lamp and replay test | PASS · All modes/presets, mask, same-update STOP, independent reverse and seek restore, reversible spill. |
+| Focused lamp and replay test | PASS · All modes/presets, mask, same-update STOP, independent reverse and seek restore, reversible spill. Repeated with the legacy procedural car option. |
 | Proposed production reverse wiring | PASS · Applied in a separate checkout. Forward brake, powered reverse, reverse coasting, forward intent and passive rollback exercised through `NitroRace._physics_process`. |
 | LAN protocol V6 | PASS · Two real loopback ENet processes, both Park host roles, preset switching and lamp state sync. Repeated with one peer on the pinned baseline and the other on the candidate. |
 | Physical phones and Wi-Fi peers | NOT RUN · No handset or physical LAN pair. |
@@ -67,6 +69,8 @@ The candidate added 3.54 ms to median frame time in this software test. Both pro
 | Combined Task 01 atmosphere | NOT RUN · Task 01 and Task 04 have isolated branches. |
 
 Gameplay camera captures by car. [Lada Red](evidence/v0167-task04/park-cameras-red.jpg) · [Lada White](evidence/v0167-task04/park-cameras-white.jpg) · [RYU-32](evidence/v0167-task04/park-cameras-blue.jpg) · [E30](evidence/v0167-task04/park-cameras-e30.jpg) · [FLAME](evidence/v0167-task04/park-cameras-flame.jpg)
+
+The browser check used the local pinned Godot Web export and `tools/qa_web_browser.py`. The JSON records the runtime's preset transitions, camera transitions, and separate left/right brake-lens signals. [Chromium NIGHT modes](evidence/v0167-task04/web-night-lamp-modes.jpg) · [Chromium QA measurements](evidence/v0167-task04/web-runtime-summary.json)
 
 From the repository root, run the focused test and verify the proposed patch. Run the second test invocation on a disposable checkout with the patch applied.
 
