@@ -4,6 +4,7 @@ extends SceneTree
 const BOOT = preload("res://scenes/boot.tscn")
 const TILE = preload("res://scenes/track_builder.tscn")
 const NODE_EDITOR = preload("res://scenes/track_editor.tscn")
+const TERRAIN = preload("res://scenes/terrain_builder.tscn")
 const WORK = preload("res://scripts/ui/v2/creative/workspace.gd")
 const STORE = preload("res://scripts/world/player_track_store.gd")
 const PREVIEWS = preload("res://scripts/ui/track_preview_cache.gd")
@@ -178,31 +179,59 @@ func _tile_editor() -> void:
     await _frames()
 
 func _safe_area_matrix() -> void:
-    NWTokens.simulated_insets = Vector4(28, 52, 37, 28)
     var node = NODE_EDITOR.instantiate()
     node.set_help_hidden(true)
+    var tile = TILE.instantiate()
+    var terrain = TERRAIN.instantiate()
     root.add_child(node)
-    for dimensions in [Vector2i(720, 1280), Vector2i(1080, 1920), Vector2i(1080, 2400), Vector2i(1440, 3200)]:
+    root.add_child(tile)
+    root.add_child(terrain)
+    for dimensions in [Vector2i(360, 800), Vector2i(390, 844), Vector2i(960, 540), Vector2i(1280, 720), Vector2i(1920, 1080)]:
+        NWTokens.simulated_insets = Vector4(12, 48, 18, 32) if dimensions.y > dimensions.x else Vector4.ZERO
         root.size = dimensions
         await _frames(8)
-        var layout := WORK.editor_layout(root)
-        var safe := WORK.edit_bounds(layout)
-        var heading := node.workspace.get_node("Editor heading") as Control
-        var back := node.workspace.get_node("BACK") as Button
-        var help := node.workspace.get_node("HELP") as Button
-        var open := node.workspace.get_node("Open") as Button
-        var drive := node.workspace.get_node("Drive") as Button
-        _check(safe.grow(1.0).encloses(back.get_rect()) and safe.grow(1.0).encloses(help.get_rect())
-            and is_equal_approx(heading.get_rect().get_center().x, safe.get_center().x), "header fits safe area at " + str(dimensions))
-        _check(back.icon != null and help.icon != null and back.position.x < help.position.x
-            and not heading.get_rect().intersects(back.get_rect()) and not heading.get_rect().intersects(help.get_rect()),
-            "back arrow and help flank the centered header")
-        _check(is_equal_approx(open.size.x, drive.size.x) and not open.get_rect().intersects(node.canvas)
-            and is_equal_approx(drive.get_rect().end.y, WORK.editor_bottom(safe, layout)),
-            "equal file cells stay out of canvas and above bottom inset")
-    node.queue_free()
+        _editor_bounds(node.workspace, node.canvas, ["Open", "SAVE", "Save as", "RENAME", "Drive"])
+        _editor_bounds(tile.ui_root, tile.map_rect, ["OPEN", "SAVE", "SAVE AS", "RENAME", "DRIVE"])
+        if terrain.stage == "build":
+            terrain._enter_setup()
+        _editor_bounds(terrain.ui_root, terrain.map_rect, ["b_OPEN", "b_SAVE", "b_SAVE AS", "b_RENAME", "b_DRIVE"])
+        terrain._enter_build()
+        _editor_bounds(terrain.ui_root, terrain.map_rect, ["b_OPEN", "b_SAVE", "b_SAVE AS", "b_RENAME", "b_DRIVE"])
+    for editor in [node, tile, terrain]:
+        editor.queue_free()
     await _frames()
     NWTokens.simulated_insets = Vector4(-1, -1, -1, -1)
+
+func _editor_bounds(workspace: Control, canvas: Rect2, file_names: Array[String]) -> void:
+    var layout := WORK.editor_layout(root)
+    var safe := WORK.edit_bounds(layout)
+    var heading := workspace.get_node("Editor heading") as Control
+    var back := workspace.get_node("BACK") as Button
+    var help := workspace.get_node("HELP") as Button
+    var context := "%s at %s" % [heading.get_node("Editor title").text, str(root.size)]
+    for button: Button in [back, help]:
+        var rect := button.get_rect()
+        var face := button.get_theme_stylebox("normal") as StyleBoxFlat
+        _check(safe.grow(1.0).encloses(rect) and face != null
+            and face.corner_radius_top_left >= floori(rect.size.x * 0.5)
+            and is_equal_approx(rect.size.x, rect.size.y) and button.icon != null
+            and not button.accessibility_name.is_empty() and not heading.get_rect().intersects(rect),
+            "round, labeled header button in safe area: " + context)
+    _check(is_equal_approx(heading.get_rect().get_center().x, safe.get_center().x), "centered heading: " + context)
+    var first := (workspace.get_node(file_names[0]) as Button).get_rect()
+    var previous := Rect2()
+    for file_name in file_names:
+        var button := workspace.get_node(file_name) as Button
+        var rect := button.get_rect()
+        var face := button.get_theme_stylebox("normal") as NWSlantBox
+        _check(rect.size.is_equal_approx(first.size) and safe.grow(1.0).encloses(rect)
+            and not rect.intersects(previous) and not rect.intersects(canvas)
+            and face != null and is_zero_approx(face.slant), "equal, straight file cells: " + context)
+        previous = rect
+    _check(is_equal_approx(heading.position.y - safe.position.y, safe.end.y - first.end.y),
+        "matched vertical padding inside the measured safe area: " + context)
+    _check(canvas.size.y >= safe.size.y * 0.50, "editor retains at least half the usable height: " + context)
+    print("EDITOR_LAYOUT ", context, " safe=", layout.safe, " canvas=", canvas.size)
 
 func _run() -> void:
     root.size = Vector2i(720, 1280)

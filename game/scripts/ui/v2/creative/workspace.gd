@@ -50,9 +50,17 @@ static func cell(row: Rect2, gap: float, count: int, index: int) -> Rect2:
     var width: float = (row.size.x - gap * (count - 1)) / count
     return Rect2(row.position + Vector2((width + gap) * index, 0.0), Vector2(width, row.size.y))
 
-## Use the shared compact face for the existing editor grid.
+## Keep the normal, selected and disabled editor tools on the same straight face.
 static func editor_theme(layout: Dictionary) -> Theme:
-    return NWTheme.build(layout.u, layout.mobile, true)
+    var theme := NWTheme.build(layout.u, layout.mobile, true)
+    straighten_tools(theme, ["Button", "NWSelected", "NWDanger"])
+    return theme
+
+static func straighten_tools(theme: Theme, types: Array[String]) -> void:
+    for type in types:
+        for state in NWTheme.STATES:
+            var box := theme.get_stylebox(state, type) as NWSlantBox
+            box.slant = 0.0
 
 static func edit_bounds(layout: Dictionary) -> Rect2:
     var safe: Vector4 = layout.safe
@@ -63,6 +71,10 @@ static func editor_layout(vp: Viewport) -> Dictionary:
     var layout := T.layout(vp)
     layout.target = (T.MOBILE_TARGET if layout.mobile else 48.0) * layout.u
     return layout
+
+static func editor_header_rect(bounds: Rect2, layout: Dictionary) -> Rect2:
+    var height := maxf(layout.target, 50.0 * float(layout.u))
+    return Rect2(bounds.position + Vector2(0.0, _vertical_margin(layout)), Vector2(bounds.size.x, height))
 
 static func dock(parent: Control, content: Rect2, layout: Dictionary, top: bool) -> void:
     var face := content
@@ -90,15 +102,15 @@ static func tool_icon(control: Button, icon_name: String, caption: String, layou
 ## Symmetric edge cells keep both labels centered in the safe area.
 static func editor_header(parent: Control, rect: Rect2, layout: Dictionary, title_text: String,
         back: Callable, help: Callable) -> Dictionary:
-    dock(parent, rect, layout, true)
     var u: float = layout.u
-    var wing := minf(116.0 * u, rect.size.x * 0.23)
-    var back_button := button(parent, Rect2(rect.position, Vector2(wing, rect.size.y)),
-        layout, "BACK", back, "BACK")
-    var help_button := button(parent, Rect2(Vector2(rect.end.x - wing, rect.position.y), Vector2(wing, rect.size.y)),
-        layout, "HELP", help, "HELP")
-    NitroUiIcons.apply(back_button, "back", 20.0 * u, layout.z)
-    NitroUiIcons.apply(help_button, "help", 20.0 * u, layout.z)
+    var side: float = layout.target
+    var gap := 6.0 * u
+    var wing := side + gap * 2.0
+    var y := rect.get_center().y - side * 0.5
+    var back_button := UI.round_shortcut("BACK", "Back", "Back", "back", back, layout, side)
+    var help_button := UI.round_shortcut("HELP", "Help", "Editor help", "help", help, layout, side)
+    place(parent, back_button, Rect2(Vector2(rect.position.x + gap, y), Vector2.ONE * side))
+    place(parent, help_button, Rect2(Vector2(rect.end.x - side - gap, y), Vector2.ONE * side))
     var labels := UI.vbox(0.0, "Editor heading")
     labels.mouse_filter = Control.MOUSE_FILTER_IGNORE
     labels.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -116,4 +128,7 @@ static func editor_header(parent: Control, rect: Rect2, layout: Dictionary, titl
     return {"title": heading, "name": name_label, "back": back_button, "help": help_button}
 
 static func editor_bottom(bounds: Rect2, layout: Dictionary) -> float:
-    return bounds.end.y - 10.0 * float(layout.u)
+    return bounds.end.y - _vertical_margin(layout)
+
+static func _vertical_margin(layout: Dictionary) -> float:
+    return 12.0 * float(layout.u)

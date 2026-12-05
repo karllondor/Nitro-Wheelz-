@@ -61,10 +61,13 @@ func _run() -> void:
     if developer.icon != NitroUiIcons.canonical("terminal") or developer.accessibility_name != "Developer":
         _fail("The Home Developer shortcut needs its terminal icon and accessible name")
         return
-    var face := developer.get_theme_stylebox("normal") as NWSlantBox
-    if developer.flat or face == null or not face.draw_face or not developer.is_visible_in_tree() or developer.size.x <= 0.0:
-        _fail("Home needs a visible Developer button face")
-        return
+    for shortcut: Button in [developer, menu.find_child("PROFILE", true, false)]:
+        var face := shortcut.get_theme_stylebox("normal") as StyleBoxFlat
+        if shortcut.flat or face == null or not shortcut.is_visible_in_tree() \
+                or not is_equal_approx(shortcut.size.x, shortcut.size.y) \
+                or face.corner_radius_top_left < floori(shortcut.size.x * 0.5):
+            _fail("Home needs a circular %s shortcut" % shortcut.name)
+            return
     developer.pressed.emit()
     if menu.page_name != "dev" or menu.go_back() != "back" or menu.page_name != "main":
         _fail("The Home Developer shortcut must open Developer and return to Home")

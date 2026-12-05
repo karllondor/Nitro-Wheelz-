@@ -241,8 +241,8 @@ func _run() -> void:
     # Results of a player track offer EDIT TRACK (editor -> race -> results
     # -> editor loop); built-in circuits do not.
     race.call("_show_results")
-    if race.find_child("EDIT TRACK",true,false) == null or race.find_child("RESTART",true,false) == null:
-        _fail("Results of a saved track must offer EDIT TRACK next to RESTART")
+    if race.find_child("EDIT TRACK",true,false) == null or race.find_child("RETRY",true,false) == null:
+        _fail("Results of a saved track must offer EDIT TRACK next to RETRY")
         return
     race.queue_free()
     await process_frame

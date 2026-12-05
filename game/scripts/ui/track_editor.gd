@@ -254,11 +254,12 @@ func _make_ui() -> void:
     var gap: float = (4.0 if mobile else 5.0) * u
     var row: float = layout.target
     var step: float = row + gap
-    var heading: float = maxf(row, 54.0 * u)
-    var body_y: float = bounds.position.y + heading + gap
+    var header := WORK.editor_header_rect(bounds, layout)
+    var body_y: float = header.end.y + gap
     var files_y: float = WORK.editor_bottom(bounds, layout) - row
     var tool_y: float = files_y - 2.0 * step
-    var canvas_bottom := tool_y - 28.0 * u
+    var status_height := 22.0 * u
+    var canvas_bottom := tool_y - status_height
     canvas = Rect2(bounds.position.x, body_y, bounds.size.x, canvas_bottom - body_y)
     map_tools.clear()
     workspace = Control.new()
@@ -269,7 +270,7 @@ func _make_ui() -> void:
     move_child(workspace, 0)
     workspace.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     file_actions.clear()
-    var header := Rect2(bounds.position, Vector2(bounds.size.x, heading))
+    WORK.dock(workspace, header, layout, true)
     var header_controls := WORK.editor_header(workspace, header, layout, "NODE EDITOR", _back,
         _show_dialog.bind("help"))
     header_name = header_controls.name
@@ -283,7 +284,7 @@ func _make_ui() -> void:
     var dock_y := canvas.end.y
     WORK.dock(workspace, Rect2(bounds.position.x, dock_y, bounds.size.x, bounds.end.y-dock_y), layout, false)
     var tools := Rect2(bounds.position.x, tool_y, bounds.size.x, row)
-    var status := Rect2(bounds.position.x + 8*u, canvas.end.y, bounds.size.x - 16*u, 28*u)
+    var status := Rect2(bounds.position.x + 8*u, canvas.end.y, bounds.size.x - 16*u, status_height)
 
     message_label = UI.label("", "NWSmall", not mobile)
     message_label.name = "Validation line"

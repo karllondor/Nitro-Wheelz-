@@ -166,9 +166,9 @@ func _run() -> void:
     var header: Rect2 = scene.get("header_rect")
     var back := buttons["BACK"] as Button
     var help := buttons["HELP"] as Button
-    if not header.position.is_equal_approx(safe.position) or back.icon == null or help.icon == null \
+    if not is_equal_approx(header.position.x, safe.position.x) or back.icon == null or help.icon == null \
             or not header.encloses(back.get_rect()) or not header.encloses(help.get_rect()) \
-            or not is_equal_approx((buttons["DRIVE"] as Button).get_rect().end.y, safe.end.y - 10.0 * float(layout.u)):
+            or not is_equal_approx(safe.end.y - (buttons["DRIVE"] as Button).get_rect().end.y, header.position.y - safe.position.y):
         _fail("Back and Help must sit within the header with a safe bottom margin below the file row")
         return
     if map.position.y < header.end.y or map.end.y >= (buttons["DRAW"] as Button).position.y:
