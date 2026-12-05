@@ -1,6 +1,6 @@
 extends SceneTree
 ## Native Compatibility fixture screenshots and A/B timing.
-## Pass a directory after --. Add --bench after the directory for timing only.
+## Pass a directory after --. Add --bench, --polish, or --polish-bench.
 
 const LAB = preload("res://scenes/touge_markings_barriers_lab.tscn")
 const WARMUP := 48
@@ -27,8 +27,10 @@ func _run() -> void:
     DirAccess.make_dir_recursive_absolute(output)
     Engine.max_fps = 0
     DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-    if args.has("--bench"):
-        await _benchmark(output)
+    if args.has("--polish"):
+        await _polish_captures(output)
+    elif args.has("--polish-bench") or args.has("--bench"):
+        await _benchmark(output, args.has("--polish-bench"))
     else:
         await _capture(output)
     await process_frame
@@ -64,8 +66,36 @@ func _capture(output: String) -> void:
     lab.queue_free()
 
 
+func _polish_captures(output: String) -> void:
+    var lab := _make_lab(true, true)
+    lab.inspect_at(277.0, true)
+    lab.camera.size = 49.0
+    await _save_frame(output, "01_top_down_hairpin")
+    await _shot(lab, output, "02_chase_approach", 252.0, false)
+    lab.inspect_at(177.0, true)
+    lab.camera.size = 128.0
+    var overview := Vector3(-21, 6, 1)
+    lab.camera.position = overview + Vector3(-6, 138, 20)
+    lab.camera.look_at(overview)
+    await _save_frame(output, "03_hairpin_series")
+    lab.inspect_at(278.0, false)
+    lab.camera.position = lab.car.position + Vector3(4.5, 10, -12.5)
+    lab.camera.look_at(lab.car.position + Vector3(-3, 0, 8))
+    await _save_frame(output, "04_sloped_road")
+    lab.inspect_at(24.0, false)
+    lab.camera.position += Vector3(0, 2.9, 0)
+    lab.camera.look_at(lab.car.position + Vector3(13, 0, 0))
+    await _save_frame(output, "05_japanese_warning")
+    print("Capture dimensions ", _display_dimensions())
+    lab.queue_free()
+
+
 func _shot(lab: Node3D, output: String, name: String, arc: float, overhead: bool) -> void:
     lab.inspect_at(arc, overhead)
+    await _save_frame(output, name)
+
+
+func _save_frame(output: String, name: String) -> void:
     for i in 3:
         await RenderingServer.frame_post_draw
     var frame := root.get_texture().get_image()
@@ -75,7 +105,7 @@ func _shot(lab: Node3D, output: String, name: String, arc: float, overhead: bool
         push_error("Capture failed for " + name)
 
 
-func _benchmark(output: String) -> void:
+func _benchmark(output: String, polish: bool) -> void:
     await RenderingServer.frame_post_draw
     var environment := {
         "renderer": RenderingServer.get_current_rendering_method(),
@@ -90,9 +120,17 @@ func _benchmark(output: String) -> void:
         "order": ["baseline", "no_text", "sparse", "sparse_impact"],
         "cases": {},
     }
+    var arc_range := Vector2(208, 286)
+    if polish:
+        arc_range = Vector2(250, 312)
+        environment.camera = "Identical chase and top-down sweeps of the banked hairpin, arc 250 to 312."
+        environment.order = ["chase", "top_down"]
     for mode in environment.order:
-        var lab := _make_lab(mode != "baseline", mode in ["sparse", "sparse_impact"])
-        var result := await _measure(lab, mode == "sparse_impact")
+        var lab := _make_lab(mode != "baseline", polish or mode in ["sparse", "sparse_impact"])
+        var result := await _measure(lab, mode == "sparse_impact", arc_range, mode == "top_down")
+        if polish:
+            result.paint_vertices = lab.paint.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size()
+            result.paint_surfaces = lab.paint.mesh.get_surface_count()
         environment.cases[mode] = result
         lab.queue_free()
         await process_frame
@@ -105,7 +143,7 @@ func _benchmark(output: String) -> void:
         result_file.store_string(JSON.stringify(environment, "  ") + "\n")
 
 
-func _measure(lab: Node3D, impact: bool) -> Dictionary:
+func _measure(lab: Node3D, impact: bool, arc_range: Vector2, overhead: bool) -> Dictionary:
     var ms := PackedFloat64Array()
     var draws := PackedInt32Array()
     var primitives := PackedInt32Array()
@@ -113,12 +151,12 @@ func _measure(lab: Node3D, impact: bool) -> Dictionary:
     var rss_start := -1
     for i in range(-WARMUP, FRAMES):
         var t := float(posmod(i, FRAMES)) / (FRAMES - 1)
-        var arc := lerpf(208.0, 286.0, t)
+        var arc := lerpf(arc_range.x, arc_range.y, t)
         if i == 0:
             rss_start = _rss_kib()
             if impact:
                 lab.stress_fragments()
-        lab.inspect_at(arc, false)
+        lab.inspect_at(arc, overhead)
         var began := Time.get_ticks_usec()
         await RenderingServer.frame_post_draw
         if i >= 0:

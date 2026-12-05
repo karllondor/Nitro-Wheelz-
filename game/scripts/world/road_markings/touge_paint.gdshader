@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled, cull_back;
 
-uniform sampler2D warning_mask : filter_linear_mipmap, repeat_disable;
+uniform sampler2D warning_mask : filter_linear_mipmap_anisotropic, repeat_disable;
 
 void vertex() {
     POSITION = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);

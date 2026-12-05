@@ -3,19 +3,26 @@ extends RefCounted
 ## and road usage separately from the surface, so theme alone cannot enable it.
 
 const RoadSegment = preload("road_surface_segment.gd")
+const TransverseLane = preload("touge_transverse_lane.gd")
 const PAINT_SHADER = preload("touge_paint.gdshader")
 const WARNING_MASK = preload("slow_warning_mask.png")
 
 enum RedTreatment { MIXED, BANDS, CONTINUOUS }
 enum TextVariant { NONE, SPARSE }
+enum PaintLane { RED_OUTSIDE, WHITE_BLOCKS, WHITE_HATCH }
 
 const WHITE := Color("#d5d2c4")
 const AMBER := Color("#b77944")
-const RED := Color("#743a3a")
-const RED_PAVEMENT := Color("#6e3638")
+const RED := Color("#823938")
+const RED_PAVEMENT := Color("#773537")
 const MAX_RED_RADIUS := 34.0
 const MAX_HATCH_RADIUS := 23.0
 const MIN_TURN_ARC := 7.0
+const RED_WIDTH_M := 1.08
+const RED_PITCH_M := 3.12
+const HATCH_WIDTH_M := 0.27
+const HATCH_PITCH_M := 2.42
+const WARNING_LENGTH_M := 5.4
 const WARNING_SPACING := 150.0
 
 
@@ -50,6 +57,8 @@ static func build(road: RoadSegment, region: StringName, usage: StringName,
     rng.seed = profile.seed ^ hash(road.segment_id) ^ hash(road.layer_id)
     var turns := _turns(road)
     var next_warning := first
+    var lanes := {}
+    var last_red := Vector2(first, first)
     for index in turns.size():
         var turn := turns[index]
         var start := maxf(first, turn.x - 4.0)
@@ -57,27 +66,33 @@ static func build(road: RoadSegment, region: StringName, usage: StringName,
         var inner := int(signf(turn.z))
         var outer_lane := Vector2(0.081, 0.466) if inner > 0 else Vector2(0.534, 0.919)
         var choice := rng.randi_range(0, 1)
+        var red_start := maxf(start, last_red.x if inner > 0 else last_red.y)
+        var red_end := maxf(red_start, end)
         if profile.red_treatment == RedTreatment.CONTINUOUS \
                 or (profile.red_treatment == RedTreatment.MIXED and choice == 1):
-            _strip(batch, road, start, end, outer_lane.x, outer_lane.y, RED_PAVEMENT, exclusions)
+            _strip(batch, road, red_start, end, outer_lane.x, outer_lane.y, RED_PAVEMENT, exclusions)
         else:
-            var station := start
-            while station + 0.72 <= end:
-                _strip(batch, road, station, station + 0.72, outer_lane.x, outer_lane.y, RED, exclusions)
-                station += 2.65
-        _white_warnings(batch, road, turn, inner, exclusions)
+            var lane := _lane(road, -inner, PaintLane.RED_OUTSIDE, lanes)
+            red_end = _strokes(batch, lane, Vector2(red_start, end),
+                RED_WIDTH_M, RED_PITCH_M, 0.0, RED, exclusions)
+        if inner > 0:
+            last_red.x = red_end
+        else:
+            last_red.y = red_end
+        _white_warnings(batch, road, turn, inner, lanes, exclusions)
 
         var direction := 1 if profile.travel_direction >= 0 else -1
-        var text_start := start - 9.0 if direction > 0 else end + 4.0
-        var text_end := text_start + 3.8
+        var text_start := start - 11.0 if direction > 0 else end + 4.0
+        var text_end := text_start + WARNING_LENGTH_M
         var previous_end := first if index == 0 else turns[index - 1].y + 1.0
         var following_start := last if index + 1 == turns.size() else turns[index + 1].x - 4.0
         if profile.text_variant == TextVariant.SPARSE and absf(turn.z) >= 1.0 / MAX_HATCH_RADIUS \
                 and text_start >= maxf(next_warning, previous_end) and text_end <= following_start \
                 and not _overlaps(text_start, text_end, exclusions):
-            var low := 0.18 if direction > 0 else 0.64
-            _patch(batch, road, _quad(text_start, text_end, low, low + 0.18), WHITE,
-                Rect2(text_start, low, text_end - text_start, 0.18), direction)
+            var low := 0.14 if direction > 0 else 0.62
+            var width := 0.24
+            _patch(batch, road, _quad(text_start, text_end, low, low + width), WHITE,
+                Rect2(text_start, low, WARNING_LENGTH_M, width), direction)
             next_warning = text_end + WARNING_SPACING
 
     var mesh := batch.commit()
@@ -124,22 +139,55 @@ static func _turns(road: RoadSegment) -> Array[Vector3]:
 
 
 static func _white_warnings(batch: SurfaceTool, road: RoadSegment, turn: Vector3, side: int,
-        exclusions: Array[Vector2]) -> void:
-    var low := 0.74 if side > 0 else 0.16
-    for i in 3:
-        var start := turn.x + float(i) * 2.1
-        _strip(batch, road, start, start + 0.36, low, low + 0.10, WHITE, exclusions)
-    if absf(turn.z) < 1.0 / MAX_HATCH_RADIUS:
-        return
-    var inner := 0.93 if side > 0 else 0.07
-    var middle := 0.84 if side > 0 else 0.16
-    var station := turn.x + 7.0
-    while station + 1.25 < turn.y - 1.5:
-        if not _overlaps(station, station + 1.25, exclusions):
-            _patch(batch, road, PackedVector2Array([
-                Vector2(station, middle), Vector2(station + 0.34, middle),
-                Vector2(station + 1.25, inner), Vector2(station + 0.91, inner)]), WHITE)
-        station += 2.45
+        lanes: Dictionary, exclusions: Array[Vector2]) -> void:
+    var blocks := _lane(road, side, PaintLane.WHITE_BLOCKS, lanes)
+    _strokes(batch, blocks, Vector2(turn.x, minf(turn.x + 6.2, turn.y)),
+        0.40, 2.0, 0.0, WHITE, exclusions)
+    if absf(turn.z) >= 1.0 / MAX_HATCH_RADIUS:
+        var hatch := _lane(road, side, PaintLane.WHITE_HATCH, lanes)
+        _strokes(batch, hatch, Vector2(turn.x + 7.0, turn.y - 1.5),
+            HATCH_WIDTH_M, HATCH_PITCH_M, deg_to_rad(38.0) * side, WHITE, exclusions)
+
+
+static func _lane(road: RoadSegment, side: int, pattern: PaintLane, lanes: Dictionary) -> TransverseLane:
+    var key := Vector2i(side, pattern)
+    if lanes.has(key):
+        return lanes[key]
+    var bounds := PackedVector2Array()
+    for i in road.arcs.size():
+        var width := road.left[i].distance_to(road.right[i])
+        var left_bounds := Vector2(0.16, 0.26)
+        match pattern:
+            PaintLane.RED_OUTSIDE:
+                left_bounds = Vector2(0.035 + 0.40 / width, 0.492 - 0.24 / width)
+            PaintLane.WHITE_HATCH:
+                left_bounds = Vector2(0.035 + 0.27 / width, minf(0.27, 0.035 + 1.18 / width))
+        if left_bounds.x >= left_bounds.y:
+            return null
+        bounds.append(left_bounds if side < 0 else Vector2(1.0 - left_bounds.y, 1.0 - left_bounds.x))
+    var lane := TransverseLane.new(road, bounds)
+    lanes[key] = lane
+    return lane
+
+
+## Pitch is measured on the curved lane centre in 3D. Keep complete
+## strokes and drop any on an endpoint, reservation, or preceding stroke.
+static func _strokes(batch: SurfaceTool, lane: TransverseLane, route_range: Vector2, width: float,
+        pitch: float, angle: float, color: Color, exclusions: Array[Vector2]) -> float:
+    var last := route_range.x
+    if lane == null or route_range.y <= route_range.x:
+        return last
+    var station := lane.metres_at(route_range.x) + pitch * 0.5
+    var end := lane.metres_at(route_range.y)
+    while station < end:
+        var stroke := lane.stroke_at(station, width, angle)
+        if stroke.is_complete() and stroke.first >= last and stroke.last <= route_range.y \
+                and not _overlaps(stroke.first, stroke.last, exclusions):
+            for patch in stroke.pieces:
+                _emit_polygon(batch, lane.road, patch.span, patch.outline, color, Rect2(), 1)
+            last = stroke.last
+        station += pitch
+    return last
 
 
 static func _merge_exclusions(ranges: Array[Vector2], first: float, last: float) -> Array[Vector2]:
@@ -199,47 +247,32 @@ static func _patch(batch: SurfaceTool, road: RoadSegment, outline: PackedVector2
         var local := PackedVector2Array()
         for point in outline:
             local.append(Vector2((point.x - start) / length, point.y))
-        local = _clip(local, Vector2(-1, 0), 0.0)
-        local = _clip(local, Vector2(1, 0), 1.0)
-        var diagonal := Vector2(1, 1)
-        var limit := 1.0
-        if road.uses_reverse_diagonal(i):
-            diagonal = Vector2(-1, 1)
-            limit = 0.0
-        for side in [-1.0, 1.0]:
-            var polygon := _clip(local, diagonal * side, limit * side)
-            for j in range(1, polygon.size() - 1):
-                var cross := (polygon[j] - polygon[0]).cross(polygon[j + 1] - polygon[0])
-                if absf(cross) < 0.0000001:
-                    continue
-                var a := polygon[j]
-                var b := polygon[j + 1]
-                for uv: Vector2 in [polygon[0], a if cross > 0.0 else b, b if cross > 0.0 else a]:
-                    var sample_uv := Vector2(-1, -1)
-                    if warning.has_area():
-                        var along := inverse_lerp(warning.position.x, warning.end.x, start + uv.x * length)
-                        var across := inverse_lerp(warning.position.y, warning.end.y, uv.y)
-                        sample_uv = Vector2(across, 1.0 - along) if direction > 0 \
-                            else Vector2(1.0 - across, along)
-                        sample_uv = sample_uv.clamp(Vector2.ZERO, Vector2.ONE)
-                    batch.set_uv(sample_uv)
-                    batch.set_color(color)
-                    batch.set_normal(road.normal_at(i, uv.x))
-                    batch.add_vertex(road.surface_point(i, uv))
+        local = TransverseLane.clip(local, Vector2(-1, 0), 0.0)
+        local = TransverseLane.clip(local, Vector2(1, 0), 1.0)
+        for upper in [false, true]:
+            var polygon := TransverseLane.clip_triangle(local, road, i, upper)
+            _emit_polygon(batch, road, i, polygon, color, warning, direction)
 
 
-static func _clip(polygon: PackedVector2Array, normal: Vector2, limit: float) -> PackedVector2Array:
-    var clipped := PackedVector2Array()
-    if polygon.is_empty():
-        return clipped
-    var previous := polygon[-1]
-    var distance := previous.dot(normal) - limit
-    for point in polygon:
-        var next_distance := point.dot(normal) - limit
-        if (distance < 0.0) != (next_distance < 0.0):
-            clipped.append(previous.lerp(point, distance / (distance - next_distance)))
-        if next_distance <= 0.0:
-            clipped.append(point)
-        previous = point
-        distance = next_distance
-    return clipped
+static func _emit_polygon(batch: SurfaceTool, road: RoadSegment, i: int,
+        polygon: PackedVector2Array, color: Color, warning: Rect2, direction: int) -> void:
+    var start := road.arcs[i]
+    var length := road.arcs[i + 1] - start
+    for j in range(1, polygon.size() - 1):
+        var a := polygon[j]
+        var b := polygon[j + 1]
+        var cross := (a - polygon[0]).cross(b - polygon[0])
+        if absf(cross) < 0.0000001:
+            continue
+        for uv: Vector2 in [polygon[0], a if cross > 0.0 else b, b if cross > 0.0 else a]:
+            var sample_uv := Vector2(-1, -1)
+            if warning.has_area():
+                var along := inverse_lerp(warning.position.x, warning.end.x, start + uv.x * length)
+                var across := inverse_lerp(warning.position.y, warning.end.y, uv.y)
+                sample_uv = Vector2(across, 1.0 - along) if direction > 0 \
+                    else Vector2(1.0 - across, along)
+                sample_uv = sample_uv.clamp(Vector2.ZERO, Vector2.ONE)
+            batch.set_uv(sample_uv)
+            batch.set_color(color)
+            batch.set_normal(road.normal_at(i, uv.x))
+            batch.add_vertex(road.surface_point(i, uv))
