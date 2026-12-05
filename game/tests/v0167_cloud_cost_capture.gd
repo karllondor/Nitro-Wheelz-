@@ -51,7 +51,12 @@ func _run() -> void:
     layer.call("set_phase", 12.0)
     manifest = {"revision": OS.get_environment("REVISION"), "quality": race.race_environment.describe(), "cases": {}}
     if OS.get_environment("PROFILE_SKY") == "1":
-        layer.hide()
+        # Current builds update visibility when applying a preset. Disable the
+        # layer itself so both daylight and NIGHT measure only the static sky.
+        if layer.has_method("set_clouds_enabled"):
+            layer.call("set_clouds_enabled", false)
+        else:
+            layer.hide()
         for preset in [TIME.Preset.DAY, TIME.Preset.NIGHT]:
             race._apply_time_of_day(preset)
             sun = race.race_environment._sun

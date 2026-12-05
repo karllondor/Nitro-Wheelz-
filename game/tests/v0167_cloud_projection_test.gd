@@ -32,6 +32,26 @@ func _correlation(a: Array[float], b: Array[float]) -> float:
         vb += (b[i] - mb) ** 2
     return covariance / maxf(sqrt(va * vb), 0.000001)
 
+func _night_sky(image: Image) -> void:
+    var size := image.get_size()
+    var centre := size / 2
+    var moon := image.get_pixelv(centre).get_luminance()
+    var halo := image.get_pixelv(centre + Vector2i(size.y / 8, 0)).get_luminance()
+    var stars := 0
+    # Isolated peaks on an empty, cloudless sky. Exclude the disc and its halo.
+    for y in range(4, size.y / 2, 2):
+        for x in range(4, size.x - 4, 2):
+            var at := Vector2i(x, y)
+            if at.distance_squared_to(centre) < size.y * size.y * 0.04:
+                continue
+            var luma := image.get_pixelv(at).get_luminance()
+            var surround := maxf(image.get_pixel(x - 3, y).get_luminance(), image.get_pixel(x + 3, y).get_luminance())
+            if luma > surround + 0.06:
+                stars += 1
+    print("NIGHT_SKY moon=", moon, " halo=", halo, " isolated_star_samples=", stars)
+    if moon < halo + 0.35 or stars < 4:
+        failures.append("missing light-aligned moon or isolated stars")
+
 func _run() -> void:
     if DisplayServer.get_name() == "headless":
         printerr("Requires a GL rendering display")
@@ -95,8 +115,10 @@ func _run() -> void:
     var overhead_off := await _frame()
     if overhead.get_data() != overhead_off.get_data():
         failures.append("NIGHT overhead culling removed visible pixels")
-    binding.set_animated_clouds_enabled(true)
     camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+    camera.look_at(camera.position + binding._sun.global_basis.z.normalized())
+    _night_sky(await _frame())
+    binding.set_animated_clouds_enabled(true)
     camera.look_at(camera.position + direction)
     await _frame()
     if not weather.visible:
@@ -106,6 +128,10 @@ func _run() -> void:
     weather.set_process(false)
     # WebGL2 panorama readback can return identical data even after a positive
     # control. On Web the framebuffer trace measures actual cubemap draws.
+    # Restoring DAY schedules one legitimate reflection update. WebGL submits
+    # it on a subsequent draw. Start measuring after the preset has settled.
+    for i in 8:
+        await RenderingServer.frame_post_draw
     var radiance: Image
     if not OS.has_feature("web"):
         radiance = RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
