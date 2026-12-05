@@ -1,0 +1,58 @@
+{
+  "id": "a86_kitsune",
+  "name": "KITSUNE",
+  "family": "A86",
+  "source": {
+    "file": "kitsune_source.glb",
+    "sha256": "747b36e6c76b75b28853945e7bac2e60e626217b60ffde1b0c69355a6bbc35ae",
+    "note": "Owner's AI concept body (A86_WORKSHOP_INPUTS). Read only; never committed."
+  },
+  "nose": "-y",
+  "wheelbase_m": 2.4,
+  "paint_rgb": [0.92, 0.92, 0.91],
+  "fitment": {
+    "front": {"design": "wheel_tri03_crimson", "fitment": "225_45r16_8j"},
+    "rear": {"design": "wheel_tri03_crimson", "fitment": "245_40r16_9j"}
+  },
+  "colour_keys": {"white": "paint", "grey": "propagate", "dark": "black_satin", "red": "red_part",
+                  "amber": "amber_lens", "yellow": "amber_lens", "cyan": "propagate", "blue": "propagate"},
+  "smooth_iterations": 6,
+  "body_faces": 23500,
+  "logo_island_m2": 0.004,
+  "under": {"nz_max": -0.6, "z_max": 0.3},
+  "glass": [
+    {"name": "windscreen", "box": [-0.8, 0.8, 0.05, 0.8, 0.85, 1.3], "normal": [[0, 1, 0, 0.12], [0, 0, 1, 0.15]], "cls": ["dark", "grey"], "fill_m2": 0.03},
+    {"name": "side_front", "box": [0.48, 1.02, -0.56, 0.62, 0.84, 1.28], "mirror": true, "normal": [[1, 0, 0, 0.35]], "cls": ["dark", "grey"], "fill_m2": 0.02},
+    {"name": "side_rear", "box": [0.48, 0.8, -1.7, -0.6, 0.84, 1.27], "mirror": true, "normal": [[1, 0, 0, 0.4]], "cls": ["dark", "grey"], "fill_m2": 0.02},
+    {"name": "hatch", "box": [-0.66, 0.66, -1.76, -0.94, 0.94, 1.3], "normal": [[0, 0, 1, 0.35], [0, -1, 0, 0.05]], "cls": ["dark", "grey", "white"], "fill_m2": 0.05}
+  ],
+  "zones": [
+    {"name": "front_marker", "box": [0.37, 0.81, 1.79, 2.06, 0.512, 0.596], "mirror": true, "cls": ["red", "amber", "grey", "white"], "normal": [[0, 1, 0, 0.2]], "key": "amber_lens", "lamp": 4},
+    {"name": "fog", "box": [0.40, 0.585, 1.94, 2.16, 0.375, 0.462], "mirror": true, "normal": [[0, 1, 0, 0.45]], "key": "yellow_lens", "lamp": 2},
+    {"name": "front_indicator", "box": [0.585, 0.78, 1.9, 2.16, 0.375, 0.462], "mirror": true, "normal": [[0, 1, 0, 0.3]], "key": "amber_lens", "lamp": 4},
+    {"name": "rear_indicator", "box": [0.655, 0.82, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "amber_lens", "lamp": 4},
+    {"name": "rear_tail", "box": [0.395, 0.655, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "red_lens", "lamp": 3},
+    {"name": "rear_reverse", "box": [0.29, 0.395, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "clear_lens", "lamp": 5},
+    {"name": "plate", "box": [-0.21, 0.21, -2.16, -1.95, 0.6, 0.76], "normal": [[0, -1, 0, 0.5]], "cls": ["blue", "white", "grey"], "key": "plate_blank"},
+    {"name": "plate_text", "box": [-0.21, 0.21, -2.16, -1.95, 0.6, 0.76], "normal": [[0, -1, 0, 0.5]], "cls": ["dark"], "key": "plate_blank", "fill_only": true},
+    {"name": "exhaust_tip", "box": [-0.63, -0.42, -2.12, -1.9, 0.12, 0.3], "cls": ["white", "grey"], "key": "chrome"},
+    {"name": "exhaust_bore", "box": [-0.63, -0.42, -2.12, -1.9, 0.12, 0.3], "cls": ["dark"], "key": "soot"}
+  ],
+  "popups": {
+    "box": [0.395, 0.70, 1.785, 2.075, 0.595, 0.77],
+    "cls": ["white", "grey"],
+    "open_deg": 78.0,
+    "depth_m": 0.115,
+    "lens_radius_m": 0.05,
+    "note": "Pop-up housings: the AI skin of each closed lid + front panel becomes a separate hinged part (left / right), with a black housing, two round xenon projector lenses on the face that points forward when open, and a dark bucket in the body below it."
+  },
+  "exhaust": {"side": "left", "tip": [-0.525, -2.03, 0.205], "radius_m": 0.06},
+  "lamps": {
+    "preset": "kitsune_popup_xenon",
+    "main_rgb": [0.86, 0.92, 1.0],
+    "fog_rgb": [1.0, 0.78, 0.12],
+    "tail_rgb": [0.85, 0.022, 0.032],
+    "indicator_rgb": [1.0, 0.46, 0.04],
+    "reverse_rgb": [0.95, 0.95, 0.92]
+  }
+}

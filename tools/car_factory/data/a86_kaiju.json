@@ -1,0 +1,58 @@
+{
+  "id": "a86_kaiju",
+  "name": "KAIJU",
+  "family": "A86",
+  "source": {
+    "file": "kaiju_source.glb",
+    "sha256": "00a9de8ff4aad41aa78d8f1edd18c26da5320d10b147c20c36ada9ef285b46a4",
+    "note": "Owner's AI concept body (A86_WORKSHOP_INPUTS). Read only; never committed."
+  },
+  "nose": "-y",
+  "wheelbase_m": 2.4,
+  "paint_rgb": [0.56, 0.575, 0.585],
+  "fitment": {
+    "front": {"design": "wheel_mesh_cyan", "fitment": "235_45r16_8_5j"},
+    "rear": {"design": "wheel_mesh_cyan", "fitment": "265_40r17_9_5j"}
+  },
+  "colour_keys": {"white": "paint", "grey": "paint", "dark": "black_satin", "red": "red_part",
+                  "amber": "amber_lens", "yellow": "yellow_lens", "cyan": "propagate", "blue": "propagate"},
+  "smooth_iterations": 6,
+  "body_faces": 21500,
+  "logo_island_m2": 0.004,
+  "under": {"nz_max": -0.6, "z_max": 0.3},
+  "glass": [
+    {"name": "windscreen", "box": [-0.76, 0.76, 0.18, 0.99, 0.84, 1.3], "normal": [[0, 1, 0, 0.12], [0, 0, 1, 0.15]], "cls": ["dark", "grey", "white"], "fill_m2": 0.05},
+    {"name": "side_front", "box": [0.45, 1.02, -0.57, 0.74, 0.83, 1.3], "mirror": true, "normal": [[1, 0, 0, 0.35]], "cls": ["dark", "grey"], "fill_m2": 0.02},
+    {"name": "side_rear", "box": [0.48, 0.78, -1.61, -0.59, 0.86, 1.3], "mirror": true, "normal": [[1, 0, 0, 0.45]], "cls": ["dark", "grey"], "fill_m2": 0.02},
+    {"name": "hatch", "box": [-0.7, 0.7, -1.8, -0.92, 0.9, 1.33], "normal": [[0, 0, 1, 0.4], [0, -1, 0, 0.05]], "cls": ["dark", "grey"], "fill_m2": 0.05}
+  ],
+  "zones": [
+    {"name": "headlamp", "box": [0.33, 0.81, 1.79, 2.06, 0.478, 0.585], "mirror": true, "cls": ["yellow", "amber", "white", "grey"], "normal": [[0, 1, 0, 0.25]], "key": "yellow_lens", "lamp": 1},
+    {"name": "fog", "box": [0.41, 0.63, 1.88, 2.1, 0.125, 0.315], "mirror": true, "cls": ["yellow", "amber", "white", "grey"], "normal": [[0, 1, 0, 0.2]], "key": "yellow_lens", "lamp": 2},
+    {"name": "badge", "box": [-0.14, 0.14, 1.9, 2.06, 0.49, 0.59], "cls": ["white", "grey"], "key": "black_satin"},
+    {"name": "rear_indicator", "box": [0.675, 0.81, -2.06, -1.84, 0.635, 0.745], "mirror": true, "normal": [[0, -1, 0, 0.2]], "key": "amber_lens", "lamp": 4},
+    {"name": "rear_reverse", "box": [0.265, 0.38, -2.08, -1.94, 0.635, 0.745], "mirror": true, "normal": [[0, -1, 0, 0.4]], "key": "clear_lens", "lamp": 5},
+    {"name": "rear_panel", "box": [0.38, 0.675, -2.08, -1.92, 0.635, 0.745], "mirror": true, "normal": [[0, -1, 0, 0.4]], "key": "black_gloss"},
+    {"name": "plate", "box": [-0.22, 0.22, -2.12, -1.95, 0.6, 0.78], "normal": [[0, -1, 0, 0.5]], "cls": ["white", "grey", "blue"], "key": "black_satin"},
+    {"name": "exhaust_tip", "box": [-0.58, -0.39, -2.2, -2.0, 0.13, 0.32], "cls": ["white", "grey"], "key": "chrome"},
+    {"name": "exhaust_bore", "box": [-0.58, -0.39, -2.2, -2.0, 0.13, 0.32], "cls": ["dark"], "key": "soot"}
+  ],
+  "led_strips": {
+    "note": "Modern dual horizontal red LED strips on the black rear lamp panel (the AI texture has orange lamps; owner wants red).",
+    "x": [0.395, 0.665],
+    "z": [0.711, 0.683],
+    "height_m": 0.011,
+    "proud_m": 0.004,
+    "key": "led_red",
+    "lamp": 3
+  },
+  "exhaust": {"side": "left", "tip": [-0.485, -2.13, 0.225], "radius_m": 0.06},
+  "lamps": {
+    "preset": "kaiju_fixed_yellow_led",
+    "main_rgb": [1.0, 0.80, 0.22],
+    "fog_rgb": [1.0, 0.74, 0.1],
+    "tail_rgb": [1.0, 0.02, 0.035],
+    "indicator_rgb": [1.0, 0.46, 0.04],
+    "reverse_rgb": [0.95, 0.95, 0.92]
+  }
+}
