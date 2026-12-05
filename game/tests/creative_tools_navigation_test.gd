@@ -36,6 +36,11 @@ func _click_button(target: Button, description: String) -> bool:
             break
         ancestor = ancestor.get_parent()
     var point := target.get_global_rect().get_center()
+    var move := InputEventMouseMotion.new()
+    move.position = point
+    move.global_position = point
+    root.push_input(move, true)
+    await process_frame
     for down in [true, false]:
         var event := InputEventMouseButton.new()
         event.button_index = MOUSE_BUTTON_LEFT
@@ -85,13 +90,29 @@ func _run() -> void:
     change_scene_to_file("res://scenes/boot.tscn")
     if not await _scene("res://scenes/boot.tscn"):
         return
+    if not await _click("PROFILE") or current_scene.page_name != "profile":
+        _fail("The round Profile shortcut must open the player card")
+        return
+    await _action("ui_cancel")
+    if current_scene.page_name != "main" or not await _click("DEVELOPER") or current_scene.page_name != "dev":
+        _fail("Profile Back and the round Developer shortcut must keep their Home routes")
+        return
+    await _action("ui_cancel")
+    if current_scene.page_name != "main":
+        _fail("Back must return from Developer to Home")
+        return
     if not await _click("TRACK BUILDER") or not await _click("Editor nodes"):
         return
     if not await _scene("res://scenes/track_editor.tscn"):
         return
     var add: Button = current_scene.workspace.get_node("ADD NODE")
     add.grab_focus()
-    await _action("ui_down")
+    for down in [true, false]:
+        var event := InputEventJoypadButton.new()
+        event.button_index = JOY_BUTTON_DPAD_DOWN
+        event.pressed = down
+        root.push_input(event, true)
+        await process_frame
     var focused := root.gui_get_focus_owner()
     if focused == null or focused == add or not current_scene.workspace.is_ancestor_of(focused):
         _fail("Directional focus did not move between Node Editor tools")
@@ -127,6 +148,23 @@ func _run() -> void:
     if current_scene.last_saved_path != saved:
         _fail("Test Drive did not return to the same player track")
         return
+    var saved_hash := FileAccess.get_sha256(saved)
+    if not await _click("ADD NODE") or not await _click("BACK"):
+        return
+    if current_scene.get_node_or_null("Track file dialog") == null:
+        _fail("Back from a dirty workspace must ask before discarding")
+        return
+    var system_back := root.get_node("AndroidBack")
+    system_back.forget_last_back()
+    if system_back.handle_back() != "modal" or system_back.handle_back() != "ignored":
+        _fail("System Back must cancel the discard prompt and ignore the duplicate event")
+        return
+    await _frames()
+    if current_scene.get_node_or_null("Track file dialog") != null or FileAccess.get_sha256(saved) != saved_hash:
+        _fail("Canceling Back must preserve the existing track and dismiss the confirmation")
+        return
+    if not await _click("UNDO"):
+        return
     if not await _click("BACK") or not await _scene("res://scenes/boot.tscn"):
         return
     if current_scene.page_name != "build":
@@ -136,6 +174,23 @@ func _run() -> void:
         return
     if not await _scene("res://scenes/terrain_builder.tscn"):
         return
+    var help := current_scene.find_child("HELP", true, false) as Button
+    var point := root.get_final_transform() * help.get_global_rect().get_center()
+    for down in [true, false]:
+        var event := InputEventScreenTouch.new()
+        event.position = point
+        event.pressed = down
+        Input.parse_input_event(event)
+        Input.flush_buffered_events()
+        await _frames()
+    if current_scene.get_node_or_null("Editor list dialog") == null:
+        _fail("Tapping the circled Help button must open Terrain Builder help")
+        return
+    system_back.forget_last_back()
+    if system_back.handle_back() != "modal":
+        _fail("System Back must close Help before leaving the builder")
+        return
+    await _frames()
     if not await _click("DRAW ROAD") or current_scene.stage != "build":
         _fail("Terrain setup did not enter the road workspace")
         return
@@ -159,5 +214,5 @@ func _run() -> void:
         return
     if not await _click("Tuning test drive") or not await _scene("res://scenes/race.tscn"):
         return
-    print("PASS: normal Main Menu > Builder > Node Save As, Open, Drive and Edit Track return; Terrain setup and Back; Garage > Livery > Tuning > Test Drive via native input")
+    print("PASS: Home shortcuts, controller focus, editor navigation, touch Help and system Back, dirty-track protection, Garage Livery and Tuning Test Drive")
     quit()

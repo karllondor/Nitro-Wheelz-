@@ -1,0 +1,276 @@
+360x800 before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT node (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+360x800 after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+360x800 before-creative
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+360x800 proposal
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+390x844 before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT node (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+390x844 after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+390x844 before-creative
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+390x844 proposal
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+960x540 after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 before-creative
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 proposal
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720 before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1280x720 after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720 before-creative
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720 proposal
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1920x1080 after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 before-creative
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 proposal
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+360x800 after · final Node Editor and Tile Builder
+SHOT node (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+390x844 after · final Node Editor and Tile Builder
+SHOT node (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720 after · final Node Editor and Tile Builder
+SHOT node (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 after · final Node Editor and Tile Builder
+SHOT node (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+Owner Results correction c150912e3c43a9e22d55ba452f84623b057e5493
+
+360x800
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+390x844
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+360x800-replay
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720-replay
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT results (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
