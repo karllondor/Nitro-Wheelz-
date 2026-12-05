@@ -1,0 +1,129 @@
+extends SceneTree
+## GL readback. Match points on a flat white receiver to the same cloud
+## footprints viewed against black sky. Test both wind phases and a seek.
+const ENV = preload("res://scripts/lighting/race_environment.gd")
+const TOD = preload("res://scripts/lighting/time_of_day.gd")
+var failures := PackedStringArray()
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func _frame() -> Image:
+    for i in 3:
+        await RenderingServer.frame_post_draw
+    return root.get_texture().get_image()
+
+func _sample(im: Image, camera: Camera3D, at: Vector3) -> float:
+    var pixel := Vector2i(camera.unproject_position(at) * Vector2(im.get_size()) / root.get_visible_rect().size)
+    return im.get_pixelv(pixel).r
+
+func _correlation(a: Array[float], b: Array[float]) -> float:
+    var ma := 0.0
+    var mb := 0.0
+    for i in a.size():
+        ma += a[i] / a.size()
+        mb += b[i] / b.size()
+    var covariance := 0.0
+    var va := 0.0
+    var vb := 0.0
+    for i in a.size():
+        covariance += (a[i] - ma) * (b[i] - mb)
+        va += (a[i] - ma) ** 2
+        vb += (b[i] - mb) ** 2
+    return covariance / maxf(sqrt(va * vb), 0.000001)
+
+func _run() -> void:
+    if DisplayServer.get_name() == "headless":
+        printerr("Requires a GL rendering display")
+        quit(1)
+        return
+    var track := Node3D.new()
+    root.add_child(track)
+    var world := WorldEnvironment.new()
+    world.environment = Environment.new()
+    track.add_child(world)
+    track.add_child(DirectionalLight3D.new())
+    var binding := ENV.new()
+    binding.bind(track)
+    binding.apply(TOD.Preset.DAY, false)
+    binding.bind(track)
+    binding.apply(TOD.Preset.DAY, false)
+    var weather := binding._atmosphere
+    if track.find_children("Race atmosphere*", "MeshInstance3D", false, false).size() != 1:
+        failures.append("rebind duplicated the cloud pass")
+    weather.set_process(false)
+    var sky := world.environment.sky
+    var direction := binding._sun.global_basis.z.normalized()
+    var camera := Camera3D.new()
+    root.add_child(camera)
+    camera.current = true
+    camera.position = Vector3.UP
+    camera.look_at(camera.position + direction)
+    await _frame()
+    var radiance := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
+    weather.set_phase(60)
+    await _frame()
+    var later := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
+    if radiance == null or later == null or radiance.get_data() != later.get_data() or sky.process_mode != Sky.PROCESS_MODE_QUALITY:
+        failures.append("lighting panorama changed with wind")
+    # Isolate opacity from art/exposure. The same production shader renders both reads.
+    world.environment.background_mode = Environment.BG_COLOR
+    world.environment.background_color = Color.BLACK
+    var mat := weather.material_override as ShaderMaterial
+    mat.set_shader_parameter("cloud_base", Color.WHITE)
+    mat.set_shader_parameter("cloud_top", Color.WHITE)
+    mat.set_shader_parameter("shadow_strength", 0.8)
+    mat.set_shader_parameter("opacity", 1.0)
+    var mesh := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(800, 800)
+    mesh.mesh = plane
+    var white := StandardMaterial3D.new()
+    white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mesh.material_override = white
+    track.add_child(mesh)
+    var first: Image
+    var first_shadows: Array[float] = []
+    for seconds in [0.0, 60.0, 0.0]:
+        weather.set_phase(seconds)
+        camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+        camera.size = 400
+        camera.position = Vector3.UP * 40
+        camera.look_at(Vector3.ZERO, Vector3.FORWARD)
+        var ground := await _frame()
+        var shadows: Array[float] = []
+        var positions: Array[Vector3] = []
+        for x in range(-140, 141, 14):
+            for z in range(-140, 141, 14):
+                var q := Vector3(x, 0, z)
+                shadows.append(1.0 - _sample(ground, camera, q))
+                positions.append(q + direction * (650.0 / direction.y))
+        camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+        camera.position = Vector3.UP
+        camera.look_at(camera.position + direction)
+        var clouds := await _frame()
+        var densities: Array[float] = []
+        for point in positions:
+            var ray := camera.position.direction_to(point)
+            var transmission := 1.0 - 0.58 * exp(-6 * ray.distance_to(direction))
+            densities.append(_sample(clouds, camera, point) / transmission)
+        var correlation := _correlation(shadows, densities)
+        print("CLOUD phase=", seconds, " sample_count=", shadows.size(), " correlation=", correlation)
+        if correlation < 0.94:
+            failures.append("view and ground field diverge at %.1f s" % seconds)
+        if first == null:
+            first = clouds
+            first_shadows = shadows
+        elif seconds == 0 and first.get_data() != clouds.get_data():
+            failures.append("returning to phase zero changed the image")
+        elif seconds == 60 and _correlation(first_shadows, shadows) > 0.90:
+            failures.append("shadow field failed to advect in 60 s")
+    if not failures.is_empty():
+        printerr("FAIL: ", ", ".join(failures))
+    else:
+        print("PASS: world-space cloud projection, wind, phase restore, static radiance and rebind")
+    track.free()
+    camera.free()
+    binding = null
+    await process_frame
+    quit(int(not failures.is_empty()))
