@@ -1,5 +1,7 @@
 # v0.1.67 Task 03 · Owner UI polish
 
+[Task 03B final Home and editor corrections, updated screenshots and checks](v0167-task03b-owner-corrections.md)
+
 Configured request GPT-6.2 Sol / High. The exact deployed variant and effort were unavailable for independent verification. Runtime validation used pinned Godot 4.7.2 stable `ed1daf0bf` and GL Compatibility on Cloud Linux, with X11 and Mesa llvmpipe for rendered evidence.
 
 | Revision | SHA or ref |
