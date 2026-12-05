@@ -14,6 +14,8 @@ static func unavailable_reason() -> String:
 		return "GL Compatibility required"
 	if OS.get_name() == "Linux" and Engine.get_architecture_name() == "x86_64":
 		return ""
+	if OS.get_name() == "Windows" and Engine.get_architecture_name() == "x86_64" and RenderingServer.get_current_rendering_driver_name() == "opengl3_angle":
+		return ""
 	if ProjectSettings.get_setting("tatra_lab/qualification_build", false):
 		return ""
 	return "Platform qualification pending"

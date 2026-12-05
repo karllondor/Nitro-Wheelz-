@@ -14,20 +14,21 @@ func run() -> void:
 	root.add_child(lab)
 	await process_frame
 	var present := ClassDB.class_exists("Terrain3D")
-	if lab.experimental.disabled == present or lab.experimental.text != "TATRA 2 3D":
+	var available: bool = lab.ADAPTER.unavailable_reason().is_empty()
+	if lab.experimental.disabled == available or lab.experimental.text != "TATRA 2 3D":
 		quit(1)
 		return
-	if not present:
+	if not available:
 		lab.start(true)
 		if lab.race != null or lab.status.text.is_empty():
 			quit(1)
 			return
-	var choice: Button = lab.experimental if present else lab.original
+	var choice: Button = lab.experimental if available else lab.original
 	choice.grab_focus()
 	key_accept(true)
 	key_accept(false)
 	await process_frame
-	if lab.race == null or (lab.native != null) != present:
+	if lab.race == null or (lab.native != null) != available:
 		quit(1)
 		return
 	lab.get_node("Return/Lab").grab_focus()

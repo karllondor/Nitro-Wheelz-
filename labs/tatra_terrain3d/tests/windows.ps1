@@ -22,8 +22,9 @@ foreach ($lane in 'original', 'native') {
     $project = "$work/$lane"
     $bin = "$work/bin-$lane"
     New-Item -ItemType Directory $bin | Out-Null
-    $stage = if ($lane -eq 'original') { '--original-only' } else { '--qualify' }
-    python labs/tatra_terrain3d/stage.py $project $stage
+    $stage = @()
+    if ($lane -eq 'original') { $stage += '--original-only' }
+    python labs/tatra_terrain3d/stage.py $project @stage
     if ($LASTEXITCODE -ne 0) { throw 'Staging failed' }
     & $godot --headless --path $project --editor --import | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Import failed' }
@@ -40,8 +41,10 @@ foreach ($lane in 'original', 'native') {
     $log = "$env:TATRA_EVIDENCE/$lane.log"
     $app = Start-Process "$bin/tatra.exe" -WorkingDirectory $bin -ArgumentList "--verbose --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3_angle --resolution 640x360 --log-file `"$log`" -- $mode --benchmark" -PassThru
     $deadline = (Get-Date).AddMinutes(4)
-    while (!$app.WaitForExit(2000) -and (Get-Date) -lt $deadline) {
+    $peak = 0L
+    while (!$app.WaitForExit(500) -and (Get-Date) -lt $deadline) {
         $app.Refresh()
+        if (!$app.HasExited) { $peak = [Math]::Max($peak, $app.PeakWorkingSet64) }
         if ($app.MainWindowTitle -like '*Unable to initialize*') { break }
     }
     if (!$app.HasExited) {
@@ -53,6 +56,7 @@ foreach ($lane in 'original', 'native') {
     if ($app.ExitCode -ne 0 -or !(Test-Path "$env:TATRA_EVIDENCE/$lane.json")) {
         $failures += "$lane rendered benchmark failed"
     } else {
+        Write-Output "$lane sampled peak working set bytes = $peak"
         Get-Content "$env:TATRA_EVIDENCE/$lane.json" -Raw
     }
 }

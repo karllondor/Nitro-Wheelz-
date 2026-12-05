@@ -14,6 +14,8 @@ godot --path /tmp/nw-tatra
 
 Select **TATRY MOUNTAIN · ORIGINAL** or **TATRA 2 3D**. Drive with W/S and A/D, handbrake with Space, cycle cameras with C. The production controller and touch bindings are available. Use **LAB** at the top to return to the selector. Each selection starts at the same pose. The staged project retains the game's portrait mobile and landscape desktop settings.
 
+On Windows x64, run the same staging and import steps in a new directory, then launch with `godot --path PROJECT --rendering-driver opengl3_angle`. The exported executable accepts the same driver argument. ANGLE/D3D11 passed the hosted Windows lab gate. The native Windows OpenGL driver remains unqualified.
+
 `--archive PATH` uses a local copy of the upstream ZIP and checks the same SHA-256. `--original-only` stages a control project entirely without the addon. The original button remains playable when the library is absent. For engineering trials on other platforms, stage a separate build with `--qualify`. Export from its generated presets. Web uses the release, single-threaded dynamic-link template. The Android preset produces an unsigned ARM64 package for local inspection. Use a separate browser origin for the lab.
 
 ## Fixture and adapter

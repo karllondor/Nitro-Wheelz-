@@ -51,6 +51,8 @@ trial() {
     adb shell monkey -p "$pkg" 1 >/dev/null
     local started=$SECONDS
     until adb logcat -d -s godot | grep 'TATRA_RESULT ' > "$evidence/$lane.txt"; do
+        # dumpsys reports app PSS in KiB. Keep samples separate from desktop RSS.
+        adb shell dumpsys meminfo "$pkg" | awk '/TOTAL PSS:/ {print $3}' >> "$evidence/$lane-pss-kib.txt"
         if (( SECONDS - started > 480 )); then
             adb logcat -d -s godot AndroidRuntime DEBUG | tail -120
             return 1
@@ -58,6 +60,7 @@ trial() {
         sleep 5
     done
     cat "$evidence/$lane.txt"
+    awk 'NF {if ($1 > peak) peak=$1} END {if (peak) print "Sampled peak PSS KiB:", peak}' "$evidence/$lane-pss-kib.txt"
     adb uninstall "$pkg"
 }
 
