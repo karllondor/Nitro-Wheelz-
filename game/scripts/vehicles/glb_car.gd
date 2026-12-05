@@ -69,16 +69,18 @@ var showroom: bool = false
 var loaded_glb: String = ""
 
 ## Issue #109: may a showroom car load its garage (HQ) body? Follows the existing render quality setting
-## (SETTINGS / DEVELOPER > RENDER QUALITY): every profile that resolves to MEDIUM or better does (desktop AUTO = HIGH,
-## Android app AUTO = MEDIUM); LOW (and AUTO in a phone browser, which resolves to LOW) keeps the race body.
-## Legacy shadow options and LAB trials count as AUTO. The race always uses the race body.
+## (SETTINGS / DEVELOPER > RENDER QUALITY): profiles that resolve to HIGH or ULTRA do (desktop AUTO = HIGH); MEDIUM
+## and LOW keep the race body, so the Android app (AUTO = MEDIUM, the owner-approved phone default) and phone
+## browsers show the race body in the garage unless the player picks HIGH / ULTRA. Measured on desktop GL
+## (game/tests/a86_garage_probe.gd): an HQ body costs ~+100 MB of texture memory and ~3 s to load the first time,
+## the race body ~+40 MB and ~0.8 s. Legacy shadow options and LAB trials count as AUTO. The race always uses the race body.
 static func showroom_hq_allowed(where: String = "") -> bool:
     var option: int = DEV_SETTINGS.render_quality()
     var profile: int = RENDER_QUALITY.Profile.AUTO
     if option >= DEV_SETTINGS.RENDER_PROFILE_BASE and option < DEV_SETTINGS.RENDER_LAB_BASE:
         profile = option - DEV_SETTINGS.RENDER_PROFILE_BASE
     var resolved: int = RENDER_QUALITY.auto_profile(where) if profile == RENDER_QUALITY.Profile.AUTO else profile
-    return resolved >= RENDER_QUALITY.Profile.MEDIUM
+    return resolved >= RENDER_QUALITY.Profile.HIGH
 ## Per-axle tyre radius (stagger) and the requested v2 fitment per axle.
 var wheel_radius_front: float = 0.29
 var wheel_radius_rear: float = 0.29
@@ -121,7 +123,9 @@ func _ready() -> void:
     if showroom and hq_path != "" and showroom_hq_allowed() and ResourceLoader.exists(hq_path):
         glb_path = hq_path
     loaded_glb = glb_path
-    body = _scene(glb_path).instantiate() as Node3D
+    # HQ bodies are not kept in the static scene cache: their 4096 px textures are freed with the car
+    # (switching cars in the garage otherwise kept every HQ body's textures for the rest of the session).
+    body = (_scene(glb_path) if glb_path != hq_path else load(glb_path) as PackedScene).instantiate() as Node3D
     body.name = "Factory body"
     add_child(body)
     _convert_materials(body)

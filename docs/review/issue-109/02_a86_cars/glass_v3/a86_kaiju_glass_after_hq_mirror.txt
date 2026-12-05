@@ -1,0 +1,1 @@
+KAIJU  HQ wheels  pop-ups closed | body 135745 + pop-ups 0 + wheels 131696 + calipers 3056 = 270497 tris | ortho 5.4 m | GLASS AS MIRROR + strip lights (inspection)

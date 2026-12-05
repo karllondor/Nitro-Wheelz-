@@ -73,7 +73,8 @@
       "fill_m2": 0.08,
       "fill_frac": 0.6,
       "hull": true,
-      "hull_shrink_m": 0.005
+      "hull_shrink_m": 0.005,
+      "pane": true
     },
     {
       "name": "side_front",
@@ -98,7 +99,8 @@
         "dark",
         "grey"
       ],
-      "fill_m2": 0.02
+      "fill_m2": 0.02,
+      "pane": true
     },
     {
       "name": "side_rear",
@@ -126,7 +128,8 @@
       "fill_m2": 0.08,
       "fill_frac": 0.5,
       "hull": true,
-      "hull_shrink_m": 0.005
+      "hull_shrink_m": 0.005,
+      "pane": true
     },
     {
       "name": "hatch",
@@ -160,7 +163,8 @@
       "fill_frac": 0.5,
       "hull": true,
       "max_abs_nx": 0.5,
-      "hull_shrink_m": 0.005
+      "hull_shrink_m": 0.005,
+      "pane": true
     }
   ],
   "zones": [

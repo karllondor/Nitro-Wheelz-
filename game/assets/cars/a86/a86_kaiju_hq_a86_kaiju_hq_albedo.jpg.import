@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7tp42mf0p31y"
-path="res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.ctex"
+uid="uid://0w2gyob8pss"
+path.s3tc="res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.s3tc.ctex"
+path.etc2="res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "018d8433d6eee96f9d13cf7edf05e0a6"
+"md5": "f6d9f881ac6ae6903ea670d5eb7235e9"
 }
 
 [deps]
 
 source_file="res://assets/cars/a86/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg"
-dest_files=["res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.ctex"]
+dest_files=["res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.s3tc.ctex", "res://.godot/imported/a86_kaiju_hq_a86_kaiju_hq_albedo.jpg-0f92e689ffb93cd7dee7f0292232cd80.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

@@ -42,7 +42,7 @@
     "rake_deg": -0.178,
     "rear": 0.0179
   },
-  "build_seconds": 272.1,
+  "build_seconds": 268.9,
   "dimensions": {
     "front_overhang_m": 1.006,
     "height_m": 1.359,
@@ -51,7 +51,7 @@
     "length_m": 4.36,
     "lowest_body_point_m": 0.02,
     "rear_overhang_m": 0.954,
-    "roof_height_m": 1.353,
+    "roof_height_m": 1.357,
     "track_front_m": 1.699,
     "track_rear_m": 1.678,
     "wheelbase_m": 2.4,
@@ -59,37 +59,37 @@
     "width_overall_m": 1.987
   },
   "faces_per_logical_key": {},
-  "flat_colour_faces": 237537,
+  "flat_colour_faces": 262781,
   "glass": {
     "hatch": {
-      "area_m2": 0.9457,
-      "faces": 8405,
-      "rms_off_quadric_mm": 4.83
+      "area_m2": 1.0768,
+      "faces": 12706,
+      "rms_off_quadric_mm": 5.85
     },
     "side_front_L": {
-      "area_m2": 0.3802,
-      "faces": 5863,
-      "rms_off_quadric_mm": 8.79
+      "area_m2": 0.4734,
+      "faces": 9259,
+      "rms_off_quadric_mm": 11.08
     },
     "side_front_R": {
-      "area_m2": 0.384,
-      "faces": 5898,
-      "rms_off_quadric_mm": 10.56
+      "area_m2": 0.4894,
+      "faces": 9200,
+      "rms_off_quadric_mm": 10.82
     },
     "side_rear_L": {
-      "area_m2": 0.3233,
-      "faces": 6506,
-      "rms_off_quadric_mm": 8.6
+      "area_m2": 0.3919,
+      "faces": 9496,
+      "rms_off_quadric_mm": 9.52
     },
     "side_rear_R": {
-      "area_m2": 0.3237,
-      "faces": 6034,
-      "rms_off_quadric_mm": 8.36
+      "area_m2": 0.3972,
+      "faces": 9098,
+      "rms_off_quadric_mm": 9.14
     },
     "windscreen": {
-      "area_m2": 0.8462,
-      "faces": 11842,
-      "rms_off_quadric_mm": 14.02
+      "area_m2": 1.0622,
+      "faces": 24345,
+      "rms_off_quadric_mm": 13.21
     }
   },
   "glb": "game/assets/cars/a86/a86_kitsune.glb",
@@ -123,32 +123,32 @@
       "glb": "game/assets/cars/a86/a86_kitsune_hq.glb",
       "texture_px": 4096,
       "triangles": {
-        "A86_Body": 141980,
+        "A86_Body": 134043,
         "Popup_L_housing": 132,
-        "Popup_L_skin": 824,
+        "Popup_L_skin": 958,
         "Popup_R_housing": 132,
-        "Popup_R_skin": 816
+        "Popup_R_skin": 913
       },
       "triangles_body_per_material": {
         "NW_Atlas": 756,
-        "NW_Body.001": 130753,
-        "NW_Glass": 12375
+        "NW_Body.001": 127518,
+        "NW_Glass": 7904
       }
     },
     "race": {
       "glb": "game/assets/cars/a86/a86_kitsune.glb",
       "texture_px": 2048,
       "triangles": {
-        "A86_Body": 28201,
+        "A86_Body": 25692,
         "Popup_L_housing": 132,
-        "Popup_L_skin": 195,
+        "Popup_L_skin": 214,
         "Popup_R_housing": 132,
-        "Popup_R_skin": 199
+        "Popup_R_skin": 224
       },
       "triangles_body_per_material": {
         "NW_Atlas": 756,
-        "NW_Body": 24230,
-        "NW_Glass": 3873
+        "NW_Body": 23194,
+        "NW_Glass": 2444
       }
     }
   },
@@ -156,30 +156,30 @@
   "orientation": "Blender +Y nose / +Z up / +X right (glTF -> Godot -Z nose)",
   "popup_open_lamp_centres": {
     "L": [
-      -0.5453,
-      1.9662,
-      0.7645
+      -0.5452,
+      1.9655,
+      0.7641
     ],
     "R": [
-      0.5453,
-      1.9412,
-      0.7638
+      0.5443,
+      1.946,
+      0.7623
     ]
   },
   "source": "kitsune_source.glb",
   "source_sha256": "747b36e6c76b75b28853945e7bac2e60e626217b60ffde1b0c69355a6bbc35ae",
   "source_triangles": 499578,
   "triangles": {
-    "A86_Body": 28201,
+    "A86_Body": 25692,
     "Popup_L_housing": 132,
-    "Popup_L_skin": 195,
+    "Popup_L_skin": 214,
     "Popup_R_housing": 132,
-    "Popup_R_skin": 199
+    "Popup_R_skin": 224
   },
   "triangles_body_per_material": {
     "NW_Atlas": 756,
-    "NW_Body": 24230,
-    "NW_Glass": 3873
+    "NW_Body": 23194,
+    "NW_Glass": 2444
   },
   "uniform_scale": 3.923329,
   "wheels": {

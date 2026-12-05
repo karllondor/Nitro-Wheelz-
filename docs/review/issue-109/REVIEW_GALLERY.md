@@ -6,8 +6,8 @@ Technical report: **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)** · full suite: 
 | Stage | Status |
 |---|---|
 | 1 · Wheel Factory 2.0 | DONE (`e90024a`) |
-| 2 · KITSUNE & KAIJU | IN PROGRESS: v2 bodies built, integrated and tested; **awaiting owner visual acceptance** |
-| 3 · Engine Synth 2.0 + startup | **IN PROGRESS**: baseline "before" WAVs recorded ([status + WAVs](03_engine_synth/README.md)); synth 2.0 and startup not done yet |
+| 2 · KITSUNE & KAIJU | **QA APK candidate v0.1.67 (code 67)**: audit fixes (HQ garage bodies, glass v3, multiplayer reverse lamps); owner phone test pending |
+| 3 · Engine Synth 2.0 + startup | **IN PROGRESS**: baseline "before" WAVs recorded ([status + WAVs](03_engine_synth/README.md)); synth 2.0 and startup not done yet (next checkpoint, not in this APK) |
 
 All images are real renders and captures from the committed assets. None are mock-ups.
 Blender = Cycles. Godot = the game's own `CARS.make()` car nodes, `car_lamps.gd` and
@@ -39,6 +39,21 @@ Assets: [game/assets/cars/wheels/v2/](../../../game/assets/cars/wheels/v2/).
 ---
 
 ## 2 · A86 KITSUNE & KAIJU (v2: baked AI texture on a simplified mesh)
+
+### 2.0 Audit fixes for the v0.1.67 QA APK (newest first)
+- **Glass v3:** one smooth pane per window, cut along a rounded outline with an even black seal. This
+  removed the white streaks, wavy panes and ragged glass–pillar edges.
+  [Before / after, mirror check, in-game](02_a86_cars/glass_v3/README.md)
+  ![glass in game](02_a86_cars/glass_v3/godot_glass_before_after.jpg)
+- **Garage HQ bodies wired:** `model.glb_showroom` was missing, so the garage showed the race body.
+  The garage now follows the render quality setting: HIGH / ULTRA load HQ, and the Android default
+  MEDIUM keeps the race body. [Loaded body and texture memory](02_a86_cars/garage_probe/README.md)
+- **Multiplayer:** the other player's car now shows reverse lamps and rolls backwards (signed speed).
+- **Triangles after glass v3:** race view KITSUNE 38 776 / KAIJU 38 255 (budget 42 000); garage
+  body 136 178 / 135 745. The table below shows the earlier build.
+- **Up to date:** sections 2.4 (Godot) and 2.0 show the current models. Sections 2.1–2.3
+  (Blender close-ups, nine views, wireframes) are renders from **before glass v3**. Apart from the
+  windows, the body is unchanged.
 
 Method: [docs/car_factory/a86/README.md](../../car_factory/a86/README.md).
 Build reports: [KITSUNE](../../car_factory/a86/a86_kitsune_build.json) · [KAIJU](../../car_factory/a86/a86_kaiju_build.json) (+ `.log`).
@@ -113,8 +128,9 @@ Kept for the record only. This is what the v2 rebuild replaced:
 
 ## 3 · Live Engine Synth 2.0 + engine startup
 
-**Not started at this checkpoint.** There are no WAVs, no before/after and no startup demo yet.
-Plan and output folders: [03_engine_synth/README.md](03_engine_synth/README.md).
+Baseline "before" WAVs only. Synth 2.0, the startup sequence and "after" WAVs come in the next
+checkpoint. The v0.1.67 APK keeps the current, stable sound.
+Status and WAVs: [03_engine_synth/README.md](03_engine_synth/README.md).
 
 Videos: none were recorded. The evidence is the stills above plus the reproducible capture
 scripts (`game/tests/capture_a86.gd`, `tools/car_factory/blender/render_a86.py`).

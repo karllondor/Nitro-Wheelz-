@@ -24,7 +24,16 @@ the AI model's look:
    the AI's trims the arch lip;
 3. per-face classification (colour, zones, glass windows with hole fill, pop-up lids, logo /
    text islands) — used for geometry decisions only (glass, lids, paint region);
-4. light Taubin smoothing (2), windows projected on a fitted quadric;
+   **Glass v3 (`"pane": true`, issue #109 audit):** a window is GEOMETRY, not colour. Reflections painted
+   into the AI texture had left white "paint" strips and islands inside the openings (a band across the
+   windscreen, ragged white bits along every frame, black outline rings around painted wiper arcs). Now:
+   seed = the large dark components of the window; one quadric fitted to them; the pane outline = the
+   seed's convex hull in the quadric frame, inset 4 mm with 30 mm rounded corners; the full-resolution
+   mesh is **iso-cut exactly along that outline** (and along a second outline 16 mm further out for the
+   black rubber seal), so pane and seal edges are smooth curves instead of the AI triangles' sawtooth.
+   Pane = every face inside the outline that lies on the quadric (25 mm at the edge, up to 60 mm deep
+   inside the pane, where the AI surface bulges), whatever its colour or rippled normal;
+4. light Taubin smoothing (2); every pane vertex, rim included, projected on its quadric (one smooth pane);
 5. ride height per axle: the AI hub becomes the spec tyre radius above the ground (rake);
 6. two bodies by collapse decimation of the full-resolution mesh: **race** (`<id>.glb`,
    2048 px texture, inside the race budget with four LOD0 wheels) and **garage** (`<id>_hq.glb`,

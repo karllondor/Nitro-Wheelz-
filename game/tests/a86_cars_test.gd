@@ -123,6 +123,9 @@ func _checks() -> String:
         var preview: Variant = garage.get("car")
         if not (preview is NitroGlbCar) or (preview as NitroGlbCar).variant != id:
             return "Garage did not spawn "+id
+        var want_glb := str(CARS.profile(id)["model"]["glb_showroom"]) if NitroGlbCar.showroom_hq_allowed() else str(CARS.profile(id)["model"]["glb"])
+        if (preview as NitroGlbCar).loaded_glb != want_glb:
+            return "Garage %s loaded %s, want %s (render quality rule)" % [id,(preview as NitroGlbCar).loaded_glb,want_glb]
         var before: Color = (preview as NitroGlbCar).paint_material.get_shader_parameter("paint")
         garage.call("_next_paint")
         await process_frame
@@ -289,8 +292,8 @@ func _showroom_checks(id: String, prof: Dictionary, race_tris: int) -> String:
     if hq_path == "" or not ResourceLoader.exists(hq_path):
         return id+": profile model.glb_showroom missing or not imported ("+hq_path+")"
     if DEV.render_quality() == DEV.RENDER_PROFILE_BASE:   # AUTO (fresh profile): the platform rule
-        if not NitroGlbCar.showroom_hq_allowed("desktop") or not NitroGlbCar.showroom_hq_allowed("mobile") or NitroGlbCar.showroom_hq_allowed("web_mobile"):
-            return id+": HQ garage rule must be desktop yes / Android app yes / phone browser (LOW) no"
+        if not NitroGlbCar.showroom_hq_allowed("desktop") or NitroGlbCar.showroom_hq_allowed("mobile") or NitroGlbCar.showroom_hq_allowed("web_mobile"):
+            return id+": HQ garage rule at AUTO must be desktop (HIGH) yes / Android app (MEDIUM) no / phone browser (LOW) no"
     var car: NitroGlbCar = CARS.make(id)
     car.showroom = true
     root.add_child(car)
@@ -302,7 +305,11 @@ func _showroom_checks(id: String, prof: Dictionary, race_tris: int) -> String:
     var w: int = tex.get_width() if tex else 0
     print("%s garage view: loaded %s, body %d triangles, albedo %d px, mask %d px" % [id,car.loaded_glb,stats["tris"],w,mask.get_width() if mask else 0])
     var err := ""
-    if car.loaded_glb != hq_path:
+    if not NitroGlbCar.showroom_hq_allowed():
+        # this profile's render quality is MEDIUM / LOW: the garage keeps the race body
+        if car.loaded_glb != str(prof["model"]["glb"]):
+            err = id+": at render quality "+DEV.RENDER_QUALITY_NAMES[DEV.render_quality()]+" the garage must keep the race body, got "+car.loaded_glb
+    elif car.loaded_glb != hq_path:
         err = id+": the garage car loaded "+car.loaded_glb+" instead of "+hq_path
     elif w != 4096 or mask == null or mask.get_width() != 4096:
         err = id+": the garage body must carry its 4096 px albedo / mask"

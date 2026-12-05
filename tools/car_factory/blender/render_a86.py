@@ -9,6 +9,9 @@ vertical axis, Caliper_L_* as exported), wheel faces textured with the shipped N
 textures. "nine": front / rear / left / right / top + four 45-degree views, all
 orthographic with ONE fixed ortho scale; every frame is labelled with the real triangle
 counts (body, pop-ups, wheels, calipers). Sheets go to docs/car_factory/a86/renders/.
+"glass": four perspective close-ups (windscreen, rear, both sides) in the game's glass tint;
+with --glass-chrome the panes render as mirrors under strip lights (a 'zebra' check: every ripple,
+dent and ragged pane edge shows).
 """
 from __future__ import annotations
 
@@ -157,6 +160,44 @@ def wire_material():
     return m
 
 
+# Glass inspection close-ups (perspective, 50 mm): camera location, target (Blender: +Y = nose, Z up).
+GLASS = [("glass_windscreen", (1.1, 3.6, 2.15), (0.0, 0.55, 1.02)),
+         ("glass_rear", (1.1, -4.0, 2.25), (0.0, -1.15, 1.0)),
+         ("glass_side_left", (-3.9, 0.2, 1.35), (0.0, -0.35, 1.02)),
+         ("glass_side_right", (3.9, 0.2, 1.35), (0.0, -0.35, 1.02))]
+
+
+def aim_glass(co, cam, loc, target):
+    cam.type, cam.lens = "PERSP", 50.0
+    co.location = Vector(loc)
+    co.rotation_euler = (Vector(target) - co.location).to_track_quat("-Z", "Y").to_euler()
+
+
+def chrome_glass(objs):
+    """Inspection only: the glass as a near-mirror, so every ripple, dent and ragged edge of the pane shows."""
+    for o in objs:
+        if o.type == "MESH":
+            for m in o.data.materials:
+                if m and m.name.startswith("NW_Glass"):
+                    b = m.node_tree.nodes.get("Principled BSDF")
+                    if b is not None:
+                        b.inputs["Base Color"].default_value = (0.9, 0.9, 0.92, 1.0)
+                        b.inputs["Metallic"].default_value = 1.0
+                        b.inputs["Roughness"].default_value = 0.04
+                        b.inputs["Alpha"].default_value = 1.0
+
+
+def stripe_lights(sc):
+    """Inspection only: three long thin strip lights above the car (a 'zebra' check: they reflect as smooth
+    bands on a fair surface and as wavy / broken bands on a rippled one)."""
+    for i, x in enumerate((-1.6, 0.0, 1.6)):
+        light = bpy.data.lights.new("strip%d" % i, "AREA")
+        light.shape, light.size, light.size_y, light.energy = "RECTANGLE", 0.12, 9.0, 900
+        o = bpy.data.objects.new("strip%d" % i, light)
+        sc.collection.objects.link(o)
+        o.location = (x, 0.0, 4.2)
+
+
 def aim(co, cam, view, yaw, pitch, centre):
     cam.type, cam.ortho_scale = "ORTHO", ORTHO_SCALE
     d = 12.0
@@ -183,6 +224,7 @@ def main():
     ap.add_argument("--frames", default="")
     ap.add_argument("--sheet", default="")
     ap.add_argument("--wire", action="store_true", help="wireframe evidence: every triangle edge, hidden lines removed")
+    ap.add_argument("--glass-chrome", action="store_true", help="--views glass: render the panes as mirrors under strip lights")
     args = ap.parse_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     prof = json.load(open(os.path.join(REPO, "tools", "car_factory", "data", args.car + ".json")))
     glb = args.glb or os.path.join(REPO, "game", "assets", "cars", "a86", args.car + ".glb")
@@ -201,10 +243,20 @@ def main():
     if args.wire:
         label += " | WIREFRAME (triangles)"
         bpy.context.view_layer.material_override = wire_material()
-    views = NINE if args.views == "nine" else [v for v in NINE if v[0] in args.views.split(",")]
+    if args.views == "glass":
+        if args.glass_chrome:
+            chrome_glass(car)
+            stripe_lights(sc)
+            label += " | GLASS AS MIRROR + strip lights (inspection)"
+        views = [(n, loc, tgt) for n, loc, tgt in GLASS]
+    else:
+        views = NINE if args.views == "nine" else [v for v in NINE if v[0] in args.views.split(",")]
     paths = []
     for name, yaw, pitch in views:
-        aim(co, cam, name, yaw, pitch, (0, 0, 0.62))
+        if args.views == "glass":
+            aim_glass(co, cam, yaw, pitch)
+        else:
+            aim(co, cam, name, yaw, pitch, (0, 0, 0.62))
         p = os.path.join(frames, "%s_%s.png" % (args.car, name))
         sc.render.filepath = p
         bpy.ops.render.render(write_still=True)
@@ -214,7 +266,7 @@ def main():
         from PIL import Image, ImageDraw
         ims = [Image.open(p).convert("RGB") for p, _ in paths]
         w, h = ims[0].size
-        cols = 3 if len(ims) > 4 else len(ims)
+        cols = 3 if len(ims) > 4 else (2 if len(ims) == 4 else len(ims))
         rows = (len(ims) + cols - 1) // cols
         lh = 24
         sheet = Image.new("RGB", (cols * w, rows * (h + lh) + 30), (22, 22, 24))

@@ -2,23 +2,25 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dg08bmphfn1lr"
-path="res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.ctex"
+uid="uid://w3wfqi0734tu"
+path.s3tc="res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.s3tc.ctex"
+path.etc2="res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
-"md5": "1e36f3e291c6a3666d6c53fda000e50c"
+"md5": "355c79117be61f199625aefa125078fa"
 }
 
 [deps]
 
 source_file="res://assets/cars/a86/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg"
-dest_files=["res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.ctex"]
+dest_files=["res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.s3tc.ctex", "res://.godot/imported/a86_kitsune_hq_a86_kitsune_hq_albedo.jpg-6e66c78a01c54f6126a32744b428fa36.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

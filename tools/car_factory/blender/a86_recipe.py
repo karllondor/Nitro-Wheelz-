@@ -291,6 +291,183 @@ def flatten_window(V, T, faces):
     return vids, c + np.outer(a, ax) + np.outer(b, ay) + np.outer(fit, an), rms_before
 
 
+def quadric_frame(P):
+    """Least-squares quadric height field over the principal plane of the points P."""
+    c = P.mean(0)
+    _, _, vt = np.linalg.svd(P - c, full_matrices=False)
+    ax, ay, an = vt[0], vt[1], vt[2]
+    def coords(X):
+        d = X - c
+        return d @ ax, d @ ay, d @ an
+    a, b, h = coords(P)
+    coef, *_ = np.linalg.lstsq(np.c_[np.ones_like(a), a, b, a * a, a * b, b * b], h, rcond=None)
+    def surf(a, b):
+        return coef[0] + coef[1] * a + coef[2] * b + coef[3] * a * a + coef[4] * a * b + coef[5] * b * b
+    def normal(a, b):
+        da = coef[1] + 2 * coef[3] * a + coef[4] * b
+        db = coef[2] + coef[4] * a + 2 * coef[5] * b
+        n = an[None, :] - da[:, None] * ax[None, :] - db[:, None] * ay[None, :]
+        return n / np.linalg.norm(n, axis=1, keepdims=True)
+    coords.axis = an
+    return coords, surf, normal
+
+
+def pane_select(g, sd, cs, C, N, V, T, A, area, locked, log):
+    """Issue #109 glass v3: the pane is GEOMETRY, not colour. Reflections painted into the AI texture made
+    white 'paint' strips and islands inside the window opening (a white band across the windscreen, ragged
+    white bits along the frames). Seed = every large dark component of the window; one quadric fitted to it;
+    pane = every face of the window box, whatever its colour or (rippled) normal, that lies on that quadric
+    inside the seed's 2D hull; then grown to the frame over faces that stay on the quadric and face its way
+    (the frame step stops the growth)."""
+    from scipy.spatial import ConvexHull, Delaunay
+    big = max(area[c].sum() for c in cs)
+    seed = np.concatenate([c for c in cs if area[c].sum() >= g.get("seed_min_frac", 0.08) * big])
+    coords, surf, normal = quadric_frame(V[np.unique(T[seed])])
+    tol = g.get("pane_tol_m", 0.025)
+    cos_max = math.cos(math.radians(g.get("pane_angle_deg", 28.0)))
+    box = list(g["box"])
+    if sd == -1.0:
+        box[0], box[1] = -g["box"][1], -g["box"][0]
+    pad = g.get("grow_m", 0.05)
+    bx = [box[0] - pad, box[1] + pad, box[2] - pad, box[3] + pad, box[4] - pad, box[5] + pad]
+    cand = np.where(box_mask(C, bx) & ~locked)[0]
+    a, b, h = coords(C[cand])
+    on = np.abs(h - surf(a, b)) < tol
+    facing = np.abs((N[cand] * normal(a, b)).sum(1)) > cos_max
+    sa, sb, _ = coords(C[seed])
+    p2 = np.c_[sa, sb]
+    hv = p2[ConvexHull(p2).vertices]
+    cen = hv.mean(0)
+    d = np.linalg.norm(hv - cen, axis=1, keepdims=True)
+    shrunk = cen + (hv - cen) * np.maximum(d - g.get("hull_shrink_m", 0.005), 0.0) / np.maximum(d, 1e-6)
+    grown = cen + (hv - cen) * (d + pad) / np.maximum(d, 1e-6)
+    q = np.c_[a, b]
+    inside = Delaunay(shrunk).find_simplex(q) >= 0
+    near = Delaunay(grown).find_simplex(q) >= 0
+    wmask = np.zeros(len(C), bool)
+    wmask[seed] = True
+    wmask[cand[inside & on]] = True
+    n_hull = int(wmask.sum())
+    grow_ok = np.zeros(len(C), bool)
+    grow_ok[cand[near & on & facing]] = True
+    for _ in range(int(g.get("grow_rings", 12))):
+        ring = ((A @ wmask.astype(np.float32)) > 0) & ~wmask & grow_ok
+        if not ring.any():
+            break
+        wmask |= ring
+    log("  pane %s%s: seed %d faces (%d components), on-quadric hull %d, grown to the frame %d faces, %.3f m2"
+        % (g["name"], "" if sd is None else ("_L" if sd < 0 else "_R"), len(seed), sum(1 for c in cs if area[c].sum() >= g.get("seed_min_frac", 0.08) * big),
+           n_hull, int(wmask.sum()), float(area[wmask].sum())))
+    return wmask
+
+
+def sd_convex(Q, P):
+    """Exact signed distance (negative inside) from 2D points P to the convex CCW polygon Q."""
+    dist = np.full(len(P), np.inf)
+    inside = np.ones(len(P), bool)
+    for i in range(len(Q)):
+        q0, e = Q[i], Q[(i + 1) % len(Q)] - Q[i]
+        d = P - q0
+        t = np.clip((d @ e) / max(float(e @ e), 1e-12), 0.0, 1.0)
+        dist = np.minimum(dist, np.linalg.norm(d - t[:, None] * e[None, :], axis=1))
+        inside &= (e[0] * d[:, 1] - e[1] * d[:, 0]) >= 0.0
+    return np.where(inside, -dist, dist)
+
+
+def shrink_convex(Q, delta):
+    """The convex CCW polygon Q moved inwards by delta (half-plane intersection)."""
+    from scipy.spatial import ConvexHull, HalfspaceIntersection
+    hs = []
+    for i in range(len(Q)):
+        e = Q[(i + 1) % len(Q)] - Q[i]
+        n = np.array([-e[1], e[0]]) / max(np.linalg.norm(e), 1e-12)     # inward (left of a CCW edge)
+        hs.append([-n[0], -n[1], float(n @ Q[i]) + delta])
+    pts = HalfspaceIntersection(np.array(hs), Q.mean(0)).intersections
+    return pts[ConvexHull(pts).vertices]
+
+
+def pane_fields(g, sd, approx, V, T, C):
+    """Issue #109 glass v3: smooth fields whose zero levels are the pane edge and the outer seal edge.
+    f < 0 = inside the window's rounded, slightly inset outline (in its quadric frame) AND on the quadric
+    (within pane_tol_m) AND inside the padded window box. The mesh is iso-cut exactly along them."""
+    from scipy.spatial import ConvexHull
+    coords, surf, _ = quadric_frame(V[np.unique(T[approx])])
+    a, b, _ = coords(C[approx])
+    p2 = np.c_[a, b]
+    Q0 = p2[ConvexHull(p2).vertices]
+    r = g.get("corner_r_m", 0.03)
+    Q = shrink_convex(Q0, g.get("edge_inset_m", 0.004) + r)
+    box = list(g["box"])
+    if sd == -1.0:
+        box[0], box[1] = -g["box"][1], -g["box"][0]
+    pad = g.get("grow_m", 0.05)
+    lo = np.array([box[0], box[2], box[4]]) - pad
+    hi = np.array([box[1], box[3], box[5]]) + pad
+    def field(X, extra, tol):
+        out = np.ones(len(X))
+        bd = np.max(np.maximum(lo - X, X - hi), axis=1)
+        m = bd < 0.05
+        a, b, h = coords(X[m])
+        sd2 = sd_convex(Q, np.c_[a, b]) - r
+        # deep inside the outline the AI pane may bulge further off its quadric (KAIJU: a 25-45 mm bump in the
+        # windscreen): the depth tolerance grows smoothly from tol at the edge to tol + inner_tol_extra_m
+        deep = np.clip((-sd2 - 0.03) / 0.07, 0.0, 1.0)
+        tol_eff = tol + g.get("inner_tol_extra_m", 0.035) * deep * deep * (3.0 - 2.0 * deep)
+        out[m] = np.maximum.reduce([sd2 - extra, np.abs(h - surf(a, b)) - tol_eff, bd[m]])
+        return out
+    seal_m, tol = g.get("seal_m", 0.016), g.get("pane_tol_m", 0.025)
+    a_c, b_c, h_c = coords(np.zeros((1, 3)) + np.array([0.0, 0.0, 0.7]))
+    out_sign = -1.0 if (h_c - surf(a_c, b_c))[0] > 0.0 else 1.0      # +1 = away from the cabin
+
+    def push_inside(V, movable):
+        """Cabin parts (e.g. the steering wheel rim) that poke through the projected pane inside its outline are
+        moved push_m behind the glass along the pane's height axis. Modifies V; returns the moved vertex count."""
+        push = g.get("push_m", 0.015)
+        bd = np.max(np.maximum(lo - V, V - hi), axis=1)
+        idx = np.where(movable & (bd < 0.0))[0]
+        a, b, h = coords(V[idx])
+        rel = (h - surf(a, b)) * out_sign                  # > 0 = outside the glass
+        inside = sd_convex(Q, np.c_[a, b]) - r < -(seal_m + 0.01)
+        poke = inside & (rel > -push) & (rel < 0.08)
+        V[idx[poke]] += np.outer((-push - rel[poke]) * out_sign, coords.axis)
+        return int(poke.sum())
+    return (lambda X: field(X, 0.0, tol)), (lambda X: field(X, seal_m, tol + 0.02)), push_inside, coords
+
+
+def glass_debug(out, cid, windows, V, T, key, glass_k, seal_k, col, log):
+    """Each window drawn flat in its own quadric frame: glass cyan, seal black, the rest in the AI face colour."""
+    from PIL import Image, ImageDraw
+    os.makedirs(out, exist_ok=True)
+    C = V[T].mean(1)
+    for name, faces in windows:
+        coords, _, _ = quadric_frame(V[np.unique(T[faces])])
+        a0, b0, _ = coords(C[faces])
+        lo = np.array([a0.min(), b0.min()]) - 0.12
+        hi = np.array([a0.max(), b0.max()]) + 0.12
+        sel = np.where((np.abs(coords(C)[0] - (lo[0] + hi[0]) / 2) < (hi[0] - lo[0]) / 2) &
+                       (np.abs(coords(C)[1] - (lo[1] + hi[1]) / 2) < (hi[1] - lo[1]) / 2) &
+                       (np.abs(coords(C)[2]) < 0.25))[0]
+        sc = 1400.0 / max(hi - lo)
+        W, H = int((hi[0] - lo[0]) * sc) + 1, int((hi[1] - lo[1]) * sc) + 1
+        im = Image.new("RGB", (W, H), (255, 0, 255))
+        dr = ImageDraw.Draw(im)
+        # far faces first so the outer skin wins
+        order = sel[np.argsort(coords(C[sel])[2])]
+        for f in order:
+            a, b, _ = coords(V[T[f]])
+            pts = [((x - lo[0]) * sc, H - (y - lo[1]) * sc) for x, y in zip(a, b)]
+            if key[f] == glass_k:
+                c = (0, 200, 230)
+            elif key[f] == seal_k:
+                c = (10, 10, 10)
+            else:
+                c = tuple(int(255 * min(1.0, max(0.0, v))) for v in col[f][:3])
+            dr.polygon(pts, fill=c)
+        p = os.path.join(out, "%s_%s.png" % (cid, name))
+        im.save(p)
+        log("glass debug:", p)
+
+
 # ------------------------------------------------------------------ Blender mesh I/O
 
 def mesh_object(name, V, T, cid):
@@ -662,6 +839,7 @@ def main():
     ap.add_argument("--src-dir", default=os.environ.get("A86_WORKSHOP_ASSETS", ""))
     ap.add_argument("--out-dir", default=os.path.join(REPO, "game", "assets", "cars", "a86"))
     ap.add_argument("--report-dir", default=os.path.join(REPO, "docs", "car_factory", "a86"))
+    ap.add_argument("--glass-debug", default="", help="write per-window classification images here and stop before the bake")
     args, _ = ap.parse_known_args(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:])
     t_start = time.time()
     rc = json.load(open(args.recipe))
@@ -805,6 +983,7 @@ def main():
     glass_k = kid("glass")
     seal_k = kid("black_satin")
     windows = []
+    panes = {}
     for g in rc.get("glass", []):
         sides = [1.0, -1.0] if g.get("mirror") else [None]
         for sd in sides:
@@ -822,7 +1001,35 @@ def main():
             win = max(cs, key=lambda c: area[c].sum())
             wmask = np.zeros(nf, bool)
             wmask[win] = True
-            if g.get("hull"):
+            if g.get("pane"):
+                approx = pane_select(g, sd, cs, C, N, V, T, A, area, locked, log)
+                f_glass, f_seal, push_inside, _ = pane_fields(g, sd, np.where(approx)[0], V, T, C)
+                n0 = len(T)
+                for fld in (f_glass, f_seal):
+                    V, T, TUV, parent = iso_cut_fast(V, T, TUV, fld(V))
+                    key, tag, group, locked, use_flat, flat_rgb, cls, col = (
+                        x[parent] for x in (key, tag, group, locked, use_flat, flat_rgb, cls, col))
+                    windows = [(wn, np.where(np.isin(parent, wf))[0]) for wn, wf in windows]
+                C, N, area = face_geometry(V, T)
+                A, bedges = face_adjacency(T, len(V))
+                nf = len(T)
+                wmask = (f_glass(C) < 0.0) & ~locked
+                seal = (f_seal(C) < 0.0) & ~wmask & ~locked
+                log("  pane %s: cut along the rounded outline (+%d triangles): glass %d faces %.3f m2, seal %d faces %.3f m2"
+                    % (g["name"], len(T) - n0, int(wmask.sum()), float(area[wmask].sum()), int(seal.sum()), float(area[seal].sum())))
+                key[seal] = seal_k
+                key[wmask] = glass_k
+                locked |= wmask | seal
+                movable = np.ones(len(V), bool)
+                movable[np.unique(T[wmask | seal | (key == glass_k) | (key == seal_k)])] = False
+                moved = push_inside(V, movable)
+                if moved:
+                    C, N, area = face_geometry(V, T)
+                log("  pane %s: %d cabin vertices poking through the pane moved behind it" % (g["name"], moved))
+                windows.append((g["name"] + ("" if sd is None else ("_L" if sd < 0 else "_R")), np.where(wmask)[0]))
+                panes[windows[-1][0]] = True
+                continue
+            elif g.get("hull"):
                 # the window is convex: every region face inside the (slightly shrunk) convex hull
                 # of the glass faces is glass (reflections painted into the AI texture break it up)
                 from scipy.spatial import ConvexHull, Delaunay
@@ -860,6 +1067,7 @@ def main():
             key[wmask] = glass_k
             locked |= wmask | seal
             windows.append((g["name"] + ("" if sd is None else ("_L" if sd < 0 else "_R")), np.where(wmask)[0]))
+            panes[windows[-1][0]] = bool(g.get("pane"))
     # pop-up skins
     pop = rc.get("popups")
     if pop:
@@ -907,12 +1115,16 @@ def main():
         nonglass = np.where(key != glass_k)[0]
         inner[np.unique(T[nonglass])] = False
         vids, proj, rms = flatten_window(V, T, faces)
-        sel = inner[vids]
+        sel = inner[vids] | panes.get(name, False)   # "pane" windows: the whole pane, its rim included
         V[vids[sel]] = proj[sel]
         glass_report[name] = {"faces": int(len(faces)), "area_m2": round(float(area[faces].sum()), 4),
                               "rms_off_quadric_mm": round(rms * 1000, 2)}
         log("  window %-14s %6d faces %.3f m2, AI surface rms %.1f mm off its quadric -> projected"
             % (name, len(faces), area[faces].sum(), rms * 1000))
+
+    if args.glass_debug:
+        glass_debug(args.glass_debug, rc["id"], windows, V, T, key, glass_k, seal_k, col, log)
+        raise SystemExit(0)
 
     # ---- ride height: spec tyres on the ground, the body keeps the AI tyre/arch relation (front)
     # Per axle: the hub keeps its AI position in the body unless the spec tyre (+ gap) does not

@@ -42,54 +42,54 @@
     "rake_deg": 0.36,
     "rear": -0.0096
   },
-  "build_seconds": 376.3,
+  "build_seconds": 383.6,
   "dimensions": {
-    "front_overhang_m": 0.965,
+    "front_overhang_m": 0.966,
     "height_m": 1.432,
     "hub_height_front_m": 0.309,
     "hub_height_rear_m": 0.3219,
-    "length_m": 4.305,
+    "length_m": 4.306,
     "lowest_body_point_m": 0.02,
-    "rear_overhang_m": 0.94,
+    "rear_overhang_m": 0.941,
     "roof_height_m": 1.384,
     "track_front_m": 1.691,
     "track_rear_m": 1.67,
     "wheelbase_m": 2.4,
-    "width_body_m": 1.923,
-    "width_overall_m": 1.946
+    "width_body_m": 1.926,
+    "width_overall_m": 1.945
   },
   "faces_per_logical_key": {},
-  "flat_colour_faces": 779929,
+  "flat_colour_faces": 863389,
   "glass": {
     "hatch": {
-      "area_m2": 0.9928,
-      "faces": 37751,
-      "rms_off_quadric_mm": 12.9
+      "area_m2": 1.2483,
+      "faces": 61955,
+      "rms_off_quadric_mm": 12.8
     },
     "side_front_L": {
-      "area_m2": 0.4869,
-      "faces": 22934,
-      "rms_off_quadric_mm": 8.97
+      "area_m2": 0.5736,
+      "faces": 30067,
+      "rms_off_quadric_mm": 10.79
     },
     "side_front_R": {
-      "area_m2": 0.4907,
-      "faces": 22629,
-      "rms_off_quadric_mm": 9.2
+      "area_m2": 0.5845,
+      "faces": 30610,
+      "rms_off_quadric_mm": 11.09
     },
     "side_rear_L": {
-      "area_m2": 0.2682,
-      "faces": 17032,
-      "rms_off_quadric_mm": 10.65
+      "area_m2": 0.3474,
+      "faces": 23816,
+      "rms_off_quadric_mm": 10.72
     },
     "side_rear_R": {
-      "area_m2": 0.2639,
-      "faces": 16200,
-      "rms_off_quadric_mm": 10.53
+      "area_m2": 0.3457,
+      "faces": 23813,
+      "rms_off_quadric_mm": 10.77
     },
     "windscreen": {
-      "area_m2": 0.8039,
-      "faces": 30904,
-      "rms_off_quadric_mm": 14.17
+      "area_m2": 1.1595,
+      "faces": 71276,
+      "rms_off_quadric_mm": 13.69
     }
   },
   "glb": "game/assets/cars/a86/a86_kaiju.glb",
@@ -123,24 +123,24 @@
       "glb": "game/assets/cars/a86/a86_kaiju_hq.glb",
       "texture_px": 4096,
       "triangles": {
-        "A86_Body": 146232
+        "A86_Body": 135745
       },
       "triangles_body_per_material": {
         "NW_Atlas": 576,
-        "NW_Body.001": 126257,
-        "NW_Glass": 19399
+        "NW_Body.001": 128057,
+        "NW_Glass": 7112
       }
     },
     "race": {
       "glb": "game/assets/cars/a86/a86_kaiju.glb",
       "texture_px": 2048,
       "triangles": {
-        "A86_Body": 26528
+        "A86_Body": 23501
       },
       "triangles_body_per_material": {
         "NW_Atlas": 576,
-        "NW_Body": 21564,
-        "NW_Glass": 4388
+        "NW_Body": 20863,
+        "NW_Glass": 2062
       }
     }
   },
@@ -151,12 +151,12 @@
   "source_sha256": "00a9de8ff4aad41aa78d8f1edd18c26da5320d10b147c20c36ada9ef285b46a4",
   "source_triangles": 1497408,
   "triangles": {
-    "A86_Body": 26528
+    "A86_Body": 23501
   },
   "triangles_body_per_material": {
     "NW_Atlas": 576,
-    "NW_Body": 21564,
-    "NW_Glass": 4388
+    "NW_Body": 20863,
+    "NW_Glass": 2062
   },
   "uniform_scale": 3.863883,
   "wheels": {
