@@ -3,13 +3,13 @@ class_name NitroRaceResults
 ## Full-screen finish screen + local-only history (no network leaderboard,
 ## no fabricated ranks). Redesigned v0.1.16 for owner feedback ("hard to
 ## read, you don't know where to look"): one clear hierarchy, top to bottom
-##   1. RUN END / YOUR BEST SCORE, car, then track and stars
+##   1. RUN END / YOUR BEST SCORE above the track, car and stars
 ##   2. hero card: DRIFT POINTS (biggest number) and the change vs your best,
 ##      then TIME / RANK / BEST CHAIN
 ##   3. LAPS: time + points per lap with bars, best lap marked
 ##   4. drift stat chips
 ##   5. YOUR TOP RUNS on this track (by points), this run highlighted
-##   6. RETRY / GARAGE and WATCH REPLAY when the current run can be played back
+##   6. RESTART / GARAGE and WATCH REPLAY when the current run can be played back
 ## Everything is drawn with the HUD style (glass panels, accent neon).
 const STORAGE: String = "user://nitro_local_runs.json"
 const STYLE = preload("res://scripts/ui/hud_style.gd")
@@ -27,8 +27,8 @@ const GOOD := Color(0.36,0.95,0.58)
 const BAD := Color(1.0,0.45,0.45)
 const SILVER := Color(0.80,0.83,0.90)
 const BRONZE := Color(0.86,0.55,0.30)
-const BANNER_HEAD_HEIGHT := 104.0
-const BANNER_META_HEIGHT := 86.0
+const ANNOUNCEMENT_HEIGHT := 86.0
+const ANNOUNCEMENT_GAP := 12.0
 const REPLAY_ROW_HEIGHT := 162.0
 
 var retry: Callable
@@ -273,7 +273,7 @@ func _place_actions() -> void:
     var stats: Dictionary = data["stats"]
     var on_edit: Callable = stats.get("on_edit",Callable())
     var event_run := data.has("event")
-    var retry_label := "DRIVE AGAIN" if event_run else "RETRY"
+    var retry_label := "DRIVE AGAIN" if event_run else "RESTART"
     var scale: float = float(lay["u"])
     var rr: Rect2 = lay["restart"]
     if on_edit.is_valid():
@@ -289,7 +289,7 @@ func _place_actions() -> void:
     if lay.has("watch_replay"):
         _action("WATCH REPLAY", lay["watch_replay"], watch_replay, scale, false)
     if BACKDROP.plate() != null:
-        _place_banner_art(Rect2(lay["title"]), float(lay["k"]))
+        _place_banner_art(lay["title"])
     canvas.queue_redraw()
 
 func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool,font_scale: float = 1.0) -> void:
@@ -314,40 +314,42 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
 
 # --------------------------------------------------------------- layout
 
-## Portrait uses one column. Landscape places the banner, laps and chips next to the score and actions.
+## Fit the original board beneath a single heading spanning the whole composition.
 func layout(s: Vector2) -> Dictionary:
     var portrait := s.y >= s.x
     var safe: Vector4 = T.layout(get_viewport()).safe if is_inside_tree() else Vector4.ZERO
     var usable := Rect2(Vector2(safe.x, safe.y), s - Vector2(safe.x + safe.z, safe.y + safe.w))
     var has_replay := watch_replay.is_valid()
-    var extra := REPLAY_ROW_HEIGHT if has_replay else 0.0
+    var header := ANNOUNCEMENT_HEIGHT + ANNOUNCEMENT_GAP
+    var height := header + (2182.0 if portrait else 1122.0)
+    if has_replay:
+        height += REPLAY_ROW_HEIGHT
+    var max_col := minf(s.x * 0.94, usable.size.x) if portrait else usable.size.x * 0.46
+    var k := minf(max_col / 1000.0, usable.size.y * 0.98 / height)
+    var col := 1000.0 * k
+    var gap := 0.0 if portrait else usable.size.x * 0.03
+    var width := col if portrait else 2.0 * col + gap
+    var top := usable.get_center().y - height * k * 0.5
+    var origin := Vector2(usable.get_center().x - width * 0.5, top + header * k)
+    var L := func(x: float, y: float, w: float, h: float) -> Rect2:
+        return Rect2(origin + Vector2(x, y) * k, Vector2(w, h) * k)
     var lay: Dictionary
     if portrait:
-        var height := 2182.0 + extra
-        var k := minf(usable.size.x * 0.94 / 1000.0, usable.size.y * 0.97 / height)
-        var origin := usable.get_center() - Vector2(1000.0, height) * k * 0.5
-        var R := func(x: float, y: float, w: float, h: float) -> Rect2:
-            return Rect2(origin + Vector2(x, y) * k, Vector2(w, h) * k)
-        lay = {"title":R.call(0,0,1000,420),"hero":R.call(0,445,1000,470),
-            "chips":R.call(0,940,1000,130),"laps":R.call(0,1095,1000,340),
-            "top":R.call(0,1460,1000,470),"restart":R.call(0,1990,580,150),
-            "menu":R.call(610,1990,390,150),"u":k*1000.0/700.0,"k":k}
+        lay = {"title":L.call(0,0,1000,420),"hero":L.call(0,445,1000,470),
+            "chips":L.call(0,940,1000,130),"laps":L.call(0,1095,1000,340),
+            "top":L.call(0,1460,1000,470),"restart":L.call(0,1990,580,150),"menu":L.call(610,1990,390,150)}
     else:
-        var height := 1122.0 + extra
-        var k := minf(usable.size.x * 0.46 / 1000.0, usable.size.y * 0.97 / height)
-        var gap := usable.size.x * 0.03
-        var origin := usable.get_center() - Vector2(2000.0 * k + gap, height * k) * 0.5
-        var L := func(x: float, y: float, w: float, h: float) -> Rect2:
-            return Rect2(origin + Vector2(x, y) * k, Vector2(w, h) * k)
+        var right := origin + Vector2(col + gap, 0.0)
         var R := func(x: float, y: float, w: float, h: float) -> Rect2:
-            return L.call(x + 1000.0 + gap / k, y, w, h)
+            return Rect2(right + Vector2(x, y) * k, Vector2(w, h) * k)
         lay = {"title":L.call(0,0,1000,470),"laps":L.call(0,500,1000,400),"chips":L.call(0,930,1000,150),
             "hero":R.call(0,0,1000,470),"top":R.call(0,500,1000,400),
-            "restart":R.call(0,930,580,150),"menu":R.call(610,930,390,150),
-            "u":k*1000.0/700.0,"k":k}
+            "restart":R.call(0,930,580,150),"menu":R.call(610,930,390,150)}
+    lay["announcement"] = Rect2(usable.get_center().x - col * 0.5, top, col, ANNOUNCEMENT_HEIGHT * k)
+    lay["u"] = col / 700.0
+    lay["k"] = k
     if has_replay:
         var actions := Rect2(lay["restart"]).merge(lay["menu"])
-        var k: float = lay["k"]
         lay["watch_replay"] = Rect2(Vector2(actions.position.x, actions.end.y + 18.0 * k),
             Vector2(actions.size.x, (REPLAY_ROW_HEIGHT - 18.0) * k))
     return lay
@@ -361,6 +363,7 @@ func _draw_board() -> void:
     var lay: Dictionary = layout(s)
     var k: float = float(lay["k"])
     var u: float = float(lay["u"])
+    _draw_announcement(lay["announcement"], k)
     _title(Rect2(lay["title"]),k)
     _hero(Rect2(lay["hero"]),k,u)
     _laps(Rect2(lay["laps"]),k,u)
@@ -385,63 +388,58 @@ func _draw_board() -> void:
         STYLE.DIM if (bool(data.get("stored",true)) or diagnostic) else BAD,
         HORIZONTAL_ALIGNMENT_CENTER, actions.size.x, false)
 
-## Reserve independent bands for the headline, the visible car bounds and the metadata.
+func _draw_announcement(area: Rect2, k: float) -> void:
+    var personal_best := not data.has("event") and not bool(data.get("multiplayer", false)) \
+        and bool(data["new_best"]) and not bool(data["first_run"])
+    var headline := "YOUR BEST SCORE" if personal_best else "RUN END"
+    if data.has("event"):
+        headline = str(data["event"].label).to_upper() + " RESULTS"
+    var font_size := STYLE.fit_size(headline, 66.0 * k, area.size.x - 116.0 * k)
+    var width := STYLE.text_width(headline, font_size) + 104.0 * k
+    var ribbon := Rect2(area.get_center().x - width * 0.5, area.position.y, width, area.size.y)
+    canvas.draw_style_box(THEME_V2.face(k * 1.4, "primary", "normal", T.LEAN_NAV, ribbon.size.y), ribbon)
+    var baseline := ribbon.get_center().y + STYLE.ascent(font_size) * 0.38
+    STYLE.text(canvas, Vector2(ribbon.position.x, baseline), headline, font_size,
+        STYLE.GOLD if personal_best else STYLE.WHITE, HORIZONTAL_ALIGNMENT_CENTER, ribbon.size.x)
+
+## The original garage banner composition with its track information and star strip.
 func _title(r: Rect2, k: float) -> void:
     var c: Control = canvas
     var event_run := data.has("event")
-    var multiplayer := bool(data.get("multiplayer", false))
-    var local_run := not event_run and not multiplayer
-    var car_stage := _banner_car_stage(r, k)
-    c.draw_texture_rect(BACKDROP.fade(0.96, 0.70, false),
-        Rect2(r.position, Vector2(r.size.x, car_stage.position.y - r.position.y)), false)
-    c.draw_texture_rect(BACKDROP.fade(0.76, 0.97, false),
-        Rect2(Vector2(r.position.x, car_stage.end.y), Vector2(r.size.x, r.end.y - car_stage.end.y)), false)
+    if BACKDROP.plate() != null:
+        # the plate and the car are TextureRects in a clipping holder under this canvas (_place_banner_art)
+        c.draw_texture_rect(BACKDROP.fade(0.92,0.0,true),Rect2(r.position,Vector2(r.size.x*0.62,r.size.y)),false)
+        c.draw_texture_rect(BACKDROP.fade(0.0,0.85,false),Rect2(r.position+Vector2(0,r.size.y*0.55),Vector2(r.size.x,r.size.y*0.45)),false)
     var frame := THEME_V2.card_box(k * 1.4, false, 0.0)
     frame.draw_face = false
-    c.draw_style_box(frame, r)
-
-    var personal_best := local_run and bool(data["new_best"]) and not bool(data["first_run"])
-    var headline := "YOUR BEST SCORE" if personal_best else "RUN END"
-    if event_run:
-        headline = str(data["event"].label).to_upper() + " RESULTS"
-    var hs := STYLE.fit_size(headline, 60.0 * k, r.size.x - 142.0 * k)
-    var hw := STYLE.text_width(headline, hs) + 100.0 * k
-    var ribbon := Rect2(r.get_center().x - hw * 0.5, r.position.y + 11.0 * k, hw, 83.0 * k)
-    c.draw_style_box(THEME_V2.face(k * 1.4, "primary", "normal", T.LEAN_NAV, ribbon.size.y), ribbon)
-    var baseline := ribbon.get_center().y + STYLE.ascent(hs) * 0.38
-    STYLE.text(c, Vector2(ribbon.position.x, baseline), headline, hs,
-        STYLE.GOLD if personal_best else STYLE.WHITE, HORIZONTAL_ALIGNMENT_CENTER, ribbon.size.x)
-
-    var x := r.position.x + 30.0 * k
-    var wide := r.size.x * (0.53 if local_run else 0.94)
-    var track_label := str(data["track_name"]).to_upper()
-    STYLE.text(c, Vector2(x, r.end.y - 43.0 * k), track_label,
-        STYLE.fit_size(track_label, 33.0 * k, wide), STYLE.WHITE)
-    var lap_count := int((data["stats"] as Dictionary).get("lap_limit", 3))
+    c.draw_style_box(frame,r)
+    var lap_count: int = int((data["stats"] as Dictionary).get("lap_limit",3))
     var subtitle := "%d LAPS" % lap_count if lap_count > 1 else "1 RUN"
-    if local_run:
-        subtitle += "  •  LOCAL RECORDS"
-    STYLE.text(c, Vector2(x, r.end.y - 16.0 * k), subtitle, 23.0 * k, STYLE.MUTED,
-        HORIZONTAL_ALIGNMENT_LEFT, -1.0, false)
-    if local_run:
-        var stars: int = data["stars"]
-        var star_x := r.position.x + r.size.x * 0.60
-        for i in range(3):
-            _result_star(c, Vector2(star_x + float(i) * 53.0 * k, r.end.y - 54.0 * k), 21.0 * k, i < stars)
-        STYLE.text(c, Vector2(star_x + 146.0 * k, r.end.y - 47.0 * k), "STARS EARNED", 22.0 * k,
-            STYLE.MUTED, HORIZONTAL_ALIGNMENT_LEFT, -1.0, false)
-        var tiers: Array = data.get("tiers", [])
-        if not tiers.is_empty():
-            var tier_txt: String = "  /  ".join(tiers.map(func(t): return _short_points(int(t)))) + " PTS"
-            STYLE.text(c, Vector2(star_x - 21.0 * k, r.end.y - 16.0 * k), tier_txt, 20.0 * k,
-                STYLE.GOLD if stars > 0 else STYLE.DIM, HORIZONTAL_ALIGNMENT_LEFT, -1.0, false)
-
-func _banner_car_stage(r: Rect2, k: float) -> Rect2:
-    return r.grow_individual(-30.0 * k, -BANNER_HEAD_HEIGHT * k, -30.0 * k, -BANNER_META_HEIGHT * k)
+    var x0: float = r.position.x+44.0*k
+    # kicker: RESULTS / track
+    c.draw_rect(Rect2(x0,r.position.y+40.0*k,8.0*k,30.0*k),T.ACTION)
+    STYLE.text(c,Vector2(x0+22.0*k,r.position.y+66.0*k),"RESULTS",26.0*k,T.ACTION_HOT)
+    var track_label := str(data["track_name"]).to_upper()
+    STYLE.text(c,Vector2(x0,r.position.y+128.0*k),track_label,STYLE.fit_size(track_label,50.0*k,r.size.x*0.9),STYLE.WHITE,
+        HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9)
+    STYLE.text(c,Vector2(x0,r.position.y+166.0*k),subtitle+("  •  LOCAL RECORDS" if not event_run and not bool(data.get("multiplayer",false)) else ""),
+        24.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9,false)
+    if event_run or bool(data.get("multiplayer",false)):
+        return
+    var stars: int = int(data["stars"])
+    var tiers: Array = data.get("tiers",[])
+    STYLE.text(c,Vector2(x0,r.end.y-96.0*k),"STARS EARNED",22.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,-1.0,false)
+    for i in range(3):
+        var sc := Vector2(x0+40.0*k+float(i)*92.0*k,r.end.y-46.0*k)
+        _result_star(c, sc, 34.0 * k, i < stars)
+    if not tiers.is_empty():
+        var tier_txt: String = "  /  ".join(tiers.map(func(t): return _short_points(int(t))))
+        STYLE.text(c,Vector2(x0+300.0*k,r.end.y-34.0*k),tier_txt+" PTS",20.0*k,STYLE.GOLD if stars > 0 else STYLE.DIM,
+            HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.4,false)
 
 ## Banner art: the approved plate (cover crop) and the run's car standing on its floor, as TextureRects inside a
 ## clipping holder placed under the board canvas (so the art never spills past the banner).
-func _place_banner_art(r: Rect2, k: float) -> void:
+func _place_banner_art(r: Rect2) -> void:
     var holder: Control = get_node_or_null("Banner art")
     if holder == null:
         holder = Control.new()
@@ -471,8 +469,8 @@ func _place_banner_art(r: Rect2, k: float) -> void:
     var car_id: String = str((data.get("this_run",{}) as Dictionary).get("car",CARS.selected()))
     car.texture = nw_data.car_hero(car_id)
     var ground: Vector2 = full.position+full.size*BACKDROP.PLATE_CAR_GROUND
-    var stage := _banner_car_stage(local, k)
-    var cr: Rect2 = BACKDROP.hero_rect(nw_data.car_box(car_id), ground, r.size.x * 0.70, stage)
+    var stage := Rect2(Vector2(r.size.x*0.30,r.size.y*0.10),Vector2(r.size.x*0.68,r.size.y*0.80))
+    var cr: Rect2 = BACKDROP.hero_rect(nw_data.car_box(car_id),ground,full.size.x*0.50,stage)
     car.position = cr.position
     car.size = cr.size
 
