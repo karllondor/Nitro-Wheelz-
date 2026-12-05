@@ -59,7 +59,7 @@ def main():
                 out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(src, out)
         shutil.copytree(LAB / "runtime", project / "lab")
-        shutil.copytree(LAB / "tests", project / "lab/tests", ignore=shutil.ignore_patterns("*.ps1", "*.py"))
+        shutil.copytree(LAB / "tests", project / "lab/tests", ignore=shutil.ignore_patterns("*.ps1", "*.py", "*.sh"))
         cfg = project / "project.godot"
         replace(cfg, 'config/name="Nitro Wheelz"', 'config/name="Nitro Wheelz Tatra Laboratory"')
         replace(cfg, 'run/main_scene="res://scenes/boot.tscn"', 'run/main_scene="res://lab/menu.tscn"')
