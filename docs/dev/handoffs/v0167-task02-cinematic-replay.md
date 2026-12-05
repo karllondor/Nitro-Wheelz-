@@ -1,5 +1,7 @@
 # Task 02 · Cinematic Replay Studio
 
+Task 02B updates the player controls and camera checks on this PR. [Current portrait comparison, video and acceptance results](v0167-task02b-player.md)
+
 Single-player races now capture a replay after each physics update. Playback uses the recording in a separate visual scene. Opening the studio from a finish suspends the host race and returns the player to the same results board. The race does not run its scoring or persistence paths during playback.
 
 **Review branch** `feat/v0167-cinematic-replay` starts at `7eeff8dd1a869dbb3a36b8982727ee391fdf7fd0`. The tested implementation is `f43f9b44aa9a0694a9f8b2f64f15fb0ce8919bbc`. The following evidence commit adds captures, measurements and a test for occlusion and world-fixed framing. The PR targets `integration/v0167-cinematic-environment-qa`. Executor was Codex, GPT-6 family. The requested selection was Astra at maximum effort. The session did not expose a more specific model identity or effort setting. [Issue #114](https://github.com/karllondor/Nitro-Wheelz-/issues/114) · [Draft PR #118](https://github.com/karllondor/Nitro-Wheelz-/pull/118)
