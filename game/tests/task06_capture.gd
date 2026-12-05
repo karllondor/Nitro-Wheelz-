@@ -93,7 +93,7 @@ func _run() -> void:
         for light in lab.lamps.spots: light.visible = false
         await _fixed("bridge-shadow", Vector3(3,6.5,18), Vector3(0,2,-4))
         for child in lab.world.get_children():
-            if child is MeshInstance3D and child.layers == lab.World.UPPER:
+            if child is MeshInstance3D:
                 child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         await _save("bridge-shadow-control")
     root.remove_child(lab)
