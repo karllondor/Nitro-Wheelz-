@@ -11,15 +11,25 @@ const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const BLOCK: int = 512
 
 var out_dir := ""
+var failures: Array[String] = []
 var synth_path := "res://scripts/audio/engine_synth.gd"
 
 func _initialize() -> void:
     call_deferred("_run")
 
-## A trace: Array of segments [seconds, speed_kmh_from, speed_kmh_to, gas_from, gas_to, rpm_from, rpm_to]
-## (rpm < 0 = free: the synth's own drive model sets the revs from speed / gas).
-func _traces(idle: float, limit: float) -> Dictionary:
+## A trace: Array of segments [seconds, speed_kmh_from, speed_kmh_to, gas_from, gas_to, rpm_from, rpm_to(, slip)]
+## (rpm < 0 = free: the synth's own drive model sets the revs from speed / gas / slip).
+## Two kinds (issue #109 audit): DSP traces PIN the rpm after set_state() (same rpm / throttle history for old and new
+## synths: a fixed-rpm sound comparison, NOT the game's control path), and CONTROL-PATH traces (CONTROL_PATH below)
+## never touch rpm: set_state() alone drives revs, gears, cuts and the limiter, exactly as drive_audio.gd does.
+## The first "09_limiter" was a pinned DSP trace and never fired the limiter (limiter_hits 0); it is kept as
+## "09_dsp_high_rpm_pinned" and the limiter is now "11_limiter_control_path" (wheelspin at the end of 1st gear, the
+## way the limiter is reached in the game), which must report limiter_hits > 0 (checked here: the run fails otherwise).
+const CONTROL_PATH: Array[String] = ["08_gear_changes", "11_limiter_control_path", "12_lift_off_control_path"]
+
+func _traces(idle: float, limit: float, first_gear_top: float) -> Dictionary:
     var top: float = limit - 150.0
+    var v1: float = first_gear_top * 0.95
     return {
         "01_idle": [[6.0, 0.0, 0.0, 0.0, 0.0, idle, idle]],
         "02_steady_1200_load": [[1.0, 0.0, 0.0, 0.0, 0.5, idle, 1200.0], [4.0, 0.0, 0.0, 0.5, 0.5, 1200.0, 1200.0]],
@@ -29,8 +39,14 @@ func _traces(idle: float, limit: float) -> Dictionary:
         "06_sweep_fast": [[0.5, 0.0, 0.0, 0.0, 0.0, idle, idle], [1.6, 0.0, 0.0, 1.0, 1.0, idle, top], [0.4, 0.0, 0.0, 1.0, 1.0, top, top], [2.5, 0.0, 0.0, 0.0, 0.0, top, idle]],
         "07_throttle_off": [[2.0, 0.0, 0.0, 1.0, 1.0, 3500.0, 6000.0], [5.0, 0.0, 0.0, 0.0, 0.0, 6000.0, 1300.0]],
         "08_gear_changes": [[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [13.0, 0.0, 190.0, 1.0, 1.0, -1.0, -1.0], [3.0, 190.0, 120.0, 0.0, 0.0, -1.0, -1.0]],
-        "09_limiter": [[1.5, 0.0, 0.0, 1.0, 1.0, 3000.0, limit + 400.0], [2.5, 0.0, 0.0, 1.0, 1.0, limit + 400.0, limit + 400.0], [1.0, 0.0, 0.0, 0.0, 0.0, limit - 500.0, 2500.0]],
+        "09_dsp_high_rpm_pinned": [[1.5, 0.0, 0.0, 1.0, 1.0, 3000.0, limit + 400.0], [2.5, 0.0, 0.0, 1.0, 1.0, limit + 400.0, limit + 400.0], [1.0, 0.0, 0.0, 0.0, 0.0, limit - 500.0, 2500.0]],
         "10_boost_blowoff": [[1.0, 0.0, 0.0, 0.3, 0.3, 2000.0, 2000.0], [3.0, 0.0, 0.0, 1.0, 1.0, 2000.0, 6000.0], [0.3, 0.0, 0.0, 1.0, 1.0, 6000.0, 6000.0], [2.7, 0.0, 0.0, 0.0, 0.0, 6000.0, 2200.0]],
+        # control path: idle, pull away in 1st, wheelspin at the end of 1st (limiter bounces), lift off and coast
+        "11_limiter_control_path": [[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [2.0, 0.0, v1, 1.0, 1.0, -1.0, -1.0],
+            [2.5, v1, v1, 1.0, 1.0, -1.0, -1.0, 1.0], [2.0, v1, v1 * 0.7, 0.0, 0.0, -1.0, -1.0]],
+        # control path: full throttle through two gears, then a long lift (overrun, afterfire, blow-off) to a stop
+        "12_lift_off_control_path": [[0.5, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [6.0, 0.0, first_gear_top * 1.8, 1.0, 1.0, -1.0, -1.0],
+            [5.0, first_gear_top * 1.8, 8.0, 0.0, 0.0, -1.0, -1.0], [1.5, 8.0, 0.0, 0.0, 0.0, -1.0, -1.0]],
     }
 
 func _run() -> void:
@@ -54,8 +70,12 @@ func _run() -> void:
         var idle: float = float(engine.get("idle_rpm", 950.0))
         var limit: float = float(engine.get("limit_rpm", 7400.0))
         metrics["cars"][id] = {"layout": engine.get("layout", ""), "idle_rpm": idle, "limit_rpm": limit, "wavs": {}}
-        var traces: Dictionary = _traces(idle, limit)
+        var gear_top: Array = engine.get("gear_top_kmh", [60.0])
+        var traces: Dictionary = _traces(idle, limit, float(gear_top[0]))
+        var only := OS.get_environment("TRACES")
         for name in traces.keys():
+            if only != "" and not (only.split(",") as Array).has(name):
+                continue
             var s = synth_script.new()
             s.apply_profile(engine)
             if s.has_method("reset_state"):
@@ -64,11 +84,22 @@ func _run() -> void:
             metrics["sample_rate"] = int(sr)
             var pcm: PackedVector2Array = _play(s, traces[name], sr)
             var path: String = out_dir.path_join("%s_%s.wav" % [id, name])
-            metrics["cars"][id]["wavs"][name] = _write_wav(path, pcm, int(sr))
-            print("WAV ", path)
+            var m: Dictionary = _write_wav(path, pcm, int(sr))
+            m["mode"] = "control_path" if CONTROL_PATH.has(name) else "dsp_rpm_pinned"
+            for counter in ["limiter_hits", "shifts", "misfires"]:
+                if counter in s:
+                    m[counter] = int(s.get(counter))
+            metrics["cars"][id]["wavs"][name] = m
+            print("WAV ", path, " ", m["mode"], " limiter_hits ", m.get("limiter_hits", "?"), " shifts ", m.get("shifts", "?"))
+            if name == "11_limiter_control_path" and int(m.get("limiter_hits", 0)) <= 0:
+                failures.append("%s: the control-path limiter trace never hit the limiter" % id)
     var f := FileAccess.open(out_dir.path_join("metrics.json"), FileAccess.WRITE)
     f.store_string(JSON.stringify(metrics, "  ", true))
     f.close()
+    if not failures.is_empty():
+        printerr("FAIL: ", failures)
+        quit(1)
+        return
     print("PASS: engine WAV demos written to ", out_dir)
     quit(0)
 
@@ -81,7 +112,7 @@ func _play(s, trace: Array, sr: float) -> PackedVector2Array:
             var t: float = (float(i) + 0.5) / float(n)
             var speed: float = lerpf(seg[1], seg[2], t)
             var gas: float = lerpf(seg[3], seg[4], t)
-            s.set_state(speed, gas, 0.0, dt)
+            s.set_state(speed, gas, float(seg[7]) if seg.size() > 7 else 0.0, dt)
             if float(seg[5]) >= 0.0:
                 var r: float = lerpf(seg[5], seg[6], t)
                 if not (s.has_method("on_limiter") and s.on_limiter()):
