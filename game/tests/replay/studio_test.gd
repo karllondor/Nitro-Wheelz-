@@ -63,9 +63,12 @@ func _run() -> void:
     get_tree().root.push_input(back_event, true)
     await get_tree().process_frame
     check(not studio.bar.camera_list.visible and studio.state == studio.PAUSED, "Back dismisses camera choices before leaving replay")
+    var speed_target: Rect2 = studio.bar.speed.get_global_rect()
+    # Tap just outside the painted circle but inside the original button.
+    var speed_edge := speed_target.position + speed_target.size * Vector2(0.02, 0.5)
     for expected in [2.0, 0.5, 1.0]:
-        _click(studio.bar.speed.get_global_rect().get_center())
-        check(studio.rate == expected and studio.state == studio.PAUSED, "Speed cycles while paused")
+        _click(speed_edge)
+        check(studio.rate == expected and studio.state == studio.PAUSED, "Speed cycles from the transparent touch margin while paused")
     var scrub: Rect2 = studio.bar.slider.get_global_rect()
     _click(scrub.position + scrub.size * Vector2(0.36, 0.5))
     check(studio.state == studio.PAUSED and absf(studio.seconds / take.duration() - 0.36) < 0.025, "Routed timeline click seeks")
@@ -228,16 +231,18 @@ func _check_panel_margins(view: String) -> void:
     var inside := Vector4(content.position.x - panel.position.x, content.position.y - panel.position.y,
         panel.end.x - content.end.x, panel.end.y - content.end.y)
     var target: float = 16.0 * studio.layout_unit
-    var padding_ok := true
-    for value in [inside.x, inside.y, inside.z, inside.w]:
-        padding_ok = padding_ok and absf(value - target) <= 1.0
-    check(padding_ok, "Equal content padding in " + view)
+    var vertical: float = 6.5 * studio.layout_unit
+    check(absf(inside.x - target) <= 1.0 and absf(inside.z - target) <= 1.0
+        and absf(inside.y - vertical) <= 1.0 and absf(inside.w - vertical) <= 1.0,
+        "Symmetric compact panel padding in " + view)
     var outside := safe.grow(-target + 1.0)
     check(outside.encloses(panel) and absf(safe.end.y - panel.end.y - target) <= 1.0,
         "Panel clears the safe edges in " + view)
     if view == "paused":
         var px := get_viewport().get_screen_transform().get_scale().x
-        print("PANEL window=", DisplayServer.window_get_size(), " padding_px=", inside * px,
+        check(absf(panel.size.y - 155.0 * studio.layout_unit) <= 3.0,
+            "Paused panel matches the previous 155-unit height")
+        print("PANEL window=", DisplayServer.window_get_size(), " height_px=", panel.size.y * px, " padding_px=", inside * px,
             " bottom_inset_px=", (safe.end.y - panel.end.y) * px)
 
 func _check_player_controls() -> void:
@@ -259,6 +264,21 @@ func _check_player_controls() -> void:
         touch_ok = touch_ok and button.size.x >= 44.0 * studio.layout_unit - 1.0
     check(round_vectors and controls.play_button.size.x > controls.picker.size.x, "Seven circular SVG controls with larger Play")
     check(touch_ok and controls.slider.size.y >= 44 * studio.layout_unit - 1.0, "Controls and timeline retain touch area")
+    for button: Button in controls.find_children("*", "Button", true, false):
+        var full: bool = button == controls.play_button or button.name in [&"Rewind 5 seconds", &"Forward 5 seconds"]
+        var rect := Rect2(Vector2.ZERO, button.custom_minimum_size)
+        # Camera rows expand to their available width when the picker opens.
+        rect.size.x = maxf(rect.size.x, 44.0 * studio.layout_unit)
+        var factor := 1.0 if full else 0.9
+        var correct_states := true
+        for state_name in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+            var style := button.get_theme_stylebox(state_name)
+            if style is StyleBoxFlat:
+                correct_states = correct_states and full
+            else:
+                var face: Rect2 = style._get_draw_rect(rect)
+                correct_states = correct_states and face.get_center().is_equal_approx(rect.get_center()) and face.size.is_equal_approx(rect.size * factor)
+        check(correct_states, "Visible size across button states: " + button.accessibility_name)
     var rail := controls.slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
     check(rail.bg_color == NWTokens.ACTION and rail.get_minimum_size().y <= 4.0 * studio.layout_unit, "Thin Nitro orange progress rail")
     print("PLAYER window=", DisplayServer.window_get_size(), " smallest_button_px=", snappedf(min_px, 0.1), " logical_scale=", studio.layout_unit)

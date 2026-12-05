@@ -2,7 +2,7 @@
 
 The paused player uses circular SVG controls, a larger orange Play/Pause button, a thin orange timeline, and compact speed and camera readouts. The seven main actions have accessible names. The camera selector opens a list of named shots within the paused strip. Back dismisses that list first. In manual mode, circular controls offer Cancel, Reset, clean photo preview and Apply.
 
-Branch `feat/v0167-cinematic-replay`. Previous visual baseline `47cbedfd667b357d068e95c75e6a492340d97e63`. Initial player implementation `2e247d5076fc61344878a2e6693e304f15913b57`. The spacing revision follows `7b222b6bc511b3229f16d6c1f0a12af2d7d361b1`. This follow-up targets the existing draft and its original integration base. The requested configuration was Astra / High. The runtime identifies the agent as Codex, GPT-6 family. [Draft PR #118](https://github.com/karllondor/Nitro-Wheelz-/pull/118) · [Issue #114](https://github.com/karllondor/Nitro-Wheelz-/issues/114)
+Branch `feat/v0167-cinematic-replay`. Previous visual baseline `47cbedfd667b357d068e95c75e6a492340d97e63`. Initial player implementation `2e247d5076fc61344878a2e6693e304f15913b57`. The compact revision follows the margin adjustment in `9b5d5097626ff2681cd9462b0f211fd6e6acc8c3`. This follow-up targets the existing draft and its original integration base. The requested configuration was Astra / High. The runtime identifies the agent as Codex, GPT-6 family. [Draft PR #118](https://github.com/karllondor/Nitro-Wheelz-/pull/118) · [Issue #114](https://github.com/karllondor/Nitro-Wheelz-/issues/114)
 
 ## Portrait comparison
 
@@ -16,7 +16,11 @@ The 12-second clip is a silent recording of 360 consecutive Godot framebuffer sa
 
 ### Panel spacing
 
-The controls sit 16 design units inside all four edges. The panel also leaves 16 units below it and at least 16 on either side of the safe area. This gives the timeline, transport buttons, camera list and manual controls the same alignment. The measured inner margins were 16.0 px on a 360×800 render and 17.4 px on a 390×844 render. The two crops show the previous panel on the left and the revision on the right. [Compare the panel margins](v0167-task02b-player/panel-margins.webp)
+The paused panel is back to its original 155-unit height. It keeps 16 design units of horizontal padding, 6.5 above and below, and 16 units of clearance from the bottom safe edge. The Linux export measured 155.3 px in height at 360×800 and 168.3 px at 390×844. In native captures at this size the panel fill occupied 165 fully painted pixel rows in both the original player and the compact revision, compared with 186 after the first margin change. [Earlier margin comparison](v0167-task02b-player/panel-margins.webp)
+
+Play/Pause and the two five-second jumps retain their full diameter and glyph size. Other buttons draw their face and focus ring at 90% of their touch target, with proportionally sized icons or labels. This also applies to camera choices and the manual editor. The latest comparison shows the same frame at 390×844 with the taller panel on the left and the compact panel on the right. [Compare the compact controls](v0167-task02b-player/compact-controls.webp)
+
+The two five-second arrows and the aperture symbol were drawn for the replay player. The rest come from the Nitro Wheelz SVG library bundled with the game. [Replay SVG sources](../../../game/scenes/replay/icons) · [Shared icon provenance](v0166-task01/icon-provenance.json)
 
 ## Camera review
 
@@ -30,8 +34,8 @@ Godot 4.7.2.stable.official.ed1daf0bf, Compatibility renderer. Native graphics r
 
 | Result | Check | Evidence |
 | --- | --- | --- |
-| PASS | Native Linux export, 360×800, 390×844 and 960×540 | Each size passed 66 assertions, including margin checks for the paused player, manual controls, camera list and asymmetric safe-area insets. The smallest circular button measured 44.2 and 47.8 physical pixels at the two portrait sizes. The scrubber retained a 44-unit hit area around the 3-unit rail. |
-| PASS | Chromium 156, WebGL2/SwiftShader | All 66 assertions passed. The browser returned to a live replay library after Back. |
+| PASS | Native Linux export, 360×800, 390×844 and 960×540 | Each size passed 90 assertions. They cover panel height, all five button states, taps in the transparent button margin and asymmetric safe-area insets. The smallest circular button’s touch target measured 44.2 and 47.8 physical pixels at the two portrait sizes. The scrubber retained a 44-unit hit area around the 3-unit rail. |
+| PASS | Chromium 156, WebGL2/SwiftShader | All 90 assertions passed. The browser returned to a live replay library after Back. |
 | PASS | Actual control input | Named buttons, speed cycling, routed timeline seek, ±5 s, camera choice, manual gestures, Cancel, Apply, Save and Back passed. The time stayed frozen through the exit tween. Ten upper-left taps changed shots with the strip hidden. |
 | PASS | AUTO over 60 s | The native and browser tests sampled 1,800 camera poses each. They found zero offscreen focal points, zero obstructed sightlines and zero unscheduled shot changes. The largest step inside an ordinary shot was 0.41 m and 1.29° or less. Shot lengths stayed within 3–5 s. |
 | PASS | Recording, library and persistence | The open route and three-lap OVAL completed. Both finish types passed WATCH REPLAY → Back → RETRY with the adapter applied. Score and non-replay file bytes matched. The five-minute recording produced 9,001 poses and five impacts in 812,222 bytes. |

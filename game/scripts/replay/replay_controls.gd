@@ -6,8 +6,24 @@ const BACK_FIVE = preload("res://scenes/replay/icons/back-five.svg")
 const FORWARD_FIVE = preload("res://scenes/replay/icons/forward-five.svg")
 const APERTURE = preload("res://scenes/replay/icons/aperture.svg")
 const PANEL_MARGIN := 16.0
+const VERTICAL_PADDING := 6.5
 const SPEEDS := [0.5, 1.0, 2.0]
 const MODES := ["Drone", "Trackside", "Orbit", "Low chase", "Wheel", "Top-down", "Chase", "Close chase", "Bumper", "Auto", "Manual"]
+
+# Scale only the painted face. Native buttons keep their full touch and focus targets.
+class CompactFace extends StyleBox:
+    const FACTOR := 0.9
+    var face: StyleBoxFlat
+
+    func _init(source: StyleBoxFlat) -> void:
+        face = source
+
+    func _get_draw_rect(rect: Rect2) -> Rect2:
+        var extent := rect.size * FACTOR
+        return Rect2(rect.get_center() - extent * 0.5, extent)
+
+    func _draw(canvas_item: RID, rect: Rect2) -> void:
+        face.draw(canvas_item, _get_draw_rect(rect))
 
 var normal := VBoxContainer.new()
 var edit := VBoxContainer.new()
@@ -196,11 +212,13 @@ static func _box(fill: Color, edge: Color, radius: float, border: float = 0) -> 
 func apply_scale(u: float) -> void:
     scale_unit = u
     var panel := _box(Color("141722f8"), T.BORDER, 16*u, u)
-    for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+    for side in [SIDE_LEFT, SIDE_RIGHT]:
         panel.set_content_margin(side, roundf(PANEL_MARGIN * u))
+    for side in [SIDE_TOP, SIDE_BOTTOM]:
+        panel.set_content_margin(side, VERTICAL_PADDING * u)
     add_theme_stylebox_override("panel", panel)
-    rows.add_theme_constant_override("separation", roundi(8*u))
-    edit.add_theme_constant_override("separation", roundi(8*u))
+    rows.add_theme_constant_override("separation", 0)
+    edit.add_theme_constant_override("separation", 0)
     normal.add_theme_constant_override("separation", 0) # The scrubber includes its own touch area.
     for row in find_children("*", "HBoxContainer", true, false):
         row.add_theme_constant_override("separation", roundi(4*u))
@@ -230,12 +248,16 @@ func apply_scale(u: float) -> void:
         item.add_theme_stylebox_override("pressed", accent_hover if main else pressed)
         item.add_theme_stylebox_override("hover_pressed", accent_hover if main else pressed)
         item.add_theme_stylebox_override("focus", focus)
-        item.add_theme_constant_override("icon_max_width", roundi((24 if main else 21)*u))
+        var icon_width := 24.0 if main else 21.0
+        if not main and item.icon != BACK_FIVE and item.icon != FORWARD_FIVE:
+            _compact_faces(item)
+            icon_width *= CompactFace.FACTOR
+        item.add_theme_constant_override("icon_max_width", roundi(icon_width * u))
         for state_name in ["normal","hover","pressed","hover_pressed","focus"]:
             item.add_theme_color_override("icon_" + state_name + "_color", T.CARBON if main else Color.WHITE)
         if chip:
             item.add_theme_font_override("font", T.FONT_SEMI)
-            item.add_theme_font_size_override("font_size", roundi(13*u))
+            item.add_theme_font_size_override("font_size", roundi(13*u * CompactFace.FACTOR))
     camera_grid.add_theme_constant_override("h_separation", roundi(4*u))
     camera_grid.add_theme_constant_override("v_separation", roundi(2*u))
     camera_list.custom_minimum_size.y = minf(230*u, get_viewport_rect().size.y*0.40)
@@ -258,7 +280,7 @@ func _style_shot(shot: Button) -> void:
     var u := scale_unit
     shot.custom_minimum_size = Vector2(0, ceilf(44*u))
     shot.add_theme_font_override("font", T.FONT_SEMI)
-    shot.add_theme_font_size_override("font_size", roundi(13*u))
+    shot.add_theme_font_size_override("font_size", roundi(13*u * CompactFace.FACTOR))
     var selected := _box(T.ACTION_FILL, T.ACTION, 8*u, u)
     shot.add_theme_stylebox_override("normal", _box(T.PANEL, Color.TRANSPARENT, 8*u))
     shot.add_theme_stylebox_override("hover", _box(T.GRAPHITE, T.BORDER, 8*u, u))
@@ -268,3 +290,9 @@ func _style_shot(shot: Button) -> void:
     var focus := _box(Color.TRANSPARENT, T.TEXT, 8*u, 2*u)
     focus.draw_center = false
     shot.add_theme_stylebox_override("focus", focus)
+    _compact_faces(shot)
+
+func _compact_faces(button: Button) -> void:
+    for state_name in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
+        var face := button.get_theme_stylebox(state_name) as StyleBoxFlat
+        button.add_theme_stylebox_override(state_name, CompactFace.new(face))

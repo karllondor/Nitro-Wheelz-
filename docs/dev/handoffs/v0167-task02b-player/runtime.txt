@@ -98,3 +98,32 @@ log ASSERTIONS 66 failures=0
 log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
 log WEB RETURN replay library ready
 BROWSER PASS 156.0.8078.79
+
+Compact controls and restored panel height
+Native colors sampled in the 390x844 paused frame, RGB tolerance 3 per channel:
+Panel fill (21,24,34), connected height: initial player 165 px, taller panel 186 px, compact panel 165 px.
+Back face fill (34,38,51), connected width: taller panel 45 px, compact panel 40 px.
+Play fill (255,130,0), connected width: 56 px in both. Rewind and forward face fills each stayed 45 px wide.
+Edge tap: the studio test cycled playback speed three times at 2% of the button width, outside the 90% face.
+360x800
+PLAYER window=(360, 800) smallest_button_px=44.2 logical_scale=3.55555555555556
+PANEL window=(360, 800) height_px=155.312501907349 padding_px=(16.03125, 6.499992, 16.03125, 6.499992) bottom_inset_px=16.0000076293945
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+PLAYER window=(390, 844) smallest_button_px=47.8 logical_scale=3.55555555555556
+PANEL window=(390, 844) height_px=168.255210399628 padding_px=(17.36719, 7.041658, 17.36719, 7.041658) bottom_inset_px=17.3333415985107
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+PLAYER window=(960, 540) smallest_button_px=36.0 logical_scale=1.09090909090909
+PANEL window=(960, 540) height_px=126.886367797852 padding_px=(12.75, 5.318161, 12.75, 5.318207) bottom_inset_px=13.0909423828125
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+Chromium WebGL2
+log PLAYER window=(800, 600) smallest_button_px=35.6 logical_scale=1.28
+log PANEL window=(800, 600) height_px=125.400009155273 padding_px=(12.5, 5.200005, 12.5, 5.200005) bottom_inset_px=12.8000259399414
+log ASSERTIONS 90 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
