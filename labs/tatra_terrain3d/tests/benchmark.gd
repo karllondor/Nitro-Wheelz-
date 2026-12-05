@@ -123,6 +123,9 @@ func run(lab) -> void:
 			file.close()
 		metrics.erase("frames_ms")
 	print("TATRA_RESULT ", JSON.stringify(metrics))
+	lab.return_to_menu()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func portal_probe(lab) -> bool:

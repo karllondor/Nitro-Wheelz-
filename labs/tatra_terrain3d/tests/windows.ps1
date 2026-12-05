@@ -24,6 +24,7 @@ $dll = Get-ChildItem "$work/mesa" -Recurse -Filter opengl32.dll | Where-Object {
 if (!$dll) { throw 'Mesa x64 driver missing' }
 $env:GALLIUM_DRIVER = 'llvmpipe'
 $env:LIBGL_ALWAYS_SOFTWARE = '1'
+$failures = @()
 foreach ($lane in 'original', 'native') {
     $project = "$work/$lane"
     $bin = "$work/bin-$lane"
@@ -36,13 +37,32 @@ foreach ($lane in 'original', 'native') {
     & $godot --headless --path $project --export-release 'Windows x86_64' "$bin/tatra.exe" | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Export failed' }
     # Supply user-space GL only beside the temporary test executable.
-    Copy-Item "$($dll.DirectoryName)/*.dll" $bin
+    foreach ($library in 'opengl32.dll','libgallium_wgl.dll','libglapi.dll','dxil.dll') {
+        $src = Join-Path $dll.DirectoryName $library
+        if (Test-Path $src) { Copy-Item $src $bin }
+    }
+    # Mesa's per-app deployment uses Windows DLL redirection for opengl32.
+    New-Item -ItemType File "$bin/tatra.exe.local" | Out-Null
+    $smokeLog = "$env:TATRA_EVIDENCE/$lane-selector.log"
+    $smoke = Start-Process "$bin/tatra.exe" -WorkingDirectory $bin -ArgumentList "--headless --audio-driver Dummy --log-file `"$smokeLog`" --script res://lab/tests/selector.gd" -PassThru
+    if (!$smoke.WaitForExit(90000)) { $smoke.Kill() }
+    if (Test-Path $smokeLog) { Get-Content $smokeLog | Select-Object -Last 8 }
+    if ($smoke.ExitCode -ne 0) { $failures += "$lane headless selector failed" }
     $mode = if ($lane -eq 'original') { '--original' } else { '--terrain3d' }
     $log = "$env:TATRA_EVIDENCE/$lane.log"
-    $app = Start-Process "$bin/tatra.exe" -ArgumentList "--audio-driver Dummy --rendering-driver opengl3 --resolution 640x360 --log-file `"$log`" -- $mode --benchmark" -PassThru
-    if (!$app.WaitForExit(240000)) { $app.Kill(); throw "$lane timed out" }
-    if ($app.ExitCode -ne 0 -or !(Test-Path "$env:TATRA_EVIDENCE/$lane.json")) { throw "$lane failed, see runtime evidence" }
+    $app = Start-Process "$bin/tatra.exe" -WorkingDirectory $bin -ArgumentList "--verbose --audio-driver Dummy --rendering-driver opengl3 --resolution 640x360 --log-file `"$log`" -- $mode --benchmark" -PassThru
+    if (!$app.WaitForExit(240000)) {
+        $failures += "$lane runtime timeout (window: $($app.MainWindowTitle))"
+        $app.Kill()
+    }
+    if (Test-Path $log) { Get-Content $log | Select-Object -Last 30 }
+    if ($app.ExitCode -ne 0 -or !(Test-Path "$env:TATRA_EVIDENCE/$lane.json")) {
+        $failures += "$lane rendered benchmark failed"
+    } else {
+        Get-Content "$env:TATRA_EVIDENCE/$lane.json" -Raw
+    }
 }
+if ($failures.Count) { throw ($failures -join ", ") }
 $a = Get-Content "$env:TATRA_EVIDENCE/original.json" -Raw | ConvertFrom-Json
 $b = Get-Content "$env:TATRA_EVIDENCE/native.json" -Raw | ConvertFrom-Json
 if ($a.poses_sha256 -ne $b.poses_sha256 -or $a.camera_transform -ne $b.camera_transform) { throw 'A/B route traces diverged' }

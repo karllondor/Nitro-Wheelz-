@@ -8,7 +8,7 @@ const REGION_SIZE := 128
 const SUBDIVISIONS := 4
 
 static func unavailable_reason() -> String:
-	if not ClassDB.can_instantiate("Terrain3D"):
+	if not ClassDB.class_exists("Terrain3D"):
 		return "Terrain3D runtime unavailable"
 	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		return "GL Compatibility required"
