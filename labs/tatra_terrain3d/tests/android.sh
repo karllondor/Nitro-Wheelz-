@@ -50,7 +50,7 @@ trial() {
     adb logcat -c
     adb shell monkey -p "$pkg" 1 >/dev/null
     local started=$SECONDS
-    until adb logcat -d -s godot | grep 'TATRA_RESULT ' > "$evidence/$lane.txt"; do
+    until adb logcat -v raw -d -s godot > "$root/$lane.log" && grep -q '^TATRA_END' "$root/$lane.log"; do
         # dumpsys reports app PSS in KiB. Keep samples separate from desktop RSS.
         adb shell dumpsys meminfo "$pkg" | awk '/TOTAL PSS:/ {print $3}' >> "$evidence/$lane-pss-kib.txt"
         if (( SECONDS - started > 480 )); then
@@ -59,6 +59,8 @@ trial() {
         fi
         sleep 5
     done
+    sed -n 's/^TATRA_PART //p' "$root/$lane.log" | tr -d '\r\n' > "$evidence/$lane.txt"
+    echo >> "$evidence/$lane.txt"
     cat "$evidence/$lane.txt"
     awk 'NF {if ($1 > peak) peak=$1} END {if (peak) print "Sampled peak PSS KiB:", peak}' "$evidence/$lane-pss-kib.txt"
     adb uninstall "$pkg"
@@ -83,8 +85,7 @@ import json, sys
 from pathlib import Path
 pair = []
 for lane in ("original", "native"):
-    line = (Path(sys.argv[1]) / (lane + ".txt")).read_text()
-    data = json.loads(line.split("TATRA_RESULT ", 1)[1])
+    data = json.loads((Path(sys.argv[1]) / (lane + ".txt")).read_text())
     assert data["variant"] == lane and data["arch"] == "arm64" and not data["failures"], data
     pair.append(data)
 for key in ("fixture_sha256", "poses_sha256", "camera_transform", "car", "camera", "time",

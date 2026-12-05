@@ -122,7 +122,14 @@ func run(lab) -> void:
 			file.store_line(JSON.stringify(metrics, "\t"))
 			file.close()
 		metrics.erase("frames_ms")
-	print("TATRA_RESULT ", JSON.stringify(metrics))
+	var report := JSON.stringify(metrics)
+	if OS.get_name() == "Android":
+		# Godot's Android logger truncates long lines at about 1 KiB.
+		for offset in range(0, report.length(), 400):
+			print("TATRA_PART ", report.substr(offset, 400))
+		print("TATRA_END")
+	else:
+		print("TATRA_RESULT ", report)
 	lab.return_to_menu()
 	await get_tree().process_frame
 	await get_tree().process_frame
