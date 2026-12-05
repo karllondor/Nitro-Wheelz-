@@ -8,8 +8,8 @@ const ANGLE := 22.0 # Godot's angular radius, not the full cone.
 const DOWN_DEGREES := 4.0
 const TOE_DEGREES := 10.0
 const ANGLE_ATTENUATION := 2.6
-const TAIL_ENERGY := 2.4
-const STOP_ENERGY := 7.2
+const TAIL_ENERGY := 3.2
+const STOP_ENERGY := 12.0
 const REAR_RANGE := 2.65
 
 enum Mode { AUTO, ON, OFF }
@@ -36,7 +36,7 @@ const REVERSE_MOUNTS := {
 var mode := Mode.AUTO
 var bits := 0
 var spots: Array[SpotLight3D] = []
-var _rear_spill: SpotLight3D
+var rear_spots: Array[SpotLight3D] = []
 var _rear_spill_enabled := true
 var _reversing := false
 var _atlas: Array[ShaderMaterial] = []
@@ -69,6 +69,10 @@ func setup(car: Node3D, variant: String) -> void:
         elif variant == "white":
             reverse_mount = Vector3(0.29, 0.76, 2.057)
         mount = Vector3(0.60, 0.55, -2.20) if variant == "blue" else Vector3(0.61, 0.55, -2.04)
+        if car is NitroCoupeLowPoly:
+            tail = Vector3(0.45, 0.73, 2.21)
+        else:
+            tail = Vector3(0.45 if variant == "white" else 0.55, 0.76, 2.036)
     if _legacy_reverse == null:
         var white := _lens_material(Color("#fffaf2"))
         var surface := BoxMesh.new()
@@ -92,19 +96,21 @@ func setup(car: Node3D, variant: String) -> void:
         light.visible = false
         car.add_child(light)
         spots.append(light)
-    # Short enough to stay near the deck, even though the spot is shadowless.
-    _rear_spill = SpotLight3D.new()
-    _rear_spill.name = "Rear lamp spill"
-    _rear_spill.position = Vector3(0.0, tail.y, tail.z + 0.12)
-    _rear_spill.rotation_degrees = Vector3(-49.0, 180.0, 0.0)
-    _rear_spill.light_color = Color("#ff2437")
-    _rear_spill.light_specular = 0.0
-    _rear_spill.spot_range = REAR_RANGE
-    _rear_spill.spot_angle = 40.0
-    _rear_spill.spot_attenuation = 0.92
-    _rear_spill.shadow_enabled = false
-    _rear_spill.visible = false
-    car.add_child(_rear_spill)
+    # One short, downward cone per lens. The slight toe keeps the pools apart.
+    for side in [-1.0, 1.0]:
+        var spill := SpotLight3D.new()
+        spill.name = "Left rear lamp spill" if side < 0.0 else "Right rear lamp spill"
+        spill.position = Vector3(side * tail.x, tail.y, tail.z + 0.12)
+        spill.rotation_degrees = Vector3(-47.0, 180.0 + side * 12.0, 0.0)
+        spill.light_color = Color("#ff2437")
+        spill.light_specular = 0.0
+        spill.spot_range = REAR_RANGE
+        spill.spot_angle = 29.0
+        spill.spot_attenuation = 0.92
+        spill.shadow_enabled = false
+        spill.visible = false
+        car.add_child(spill)
+        rear_spots.append(spill)
     _apply()
 
 func _bind_atlas(body: Node3D, front: Vector3, rear: Vector3) -> void:
@@ -222,7 +228,8 @@ func _apply() -> void:
     _apply_rear_spill()
 
 func _apply_rear_spill() -> void:
-    if _rear_spill == null:
-        return
-    _rear_spill.visible = _rear_spill_enabled and bits != 0
-    _rear_spill.light_energy = STOP_ENERGY if (bits & BRAKING) != 0 else TAIL_ENERGY
+    var visible := _rear_spill_enabled and bits != 0
+    var energy := STOP_ENERGY if (bits & BRAKING) != 0 else TAIL_ENERGY
+    for spill in rear_spots:
+        spill.visible = visible
+        spill.light_energy = energy

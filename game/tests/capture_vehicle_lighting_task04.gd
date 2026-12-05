@@ -1,7 +1,7 @@
 extends SceneTree
 ## Run on a GL display with fixed render quality. Pass an absolute output directory,
 ## then optionally "probe", "receivers", "rear", or "perf". Add "correction"
-## to compare against the original Task 04 rig at the same pose and exposure.
+## to include the earlier headlight profile or central rear spot in the A/B.
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
@@ -13,8 +13,8 @@ var out: String
 var failures := 0
 var correction := false
 const PREVIOUS_ENERGY := 15.2
-const PREVIOUS_TAIL := 1.35
-const PREVIOUS_STOP := 4.5
+const CENTRAL_TAIL := 2.4
+const CENTRAL_STOP := 7.2
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -175,36 +175,66 @@ func _rear() -> void:
     var unlit := await _shot("rear-off")
     race._set_lamp_mode(LAMPS.Mode.ON)
     var tail := await _shot("rear-tail")
-    var spill := race.car_root.get_node("Rear lamp spill") as SpotLight3D
     var previous_tail: Image
     var previous_stop: Image
+    var central: SpotLight3D
     if correction:
-        spill.light_energy = PREVIOUS_TAIL
+        central = _central_spill()
+        race.lamps.set_rear_spill_enabled(false)
+        central.visible = true
+        central.light_energy = CENTRAL_TAIL
         previous_tail = await _shot("rear-previous-tail")
+        central.visible = false
+        race.lamps.set_rear_spill_enabled(true)
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING)
     var stop := await _shot("rear-stop")
     if correction:
-        spill.light_energy = PREVIOUS_STOP
+        race.lamps.set_rear_spill_enabled(false)
+        central.visible = true
+        central.light_energy = CENTRAL_STOP
         previous_stop = await _shot("rear-previous-stop")
+        central.visible = false
+        central.queue_free()
+        race.lamps.set_rear_spill_enabled(true)
     race.lamps.set_replay_state(LAMPS.POSITION, true)
     await _shot("rear-reverse")
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING, true)
     await _shot("rear-reverse-stop")
-    for distance in [2.8, 3.1, 3.5, 4.0, 5.0, 6.0]:
-        var p := view.unproject_position(Vector3(origin.x, 0.05, origin.z + distance))
-        var t := _delta(tail, unlit, p)
-        var b := _delta(stop, unlit, p)
-        print("REAR distance=%.1f tail_rgb8=%s brake_rgb8=%s" % [distance, t * 255.0, b * 255.0])
+    for distance in [2.8, 3.1, 3.5, 4.0, 5.0]:
+        var t := _rear_red(tail, unlit, view, Vector3(origin.x, 0.05, origin.z + distance))
+        var b := _rear_red(stop, unlit, view, Vector3(origin.x, 0.05, origin.z + distance))
+        print("REAR distance=%.1f left/center/right tail_red8=%s brake_red8=%s" % [distance, t, b])
         if correction:
-            var old_tail := _delta(previous_tail, unlit, p).r * 255.0
-            var old_stop := _delta(previous_stop, unlit, p).r * 255.0
-            print("REAR_PREVIOUS distance=%.1f tail_red8=%.1f brake_red8=%.1f" % [distance, old_tail, old_stop])
+            var point := Vector3(origin.x, 0.05, origin.z + distance)
+            var old_tail := _rear_red(previous_tail, unlit, view, point)
+            var old_stop := _rear_red(previous_stop, unlit, view, point)
+            print("REAR_PREVIOUS distance=%.1f left/center/right tail_red8=%s brake_red8=%s" % [distance, old_tail, old_stop])
+            if is_equal_approx(distance, 3.1) and (minf(b.x, b.z) <= old_stop.y + 5.0 or b.y >= minf(b.x, b.z) * 0.45):
+                failures += 1
+                printerr("Both new STOP pools should be brighter than the old center and visibly separated.")
     race._apply_time_of_day(TIME.Preset.DAY)
     race._set_lamp_mode(LAMPS.Mode.OFF)
     await _shot("rear-day-off")
     race.lamps.set_replay_state(LAMPS.BRAKING)
     await _shot("rear-day-off-stop")
     view.queue_free()
+
+func _central_spill() -> SpotLight3D:
+    var central := race.lamps.rear_spots[0].duplicate() as SpotLight3D
+    central.position.x = 0.0
+    central.rotation_degrees = Vector3(-49.0, 180.0, 0.0)
+    central.spot_angle = 40.0
+    central.visible = false
+    race.car_root.add_child(central)
+    return central
+
+func _rear_red(lit: Image, off: Image, view: Camera3D, center: Vector3) -> Vector3:
+    var mount: SpotLight3D = race.lamps.rear_spots[1]
+    var offset := Vector3(mount.global_position.x - race.car_root.global_position.x + 0.12, 0, 0)
+    return 255.0 * Vector3(
+        _delta(lit, off, view.unproject_position(center - offset)).r,
+        _delta(lit, off, view.unproject_position(center)).r,
+        _delta(lit, off, view.unproject_position(center + offset)).r)
 
 func _stacked_surfaces() -> void:
     race._apply_time_of_day(TIME.Preset.NIGHT)
@@ -227,10 +257,10 @@ func _stacked_surfaces() -> void:
     var unlit := await _shot("deck-off")
     race.lamps.set_replay_state(LAMPS.BRAKING)
     var stop := await _shot("deck-stop")
-    var upper := _delta(stop, unlit, view.unproject_position(origin + Vector3(0, 2.4, 3.15)))
-    var lower := _delta(stop, unlit, view.unproject_position(Vector3(origin.x, 0.05, origin.z + 3.85)))
-    print("DECK red8 upper=%.1f lower=%.1f" % [upper.r * 255.0, lower.r * 255.0])
-    if upper.r * 255.0 < 3.0 or absf(lower.r) * 255.0 > 1.0:
+    var upper := _rear_red(stop, unlit, view, origin + Vector3(0, 2.4, 3.15))
+    var lower := _rear_red(stop, unlit, view, Vector3(origin.x, 0.05, origin.z + 3.85))
+    print("DECK left/center/right red8 upper=%s lower=%s" % [upper, lower])
+    if minf(upper.x, upper.z) < 3.0 or lower.abs().length() > 1.0:
         failures += 1
         printerr("Rear STOP should illuminate the deck without lighting the lower asphalt sample.")
     view.queue_free()
@@ -240,12 +270,14 @@ func _performance() -> void:
     race.set_camera_mode(1, false)
     race._set_lamp_mode(LAMPS.Mode.ON)
     race.lamps.set_replay_state(LAMPS.POSITION | LAMPS.BRAKING)
-    var spill := race.car_root.get_node("Rear lamp spill") as SpotLight3D
+    var central := _central_spill() if correction else null
     for before in [true, false, false, true, true, false]:
         var stock: bool = before and not correction
-        _beam(18.5 if stock else LAMPS.ANGLE, stock, PREVIOUS_ENERGY if before else LAMPS.ENERGY)
-        race.lamps.set_rear_spill_enabled(not stock)
-        spill.light_energy = PREVIOUS_STOP if before else LAMPS.STOP_ENERGY
+        _beam(18.5 if stock else LAMPS.ANGLE, stock)
+        race.lamps.set_rear_spill_enabled(not before)
+        if central != null:
+            central.visible = before
+            central.light_energy = CENTRAL_STOP
         for i in 45:
             await process_frame
         var samples := PackedFloat32Array()

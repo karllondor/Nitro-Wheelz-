@@ -31,31 +31,37 @@ func _check_car(variant: String) -> void:
     root.add_child(car)
     var lamps := LAMPS.new()
     lamps.setup(car, variant)
-    var spill := car.get_node("Rear lamp spill") as SpotLight3D
+    var spills := lamps.rear_spots
     _check(lamps.spots.size() == 2, variant + " has two distinct emitters")
     for beam in lamps.spots:
         _check(is_equal_approx(beam.spot_range, 64.8) and beam.spot_angle >= 22.0
             and beam.spot_angle <= 25.0 and not beam.shadow_enabled, variant + " beam range, angle and shadows")
         _check((-beam.transform.basis.z).x * beam.position.x > 0.0, variant + " beams aim outwards")
-    _check(not spill.shadow_enabled and spill.spot_range <= 3.4, variant + " spill is short and shadowless")
-    _check((-spill.transform.basis.z).y < 0.0 and (-spill.transform.basis.z).z > 0.0,
-        variant + " spill points down and behind")
+    _check(spills.size() == 2 and spills[0].position.x < -0.35 and spills[1].position.x > 0.35,
+        variant + " each rear lamp has its own spill")
+    for spill in spills:
+        var direction := -spill.transform.basis.z
+        _check(not spill.shadow_enabled and spill.spot_range <= 2.65 + 0.001,
+            variant + " spill is short and shadowless")
+        _check(direction.y < 0.0 and direction.z > 0.0 and direction.x * spill.position.x > 0.0,
+            variant + " spill points down and outwards behind its lens")
     for mode in LAMPS.MODE_LABELS.size():
         lamps.mode = mode
         for preset in TIME.LABELS.size():
             var driving := mode == LAMPS.Mode.ON or (mode == LAMPS.Mode.AUTO and TIME.requires_headlights(preset))
             var position := LAMPS.POSITION if driving else 0
             lamps.set_local(preset, false, false)
-            _check(lamps.bits == position and spill.visible == driving, variant + " position state")
+            _check(lamps.bits == position and _spill_visible(spills, driving), variant + " position state")
             lamps.set_local(preset, true, false)
-            _check(lamps.bits == (position | LAMPS.BRAKING) and spill.visible
-                and spill.light_energy > LAMPS.TAIL_ENERGY and not lamps.get_replay_state().reverse,
+            _check(lamps.bits == (position | LAMPS.BRAKING) and _spill_visible(spills, true)
+                and spills.all(func(light: SpotLight3D) -> bool: return light.light_energy > LAMPS.TAIL_ENERGY)
+                and not lamps.get_replay_state().reverse,
                 variant + " same-tick STOP spill with brake only")
             lamps.set_local(preset, false, true, true)
             _check(lamps.bits == (position | LAMPS.BRAKING) and lamps.get_replay_state().reverse,
                 variant + " reverse and handbrake coexist")
             lamps.set_local(preset, false, false, true)
-            _check(lamps.bits == position and spill.visible == driving and lamps.get_replay_state().reverse,
+            _check(lamps.bits == position and _spill_visible(spills, driving) and lamps.get_replay_state().reverse,
                 variant + " reverse without STOP")
     var snapshot := lamps.get_replay_state()
     snapshot.lamp_bits = LAMPS.BRAKING
@@ -64,18 +70,21 @@ func _check_car(variant: String) -> void:
     _check(lamps.bits == LAMPS.POSITION and not lamps.get_replay_state().reverse,
         variant + " legacy packets ignore unknown bits and clear reverse")
     lamps.set_replay_state(snapshot.lamp_bits, snapshot.reverse)
-    _check(lamps.get_replay_state() == snapshot and not lamps.spots[0].visible and spill.visible,
+    _check(lamps.get_replay_state() == snapshot and not lamps.spots[0].visible and _spill_visible(spills, true),
         variant + " replay restore bypasses current mode")
     for lens in lamps._reverse_lenses:
         _check(lens.visible, variant + " reverse lens visible immediately after restore")
     lamps.set_rear_spill_enabled(false)
-    _check(not spill.visible and lamps.bits == LAMPS.BRAKING, variant + " spill gate preserves state")
+    _check(_spill_visible(spills, false) and lamps.bits == LAMPS.BRAKING, variant + " spill gate preserves state")
     lamps.set_rear_spill_enabled(true)
-    _check(spill.visible, variant + " spill gate restores state")
+    _check(_spill_visible(spills, true), variant + " spill gate restores state")
     lamps.set_replay_state(0)
     for lens in lamps._reverse_lenses:
         _check(not lens.visible, variant + " seeking to older replay clears reverse")
     car.queue_free()
+
+func _spill_visible(spills: Array[SpotLight3D], visible: bool) -> bool:
+    return spills.all(func(light: SpotLight3D) -> bool: return light.visible == visible)
 
 func _check_race_reverse() -> void:
     ProjectSettings.set_setting("nitro/car_variant", "white")

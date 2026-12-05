@@ -76,3 +76,11 @@ Run `python3 tools/test_qa_runtime_ocr.py` and the Linux export steps from `.git
 godot --path game --audio-driver Dummy --disable-vsync --resolution 960x540 \
   --script res://tests/capture_vehicle_lighting_task04.gd -- /absolute/output probe correction
 ```
+
+## Follow-up · Two rear light pools
+
+Each rear cluster now has its own shadowless spotlight at the model's lens position. The 29° cones point down and slightly outward, with a 2.65 m range. Position and STOP energy per light are 3.2 and 12.0. At 3.1 m behind the white Lada, the previous STOP light added 32.2 red-channel units in the center. The new pair adds 46.9 on the left and 45.8 on the right, with 0.0 between the samples. Both lights switch together on the existing STOP state. [Matched before/after](evidence/v0167-task04b/rear-stop-split.jpg) · [Red-channel measurements](evidence/v0167-task04b/rear-stop-split-samples.txt)
+
+The raised-deck control measured +42.9/+41.0 at the two upper asphalt samples and +0.0 at all three lower samples. Godot's production lighting test, per-car lamp test with both GLB and procedural cars, and the disposable-checkout reverse integration probe passed. Run the capture command above with `rear correction` to reproduce the pixel checks.
+
+In the matched 960×540 llvmpipe benchmark with STOP held, p50 and p95 were 50.05/56.66 ms for the central spill and 51.48/61.44 ms for the pair. Both conditions reported 115 draw calls and 102.9 MiB of tracked allocations. [Frame-time samples](evidence/v0167-task04b/rear-stop-split-performance.txt)
