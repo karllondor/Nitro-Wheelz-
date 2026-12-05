@@ -1,0 +1,70 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "camera": "Same chase pose sequence across all cases. Vehicle follows arc 208 to 286.",
+  "cases": {
+    "baseline": {
+      "draw_calls_p50": 96,
+      "fps_mean": 8.77,
+      "p50_ms": 110.804,
+      "p95_ms": 134.052,
+      "peak_fragments": 0,
+      "primitives_p50": 243184,
+      "process_rss_end_kib": 309020,
+      "process_rss_start_kib": 307388
+    },
+    "no_text": {
+      "draw_calls_p50": 103,
+      "fps_mean": 8.3,
+      "p50_ms": 118.814,
+      "p95_ms": 139.901,
+      "peak_fragments": 0,
+      "primitives_p50": 257166,
+      "process_rss_end_kib": 328400,
+      "process_rss_start_kib": 326368
+    },
+    "sparse": {
+      "draw_calls_p50": 103,
+      "fps_mean": 8.04,
+      "p50_ms": 122.917,
+      "p95_ms": 142.059,
+      "peak_fragments": 0,
+      "primitives_p50": 257186,
+      "process_rss_end_kib": 331824,
+      "process_rss_start_kib": 331824
+    },
+    "sparse_impact": {
+      "draw_calls_p50": 103,
+      "fps_mean": 7.21,
+      "p50_ms": 137.725,
+      "p95_ms": 167.237,
+      "peak_fragments": 24,
+      "primitives_p50": 256106,
+      "process_rss_end_kib": 326136,
+      "process_rss_start_kib": 333656
+    }
+  },
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "godot": "4.7.2-stable (official)",
+  "order": [
+    "baseline",
+    "no_text",
+    "sparse",
+    "sparse_impact"
+  ],
+  "os": "Linux",
+  "renderer": "gl_compatibility",
+  "sample_frames_per_case": 96,
+  "warmup_frames_per_case": 48,
+  "display": {
+    "window_px": [
+      540,
+      1200
+    ],
+    "framebuffer_readback_px": [
+      540,
+      1200
+    ],
+    "logical_canvas_size": "(1280.0, 2844.0)"
+  },
+  "display_verification": "The window and framebuffer were confirmed in a matching native capture."
+}
