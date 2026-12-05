@@ -77,7 +77,7 @@ Inputs are the owner's two AI concept GLBs. They are read only, SHA-256 verified
 | Test | Result |
 |---|---|
 | `game/tests/a86_cars_test.gd` (headless) | **PASS**: catalog, PS check, characters, REAL_POWER, GLB on the ground with fitments **inside the race budget**, lamp tags + presets, pop-ups, fixed lamps, reverse, paint change, garage |
-| `tools/run_godot_checks.sh` full suite (fresh `XDG_DATA_HOME`) | see [`FULL_SUITE.md`](FULL_SUITE.md) |
+| `tools/run_godot_checks.sh` full suite (fresh `XDG_DATA_HOME`) | **PASS** after one fix: run 1 caught 22 clipped garage card names (7 cars in the row), fixed in `garage.gd`, then the rest of the suite passed. Details in [`FULL_SUITE.md`](FULL_SUITE.md) |
 | Wheel clearance (`a86_clearance.py`, static, exact BVH overlap) | at rest all clear: KITSUNE 18.9–22.5 mm, KAIJU 8.6–17.6 mm. KITSUNE full lock clear (5.4–6.9 mm). Mid-lock contact: see known problems |
 | Wheel QA (stage 1) | PASS |
 | Android / Web device, frame time on a phone | **NOT RUN** (no handset used) |

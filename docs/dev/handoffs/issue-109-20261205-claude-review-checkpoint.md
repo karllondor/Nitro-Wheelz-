@@ -22,7 +22,7 @@ PATHS TOUCHED (stage 2):
   game/assets/shaders/nitro_car_body.gdshader (new), nitro_car_atlas.gdshader (lamp-tag mode)
   game/scripts/vehicles/glb_car.gd (NW_Body -> textured paint material, glb_showroom, pop-ups, lamp mechanics),
     car_catalog.gd (two entries), game/scripts/lighting/car_lamps.gd (tag mode, pop-ups, reverse),
-    game/scripts/ui/garage.gd (studio exposure)
+    game/scripts/ui/garage.gd (studio exposure; car card names fit their card, _fit_caption)
   game/cars/a86_kitsune.json, a86_kaiju.json (new profiles)
   game/assets/ui/v2/hero/car_a86_*.png, hero_boxes.json (two new entries)
   game/tests/a86_cars_test.gd (new, added to run_godot_checks.sh), capture_a86.gd (new, display tool),
@@ -37,7 +37,7 @@ IMPLEMENTATION: docs/car_factory/a86/README.md; a86_recipe.main / bake_source / 
   texel_zones / mask_texture / popup_parts / iso_cut_fast; glb_car.gd _body_material; car_lamps.gd _apply.
 TESTS: see docs/review/issue-109/TECHNICAL_REPORT.md and FULL_SUITE.md.
   PASS a86_cars_test (race view 41 241 / 41 282 tris <= 42 000).
-  Full suite: see FULL_SUITE.md for the actual result of this tree.
+  Full suite: PASS after a garage caption fit fix (run 1 caught 22 clipped card names); see FULL_SUITE.md.
   NOT RUN: Android / Web device, frame time on a phone.
 ANDROID / WEB / DESKTOP DEVICE PROOF: desktop Linux only (headless + Xvfb captures).
 APP VERSION / ARTIFACT LINK: none built (no release).
