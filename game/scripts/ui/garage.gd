@@ -1181,6 +1181,9 @@ func _spawn_car() -> void:
         car = null
     car = CARS.make(active_variant)
     car.set("shadow_height",0.012)
+    # Wheel Factory 2.0: the garage shows the HQ wheel LOD (race cars use LOD0..2).
+    if car is NitroGlbCar:
+        (car as NitroGlbCar).showroom = true
     car.name = str(CARS.info(active_variant)["name"])+" "+active_variant
     turntable.add_child(car)
     _polish_preview_paint()

@@ -13,6 +13,15 @@ const PAINT_SHADER = preload("res://assets/shaders/nitro_car_paint.gdshader")
 const ATLAS_SHADER = preload("res://assets/shaders/nitro_car_atlas.gdshader")
 const GLASS_SHADER = preload("res://assets/shaders/nitro_car_glass.gdshader")
 const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
+const WHEEL_SHADER = preload("res://assets/shaders/nitro_wheel.gdshader")
+## Wheel Factory 2.0 shared textures (one material for every v2 wheel / caliper).
+const WHEEL_TEXTURE := "res://assets/cars/wheels/v2/nw_wheel_%s.png"
+## Wheel Factory 2.0 LOD switch distances (m, camera to hub): LOD0 < 30 m
+## (the whole chase-camera range, at most ~21 m, so the player's own car never
+## switches), LOD1 < 60 m, LOD2 beyond (overhead camera); HQ only in the
+## showroom (garage). Scaled by wheel_lod_scale; margins act as hysteresis.
+const WHEEL_LOD_END: Array[float] = [30.0, 60.0]
+const WHEEL_LOD_MARGIN := 1.5
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const WHEEL_NODES: Array[String] = ["wheel_FL","wheel_FR","wheel_RL","wheel_RR"]
 
@@ -47,6 +56,15 @@ var body: Node3D
 var shadow: MeshInstance3D
 static var _scenes: Dictionary = {}
 static var _converted: Dictionary = {}
+static var _wheel_material: ShaderMaterial
+static var wheel_lod_scale: float = 1.0
+## Garage / showroom preview: v2 wheels show their HQ LOD at any distance.
+## Set before the car enters the tree (or call apply_wheels after changing it).
+var showroom: bool = false
+## Per-axle tyre radius (stagger) and the requested v2 fitment per axle.
+var wheel_radius_front: float = 0.29
+var wheel_radius_rear: float = 0.29
+var wheel_fitment: Dictionary = {}
 
 func setup(car_variant: String, car_profile: Dictionary, choice: Dictionary) -> NitroGlbCar:
     variant = car_variant
@@ -57,6 +75,9 @@ func setup(car_variant: String, car_profile: Dictionary, choice: Dictionary) -> 
 func _ready() -> void:
     var model: Dictionary = profile.get("model",{})
     wheel_radius = float(model.get("wheel_radius_m",0.29))
+    wheel_radius_front = float(model.get("wheel_radius_front_m",wheel_radius))
+    wheel_radius_rear = float(model.get("wheel_radius_rear_m",wheel_radius))
+    wheel_fitment = model.get("wheel_fitment",{})
     variant_slot = int(model.get("variant_slot",0))
     paint_material = ShaderMaterial.new()
     paint_material.shader = PAINT_SHADER
@@ -129,10 +150,13 @@ func apply_paint(choice: Dictionary) -> void:
 func apply_wheels(choice: Dictionary) -> void:
     cosmetic = choice
     for mount in wheel_mounts:
-        for child in mount.get_children():
-            mount.remove_child(child)
-            child.queue_free()
-        mount.add_child(_wheel_instance(bool(mount.get_meta("left",false))))
+        for holder in [mount, mount.get_meta("caliper_mount",null)]:
+            if holder == null:
+                continue
+            for child in (holder as Node).get_children():
+                (holder as Node).remove_child(child)
+                child.queue_free()
+        _attach_wheel(mount)
 
 func _convert_materials(node: Node) -> void:
     if node is MeshInstance3D:
@@ -149,6 +173,8 @@ func _material_for(src: Material) -> Material:
     var name: String = src.resource_name
     if name.begins_with("NW_Paint"):
         return paint_material
+    if name.begins_with("NW_Wheel"):
+        return wheel_material()
     var key: String = "%d:%d" % [src.get_instance_id(),variant_slot]
     if _converted.has(key):
         return _converted[key]
@@ -193,22 +219,113 @@ func _mount_wheels(model: Dictionary) -> void:
         var roll := Node3D.new()
         roll.name = "Rolling wheel"
         tilt.add_child(roll)
+        # Non-rotating brake parts (v2 calipers) hang on the steering upright.
+        var brake := Node3D.new()
+        brake.name = "Brake caliper"
+        tilt.add_child(brake)
         rolling_wheels.append(roll)
         roll.set_meta("left",left)
+        roll.set_meta("front",front)
+        roll.set_meta("radius",wheel_radius_front if front else wheel_radius_rear)
+        roll.set_meta("caliper_mount",brake)
         wheel_mounts.append(roll)
-        roll.add_child(_wheel_instance(left))
+        _attach_wheel(roll)
 
-func _wheel_instance(left: bool) -> Node3D:
-    var info: Dictionary = COSMETICS.wheels().get(str(cosmetic.get("wheel_asset_id","")),{})
-    var path: String = "res://assets/cars/wheels/"+str(info.get("file",""))
+func _attach_wheel(roll: Node3D) -> void:
+    var left: bool = bool(roll.get_meta("left",false))
+    var wheel := _wheel_instance(left,bool(roll.get_meta("front",true)))
+    roll.add_child(wheel)
+    var brake: Node3D = roll.get_meta("caliper_mount",null)
+    if brake != null:
+        _install_calipers(wheel,brake,left)
+        _apply_wheel_lods(brake)
+    _apply_wheel_lods(wheel)
+
+func _wheel_instance(left: bool, front: bool = true) -> Node3D:
+    var id := str(cosmetic.get("wheel_asset_id",""))
+    var info: Dictionary = COSMETICS.wheels().get(id,{})
+    var radius: float = wheel_radius_front if front else wheel_radius_rear
+    var file: String = str(info.get("file",""))
+    var tyre_r: float = float(info.get("tyre_radius_m",radius))
+    var fits: Dictionary = info.get("fitments",{})
+    if not fits.is_empty():
+        var key := wheel_fitment_key(info,str(wheel_fitment.get("front" if front else "rear","")),radius)
+        file = str(fits[key].get("file",file))
+        tyre_r = float(fits[key].get("tyre_radius_m",tyre_r))
+    var path: String = "res://assets/cars/wheels/"+file
     var wheel: Node3D = _scene(path).instantiate() as Node3D
-    wheel.name = "Wheel "+str(cosmetic.get("wheel_asset_id",""))
-    var s: float = wheel_radius/float(info.get("tyre_radius_m",wheel_radius))
-    wheel.scale = Vector3.ONE*s
+    wheel.name = "Wheel "+id
+    wheel.scale = Vector3.ONE*(radius/tyre_r)
     if left:
         wheel.rotation.y = PI   # outer face (+X in the asset) points left
     _convert_materials(wheel)
     return wheel
+
+## v2 wheels: the car's own fitment for that axle when the design has it,
+## otherwise the fitment whose tyre radius is closest (then uniformly scaled).
+static func wheel_fitment_key(info: Dictionary, wanted: String, radius: float) -> String:
+    var fits: Dictionary = info.get("fitments",{})
+    if fits.has(wanted):
+        return wanted
+    var best := str(info.get("default_fitment",""))
+    var best_err := INF
+    for key in fits.keys():
+        var err := absf(float((fits[key] as Dictionary).get("tyre_radius_m",0.0))-radius)
+        if err < best_err-1e-6:
+            best_err = err
+            best = str(key)
+    return best
+
+## Moves the side's caliper meshes from the wheel scene to the non-rolling
+## mount (same scale, no rotation: the left caliper is mirrored geometry).
+func _install_calipers(wheel: Node3D, mount: Node3D, left: bool) -> void:
+    var keep := "Caliper_L_" if left else "Caliper_R_"
+    for child in wheel.get_children():
+        if not str(child.name).begins_with("Caliper_"):
+            continue
+        wheel.remove_child(child)
+        if str(child.name).begins_with(keep):
+            var n3 := child as Node3D
+            n3.transform = Transform3D(Basis.from_scale(wheel.scale),Vector3.ZERO)
+            mount.add_child(n3)
+        else:
+            child.free()
+
+## v2 wheel LODs by camera distance (HQ only in the showroom).
+func _apply_wheel_lods(node: Node) -> void:
+    if node is MeshInstance3D:
+        var mi := node as MeshInstance3D
+        var nm := str(mi.name)
+        var lod := nm.substr(nm.rfind("_")+1) if nm.begins_with("Wheel_") or nm.begins_with("Caliper_") else ""
+        if lod in ["HQ","LOD0","LOD1","LOD2"]:
+            var d0: float = WHEEL_LOD_END[0]*wheel_lod_scale
+            var d1: float = WHEEL_LOD_END[1]*wheel_lod_scale
+            mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED
+            mi.visibility_range_begin_margin = WHEEL_LOD_MARGIN
+            mi.visibility_range_end_margin = WHEEL_LOD_MARGIN
+            mi.visible = (lod == "HQ") == showroom
+            mi.visibility_range_begin = 0.0
+            mi.visibility_range_end = 0.0
+            if not showroom:
+                match lod:
+                    "LOD0":
+                        mi.visibility_range_end = d0
+                    "LOD1":
+                        mi.visibility_range_begin = d0
+                        mi.visibility_range_end = d1
+                    "LOD2":
+                        mi.visibility_range_begin = d1
+    for child in node.get_children():
+        _apply_wheel_lods(child)
+
+## The shared NW_Wheel material (nitro_wheel.gdshader + the v2 texture set).
+static func wheel_material() -> ShaderMaterial:
+    if _wheel_material == null:
+        _wheel_material = ShaderMaterial.new()
+        _wheel_material.shader = WHEEL_SHADER
+        for key in ["albedo","orm","normal"]:
+            _wheel_material.set_shader_parameter(key+"_tex",load(WHEEL_TEXTURE % key))
+    return _wheel_material
 
 func _make_shadow(model: Dictionary) -> void:
     shadow = MeshInstance3D.new()
@@ -232,4 +349,4 @@ func set_motion(steer_rad: float, speed_mps: float, dt: float) -> void:
     for wheel in front_wheels:
         wheel.rotation.y = -steer_rad
     for roll in rolling_wheels:
-        roll.rotation.x -= speed_mps*dt/wheel_radius
+        roll.rotation.x -= speed_mps*dt/float(roll.get_meta("radius",wheel_radius))
