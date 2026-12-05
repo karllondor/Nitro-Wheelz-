@@ -70,6 +70,7 @@ func _run() -> void:
         _click(speed_edge)
         check(studio.rate == expected and studio.state == studio.PAUSED, "Speed cycles from the transparent touch margin while paused")
     var scrub: Rect2 = studio.bar.slider.get_global_rect()
+    _check_timeline_edges(scrub)
     _click(scrub.position + scrub.size * Vector2(0.36, 0.5))
     check(studio.state == studio.PAUSED and absf(studio.seconds / take.duration() - 0.36) < 0.025, "Routed timeline click seeks")
     await _snap("progress")
@@ -242,8 +243,38 @@ func _check_panel_margins(view: String) -> void:
         var px := get_viewport().get_screen_transform().get_scale().x
         check(absf(panel.size.y - 155.0 * studio.layout_unit) <= 3.0,
             "Paused panel matches the previous 155-unit height")
+        var upper: Rect2 = studio.bar.picker.get_theme_stylebox("normal")._get_draw_rect(studio.bar.picker.get_global_rect())
+        var lower: Rect2 = studio.bar.play_button.get_global_rect()
+        var top_gap := upper.position.y - panel.position.y
+        var bottom_gap := panel.end.y - lower.end.y
+        var rail_y: float = studio.bar.slider.get_global_rect().get_center().y
+        check(absf(top_gap - 15.7 * studio.layout_unit) <= 1.2 and absf(bottom_gap - 15.5 * studio.layout_unit) <= 1.2,
+            "Visible button faces have balanced top and bottom clearance")
+        check(absf(rail_y - panel.position.y - 72.5 * studio.layout_unit) <= 1.2,
+            "The timeline stays at its original height within the panel")
+        print("BUTTON ROWS window=", DisplayServer.window_get_size(), " top_gap_px=", top_gap * px,
+            " bottom_gap_px=", bottom_gap * px, " rail_y_px=", rail_y * px)
         print("PANEL window=", DisplayServer.window_get_size(), " height_px=", panel.size.y * px, " padding_px=", inside * px,
             " bottom_inset_px=", (safe.end.y - panel.end.y) * px)
+
+func _check_timeline_edges(scrub: Rect2) -> void:
+    var u: float = studio.layout_unit
+    var speed: Rect2 = studio.bar.speed.get_global_rect()
+    _click(Vector2(speed.get_center().x, scrub.position.y + 2*u))
+    check(studio.rate == 2.0 and studio.seconds == 0.0, "Upper button owns its edge next to the timeline")
+    _click(speed.get_center())
+    _click(speed.get_center())
+    var forward: Button = studio.bar.find_child("Forward 5 seconds", true, false)
+    _click(Vector2(forward.get_global_rect().get_center().x, scrub.end.y - 2*u))
+    check(studio.seconds == 5.0, "Lower button owns its edge next to the timeline")
+    _click(Vector2(scrub.position.x + scrub.size.x * 0.45, scrub.position.y + 2*u))
+    check(absf(studio.seconds / studio.current_take.duration() - 0.45) < 0.025, "Upper timeline margin seeks between buttons")
+    var manual: Button = studio.bar.find_child("Manual camera and photo mode", true, false)
+    var rewind_button: Button = studio.bar.find_child("Rewind 5 seconds", true, false)
+    var gap_x := (manual.get_global_rect().end.x + rewind_button.get_global_rect().position.x) * 0.5
+    _click(Vector2(gap_x, scrub.end.y - 2*u))
+    check(absf(studio.seconds / studio.current_take.duration() - (gap_x - scrub.position.x) / scrub.size.x) < 0.025,
+        "Lower timeline margin seeks between buttons")
 
 func _check_player_controls() -> void:
     var controls = studio.bar

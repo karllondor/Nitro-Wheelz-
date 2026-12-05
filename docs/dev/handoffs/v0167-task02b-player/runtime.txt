@@ -127,3 +127,36 @@ log ASSERTIONS 90 failures=0
 log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
 log WEB RETURN replay library ready
 BROWSER PASS 156.0.8078.79
+
+Rows moved toward the timeline
+Matched portrait PNGs at 390x844, RGB tolerance of 3 per channel:
+Upper Back fill starts at y=669 before and y=677 after. Play starts at y=763 before and y=753 after.
+The timeline fill occupies rows 736 and 737 in both captures. The panel fill occupies rows 660 through 824 in both.
+360x800
+BUTTON ROWS window=(360, 800) top_gap_px=15.7390823364258 bottom_gap_px=15.4999923706055 rail_y_px=701.218734741211
+PANEL window=(360, 800) height_px=155.312501907349 padding_px=(16.03125, 6.499992, 16.03125, 6.499992) bottom_inset_px=16.0000076293945
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+BUTTON ROWS window=(390, 844) top_gap_px=17.0506725311279 bottom_gap_px=16.7916584014893 rail_y_px=737.106754302979
+PANEL window=(390, 844) height_px=168.255210399628 padding_px=(17.36719, 7.041658, 17.36719, 7.041658) bottom_inset_px=17.3333415985107
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+BUTTON ROWS window=(960, 540) top_gap_px=13.1181793212891 bottom_gap_px=12.8182067871094 rail_y_px=459.340850830078
+PANEL window=(960, 540) height_px=126.886367797852 padding_px=(12.75, 5.318161, 12.75, 5.318207) bottom_inset_px=13.0909423828125
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+browser
+log BUTTON ROWS window=(800, 600) top_gap_px=12.6062393188477 bottom_gap_px=12.7000045776367 rail_y_px=520.224952697754
+log PANEL window=(800, 600) height_px=125.400009155273 padding_px=(12.5, 5.200005, 12.5, 5.200005) bottom_inset_px=12.8000259399414
+log ASSERTIONS 96 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
+head
+BUTTON ROWS window=(0, 0) top_gap_px=1.00849610877776 bottom_gap_px=1.01600343310838 rail_y_px=57.6180001261532
+PANEL window=(0, 0) height_px=10.0320008819103 padding_px=(1.0, 0.415997, 1.0, 0.416003) bottom_inset_px=1.02399903869627
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).

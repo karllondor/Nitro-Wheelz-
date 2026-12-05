@@ -7,6 +7,8 @@ const FORWARD_FIVE = preload("res://scenes/replay/icons/forward-five.svg")
 const APERTURE = preload("res://scenes/replay/icons/aperture.svg")
 const PANEL_MARGIN := 16.0
 const VERTICAL_PADDING := 6.5
+const BUTTON_SIZE := 44.0
+const PLAY_SIZE := 54.0
 const SPEEDS := [0.5, 1.0, 2.0]
 const MODES := ["Drone", "Trackside", "Orbit", "Low chase", "Wheel", "Top-down", "Chase", "Close chase", "Bumper", "Auto", "Manual"]
 
@@ -25,7 +27,9 @@ class CompactFace extends StyleBox:
     func _draw(canvas_item: RID, rect: Rect2) -> void:
         face.draw(canvas_item, _get_draw_rect(rect))
 
-var normal := VBoxContainer.new()
+var normal := MarginContainer.new()
+var rail_padding := MarginContainer.new()
+var button_padding := MarginContainer.new()
 var edit := VBoxContainer.new()
 var rows := VBoxContainer.new()
 var elapsed := Label.new()
@@ -58,7 +62,14 @@ func build(studio) -> void:
     rows.add_child(normal)
     rows.add_child(edit)
     edit.hide()
-    var info := _row(normal)
+    # The slider keeps its full target under the two rows. Only buttons intercept its edges.
+    normal.add_child(rail_padding)
+    rail_padding.add_child(slider)
+    normal.add_child(button_padding)
+    button_padding.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    var info := _row(button_padding)
+    info.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+    info.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _action(info, "Back", NitroUiIcons.canonical("back"), studio._close)
     info.add_child(elapsed)
     info.add_child(duration)
@@ -92,9 +103,10 @@ func build(studio) -> void:
     slider.step = 0.001
     slider.accessibility_name = "Replay timeline"
     slider.value_changed.connect(studio.seek)
-    normal.add_child(slider)
 
-    var transport := _row(normal)
+    var transport := _row(button_padding)
+    transport.size_flags_vertical = Control.SIZE_SHRINK_END
+    transport.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _action(transport, "Manual camera and photo mode", APERTURE, studio.begin_edit)
     _space(transport)
     _action(transport, "Rewind 5 seconds", BACK_FIVE, func(): studio.seek(studio.seconds - 5.0))
@@ -219,7 +231,11 @@ func apply_scale(u: float) -> void:
     add_theme_stylebox_override("panel", panel)
     rows.add_theme_constant_override("separation", 0)
     edit.add_theme_constant_override("separation", 0)
-    normal.add_theme_constant_override("separation", 0) # The scrubber includes its own touch area.
+    rail_padding.add_theme_constant_override("margin_top", ceili(BUTTON_SIZE * u))
+    rail_padding.add_theme_constant_override("margin_bottom", ceili(PLAY_SIZE * u))
+    # The top buttons paint 2.2 units inside their targets. Play fills its target.
+    button_padding.add_theme_constant_override("margin_top", roundi(7 * u))
+    button_padding.add_theme_constant_override("margin_bottom", roundi(9 * u))
     for row in find_children("*", "HBoxContainer", true, false):
         row.add_theme_constant_override("separation", roundi(4*u))
     duration.add_theme_color_override("font_color", T.MUTED)
@@ -241,7 +257,7 @@ func apply_scale(u: float) -> void:
             continue
         var main := item == play_button
         var chip := item == speed or item == follow
-        var diameter := ceilf((54 if main else 44)*u)
+        var diameter := ceilf((PLAY_SIZE if main else BUTTON_SIZE)*u)
         item.custom_minimum_size = Vector2(88*u if item == follow else diameter, diameter)
         item.add_theme_stylebox_override("normal", accent if main else neutral)
         item.add_theme_stylebox_override("hover", accent_hover if main else hover)
@@ -262,7 +278,7 @@ func apply_scale(u: float) -> void:
     camera_grid.add_theme_constant_override("v_separation", roundi(2*u))
     camera_list.custom_minimum_size.y = minf(230*u, get_viewport_rect().size.y*0.40)
     # A fine rail inside a full-height interactive scrub area.
-    slider.custom_minimum_size.y = 44*u
+    slider.custom_minimum_size.y = BUTTON_SIZE * u
     var track := _box(Color("505661"), Color.TRANSPARENT, 2*u)
     track.content_margin_top = 1.5*u
     track.content_margin_bottom = 1.5*u
