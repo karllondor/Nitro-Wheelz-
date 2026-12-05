@@ -1,0 +1,145 @@
+{
+  "confirmations": [
+    {
+      "button": "RESTART",
+      "prompt": null,
+      "arrives": "0000.00",
+      "status": "PASS",
+      "events": [
+        {
+          "state": "single",
+          "point": [
+            130,
+            390
+          ],
+          "presses": 1,
+          "input_s": 0.322,
+          "elapsed_s": 3.779
+        }
+      ],
+      "elapsed_s": 7.181
+    },
+    {
+      "button": "GARAGE MENU",
+      "prompt": null,
+      "arrives": "NITRO WHEELZ PARK",
+      "status": "PASS",
+      "events": [
+        {
+          "state": "single",
+          "point": [
+            165,
+            454
+          ],
+          "presses": 1,
+          "input_s": 0.321,
+          "elapsed_s": 6.879
+        }
+      ],
+      "elapsed_s": 12.515
+    }
+  ],
+  "official_throttle_delta": 19.74,
+  "camera_cycle_deltas": {
+    "TOP-DOWN>CHASE": 16.93,
+    "CHASE>CHASE CLOSE": 13.73,
+    "CHASE CLOSE>TOP-DOWN": 15.4
+  },
+  "camera_top_down_return_deltas": [
+    0.07,
+    0.08
+  ],
+  "preset_transition_deltas": [
+    47.88,
+    28.98,
+    41.82
+  ],
+  "park_camera_delta": 16.93,
+  "night_beam_pixels_gain": 23651,
+  "rear_lens_observations": {
+    "13-day-handbrake-off": {
+      "polls": 39,
+      "elapsed_ms": 4275,
+      "matched": true,
+      "red_excess": [
+        143.51,
+        133.94
+      ]
+    },
+    "13-day-handbrake-off-released": {
+      "polls": 3,
+      "elapsed_ms": 241,
+      "matched": true,
+      "red_excess": [
+        49.59,
+        48.86
+      ]
+    },
+    "14-day-combined-brakes-off": {
+      "polls": 1,
+      "elapsed_ms": 15,
+      "matched": true,
+      "red_excess": [
+        165.64,
+        160.57
+      ]
+    },
+    "14-day-combined-brakes-off-released": {
+      "polls": 11,
+      "elapsed_ms": 1165,
+      "matched": true,
+      "red_excess": [
+        50.01,
+        54.39
+      ]
+    },
+    "15-day-brake-off": {
+      "polls": 1,
+      "elapsed_ms": 11,
+      "matched": true,
+      "red_excess": [
+        165.37,
+        162.28
+      ]
+    },
+    "15-day-brake-off-released": {
+      "polls": 3,
+      "elapsed_ms": 232,
+      "matched": true,
+      "red_excess": [
+        53.03,
+        55.39
+      ]
+    }
+  },
+  "red_pixels_released_handbrake_combined_brake": [
+    2483,
+    2579,
+    2619,
+    2582
+  ],
+  "rear_lens_red_excess": [
+    [
+      49.59,
+      48.86
+    ],
+    [
+      143.51,
+      133.94
+    ],
+    [
+      165.64,
+      160.57
+    ],
+    [
+      165.37,
+      162.28
+    ]
+  ],
+  "mixed_runtime_engine_samples": {
+    "median_ms": 71.43,
+    "p95_ms": 83.33,
+    "fps_from_median": 14.0,
+    "samples": 25
+  }
+}
