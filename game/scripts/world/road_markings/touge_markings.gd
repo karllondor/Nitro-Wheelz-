@@ -140,13 +140,15 @@ static func _turns(road: RoadSegment) -> Array[Vector3]:
 
 static func _white_warnings(batch: SurfaceTool, road: RoadSegment, turn: Vector3, side: int,
         lanes: Dictionary, exclusions: Array[Vector2]) -> void:
+    var angle := deg_to_rad(38.0) * side
+    var hatch_start := turn.x + 7.0
     var blocks := _lane(road, side, PaintLane.WHITE_BLOCKS, lanes)
-    _strokes(batch, blocks, Vector2(turn.x, minf(turn.x + 6.2, turn.y)),
-        0.40, 2.0, 0.0, WHITE, exclusions)
+    _strokes(batch, blocks, Vector2(turn.x, minf(hatch_start, turn.y)),
+        0.40, 2.0, angle, WHITE, exclusions)
     if absf(turn.z) >= 1.0 / MAX_HATCH_RADIUS:
         var hatch := _lane(road, side, PaintLane.WHITE_HATCH, lanes)
-        _strokes(batch, hatch, Vector2(turn.x + 7.0, turn.y - 1.5),
-            HATCH_WIDTH_M, HATCH_PITCH_M, deg_to_rad(38.0) * side, WHITE, exclusions)
+        _strokes(batch, hatch, Vector2(hatch_start, turn.y - 1.5),
+            HATCH_WIDTH_M, HATCH_PITCH_M, angle, WHITE, exclusions)
 
 
 static func _lane(road: RoadSegment, side: int, pattern: PaintLane, lanes: Dictionary) -> TransverseLane:

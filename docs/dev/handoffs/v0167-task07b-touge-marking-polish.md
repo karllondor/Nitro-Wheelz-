@@ -59,3 +59,7 @@ Paint used one surface and went from 7,446 to 7,356 vertices in both views. Chas
 godot --path game --rendering-driver opengl3 --resolution 540x1200 \
     --script res://tests/capture_touge_markings_barriers.gd -- /tmp/touge-07b --polish-bench
 ```
+
+## Entry warning angle follow-up
+
+The three entry warnings and the following hatches now share a mirrored 38° angle from transverse, measured against the local road tangent. The entry placement window ends where the hatch window begins, leaving room for the third angled block on tight turns. The geometry test verifies both turn directions and all three blocks on every fixture hairpin. [Previous top-down view](evidence/v0167-task07b/after/01_top_down_hairpin.jpg) · [Updated top-down view](evidence/v0167-task07b/entry-warning-angle-top-down.jpg)
