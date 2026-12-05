@@ -10,11 +10,13 @@ const TOE_DEGREES := 9.0
 const DISTANCE_ATTENUATION := 0.50
 const ANGLE_ATTENUATION := 2.6
 const BEAM_COLOR := Color("#fff9f1")
-const TAIL_ENERGY := 4.8
-const STOP_ENERGY := 16.0
+const TAIL_ENERGY := 22.0
+const STOP_ENERGY := 48.0
 const REAR_RANGE := 2.65
-const REAR_ANGLE := 33.0
-const REAR_COLOR := Color("#ff3448")
+const REAR_ANGLE := 43.0
+const REAR_DOWN_DEGREES := 34.0
+const REAR_TOE_DEGREES := 8.0
+const REAR_COLOR := Color("#ff4355")
 
 enum Mode { AUTO, ON, OFF }
 const MODE_LABELS := ["AUTO", "ON", "OFF"]
@@ -100,12 +102,12 @@ func setup(car: Node3D, variant: String) -> void:
         light.visible = false
         car.add_child(light)
         spots.append(light)
-    # One short, downward cone per lens. The slight toe keeps the pools apart.
+    # Separate pools start below the lenses and overlap farther behind the car.
     for side in [-1.0, 1.0]:
         var spill := SpotLight3D.new()
         spill.name = "Left rear lamp spill" if side < 0.0 else "Right rear lamp spill"
         spill.position = Vector3(side * tail.x, tail.y, tail.z + 0.12)
-        spill.rotation_degrees = Vector3(-47.0, 180.0 + side * 12.0, 0.0)
+        spill.rotation_degrees = Vector3(-REAR_DOWN_DEGREES, 180.0 + side * REAR_TOE_DEGREES, 0.0)
         spill.light_color = REAR_COLOR
         spill.light_specular = 0.0
         spill.spot_range = REAR_RANGE

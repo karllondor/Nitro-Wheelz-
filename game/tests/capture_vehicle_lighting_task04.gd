@@ -212,6 +212,14 @@ func _reference() -> void:
                 values.append("%.1f" % (_road_delta(lit, unlit, view, at).r * 255.0))
             print("REFERENCE_STOP %s distance=%.1f xs=-0.7,0,0.7 red8=%s" %
                 [profile[0], distance, ",".join(values)])
+    _reference_profile(false, LAMPS.ANGLE)
+    var braking := await _shot("reference-red-stop")
+    Input.action_release("brake")
+    race._set_lamp_mode(LAMPS.Mode.AUTO)
+    var position := await _shot("reference-red-position")
+    _check_red_footprint(position, braking, unlit, view, origin)
+    Input.action_press("brake")
+    race._read_lamps()
     view.projection = Camera3D.PROJECTION_PERSPECTIVE
     view.fov = 48.0
     view.position = origin + Vector3(-9.0, 3.4, 7.2)
@@ -225,13 +233,35 @@ func _reference() -> void:
     await _shot("reference-side-position")
     view.queue_free()
 
+func _check_red_footprint(position: Image, braking: Image, off: Image, view: Camera3D, origin: Vector3) -> void:
+    var tail := _reference_red_samples(position, off, view, origin)
+    var stop := _reference_red_samples(braking, off, view, origin)
+    print("REFERENCE_RED x=-0.7,0,0.7 at 3.1m, center at 4m. Position=%s STOP=%s" % [tail, stop])
+    if (minf(tail.x, tail.z) < 25.0 or tail.y >= minf(tail.x, tail.z) * 0.45 or tail.w < 12.0
+            or stop.x < tail.x + 12.0 or stop.z < tail.z + 12.0 or stop.w < tail.w + 8.0):
+        failures += 1
+        printerr("Overhead view should show both position lamps and stronger STOP spill across the asphalt.")
+
+func _reference_red_samples(lit: Image, off: Image, view: Camera3D, origin: Vector3) -> Vector4:
+    var values := Vector4.ZERO
+    var offsets := [Vector3(-0.7, 0, 3.1), Vector3(0, 0, 3.1), Vector3(0.7, 0, 3.1), Vector3(0, 0, 4.0)]
+    for index in offsets.size():
+        var delta := _road_delta(lit, off, view, origin + offsets[index])
+        values[index] = (delta.r - maxf(delta.g, delta.b)) * 255.0
+    return values
+
 func _road_delta(lit: Image, unlit: Image, view: Camera3D, at: Vector3) -> Color:
     at.y = race.track.road_height_at(Vector2(at.x, at.z)) + 0.03
     return _delta(lit, unlit, view.unproject_position(at))
 
 func _reference_profile(before: bool, radius: float) -> void:
     _beam(radius, BeamProfile.PUBLISHED if before else BeamProfile.CURRENT)
-    for spill in race.lamps.rear_spots:
+    for i in race.lamps.rear_spots.size():
+        var spill: SpotLight3D = race.lamps.rear_spots[i]
+        var side := -1.0 if i == 0 else 1.0
+        var down := 47.0 if before else LAMPS.REAR_DOWN_DEGREES
+        var toe := 12.0 if before else LAMPS.REAR_TOE_DEGREES
+        spill.rotation_degrees = Vector3(-down, 180.0 + side * toe, 0.0)
         spill.light_energy = 12.0 if before else LAMPS.STOP_ENERGY
         spill.light_color = Color("#ff2437") if before else LAMPS.REAR_COLOR
         spill.spot_angle = 29.0 if before else LAMPS.REAR_ANGLE
