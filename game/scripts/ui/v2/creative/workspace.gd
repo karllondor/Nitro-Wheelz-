@@ -106,9 +106,9 @@ static func editor_header(parent: Control, rect: Rect2, layout: Dictionary, titl
     var side: float = layout.target
     var gap := 6.0 * u
     var wing := side + gap * 2.0
-    var y := rect.get_center().y - side * 0.5
-    var back_button := UI.round_shortcut("BACK", "Back", "Back", "back", back, layout, side)
-    var help_button := UI.round_shortcut("HELP", "Help", "Editor help", "help", help, layout, side)
+    var y := rect.get_center().y - side * 0.5 - 3.0 * u
+    var back_button := UI.shortcut("BACK", "Back", "Back", NitroUiIcons.canonical("back"), back, layout, side, 0.83)
+    var help_button := UI.shortcut("HELP", "Help", "Editor help", NitroUiIcons.canonical("help"), help, layout, side, 0.83)
     place(parent, back_button, Rect2(Vector2(rect.position.x + gap, y), Vector2.ONE * side))
     place(parent, help_button, Rect2(Vector2(rect.end.x - side - gap, y), Vector2.ONE * side))
     var labels := UI.vbox(0.0, "Editor heading")

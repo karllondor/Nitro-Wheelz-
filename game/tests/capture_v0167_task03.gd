@@ -69,6 +69,7 @@ func _run() -> void:
     PROFILE.set_driver_name("Karll QA")
     CARS.select("blue")
     if _wanted("home"):
+        RESULTS.save_run("benchmark_oval", 59.0, 7700, 3, [], "2026-12-01T10:00:00", "Karll QA", "blue")
         var home = BOOT.instantiate()
         root.add_child(home)
         await _shot("home")

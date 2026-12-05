@@ -208,15 +208,20 @@ func _editor_bounds(workspace: Control, canvas: Rect2, file_names: Array[String]
     var heading := workspace.get_node("Editor heading") as Control
     var back := workspace.get_node("BACK") as Button
     var help := workspace.get_node("HELP") as Button
+    var header := WORK.editor_header_rect(safe, layout)
     var context := "%s at %s" % [heading.get_node("Editor title").text, str(root.size)]
     for button: Button in [back, help]:
         var rect := button.get_rect()
         var face := button.get_theme_stylebox("normal") as StyleBoxFlat
+        var diameter := rect.size.x + face.expand_margin_left + face.expand_margin_right if face != null else 0.0
         _check(safe.grow(1.0).encloses(rect) and face != null
-            and face.corner_radius_top_left >= floori(rect.size.x * 0.5)
-            and is_equal_approx(rect.size.x, rect.size.y) and button.icon != null
+            and face.corner_radius_top_left >= floori(diameter * 0.5) and diameter >= rect.size.x * 0.80
+            and diameter <= rect.size.x * 0.85 and rect.size.is_equal_approx(Vector2.ONE * float(layout.target))
+            and is_equal_approx(rect.get_center().y, header.get_center().y - 3.0 * float(layout.u))
+            and button.icon != null
             and not button.accessibility_name.is_empty() and not heading.get_rect().intersects(rect),
-            "round, labeled header button in safe area: " + context)
+            "smaller round face and full target, exactly 3 scaled units above center: " + context)
+    _check(is_equal_approx(back.position.y, help.position.y), "Back and Help horizontally aligned: " + context)
     _check(is_equal_approx(heading.get_rect().get_center().x, safe.get_center().x), "centered heading: " + context)
     var first := (workspace.get_node(file_names[0]) as Button).get_rect()
     var previous := Rect2()

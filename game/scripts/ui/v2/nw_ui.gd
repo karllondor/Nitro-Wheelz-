@@ -7,6 +7,7 @@ const ICONS = preload("res://scripts/ui/ui_icons.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const AVATAR = preload("res://scripts/ui/avatar.gd")
 const AVATAR_CIRCLE = preload("res://scripts/ui/v2/avatar_circle.gdshader")
+const HOME_DEVELOPER_ICON = preload("res://assets/ui/v2/developer-shortcut.svg")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const NAV = preload("res://scripts/ui/v2/nw_nav_button.gd")
 const MAP = preload("res://scripts/ui/v2/nw_track_map.gd")
@@ -285,21 +286,21 @@ static func top_bar(L: Dictionary, on_profile: Callable, crumb: String = "", sho
     var profile_height := (T.MOBILE_TARGET if round_profile else 76.0) if mobile else 52.0
     bar.custom_minimum_size.y = (profile_height if show_chip else 0.0) * u
     if show_chip:
-        bar.add_child(_profile_shortcut(L, on_profile) if round_profile else profile_chip(L, on_profile))
+        bar.add_child(_home_profile(L, on_profile, profile_height * u) if round_profile else profile_chip(L, on_profile))
     if crumb != "":
         var c := label(crumb, "NWCaps")
         c.name = "Breadcrumb"
         c.clip_text = true
         c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         bar.add_child(c)
-    else:
+    elif not (show_chip and round_profile):
         bar.add_child(spacer(false))
     return bar
 
-static func developer_shortcut(L: Dictionary, action: Callable, round_face: bool = false) -> Button:
-    if round_face:
-        return round_shortcut("DEVELOPER", "Developer", "Developer tools", "terminal", action, L,
-            (T.MOBILE_TARGET if L.mobile else 52.0) * float(L.u))
+static func developer_shortcut(L: Dictionary, action: Callable, home: bool = false) -> Button:
+    if home:
+        return shortcut("DEVELOPER", "Developer", "Developer tools", HOME_DEVELOPER_ICON, action, L,
+            (T.MOBILE_TARGET if L.mobile else 52.0) * float(L.u), 0.78, 0.22)
     var b := Button.new()
     b.name = "DEVELOPER"
     b.accessibility_name = "Developer"
@@ -315,8 +316,9 @@ static func developer_shortcut(L: Dictionary, action: Callable, round_face: bool
     b.pressed.connect(action)
     return b
 
-static func round_shortcut(node_name: String, accessible_name: String, hint: String, icon_name: String,
-        action: Callable, L: Dictionary, side: float) -> Button:
+## Shrink the painted face within the native Button's square pointer and focus target.
+static func shortcut(node_name: String, accessible_name: String, hint: String, icon: Texture2D,
+        action: Callable, L: Dictionary, side: float, face_scale: float = 1.0, radius_ratio: float = 0.5) -> Button:
     var control := Button.new()
     control.name = node_name
     control.accessibility_name = accessible_name
@@ -325,11 +327,12 @@ static func round_shortcut(node_name: String, accessible_name: String, hint: Str
     control.custom_minimum_size = Vector2.ONE * side
     control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
     control.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-    if icon_name != "":
-        control.icon = ICONS.canonical(icon_name)
+    var face_side := side * face_scale
+    if icon != null:
+        control.icon = icon
         control.expand_icon = true
         control.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-        control.add_theme_constant_override("icon_max_width", roundi(side * 0.46))
+        control.add_theme_constant_override("icon_max_width", roundi(face_side * 0.50))
     var edge := maxi(1, roundi(float(L.u)))
     for state in NWTheme.STATES:
         var face := StyleBoxFlat.new()
@@ -338,29 +341,58 @@ static func round_shortcut(node_name: String, accessible_name: String, hint: Str
         face.bg_color = Color.TRANSPARENT if focus else colours.mid
         face.border_color = T.BUTTON_FOCUS if focus else colours.edge
         face.set_border_width_all(edge * (2 if focus else 1))
-        face.set_corner_radius_all(ceili(side * 0.5))
+        face.set_corner_radius_all(ceili(face_side * radius_ratio))
+        face.set_expand_margin_all((face_side - side) * 0.5)
         face.set_content_margin_all(0.0)
         control.add_theme_stylebox_override(state, face)
     if action.is_valid():
         control.pressed.connect(action)
     return control
 
-static func _profile_shortcut(L: Dictionary, on_profile: Callable) -> Button:
-    var side: float = (T.MOBILE_TARGET if L.mobile else 52.0) * float(L.u)
-    var hint := "%s · %d stars\nPlayer card and local records" % [DATA.driver_name(), DATA.total_stars()]
-    var control := round_shortcut("PROFILE", "Player profile: " + DATA.driver_name(), hint, "", on_profile, L, side)
+static func _home_profile(L: Dictionary, on_profile: Callable, side: float) -> HBoxContainer:
+    var u: float = L.u
+    var driver_name := DATA.driver_name()
+    var stars := DATA.total_stars()
+    var hint := "%s · %d stars\nPlayer card and local records" % [driver_name, stars]
+    var control := shortcut("PROFILE", "Player profile: " + driver_name, hint, null, on_profile, L, side)
     var picture := avatar(0.0)
     var circle := ShaderMaterial.new()
     circle.shader = AVATAR_CIRCLE
     picture.material = circle
     control.add_child(picture)
     picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    var inset: float = 4.0 * float(L.u)
+    var inset := 4.0 * u
     picture.offset_left = inset
     picture.offset_top = inset
     picture.offset_right = -inset
     picture.offset_bottom = -inset
-    return control
+    var row := hbox(9.0 * u, "Home profile")
+    row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(control)
+    var details := vbox(1.0 * u)
+    details.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    details.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    var name_label := label(driver_name.to_upper(), "NWData")
+    name_label.name = "Driver name"
+    name_label.add_theme_font_size_override("font_size", roundi((25.0 if L.mobile else 16.0) * u))
+    name_label.clip_text = true
+    name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    details.add_child(name_label)
+    details.add_child(_profile_stars(L, stars))
+    row.add_child(details)
+    return row
+
+static func _profile_stars(L: Dictionary, count: int) -> HBoxContainer:
+    var row := hbox(6.0 * float(L.u))
+    row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    row.add_child(icon("star", L, 0.75, T.REWARD))
+    var stars := label("%d STARS" % count, "NWCaps")
+    stars.name = "Total stars"
+    stars.add_theme_color_override("font_color", T.REWARD)
+    row.add_child(stars)
+    return row
 
 static func profile_chip(L: Dictionary, on_profile: Callable) -> Button:
     var u: float = float(L.u)
@@ -384,13 +416,7 @@ static func profile_chip(L: Dictionary, on_profile: Callable) -> Button:
     var name_l := label(DATA.driver_name().to_upper(), "NWData")
     name_l.name = "Driver name"
     col.add_child(name_l)
-    var srow := hbox(6.0 * u)
-    srow.add_child(icon("star", L, 0.75, T.REWARD))
-    var st := label("%d STARS" % DATA.total_stars(), "NWCaps")
-    st.name = "Total stars"
-    st.add_theme_color_override("font_color", T.REWARD)
-    srow.add_child(st)
-    col.add_child(srow)
+    col.add_child(_profile_stars(L, DATA.total_stars()))
     row.add_child(col)
     chip.add_child(row)
     var font: Font = T.FONT_BOLD

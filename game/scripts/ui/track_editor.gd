@@ -110,7 +110,7 @@ func _ready() -> void:
         return
     _adopt(raw,"" if chosen == SOURCE else chosen,"MY CUSTOM CIRCUIT" if chosen == SOURCE else "")
     _make_ui()
-    resized.connect(_resize_workspace)
+    get_viewport().size_changed.connect(_resize_workspace)
     _sync_terrain()
     _validate()
     _update_header()

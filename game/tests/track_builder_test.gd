@@ -167,9 +167,9 @@ func _run() -> void:
     var back := buttons["BACK"] as Button
     var help := buttons["HELP"] as Button
     if not is_equal_approx(header.position.x, safe.position.x) or back.icon == null or help.icon == null \
-            or not header.encloses(back.get_rect()) or not header.encloses(help.get_rect()) \
+            or not safe.encloses(back.get_rect()) or not safe.encloses(help.get_rect()) \
             or not is_equal_approx(safe.end.y - (buttons["DRIVE"] as Button).get_rect().end.y, header.position.y - safe.position.y):
-        _fail("Back and Help must sit within the header with a safe bottom margin below the file row")
+        _fail("Back and Help must fit the safe area with a matching bottom margin below the file row")
         return
     if map.position.y < header.end.y or map.end.y >= (buttons["DRAW"] as Button).position.y:
         _fail("Compact bar / paint area / button rows overlap")

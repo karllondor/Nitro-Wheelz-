@@ -53,6 +53,15 @@ func _click_button(target: Button, description: String) -> bool:
     await _frames()
     return true
 
+func _tap_at(point: Vector2) -> void:
+    for down in [true, false]:
+        var event := InputEventScreenTouch.new()
+        event.position = root.get_final_transform() * point
+        event.pressed = down
+        Input.parse_input_event(event)
+        Input.flush_buffered_events()
+        await _frames()
+
 func _scene(path: String) -> bool:
     for i in range(240):
         await process_frame
@@ -95,7 +104,7 @@ func _run() -> void:
         return
     await _action("ui_cancel")
     if current_scene.page_name != "main" or not await _click("DEVELOPER") or current_scene.page_name != "dev":
-        _fail("Profile Back and the round Developer shortcut must keep their Home routes")
+        _fail("Profile Back and the compact Developer shortcut must keep their Home routes")
         return
     await _action("ui_cancel")
     if current_scene.page_name != "main":
@@ -174,17 +183,14 @@ func _run() -> void:
         return
     if not await _scene("res://scenes/terrain_builder.tscn"):
         return
+    NWTokens.simulated_insets = Vector4(12, 48, 18, 48)
+    root.size = Vector2i(360, 800)
+    await _frames(8)
     var help := current_scene.find_child("HELP", true, false) as Button
-    var point := root.get_final_transform() * help.get_global_rect().get_center()
-    for down in [true, false]:
-        var event := InputEventScreenTouch.new()
-        event.position = point
-        event.pressed = down
-        Input.parse_input_event(event)
-        Input.flush_buffered_events()
-        await _frames()
+    var help_rect := help.get_global_rect()
+    await _tap_at(help_rect.position + help_rect.size * Vector2(0.96, 0.5))
     if current_scene.get_node_or_null("Editor list dialog") == null:
-        _fail("Tapping the circled Help button must open Terrain Builder help")
+        _fail("The invisible edge of the Help target must open Terrain Builder help in portrait")
         return
     system_back.forget_last_back()
     if system_back.handle_back() != "modal":
@@ -194,10 +200,15 @@ func _run() -> void:
     if not await _click("DRAW ROAD") or current_scene.stage != "build":
         _fail("Terrain setup did not enter the road workspace")
         return
-    await _action("ui_cancel")
+    var back := current_scene.find_child("BACK", true, false) as Button
+    var back_rect := back.get_global_rect()
+    await _tap_at(back_rect.position + back_rect.size * Vector2(0.04, 0.5))
     if current_scene.stage != "setup":
-        _fail("Back did not return to Terrain Builder setup")
+        _fail("The invisible edge of the Back target must return to Terrain Builder setup in portrait")
         return
+    NWTokens.simulated_insets = Vector4(-1, 0, 0, 0)
+    root.size = Vector2i(1280, 720)
+    await _frames(8)
     await _action("ui_cancel")
     if not await _scene("res://scenes/boot.tscn"):
         return
@@ -214,5 +225,5 @@ func _run() -> void:
         return
     if not await _click("Tuning test drive") or not await _scene("res://scenes/race.tscn"):
         return
-    print("PASS: Home shortcuts, controller focus, editor navigation, touch Help and system Back, dirty-track protection, Garage Livery and Tuning Test Drive")
+    print("PASS: Home shortcuts, controller focus, editor navigation, portrait Back and Help target edges, system Back, dirty-track protection, Garage Livery and Tuning Test Drive")
     quit()
