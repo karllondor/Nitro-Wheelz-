@@ -1,10 +1,24 @@
 # Issue #109 · Stage 3 · Live Engine Synth 2.0 + engine startup — status
 
-Status at this review checkpoint: **NOT STARTED.**
+Status: **IN PROGRESS: baseline recorded.** The "before" WAVs below come from the current, unchanged
+synth (`engine_synth.gd` as of `b382d2b`). Synth 2.0, the startup state machine and the "after" WAVs
+are not done yet.
 
-There are no WAV files, no before/after comparison and no startup demonstration yet. Nothing in
-`game/scripts/audio/engine_synth.gd` or `game/scripts/audio/drive_audio.gd` has been changed on this
-branch. Nothing is presented here as if it existed.
+### Before (current synth): [wav/before/](wav/before/) · [metrics.json](wav/before/metrics.json)
+Rendered by `game/tests/engine_wav_demo.gd`, which uses the game's own `set_state()` → `render()`
+path, deterministic, 22 050 Hz, 16-bit stereo:
+`OUT_DIR=<abs dir> godot --headless --audio-driver Dummy --path game --script res://tests/engine_wav_demo.gd`.
+Cars: `a86_kitsune` (3S-GE turbo I4), `a86_kaiju` (1UZ-FE turbo V8), `white` (N20 I4 turbo,
+regression) and `blue` (4.0 V8 ITB, regression). Ten traces each: `01_idle`,
+`02/03/04_steady_1200/1800/2500_load`, `05_sweep_gradual`, `06_sweep_fast`, `07_throttle_off`,
+`08_gear_changes` (driven through the drive model, 0→190 km/h), `09_limiter`, `10_boost_blowoff`.
+No sample clips. Peak ≤ 0.972; RMS −23.7 to −9.8 dBFS (per file in metrics.json).
+
+To re-render "before" later from history: `git show b382d2b:game/scripts/audio/engine_synth.gd`
+into a scratch file, remove its `class_name` line, then pass `SYNTH=<that file>`.
+
+Not done yet: no change to `engine_synth.gd` / `drive_audio.gd`, no "after" WAVs, no startup demo,
+no FFT analysis. Nothing is presented here as if it existed.
 
 ## Plan (from `docs/dev/tasks/A86_WORKSHOP_MASTER.md` §3)
 

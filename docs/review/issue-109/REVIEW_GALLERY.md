@@ -7,7 +7,7 @@ Technical report: **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)** · full suite: 
 |---|---|
 | 1 · Wheel Factory 2.0 | DONE (`e90024a`) |
 | 2 · KITSUNE & KAIJU | IN PROGRESS: v2 bodies built, integrated and tested; **awaiting owner visual acceptance** |
-| 3 · Engine Synth 2.0 + startup | **NOT STARTED.** No WAVs yet ([status](03_engine_synth/README.md)) |
+| 3 · Engine Synth 2.0 + startup | **IN PROGRESS**: baseline "before" WAVs recorded ([status + WAVs](03_engine_synth/README.md)); synth 2.0 and startup not done yet |
 
 All images are real renders and captures from the committed assets. None are mock-ups.
 Blender = Cycles. Godot = the game's own `CARS.make()` car nodes, `car_lamps.gd` and

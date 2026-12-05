@@ -1,0 +1,117 @@
+extends SceneTree
+## Issue #109 stage 3 developer tool (NOT in run_godot_checks.sh): renders deterministic engine traces
+## through NitroEngineSynth (or another synth script, for before/after) into 16-bit stereo WAVs.
+##   OUT_DIR=/abs/dir [SYNTH=/abs/or/res/path/engine_synth.gd] [CARS=a86_kitsune,a86_kaiju,...] \
+##     godot --headless --audio-driver Dummy --path game --script res://tests/engine_wav_demo.gd
+## Every trace drives the synth's REAL control path once per 512-sample block, as drive_audio.gd does:
+## set_state(speed, gas, slip, dt) -> render(512). Steady / sweep traces then pin rpm to the trace,
+## so old and new synths hear exactly the same rpm / throttle history. Same seed every run.
+## Also writes metrics.json: peak, RMS, DC offset and clipped samples per WAV.
+const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const BLOCK: int = 512
+
+var out_dir := ""
+var synth_path := "res://scripts/audio/engine_synth.gd"
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+## A trace: Array of segments [seconds, speed_kmh_from, speed_kmh_to, gas_from, gas_to, rpm_from, rpm_to]
+## (rpm < 0 = free: the synth's own drive model sets the revs from speed / gas).
+func _traces(idle: float, limit: float) -> Dictionary:
+    var top: float = limit - 150.0
+    return {
+        "01_idle": [[6.0, 0.0, 0.0, 0.0, 0.0, idle, idle]],
+        "02_steady_1200_load": [[1.0, 0.0, 0.0, 0.0, 0.5, idle, 1200.0], [4.0, 0.0, 0.0, 0.5, 0.5, 1200.0, 1200.0]],
+        "03_steady_1800_load": [[1.0, 0.0, 0.0, 0.0, 0.6, idle, 1800.0], [4.0, 0.0, 0.0, 0.6, 0.6, 1800.0, 1800.0]],
+        "04_steady_2500_load": [[1.0, 0.0, 0.0, 0.0, 0.7, idle, 2500.0], [4.0, 0.0, 0.0, 0.7, 0.7, 2500.0, 2500.0]],
+        "05_sweep_gradual": [[1.0, 0.0, 0.0, 0.0, 1.0, idle, idle + 200.0], [9.0, 0.0, 0.0, 1.0, 1.0, idle + 200.0, top], [1.0, 0.0, 0.0, 0.0, 0.0, top, top - 1500.0]],
+        "06_sweep_fast": [[0.5, 0.0, 0.0, 0.0, 0.0, idle, idle], [1.6, 0.0, 0.0, 1.0, 1.0, idle, top], [0.4, 0.0, 0.0, 1.0, 1.0, top, top], [2.5, 0.0, 0.0, 0.0, 0.0, top, idle]],
+        "07_throttle_off": [[2.0, 0.0, 0.0, 1.0, 1.0, 3500.0, 6000.0], [5.0, 0.0, 0.0, 0.0, 0.0, 6000.0, 1300.0]],
+        "08_gear_changes": [[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [13.0, 0.0, 190.0, 1.0, 1.0, -1.0, -1.0], [3.0, 190.0, 120.0, 0.0, 0.0, -1.0, -1.0]],
+        "09_limiter": [[1.5, 0.0, 0.0, 1.0, 1.0, 3000.0, limit + 400.0], [2.5, 0.0, 0.0, 1.0, 1.0, limit + 400.0, limit + 400.0], [1.0, 0.0, 0.0, 0.0, 0.0, limit - 500.0, 2500.0]],
+        "10_boost_blowoff": [[1.0, 0.0, 0.0, 0.3, 0.3, 2000.0, 2000.0], [3.0, 0.0, 0.0, 1.0, 1.0, 2000.0, 6000.0], [0.3, 0.0, 0.0, 1.0, 1.0, 6000.0, 6000.0], [2.7, 0.0, 0.0, 0.0, 0.0, 6000.0, 2200.0]],
+    }
+
+func _run() -> void:
+    out_dir = OS.get_environment("OUT_DIR")
+    if out_dir == "":
+        out_dir = ProjectSettings.globalize_path("user://engine_wav/")
+    if OS.get_environment("SYNTH") != "":
+        synth_path = OS.get_environment("SYNTH")
+    DirAccess.make_dir_recursive_absolute(out_dir)
+    var ids: Array = ["a86_kitsune", "a86_kaiju", "white", "blue"]   # + I4 (N20 turbo) and V8 (4.0 ITB) regression
+    if OS.get_environment("CARS") != "":
+        ids = Array(OS.get_environment("CARS").split(","))
+    var synth_script: GDScript = load(synth_path)
+    var metrics := {"synth": synth_path, "sample_rate": 0, "cars": {}}
+    for id in ids:
+        var prof: Dictionary = CARS.profile(str(id))
+        if prof.is_empty():
+            print("SKIP ", id, " (no profile)")
+            continue
+        var engine: Dictionary = prof.get("engine", {})
+        var idle: float = float(engine.get("idle_rpm", 950.0))
+        var limit: float = float(engine.get("limit_rpm", 7400.0))
+        metrics["cars"][id] = {"layout": engine.get("layout", ""), "idle_rpm": idle, "limit_rpm": limit, "wavs": {}}
+        var traces: Dictionary = _traces(idle, limit)
+        for name in traces.keys():
+            var s = synth_script.new()
+            s.apply_profile(engine)
+            if s.has_method("reset_state"):
+                s.reset_state()
+            var sr: float = float(s.SAMPLE_RATE)
+            metrics["sample_rate"] = int(sr)
+            var pcm: PackedVector2Array = _play(s, traces[name], sr)
+            var path: String = out_dir.path_join("%s_%s.wav" % [id, name])
+            metrics["cars"][id]["wavs"][name] = _write_wav(path, pcm, int(sr))
+            print("WAV ", path)
+    var f := FileAccess.open(out_dir.path_join("metrics.json"), FileAccess.WRITE)
+    f.store_string(JSON.stringify(metrics, "  ", true))
+    f.close()
+    print("PASS: engine WAV demos written to ", out_dir)
+    quit(0)
+
+func _play(s, trace: Array, sr: float) -> PackedVector2Array:
+    var pcm := PackedVector2Array()
+    var dt: float = float(BLOCK) / sr
+    for seg in trace:
+        var n: int = maxi(1, int(round(float(seg[0]) / dt)))
+        for i in range(n):
+            var t: float = (float(i) + 0.5) / float(n)
+            var speed: float = lerpf(seg[1], seg[2], t)
+            var gas: float = lerpf(seg[3], seg[4], t)
+            s.set_state(speed, gas, 0.0, dt)
+            if float(seg[5]) >= 0.0:
+                var r: float = lerpf(seg[5], seg[6], t)
+                if not (s.has_method("on_limiter") and s.on_limiter()):
+                    s.rpm = minf(r, s.limit_rpm)
+                    s.target_rpm = r
+            pcm.append_array(s.render(BLOCK))
+    return pcm
+
+func _write_wav(path: String, pcm: PackedVector2Array, sr: int) -> Dictionary:
+    var data := PackedByteArray()
+    data.resize(pcm.size() * 4)
+    var peak: float = 0.0
+    var sq: float = 0.0
+    var dc: float = 0.0
+    var clipped: int = 0
+    for i in range(pcm.size()):
+        var v: Vector2 = pcm[i]
+        peak = maxf(peak, maxf(absf(v.x), absf(v.y)))
+        sq += v.x * v.x + v.y * v.y
+        dc += v.x + v.y
+        if absf(v.x) >= 1.0 or absf(v.y) >= 1.0:
+            clipped += 1
+        data.encode_s16(i * 4, int(clampf(v.x, -1.0, 1.0) * 32767.0))
+        data.encode_s16(i * 4 + 2, int(clampf(v.y, -1.0, 1.0) * 32767.0))
+    var wav := AudioStreamWAV.new()
+    wav.format = AudioStreamWAV.FORMAT_16_BITS
+    wav.stereo = true
+    wav.mix_rate = sr
+    wav.data = data
+    wav.save_to_wav(path)
+    var n: float = maxf(1.0, float(pcm.size()) * 2.0)
+    return {"seconds": snappedf(float(pcm.size()) / float(sr), 0.001), "peak": snappedf(peak, 0.0001),
+        "rms_dbfs": snappedf(20.0 * log(sqrt(sq / n) + 1e-9) / log(10.0), 0.01), "dc": snappedf(dc / n, 0.00001), "clipped_samples": clipped}
