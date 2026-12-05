@@ -38,7 +38,13 @@ python3 labs/tatra_terrain3d/tests/linux_pair.py /tmp/nw-ab/a/tatra /tmp/nw-ab/b
 python3 labs/tatra_terrain3d/tests/linux_pair.py /tmp/nw-ab/a/tatra /tmp/nw-ab/b/tatra /tmp/nw-ab/run2 --reverse
 ```
 
-Each executable runs in a fresh process. The runner checks the fixture, 300 physics ticks, camera transform, render settings and sample window across the pair. It writes raw frame times, sampled process high-water RSS, geometry checks, chase captures and a second view across the circuit. The Windows workflow runs the same exported scene on a Windows x64 host using a temporary software GL driver.
+Each executable runs in a fresh process. The runner checks the fixture, 300 physics ticks, camera transform, render settings and sample window across the pair. It writes raw frame times, sampled process high-water RSS, geometry checks, chase captures and a second view across the circuit. The Windows workflow runs the same exported scene on a Windows x64 host with Godot's ANGLE/D3D11 Compatibility driver.
+
+For Web, export the original-only project with the ordinary template and the native project staged with `--qualify` with the dynamic-link template. Both use the `Web` preset and an output named `index.html`. With Python Playwright and Chromium installed, run the two release directories in separate browser contexts.
+
+```sh
+python3 labs/tatra_terrain3d/tests/web_pair.py /tmp/nw-ab/web-a /tmp/nw-ab/web-b /tmp/nw-ab/web.json --chromium /usr/bin/chromium
+```
 
 For the selector and seed checks, run `godot --headless --path PROJECT --script res://lab/tests/selector.gd` and `godot --headless --path PROJECT --script res://lab/tests/fixture.gd` on both staged Linux projects. The production-save check takes a disposable profile seeded with the frozen track.
 

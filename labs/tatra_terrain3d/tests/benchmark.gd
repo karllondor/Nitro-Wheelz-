@@ -126,6 +126,10 @@ func run(lab) -> void:
 	lab.return_to_menu()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	if OS.has_feature("web"):
+		# Keep the page and its audio context alive at the selector after a trial.
+		queue_free()
+		return
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func portal_probe(lab) -> bool:
