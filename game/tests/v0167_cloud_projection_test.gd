@@ -1,20 +1,20 @@
-extends SceneTree
+extends Node
 ## GL readback. Match points on a flat white receiver to the same cloud
 ## footprints viewed against black sky. Test both wind phases and a seek.
 const ENV = preload("res://scripts/lighting/race_environment.gd")
 const TOD = preload("res://scripts/lighting/time_of_day.gd")
 var failures := PackedStringArray()
 
-func _initialize() -> void:
+func _ready() -> void:
     call_deferred("_run")
 
 func _frame() -> Image:
     for i in 3:
         await RenderingServer.frame_post_draw
-    return root.get_texture().get_image()
+    return get_viewport().get_texture().get_image()
 
 func _sample(im: Image, camera: Camera3D, at: Vector3) -> float:
-    var pixel := Vector2i(camera.unproject_position(at) * Vector2(im.get_size()) / root.get_visible_rect().size)
+    var pixel := Vector2i(camera.unproject_position(at) * Vector2(im.get_size()) / get_viewport().get_visible_rect().size)
     return im.get_pixelv(pixel).r
 
 func _correlation(a: Array[float], b: Array[float]) -> float:
@@ -35,10 +35,10 @@ func _correlation(a: Array[float], b: Array[float]) -> float:
 func _run() -> void:
     if DisplayServer.get_name() == "headless":
         printerr("Requires a GL rendering display")
-        quit(1)
+        get_tree().quit(1)
         return
     var track := Node3D.new()
-    root.add_child(track)
+    add_child(track)
     var world := WorldEnvironment.new()
     world.environment = Environment.new()
     track.add_child(world)
@@ -55,17 +55,37 @@ func _run() -> void:
     var sky := world.environment.sky
     var direction := binding._sun.global_basis.z.normalized()
     var camera := Camera3D.new()
-    root.add_child(camera)
+    add_child(camera)
     camera.current = true
     camera.position = Vector3.UP
     camera.look_at(camera.position + direction)
     await _frame()
-    var radiance := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
-    weather.set_phase(60)
-    await _frame()
-    var later := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
-    if radiance == null or later == null or radiance.get_data() != later.get_data() or sky.process_mode != Sky.PROCESS_MODE_QUALITY:
-        failures.append("lighting panorama changed with wind")
+    # WebGL2 panorama readback can return identical data even after a positive
+    # control. On Web the framebuffer trace measures actual cubemap draws.
+    var radiance: Image
+    if not OS.has_feature("web"):
+        radiance = RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
+    print("RADIANCE warm")
+    for i in 16:
+        weather.set_phase(float(i))
+        await RenderingServer.frame_post_draw
+    print("RADIANCE moving")
+    if sky.process_mode != Sky.PROCESS_MODE_QUALITY:
+        failures.append("unexpected sky update mode")
+    if not OS.has_feature("web"):
+        var later := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
+        if radiance == null or later == null or radiance.get_data() != later.get_data():
+            failures.append("lighting panorama changed with wind")
+    # Positive control for GPU captures: a genuine preset-color change must
+    # refresh radiance. Observers can count cube-face draws between markers.
+    sky.sky_material.set_shader_parameter("horizon", Color.RED)
+    for i in 6:
+        await RenderingServer.frame_post_draw
+    print("RADIANCE recolor")
+    if not OS.has_feature("web"):
+        var recolored := RenderingServer.sky_bake_panorama(sky.get_rid(), 1.0, false, Vector2i(128, 64))
+        if recolored == null or radiance == null or recolored.get_data() == radiance.get_data():
+            failures.append("radiance readback missed the color control")
     # Isolate opacity from art/exposure. The same production shader renders both reads.
     world.environment.background_mode = Environment.BG_COLOR
     world.environment.background_color = Color.BLACK
@@ -125,5 +145,6 @@ func _run() -> void:
     track.free()
     camera.free()
     binding = null
-    await process_frame
-    quit(int(not failures.is_empty()))
+    await get_tree().process_frame
+    if not OS.has_feature("web"):
+        get_tree().quit(int(not failures.is_empty()))
