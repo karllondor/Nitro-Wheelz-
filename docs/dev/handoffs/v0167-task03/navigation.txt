@@ -1,0 +1,19 @@
+NITRO_BACK 2026-12-05 14:10:51 APP START v0.1.66
+NITRO_BACK 2026-12-05 14:10:54 BACK -> card closed (track_editor)
+NITRO_BACK 2026-12-05 14:10:54 BACK ignored (duplicate 1 ms after the previous)
+NITRO_BACK 2026-12-05 14:10:55 BACK -> card closed (terrain_builder)
+PASS: Home shortcuts, controller focus, editor navigation, touch Help and system Back, dirty-track protection, Garage Livery and Tuning Test Drive
+NITRO_BACK 2026-12-05 14:13:35 APP START v0.1.66
+NITRO_BACK 2026-12-05 14:13:35 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:36 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:36 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:36 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:36 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:37 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:37 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:37 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:37 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 14:13:38 BACK -> card closed (no scene)
+PASS: Garage proposal headers, Help, Back and equal Tuning actions at five viewport sizes
+PASS: first touch on Home Profile opens the player card at 360x800
+PASS: clicking RETRY resets the production race, restores the HUD and clears results
