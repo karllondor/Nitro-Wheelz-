@@ -1,0 +1,30 @@
+source kaiju_source.glb sha256 OK
+source triangles 1497408, welded vertices 748478, degenerate dropped 0
+uniform scale 3.86388 (wheelbase 0.6211 source units -> 2.400 m); x centred by 0.0044 m, y by 0.1364 m
+  hub front -1: y 1.1873 z 0.3170 AI tyre R 0.3125 tread x 0.685..0.971 (ring votes 5845)
+  hub front +1: y 1.1868 z 0.3119 AI tyre R 0.3087 tread x 0.687..0.969 (ring votes 5743)
+  hub rear  -1: y -1.2129 z 0.3122 AI tyre R 0.3013 tread x 0.689..0.973 (ring votes 5732)
+  hub rear  +1: y -1.2130 z 0.3125 AI tyre R 0.3011 tread x 0.689..0.972 (ring votes 5774)
+wheel cut: iso-cut 1497408 -> 1503286 triangles along the wheel cylinders
+wheel cut: 302535 faces removed, 1 floating pieces (157 faces) dropped, main body 1200594 faces; arch trimmed for the spec tyre: front-1 0 faces, front+1 0 faces, rear-1 1311 faces, rear+1 1369 faces
+  window windscreen: convex hull fill +2396 faces
+  window side_rear: convex hull fill +163 faces
+  window side_rear: convex hull fill +151 faces
+  window hatch: convex hull fill +5205 faces
+logo / text islands erased: 1508
+Taubin smoothing x2 in 0.5 s
+  window windscreen      30904 faces 0.804 m2, AI surface rms 14.2 mm off its quadric -> projected
+  window side_front_R    22629 faces 0.491 m2, AI surface rms 9.2 mm off its quadric -> projected
+  window side_front_L    22934 faces 0.487 m2, AI surface rms 9.0 mm off its quadric -> projected
+  window side_rear_R     16200 faces 0.264 m2, AI surface rms 10.5 mm off its quadric -> projected
+  window side_rear_L     17032 faces 0.268 m2, AI surface rms 10.6 mm off its quadric -> projected
+  window hatch           37751 faces 0.993 m2, AI surface rms 12.9 mm off its quadric -> projected
+ride height: body lowered front 0.0055 m, rear -0.0096 m (rake 0.36 deg); AI hub - spec tyre radius front 0.0055 / rear -0.0096, spec tyre vs. the cut arch (+10 mm gap; <= 0 = fits) front 0.0000 / rear 0.0001
+[race] decimated 1200594 -> 25952 triangles (glass / pop-up borders cut on the full-resolution classification) in 27.0 s
+[race] texel zones: headlamp 19417, fog 14144, badge 4, rear_indicator 17045, rear_reverse 13753, rear_panel 22428, plate 9, exhaust_tip 4167, exhaust_bore 16831
+[race] UV unwrap + 2048 px albedo / mask bake in 70.8 s; paint texels 15.8 %
+[race] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju.glb (3399808 bytes)
+[hq] decimated 1200594 -> 145656 triangles (glass / pop-up borders cut on the full-resolution classification) in 27.3 s
+[hq] texel zones: headlamp 85916, fog 46209, badge 20, rear_indicator 73428, rear_reverse 54060, rear_panel 73682, plate 234, exhaust_tip 11273, exhaust_bore 62446
+[hq] UV unwrap + 4096 px albedo / mask bake in 187.5 s; paint texels 14.9 %
+[hq] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju_hq.glb (13441108 bytes)

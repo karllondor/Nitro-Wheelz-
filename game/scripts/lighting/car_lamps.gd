@@ -34,14 +34,33 @@ var _rear_lenses: Array[MeshInstance3D] = []
 var _paint: ShaderMaterial
 var _reflection := 1.0
 var _applied := -1
+## Issue #109: cars whose profile has a model.lamps block (A86 KITSUNE / KAIJU)
+## light their lamps by the lamp TAGS baked into the GLB (nitro_car_atlas.gdshader)
+## and own their preset (colours, mounts); pop-up cars light the main beams only
+## once the pop-ups are open (NitroGlbCar animates them, see set_popup_open).
+var _tags := {}
+var _popups := false
+var _popup_open := 1.0
+var _reverse := false
 
 func setup(car: Node3D, variant: String) -> void:
     var profile: Array = MOUNTS.get(variant, MOUNTS.red)
     var mount: Vector3 = profile[0]
     var tail: Vector3 = profile[1]
+    if car is NitroGlbCar and not (car as NitroGlbCar).lamp_spec.is_empty():
+        _tags = (car as NitroGlbCar).lamp_spec
+        mount = _vec3(_tags.get("beam_mount", [0.6, 0.6, -2.0]))
+        tail = _vec3(_tags.get("tail_mount", [0.5, 0.7, 2.0]))
+        _popups = (car as NitroGlbCar).has_popups()
+        _popup_open = (car as NitroGlbCar).popup_open if _popups else 1.0
+        (car as NitroGlbCar).lamp_controller = self
     if car is NitroGlbCar:
         _paint = car.paint_material
         _bind_atlas(car.body, mount, tail)
+        # textured bodies (nitro_car_body.gdshader): the paint material carries the body lamps
+        if not _tags.is_empty() and _paint.shader == NitroGlbCar.BODY_SHADER:
+            _tag_colours(_paint)
+            _atlas.append(_paint)
         if variant == "flame" or _atlas.is_empty():
             _make_fallback(car, mount, tail)
     else:
@@ -54,7 +73,7 @@ func setup(car: Node3D, variant: String) -> void:
         light.name = "Left headlight beam" if side < 0.0 else "Right headlight beam"
         light.position = Vector3(side * mount.x, mount.y, mount.z - 0.025)
         light.rotation_degrees = Vector3(-DOWN_DEGREES, -side * 2.0, 0)
-        light.light_color = Color("#fff4dc")
+        light.light_color = _colour("main_rgb", Color("#fff4dc"))
         light.light_energy = ENERGY
         light.light_specular = 0.18
         light.spot_range = RANGE
@@ -81,6 +100,8 @@ func _bind_atlas(body: Node3D, front: Vector3, rear: Vector3) -> void:
                 var mat := original.duplicate() as ShaderMaterial
                 mat.set_shader_parameter("road_lamp_limits", Vector2(front.z + 0.19, rear.z - 0.18))
                 mat.set_shader_parameter("road_lights_enabled", true)
+                if not _tags.is_empty():
+                    _tag_colours(mat)
                 copies[original] = mat
                 _atlas.append(mat)
             mesh.set_surface_override_material(index, copies[original])
@@ -109,6 +130,42 @@ static func _fallback_lens(car: Node3D, label: String, at: Vector3, material: St
     lens.position = at
     car.add_child(lens)
     return lens
+
+func _tag_colours(mat: ShaderMaterial) -> void:
+    mat.set_shader_parameter("lamp_tags", true)
+    for key in ["main", "fog", "tail", "indicator", "reverse"]:
+        if _tags.has(key + "_rgb"):
+            mat.set_shader_parameter("lamp_%s_rgb" % key, _colour(key + "_rgb", Color.WHITE))
+
+static func _vec3(v: Variant) -> Vector3:
+    var a: Array = v if v is Array else [0.0, 0.0, 0.0]
+    return Vector3(float(a[0]), float(a[1]), float(a[2]))
+
+func _colour(key: String, fallback: Color) -> Color:
+    var a: Variant = _tags.get(key, null)
+    if a is Array and (a as Array).size() >= 3:
+        return Color(float(a[0]), float(a[1]), float(a[2]))
+    return fallback
+
+## True when the headlights are wanted (pop-up cars raise their pop-ups for it).
+func headlights_wanted() -> bool:
+    return (bits & POSITION) != 0
+
+## Pop-up cars: 0 closed ... 1 open (NitroGlbCar, every frame while moving).
+func set_popup_open(fraction: float) -> void:
+    if is_equal_approx(fraction, _popup_open):
+        return
+    _popup_open = fraction
+    _applied = -1
+    _apply()
+
+## Reverse lamps of tagged cars (NitroGlbCar: rolling backwards).
+func set_reverse(on: bool) -> void:
+    if on == _reverse:
+        return
+    _reverse = on
+    _applied = -1
+    _apply()
 
 func set_local(preset: int, brake: bool, handbrake: bool) -> bool:
     var previous := bits
@@ -139,10 +196,16 @@ func _apply() -> void:
     var driving := (bits & POSITION) != 0
     var braking := (bits & BRAKING) != 0
     var rear := 1.0 if braking else (0.52 if driving else 0.0)
+    # Pop-up beams only light once the lids stand open (never through a closed cover).
+    var beams := driving and (not _popups or _popup_open >= 0.97)
     for light in spots:
-        light.visible = driving
+        light.visible = beams
     for material in _atlas:
         material.set_shader_parameter("road_lamp_levels", Vector2(3.2 if driving else 0.0, rear))
+        if not _tags.is_empty():
+            var main := (1.0 if beams else 0.0) if _popups else (1.0 if driving else 0.0)
+            material.set_shader_parameter("lamp_tag_levels", Vector4(main, 1.0 if driving else 0.0, rear, 0.0))
+            material.set_shader_parameter("lamp_reverse_level", 1.0 if _reverse else 0.0)
     if _legacy_front != null:
         _legacy_front.set_shader_parameter("road_lamp_emission", Color("#fff4dc") * (0.9 if driving else 0.0))
     if _legacy_rear != null:

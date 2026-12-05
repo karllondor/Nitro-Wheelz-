@@ -101,6 +101,11 @@ func _run() -> void:
         var top: float = 0.0
         for k in range(int(8.0/DT)):
             var i: Array = limited.call(float(k)*DT)
+            # Issue #109: the A86 cars (400-565 PS/t) pass 100 km/h inside the scripted 1.5 s of
+            # full throttle; both models get the same lift at 95 km/h, so the run stays below the
+            # knee (cars that never reach 95 km/h here run the unchanged script).
+            if base.speed_kmh() > 95.0:
+                i = [i[0],0.0,i[2],i[3]]
             base.step(DT,i[0],i[1],i[2],i[3])
             plus.step(DT,i[0],i[1],i[2],i[3])
             top = maxf(top,plus.speed_kmh())
@@ -192,7 +197,7 @@ func _run() -> void:
         return [0.5 if t < 0.7 else 0.0,0.0,0.0,1.0 if t < 0.6 else 0.0]
     var report: PackedStringArray = []
     for mode in CARS.MODES:
-        for variant in ["red","white","e30","blue"]:
+        for variant in ["red","white","e30","blue","a86_kitsune","a86_kaiju"]:
             var top_kmh: float = float((CARS.profile(variant)["arcade_plus"] as Dictionary)["top_kmh"])
             for kmh in [150.0,top_kmh-5.0]:
                 var s1: Dictionary = _drive(_model(variant,mode),kmh,3.0,coasting)

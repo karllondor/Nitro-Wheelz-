@@ -21,7 +21,7 @@ const SS: int = 2
 const OUT_DIR: String = "res://assets/ui/v2/hero/"
 ## Wet-floor reflection strength and fade length (fraction of the car's on-screen height).
 ## Per-paint exposure: the pearl white body needs less light to keep its highlights (everything else 1.0).
-const EXPOSURE: Dictionary = {"white": 0.80}
+const EXPOSURE: Dictionary = {"white": 0.80, "a86_kitsune": 0.80}
 ## Orange practical light per paint (1 = full). The yellow E30 keeps its in-game golden hue (~43 deg, as in the garage
 ## preview) instead of drifting to amber under the warm key + orange lamp.
 const ORANGE_ACCENT: Dictionary = {"e30": 0.30}

@@ -14,6 +14,9 @@ vertices at UV seams; UVs are per loop in Blender, so welding is lossless) ->
 find the axles from the ground-contact patches -> boolean-cut the tyres with
 cylinders (their walls become the dark wheel wells, UV on a black texel
 patch written into the textures) -> smooth shading -> hubs -> export.
+Recipe mode (issue #109, A86 workshop):  --recipe tools/car_factory/data/a86_<car>.json
+runs the data-driven pipeline in a86_recipe.py (same Car Factory conventions:
+nwcf logical keys -> NW_Paint / NW_Atlas / NW_Glass, wheel_* hub empties).
 Licence note: the mesh and textures are the owner's generation on the
 service's PAID plan; nothing is committed to the repository without that.
 """
@@ -363,4 +366,8 @@ def paint_black_patch(mat, src_glb, tmpdir, hood=None, rough_floor=0.30, metal_c
 
 
 if __name__ == "__main__":
-    main()
+    if "--recipe" in sys.argv:
+        import a86_recipe  # noqa: E402  (issue #109: recipe mode, see that module)
+        a86_recipe.main()
+    else:
+        main()

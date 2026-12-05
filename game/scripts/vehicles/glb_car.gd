@@ -11,6 +11,8 @@ class_name NitroGlbCar
 # v0.2: factory cars use their own paint shader (Lada / RYU-32 keep diecast_paint)
 const PAINT_SHADER = preload("res://assets/shaders/nitro_car_paint.gdshader")
 const ATLAS_SHADER = preload("res://assets/shaders/nitro_car_atlas.gdshader")
+## Issue #109: textured factory bodies (material NW_Body: baked albedo + paint / lamp mask).
+const BODY_SHADER = preload("res://assets/shaders/nitro_car_body.gdshader")
 const GLASS_SHADER = preload("res://assets/shaders/nitro_car_glass.gdshader")
 const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
 const WHEEL_SHADER = preload("res://assets/shaders/nitro_wheel.gdshader")
@@ -65,6 +67,18 @@ var showroom: bool = false
 var wheel_radius_front: float = 0.29
 var wheel_radius_rear: float = 0.29
 var wheel_fitment: Dictionary = {}
+## Issue #109: lamp preset of a tagged car (profile model.lamps; see car_lamps.gd).
+var lamp_spec: Dictionary = {}
+## Pop-up headlamps (KITSUNE): the GLB's Popup_<L|R>_hinge nodes turn about
+## their local X axis by open_deg; 0 closed ... 1 open. Visual only (no physics,
+## no network state: remote cars follow their own lamp bit).
+var popup_open: float = 0.0
+var _popup_hinges: Array[Node3D] = []
+var _popup_rest: Array[Basis] = []
+var _popup_open_rad: float = deg_to_rad(78.0)
+var _popup_seconds: float = 0.45
+## car_lamps.gd controller of this car (set by it), told about pop-ups / reverse.
+var lamp_controller: RefCounted = null
 
 func setup(car_variant: String, car_profile: Dictionary, choice: Dictionary) -> NitroGlbCar:
     variant = car_variant
@@ -85,10 +99,17 @@ func _ready() -> void:
     paint_material.set_shader_parameter("studio",Color(0.97,0.97,1.0))
     paint_material.set_shader_parameter("floor_tint",Color(0.11,0.11,0.13))
     apply_paint(cosmetic)
-    body = _scene(str(model.get("glb",""))).instantiate() as Node3D
+    # Issue #109: a showroom (garage) car may use its high-detail body GLB.
+    var glb_path := str(model.get("glb",""))
+    var hq_path := str(model.get("glb_showroom",""))
+    if showroom and hq_path != "" and ResourceLoader.exists(hq_path):
+        glb_path = hq_path
+    body = _scene(glb_path).instantiate() as Node3D
     body.name = "Factory body"
     add_child(body)
     _convert_materials(body)
+    lamp_spec = model.get("lamps",{})
+    _find_popups(model.get("popups",{}))
     _install_body_shadow(model)
     _mount_wheels(model)
     _make_shadow(model)
@@ -175,6 +196,8 @@ func _material_for(src: Material) -> Material:
         return paint_material
     if name.begins_with("NW_Wheel"):
         return wheel_material()
+    if name.begins_with("NW_Body") and src is BaseMaterial3D:
+        return _body_material(src as BaseMaterial3D)
     var key: String = "%d:%d" % [src.get_instance_id(),variant_slot]
     if _converted.has(key):
         return _converted[key]
@@ -195,6 +218,20 @@ func _material_for(src: Material) -> Material:
         out = atlas
     _converted[key] = out
     return out
+
+## The paint material switches to the textured body shader (same paint uniforms) and takes
+## the GLB's baked albedo + mask (glTF base colour / emissive textures).
+func _body_material(std: BaseMaterial3D) -> ShaderMaterial:
+    if paint_material.shader != BODY_SHADER:
+        paint_material.shader = BODY_SHADER
+        paint_material.set_shader_parameter("variant_slot",float(variant_slot))
+        paint_material.set_shader_parameter("studio",Color(0.97,0.97,1.0))
+        paint_material.set_shader_parameter("floor_tint",Color(0.11,0.11,0.13))
+        apply_paint(cosmetic)
+    paint_material.set_shader_parameter("albedo_tex",std.albedo_texture)
+    paint_material.set_shader_parameter("mask_tex",std.emission_texture)
+    paint_material.set_shader_parameter("mask_tag_tex",std.emission_texture)
+    return paint_material
 
 func _mount_wheels(model: Dictionary) -> void:
     var camber: Dictionary = model.get("camber_deg",{})
@@ -345,7 +382,39 @@ func _make_shadow(model: Dictionary) -> void:
     shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
     add_child(shadow)
 
+func _find_popups(spec: Dictionary) -> void:
+    _popup_open_rad = deg_to_rad(float(spec.get("open_deg",78.0)))
+    _popup_seconds = maxf(0.05,float(spec.get("seconds",0.45)))
+    for side in ["L","R"]:
+        var hinge := body.find_child("Popup_%s_hinge" % side,true,false) as Node3D
+        if hinge != null:
+            _popup_hinges.append(hinge)
+            _popup_rest.append(hinge.basis)
+
+func has_popups() -> bool:
+    return not _popup_hinges.is_empty()
+
+## Turns the pop-ups to a fraction (0 closed, 1 open) at once (tests, garage).
+func set_popups(fraction: float) -> void:
+    popup_open = clampf(fraction,0.0,1.0)
+    # ease in-out like an electric motor with a crank linkage
+    var eased := popup_open*popup_open*(3.0-2.0*popup_open)
+    for i in _popup_hinges.size():
+        _popup_hinges[i].basis = _popup_rest[i]*Basis(Vector3.RIGHT,_popup_open_rad*eased)
+    if lamp_controller != null:
+        lamp_controller.call("set_popup_open",popup_open)
+
+func _update_lamp_mechanics(speed_mps: float, dt: float) -> void:
+    if lamp_controller == null:
+        return
+    if not _popup_hinges.is_empty():
+        var want := 1.0 if bool(lamp_controller.call("headlights_wanted")) else 0.0
+        if want != popup_open:
+            set_popups(move_toward(popup_open,want,dt/_popup_seconds))
+    lamp_controller.call("set_reverse",speed_mps < -0.5)
+
 func set_motion(steer_rad: float, speed_mps: float, dt: float) -> void:
+    _update_lamp_mechanics(speed_mps,dt)
     for wheel in front_wheels:
         wheel.rotation.y = -steer_rad
     for roll in rolling_wheels:

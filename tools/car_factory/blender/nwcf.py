@@ -75,6 +75,12 @@ SWATCH_EXT = {
     "blue_part":    ((0.04, 0.10, 0.42), 0.30, 0.20, (0, 0, 0)),
     "gold_part":    ((0.70, 0.52, 0.18), 0.28, 0.95, (0, 0, 0)),
     "white_lens":   ((0.92, 0.92, 0.90), 0.10, 0.0, (0.06, 0.06, 0.05)),
+    # A86 workshop (issue #109): appended, so the cells of every older key stay put.
+    "yellow_lens":  ((0.95, 0.70, 0.06), 0.10, 0.0, (0.10, 0.07, 0.0)),
+    "xenon_lens":   ((0.82, 0.86, 0.92), 0.05, 0.1, (0.03, 0.035, 0.04)),
+    "led_red":      ((0.32, 0.015, 0.02), 0.10, 0.0, (0.04, 0.0, 0.0)),
+    "plate_blank":  ((0.78, 0.78, 0.76), 0.45, 0.0, (0, 0, 0)),
+    "lamp_housing": ((0.035, 0.035, 0.04), 0.30, 0.2, (0, 0, 0)),
 }
 SWATCH_ORDER = sorted(SWATCH) + list(SWATCH_EXT)
 SWATCH.update(SWATCH_EXT)

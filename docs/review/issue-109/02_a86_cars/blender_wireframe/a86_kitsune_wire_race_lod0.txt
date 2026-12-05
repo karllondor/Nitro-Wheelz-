@@ -1,0 +1,1 @@
+KITSUNE  LOD0 wheels  pop-ups closed | body 28201 + pop-ups 658 + wheels 11948 + calipers 432 = 41239 tris | ortho 5.4 m | WIREFRAME (triangles)

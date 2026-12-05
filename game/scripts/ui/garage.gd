@@ -769,7 +769,7 @@ func _build_studio() -> void:
     _apply_studio()
 
 ## Per-paint exposure of the garage preview (owner polish 2026-12-01: light paints were washed out / clipped).
-const STUDIO_EXPOSURE: Dictionary = {"white": 0.96, "e30": 1.0, "red": 1.08, "flame": 1.05, "blue": 1.05}
+const STUDIO_EXPOSURE: Dictionary = {"white": 0.96, "e30": 1.0, "red": 1.08, "flame": 1.05, "blue": 1.05, "a86_kitsune": 0.94, "a86_kaiju": 1.04}
 
 func _apply_studio() -> void:
     if studio_env == null:

@@ -9,50 +9,476 @@
   },
   "nose": "-y",
   "wheelbase_m": 2.4,
-  "paint_rgb": [0.92, 0.92, 0.91],
+  "paint_rgb": [
+    0.92,
+    0.92,
+    0.91
+  ],
   "fitment": {
-    "front": {"design": "wheel_tri03_crimson", "fitment": "225_45r16_8j"},
-    "rear": {"design": "wheel_tri03_crimson", "fitment": "245_40r16_9j"}
+    "front": {
+      "design": "wheel_tri03_crimson",
+      "fitment": "225_45r16_8j"
+    },
+    "rear": {
+      "design": "wheel_tri03_crimson",
+      "fitment": "245_40r16_9j"
+    }
   },
-  "colour_keys": {"white": "paint", "grey": "propagate", "dark": "black_satin", "red": "red_part",
-                  "amber": "amber_lens", "yellow": "amber_lens", "cyan": "propagate", "blue": "propagate"},
-  "smooth_iterations": 6,
-  "body_faces": 23500,
+  "colour_keys": {
+    "white": "paint",
+    "grey": "propagate",
+    "dark": "black_satin",
+    "red": "red_part",
+    "amber": "amber_lens",
+    "yellow": "amber_lens",
+    "cyan": "propagate",
+    "blue": "propagate"
+  },
+  "smooth_iterations": 2,
   "logo_island_m2": 0.004,
-  "under": {"nz_max": -0.6, "z_max": 0.3},
+  "under": {
+    "nz_max": -0.6,
+    "z_max": 0.3
+  },
   "glass": [
-    {"name": "windscreen", "box": [-0.8, 0.8, 0.05, 0.8, 0.85, 1.3], "normal": [[0, 1, 0, 0.12], [0, 0, 1, 0.15]], "cls": ["dark", "grey"], "fill_m2": 0.03},
-    {"name": "side_front", "box": [0.48, 1.02, -0.56, 0.62, 0.84, 1.28], "mirror": true, "normal": [[1, 0, 0, 0.35]], "cls": ["dark", "grey"], "fill_m2": 0.02},
-    {"name": "side_rear", "box": [0.48, 0.8, -1.7, -0.6, 0.84, 1.27], "mirror": true, "normal": [[1, 0, 0, 0.4]], "cls": ["dark", "grey"], "fill_m2": 0.02},
-    {"name": "hatch", "box": [-0.66, 0.66, -1.76, -0.94, 0.94, 1.3], "normal": [[0, 0, 1, 0.35], [0, -1, 0, 0.05]], "cls": ["dark", "grey", "white"], "fill_m2": 0.05}
+    {
+      "name": "windscreen",
+      "box": [
+        -0.8,
+        0.8,
+        0.05,
+        0.8,
+        0.85,
+        1.3
+      ],
+      "normal": [
+        [
+          0,
+          1,
+          0,
+          0.12
+        ],
+        [
+          0,
+          0,
+          1,
+          0.15
+        ]
+      ],
+      "cls": [
+        "dark",
+        "grey"
+      ],
+      "fill_m2": 0.08,
+      "fill_frac": 0.6,
+      "hull": true,
+      "hull_shrink_m": 0.005
+    },
+    {
+      "name": "side_front",
+      "box": [
+        0.48,
+        1.02,
+        -0.56,
+        0.62,
+        0.84,
+        1.28
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          1,
+          0,
+          0,
+          0.35
+        ]
+      ],
+      "cls": [
+        "dark",
+        "grey"
+      ],
+      "fill_m2": 0.02
+    },
+    {
+      "name": "side_rear",
+      "box": [
+        0.48,
+        0.8,
+        -1.7,
+        -0.6,
+        0.84,
+        1.27
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          1,
+          0,
+          0,
+          0.4
+        ]
+      ],
+      "cls": [
+        "dark",
+        "grey"
+      ],
+      "fill_m2": 0.08,
+      "fill_frac": 0.5,
+      "hull": true,
+      "hull_shrink_m": 0.005
+    },
+    {
+      "name": "hatch",
+      "box": [
+        -0.66,
+        0.66,
+        -1.76,
+        -0.94,
+        0.94,
+        1.3
+      ],
+      "normal": [
+        [
+          0,
+          0,
+          1,
+          0.35
+        ],
+        [
+          0,
+          -1,
+          0,
+          0.05
+        ]
+      ],
+      "cls": [
+        "dark",
+        "grey"
+      ],
+      "fill_m2": 0.3,
+      "fill_frac": 0.5,
+      "hull": true,
+      "max_abs_nx": 0.5,
+      "hull_shrink_m": 0.005
+    }
   ],
   "zones": [
-    {"name": "front_marker", "box": [0.37, 0.81, 1.79, 2.06, 0.512, 0.596], "mirror": true, "cls": ["red", "amber", "grey", "white"], "normal": [[0, 1, 0, 0.2]], "key": "amber_lens", "lamp": 4},
-    {"name": "fog", "box": [0.40, 0.585, 1.94, 2.16, 0.375, 0.462], "mirror": true, "normal": [[0, 1, 0, 0.45]], "key": "yellow_lens", "lamp": 2},
-    {"name": "front_indicator", "box": [0.585, 0.78, 1.9, 2.16, 0.375, 0.462], "mirror": true, "normal": [[0, 1, 0, 0.3]], "key": "amber_lens", "lamp": 4},
-    {"name": "rear_indicator", "box": [0.655, 0.82, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "amber_lens", "lamp": 4},
-    {"name": "rear_tail", "box": [0.395, 0.655, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "red_lens", "lamp": 3},
-    {"name": "rear_reverse", "box": [0.29, 0.395, -2.16, -1.84, 0.665, 0.795], "mirror": true, "normal": [[0, -1, 0, 0.25]], "key": "clear_lens", "lamp": 5},
-    {"name": "plate", "box": [-0.21, 0.21, -2.16, -1.95, 0.6, 0.76], "normal": [[0, -1, 0, 0.5]], "cls": ["blue", "white", "grey"], "key": "plate_blank"},
-    {"name": "plate_text", "box": [-0.21, 0.21, -2.16, -1.95, 0.6, 0.76], "normal": [[0, -1, 0, 0.5]], "cls": ["dark"], "key": "plate_blank", "fill_only": true},
-    {"name": "exhaust_tip", "box": [-0.63, -0.42, -2.12, -1.9, 0.12, 0.3], "cls": ["white", "grey"], "key": "chrome"},
-    {"name": "exhaust_bore", "box": [-0.63, -0.42, -2.12, -1.9, 0.12, 0.3], "cls": ["dark"], "key": "soot"}
+    {
+      "name": "front_marker",
+      "box": [
+        0.37,
+        0.81,
+        1.79,
+        2.06,
+        0.512,
+        0.596
+      ],
+      "mirror": true,
+      "cls": [
+        "red",
+        "amber",
+        "grey",
+        "white"
+      ],
+      "normal": [
+        [
+          0,
+          1,
+          0,
+          0.2
+        ]
+      ],
+      "key": "amber_lens",
+      "lamp": 4
+    },
+    {
+      "name": "fog",
+      "box": [
+        0.4,
+        0.585,
+        1.94,
+        2.16,
+        0.375,
+        0.462
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          0,
+          1,
+          0,
+          0.45
+        ]
+      ],
+      "key": "yellow_lens",
+      "lamp": 2
+    },
+    {
+      "name": "front_indicator",
+      "box": [
+        0.585,
+        0.78,
+        1.9,
+        2.16,
+        0.375,
+        0.462
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          0,
+          1,
+          0,
+          0.3
+        ]
+      ],
+      "key": "amber_lens",
+      "lamp": 4
+    },
+    {
+      "name": "rear_indicator",
+      "box": [
+        0.655,
+        0.82,
+        -2.16,
+        -1.84,
+        0.665,
+        0.795
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          0,
+          -1,
+          0,
+          -0.05
+        ]
+      ],
+      "key": "amber_lens",
+      "lamp": 4
+    },
+    {
+      "name": "rear_tail",
+      "box": [
+        0.395,
+        0.655,
+        -2.16,
+        -1.84,
+        0.665,
+        0.795
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          0,
+          -1,
+          0,
+          -0.05
+        ]
+      ],
+      "key": "red_lens",
+      "lamp": 3
+    },
+    {
+      "name": "rear_reverse",
+      "box": [
+        0.29,
+        0.395,
+        -2.16,
+        -1.84,
+        0.665,
+        0.795
+      ],
+      "mirror": true,
+      "normal": [
+        [
+          0,
+          -1,
+          0,
+          -0.05
+        ]
+      ],
+      "key": "clear_lens",
+      "lamp": 5
+    },
+    {
+      "name": "plate",
+      "box": [
+        -0.21,
+        0.21,
+        -2.16,
+        -1.95,
+        0.6,
+        0.76
+      ],
+      "normal": [
+        [
+          0,
+          -1,
+          0,
+          -0.05
+        ]
+      ],
+      "cls": [
+        "blue",
+        "white",
+        "grey"
+      ],
+      "key": "plate_blank"
+    },
+    {
+      "name": "plate_text",
+      "box": [
+        -0.21,
+        0.21,
+        -2.16,
+        -1.95,
+        0.6,
+        0.76
+      ],
+      "normal": [
+        [
+          0,
+          -1,
+          0,
+          0.5
+        ]
+      ],
+      "cls": [
+        "dark"
+      ],
+      "key": "plate_blank",
+      "fill_only": true
+    },
+    {
+      "name": "exhaust_tip",
+      "box": [
+        -0.63,
+        -0.42,
+        -2.12,
+        -1.9,
+        0.12,
+        0.3
+      ],
+      "cls": [
+        "white",
+        "grey"
+      ],
+      "key": "chrome"
+    },
+    {
+      "name": "exhaust_bore",
+      "box": [
+        -0.63,
+        -0.42,
+        -2.12,
+        -1.9,
+        0.12,
+        0.3
+      ],
+      "cls": [
+        "dark"
+      ],
+      "key": "soot"
+    }
   ],
   "popups": {
-    "box": [0.395, 0.70, 1.785, 2.075, 0.595, 0.77],
-    "cls": ["white", "grey"],
+    "box": [
+      0.395,
+      0.7,
+      1.785,
+      2.075,
+      0.595,
+      0.77
+    ],
+    "cls": [
+      "white",
+      "grey"
+    ],
     "open_deg": 78.0,
     "depth_m": 0.115,
     "lens_radius_m": 0.05,
     "note": "Pop-up housings: the AI skin of each closed lid + front panel becomes a separate hinged part (left / right), with a black housing, two round xenon projector lenses on the face that points forward when open, and a dark bucket in the body below it."
   },
-  "exhaust": {"side": "left", "tip": [-0.525, -2.03, 0.205], "radius_m": 0.06},
+  "exhaust": {
+    "side": "left",
+    "tip": [
+      -0.525,
+      -2.03,
+      0.205
+    ],
+    "radius_m": 0.06
+  },
   "lamps": {
     "preset": "kitsune_popup_xenon",
-    "main_rgb": [0.86, 0.92, 1.0],
-    "fog_rgb": [1.0, 0.78, 0.12],
-    "tail_rgb": [0.85, 0.022, 0.032],
-    "indicator_rgb": [1.0, 0.46, 0.04],
-    "reverse_rgb": [0.95, 0.95, 0.92]
+    "main_rgb": [
+      0.86,
+      0.92,
+      1.0
+    ],
+    "fog_rgb": [
+      1.0,
+      0.78,
+      0.12
+    ],
+    "tail_rgb": [
+      0.85,
+      0.022,
+      0.032
+    ],
+    "indicator_rgb": [
+      1.0,
+      0.46,
+      0.04
+    ],
+    "reverse_rgb": [
+      0.95,
+      0.95,
+      0.92
+    ]
+  },
+  "interior": {
+    "bottom": [
+      0.68,
+      -1.45,
+      0.75,
+      0.4
+    ],
+    "top": [
+      0.5,
+      -0.95,
+      0.15,
+      1.16
+    ],
+    "dash": [
+      0.62,
+      0.34,
+      0.62,
+      0.7,
+      0.85
+    ],
+    "seat": [
+      0.36,
+      0.2,
+      -0.45,
+      0.05,
+      0.42,
+      0.56,
+      1.06
+    ],
+    "note": "[x half, y rear, y front, z] rings of the inward dark cabin shell; dash [x half, y rear, y front, z low, z high]; seat [x centre, half width, y back, y front, z base, z cushion, z top]"
+  },
+  "steer_lock_deg": 40.0,
+  "arch_gap_m": 0.01,
+  "lods": {
+    "race": {
+      "body_faces": 23600,
+      "texture": 2048
+    },
+    "hq": {
+      "body_faces": 130000,
+      "texture": 4096
+    },
+    "note": "Race GLB <id>.glb (in the race budget with four LOD0 wheels); garage GLB <id>_hq.glb (showroom). Each LOD has its own UV unwrap and texture bake from the cleaned full-resolution AI body."
   }
 }

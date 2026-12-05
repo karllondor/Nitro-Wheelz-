@@ -1,0 +1,237 @@
+{
+  "ai_hubs": {
+    "front_+1": {
+      "R": 0.3087,
+      "trimmed": 0.0,
+      "votes": 2097.0,
+      "x_in": 0.6658,
+      "x_out": 0.9668,
+      "y": 1.1734,
+      "z": 0.3043
+    },
+    "front_-1": {
+      "R": 0.3089,
+      "trimmed": 0.0,
+      "votes": 2185.0,
+      "x_in": 0.6669,
+      "x_out": 0.9675,
+      "y": 1.1739,
+      "z": 0.3046
+    },
+    "rear_+1": {
+      "R": 0.3087,
+      "trimmed": 0.0,
+      "votes": 1903.0,
+      "x_in": 0.6687,
+      "x_out": 0.9715,
+      "y": -1.2264,
+      "z": 0.3032
+    },
+    "rear_-1": {
+      "R": 0.3075,
+      "trimmed": 0.0,
+      "votes": 1899.0,
+      "x_in": 0.6701,
+      "x_out": 0.9682,
+      "y": -1.2263,
+      "z": 0.2992
+    }
+  },
+  "body_lowered_m": {
+    "front": 0.0105,
+    "rake_deg": -0.178,
+    "rear": 0.0179
+  },
+  "build_seconds": 272.1,
+  "dimensions": {
+    "front_overhang_m": 1.006,
+    "height_m": 1.359,
+    "hub_height_front_m": 0.3044,
+    "hub_height_rear_m": 0.3012,
+    "length_m": 4.36,
+    "lowest_body_point_m": 0.02,
+    "rear_overhang_m": 0.954,
+    "roof_height_m": 1.353,
+    "track_front_m": 1.699,
+    "track_rear_m": 1.678,
+    "wheelbase_m": 2.4,
+    "width_body_m": 1.977,
+    "width_overall_m": 1.987
+  },
+  "faces_per_logical_key": {},
+  "flat_colour_faces": 237537,
+  "glass": {
+    "hatch": {
+      "area_m2": 0.9457,
+      "faces": 8405,
+      "rms_off_quadric_mm": 4.83
+    },
+    "side_front_L": {
+      "area_m2": 0.3802,
+      "faces": 5863,
+      "rms_off_quadric_mm": 8.79
+    },
+    "side_front_R": {
+      "area_m2": 0.384,
+      "faces": 5898,
+      "rms_off_quadric_mm": 10.56
+    },
+    "side_rear_L": {
+      "area_m2": 0.3233,
+      "faces": 6506,
+      "rms_off_quadric_mm": 8.6
+    },
+    "side_rear_R": {
+      "area_m2": 0.3237,
+      "faces": 6034,
+      "rms_off_quadric_mm": 8.36
+    },
+    "windscreen": {
+      "area_m2": 0.8462,
+      "faces": 11842,
+      "rms_off_quadric_mm": 14.02
+    }
+  },
+  "glb": "game/assets/cars/a86/a86_kitsune.glb",
+  "hubs": {
+    "front": {
+      "ai_tread_outer_x": 0.9671,
+      "ai_tyre_radius": 0.3088,
+      "fitment": {
+        "design": "wheel_tri03_crimson",
+        "fitment": "225_45r16_8j"
+      },
+      "x": 0.8493,
+      "y": 1.1737,
+      "z": 0.3044
+    },
+    "rear": {
+      "ai_tread_outer_x": 0.9698,
+      "ai_tyre_radius": 0.3081,
+      "fitment": {
+        "design": "wheel_tri03_crimson",
+        "fitment": "245_40r16_9j"
+      },
+      "x": 0.8391,
+      "y": -1.2263,
+      "z": 0.3012
+    }
+  },
+  "id": "a86_kitsune",
+  "lods": {
+    "hq": {
+      "glb": "game/assets/cars/a86/a86_kitsune_hq.glb",
+      "texture_px": 4096,
+      "triangles": {
+        "A86_Body": 141980,
+        "Popup_L_housing": 132,
+        "Popup_L_skin": 824,
+        "Popup_R_housing": 132,
+        "Popup_R_skin": 816
+      },
+      "triangles_body_per_material": {
+        "NW_Atlas": 756,
+        "NW_Body.001": 130753,
+        "NW_Glass": 12375
+      }
+    },
+    "race": {
+      "glb": "game/assets/cars/a86/a86_kitsune.glb",
+      "texture_px": 2048,
+      "triangles": {
+        "A86_Body": 28201,
+        "Popup_L_housing": 132,
+        "Popup_L_skin": 195,
+        "Popup_R_housing": 132,
+        "Popup_R_skin": 199
+      },
+      "triangles_body_per_material": {
+        "NW_Atlas": 756,
+        "NW_Body": 24230,
+        "NW_Glass": 3873
+      }
+    }
+  },
+  "name": "KITSUNE",
+  "orientation": "Blender +Y nose / +Z up / +X right (glTF -> Godot -Z nose)",
+  "popup_open_lamp_centres": {
+    "L": [
+      -0.5453,
+      1.9662,
+      0.7645
+    ],
+    "R": [
+      0.5453,
+      1.9412,
+      0.7638
+    ]
+  },
+  "source": "kitsune_source.glb",
+  "source_sha256": "747b36e6c76b75b28853945e7bac2e60e626217b60ffde1b0c69355a6bbc35ae",
+  "source_triangles": 499578,
+  "triangles": {
+    "A86_Body": 28201,
+    "Popup_L_housing": 132,
+    "Popup_L_skin": 195,
+    "Popup_R_housing": 132,
+    "Popup_R_skin": 199
+  },
+  "triangles_body_per_material": {
+    "NW_Atlas": 756,
+    "NW_Body": 24230,
+    "NW_Glass": 3873
+  },
+  "uniform_scale": 3.923329,
+  "wheels": {
+    "front": {
+      "design": "wheel_tri03_crimson",
+      "fitment": "225_45r16_8j"
+    },
+    "rear": {
+      "design": "wheel_tri03_crimson",
+      "fitment": "245_40r16_9j"
+    }
+  },
+  "zones": {
+    "exhaust_bore": {
+      "area_m2": 0.0916,
+      "faces": 3272
+    },
+    "exhaust_tip": {
+      "area_m2": 0.0132,
+      "faces": 773
+    },
+    "fog": {
+      "area_m2": 0.033,
+      "faces": 975
+    },
+    "front_indicator": {
+      "area_m2": 0.0384,
+      "faces": 1607
+    },
+    "front_marker": {
+      "area_m2": 0.0798,
+      "faces": 2525
+    },
+    "plate": {
+      "area_m2": 0.0464,
+      "faces": 155
+    },
+    "plate_text": {
+      "area_m2": 0.0212,
+      "faces": 398
+    },
+    "rear_indicator": {
+      "area_m2": 0.0761,
+      "faces": 2213
+    },
+    "rear_reverse": {
+      "area_m2": 0.0306,
+      "faces": 936
+    },
+    "rear_tail": {
+      "area_m2": 0.0732,
+      "faces": 759
+    }
+  }
+}

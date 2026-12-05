@@ -18,7 +18,7 @@ const DEV = preload("res://scripts/dev_settings.gd")
 const DRIVE = preload("res://scripts/driving/drive_model.gd")
 const COSMETIC_DATA_PATH: String = "res://cars/car_factory_cosmetics.json"
 
-const ORDER: Array[String] = ["red","white","blue","e30","flame"]
+const ORDER: Array[String] = ["red","white","blue","e30","flame","a86_kitsune","a86_kaiju"]
 const CARS: Dictionary = {
     "red":{"name":"LADA 2106 DRIFT SPEC","paint":"RACING RED","short":"LADA • RED",
         "length":4.166,"wheelbase":2.424,"width":1.91,"note":"13B ROTARY • EXPOSED",
@@ -41,6 +41,17 @@ const CARS: Dictionary = {
     "flame":{"name":"RYU-32 FLAME (AI TEST)","paint":"FLAME BLUE","short":"R32 • FLAME",
         "length":4.545,"wheelbase":2.615,"width":1.90,"note":"AI TEST BODY • 4.0 V8 ITB",
         "profile":"res://cars/ryu32_v8.json","factory_model":"res://cars/models/ryu32_flame.json","factory_only":true},
+    # Issue #109: the A86 pair, two separate mechanical cars on bodies rebuilt from
+    # the owner's AI concepts (tools/car_factory/blender/import_ai_car.py --recipe).
+    # Size = the built GLB (docs/car_factory/a86/<id>_build.json).
+    "a86_kitsune":{"name":"KITSUNE","paint":"PANDA WHITE","short":"A86 • KITSUNE",
+        "length":4.360,"wheelbase":2.400,"width":1.987,"note":"3S-GE TURBO I4 • 420 PS • 480 NM",
+        "body":"3-DOOR HATCH","factory":true,
+        "profile":"res://cars/a86_kitsune.json"},
+    "a86_kaiju":{"name":"KAIJU","paint":"KAIJU GREY","short":"A86 • KAIJU",
+        "length":4.305,"wheelbase":2.400,"width":1.946,"note":"1UZ-FE TURBO V8 • 650 PS • 780 NM",
+        "body":"3-DOOR HATCH","factory":true,
+        "profile":"res://cars/a86_kaiju.json"},
 }
 
 const SETTINGS_PATH: String = "user://nitro_settings.cfg"

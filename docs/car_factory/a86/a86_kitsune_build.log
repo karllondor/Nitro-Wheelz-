@@ -1,0 +1,36 @@
+source kitsune_source.glb sha256 OK
+source triangles 499578, welded vertices 249725, degenerate dropped 0
+uniform scale 3.92333 (wheelbase 0.6117 source units -> 2.400 m); x centred by 0.0082 m, y by 0.0908 m
+  hub front -1: y 1.1739 z 0.3151 AI tyre R 0.3089 tread x 0.667..0.968 (ring votes 2185)
+  hub front +1: y 1.1734 z 0.3147 AI tyre R 0.3087 tread x 0.666..0.967 (ring votes 2097)
+  hub rear  -1: y -1.2263 z 0.3171 AI tyre R 0.3075 tread x 0.670..0.968 (ring votes 1899)
+  hub rear  +1: y -1.2264 z 0.3211 AI tyre R 0.3087 tread x 0.669..0.971 (ring votes 1903)
+wheel cut: iso-cut 499578 -> 503466 triangles along the wheel cylinders
+wheel cut: 120516 faces removed, 0 floating pieces (0 faces) dropped, main body 382950 faces; arch trimmed for the spec tyre: front-1 0 faces, front+1 0 faces, rear-1 0 faces, rear+1 0 faces
+  window windscreen: convex hull fill +1862 faces
+  window side_rear: convex hull fill +5 faces
+  window side_rear: convex hull fill +3 faces
+  window hatch: convex hull fill +693 faces
+pop-up skin L: 1736 faces, 0.081 m2
+pop-up skin R: 1605 faces, 0.081 m2
+logo / text islands erased: 224
+Taubin smoothing x2 in 0.3 s
+  window windscreen      11842 faces 0.846 m2, AI surface rms 14.0 mm off its quadric -> projected
+  window side_front_R     5898 faces 0.384 m2, AI surface rms 10.6 mm off its quadric -> projected
+  window side_front_L     5863 faces 0.380 m2, AI surface rms 8.8 mm off its quadric -> projected
+  window side_rear_R      6034 faces 0.324 m2, AI surface rms 8.4 mm off its quadric -> projected
+  window side_rear_L      6506 faces 0.323 m2, AI surface rms 8.6 mm off its quadric -> projected
+  window hatch            8405 faces 0.946 m2, AI surface rms 4.8 mm off its quadric -> projected
+ride height: body lowered front 0.0105 m, rear 0.0179 m (rake -0.18 deg); AI hub - spec tyre radius front 0.0105 / rear 0.0179, spec tyre vs. the cut arch (+10 mm gap; <= 0 = fits) front 0.0000 / rear 0.0000
+[race] decimated 382950 -> 28103 triangles (glass / pop-up borders cut on the full-resolution classification) in 16.2 s
+[race] texel zones: front_marker 22472, fog 15218, front_indicator 18098, rear_indicator 14584, rear_tail 13886, rear_reverse 10266, plate 3586, plate_text 4458, exhaust_tip 5377, exhaust_bore 21550
+[race] UV unwrap + 2048 px albedo / mask bake in 50.6 s; paint texels 20.0 %
+[race] pop-up L: hinge (-0.563, 1.778, 0.712), open lamp centre [-0.5453, 1.9662, 0.7645]
+[race] pop-up R: hinge (0.562, 1.766, 0.710), open lamp centre [0.5453, 1.9412, 0.7638]
+[race] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kitsune.glb (3338324 bytes)
+[hq] decimated 382950 -> 143128 triangles (glass / pop-up borders cut on the full-resolution classification) in 10.9 s
+[hq] texel zones: front_marker 108395, fog 63145, front_indicator 70594, rear_indicator 61389, rear_tail 51273, rear_reverse 44243, plate 11851, plate_text 16538, exhaust_tip 19609, exhaust_bore 80449
+[hq] UV unwrap + 4096 px albedo / mask bake in 165.9 s; paint texels 18.6 %
+[hq] pop-up L: hinge (-0.575, 1.777, 0.711), open lamp centre [-0.5469, 1.9603, 0.7598]
+[hq] pop-up R: hinge (0.562, 1.779, 0.714), open lamp centre [0.547, 1.9593, 0.7575]
+[hq] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kitsune_hq.glb (12052812 bytes)
