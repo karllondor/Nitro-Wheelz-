@@ -15,6 +15,12 @@ func _run() -> void:
         quit(1)
         return
     DirAccess.make_dir_recursive_absolute(output)
+    # Frame trials isolate geometry. Stop the autoload before warmup so its
+    # playback references have time to retire on the audio thread.
+    var music := root.get_node_or_null("Music")
+    if music and music.player:
+        music.player.stop()
+        music.player.stream = null
     lab = Lab.new()
     lab.structures = "--bare" not in OS.get_cmdline_user_args()
     root.add_child(lab)
@@ -90,10 +96,6 @@ func _run() -> void:
             if child is MeshInstance3D and child.layers == lab.World.UPPER:
                 child.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         await _save("bridge-shadow-control")
-    var music := root.get_node_or_null("Music")
-    if music and music.player:
-        music.player.stop()
-        music.player.stream = null
     root.remove_child(lab)
     lab.free()
     for i in 3: await process_frame

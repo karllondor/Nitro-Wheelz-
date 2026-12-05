@@ -148,7 +148,7 @@ func arc_delta(before: float, after: float) -> float:
 ## Task 07 surface frame. Positive lateral metres are on the driver's right
 ## along authored travel. Both paint and barriers use these same strip vertices.
 func frame(id: String, t: float, lateral := 0.0) -> Dictionary:
-    if not by_id.has(id):
+    if not by_id.has(id) or not is_finite(t) or not is_finite(lateral):
         return {}
     var s: Dictionary = by_id[id]
     var u := (lateral / half_width + 1.0) * 0.5
@@ -177,7 +177,9 @@ func resolve(world: Vector3, previous := {}, travel_m := 0.0) -> Dictionary:
         return {}
     var candidates: Array = spans
     if not previous.is_empty():
-        if not by_id.has(previous.get("segment_id")) or travel_m < 0:
+        if not by_id.has(previous.get("segment_id")) or not _number(previous.get("t")) or not _number(previous.get("arc_m")):
+            return {}
+        if previous.t < 0 or previous.t > 1 or not is_finite(travel_m) or travel_m < 0:
             return {}
         # Walk both directions while the projected arc window can reach them.
         # This is independent of total route size in normal driving.

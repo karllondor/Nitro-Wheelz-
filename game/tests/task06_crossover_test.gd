@@ -79,7 +79,7 @@ func _saves() -> void:
     for index in range(0, legacy.centerline.size(), 3):
         var p := legacy.centerline[index]
         var sample := copy.sample(Vector3(p.x, 9, p.y), {}, 0, legacy)
-        check(sample == legacy.sample_info(p) and is_equal_approx(legacy.height_from_info(sample), legacy.road_height_at(p)), "legacy height and progress")
+        check(copy.race_info(sample) == legacy.sample_info(p) and is_equal_approx(legacy.height_from_info(sample), legacy.road_height_at(p)), "legacy height and progress")
     check(FileAccess.get_file_as_bytes(path) == bytes, "legacy bytes preserved")
     DirAccess.remove_absolute(path)
     legacy.queue_free()
@@ -88,6 +88,7 @@ func _sampling() -> void:
     var lower := adapter.sample(Vector3(0, 2, 0))
     var upper := adapter.sample(Vector3(0, 11, 0))
     check(lower.segment_id == "low-pass" and upper.segment_id == "high-deck", "cold XYZ acquisition")
+    check(adapter.sample(upper.position, {"segment_id":"high-deck"}, 1).is_empty(), "incomplete previous contact")
     check(adapter.sample(upper.position, lower, 1).is_empty(), "continuity refuses a jump up")
     check(adapter.sample(lower.position, upper, 1).is_empty(), "continuity refuses a jump down")
     check(absf(route.arc_delta(upper.arc_m, lower.arc_m)) > 100, "crossing has distinct route arcs")

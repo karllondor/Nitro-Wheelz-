@@ -36,6 +36,8 @@ func sample(world: Vector3, previous := {}, travel_m := 0.0, legacy: Object = nu
 ## Supply this to the existing drift/event/HUD APIs. Route distance increases
 ## in the run's selected direction, including for a reverse course.
 func race_info(contact: Dictionary, direction: int = 1) -> Dictionary:
+    if contact.is_empty() or route == null:
+        return contact if error.is_empty() else {}
     var center := route.frame(contact.segment_id, contact.t)
     var progress: float = contact.progress
     if direction < 0:
