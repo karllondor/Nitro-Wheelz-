@@ -37,7 +37,7 @@ func _run() -> void:
     manifest = {"adapter": RenderingServer.get_video_adapter_name(), "api": RenderingServer.get_video_adapter_api_version(),
         "revision": OS.get_environment("REVISION"), "quality": race.race_environment.describe(), "station_m": station, "cases": {}}
     var weather: Node = race.track.get_node_or_null("Race atmosphere")
-    var animated := weather != null and race.race_environment.atmosphere_state().clouds
+    var animated: bool = weather != null and race.race_environment.atmosphere_state().clouds
     if weather != null:
         manifest["animated_clouds"] = animated
     for mode in 3:

@@ -70,8 +70,16 @@ func set_clouds_enabled(enabled: bool) -> void:
     _previous_tick = 0
     _configure_visibility()
 
+func _enter_tree() -> void:
+    if _night:
+        _configure_visibility()
+
+func _exit_tree() -> void:
+    if RenderingServer.frame_pre_draw.is_connected(_cull_night_sky):
+        RenderingServer.frame_pre_draw.disconnect(_cull_night_sky)
+
 func _configure_visibility() -> void:
-    var monitor_camera := clouds_enabled and _night
+    var monitor_camera := clouds_enabled and _night and is_inside_tree()
     if monitor_camera and not RenderingServer.frame_pre_draw.is_connected(_cull_night_sky):
         RenderingServer.frame_pre_draw.connect(_cull_night_sky)
     elif not monitor_camera and RenderingServer.frame_pre_draw.is_connected(_cull_night_sky):
