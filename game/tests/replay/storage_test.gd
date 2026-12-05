@@ -87,6 +87,31 @@ func _run() -> void:
     await create_timer(0.3).timeout
     var studio = library.get_child(-1)
     check(library.playing and studio.bar.is_visible_in_tree(),"Open last through library")
+    # A mesh without a physics collider still obstructs the wheel shot.
+    studio.seek(5.0)
+    var director = studio.stage.director
+    director.mode = director.WHEEL
+    director.frame(studio.seconds,studio.stage.row)
+    var focus: Vector3 = studio.stage.car.position+Vector3.UP
+    var eye: Vector3 = studio.stage.camera.position
+    var blocker := MeshInstance3D.new()
+    blocker.name = "Tunnel portal test"
+    blocker.mesh = BoxMesh.new()
+    studio.stage.track.add_child(blocker)
+    blocker.position = focus.lerp(eye,0.72)
+    director.sight.build(studio.stage.track)
+    check(not director.sight.clear(focus,eye),"Uncollided rendered portal blocks line of sight")
+    director.frame(studio.seconds,studio.stage.row)
+    check(director.active==director.DRONE and director.sight.clear(focus,studio.stage.camera.position),"Occluded detail falls back to clear view")
+    studio.stage.track.remove_child(blocker)
+    blocker.free()
+    director.sight.build(studio.stage.track)
+    studio.begin_edit()
+    studio.follow.button_pressed = false
+    studio._finish_edit(true)
+    var fixed: Transform3D = studio.stage.camera.transform
+    studio.seek(50)
+    check(fixed.is_equal_approx(studio.stage.camera.transform),"World-fixed framing survives seek")
     studio.seek(200.0)
     check(studio.stage.impact_cursor==Take.upper(take.impacts,2,200.0),"Seek consumes past impact audio")
     studio._close()
