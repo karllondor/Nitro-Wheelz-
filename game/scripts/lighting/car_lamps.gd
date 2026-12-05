@@ -2,6 +2,7 @@ extends RefCounted
 ## Light amounts and placements are car-local (-Z is the front).
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const ATLAS_SHADER = preload("res://assets/shaders/nitro_car_atlas.gdshader")
+const STOP_HALO_SHADER = preload("res://assets/shaders/rear_stop_halo.gdshader")
 const ENERGY := 55.0
 const RANGE := 64.8
 const ANGLE := 22.0 # Godot's angular radius, not the full cone.
@@ -10,8 +11,8 @@ const TOE_DEGREES := 9.0
 const DISTANCE_ATTENUATION := 0.50
 const ANGLE_ATTENUATION := 2.6
 const BEAM_COLOR := Color("#fff9f1")
-const TAIL_ENERGY := 22.0
-const STOP_ENERGY := 48.0
+const TAIL_ENERGY := 48.0
+const STOP_ENERGY := 86.0
 const REAR_RANGE := 2.65
 const REAR_ANGLE := 43.0
 const REAR_DOWN_DEGREES := 34.0
@@ -53,6 +54,8 @@ var _fallback_rear: StandardMaterial3D
 var _front_lenses: Array[MeshInstance3D] = []
 var _rear_lenses: Array[MeshInstance3D] = []
 var _reverse_lenses: Array[MeshInstance3D] = []
+var _stop_halos: Array[MeshInstance3D] = []
+var _stop_halo_material: ShaderMaterial
 var _paint: ShaderMaterial
 var _reflection := 1.0
 
@@ -85,7 +88,11 @@ func setup(car: Node3D, variant: String) -> void:
         surface.size = Vector3(0.105, 0.055, 0.018)
         for side in [-1.0, 1.0]:
             var at := Vector3(side * reverse_mount.x, reverse_mount.y, reverse_mount.z)
-            _reverse_lenses.append(_lens(car, "Reverse lamp lens", at, white, surface))
+            _reverse_lenses.append(_lamp_mesh(car, "Reverse lamp lens", at, white, surface))
+    _stop_halo_material = ShaderMaterial.new()
+    _stop_halo_material.shader = STOP_HALO_SHADER
+    var halo := QuadMesh.new()
+    halo.size = Vector2(0.76, 0.48)
     for side in [-1.0, 1.0]:
         var light := SpotLight3D.new()
         light.name = "Left headlight beam" if side < 0.0 else "Right headlight beam"
@@ -114,6 +121,8 @@ func setup(car: Node3D, variant: String) -> void:
         spill.visible = false
         car.add_child(spill)
         rear_spots.append(spill)
+        var at := Vector3(side * tail.x, tail.y, tail.z + 0.05)
+        _stop_halos.append(_lamp_mesh(car, "STOP lens halo", at, _stop_halo_material, halo))
     _apply()
 
 func _bind_atlas(body: Node3D, front: Vector3, rear: Vector3) -> void:
@@ -144,11 +153,11 @@ func _make_fallback(car: Node3D, front: Vector3, rear: Vector3, flame: bool) -> 
         front_surface = BoxMesh.new()
         front_surface.size = Vector3(0.14, 0.045, 0.020)
     for side in [-1.0, 1.0]:
-        var lens := _lens(car, "Front lamp lens", Vector3(front.x * side, front.y, front.z - 0.012), warm, front_surface)
+        var lens := _lamp_mesh(car, "Front lamp lens", Vector3(front.x * side, front.y, front.z - 0.012), warm, front_surface)
         if flame:
             lens.rotation_degrees.y = -side * 26.0
         _front_lenses.append(lens)
-        _rear_lenses.append(_lens(car, "Rear lamp lens", Vector3(rear.x * side, rear.y, rear.z + 0.012), _fallback_rear, surface))
+        _rear_lenses.append(_lamp_mesh(car, "Rear lamp lens", Vector3(rear.x * side, rear.y, rear.z + 0.012), _fallback_rear, surface))
 
 static func _lens_material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
@@ -156,7 +165,7 @@ static func _lens_material(color: Color) -> StandardMaterial3D:
     mat.albedo_color = color
     return mat
 
-static func _lens(car: Node3D, label: String, at: Vector3, material: StandardMaterial3D, surface: BoxMesh) -> MeshInstance3D:
+static func _lamp_mesh(car: Node3D, label: String, at: Vector3, material: Material, surface: Mesh) -> MeshInstance3D:
     var lens := MeshInstance3D.new()
     lens.name = label
     lens.mesh = surface
@@ -205,12 +214,13 @@ func set_reflection(value: float) -> void:
         _paint.set_shader_parameter("road_reflection", value)
     for material in _atlas:
         material.set_shader_parameter("road_reflection", value)
-    _apply_rear_spill()
+    _apply()
 
 func _apply() -> void:
     var driving := (bits & POSITION) != 0
     var braking := (bits & BRAKING) != 0
-    var rear := 1.18 if braking else (0.52 if driving else 0.0)
+    var night := _night_mix()
+    var rear := lerpf(1.18, 2.0, night) if braking else (lerpf(0.52, 1.18, night) if driving else 0.0)
     for light in spots:
         light.visible = driving
     for material in _atlas:
@@ -222,19 +232,28 @@ func _apply() -> void:
     if _legacy_reverse != null:
         _legacy_reverse.set_shader_parameter("road_lamp_emission", Color("#fffaf2") * (1.0 if _reversing else 0.0))
     if _fallback_rear != null:
-        _fallback_rear.albedo_color = Color("#ff2e40") if braking else Color("#ae1825")
+        var day_color := Color("#ff2e40") if braking else Color("#ae1825")
+        var night_color := Color("#ff5966") if braking else Color("#ff2e40")
+        _fallback_rear.albedo_color = day_color.lerp(night_color, night)
     for lens in _rear_lenses:
         lens.visible = rear > 0.0
     for lens in _front_lenses:
         lens.visible = driving
     for lens in _reverse_lenses:
         lens.visible = _reversing
+    for halo in _stop_halos:
+        halo.visible = braking and night > 0.0
+    if _stop_halo_material != null:
+        _stop_halo_material.set_shader_parameter("strength", 0.75 * night)
     _apply_rear_spill()
+
+func _night_mix() -> float:
+    return 1.0 - smoothstep(0.31, 0.78, _reflection)
 
 func _apply_rear_spill() -> void:
     # Race, LAN and replay already pass the scene's reflection level per preset.
     # Keep the stronger pavement glow for low ambient light.
-    var night := 1.0 - smoothstep(0.31, 0.78, _reflection)
+    var night := _night_mix()
     var braking := (bits & BRAKING) != 0
     var energy := lerpf(16.0, STOP_ENERGY, night) if braking else lerpf(4.8, TAIL_ENERGY, night)
     var down := lerpf(47.0, REAR_DOWN_DEGREES, night)

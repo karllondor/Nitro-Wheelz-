@@ -79,8 +79,17 @@ func _check_car(variant: String) -> void:
     _check(lamps.get_replay_state() == snapshot and _spill_visible(spills, true)
         and spills[0].light_energy > day_energy and spills[0].spot_angle > day_angle,
         variant + " night reflection level widens and brightens active rear spill")
+    _check(lamps._stop_halos.size() == 2
+        and lamps._stop_halos.all(func(halo: MeshInstance3D) -> bool: return halo.visible),
+        variant + " each STOP lens has a night halo")
+    lamps.set_replay_state(LAMPS.POSITION, true)
+    _check(is_equal_approx(spills[0].light_energy, LAMPS.TAIL_ENERGY)
+        and lamps._stop_halos.all(func(halo: MeshInstance3D) -> bool: return not halo.visible),
+        variant + " night positions and reverse omit the STOP halo")
+    lamps.set_replay_state(snapshot.lamp_bits, snapshot.reverse)
     lamps.set_reflection(1.0)
-    _check(is_equal_approx(spills[0].light_energy, day_energy) and is_equal_approx(spills[0].spot_angle, day_angle),
+    _check(is_equal_approx(spills[0].light_energy, day_energy) and is_equal_approx(spills[0].spot_angle, day_angle)
+        and lamps._stop_halos.all(func(halo: MeshInstance3D) -> bool: return not halo.visible),
         variant + " daylight restores short rear spill while STOP remains active")
     for lens in lamps._reverse_lenses:
         _check(lens.visible, variant + " reverse lens visible immediately after restore")
