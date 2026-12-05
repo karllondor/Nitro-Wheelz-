@@ -12,7 +12,7 @@ func build(source: NitroDriftTrack) -> void:
     track = source
     for node: MeshInstance3D in track.find_children("*", "MeshInstance3D", true, false):
         var label := str(node.name).to_lower()
-        if node.mesh and _matches(label, ["wall","bridge","tunnel","portal","venue","gantry","city block","building","driving surface"]):
+        if node.is_visible_in_tree() and node.mesh and _matches(label, ["wall","bridge","tunnel","portal","venue","gantry","city block","building","driving surface"]):
             var triangles := node.mesh.generate_triangle_mesh()
             if triangles:
                 solids.append({"bounds":node.global_transform * node.get_aabb(),
@@ -22,10 +22,16 @@ func build(source: NitroDriftTrack) -> void:
         if "shadow" in label or not _matches(label, ["tree","pine","blossom","rock","post"]):
             continue
         var multi := node.multimesh
-        if not multi or not multi.mesh:
+        if not node.is_visible_in_tree() or not multi or not multi.mesh:
             continue
         var local_box := multi.mesh.get_aabb()
-        for i in multi.instance_count:
+        # Dummy RenderingServer returns identity for every instance transform.
+        # Only index readable instances, so a headless run cannot invent trees
+        # at the starting grid. Native and Web use the rendered transforms.
+        if multi.buffer.is_empty():
+            continue
+        var count := multi.visible_instance_count if multi.visible_instance_count >= 0 else multi.instance_count
+        for i in count:
             var box := (node.global_transform * multi.get_instance_transform(i) * local_box).grow(0.12)
             var lo := cell(box.position)
             var hi := cell(box.end)

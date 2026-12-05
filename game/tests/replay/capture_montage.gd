@@ -48,20 +48,62 @@ func _run() -> void:
     quit()
 
 
-## Short 30 fps transport / photo demonstration using the actual state machine.
+## 30 fps portrait demonstration driven through the same controls as the player.
 func _controls(studio) -> void:
-    for frame in 150:
+    var bar = studio.bar
+    var free: Vector2 = studio.surface.size * Vector2(0.50, 0.32)
+    var pos := free
+    for frame in 360:
         match frame:
-            18: studio.play()
-            45: studio.pause()
-            65: studio.begin_edit()
-            96: studio._photo()
-            111: studio._tap(Vector2.ZERO)
-            117: studio._finish_edit(true)
-            134: studio.play()
-        if frame>=68 and frame<94:
-            studio.stage.director.orbit(Vector2(4.0,-0.4))
-            studio._edit_frame()
+            25:
+                var rail: Rect2 = bar.slider.get_global_rect()
+                _click(rail.position + rail.size * Vector2(0.36, 0.5))
+            48: _control(bar, "Forward 5 seconds")
+            66: _control(bar, "Rewind 5 seconds")
+            85: _control(bar, "Play")
+            111: _click(studio.hot_zone().get_center())
+            135: _click(free)
+            159: _click(bar.speed.get_global_rect().get_center())
+            174: _click(bar.picker.get_global_rect().get_center())
+            199:
+                var shot: Button = bar.shots[studio.stage.director.ORBIT]
+                _click(shot.get_global_rect().get_center())
+            219: _control(bar, "Manual camera and photo mode")
+            229: _pointer(pos, true)
+            251: _pointer(pos, false)
+            260: _control(bar, "Photo preview")
+            280: _click(free)
+            288: _control(bar, "Apply")
+            302: _control(bar, "Save replay")
+            331: _control(bar, "Play")
+        if frame in range(230, 251):
+            var motion := InputEventMouseMotion.new()
+            motion.relative = Vector2(4, -0.75)
+            pos += motion.relative
+            motion.position = pos
+            motion.button_mask = MOUSE_BUTTON_MASK_LEFT
+            root.push_input(motion, true)
         await RenderingServer.frame_post_draw
-        root.get_texture().get_image().save_jpg(target.path_join("%04d.jpg" % frame),0.9)
-    print("CONTROL CLIP 150 rendered frames")
+        if studio.state in [studio.PLAYING, studio.PHOTO] and (bar.visible or bar.camera_list.visible):
+            push_error("Visible controls in clean capture frame %d" % frame)
+            quit(1)
+            return
+        root.get_texture().get_image().save_jpg(target.path_join("%04d.jpg" % frame), 0.94)
+    print("CONTROL CLIP 360 rendered frames, 30 fps, saved=", not studio.saved_file.is_empty(),
+        " camera=", studio.stage.director.mode, " speed=", studio.rate)
+
+func _control(bar: Control, label: String) -> void:
+    var button := bar.find_child(label, true, false) as Button
+    _click(button.get_global_rect().get_center())
+
+func _click(at: Vector2) -> void:
+    _pointer(at, true)
+    _pointer(at, false)
+
+func _pointer(at: Vector2, down: bool) -> void:
+    var event := InputEventMouseButton.new()
+    event.button_index = MOUSE_BUTTON_LEFT
+    event.position = at
+    event.global_position = at
+    event.pressed = down
+    root.push_input(event, true)

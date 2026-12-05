@@ -107,7 +107,7 @@ func _run() -> void:
     blocker.free()
     director.sight.build(studio.stage.track)
     studio.begin_edit()
-    studio.follow.button_pressed = false
+    studio.bar.follow.button_pressed = false
     studio._finish_edit(true)
     var fixed: Transform3D = studio.stage.camera.transform
     studio.seek(50)

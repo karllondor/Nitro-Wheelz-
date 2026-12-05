@@ -10,9 +10,11 @@ var take: Take
 var sight := Sightlines.new()
 var starts := PackedFloat32Array()
 var cuts := PackedInt32Array()
+var checked_slots := 0
 var anchors := PackedVector3Array()
 var mode := AUTO
 var active := DRONE
+var used_fallback := false
 var custom_pose := Transform3D.IDENTITY
 var relative := true
 var has_custom := false
@@ -68,30 +70,50 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
         if hit < take.impacts.size() and take.impacts[hit] <= t+dwell+0.15:
             dwell = minf(5.0,take.impacts[hit]-t+0.5)
         t += clampf(dwell,maxf(3.0,remaining-5.0*(left-1)),minf(5.0,remaining-3.0*(left-1)))
-    # Check the approach, apex and exit before committing to each cut. A
-    # later obstruction still gets an immediate per-frame safety check.
-    for slot in cuts.size():
-        var end := starts[slot+1] if slot+1<cuts.size() else take.duration()
-        var prior := cuts[slot-1] if slot>0 else -1
-        for candidate in [cuts[slot],ORBIT,LOW,CHASE,DRONE]:
+    _check_through(0)
+
+func _check_through(last_slot: int) -> void:
+    # A single obstructed doorway in the middle of a cut can cause two
+    # visible jumps. Check the recorded pose cadence over the entire shot.
+    while checked_slots <= last_slot:
+        var slot := checked_slots
+        var start := starts[slot]
+        var end := starts[slot+1] if slot+1 < cuts.size() else take.duration()
+        var prior := cuts[slot-1] if slot > 0 else -1
+        var preferred := cuts[slot]
+        cuts[slot] = DRONE
+        for candidate in [preferred, ORBIT, LOW, CHASE, DRONE, BUMPER]:
             if candidate == prior:
                 continue
             mode = candidate
-            var usable := true
-            for f in [0.03,0.5,0.96]:
-                var probe := lerpf(starts[slot],end,f)
-                frame(probe,take.sample(probe))
-                if active != candidate:
-                    usable = false
+            var clear_shot := true
+            var steps := maxi(1, ceili((end-start)*Take.HZ))
+            for step in range(steps+1):
+                # Stay on this side of the cut when checking its final pose.
+                var probe := lerpf(start, end-0.0001, float(step)/steps)
+                frame(probe, take.sample(probe))
+                if active != candidate or used_fallback:
+                    clear_shot = false
                     break
-            if usable:
+            if clear_shot:
                 cuts[slot] = candidate
                 break
+        checked_slots += 1
     mode = AUTO
 
 func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
+    var slot := clampi(starts.bsearch(seconds, false)-1, 0, cuts.size()-1)
+    if mode == AUTO and not editing:
+        # Resolve in chronological order, including on a backward/forward seek.
+        # Prepare the next shot midway through this one to keep cuts themselves cheap.
+        var next := mini(slot + 1, cuts.size() - 1)
+        var through := next if seconds >= (starts[slot]+starts[next])*0.5 else slot
+        if through >= checked_slots:
+            _check_through(through)
     var car := Transform3D(Basis(Take.rotation_of(row)), Take.position_of(row))
-    var focus := car * Vector3(0,0.95,0)
+    var subject := car * Vector3(0,0.95,0)
+    var focus := subject
+    used_fallback = false
     camera.projection = Camera3D.PROJECTION_PERSPECTIVE
     camera.near = 0.12
     camera.fov = 50.0
@@ -105,7 +127,6 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
         camera.global_transform = authored
         active = CUSTOM
         return
-    var slot := clampi(starts.bsearch(seconds, false)-1,0,cuts.size()-1)
     active = cuts[slot] if mode == AUTO else mode
     var eye := Vector3.ZERO
     var speed := clampf(row[Take.SPEED]/120.0,0.0,1.0)
@@ -141,9 +162,12 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
             eye = car.origin+back*lerpf(9.5 if close else 13.5,14 if close else 19,speed)+Vector3.UP*lerpf(5.5 if close else 7.0,7.5 if close else 9.5,speed)
             focus -= back*(6.0 if close else 8.0)
             camera.fov = lerpf(69 if close else 75.5,77 if close else 83.5,speed*speed)
-    if not sight.clear(car.origin+Vector3.UP,eye):
+    if active in [WHEEL, BUMPER]:
+        subject = focus
+    if not sight.clear(subject,eye):
+        used_fallback = true
         # Rise over a wall or hillside, then shorten inside a tunnel.
-        focus = car.origin+Vector3.UP
+        focus = car * Vector3(0,0.95,0)
         active = DRONE
         camera.projection = Camera3D.PROJECTION_PERSPECTIVE
         for lift in [12.0,7.0,4.0,2.0,1.0]:

@@ -43,11 +43,29 @@ func _run() -> void:
     await _settle()
     check(studio.state==studio.PAUSED and studio.seconds==0,"Paused first frame")
     await _snap("paused")
+    _check_player_controls()
+    _click(studio.bar.picker.get_global_rect().get_center())
+    await get_tree().process_frame
+    var back_event := InputEventAction.new()
+    back_event.action = "ui_cancel"
+    back_event.pressed = true
+    get_tree().root.push_input(back_event, true)
+    await get_tree().process_frame
+    check(not studio.bar.camera_list.visible and studio.state == studio.PAUSED, "Back dismisses camera choices before leaving replay")
+    for expected in [2.0, 0.5, 1.0]:
+        _click(studio.bar.speed.get_global_rect().get_center())
+        check(studio.rate == expected and studio.state == studio.PAUSED, "Speed cycles while paused")
+    var scrub: Rect2 = studio.bar.slider.get_global_rect()
+    _click(scrub.position + scrub.size * Vector2(0.36, 0.5))
+    check(studio.state == studio.PAUSED and absf(studio.seconds / take.duration() - 0.36) < 0.025, "Routed timeline click seeks")
+    await _snap("progress")
+    studio.seek(0)
     var free: Vector2 = studio.surface.size*Vector2(0.54,0.26)
     _click(free)
     check(studio.state==studio.HIDING and studio.seconds==0.0,"Viewport Play starts exit with clock frozen")
     if screenshots:
         await get_tree().create_timer(0.11).timeout
+    check(studio.bar.play_button.icon == NitroUiIcons.canonical("pause"), "Play switches to the pause glyph during exit")
     await _snap("strip-exiting")
     _click(free) # A second release in the exit transition cannot reverse it.
     var guarded := true
@@ -71,10 +89,10 @@ func _run() -> void:
     var stopped: float = studio.seconds
     await _settle()
     check(studio.state==studio.PAUSED and studio.seconds==stopped and studio.bar.visible,"Tap freezes time during entrance")
-    studio.slider.value = 25.5
-    _press("+5 s")
+    studio.bar.slider.value = 25.5
+    _press("Forward 5 seconds")
     check(is_equal_approx(studio.seconds,30.5),"Forward five seconds")
-    _press("−5 s")
+    _press("Rewind 5 seconds")
     check(is_equal_approx(studio.seconds,25.5),"Back five seconds")
     for t in [8.0,4.7,8.0,0.0,take.duration(),5.0]:
         studio.seek(t)
@@ -106,10 +124,10 @@ func _run() -> void:
                 actual.append(puff.position)
         check(not actual.is_empty() and actual==puff_positions,"Smoke restores to the same time and position")
     studio.seek(5.0)
-    _pick(Director.CHASE)
-    check(studio.stage.director.mode==Director.CHASE,"Named CHASE picker")
+    await _pick(Director.CHASE)
+    check(studio.stage.director.mode==Director.CHASE and studio.bar.mode_label.text=="CHASE","Named CHASE picker and indicator")
     var original: Transform3D = studio.stage.camera.transform
-    _press("Manual / Photo")
+    _press("Manual camera and photo mode")
     await get_tree().process_frame
     await get_tree().process_frame
     _touch(0,free,true)
@@ -134,15 +152,16 @@ func _run() -> void:
     var relative: Transform3D = studio.stage.car_pose().affine_inverse()*edited
     studio.seek(14)
     check((studio.stage.car_pose()*relative).is_equal_approx(studio.stage.camera.transform),"Applied camera follows car after seek")
-    _press("Manual / Photo")
+    _press("Manual camera and photo mode")
     await get_tree().process_frame
     await get_tree().process_frame
-    _press("Reset")
+    _press("Reset camera")
     _press("Cancel")
     await get_tree().process_frame
     await get_tree().process_frame
     check((studio.stage.car_pose()*relative).is_equal_approx(studio.stage.camera.transform),"Cancel restores previous custom frame")
-    _pick(Director.AUTO)
+    await _pick(Director.AUTO)
+    _check_auto_framing(minf(60.0, take.duration()))
     var cuts: PackedFloat32Array = studio.stage.director.starts
     var planned: PackedInt32Array = studio.stage.director.cuts
     var distinct := {}
@@ -154,44 +173,157 @@ func _run() -> void:
             valid = valid and cuts[i]-cuts[i-1]>=3.0 and cuts[i]-cuts[i-1]<=5.0 and planned[i]!=planned[i-1]
         distinct[planned[i]] = true
     check(valid and distinct.size()>=4,"60-second AUTO schedule, dwell and variety")
-    var horizon := minf(60.0,take.duration())
-    for n in range(int(horizon*8)):
-        var t := n/8.0
-        studio.seek(t)
-        var cam: Camera3D = studio.stage.camera
-        if not cam.global_transform.is_finite() or cam.is_position_behind(studio.stage.car.position):
-            check(false,"Invalid shot at %.2f" % t)
-            break
+    _check_midshot_obstruction()
     studio.seek(21)
     var pose: Transform3D = studio.stage.camera.transform
     studio.seek(55)
     studio.seek(21)
     check(pose.is_equal_approx(studio.stage.camera.transform),"Deterministic AUTO after reverse seek")
+    _press("Save replay")
+    var saved: String = studio.saved_file
+    _press("Save replay")
+    var stored := Store.read(saved)
+    check(stored != null and stored.frames == take.frames and studio.saved_file == saved, "Save control retains this take once")
     studio.seek(take.duration())
-    studio.play()
+    _press("Play")
     await _settle()
     check(studio.seconds<2 and studio.state==studio.PLAYING,"Restart at end")
-    studio._close()
+    _click(free)
+    await _settle()
+    _press("Back")
     await get_tree().process_frame
     await get_tree().process_frame
+    check(not is_instance_valid(studio), "Back closes the player")
     check(_saves()==fingerprint,"Non-replay player files byte-identical")
     print("ASSERTIONS ",trace.size()," failures=",failures," AUTO cuts=",cuts," shots=",planned)
     if failures==0:
         print("PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation")
-    get_tree().quit(1 if failures else 0)
+    if OS.has_feature("web") and failures == 0:
+        # Browser exports normally stay alive after Back. Exercise a real
+        # destination and let the browser harness close its own page.
+        var tree := get_tree()
+        tree.scene_changed.connect(func():
+            if tree.current_scene.name == "ReplayLibrary":
+                print("WEB RETURN replay library ready"), CONNECT_ONE_SHOT)
+        tree.change_scene_to_file("res://scenes/replay/library.tscn")
+    else:
+        get_tree().quit(1 if failures else 0)
+
+func _check_player_controls() -> void:
+    var controls = studio.bar
+    var safe := NitroHudStyle.safe_play_rect(get_viewport())
+    check(safe.encloses(controls.get_global_rect()), "Player fits the viewport safe area")
+    var names := ["Back", "Rewind 5 seconds", "Play", "Forward 5 seconds", "Select camera", "Manual camera and photo mode", "Save replay"]
+    var round_vectors := true
+    var touch_ok := true
+    var min_px := INF
+    var scale_x := get_viewport().get_screen_transform().get_scale().x
+    for label in names:
+        var button: Button = controls.find_child(label, true, false)
+        if not button:
+            round_vectors = false
+            continue
+        round_vectors = round_vectors and button.icon is DPITexture and button.text.is_empty() and is_equal_approx(button.size.x, button.size.y)
+        min_px = minf(min_px, button.size.x * scale_x)
+        touch_ok = touch_ok and button.size.x >= 44.0 * studio.layout_unit - 1.0
+    check(round_vectors and controls.play_button.size.x > controls.picker.size.x, "Seven circular SVG controls with larger Play")
+    check(touch_ok and controls.slider.size.y >= 44 * studio.layout_unit - 1.0, "Controls and timeline retain touch area")
+    var rail := controls.slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
+    check(rail.bg_color == NWTokens.ACTION and rail.get_minimum_size().y <= 4.0 * studio.layout_unit, "Thin Nitro orange progress rail")
+    print("PLAYER window=", DisplayServer.window_get_size(), " smallest_button_px=", snappedf(min_px, 0.1), " logical_scale=", studio.layout_unit)
+
+## Check the rendered camera against the intended subject, including the wheel
+## and bumper for detail shots. Inspect successive poses within each edit.
+func _check_auto_framing(horizon: float) -> void:
+    var director = studio.stage.director
+    var previous_slot := -1
+    var previous_shot := -1
+    var previous_pose := Transform3D.IDENTITY
+    var unscheduled := 0
+    var occluded := 0
+    var offscreen := 0
+    var max_move := 0.0
+    var max_angle := 0.0
+    var sampled := roundi(horizon * 30.0)
+    for sample_index in sampled:
+        var t := sample_index / 30.0
+        studio.seek(t)
+        var cam: Camera3D = studio.stage.camera
+        var car: Transform3D = studio.stage.car_pose()
+        var subject: Vector3 = car * Vector3(0, 0.95, 0)
+        if director.active == Director.WHEEL:
+            subject = car * Vector3(-0.93, 0.48, -1.20)
+        elif director.active == Director.BUMPER:
+            subject = car * Vector3(0, 0.75, 2.15)
+        var view := cam.get_viewport().get_visible_rect()
+        if not cam.global_transform.is_finite() or cam.is_position_behind(subject) or not view.has_point(cam.unproject_position(subject)):
+            offscreen += 1
+        if not director.sight.clear(subject, cam.global_position):
+            occluded += 1
+        var slot: int = maxi(0, director.starts.bsearch(t, false) - 1)
+        if slot == previous_slot:
+            if previous_shot != director.active:
+                unscheduled += 1
+            max_move = maxf(max_move, cam.global_position.distance_to(previous_pose.origin))
+            var q := cam.global_basis.get_rotation_quaternion()
+            max_angle = maxf(max_angle, rad_to_deg(q.angle_to(previous_pose.basis.get_rotation_quaternion())))
+        previous_slot = slot
+        previous_shot = director.active
+        previous_pose = cam.global_transform
+    print("FRAMING samples=", sampled, " offscreen=", offscreen, " blocked=", occluded,
+        " unplanned_cuts=", unscheduled, " max_move_m=", max_move, " max_rotation_deg=", max_angle)
+    check(offscreen == 0 and occluded == 0, "AUTO focal point stays visible and clears track geometry")
+    check(unscheduled == 0 and max_move < 2.0 and max_angle < 15.0, "No sudden camera jumps between scheduled cuts")
+
+func _check_midshot_obstruction() -> void:
+    var director = studio.stage.director
+    # A small mesh at the camera eye one quarter into the opening drone shot.
+    # The initial, midpoint and final views are all clear of it.
+    var probe: float = lerpf(director.starts[0], director.starts[1], 0.25)
+    studio.seek(probe)
+    var blocker := MeshInstance3D.new()
+    blocker.name = "Replay QA portal"
+    var box := BoxMesh.new()
+    box.size = Vector3.ONE * 0.8
+    blocker.mesh = box
+    studio.stage.track.add_child(blocker)
+    blocker.global_position = studio.stage.camera.global_position
+    var with_blocker := Director.new()
+    with_blocker.setup(studio.stage.camera, studio.stage.track, studio.current_take)
+    check(with_blocker.cuts[0] != director.cuts[0], "Mid-shot obstruction rejects the entire candidate cut")
+    var safe_shot := true
+    for tick in range(ceili(with_blocker.starts[1] * 30.0)):
+        var t := tick / 30.0
+        with_blocker.frame(t, studio.current_take.sample(t))
+        safe_shot = safe_shot and with_blocker.active == with_blocker.cuts[0] and not with_blocker.used_fallback
+    check(safe_shot, "Replacement shot stays clear through the obstructed interval")
+    print("OBSTACLE initial=", Director.NAMES[director.cuts[0]], " replacement=", Director.NAMES[with_blocker.cuts[0]], " at_s=", snappedf(probe,0.001))
+    blocker.free()
 
 func _settle() -> void:
     await get_tree().create_timer(0.29).timeout
     await get_tree().process_frame
 
 func _pick(id: int) -> void:
-    var index: int = studio.picker.get_item_index(id)
-    studio.picker.select(index)
-    studio.picker.item_selected.emit(index)
+    _click(studio.bar.picker.get_global_rect().get_center())
+    await get_tree().process_frame
+    await get_tree().process_frame
+    check(studio.bar.camera_list.visible, "Circular camera control opens the picker")
+    if id == Director.CHASE:
+        await _snap("camera-list")
+    var shot: Button = studio.bar.shots[id]
+    studio.bar.camera_list.ensure_control_visible(shot)
+    await get_tree().process_frame
+    await get_tree().process_frame
+    _click(shot.get_global_rect().get_center())
+    await get_tree().process_frame
+    await get_tree().process_frame
+    check(studio.stage.director.mode == id, "Picked shot ID %d" % id)
+    check(not studio.bar.camera_list.visible and studio.state == studio.PAUSED, "Named selection closes the picker and stays paused")
 
 func _press(caption: String) -> void:
     for button: Button in studio.bar.find_children("*","Button",true,false):
-        if button.text==caption and button.is_visible_in_tree():
+        if button.accessibility_name==caption and button.is_visible_in_tree():
             _click(button.get_global_rect().get_center())
             return
     check(false,"Missing control "+caption)

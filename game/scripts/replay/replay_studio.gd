@@ -4,7 +4,7 @@ const Store = preload("replay_store.gd")
 const Stage = preload("replay_stage.gd")
 const Director = preload("replay_director.gd")
 const Style = preload("res://scripts/ui/hud_style.gd")
-const ThemeV2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const Controls = preload("replay_controls.gd")
 enum {ENTERING, PAUSED, HIDING, PLAYING, EDITING, PHOTO, CLOSED}
 signal returned
 var state := ENTERING
@@ -13,15 +13,8 @@ var rate := 1.0
 var stage: Stage
 var layer: CanvasLayer
 var surface: Control
-var bar: PanelContainer
-var rows: VBoxContainer
-var normal: VBoxContainer
-var edit: VBoxContainer
-var time_label: Label
-var status: Label
-var slider: HSlider
-var picker: OptionButton
-var follow: CheckButton
+var bar: Controls
+var layout_unit := 1.0
 var progress := 0.0
 var tween: Tween
 var fingers := {}
@@ -60,15 +53,7 @@ func _ready() -> void:
         return
     layer = CanvasLayer.new()
     surface = Control.new()
-    bar = PanelContainer.new()
-    rows = VBoxContainer.new()
-    normal = VBoxContainer.new()
-    edit = VBoxContainer.new()
-    time_label = Label.new()
-    status = Label.new()
-    slider = HSlider.new()
-    picker = OptionButton.new()
-    follow = CheckButton.new()
+    bar = Controls.new()
     previous_mouse = Input.mouse_mode
     previous_cam = get_viewport().get_camera_3d()
     if race:
@@ -89,10 +74,8 @@ func _ready() -> void:
     surface.mouse_filter = Control.MOUSE_FILTER_STOP
     surface.gui_input.connect(_gesture)
     surface.add_child(bar)
-    bar.theme_type_variation = &"NWGlass"
-    bar.mouse_filter = Control.MOUSE_FILTER_STOP
-    bar.add_child(rows)
-    _controls()
+    bar.build(self)
+    _sync()
     surface.resized.connect(_layout)
     bar.minimum_size_changed.connect(_place.call_deferred)
     _layout()
@@ -104,94 +87,21 @@ func _ready() -> void:
         entry_notes.append(race.replay_recorder.storage_notice)
     _notice(" ".join(entry_notes))
 
-func _controls() -> void:
-    rows.add_child(normal)
-    rows.add_child(edit)
-    edit.hide()
-    var timeline := _row(normal)
-    timeline.add_child(time_label)
-    time_label.theme_type_variation = &"NWData"
-    slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    slider.max_value = current_take.duration()
-    slider.step = 0.001
-    slider.value_changed.connect(func(value): seek(value))
-    timeline.add_child(slider)
-    var transport := _row(normal)
-    _button(transport,"Back",_close)
-    _button(transport,"−5 s",func(): seek(seconds-5.0))
-    var play_button := _button(transport,"Play",play)
-    play_button.icon = NitroUiIcons.texture("play",18)
-    play_button.theme_type_variation = &"NWPrimary"
-    _button(transport,"+5 s",func(): seek(seconds+5.0))
-    var speed := OptionButton.new()
-    transport.add_child(speed)
-    for label in ["0.5×","1×","2×"]:
-        speed.add_item(label)
-    speed.select(1)
-    speed.item_selected.connect(func(index): rate = [0.5,1.0,2.0][index])
-    var tools := _row(normal)
-    picker.fit_to_longest_item = false
-    picker.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-    picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    tools.add_child(picker)
-    picker.add_item("AUTO",Director.AUTO)
-    for i in Director.AUTO:
-        picker.add_item(Director.NAMES[i],i)
-    picker.item_selected.connect(func(index):
-        stage.director.mode = picker.get_item_id(index)
-        stage.director.frame(seconds,stage.row))
-    _button(tools,"Manual / Photo",begin_edit)
-    _button(tools,"Save",_save)
-    var settings := _row(edit)
-    follow.text = "Follow car"
-    follow.button_pressed = true
-    settings.add_child(follow)
-    _button(settings,"Reset",_reset_camera)
-    _button(settings,"Photo preview",_photo)
-    var edit_actions := _row(edit)
-    _button(edit_actions,"Cancel",func(): _finish_edit(false))
-    _button(edit_actions,"Apply",func(): _finish_edit(true)).theme_type_variation = &"NWPrimary"
-    var hint := Label.new()
-    hint.text = "Drag to orbit  ·  Two fingers to pan and pinch"
-    edit.add_child(hint)
-    rows.add_child(status)
-    status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    status.hide()
-    _sync()
-
-func _row(parent: Control) -> HBoxContainer:
-    var box := HBoxContainer.new()
-    parent.add_child(box)
-    return box
-
-func _button(parent: Control, caption: String, callback: Callable) -> Button:
-    var button := Button.new()
-    button.text = caption
-    button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    button.pressed.connect(callback)
-    parent.add_child(button)
-    return button
-
 func _layout() -> void:
     var safe := Style.safe_play_rect(get_viewport())
     var portrait := safe.size.y > safe.size.x
-    var unit := clampf(safe.size.x/(720.0 if portrait else 1280.0),0.55,2.0)
-    bar.theme = ThemeV2.build(unit,portrait)
-    for control in bar.find_children("*","BaseButton",true,false):
-        control.custom_minimum_size.y = (84 if portrait else 40)*unit
-    slider.get_parent().add_theme_constant_override("separation",roundi(12*unit))
-    slider.custom_minimum_size.y = (80 if portrait else 38)*unit
-    slider.add_theme_constant_override("grabber_offset",0)
+    layout_unit = safe.size.x / 360.0 if portrait else minf(safe.size.x / 1000.0, safe.size.y / 660.0)
+    bar.apply_scale(layout_unit)
     _place()
 
 func _place() -> void:
     if not bar.is_inside_tree():
         return
     var safe := Style.safe_play_rect(get_viewport())
-    var width := safe.size.x if safe.size.y>safe.size.x else minf(safe.size.x,maxf(720.0,safe.size.x*0.74))
-    bar.size = Vector2(width,bar.get_combined_minimum_size().y)
-    bar.position = Vector2(safe.get_center().x-bar.size.x*0.5,
-        lerpf(surface.size.y+2,safe.end.y-bar.size.y,progress))
+    var width := minf(safe.size.x - 16.0 * layout_unit, 476.0 * layout_unit)
+    bar.size = Vector2(width, bar.get_combined_minimum_size().y)
+    bar.position = Vector2(safe.get_center().x - bar.size.x * 0.5,
+        lerpf(surface.size.y + 2, safe.end.y - bar.size.y - 8.0 * layout_unit, progress))
 
 func _set_progress(value: float) -> void:
     progress = value
@@ -201,6 +111,8 @@ func _slide(show_bar: bool) -> void:
     if tween:
         tween.kill()
     state = ENTERING if show_bar else HIDING
+    bar.close_picker()
+    bar.set_transport_icon(not show_bar)
     bar.show()
     bar.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
     bar.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
@@ -219,15 +131,14 @@ func _slide(show_bar: bool) -> void:
             stage.audio.activate())
 
 func _notice(message: String) -> void:
-    status.text = message
-    status.visible = not message.is_empty()
+    bar.status.text = message
+    bar.status.visible = not message.is_empty()
 
 func _sync() -> void:
-    time_label.text = "%s / %s" % [_clock(seconds),_clock(current_take.duration())]
-    slider.set_value_no_signal(seconds)
-    var idx := picker.get_item_index(stage.director.mode)
-    if idx >= 0:
-        picker.select(idx)
+    bar.elapsed.text = _clock(seconds)
+    bar.duration.text = "/ " + _clock(current_take.duration())
+    bar.slider.set_value_no_signal(seconds)
+    bar.set_mode(stage.director.mode)
 
 static func _clock(t: float) -> String:
     return "%d:%02d" % [int(t)/60,int(t)%60]
@@ -267,11 +178,12 @@ func begin_edit() -> void:
     if state != PAUSED:
         return
     _notice("")
+    bar.close_picker()
     state = EDITING
     stage.director.begin_edit(stage.car_pose())
-    follow.button_pressed = stage.director.relative
-    normal.hide()
-    edit.show()
+    bar.follow.button_pressed = stage.director.relative
+    bar.normal.hide()
+    bar.edit.show()
     _edit_frame()
 
 func _edit_frame() -> void:
@@ -289,16 +201,14 @@ func _finish_edit(apply: bool) -> void:
     if state != EDITING:
         return
     if apply:
-        stage.director.apply_edit(stage.car_pose(),follow.button_pressed)
-        if picker.get_item_index(Director.CUSTOM) < 0:
-            picker.add_item("Manual",Director.CUSTOM)
+        stage.director.apply_edit(stage.car_pose(),bar.follow.button_pressed)
     else:
         stage.director.mode = stage.director.saved_mode
     state = PAUSED
     fingers.clear()
     mouse_down = false
-    edit.hide()
-    normal.show()
+    bar.edit.hide()
+    bar.normal.show()
     stage.director.frame(seconds,stage.row)
     _sync()
 
@@ -327,7 +237,10 @@ func _tap(at: Vector2) -> void:
             else:
                 pause()
         PAUSED:
-            play()
+            if bar.camera_list.visible:
+                bar.close_picker()
+            else:
+                play()
         PHOTO:
             Input.mouse_mode = previous_mouse
             state = EDITING
@@ -399,7 +312,12 @@ func _input(event: InputEvent) -> void:
             HIDING: _slide(true)
             PHOTO: _tap(Vector2.ZERO)
             EDITING: _finish_edit(false)
-            PAUSED: _close()
+            PAUSED:
+                if bar.camera_list.visible:
+                    bar.close_picker()
+                    bar.picker.grab_focus()
+                else:
+                    _close()
     elif state == PLAYING and event.is_action_pressed("camera_toggle"):
         stage.director.cycle(seconds,stage.row)
         get_viewport().set_input_as_handled()
