@@ -9,7 +9,7 @@ const WARNING_MASK = preload("slow_warning_mask.png")
 
 enum RedTreatment { MIXED, BANDS, CONTINUOUS }
 enum TextVariant { NONE, SPARSE }
-enum PaintLane { RED_OUTSIDE, WHITE_BLOCKS, WHITE_HATCH }
+enum PaintLane { RED_OUTSIDE, WHITE_HATCH }
 
 const WHITE := Color("#d5d2c4")
 const AMBER := Color("#b77944")
@@ -79,7 +79,7 @@ static func build(road: RoadSegment, region: StringName, usage: StringName,
             last_red.x = red_end
         else:
             last_red.y = red_end
-        _white_warnings(batch, road, turn, inner, lanes, exclusions)
+        _white_hatching(batch, road, turn, inner, lanes, exclusions)
 
         var direction := 1 if profile.travel_direction >= 0 else -1
         var text_start := start - 11.0 if direction > 0 else end + 4.0
@@ -138,17 +138,13 @@ static func _turns(road: RoadSegment) -> Array[Vector3]:
     return turns
 
 
-static func _white_warnings(batch: SurfaceTool, road: RoadSegment, turn: Vector3, side: int,
+static func _white_hatching(batch: SurfaceTool, road: RoadSegment, turn: Vector3, side: int,
         lanes: Dictionary, exclusions: Array[Vector2]) -> void:
-    var angle := deg_to_rad(38.0) * side
-    var hatch_start := turn.x + 7.0
-    var blocks := _lane(road, side, PaintLane.WHITE_BLOCKS, lanes)
-    _strokes(batch, blocks, Vector2(turn.x, minf(hatch_start, turn.y)),
-        0.40, 2.0, angle, WHITE, exclusions)
-    if absf(turn.z) >= 1.0 / MAX_HATCH_RADIUS:
-        var hatch := _lane(road, side, PaintLane.WHITE_HATCH, lanes)
-        _strokes(batch, hatch, Vector2(hatch_start, turn.y - 1.5),
-            HATCH_WIDTH_M, HATCH_PITCH_M, angle, WHITE, exclusions)
+    if absf(turn.z) < 1.0 / MAX_HATCH_RADIUS:
+        return
+    var hatch := _lane(road, side, PaintLane.WHITE_HATCH, lanes)
+    _strokes(batch, hatch, Vector2(turn.x + 7.0, turn.y - 1.5),
+        HATCH_WIDTH_M, HATCH_PITCH_M, deg_to_rad(38.0) * side, WHITE, exclusions)
 
 
 static func _lane(road: RoadSegment, side: int, pattern: PaintLane, lanes: Dictionary) -> TransverseLane:
@@ -158,12 +154,8 @@ static func _lane(road: RoadSegment, side: int, pattern: PaintLane, lanes: Dicti
     var bounds := PackedVector2Array()
     for i in road.arcs.size():
         var width := road.left[i].distance_to(road.right[i])
-        var left_bounds := Vector2(0.16, 0.26)
-        match pattern:
-            PaintLane.RED_OUTSIDE:
-                left_bounds = Vector2(0.035 + 0.40 / width, 0.492 - 0.24 / width)
-            PaintLane.WHITE_HATCH:
-                left_bounds = Vector2(0.035 + 0.27 / width, minf(0.27, 0.035 + 1.18 / width))
+        var left_bounds := Vector2(0.035 + 0.40 / width, 0.492 - 0.24 / width) \
+            if pattern == PaintLane.RED_OUTSIDE else Vector2(0.035 + 0.27 / width, minf(0.27, 0.035 + 1.18 / width))
         if left_bounds.x >= left_bounds.y:
             return null
         bounds.append(left_bounds if side < 0 else Vector2(1.0 - left_bounds.y, 1.0 - left_bounds.x))

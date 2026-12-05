@@ -3,7 +3,6 @@ extends SceneTree
 
 const Markings = preload("res://scripts/world/road_markings/touge_markings.gd")
 const Road = Markings.RoadSegment
-const Route = preload("res://scripts/world/touge_lab/touge_lab_route.gd")
 const RADIUS := 15.0
 const GRADE := 0.14
 const ARC_START := 7.0
@@ -26,8 +25,8 @@ func _initialize() -> void:
         quit(1)
         return
 
-    var bands := _paint_components(paint.mesh, Markings.RED)
-    var masked_bands := _paint_components(masked.mesh, Markings.RED)
+    var bands := _red_components(paint)
+    var masked_bands := _red_components(masked)
     _check(bands.size() >= 15, "Curved lane should carry a complete sequence of red bands")
     _check(masked_bands.size() < bands.size(), "Reservation did not remove a band")
     for band in masked_bands:
@@ -35,8 +34,7 @@ func _initialize() -> void:
     _measure_bands(road, bands)
     _verify_surface(road, paint)
     _measure_hatch(road)
-    _measure_entry_warnings()
-    _verify_hairpin_entry_count()
+    _verify_shoulder_hatching()
     paint.free()
     masked.free()
     if failures == 0:
@@ -72,15 +70,15 @@ func _hairpin() -> Road:
     return Road.new(&"rolled-hairpin", &"upper", arcs, left, right, normals, diagonals)
 
 
-func _paint_components(mesh: Mesh, color: Color) -> Array[Dictionary]:
-    var data := mesh.surface_get_arrays(0)
+func _red_components(paint: MeshInstance3D) -> Array[Dictionary]:
+    var data := paint.mesh.surface_get_arrays(0)
     var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
     var colors: PackedColorArray = data[Mesh.ARRAY_COLOR]
     var points := {}
     var links := {}
-    var target_color := color.to_html(false)
+    var red := Markings.RED.to_html(false)
     for i in range(0, vertices.size(), 3):
-        if colors[i].to_html(false) != target_color:
+        if colors[i].to_html(false) != red:
             continue
         var triangle: Array[Vector3i] = []
         for k in 3:
@@ -192,45 +190,25 @@ func _measure_hatch(road: Road) -> void:
                     "Hatch left the shoulder zone")
 
 
-func _measure_entry_warnings() -> void:
-    var road := Road.new(&"warning-angles", &"ground", PackedFloat32Array([0, 28]),
+func _verify_shoulder_hatching() -> void:
+    var road := Road.new(&"shoulder-hatching", &"ground", PackedFloat32Array([0, 28]),
         PackedVector3Array([Vector3(-4.6, 0, 0), Vector3(-4.6, 0, -28)]),
         PackedVector3Array([Vector3(4.6, 0, 0), Vector3(4.6, 0, -28)]),
         PackedVector3Array([Vector3.UP, Vector3.UP]))
-    for side in [-1, 1]:
+    for side: int in [-1, 1]:
         var batch := SurfaceTool.new()
         batch.begin(Mesh.PRIMITIVE_TRIANGLES)
-        Markings._white_warnings(batch, road, Vector3(3, 24, side / 16.0), side, {}, [])
-        var vertices: PackedVector3Array = batch.commit().surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-        var axis := Vector3.FORWARD.rotated(Vector3.UP, deg_to_rad(38.0) * side)
-        var first_center := Vector3(2.668 * side, 0, -4)
-        var pitch := 2.0 * axis.dot(Vector3.FORWARD)
-        var edges := PackedInt32Array([0, 0, 0])
+        Markings._white_hatching(batch, road, Vector3(3, 24, side / 16.0), side, {}, [])
+        var mesh := batch.commit()
+        var has_hatches := mesh != null and mesh.get_surface_count() > 0
+        _check(has_hatches, "Tight turns should have shoulder hatching")
+        if not has_hatches:
+            continue
+        var vertices: PackedVector3Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
         for point in vertices:
-            if -point.z > 9.2:
-                continue
-            var distance := (point - first_center).dot(axis)
-            var mark := clampi(roundi(distance / pitch), 0, 2)
-            var offset := distance - mark * pitch
-            _check(absf(offset) <= 0.2002, "Entry warning did not share the hatch angle")
-            if absf(offset + 0.20) < 0.0002:
-                edges[mark] |= 1
-            if absf(offset - 0.20) < 0.0002:
-                edges[mark] |= 2
-        _check(edges == PackedInt32Array([3, 3, 3]), "Expected three complete angled entry warnings")
-
-
-func _verify_hairpin_entry_count() -> void:
-    var road := Route.make()
-    for turn in Markings._turns(road):
-        var side := int(signf(turn.z))
-        # Keep the real arc window and disable the following hatches for counting.
-        var entry := Vector3(turn.x, turn.y, side / 30.0)
-        var batch := SurfaceTool.new()
-        batch.begin(Mesh.PRIMITIVE_TRIANGLES)
-        Markings._white_warnings(batch, road, entry, side, {}, [])
-        _check(_paint_components(batch.commit(), Markings.WHITE).size() == 3,
-            "Expected three entry warnings on each fixture hairpin")
+            _check(-point.z >= 10.0 - 0.001, "Stray white paint before the shoulder run")
+            var inset := 4.6 - point.x * side
+            _check(inset >= 0.591 and inset <= 1.503, "White paint outside the shoulder run")
 
 
 func _check(condition: bool, message: String) -> void:

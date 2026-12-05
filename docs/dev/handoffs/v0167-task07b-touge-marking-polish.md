@@ -7,7 +7,7 @@ Before revision is `8dfd9fcdef982320206661b784e790f1298cad92`. The comparison us
 - Red bands measure **1.08 m** along the local 3D road tangent, with **3.12 m** centre-to-centre pitch along the actual painted lane. The transverse cuts stay perpendicular to the local tangent. The red has slightly more chroma for the top-down view.
 - The band rails start **0.40 m** inside the edge line and stop **0.24 m** short of the amber centre line, measured at road cross-sections. Each band clips to both asphalt triangles across connected mesh spans. The renderer keeps the existing depth bias for coplanar paint.
 - A band that crosses a reserved arc, runs beyond the treatment, or overlaps a previous band is omitted whole. The remaining bands retain their pitch grid.
-- White diagonal hatches use parallel cuts **0.27 m** apart, at a fixed **38°** angle from transverse and a **2.42 m** pitch along the inside shoulder. The warning blocks use the same surface clipping.
+- White diagonal hatches use parallel cuts **0.27 m** apart, at a fixed **38°** angle from transverse and a **2.42 m** pitch along the inside shoulder.
 - The optional 減速 stencil is **5.4 m** long and uses anisotropic filtering for oblique views. Its Japanese left-lane orientation and sparse appearance remain part of the no-text versus sparse profile. The profile requires the Japanese Touge region and road usage.
 
 ## Matched views
@@ -60,6 +60,7 @@ godot --path game --rendering-driver opengl3 --resolution 540x1200 \
     --script res://tests/capture_touge_markings_barriers.gd -- /tmp/touge-07b --polish-bench
 ```
 
-## Entry warning angle follow-up
 
-The three entry warnings and the following hatches now share a mirrored 38° angle from transverse, measured against the local road tangent. The entry placement window ends where the hatch window begins, leaving room for the third angled block on tight turns. The geometry test verifies both turn directions and all three blocks on every fixture hairpin. [Previous top-down view](evidence/v0167-task07b/after/01_top_down_hairpin.jpg) · [Updated top-down view](evidence/v0167-task07b/entry-warning-angle-top-down.jpg)
+## Final white markings
+
+The three standalone entry blocks were removed after owner review. White curve paint now follows a single run along the inner shoulder. The geometry regression checks that this run stays inside its shoulder bounds in both turn directions. [Before removal](evidence/v0167-task07b/entry-warning-angle-top-down.jpg) · [After removal](evidence/v0167-task07b/shoulder-hatching-top-down.jpg)
