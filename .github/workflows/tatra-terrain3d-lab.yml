@@ -1,0 +1,30 @@
+name: Tatra laboratory Windows runtime
+on:
+  pull_request:
+    branches: [integration/v0167-cinematic-environment-qa]
+    paths:
+      - "labs/tatra_terrain3d/**"
+      - ".github/workflows/tatra-terrain3d-lab.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Render both lab exports on Windows x64
+        shell: pwsh
+        run: ./labs/tatra_terrain3d/tests/windows.ps1
+      - name: Preserve runtime results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tatra-windows-evidence
+          path: ${{ runner.temp }}/tatra-evidence/
+          if-no-files-found: warn
