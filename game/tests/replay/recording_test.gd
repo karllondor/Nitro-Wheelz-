@@ -31,8 +31,11 @@ func _run() -> void:
             var seed_file := FileAccess.open("user://"+entry[0],FileAccess.WRITE)
             seed_file.store_string(entry[1])
             seed_file.close()
+    if OS.get_environment("REPLAY_TEST_TASK09")=="1":
+        await _menu_adapter()
     for path in ["res://tracks/event_workshop_29.json","res://tracks/benchmark_oval.json"]:
         ProjectSettings.set_setting("nitro/selected_track",path)
+        var saved_before := Store.saved().size()
         var race = Race.instantiate()
         root.add_child(race)
         race.set_physics_process(false)
@@ -70,6 +73,8 @@ func _run() -> void:
         check(race.finished and race.results_open,"Input driver must finish "+path)
         check(race.lap_splits.size()==(1 if race.route_mode else 3),"Lap splits")
         check(take.validate(),"Recorder emitted invalid take")
+        if OS.get_environment("REPLAY_TEST_TASK09")=="1":
+            check(Store.saved().size()==saved_before+1,"Developer auto-save retained the completed run")
         var disk := Store.read(Store.LAST)
         check(disk != null and disk.frames == take.frames and disk.marks == take.marks and disk.impacts == take.impacts,"Exact stream round trip")
         if disk:
@@ -113,6 +118,11 @@ func _results_adapter(race) -> void:
     for file in DirAccess.get_files_at("user://"):
         hashes[file] = FileAccess.get_sha256("user://".path_join(file))
     var score: int = race.lap_score
+    var captures := OS.get_environment("REPLAY_CAPTURE_DIR")
+    if not captures.is_empty() and DisplayServer.get_name()!="headless":
+        DirAccess.make_dir_recursive_absolute(captures)
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(captures.path_join("results-%s.png" % race.track.track_id))
     watch.pressed.emit()
     await create_timer(0.30).timeout
     var studio = race.get_node_or_null("ReplayStudio")
@@ -137,3 +147,31 @@ func _results_adapter(race) -> void:
     retry.pressed.emit()
     check(not race.finished and race.time_elapsed==0 and race.replay_recorder.take.count()==1,"Retry restarts capture")
     print("RESULTS ADAPTER ",race.track.display_name," watch / return / retry, files=",hashes.keys())
+
+
+func _menu_adapter() -> void:
+    var menu = load("res://scenes/boot.tscn").instantiate()
+    root.add_child(menu)
+    current_scene = menu
+    menu.show_page("dev")
+    var panel = menu.find_child("Developer panel",true,false)
+    panel.select_category("tools")
+    var option = panel.find_child("Auto-save replays",true,false)
+    check(option!=null,"Developer tools includes auto-save")
+    if option:
+        option.get_node("ON").pressed.emit()
+    menu.show_page("records")
+    var library_button: Button
+    for button in menu.find_children("*","Button",true,false):
+        if button.text=="REPLAY LIBRARY":
+            library_button = button
+    check(library_button!=null,"Leaderboards exposes replay library")
+    if library_button:
+        library_button.pressed.emit()
+        await process_frame
+        await process_frame
+        check(current_scene!=null and current_scene.name=="ReplayLibrary","Menu opens replay library scene")
+    if is_instance_valid(current_scene):
+        current_scene.queue_free()
+    await process_frame
+    print("MENU ADAPTER Developer auto-save and Leaderboards replay library")

@@ -19,6 +19,13 @@ func _run() -> void:
     var studio := Studio.instantiate()
     studio.current_take = take
     root.add_child(studio)
+    if OS.get_environment("REPLAY_CONTROL_CLIP")=="1":
+        await _controls(studio)
+        studio._close()
+        await process_frame
+        await process_frame
+        quit()
+        return
     await create_timer(0.4).timeout
     studio.play()
     var n := 0
@@ -39,3 +46,22 @@ func _run() -> void:
     await process_frame
     await process_frame
     quit()
+
+
+## Short 30 fps transport / photo demonstration using the actual state machine.
+func _controls(studio) -> void:
+    for frame in 150:
+        match frame:
+            18: studio.play()
+            45: studio.pause()
+            65: studio.begin_edit()
+            96: studio._photo()
+            111: studio._tap(Vector2.ZERO)
+            117: studio._finish_edit(true)
+            134: studio.play()
+        if frame>=68 and frame<94:
+            studio.stage.director.orbit(Vector2(4.0,-0.4))
+            studio._edit_frame()
+        await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_jpg(target.path_join("%04d.jpg" % frame),0.9)
+    print("CONTROL CLIP 150 rendered frames")

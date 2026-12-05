@@ -99,7 +99,10 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
         _edit_pose(car)
         return
     if mode == CUSTOM:
-        camera.global_transform = car * custom_pose if relative else custom_pose
+        var authored := car * custom_pose if relative else custom_pose
+        if relative and not sight.clear(focus,authored.origin):
+            authored.origin = _safe_eye(focus,authored.origin,car.basis.z)
+        camera.global_transform = authored
         active = CUSTOM
         return
     var slot := clampi(starts.bsearch(seconds, false)-1,0,cuts.size()-1)
@@ -186,14 +189,17 @@ func _edit_pose(car: Transform3D) -> void:
     var off := Vector3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))
     var eye := target+off*distance
     if not sight.clear(car.origin+Vector3.UP,eye):
-        var start := car.origin+Vector3.UP
-        for i in range(9,-1,-1):
-            var candidate := start.lerp(eye,(i+0.5)/10.0)
-            if sight.clear(start,candidate):
-                eye = candidate
-                break
+        eye = _safe_eye(car.origin+Vector3.UP,eye,car.basis.z)
     if eye.distance_squared_to(target)>0.001:
         camera.look_at_from_position(eye,target,Vector3.UP)
+
+func _safe_eye(focus: Vector3, desired: Vector3, back: Vector3) -> Vector3:
+    for i in range(9,0,-1):
+        var candidate := focus.lerp(desired,i/10.0)
+        if sight.clear(focus,candidate):
+            return candidate
+    # Inside a confined structure, lift to a short view along the car's roof.
+    return focus + Vector3.UP*0.8 + back*0.45
 
 func apply_edit(car: Transform3D, follow: bool) -> void:
     relative = follow

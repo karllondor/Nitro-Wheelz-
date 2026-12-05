@@ -317,7 +317,7 @@ func hot_zone() -> Rect2:
     var safe := Style.safe_play_rect(get_viewport())
     var mobile := safe.size.y > safe.size.x
     var unit := safe.size.x/(390.0 if mobile else 1280.0)
-    return Rect2(safe.position+Vector2.ONE*10.0*unit,Vector2.ONE*56.0*unit)
+    return Rect2(safe.position+Vector2(24.0,12.0)*unit,Vector2.ONE*56.0*unit)
 
 func _tap(at: Vector2) -> void:
     match state:
