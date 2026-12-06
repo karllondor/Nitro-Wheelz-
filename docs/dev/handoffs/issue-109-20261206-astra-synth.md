@@ -23,3 +23,5 @@ Pressure events have finite independently parameterized shapes, fractional timin
 ## CONTENT_STATUS
 
 READY_FOR_EDIT. The private story folder contains 16 directly playable blind comparisons, the original WAV archives for all three stages, and the retained tuning trials. All 23 media deliveries passed size, name, parent and Drive SHA-256 verification. Git stores the source, run metadata and handoff. The owner has not supplied a listening verdict on this version. [Verified Drive file IDs](../../review/issue-109/03_engine_synth/astra/media-manifest.json)
+
+The full pinned Godot driver passed 102 named steps and the two-process network runs on Linux. All 30 steps begun before the final acoustic adjustment were repeated on the final DSP. Nine Python tests, the protected-base asset check and the large-file preflight passed. Godot emitted ObjectDB warnings during shutdown in several headless tests. The complete suite exited successfully. [Repository checks](../../review/issue-109/03_engine_synth/astra/checks.json)
