@@ -1,0 +1,676 @@
+{
+ "method": "Idle segments. phone = 2nd-order high-pass 300 Hz + low-pass 8 kHz (small phone speaker model); phone_continuity = median over 100 ms windows of p10/p90 of the 2 ms-smoothed Hilbert envelope of that signal (0 = isolated clicks, 1 = steady); band shares of the full-band power spectrum; firing_cv = scatter of the per-firing RMS (60-3000 Hz); third_octave_dist_to_real_db = RMS dB difference (60 Hz-6 kHz) of the level-normalised 1/3-octave spectrum to the mean of the three real stock idles (Mazda3 I4, Subaru BRZ boxer-4, Mazda RX-7 rotary); those three are therefore not independent of the target, the Civic (sport exhaust) and the CTS-V V8 are. Real recordings: Wikimedia Commons (see references), analysed locally, not committed.",
+ "references": {
+  "ref02": {
+   "full_rms_dbfs": -16.2,
+   "phone_rms_dbfs": -24.5,
+   "phone_continuity": 0.53,
+   "centroid_hz": 644,
+   "band_pct": {
+    "<150": 49.7,
+    "150-400": 29.0,
+    "400-1k": 5.3,
+    "1-2.5k": 8.3,
+    ">2.5k": 7.7
+   },
+   "firing_cv": 0.813,
+   "third_octave_dist_to_real_db": 3.7,
+   "title": "File:Mazda Mazda3 - engine and exhaust sound (YouTube UqHNv5Th0Do).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_Mazda3_-_engine_and_exhaust_sound_(YouTube_UqHNv5Th0Do).opus",
+   "license": "CC BY 3.0",
+   "label": "Mazda3 2.0 I4 stock idle"
+  },
+  "ref03": {
+   "full_rms_dbfs": -26.4,
+   "phone_rms_dbfs": -38.0,
+   "phone_continuity": 0.41,
+   "centroid_hz": 125,
+   "band_pct": {
+    "<150": 83.1,
+    "150-400": 8.3,
+    "400-1k": 7.4,
+    "1-2.5k": 0.7,
+    ">2.5k": 0.4
+   },
+   "firing_cv": 0.106,
+   "third_octave_dist_to_real_db": 4.7,
+   "title": "File:Subaru BRZ - engine and exhaust sound (YouTube YtkrB7Hcv7A).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_(YouTube_YtkrB7Hcv7A).opus",
+   "license": "CC BY 3.0",
+   "label": "Subaru BRZ boxer-4 idle"
+  },
+  "ref06": {
+   "full_rms_dbfs": -15.2,
+   "phone_rms_dbfs": -21.2,
+   "phone_continuity": 0.27,
+   "centroid_hz": 487,
+   "band_pct": {
+    "<150": 43.8,
+    "150-400": 18.1,
+    "400-1k": 27.0,
+    "1-2.5k": 7.1,
+    ">2.5k": 3.9
+   },
+   "firing_cv": 0.308,
+   "third_octave_dist_to_real_db": 5.4,
+   "title": "File:Honda Civic Type R FL5 with Tomei exhaust - engine and exhaust sound (YouTube c Hkf8Z6LYM).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_FL5_with_Tomei_exhaust_-_engine_and_exhaust_sound_(YouTube_c_Hkf8Z6LYM).opus",
+   "license": "CC BY 3.0",
+   "label": "Civic Type R FL5 Tomei exhaust idle"
+  },
+  "ref07": {
+   "full_rms_dbfs": -25.5,
+   "phone_rms_dbfs": -31.6,
+   "phone_continuity": 0.48,
+   "centroid_hz": 387,
+   "band_pct": {
+    "<150": 50.1,
+    "150-400": 24.4,
+    "400-1k": 20.7,
+    "1-2.5k": 2.0,
+    ">2.5k": 2.7
+   },
+   "firing_cv": 0.188,
+   "third_octave_dist_to_real_db": 3.9,
+   "title": "File:Mazda RX-7 - engine and exhaust sound (YouTube 4z0y1H2REvE).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_RX-7_-_engine_and_exhaust_sound_(YouTube_4z0y1H2REvE).opus",
+   "license": "CC BY 3.0",
+   "label": "Mazda RX-7 rotary idle"
+  },
+  "ref10": {
+   "full_rms_dbfs": -15.3,
+   "phone_rms_dbfs": -34.0,
+   "phone_continuity": 0.53,
+   "centroid_hz": 83,
+   "band_pct": {
+    "<150": 95.8,
+    "150-400": 3.1,
+    "400-1k": 0.5,
+    "1-2.5k": 0.4,
+    ">2.5k": 0.2
+   },
+   "firing_cv": 0.154,
+   "third_octave_dist_to_real_db": 10.1,
+   "title": "File:Cadillac CTS-V - engine and exhaust sound (YouTube Hy 3QD QdCg).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Cadillac_CTS-V_-_engine_and_exhaust_sound_(YouTube_Hy_3QD_QdCg).opus",
+   "license": "CC BY 3.0",
+   "label": "Cadillac CTS-V V8 warm idle"
+  }
+ },
+ "cars": {
+  "a86_kitsune": {
+   "v0.1.66": {
+    "full_rms_dbfs": -22.6,
+    "phone_rms_dbfs": -39.3,
+    "phone_continuity": 0.09,
+    "centroid_hz": 93,
+    "band_pct": {
+     "<150": 93.4,
+     "150-400": 6.3,
+     "400-1k": 0.2,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.104,
+    "third_octave_dist_to_real_db": 14.2
+   },
+   "part1": {
+    "full_rms_dbfs": -18.6,
+    "phone_rms_dbfs": -30.6,
+    "phone_continuity": 0.31,
+    "centroid_hz": 130,
+    "band_pct": {
+     "<150": 69.5,
+     "150-400": 28.6,
+     "400-1k": 1.8,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.068,
+    "third_octave_dist_to_real_db": 11.1
+   },
+   "v3": {
+    "full_rms_dbfs": -22.0,
+    "phone_rms_dbfs": -31.7,
+    "phone_continuity": 0.23,
+    "centroid_hz": 227,
+    "band_pct": {
+     "<150": 64.5,
+     "150-400": 27.0,
+     "400-1k": 6.1,
+     "1-2.5k": 1.7,
+     ">2.5k": 0.7
+    },
+    "firing_cv": 0.14,
+    "third_octave_dist_to_real_db": 5.3
+   }
+  },
+  "a86_kaiju": {
+   "v0.1.66": {
+    "full_rms_dbfs": -17.3,
+    "phone_rms_dbfs": -37.4,
+    "phone_continuity": 0.16,
+    "centroid_hz": 77,
+    "band_pct": {
+     "<150": 96.4,
+     "150-400": 3.5,
+     "400-1k": 0.1,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.136,
+    "third_octave_dist_to_real_db": 18.0
+   },
+   "part1": {
+    "full_rms_dbfs": -17.1,
+    "phone_rms_dbfs": -30.9,
+    "phone_continuity": 0.25,
+    "centroid_hz": 120,
+    "band_pct": {
+     "<150": 76.0,
+     "150-400": 22.9,
+     "400-1k": 1.1,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.136,
+    "third_octave_dist_to_real_db": 12.9
+   },
+   "v3": {
+    "full_rms_dbfs": -17.3,
+    "phone_rms_dbfs": -24.6,
+    "phone_continuity": 0.41,
+    "centroid_hz": 292,
+    "band_pct": {
+     "<150": 60.1,
+     "150-400": 17.1,
+     "400-1k": 17.4,
+     "1-2.5k": 5.1,
+     ">2.5k": 0.4
+    },
+    "firing_cv": 0.166,
+    "third_octave_dist_to_real_db": 5.5
+   }
+  },
+  "blue": {
+   "v0.1.66": {
+    "full_rms_dbfs": -18.8,
+    "phone_rms_dbfs": -38.1,
+    "phone_continuity": 0.16,
+    "centroid_hz": 78,
+    "band_pct": {
+     "<150": 92.8,
+     "150-400": 7.1,
+     "400-1k": 0.1,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.11,
+    "third_octave_dist_to_real_db": 17.1
+   },
+   "part1": {
+    "full_rms_dbfs": -18.4,
+    "phone_rms_dbfs": -32.3,
+    "phone_continuity": 0.24,
+    "centroid_hz": 116,
+    "band_pct": {
+     "<150": 66.2,
+     "150-400": 32.7,
+     "400-1k": 1.1,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.065,
+    "third_octave_dist_to_real_db": 10.9
+   },
+   "v3": {
+    "full_rms_dbfs": -19.1,
+    "phone_rms_dbfs": -25.7,
+    "phone_continuity": 0.38,
+    "centroid_hz": 328,
+    "band_pct": {
+     "<150": 47.3,
+     "150-400": 24.4,
+     "400-1k": 22.2,
+     "1-2.5k": 5.3,
+     ">2.5k": 0.7
+    },
+    "firing_cv": 0.116,
+    "third_octave_dist_to_real_db": 4.4
+   }
+  },
+  "red": {
+   "v0.1.66": {
+    "full_rms_dbfs": -21.8,
+    "phone_rms_dbfs": -37.9,
+    "phone_continuity": 0.09,
+    "centroid_hz": 103,
+    "band_pct": {
+     "<150": 85.0,
+     "150-400": 14.5,
+     "400-1k": 0.4,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.18,
+    "third_octave_dist_to_real_db": 14.3
+   },
+   "part1": {
+    "full_rms_dbfs": -18.7,
+    "phone_rms_dbfs": -29.3,
+    "phone_continuity": 0.28,
+    "centroid_hz": 160,
+    "band_pct": {
+     "<150": 47.0,
+     "150-400": 50.8,
+     "400-1k": 2.0,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.087,
+    "third_octave_dist_to_real_db": 9.6
+   },
+   "v3": {
+    "full_rms_dbfs": -22.0,
+    "phone_rms_dbfs": -29.7,
+    "phone_continuity": 0.25,
+    "centroid_hz": 284,
+    "band_pct": {
+     "<150": 38.1,
+     "150-400": 45.9,
+     "400-1k": 13.1,
+     "1-2.5k": 2.4,
+     ">2.5k": 0.5
+    },
+    "firing_cv": 0.216,
+    "third_octave_dist_to_real_db": 4.3
+   }
+  },
+  "white": {
+   "v0.1.66": {
+    "full_rms_dbfs": -23.9,
+    "phone_rms_dbfs": -41.4,
+    "phone_continuity": 0.06,
+    "centroid_hz": 85,
+    "band_pct": {
+     "<150": 93.7,
+     "150-400": 6.1,
+     "400-1k": 0.2,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.131,
+    "third_octave_dist_to_real_db": 13.8
+   },
+   "part1": {
+    "full_rms_dbfs": -19.8,
+    "phone_rms_dbfs": -33.0,
+    "phone_continuity": 0.24,
+    "centroid_hz": 111,
+    "band_pct": {
+     "<150": 74.4,
+     "150-400": 24.2,
+     "400-1k": 1.3,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.081,
+    "third_octave_dist_to_real_db": 9.5
+   },
+   "v3": {
+    "full_rms_dbfs": -23.9,
+    "phone_rms_dbfs": -32.8,
+    "phone_continuity": 0.24,
+    "centroid_hz": 257,
+    "band_pct": {
+     "<150": 59.9,
+     "150-400": 27.9,
+     "400-1k": 8.9,
+     "1-2.5k": 2.3,
+     ">2.5k": 0.9
+    },
+    "firing_cv": 0.149,
+    "third_octave_dist_to_real_db": 3.6
+   }
+  },
+  "e30": {
+   "v0.1.66": {
+    "full_rms_dbfs": -20.5,
+    "phone_rms_dbfs": -38.4,
+    "phone_continuity": 0.17,
+    "centroid_hz": 93,
+    "band_pct": {
+     "<150": 95.5,
+     "150-400": 4.3,
+     "400-1k": 0.2,
+     "1-2.5k": 0.0,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.045,
+    "third_octave_dist_to_real_db": 15.5
+   },
+   "part1": {
+    "full_rms_dbfs": -18.3,
+    "phone_rms_dbfs": -29.9,
+    "phone_continuity": 0.44,
+    "centroid_hz": 147,
+    "band_pct": {
+     "<150": 58.1,
+     "150-400": 38.5,
+     "400-1k": 3.3,
+     "1-2.5k": 0.1,
+     ">2.5k": 0.0
+    },
+    "firing_cv": 0.042,
+    "third_octave_dist_to_real_db": 11.7
+   },
+   "v3": {
+    "full_rms_dbfs": -20.9,
+    "phone_rms_dbfs": -30.0,
+    "phone_continuity": 0.32,
+    "centroid_hz": 236,
+    "band_pct": {
+     "<150": 69.6,
+     "150-400": 17.4,
+     "400-1k": 10.0,
+     "1-2.5k": 2.5,
+     ">2.5k": 0.5
+    },
+    "firing_cv": 0.094,
+    "third_octave_dist_to_real_db": 5.3
+   }
+  }
+ },
+ "sources": [
+  {
+   "id": "ref00",
+   "title": "Open Corsa E model 2014 engine startup sound.ogg",
+   "url": "https://commons.wikimedia.org/wiki/File:Open_Corsa_E_model_2014_engine_startup_sound.ogg",
+   "license": "Public domain",
+   "used_for": "start-up: cranking rhythm, starter brightness, cranking-to-running level"
+  },
+  {
+   "id": "ref01",
+   "title": "Mazda 3 with modified exhaust - engine and exhaust sound (YouTube g E1tlU8UpQ).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_3_with_modified_exhaust_-_engine_and_exhaust_sound_(YouTube_g_E1tlU8UpQ).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  },
+  {
+   "id": "ref02",
+   "title": "Mazda Mazda3 - engine and exhaust sound (YouTube UqHNv5Th0Do).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_Mazda3_-_engine_and_exhaust_sound_(YouTube_UqHNv5Th0Do).opus",
+   "license": "CC BY 3.0",
+   "used_for": "idle target (stock I4), idle metrics"
+  },
+  {
+   "id": "ref03",
+   "title": "Subaru BRZ - engine and exhaust sound (YouTube YtkrB7Hcv7A).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_(YouTube_YtkrB7Hcv7A).opus",
+   "license": "CC BY 3.0",
+   "used_for": "idle target (boxer-4), idle metrics, 1500 rpm fast idle; start-up (cold start)"
+  },
+  {
+   "id": "ref04",
+   "title": "Toyota GR86 with modified exhaust - engine and exhaust sound (YouTube ha-izf KFrg).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Toyota_GR86_with_modified_exhaust_-_engine_and_exhaust_sound_(YouTube_ha-izf_KFrg).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  },
+  {
+   "id": "ref05",
+   "title": "Honda Civic Type R (FL5) - engine and exhaust sound (YouTube EVKAlCyqUkU).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_(FL5)_-_engine_and_exhaust_sound_(YouTube_EVKAlCyqUkU).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  },
+  {
+   "id": "ref06",
+   "title": "Honda Civic Type R FL5 with Tomei exhaust - engine and exhaust sound (YouTube c Hkf8Z6LYM).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_FL5_with_Tomei_exhaust_-_engine_and_exhaust_sound_(YouTube_c_Hkf8Z6LYM).opus",
+   "license": "CC BY 3.0",
+   "used_for": "idle metrics (sport exhaust); start-up"
+  },
+  {
+   "id": "ref07",
+   "title": "Mazda RX-7 - engine and exhaust sound (YouTube 4z0y1H2REvE).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_RX-7_-_engine_and_exhaust_sound_(YouTube_4z0y1H2REvE).opus",
+   "license": "CC BY 3.0",
+   "used_for": "idle target (rotary), idle metrics"
+  },
+  {
+   "id": "ref08",
+   "title": "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  },
+  {
+   "id": "ref09",
+   "title": "Honda S2000 - engine and exhaust sound (YouTube aTd8viYxxnU).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_S2000_-_engine_and_exhaust_sound_(YouTube_aTd8viYxxnU).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  },
+  {
+   "id": "ref10",
+   "title": "Cadillac CTS-V - engine and exhaust sound (YouTube Hy 3QD QdCg).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Cadillac_CTS-V_-_engine_and_exhaust_sound_(YouTube_Hy_3QD_QdCg).opus",
+   "license": "CC BY 3.0",
+   "used_for": "V8 idle metrics, cross-plane burble ratio (warm and cold idle)"
+  },
+  {
+   "id": "ref11",
+   "title": "BMW E46 - engine and exhaust sound (YouTube lIaGAT4slbs).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:BMW_E46_-_engine_and_exhaust_sound_(YouTube_lIaGAT4slbs).opus",
+   "license": "CC BY 3.0",
+   "used_for": "downloaded and screened only; not used for any reported number"
+  }
+ ],
+ "sources_note": "Wikimedia Commons recordings, downloaded and analysed locally as measuring sticks only (A86_WORKSHOP_MASTER section 3). No recording, excerpt or derived audio is committed or shipped; the game sound is 100 % generated in real time.",
+ "startup": {
+  "method": "Cranking window of each clip / tap demo (synth: 0.55-1.10 s of *_13_startup_tap). Envelope period = autocorrelation peak of the 10 ms RMS envelope (autocorr = its height: 1 = perfectly regular); centroid of the Welch spectrum. Level gap = settled running RMS minus cranking RMS; the real clips come from different microphone positions, so their gaps are only indicative.",
+  "real": {
+   "ref00 Opel Corsa E": {
+    "crank_envelope_period_ms": 50,
+    "autocorr": 0.33,
+    "crank_centroid_hz": 297,
+    "cranking_s": [
+     1.8,
+     2.35
+    ],
+    "running_minus_cranking_db": "about 7"
+   },
+   "ref03 Subaru BRZ cold start": {
+    "crank_envelope_period_ms": 210,
+    "autocorr": 0.35,
+    "crank_centroid_hz": 2753,
+    "cranking_s": [
+     14.25,
+     15.0
+    ],
+    "running_minus_cranking_db": "about 9 (13.5 at the catch)"
+   },
+   "ref06 Civic Type R FL5 Tomei": {
+    "crank_envelope_period_ms": 50,
+    "autocorr": 0.43,
+    "crank_centroid_hz": 1371,
+    "cranking_s": [
+     0.0,
+     0.95
+    ],
+    "running_minus_cranking_db": "about 26"
+   }
+  },
+  "synth_v2": {
+   "a86_kitsune": {
+    "crank_envelope_period_ms": 160,
+    "autocorr": 0.57,
+    "crank_centroid_hz": 1388
+   },
+   "a86_kaiju": {
+    "crank_envelope_period_ms": 80,
+    "autocorr": 0.58,
+    "crank_centroid_hz": 1137
+   },
+   "blue": {
+    "crank_envelope_period_ms": 80,
+    "autocorr": 0.54,
+    "crank_centroid_hz": 1204
+   },
+   "white": {
+    "crank_envelope_period_ms": 160,
+    "autocorr": 0.52,
+    "crank_centroid_hz": 1516
+   },
+   "red": {
+    "crank_envelope_period_ms": 160,
+    "autocorr": 0.47,
+    "crank_centroid_hz": 1526
+   },
+   "e30": {
+    "crank_envelope_period_ms": 110,
+    "autocorr": 0.58,
+    "crank_centroid_hz": 1216
+   }
+  },
+  "synth_v2_running_minus_cranking_db": {
+   "a86_kitsune": 13.6,
+   "a86_kaiju": 17.2,
+   "blue": 15.4,
+   "white": 12.8,
+   "red": 13.8,
+   "e30": 15.3,
+   "_source": "engine_start_test output, full run_godot_checks.sh run of this checkpoint"
+  },
+  "rev_flare_with_throttle_released": "none: catch max = idle for every car (engine_start_test)",
+  "known_difference": "The synth cranking rhythm is more regular (autocorr 0.47-0.58) than in the real clips (0.33-0.43)."
+ },
+ "v8_burble": {
+  "method": "between-firing / firing harmonic power ratio, 150-600 Hz (engine_audio_test)",
+  "real_cts_v_warm_idle": 0.58,
+  "real_cts_v_cold_fast_idle": 7.65,
+  "synth_ryu32_v8": 0.63,
+  "synth_even_bank_control": 0.24,
+  "test_floor": 0.45
+ },
+ "builds": {
+  "_source": "engine_build_test output (same full run)",
+  "exhaust_idle_db_sport_straight": {
+   "a86_kitsune": [
+    2.3,
+    8.1
+   ],
+   "blue": [
+    3.3,
+    9.1
+   ],
+   "e30": [
+    2.2,
+    8.9
+   ]
+  },
+  "exhaust_2500rpm_db_sport_straight": {
+   "a86_kitsune": [
+    2.1,
+    4.0
+   ],
+   "blue": [
+    2.1,
+    4.1
+   ],
+   "e30": [
+    1.6,
+    2.9
+   ]
+  },
+  "share_1_4khz_stock_straight": {
+   "a86_kitsune": [
+    0.09,
+    0.131
+   ],
+   "blue": [
+    0.161,
+    0.21
+   ],
+   "e30": [
+    0.06,
+    0.1
+   ]
+  },
+  "liftoff_pops_stock_straight": {
+   "a86_kitsune": [
+    67,
+    155
+   ],
+   "blue": [
+    44,
+    150
+   ],
+   "e30": [
+    55,
+    157
+   ]
+  },
+  "race_cam_idle_rpm": {
+   "a86_kitsune": [
+    1000,
+    1250
+   ],
+   "blue": [
+    760,
+    1010
+   ],
+   "e30": [
+    850,
+    1100
+   ]
+  },
+  "race_cam_firing_cv": {
+   "a86_kitsune": [
+    0.144,
+    0.318
+   ],
+   "blue": [
+    0.128,
+    0.215
+   ],
+   "e30": [
+    0.131,
+    0.256
+   ]
+  },
+  "itb_induction_ratio": {
+   "a86_kitsune": 2.36,
+   "blue": 2.38,
+   "e30": 2.36
+  }
+ },
+ "cpu": {
+  "method": "desktop Linux, GDScript, Godot 4.7.2 headless; microseconds per 368-frame block (16.7 ms of audio), best of 7 runs; v0.1.66 synth vs this checkpoint. NOT a phone measurement.",
+  "a86_kitsune": {
+   "idle": [
+    1077,
+    1432
+   ],
+   "2500rpm_load0.6": [
+    932,
+    1443
+   ],
+   "5500rpm_full": [
+    915,
+    1047
+   ]
+  },
+  "blue": {
+   "idle": [
+    922,
+    1269
+   ],
+   "5000rpm_full": [
+    938,
+    1008
+   ]
+  }
+ }
+}
