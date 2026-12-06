@@ -1,0 +1,66 @@
+# Isolated release A/B with Godot's ANGLE/D3D11 Compatibility driver.
+$ErrorActionPreference = 'Stop'
+$work = Join-Path $env:RUNNER_TEMP 'tatra-windows'
+$env:TATRA_EVIDENCE = Join-Path $env:RUNNER_TEMP 'tatra-evidence'
+New-Item -ItemType Directory $work,$env:TATRA_EVIDENCE | Out-Null
+function Download($url, $name, $sha) {
+    $file = Join-Path $work $name
+    curl.exe -fsSL --retry 3 $url -o $file
+    if ($LASTEXITCODE -ne 0 -or (Get-FileHash $file).Hash -ne $sha) { throw "Download failed: $name" }
+    return $file
+}
+$url = 'https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable'
+$editor = Download "${url}_win64.exe.zip" 'editor.zip' '731980f9608d61333e5baf54a2ef17210acc7a538446c0cb9969f002aca1e953'
+Expand-Archive $editor "$work/engine"
+$godot = (Get-ChildItem "$work/engine/*console.exe").FullName
+$tpz = Download "${url}_export_templates.tpz" 'templates.tpz' 'f298490b8d44d934be425a5a65a51bf15f422428b229a06a6e11d9ffea248011'
+$templates = "$env:APPDATA/Godot/export_templates/4.7.2.stable"
+7z e $tpz 'templates/windows_*x86_64*.exe' "-o$templates" -y | Out-Null
+if ($LASTEXITCODE -ne 0) { throw 'Template extraction failed' }
+$failures = @()
+foreach ($lane in 'original', 'native') {
+    $project = "$work/$lane"
+    $bin = "$work/bin-$lane"
+    New-Item -ItemType Directory $bin | Out-Null
+    $stage = @()
+    if ($lane -eq 'original') { $stage += '--original-only' }
+    python labs/tatra_terrain3d/stage.py $project @stage
+    if ($LASTEXITCODE -ne 0) { throw 'Staging failed' }
+    & $godot --headless --path $project --editor --import | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Import failed' }
+    & $godot --headless --path $project --export-release 'Windows x86_64' "$bin/tatra.exe" | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Export failed' }
+    # --script requires the tools binary. The rendered pair below uses the exports.
+    $smokeLog = "$env:TATRA_EVIDENCE/$lane-selector.log"
+    & $godot --headless --audio-driver Dummy --path $project --log-file $smokeLog --script res://lab/tests/selector.gd | Out-Null
+    if ($LASTEXITCODE -ne 0 -or !(Select-String -Quiet -Path $smokeLog -Pattern 'PASS: selector')) {
+        $failures += "$lane headless selector failed"
+    }
+    if (Test-Path $smokeLog) { Get-Content $smokeLog | Select-Object -Last 8 }
+    $mode = if ($lane -eq 'original') { '--original' } else { '--terrain3d' }
+    $log = "$env:TATRA_EVIDENCE/$lane.log"
+    $app = Start-Process "$bin/tatra.exe" -WorkingDirectory $bin -ArgumentList "--verbose --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3_angle --resolution 640x360 --log-file `"$log`" -- $mode --benchmark" -PassThru
+    $deadline = (Get-Date).AddMinutes(4)
+    $peak = 0L
+    while (!$app.WaitForExit(500) -and (Get-Date) -lt $deadline) {
+        $app.Refresh()
+        if (!$app.HasExited) { $peak = [Math]::Max($peak, $app.PeakWorkingSet64) }
+        if ($app.MainWindowTitle -like '*Unable to initialize*') { break }
+    }
+    if (!$app.HasExited) {
+        $failures += "$lane stopped without a result (window: $($app.MainWindowTitle))"
+        $app.Kill()
+        $app.WaitForExit()
+    }
+    if (Test-Path $log) { Get-Content $log | Select-Object -Last 30 }
+    if ($app.ExitCode -ne 0 -or !(Test-Path "$env:TATRA_EVIDENCE/$lane.json")) {
+        $failures += "$lane rendered benchmark failed"
+    } else {
+        Write-Output "$lane sampled peak working set bytes = $peak"
+        Get-Content "$env:TATRA_EVIDENCE/$lane.json" -Raw
+    }
+}
+if ($failures.Count) { throw ($failures -join ", ") }
+$a = Get-Content "$env:TATRA_EVIDENCE/original.json" -Raw | ConvertFrom-Json
+$b = Get-Content "$env:TATRA_EVIDENCE/native.json" -Raw | ConvertFrom-Json
+if ($a.poses_sha256 -ne $b.poses_sha256 -or $a.camera_transform -ne $b.camera_transform) { throw 'A/B route traces diverged' }

@@ -1,0 +1,119 @@
+{
+  "original": {
+    "browser": "156.0.8078.79",
+    "driver_args": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "build_config": "Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.",
+    "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "page_errors": [
+      "Cannot read properties of null (reading 'currentTime')"
+    ],
+    "failed_requests": [],
+    "metrics": {
+      "arch": "wasm32",
+      "camera": 1,
+      "camera_transform": "[X: (-0.996564, 0.0, 0.082831), Y: (0.015533, 0.98226, 0.186879), Z: (-0.081361, 0.187523, -0.978885), O: (-27.05853, 87.7214, -268.6727)]",
+      "car": "red",
+      "conversion_ms": 0.0,
+      "draw_calls_p50": 309,
+      "engine": "4.7.2-stable (official)",
+      "failures": [],
+      "fixture_sha256": "e16ca20b56cf64af2760bd0b290aaa81117cbb30bb943f1dab771632ef0a0537",
+      "fps": 3.02430787454163,
+      "geometry": {
+        "expected_vertices": 23829,
+        "max_grade_pct": 6.43777641641007,
+        "max_ground_above_road_m": 0.0,
+        "ray_error_m": 0.0,
+        "route_hits": 0,
+        "route_samples": 816,
+        "vertex_error_m": 0.0,
+        "vertices": 0
+      },
+      "gpu": "WebKit WebGL",
+      "load_ms": 7758.6,
+      "method": "gl_compatibility",
+      "moved_m": 32.2955627441406,
+      "msaa": 0,
+      "os": "Web",
+      "p50_ms": 309.2,
+      "p95_ms": 427.5,
+      "peak_car_road_gap_m": 0.0,
+      "poses_sha256": "e9d646a29722420ddc3e94ef49f714e3d56897f281da607c027df14c5b566e2d",
+      "primitives_p50": 260289,
+      "quality": 0,
+      "samples": 120,
+      "scale": 1.0,
+      "time": 1,
+      "variant": "original",
+      "viewport": [
+        640,
+        360
+      ],
+      "warmup": 30
+    }
+  },
+  "native": {
+    "browser": "156.0.8078.79",
+    "driver_args": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader"
+    ],
+    "build_config": "Build configuration: Emscripten 4.0.20, single-threaded, GDExtension support.",
+    "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "page_errors": [
+      "Cannot read properties of null (reading 'currentTime')"
+    ],
+    "failed_requests": [],
+    "metrics": {
+      "arch": "wasm32",
+      "camera": 1,
+      "camera_transform": "[X: (-0.996564, 0.0, 0.082831), Y: (0.015533, 0.98226, 0.186879), Z: (-0.081361, 0.187523, -0.978885), O: (-27.05853, 87.7214, -268.6727)]",
+      "car": "red",
+      "conversion_ms": 1355.7,
+      "draw_calls_p50": 359,
+      "engine": "4.7.2-stable (official)",
+      "failures": [],
+      "fixture_sha256": "e16ca20b56cf64af2760bd0b290aaa81117cbb30bb943f1dab771632ef0a0537",
+      "fps": 1.69582065000806,
+      "geometry": {
+        "expected_vertices": 23829,
+        "max_grade_pct": 6.43777641641007,
+        "max_ground_above_road_m": 0.0,
+        "padded_hole": true,
+        "ray_error_m": 0.105932388406089,
+        "regions": 36,
+        "route_hits": 816,
+        "route_samples": 816,
+        "vertex_error_m": 0.0,
+        "vertices": 23829
+      },
+      "gpu": "WebKit WebGL",
+      "load_ms": 9342.3,
+      "method": "gl_compatibility",
+      "moved_m": 32.2955627441406,
+      "msaa": 0,
+      "os": "Web",
+      "p50_ms": 586.8,
+      "p95_ms": 664.4,
+      "peak_car_road_gap_m": 0.0,
+      "portal_open_restore": true,
+      "poses_sha256": "e9d646a29722420ddc3e94ef49f714e3d56897f281da607c027df14c5b566e2d",
+      "primitives_p50": 255001,
+      "quality": 0,
+      "samples": 120,
+      "scale": 1.0,
+      "time": 1,
+      "variant": "native",
+      "viewport": [
+        640,
+        360
+      ],
+      "warmup": 30
+    }
+  }
+}
