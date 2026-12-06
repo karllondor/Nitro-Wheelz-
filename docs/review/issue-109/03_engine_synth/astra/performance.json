@@ -1,0 +1,238 @@
+{
+  "android_device": "NOT RUN",
+  "architecture": "x86_64",
+  "audio_driver": "Dummy",
+  "block_frames": 368,
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "device_mix_hz": 44100.0,
+  "godot": "4.7.2-stable (official)",
+  "live": {
+    "astra/a86_kaiju": {
+      "consumed_frames": 110592,
+      "duration_s": 5.002667,
+      "frame": {
+        "avg_ms": 16.6660874644915,
+        "frames": 301,
+        "max_ms": 25.594,
+        "max_ms_window": 25.5939998626709,
+        "p95_ms": 16.7740001678467,
+        "slow": 1,
+        "very_slow": 0
+      },
+      "positive_control_skipped_mixes": 82,
+      "positive_control_stall_s": 0.615358,
+      "process_fps": 60.3677998155784,
+      "refills_over_budget": 42,
+      "ring_frames": 8191,
+      "skipped_mixes": 0,
+      "synth": {
+        "avg_block_frames": 368.0,
+        "avg_block_ms": 1.30142083615065,
+        "blocks": 311,
+        "core_share_pct": 7.68892794107367,
+        "max_block_ms": 4.424,
+        "ms_per_audio_second": 76.8892794107367,
+        "p95_block_ms": 1.72200000286102
+      },
+      "target_fill_frames": 4095
+    },
+    "astra/a86_kitsune": {
+      "consumed_frames": 108544,
+      "duration_s": 5.001576,
+      "frame": {
+        "avg_ms": 16.6663125594457,
+        "frames": 301,
+        "max_ms": 18.296,
+        "max_ms_window": 18.2959995269775,
+        "p95_ms": 16.7530002593994,
+        "slow": 0,
+        "very_slow": 0
+      },
+      "positive_control_skipped_mixes": 81,
+      "positive_control_stall_s": 0.616438,
+      "process_fps": 60.380967918912,
+      "refills_over_budget": 33,
+      "ring_frames": 8191,
+      "skipped_mixes": 0,
+      "synth": {
+        "avg_block_frames": 368.0,
+        "avg_block_ms": 1.11266250088811,
+        "blocks": 306,
+        "core_share_pct": 6.81727381713555,
+        "max_block_ms": 2.83,
+        "ms_per_audio_second": 68.1727381713555,
+        "p95_block_ms": 1.37699997425079
+      },
+      "target_fill_frames": 4095
+    },
+    "baseline/a86_kaiju": {
+      "consumed_frames": 108912,
+      "duration_s": 5.006102,
+      "frame": {
+        "avg_ms": 16.6660125176112,
+        "frames": 301,
+        "max_ms": 29.448,
+        "max_ms_window": 24.0839996337891,
+        "p95_ms": 16.8519992828369,
+        "slow": 1,
+        "very_slow": 0
+      },
+      "positive_control_skipped_mixes": 66,
+      "positive_control_stall_s": 0.616288,
+      "process_fps": 60.3263776886688,
+      "refills_over_budget": 22,
+      "ring_frames": 8191,
+      "skipped_mixes": 0,
+      "synth": {
+        "avg_block_frames": 368.0,
+        "avg_block_ms": 0.99757500042518,
+        "blocks": 312,
+        "core_share_pct": 6.30889723557692,
+        "max_block_ms": 4.249,
+        "ms_per_audio_second": 63.0889723557692,
+        "p95_block_ms": 1.29999995231628
+      },
+      "target_fill_frames": 6142
+    },
+    "baseline/a86_kitsune": {
+      "consumed_frames": 110592,
+      "duration_s": 5.003754,
+      "frame": {
+        "avg_ms": 16.6656124869982,
+        "frames": 301,
+        "max_ms": 19.38,
+        "max_ms_window": 18.7840003967285,
+        "p95_ms": 16.7490005493164,
+        "slow": 0,
+        "very_slow": 0
+      },
+      "positive_control_skipped_mixes": 66,
+      "positive_control_stall_s": 0.61652,
+      "process_fps": 60.5545356546305,
+      "refills_over_budget": 16,
+      "ring_frames": 8191,
+      "skipped_mixes": 0,
+      "synth": {
+        "avg_block_frames": 368.0,
+        "avg_block_ms": 0.919374999900659,
+        "blocks": 311,
+        "core_share_pct": 5.95406643191668,
+        "max_block_ms": 8.969,
+        "ms_per_audio_second": 59.5406643191668,
+        "p95_block_ms": 1.20299994945526
+      },
+      "target_fill_frames": 4095
+    }
+  },
+  "max_fps": 60,
+  "method": "Isolated DriveAudio, wall-clock, no 3D scene. Live trace holds throttle through start then ramps road speed to 120 km/h with 24 deg slip; queue counters begin at activation. Offline cost uses 30 warmup blocks then three 120-block trials per point.",
+  "offline": {
+    "astra/a86_kaiju": {
+      "high": {
+        "block_max_ms": 4.276,
+        "block_p95_ms": 1.013,
+        "load": 0.85,
+        "rpm": 6660.0,
+        "trials_ms_per_audio_s": [
+          46.2890217391304,
+          45.3857506793478,
+          48.8700101902174
+        ]
+      },
+      "idle": {
+        "block_max_ms": 2.835,
+        "block_p95_ms": 1.444,
+        "load": 0.0,
+        "rpm": 900.0,
+        "trials_ms_per_audio_s": [
+          51.9623029891304,
+          70.206980298913,
+          58.7600543478261
+        ]
+      }
+    },
+    "astra/a86_kitsune": {
+      "high": {
+        "block_max_ms": 1.837,
+        "block_p95_ms": 0.85,
+        "load": 0.85,
+        "rpm": 7650.0,
+        "trials_ms_per_audio_s": [
+          43.0644089673913,
+          43.1358118206522,
+          41.381199048913
+        ]
+      },
+      "idle": {
+        "block_max_ms": 1.355,
+        "block_p95_ms": 0.943,
+        "load": 0.0,
+        "rpm": 1000.0,
+        "trials_ms_per_audio_s": [
+          48.7391881793478,
+          48.9918444293478,
+          48.1025543478261
+        ]
+      }
+    },
+    "baseline/a86_kaiju": {
+      "high": {
+        "block_max_ms": 2.754,
+        "block_p95_ms": 0.804,
+        "load": 0.85,
+        "rpm": 6660.0,
+        "trials_ms_per_audio_s": [
+          43.6441202445652,
+          39.112785326087,
+          38.6319395380435
+        ]
+      },
+      "idle": {
+        "block_max_ms": 1.452,
+        "block_p95_ms": 1.048,
+        "load": 0.0,
+        "rpm": 900.0,
+        "trials_ms_per_audio_s": [
+          53.2755163043478,
+          44.5668648097826,
+          45.1445788043478
+        ]
+      }
+    },
+    "baseline/a86_kitsune": {
+      "high": {
+        "block_max_ms": 2.751,
+        "block_p95_ms": 0.737,
+        "load": 0.85,
+        "rpm": 7650.0,
+        "trials_ms_per_audio_s": [
+          41.6603192934783,
+          39.6605400815217,
+          39.4043885869565
+        ]
+      },
+      "idle": {
+        "block_max_ms": 1.312,
+        "block_p95_ms": 0.879,
+        "load": 0.0,
+        "rpm": 1000.0,
+        "trials_ms_per_audio_s": [
+          45.5255604619565,
+          45.1056317934783,
+          47.7285631793478
+        ]
+      }
+    }
+  },
+  "platform": "Linux",
+  "script_sha256": {
+    "res://scripts/audio/astra_blowdown.gd": "b7cc34e8a890aecc9e09849f4193a7675f6070bfd74b6d20c90c7215aa64049b",
+    "res://scripts/audio/astra_engine_synth.gd": "960ef209a032069970762430dc7a25b6bbf602dfba700e259d089def2782108d",
+    "res://scripts/audio/astra_starter.gd": "029033e3eb9712c4adb7c0ea5d71845fcd3bf8240dfded4a8d1eccdb389a54ec",
+    "res://scripts/audio/drive_audio.gd": "569140fdfa8734f69ce6af9719d5a3b5ace50c2305d30e5295054838361ff0be",
+    "res://scripts/audio/engine_synth.gd": "ad7d4c2d2154c4503bd1067c3c713a1ac71fe444c21224b63ec118235491d27a",
+    "res://tests/astra_audio_perf.gd": "15a3cb06f5e8aa12a141ac765e02c66391dcc505d73011b114913bff0f90c9fb"
+  },
+  "synth_hz": 22050.0,
+  "version": "13"
+}

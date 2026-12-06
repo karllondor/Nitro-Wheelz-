@@ -1,3 +1,7 @@
+## Issue 109 · Astra comparative audio prototype
+
+The isolated experiment compares the same KITSUNE and KAIJU control traces against the frozen v6 checkpoint. [Task handoff](docs/dev/handoffs/issue-109-20261206-astra-synth.md) · [Listen on a phone](docs/review/issue-109/03_engine_synth/astra/LISTEN.md)
+
 # v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
 
 Two A86 cars with the audit fixes: HQ garage bodies, glass v3 and multiplayer reverse lamps. The engine sound is unchanged; Engine Synth 2.0 is the next checkpoint. [Handoff, tests and version notes](docs/dev/handoffs/issue-109-20261205-claude-v0167-apk.md) · [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)

@@ -1,3 +1,7 @@
+## Issue 109 · Astra audio experiment
+
+The Linux headless checks cover the original golden fingerprints, both startup paths, pulse overlap and fractional valve timing, V8 bank order, all catalog entries, and reproducibility across three seeds. Physical Android playback, CPU cost and underruns are **NOT RUN**. [Checks](review/issue-109/03_engine_synth/astra/checks.json) · [Desktop timing](review/issue-109/03_engine_synth/astra/performance.json)
+
 ## v0.1.67 · A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 The headless Godot tests on Linux pass: `a86_cars_test` (fresh and MEDIUM profiles), the new `a86_drive_test` (real race scene and garage return) and `net_remote_view_test` (signed remote speed). The full `run_godot_checks.sh` runs in CI on the PR head. Garage memory and the loaded body were measured with desktop software GL only. The physical Android phone, phone memory and frame time, and Web device remain NOT RUN. [Handoff](dev/handoffs/issue-109-20261205-claude-v0167-apk.md)

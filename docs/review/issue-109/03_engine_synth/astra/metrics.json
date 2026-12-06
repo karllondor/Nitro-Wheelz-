@@ -1,0 +1,2081 @@
+{
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "script_sha256": "3cb19490ecbf92e7497e2076bba89bc47a89d6264e174dd6e34d176bdd7964ce"
+  },
+  "method": {
+    "level": "Raw full trace RMS over both stereo channels, dBFS. Pressure metrics use stereo mean.",
+    "r_cycle": "Idle 1\u20136 s. Causal 2nd-order Butterworth bandpass 25\u20132000 Hz, resample_poly to 8 kHz. Peak Pearson correlation at lags within 10% of a 720-degree engine cycle.",
+    "firing_lock": "Idle 1\u20136 s. 2nd-order 150\u2013400 Hz Butterworth bandpass, Hilbert amplitude. Welch Hann 1 s, 50% overlap, fraction of 2\u2013200 Hz modulation power within \u00b15% of firing rate or its second harmonic. Nominal profile idle RPM.",
+    "high": "Last second of the high plateau, Hann 0.20 s/0.10 s hop. Power in \u00b1(6 Hz + 2% of harmonic frequency) of firing harmonics 1..10, divided by power in [0.5,10.5] f0. Pinned plateau RPM. No pooling with sweeps or interpretation as a quality score.",
+    "start": "Tap at 0.50 s. CRANK 0.55\u20131.08 s, CATCH 1.12\u20131.45 s, RUN 2.0\u20132.6 s. Ungated K-level on mono. Tonal share sums power in 700\u20135000 Hz bins at least 10 dB over \u00b1250 Hz frequency median, 40 ms Hann frames and 20 ms hop; divided by total band power.",
+    "comparability": "New renders and an independent implementation of the definitions in v4/v5/v6. Exact earlier unpublished estimator settings and seeds may differ. The original JSON and its references are historical controls.",
+    "phone_delta_db": 5e-06,
+    "source_stage": "Compare raw/source against raw/baseline for the excitation-only intervention. The candidate also changes startup and band-limits the turbo. source_vs_final_wav records actual agreement by scenario and seed count."
+  },
+  "paired_full_trace_rms_delta_db": {
+    "candidate/a86_kaiju/idle.wav": {
+      "n": 3,
+      "median": -2.572251,
+      "min": -2.732104,
+      "max": -2.523219
+    },
+    "candidate/a86_kaiju/lift_shift.wav": {
+      "n": 3,
+      "median": -0.184549,
+      "min": -0.272196,
+      "max": -0.180708
+    },
+    "candidate/a86_kaiju/rpm1200.wav": {
+      "n": 3,
+      "median": -0.190114,
+      "min": -0.261768,
+      "max": -0.096526
+    },
+    "candidate/a86_kaiju/rpm1800.wav": {
+      "n": 3,
+      "median": 0.202797,
+      "min": 0.164271,
+      "max": 0.236939
+    },
+    "candidate/a86_kaiju/rpm2500.wav": {
+      "n": 3,
+      "median": -0.313282,
+      "min": -0.317365,
+      "max": -0.286141
+    },
+    "candidate/a86_kaiju/start_held.wav": {
+      "n": 3,
+      "median": -0.275166,
+      "min": -0.366104,
+      "max": -0.24983
+    },
+    "candidate/a86_kaiju/start_tap.wav": {
+      "n": 3,
+      "median": -3.243346,
+      "min": -3.299352,
+      "max": -2.796942
+    },
+    "candidate/a86_kaiju/sweep_high.wav": {
+      "n": 3,
+      "median": -0.109409,
+      "min": -0.146546,
+      "max": -0.098589
+    },
+    "candidate/a86_kitsune/idle.wav": {
+      "n": 3,
+      "median": -0.498417,
+      "min": -0.556054,
+      "max": -0.45541
+    },
+    "candidate/a86_kitsune/lift_shift.wav": {
+      "n": 3,
+      "median": -0.048702,
+      "min": -0.118834,
+      "max": -0.040254
+    },
+    "candidate/a86_kitsune/rpm1200.wav": {
+      "n": 3,
+      "median": 0.9408,
+      "min": 0.938001,
+      "max": 1.109936
+    },
+    "candidate/a86_kitsune/rpm1800.wav": {
+      "n": 3,
+      "median": 0.649212,
+      "min": 0.63755,
+      "max": 0.65254
+    },
+    "candidate/a86_kitsune/rpm2500.wav": {
+      "n": 3,
+      "median": -0.410435,
+      "min": -0.41901,
+      "max": -0.378203
+    },
+    "candidate/a86_kitsune/start_held.wav": {
+      "n": 3,
+      "median": 0.003206,
+      "min": -0.125007,
+      "max": 0.134341
+    },
+    "candidate/a86_kitsune/start_tap.wav": {
+      "n": 3,
+      "median": -0.873527,
+      "min": -2.010141,
+      "max": -0.449863
+    },
+    "candidate/a86_kitsune/sweep_high.wav": {
+      "n": 3,
+      "median": 0.048374,
+      "min": 0.045723,
+      "max": 0.082307
+    },
+    "source/a86_kaiju/idle.wav": {
+      "n": 3,
+      "median": -2.572251,
+      "min": -2.732104,
+      "max": -2.523219
+    },
+    "source/a86_kaiju/lift_shift.wav": {
+      "n": 3,
+      "median": -0.183745,
+      "min": -0.271376,
+      "max": -0.179909
+    },
+    "source/a86_kaiju/rpm1200.wav": {
+      "n": 3,
+      "median": -0.190114,
+      "min": -0.261768,
+      "max": -0.096526
+    },
+    "source/a86_kaiju/rpm1800.wav": {
+      "n": 3,
+      "median": 0.202797,
+      "min": 0.164271,
+      "max": 0.236939
+    },
+    "source/a86_kaiju/rpm2500.wav": {
+      "n": 3,
+      "median": -0.313282,
+      "min": -0.317365,
+      "max": -0.286141
+    },
+    "source/a86_kaiju/start_held.wav": {
+      "n": 3,
+      "median": -0.341376,
+      "min": -0.360091,
+      "max": -0.257458
+    },
+    "source/a86_kaiju/start_tap.wav": {
+      "n": 3,
+      "median": -2.536405,
+      "min": -2.782207,
+      "max": -2.236736
+    },
+    "source/a86_kaiju/sweep_high.wav": {
+      "n": 3,
+      "median": -0.108092,
+      "min": -0.145205,
+      "max": -0.097347
+    },
+    "source/a86_kitsune/idle.wav": {
+      "n": 3,
+      "median": -0.498417,
+      "min": -0.556054,
+      "max": -0.45541
+    },
+    "source/a86_kitsune/lift_shift.wav": {
+      "n": 3,
+      "median": -0.046892,
+      "min": -0.117038,
+      "max": -0.038444
+    },
+    "source/a86_kitsune/rpm1200.wav": {
+      "n": 3,
+      "median": 0.9408,
+      "min": 0.938001,
+      "max": 1.109936
+    },
+    "source/a86_kitsune/rpm1800.wav": {
+      "n": 3,
+      "median": 0.649212,
+      "min": 0.63755,
+      "max": 0.65254
+    },
+    "source/a86_kitsune/rpm2500.wav": {
+      "n": 3,
+      "median": -0.410435,
+      "min": -0.41901,
+      "max": -0.378203
+    },
+    "source/a86_kitsune/start_held.wav": {
+      "n": 3,
+      "median": -0.013505,
+      "min": -0.019115,
+      "max": 0.02181
+    },
+    "source/a86_kitsune/start_tap.wav": {
+      "n": 3,
+      "median": -0.560156,
+      "min": -0.566626,
+      "max": -0.481011
+    },
+    "source/a86_kitsune/sweep_high.wav": {
+      "n": 3,
+      "median": 0.050662,
+      "min": 0.048084,
+      "max": 0.084524
+    }
+  },
+  "source_vs_final_wav": {
+    "a86_kaiju/idle.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kaiju/lift_shift.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kaiju/rpm1200.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kaiju/rpm1800.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kaiju/rpm2500.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kaiju/start_held.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kaiju/start_tap.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kaiju/sweep_high.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kitsune/idle.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kitsune/lift_shift.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kitsune/rpm1200.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kitsune/rpm1800.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kitsune/rpm2500.wav": {
+      "identical": 3,
+      "tested": 3
+    },
+    "a86_kitsune/start_held.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kitsune/start_tap.wav": {
+      "identical": 0,
+      "tested": 3
+    },
+    "a86_kitsune/sweep_high.wav": {
+      "identical": 0,
+      "tested": 3
+    }
+  },
+  "tap_held_controls": {
+    "baseline/a86_kitsune/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.454072
+    },
+    "baseline/a86_kaiju/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.161131
+    },
+    "baseline/a86_kitsune/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.545769
+    },
+    "baseline/a86_kaiju/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.225638
+    },
+    "baseline/a86_kitsune/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.384895
+    },
+    "baseline/a86_kaiju/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.175973
+    },
+    "candidate/a86_kitsune/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.440958
+    },
+    "candidate/a86_kaiju/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.802393
+    },
+    "candidate/a86_kitsune/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.334179
+    },
+    "candidate/a86_kaiju/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.733094
+    },
+    "candidate/a86_kitsune/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.487816
+    },
+    "candidate/a86_kaiju/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.829058
+    },
+    "source/a86_kitsune/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.462985
+    },
+    "source/a86_kaiju/2106": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.783116
+    },
+    "source/a86_kitsune/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.494081
+    },
+    "source/a86_kaiju/4107": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.7025
+    },
+    "source/a86_kitsune/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -8.517591
+    },
+    "source/a86_kaiju/8128": {
+      "max_difference_before_run": 0.0,
+      "tap_minus_held_after_run_rms_dbfs": -9.862471
+    }
+  },
+  "raw_files": {
+    "baseline/a86_kitsune/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "2630175a1fe0e9717774406678a3b20c00d4c09a4947688cc53e592cbedb6a18",
+      "rms_dbfs": -20.868667,
+      "sample_peak": 0.38269,
+      "peak_sample_step": 0.208038,
+      "r_cycle": 0.860646,
+      "peak_cycle_ms": 120.375,
+      "firing_lock_150_400": 0.604417
+    },
+    "baseline/a86_kitsune/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "46de23a6530a0582887643542badb5c6a26cff2a110bb2dba53654742a1e2f4f",
+      "rms_dbfs": -17.022487,
+      "sample_peak": 0.558868,
+      "peak_sample_step": 0.233734
+    },
+    "baseline/a86_kitsune/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "feac43999dba2410020d4b0afb1ee67054904a8b7cb33af5db277672a8efc520",
+      "rms_dbfs": -11.646628,
+      "sample_peak": 0.790588,
+      "peak_sample_step": 0.156921
+    },
+    "baseline/a86_kitsune/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "d5f1013f39fd972b270998ae5d5a6579c938dd01f7e7c4e197889f9e8a094bf0",
+      "rms_dbfs": -11.991436,
+      "sample_peak": 0.626221,
+      "peak_sample_step": 0.126312
+    },
+    "baseline/a86_kitsune/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "8967ee4d5137b8f28f2d8dd6039ba752512ecf26763c762ef136232493ef25f8",
+      "rms_dbfs": -10.977148,
+      "sample_peak": 0.813629,
+      "peak_sample_step": 0.687225,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.924054,
+      "frame_count": 9
+    },
+    "baseline/a86_kitsune/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "6ab482a8c5bfe88befd3dd2bec38164ad8a765da2089d6e957c3a8faa3db28d5",
+      "rms_dbfs": -12.309412,
+      "sample_peak": 0.814941,
+      "peak_sample_step": 0.603729
+    },
+    "baseline/a86_kitsune/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "c98529f760c3cdbd4632c26f8c76be193907f58e221adebebbd6dad5d42e28dc",
+      "rms_dbfs": -22.762105,
+      "sample_peak": 0.452881,
+      "peak_sample_step": 0.294739,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.011078,
+        "CRANKING": 0.143555,
+        "RUNNING": 0.001617
+      },
+      "tonal_share_crank": 0.136402,
+      "crank_k_db": -30.037289,
+      "catch_k_db": -25.116875,
+      "run_k_db": -24.966988
+    },
+    "baseline/a86_kitsune/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "48f7a2a5826cba7cd1b807f85f572c8d17ca4f1f4034cea2032716e36e446de6",
+      "rms_dbfs": -12.051037,
+      "sample_peak": 0.805267,
+      "peak_sample_step": 0.344849,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.011078,
+        "CRANKING": 0.143555,
+        "RUNNING": 0.001587
+      }
+    },
+    "baseline/a86_kaiju/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "13c8ccb73d37aced10f769d99f34afe821a5ee4c5fe0fe14f0e0f0a54a2da274",
+      "rms_dbfs": -17.797997,
+      "sample_peak": 0.39801,
+      "peak_sample_step": 0.230743,
+      "r_cycle": 0.917123,
+      "peak_cycle_ms": 133.875,
+      "firing_lock_150_400": 0.377558
+    },
+    "baseline/a86_kaiju/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "072dacd8c180f8f6be151d854567058d6ad3bf0a77e28e80ad901d7313af6267",
+      "rms_dbfs": -13.505357,
+      "sample_peak": 0.580566,
+      "peak_sample_step": 0.176056
+    },
+    "baseline/a86_kaiju/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "6d0b65f0c32b79b3675a170be10bc8dcaea77aceb78c5f3e4f68fcff4c932f82",
+      "rms_dbfs": -10.391548,
+      "sample_peak": 0.765076,
+      "peak_sample_step": 0.20636
+    },
+    "baseline/a86_kaiju/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "346cee230f708ba19e20bc61c6f59b65aadf540ee42147de53db782987cd2339",
+      "rms_dbfs": -10.757649,
+      "sample_peak": 0.74707,
+      "peak_sample_step": 0.205048
+    },
+    "baseline/a86_kaiju/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "be88d579b1a18d6b419d6cc72dc912df8d4bf8f73e8a9f173929c84a02932919",
+      "rms_dbfs": -9.789657,
+      "sample_peak": 0.875702,
+      "peak_sample_step": 0.460419,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.086981,
+      "frame_count": 9
+    },
+    "baseline/a86_kaiju/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "9d36f0687cc5080e8a5e3f114a0eec74e4e8253701bc1b58bb1b3d403d9babf5",
+      "rms_dbfs": -10.71456,
+      "sample_peak": 0.940826,
+      "peak_sample_step": 0.414093
+    },
+    "baseline/a86_kaiju/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "3247885bf4f6c7b491d59d001db9de2ade6d79a897dfe0d3a5591027e226cad2",
+      "rms_dbfs": -20.105761,
+      "sample_peak": 0.417603,
+      "peak_sample_step": 0.320923,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.006927,
+        "CRANKING": 0.15564,
+        "RUNNING": 0.004883
+      },
+      "tonal_share_crank": 0.114482,
+      "crank_k_db": -29.479684,
+      "catch_k_db": -21.073137,
+      "run_k_db": -20.957828
+    },
+    "baseline/a86_kaiju/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "06f9d7d2c7c9f74b79e84d05859201c305f1ce171e654715e049898b4718408d",
+      "rms_dbfs": -13.135547,
+      "sample_peak": 0.854767,
+      "peak_sample_step": 0.320923,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.006927,
+        "CRANKING": 0.15564,
+        "RUNNING": 0.005402
+      }
+    },
+    "baseline/a86_kitsune/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "884c3ccee9c821601250398cc0f6026ac6aa2e0e09c6a206407f5329dfb14d20",
+      "rms_dbfs": -20.785544,
+      "sample_peak": 0.390198,
+      "peak_sample_step": 0.191437,
+      "r_cycle": 0.787949,
+      "peak_cycle_ms": 120.5,
+      "firing_lock_150_400": 0.61303
+    },
+    "baseline/a86_kitsune/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e95cb74d46646ebab1600d0b0ab041550e24bc0238e5e5789325a40bdfafc787",
+      "rms_dbfs": -16.866379,
+      "sample_peak": 0.537659,
+      "peak_sample_step": 0.199371
+    },
+    "baseline/a86_kitsune/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "441b0851df234198e0b919fa6748d586d77b0e8ba39f41f2eff8a8017add71d1",
+      "rms_dbfs": -11.53942,
+      "sample_peak": 0.830963,
+      "peak_sample_step": 0.164978
+    },
+    "baseline/a86_kitsune/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "5379474a21bc8b7ffd843da91a439f9c26cb37f48b9a49153e583d4a534088b8",
+      "rms_dbfs": -12.010125,
+      "sample_peak": 0.634369,
+      "peak_sample_step": 0.117218
+    },
+    "baseline/a86_kitsune/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "6262b2c4d9b00b43837cd23f4b2c86ef80ccc9ee6d3834a45fc2eba32f198903",
+      "rms_dbfs": -10.982011,
+      "sample_peak": 0.791168,
+      "peak_sample_step": 0.671631,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.923303,
+      "frame_count": 9
+    },
+    "baseline/a86_kitsune/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "3af76351bd3dc992f10cc5ded4c49dab44ef796f57606e159ab53ea6d2bb229f",
+      "rms_dbfs": -12.411826,
+      "sample_peak": 0.85968,
+      "peak_sample_step": 0.590881
+    },
+    "baseline/a86_kitsune/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "b25baa5ff6b27d9b1e8f316c407075cd26ba682712858b2e44dbe5fd1224e7c0",
+      "rms_dbfs": -22.704023,
+      "sample_peak": 0.437103,
+      "peak_sample_step": 0.296509,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.018707,
+        "CRANKING": 0.092499,
+        "RUNNING": 0.002014
+      },
+      "tonal_share_crank": 0.1427,
+      "crank_k_db": -29.298701,
+      "catch_k_db": -24.137065,
+      "run_k_db": -25.407268
+    },
+    "baseline/a86_kitsune/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "4ae0b466d0bd2c3f4adea2f5ac2065f8207fcd4d15abe079115f6fe04d78e59a",
+      "rms_dbfs": -12.044959,
+      "sample_peak": 0.800781,
+      "peak_sample_step": 0.358124,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.018707,
+        "CRANKING": 0.092499,
+        "RUNNING": 0.004852
+      }
+    },
+    "baseline/a86_kaiju/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "2e49e2be67e480036065f0009890c01a8415664e29a47dff5a8e5d0f6123b7b1",
+      "rms_dbfs": -17.808389,
+      "sample_peak": 0.409027,
+      "peak_sample_step": 0.210663,
+      "r_cycle": 0.915298,
+      "peak_cycle_ms": 133.625,
+      "firing_lock_150_400": 0.42244
+    },
+    "baseline/a86_kaiju/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e9702458cecf453b9f0d413f980b3db1a04d0833b72cc2eceb2407deb49d98b6",
+      "rms_dbfs": -13.52072,
+      "sample_peak": 0.589905,
+      "peak_sample_step": 0.213226
+    },
+    "baseline/a86_kaiju/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "2cb4c71578daf84c5c01bfffde263a7310ea7838fd4a05200db102d7aea1e6ec",
+      "rms_dbfs": -10.435041,
+      "sample_peak": 0.760956,
+      "peak_sample_step": 0.199371
+    },
+    "baseline/a86_kaiju/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "1de6deca00e9098ebec063627db5aaa405a38ed65e9c807f171dc44aac0d6ed2",
+      "rms_dbfs": -10.839069,
+      "sample_peak": 0.770477,
+      "peak_sample_step": 0.243378
+    },
+    "baseline/a86_kaiju/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "605e71a0cfdc038bd295c87a9c306034e2e1022913fda99b00bd6125f1d15354",
+      "rms_dbfs": -9.790461,
+      "sample_peak": 0.873383,
+      "peak_sample_step": 0.487427,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.095928,
+      "frame_count": 9
+    },
+    "baseline/a86_kaiju/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "aadf040bf44256b4210b473ce65ccbee938528dc214f9792a0c10532d497b9f5",
+      "rms_dbfs": -10.677239,
+      "sample_peak": 0.983124,
+      "peak_sample_step": 0.574127
+    },
+    "baseline/a86_kaiju/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "272a0e5b6b6148366042f8f6aecfbb1ef36875ce7a427e66eb5dcd2d2460a64c",
+      "rms_dbfs": -19.772055,
+      "sample_peak": 0.586975,
+      "peak_sample_step": 0.377869,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.036316,
+        "CRANKING": 0.099609,
+        "RUNNING": 0.00824
+      },
+      "tonal_share_crank": 0.186323,
+      "crank_k_db": -26.754823,
+      "catch_k_db": -20.398282,
+      "run_k_db": -20.625705
+    },
+    "baseline/a86_kaiju/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "7af2a000390c82fb699cddaaefc86cd3245d9c145090acdd2d03c9e1fd350a3f",
+      "rms_dbfs": -13.116726,
+      "sample_peak": 0.814117,
+      "peak_sample_step": 0.377869,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.036316,
+        "CRANKING": 0.099609,
+        "RUNNING": 0.009308
+      }
+    },
+    "baseline/a86_kitsune/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "7858ce1f8085fabb43aadd54867886a847a9f6522e64ed2229ef837cb2daaf05",
+      "rms_dbfs": -20.830478,
+      "sample_peak": 0.376709,
+      "peak_sample_step": 0.23587,
+      "r_cycle": 0.802842,
+      "peak_cycle_ms": 120.375,
+      "firing_lock_150_400": 0.611119
+    },
+    "baseline/a86_kitsune/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "cc5712f12d3f0828915f582cd571a5ab2dc66e7ae10351ecaee0ca8bb5377d2d",
+      "rms_dbfs": -17.02856,
+      "sample_peak": 0.545929,
+      "peak_sample_step": 0.231628
+    },
+    "baseline/a86_kitsune/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "ee71ed10a8813a32a39ba921b1419f4b05d6573966781159a058342a503caffb",
+      "rms_dbfs": -11.618181,
+      "sample_peak": 0.836578,
+      "peak_sample_step": 0.17392
+    },
+    "baseline/a86_kitsune/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "25511393411019833421ec9c11d56a222e0c6cb60d9ec02999ae5dbbf27941e5",
+      "rms_dbfs": -11.994396,
+      "sample_peak": 0.626038,
+      "peak_sample_step": 0.128235
+    },
+    "baseline/a86_kitsune/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "5785017fe4cf79f13714096f9f2e98ec0504fe121039e91a9675007cd5c52049",
+      "rms_dbfs": -10.946609,
+      "sample_peak": 0.802521,
+      "peak_sample_step": 0.706299,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.918016,
+      "frame_count": 9
+    },
+    "baseline/a86_kitsune/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "93a8d84374429cf0a470c0c0ed0bf3dff5ccabacd2e206ac939ec4087dffbb52",
+      "rms_dbfs": -12.276699,
+      "sample_peak": 0.865051,
+      "peak_sample_step": 0.586334
+    },
+    "baseline/a86_kitsune/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "faf3b6f5950a7c6203ba08de70b7366e9b9e4ba425bda14184500827e6f98b0a",
+      "rms_dbfs": -23.072449,
+      "sample_peak": 0.450317,
+      "peak_sample_step": 0.27774,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.00766,
+        "CRANKING": 0.207825,
+        "RUNNING": 0.005341
+      },
+      "tonal_share_crank": 0.164437,
+      "crank_k_db": -29.92615,
+      "catch_k_db": -25.196581,
+      "run_k_db": -25.900594
+    },
+    "baseline/a86_kitsune/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "dc15641b4b4a0087906beda620066180fe273cbd2fae0ff343fcbe5be6064794",
+      "rms_dbfs": -11.988143,
+      "sample_peak": 0.812439,
+      "peak_sample_step": 0.327881,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.00766,
+        "CRANKING": 0.207825,
+        "RUNNING": 0.006653
+      }
+    },
+    "baseline/a86_kaiju/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "cfeeed3057bcc63287e12d270c9d15fcd43b67f1c76898c37d70b62994c574fa",
+      "rms_dbfs": -17.84084,
+      "sample_peak": 0.394012,
+      "peak_sample_step": 0.191711,
+      "r_cycle": 0.924821,
+      "peak_cycle_ms": 133.5,
+      "firing_lock_150_400": 0.380796
+    },
+    "baseline/a86_kaiju/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "fc22f19244ad4a93b6f5e8e31bfecd1d152e6cdc26a6e29a2193872637c97daf",
+      "rms_dbfs": -13.567759,
+      "sample_peak": 0.578186,
+      "peak_sample_step": 0.192047
+    },
+    "baseline/a86_kaiju/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "6657890f28d1c1a382ec8f8bd163e9997d2bffa4d48e100cfa191eefb60158b0",
+      "rms_dbfs": -10.399663,
+      "sample_peak": 0.759247,
+      "peak_sample_step": 0.226654
+    },
+    "baseline/a86_kaiju/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "56015c17661a31c916d719e5d94681aa5382f159e08498863f119636508f4c1f",
+      "rms_dbfs": -10.806386,
+      "sample_peak": 0.75824,
+      "peak_sample_step": 0.20108
+    },
+    "baseline/a86_kaiju/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "c19921654deb3176adb1122e96e35508bf06827c5f6e8cd5780f13a2d7c9dbc0",
+      "rms_dbfs": -9.806992,
+      "sample_peak": 0.870544,
+      "peak_sample_step": 0.551361,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.09377,
+      "frame_count": 9
+    },
+    "baseline/a86_kaiju/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "299b17dd8b7961562b05df57556d487430855492fac88a54fcf4e0b54372b97a",
+      "rms_dbfs": -10.73715,
+      "sample_peak": 0.91214,
+      "peak_sample_step": 0.437134
+    },
+    "baseline/a86_kaiju/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "28928c9f6c0a7edf3a75b2fd64d92f6b453aaf86aba6d80f64de26cc606e3c7a",
+      "rms_dbfs": -20.065191,
+      "sample_peak": 0.435242,
+      "peak_sample_step": 0.30188,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.026917,
+        "CRANKING": 0.226074,
+        "RUNNING": 0.009705
+      },
+      "tonal_share_crank": 0.18635,
+      "crank_k_db": -27.481932,
+      "catch_k_db": -21.561664,
+      "run_k_db": -20.492898
+    },
+    "baseline/a86_kaiju/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "e9e7a4b180d137b82521bec37b361bc2502351608a2cd2120a9bcebbb50e1f5e",
+      "rms_dbfs": -13.221379,
+      "sample_peak": 0.841278,
+      "peak_sample_step": 0.30188,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.026917,
+        "CRANKING": 0.226074,
+        "RUNNING": 0.011078
+      }
+    },
+    "candidate/a86_kitsune/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "bb90f74a78535945a24e2bd6e1262bdd9362dc6326fd6c5c148f2b96c386ad23",
+      "rms_dbfs": -21.367085,
+      "sample_peak": 0.433472,
+      "peak_sample_step": 0.201019,
+      "r_cycle": 0.77787,
+      "peak_cycle_ms": 120.375,
+      "firing_lock_150_400": 0.319007
+    },
+    "candidate/a86_kitsune/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "39ab3f8983a1a470f8ea58341a6cef92da874b8642a37ffd9c7514bc39da1da4",
+      "rms_dbfs": -16.084487,
+      "sample_peak": 0.662354,
+      "peak_sample_step": 0.190125
+    },
+    "candidate/a86_kitsune/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e3af570fd44b150cae3dda4d13947883b1cc261e73a59f5e0bbbf3aad38b678f",
+      "rms_dbfs": -10.997416,
+      "sample_peak": 0.856567,
+      "peak_sample_step": 0.154266
+    },
+    "candidate/a86_kitsune/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "4127e9123dee49af2a0166996a2782ddb0e893a41cbadc8ba42d89955e89b3d5",
+      "rms_dbfs": -12.401871,
+      "sample_peak": 0.697021,
+      "peak_sample_step": 0.136414
+    },
+    "candidate/a86_kitsune/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "76ac9268b2514b0cffe04c9b78bec07999385ab0f83a53d203d90bef7d5693c7",
+      "rms_dbfs": -10.928774,
+      "sample_peak": 0.836304,
+      "peak_sample_step": 0.696014,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.928303,
+      "frame_count": 9
+    },
+    "candidate/a86_kitsune/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "3f2614a1d386b8014475e3c6ad2cebbe5f46d454a157394469a94e17c7dec943",
+      "rms_dbfs": -12.349666,
+      "sample_peak": 0.853943,
+      "peak_sample_step": 0.632263
+    },
+    "candidate/a86_kitsune/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "440565b866806e1b4c92ff029b114fad88b2278e99b7135d33726279d7dd9a29",
+      "rms_dbfs": -23.635633,
+      "sample_peak": 0.411163,
+      "peak_sample_step": 0.163696,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.037872,
+        "CRANKING": 0.052002,
+        "RUNNING": 0.000305
+      },
+      "tonal_share_crank": 0.165026,
+      "crank_k_db": -31.561222,
+      "catch_k_db": -27.016802,
+      "run_k_db": -26.09191
+    },
+    "candidate/a86_kitsune/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "c2532298282f9b6b4866b386b235ba2adfdce5c1ebc4c390c394075fe8437e38",
+      "rms_dbfs": -12.047831,
+      "sample_peak": 0.777191,
+      "peak_sample_step": 0.274231,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.037872,
+        "CRANKING": 0.052002,
+        "RUNNING": 0.001343
+      }
+    },
+    "candidate/a86_kaiju/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "f16055e5e251f095467511205f43f63818331b7f183d8a898fb7ad4d2994e9b2",
+      "rms_dbfs": -20.370248,
+      "sample_peak": 0.377258,
+      "peak_sample_step": 0.221313,
+      "r_cycle": 0.807104,
+      "peak_cycle_ms": 133.75,
+      "firing_lock_150_400": 0.096018
+    },
+    "candidate/a86_kaiju/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "0c21aa484cc0115f82b181b099b7da890e2caa67f8d2d120c935b561b998d7d0",
+      "rms_dbfs": -13.601883,
+      "sample_peak": 0.5802,
+      "peak_sample_step": 0.182831
+    },
+    "candidate/a86_kaiju/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "d1d7530eda7963fbf88d81c875557071f5d5a0e189faba750eae0d747cb99077",
+      "rms_dbfs": -10.188751,
+      "sample_peak": 0.797424,
+      "peak_sample_step": 0.19931
+    },
+    "candidate/a86_kaiju/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "670c5e799192ab4b5227306ea065784b884a3c953af1ace6bef8b21f11ff68bf",
+      "rms_dbfs": -11.070931,
+      "sample_peak": 0.797699,
+      "peak_sample_step": 0.200745
+    },
+    "candidate/a86_kaiju/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "5a154252bfd6d1cccb08445c577d9a47cc53d91998958712249f384a839ce696",
+      "rms_dbfs": -9.888246,
+      "sample_peak": 0.904877,
+      "peak_sample_step": 0.516998,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.105665,
+      "frame_count": 9
+    },
+    "candidate/a86_kaiju/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "bb21bc09041e5f25be512a2a2dab9162f0a4a3f4dd72837ac586a48c69a92951",
+      "rms_dbfs": -10.986756,
+      "sample_peak": 0.930573,
+      "peak_sample_step": 0.420898
+    },
+    "candidate/a86_kaiju/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "82e324619fe14144b5f639d3e84a2ce1a14c6daaddd3f7a045e4a46af9990bea",
+      "rms_dbfs": -23.349107,
+      "sample_peak": 0.378784,
+      "peak_sample_step": 0.236664,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.013458,
+        "CRANKING": 0.056458,
+        "RUNNING": 0.009766
+      },
+      "tonal_share_crank": 0.153826,
+      "crank_k_db": -31.612074,
+      "catch_k_db": -28.244268,
+      "run_k_db": -23.773109
+    },
+    "candidate/a86_kaiju/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "5cea004d863210b7ff28f739c9fc056404418619e3eec3ae4c762d747d011435",
+      "rms_dbfs": -13.501651,
+      "sample_peak": 0.849548,
+      "peak_sample_step": 0.243958,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.013458,
+        "CRANKING": 0.056458,
+        "RUNNING": 0.009827
+      }
+    },
+    "candidate/a86_kitsune/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "0a03b51d54b9c3decf7d12d148083cb2ad60ded54473e5ca9b038b19c9de4621",
+      "rms_dbfs": -21.240954,
+      "sample_peak": 0.427185,
+      "peak_sample_step": 0.187531,
+      "r_cycle": 0.740636,
+      "peak_cycle_ms": 120.25,
+      "firing_lock_150_400": 0.327651
+    },
+    "candidate/a86_kitsune/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "96c22c2b1ef09f48e3d40a048a745d0b6f68b425f796473e25da8fed1de41a10",
+      "rms_dbfs": -15.756443,
+      "sample_peak": 0.631958,
+      "peak_sample_step": 0.16925
+    },
+    "candidate/a86_kitsune/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "01917738382d1ad2df371b7dbaf737e8123e67e9ea84a4bd86c826f2cdb7018c",
+      "rms_dbfs": -10.88688,
+      "sample_peak": 0.848877,
+      "peak_sample_step": 0.180786
+    },
+    "candidate/a86_kitsune/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "94623a03b616b2e8ba28f83719ab28bb329d7a55efa5ed7468422efe0a097be5",
+      "rms_dbfs": -12.388327,
+      "sample_peak": 0.674316,
+      "peak_sample_step": 0.116913
+    },
+    "candidate/a86_kitsune/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "563b7efb87cb7d49adc94a468113814547d54b94d7793293e8941d191a70373f",
+      "rms_dbfs": -10.899704,
+      "sample_peak": 0.817688,
+      "peak_sample_step": 0.796448,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.931247,
+      "frame_count": 9
+    },
+    "candidate/a86_kitsune/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "3f5a3c32f0a67696a8698ccfb243dfa7570f7897caa99a71fcc71e71ab62faad",
+      "rms_dbfs": -12.460527,
+      "sample_peak": 0.84964,
+      "peak_sample_step": 0.608215
+    },
+    "candidate/a86_kitsune/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "668234a52682b99c2187f187aa34b3f2863c597b071cfafb0a4d30dfb7822cc5",
+      "rms_dbfs": -23.153886,
+      "sample_peak": 0.471405,
+      "peak_sample_step": 0.191315,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.018768,
+        "CRANKING": 0.030701,
+        "RUNNING": 0.003662
+      },
+      "tonal_share_crank": 0.232715,
+      "crank_k_db": -31.55143,
+      "catch_k_db": -24.790584,
+      "run_k_db": -26.100467
+    },
+    "candidate/a86_kitsune/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "c6ff9aac84cf8fc6226cc48e4e76868d51718f5a6766583394dfa80aa5b850af",
+      "rms_dbfs": -11.910618,
+      "sample_peak": 0.791473,
+      "peak_sample_step": 0.274384,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.018768,
+        "CRANKING": 0.030701,
+        "RUNNING": 0.004608
+      }
+    },
+    "candidate/a86_kaiju/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "06f0508edbd9a717874fe14370425984b94cf146ef49f871302ea97dee88c14d",
+      "rms_dbfs": -20.331608,
+      "sample_peak": 0.386169,
+      "peak_sample_step": 0.203766,
+      "r_cycle": 0.818871,
+      "peak_cycle_ms": 133.625,
+      "firing_lock_150_400": 0.102871
+    },
+    "candidate/a86_kaiju/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "d9d44f585773f7260ac389b608f4c99355ad2888799b6f7ce978eb7d15a46ddd",
+      "rms_dbfs": -13.710834,
+      "sample_peak": 0.597931,
+      "peak_sample_step": 0.226227
+    },
+    "candidate/a86_kaiju/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "02571c965bed8c2b0bccad956419c2ef5e0c5f437db4905e69cb42ffe7da7e65",
+      "rms_dbfs": -10.198103,
+      "sample_peak": 0.766937,
+      "peak_sample_step": 0.19754
+    },
+    "candidate/a86_kaiju/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "663b320b02bc1817fb527e10b3977b991715ec86fabfc48683b87043fdf54871",
+      "rms_dbfs": -11.12521,
+      "sample_peak": 0.830597,
+      "peak_sample_step": 0.206421
+    },
+    "candidate/a86_kaiju/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "66c026ae05e68abc84767873a6e25d01fee491e382abe6023b6cb921a8db1a42",
+      "rms_dbfs": -9.89987,
+      "sample_peak": 0.892181,
+      "peak_sample_step": 0.566742,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.104371,
+      "frame_count": 9
+    },
+    "candidate/a86_kaiju/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "c27eee795aa2b50f42f5cee3f0f62595b42222afce2a3c379895d4012969c291",
+      "rms_dbfs": -10.857948,
+      "sample_peak": 0.961212,
+      "peak_sample_step": 0.67926
+    },
+    "candidate/a86_kaiju/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "7250c33888c1728158e7e03d765c0d552533274a03ea59c40d6d99db1ab7de04",
+      "rms_dbfs": -22.568997,
+      "sample_peak": 0.418274,
+      "peak_sample_step": 0.304382,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.001038,
+        "CRANKING": 0.0336,
+        "RUNNING": 0.002838
+      },
+      "tonal_share_crank": 0.189568,
+      "crank_k_db": -31.33397,
+      "catch_k_db": -24.527134,
+      "run_k_db": -24.199937
+    },
+    "candidate/a86_kaiju/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "fd6731be82b6e0190dbaf9e5446cbe1f8873b4059b207c313aa61f1742a61367",
+      "rms_dbfs": -13.366555,
+      "sample_peak": 0.849762,
+      "peak_sample_step": 0.304382,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.001038,
+        "CRANKING": 0.0336,
+        "RUNNING": 0.003632
+      }
+    },
+    "candidate/a86_kitsune/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "a14fd7e6b7675e32e08b6e67989073896ac0260bb39daf3ab4d16ae11caf34cc",
+      "rms_dbfs": -21.386532,
+      "sample_peak": 0.397278,
+      "peak_sample_step": 0.230133,
+      "r_cycle": 0.750997,
+      "peak_cycle_ms": 120.5,
+      "firing_lock_150_400": 0.315169
+    },
+    "candidate/a86_kitsune/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "dc66a1c1fa03fc59c8a4e9ebfcf132d1b47dd50bbf34bb17baf5776172e4cb50",
+      "rms_dbfs": -16.087761,
+      "sample_peak": 0.645355,
+      "peak_sample_step": 0.179749
+    },
+    "candidate/a86_kitsune/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "48bff190c26ab32891662284e17dd080af4679ee2fa51fdcba1062894ebd410a",
+      "rms_dbfs": -10.980631,
+      "sample_peak": 0.853394,
+      "peak_sample_step": 0.162476
+    },
+    "candidate/a86_kitsune/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e0d1936ee25ad2419c57a623f64080bd7e5817dc9eaa1dab0adb6ce955dac48f",
+      "rms_dbfs": -12.413406,
+      "sample_peak": 0.64212,
+      "peak_sample_step": 0.112091
+    },
+    "candidate/a86_kitsune/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "306e816680dd1b9c13469773cfb1b4c3ecda7da6a16f120c8c0fcea09622d16f",
+      "rms_dbfs": -10.900886,
+      "sample_peak": 0.846863,
+      "peak_sample_step": 0.738007,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.927772,
+      "frame_count": 9
+    },
+    "candidate/a86_kitsune/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "67011485b59bafe20892156e987ab288ffcb89d0ed60b043de58c83ece9a8b6c",
+      "rms_dbfs": -12.395533,
+      "sample_peak": 0.838593,
+      "peak_sample_step": 0.637207
+    },
+    "candidate/a86_kitsune/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "896781b382fba8debb5444d4da59ef84204703dd031c002086dd265f6872c59a",
+      "rms_dbfs": -25.08259,
+      "sample_peak": 0.371643,
+      "peak_sample_step": 0.172852,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.017639,
+        "CRANKING": 0.071655,
+        "RUNNING": 0.008301
+      },
+      "tonal_share_crank": 0.135831,
+      "crank_k_db": -31.947529,
+      "catch_k_db": -34.830285,
+      "run_k_db": -26.881126
+    },
+    "candidate/a86_kitsune/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "0dd36ac5891c136e043350aa69e6456af366b1a79b2e4cf24e835be86a0f96c0",
+      "rms_dbfs": -12.113151,
+      "sample_peak": 0.804169,
+      "peak_sample_step": 0.316406,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.017639,
+        "CRANKING": 0.071655,
+        "RUNNING": 0.011597
+      }
+    },
+    "candidate/a86_kaiju/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "cf2636b0bf963f8553a477199d921df9ece82f12e932edd089d3e38df3cfc770",
+      "rms_dbfs": -20.572944,
+      "sample_peak": 0.380188,
+      "peak_sample_step": 0.198334,
+      "r_cycle": 0.815783,
+      "peak_cycle_ms": 133.5,
+      "firing_lock_150_400": 0.111051
+    },
+    "candidate/a86_kaiju/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "6dffd9604c278f87537ddafbcdcd0c0c6dd1cfc5432876ee599022568bc1eb3e",
+      "rms_dbfs": -13.829527,
+      "sample_peak": 0.601959,
+      "peak_sample_step": 0.18985
+    },
+    "candidate/a86_kaiju/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "ed9ecae98f9a3cfb202b10bf9bd0e214318bb87b6eba0721bb3a0e9f9fac0636",
+      "rms_dbfs": -10.235392,
+      "sample_peak": 0.775543,
+      "peak_sample_step": 0.191467
+    },
+    "candidate/a86_kaiju/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "913fa9937952da9a4f935be767e0561611659d260196cbd70dac65a838e094b6",
+      "rms_dbfs": -11.12375,
+      "sample_peak": 0.799835,
+      "peak_sample_step": 0.196716
+    },
+    "candidate/a86_kaiju/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "9e3b7c38350f7dd0bd9e804caf1546115369e9ed0f88bbfae131904581d763d3",
+      "rms_dbfs": -9.953538,
+      "sample_peak": 0.893036,
+      "peak_sample_step": 0.485565,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.101987,
+      "frame_count": 9
+    },
+    "candidate/a86_kaiju/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "b14df2dec17db719de788cce8497f741bd63ec62b30f1233a5f785c57c1a7aca",
+      "rms_dbfs": -10.921699,
+      "sample_peak": 0.889313,
+      "peak_sample_step": 0.435455
+    },
+    "candidate/a86_kaiju/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "7444e06a839e31d42220ff934fcce408e3f06569b543932d80ad49de984f896d",
+      "rms_dbfs": -23.364543,
+      "sample_peak": 0.347198,
+      "peak_sample_step": 0.163818,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.01767,
+        "CRANKING": 0.077911,
+        "RUNNING": 0.000824
+      },
+      "tonal_share_crank": 0.12513,
+      "crank_k_db": -31.796933,
+      "catch_k_db": -24.669856,
+      "run_k_db": -24.113123
+    },
+    "candidate/a86_kaiju/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "3020dca7e8fc40779b36ad6b9d9366978747e3eac3c35681dcd2494ca5448cbe",
+      "rms_dbfs": -13.496545,
+      "sample_peak": 0.811066,
+      "peak_sample_step": 0.243195,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.01767,
+        "CRANKING": 0.077911,
+        "RUNNING": 0.000977
+      }
+    },
+    "source/a86_kitsune/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "bb90f74a78535945a24e2bd6e1262bdd9362dc6326fd6c5c148f2b96c386ad23",
+      "rms_dbfs": -21.367085,
+      "sample_peak": 0.433472,
+      "peak_sample_step": 0.201019,
+      "r_cycle": 0.77787,
+      "peak_cycle_ms": 120.375,
+      "firing_lock_150_400": 0.319007
+    },
+    "source/a86_kitsune/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "39ab3f8983a1a470f8ea58341a6cef92da874b8642a37ffd9c7514bc39da1da4",
+      "rms_dbfs": -16.084487,
+      "sample_peak": 0.662354,
+      "peak_sample_step": 0.190125
+    },
+    "source/a86_kitsune/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e3af570fd44b150cae3dda4d13947883b1cc261e73a59f5e0bbbf3aad38b678f",
+      "rms_dbfs": -10.997416,
+      "sample_peak": 0.856567,
+      "peak_sample_step": 0.154266
+    },
+    "source/a86_kitsune/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "4127e9123dee49af2a0166996a2782ddb0e893a41cbadc8ba42d89955e89b3d5",
+      "rms_dbfs": -12.401871,
+      "sample_peak": 0.697021,
+      "peak_sample_step": 0.136414
+    },
+    "source/a86_kitsune/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "08e56eee513d2d7a735cf8f96644c88a6e3015c33be07b4da6a626aa7bd5f0dc",
+      "rms_dbfs": -10.926485,
+      "sample_peak": 0.841949,
+      "peak_sample_step": 0.691925,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.928304,
+      "frame_count": 9
+    },
+    "source/a86_kitsune/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "54bbcc036efb59e517e5e94d8b91af119aa4882c32ed4249cf402bb710439d68",
+      "rms_dbfs": -12.347856,
+      "sample_peak": 0.859192,
+      "peak_sample_step": 0.625336
+    },
+    "source/a86_kitsune/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "9d99288b1b0847a030bc95fa6f9b696bda0784bdd3d833958b288df8f7d3c6f6",
+      "rms_dbfs": -23.322261,
+      "sample_peak": 0.493805,
+      "peak_sample_step": 0.29422,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.001617,
+        "CRANKING": 0.14444,
+        "RUNNING": 0.001831
+      },
+      "tonal_share_crank": 0.138389,
+      "crank_k_db": -30.085344,
+      "catch_k_db": -25.356432,
+      "run_k_db": -25.880601
+    },
+    "source/a86_kitsune/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "f03abb85719ca54d2856ad024d41d736b0118cc03f99aef28cc2f21d20bc8545",
+      "rms_dbfs": -12.064542,
+      "sample_peak": 0.800171,
+      "peak_sample_step": 0.29422,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.001617,
+        "CRANKING": 0.14444,
+        "RUNNING": 0.002289
+      }
+    },
+    "source/a86_kaiju/2106/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "f16055e5e251f095467511205f43f63818331b7f183d8a898fb7ad4d2994e9b2",
+      "rms_dbfs": -20.370248,
+      "sample_peak": 0.377258,
+      "peak_sample_step": 0.221313,
+      "r_cycle": 0.807104,
+      "peak_cycle_ms": 133.75,
+      "firing_lock_150_400": 0.096018
+    },
+    "source/a86_kaiju/2106/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "0c21aa484cc0115f82b181b099b7da890e2caa67f8d2d120c935b561b998d7d0",
+      "rms_dbfs": -13.601883,
+      "sample_peak": 0.5802,
+      "peak_sample_step": 0.182831
+    },
+    "source/a86_kaiju/2106/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "d1d7530eda7963fbf88d81c875557071f5d5a0e189faba750eae0d747cb99077",
+      "rms_dbfs": -10.188751,
+      "sample_peak": 0.797424,
+      "peak_sample_step": 0.19931
+    },
+    "source/a86_kaiju/2106/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "670c5e799192ab4b5227306ea065784b884a3c953af1ace6bef8b21f11ff68bf",
+      "rms_dbfs": -11.070931,
+      "sample_peak": 0.797699,
+      "peak_sample_step": 0.200745
+    },
+    "source/a86_kaiju/2106/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "f31104c9dcfae92a5ea5ef60677a3e8919584f9b11ece426964c359863ef23d6",
+      "rms_dbfs": -9.887004,
+      "sample_peak": 0.900604,
+      "peak_sample_step": 0.514191,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.105664,
+      "frame_count": 9
+    },
+    "source/a86_kaiju/2106/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "2af41ca864cc561ef219e14178c7370d0f52256d0e444a9b8c39d57fa41fdf65",
+      "rms_dbfs": -10.985936,
+      "sample_peak": 0.930573,
+      "peak_sample_step": 0.428528
+    },
+    "source/a86_kaiju/2106/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "9d3552e57d92b85c7643080801019bd54dee51baf7a7cb34b9127eb392859a08",
+      "rms_dbfs": -22.887968,
+      "sample_peak": 0.421967,
+      "peak_sample_step": 0.320038,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.00473,
+        "CRANKING": 0.157288,
+        "RUNNING": 0.007629
+      },
+      "tonal_share_crank": 0.109841,
+      "crank_k_db": -29.669874,
+      "catch_k_db": -25.110185,
+      "run_k_db": -24.65687
+    },
+    "source/a86_kaiju/2106/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "4853fa65a3bc27b6c6922addd547b50ff0cd9a8523f968ff675e67b30a89df01",
+      "rms_dbfs": -13.476924,
+      "sample_peak": 0.862061,
+      "peak_sample_step": 0.320038,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.00473,
+        "CRANKING": 0.157288,
+        "RUNNING": 0.003937
+      }
+    },
+    "source/a86_kitsune/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "0a03b51d54b9c3decf7d12d148083cb2ad60ded54473e5ca9b038b19c9de4621",
+      "rms_dbfs": -21.240954,
+      "sample_peak": 0.427185,
+      "peak_sample_step": 0.187531,
+      "r_cycle": 0.740636,
+      "peak_cycle_ms": 120.25,
+      "firing_lock_150_400": 0.327651
+    },
+    "source/a86_kitsune/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "96c22c2b1ef09f48e3d40a048a745d0b6f68b425f796473e25da8fed1de41a10",
+      "rms_dbfs": -15.756443,
+      "sample_peak": 0.631958,
+      "peak_sample_step": 0.16925
+    },
+    "source/a86_kitsune/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "01917738382d1ad2df371b7dbaf737e8123e67e9ea84a4bd86c826f2cdb7018c",
+      "rms_dbfs": -10.88688,
+      "sample_peak": 0.848877,
+      "peak_sample_step": 0.180786
+    },
+    "source/a86_kitsune/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "94623a03b616b2e8ba28f83719ab28bb329d7a55efa5ed7468422efe0a097be5",
+      "rms_dbfs": -12.388327,
+      "sample_peak": 0.674316,
+      "peak_sample_step": 0.116913
+    },
+    "source/a86_kitsune/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "71655d5cd583ff1cd8bfea6403e50ab7187d258349af6eace14d95edc2b44eab",
+      "rms_dbfs": -10.897487,
+      "sample_peak": 0.812561,
+      "peak_sample_step": 0.777802,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.931246,
+      "frame_count": 9
+    },
+    "source/a86_kitsune/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "2263a6a7e9bcc2ee3faaccae961c8262a9b30e64e7de4a4ccc4351807fe21c2a",
+      "rms_dbfs": -12.458718,
+      "sample_peak": 0.846954,
+      "peak_sample_step": 0.607422
+    },
+    "source/a86_kitsune/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "d748005c77f6e9f21318984d1a2d3cb180ac4febeaaf5faeecf752d1adba9934",
+      "rms_dbfs": -23.185034,
+      "sample_peak": 0.439331,
+      "peak_sample_step": 0.295868,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.0289,
+        "CRANKING": 0.093384,
+        "RUNNING": 0.008331
+      },
+      "tonal_share_crank": 0.154872,
+      "crank_k_db": -29.537599,
+      "catch_k_db": -25.124781,
+      "run_k_db": -26.557784
+    },
+    "source/a86_kitsune/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "47034dc4232b7694681871b7ca616e795fbbc9f1224c6d8df5ed1ef7054f0f9e",
+      "rms_dbfs": -12.023149,
+      "sample_peak": 0.768707,
+      "peak_sample_step": 0.295868,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.0289,
+        "CRANKING": 0.093384,
+        "RUNNING": 0.016235
+      }
+    },
+    "source/a86_kaiju/4107/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "06f0508edbd9a717874fe14370425984b94cf146ef49f871302ea97dee88c14d",
+      "rms_dbfs": -20.331608,
+      "sample_peak": 0.386169,
+      "peak_sample_step": 0.203766,
+      "r_cycle": 0.818871,
+      "peak_cycle_ms": 133.625,
+      "firing_lock_150_400": 0.102871
+    },
+    "source/a86_kaiju/4107/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "d9d44f585773f7260ac389b608f4c99355ad2888799b6f7ce978eb7d15a46ddd",
+      "rms_dbfs": -13.710834,
+      "sample_peak": 0.597931,
+      "peak_sample_step": 0.226227
+    },
+    "source/a86_kaiju/4107/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "02571c965bed8c2b0bccad956419c2ef5e0c5f437db4905e69cb42ffe7da7e65",
+      "rms_dbfs": -10.198103,
+      "sample_peak": 0.766937,
+      "peak_sample_step": 0.19754
+    },
+    "source/a86_kaiju/4107/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "663b320b02bc1817fb527e10b3977b991715ec86fabfc48683b87043fdf54871",
+      "rms_dbfs": -11.12521,
+      "sample_peak": 0.830597,
+      "peak_sample_step": 0.206421
+    },
+    "source/a86_kaiju/4107/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "5aba19dbee6572b794980e5ec95c6c4a0cd4cf795719d94f1438ab91cde17ab6",
+      "rms_dbfs": -9.898553,
+      "sample_peak": 0.888397,
+      "peak_sample_step": 0.586334,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.104371,
+      "frame_count": 9
+    },
+    "source/a86_kaiju/4107/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "ff7d8304badd4e368474fd83dd3ffc3e42e8527efe8cae44cdd24cb69abc1c83",
+      "rms_dbfs": -10.857148,
+      "sample_peak": 0.961212,
+      "peak_sample_step": 0.67926
+    },
+    "source/a86_kaiju/4107/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "912935392a8ca9d2d0dda84a7e1020e0e75dc75bba84e047edf6eb822809d4cb",
+      "rms_dbfs": -22.008791,
+      "sample_peak": 0.512238,
+      "peak_sample_step": 0.360596,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.039093,
+        "CRANKING": 0.101288,
+        "RUNNING": 0.005981
+      },
+      "tonal_share_crank": 0.192762,
+      "crank_k_db": -26.926068,
+      "catch_k_db": -22.937273,
+      "run_k_db": -23.808499
+    },
+    "source/a86_kaiju/4107/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "510c3683ae6ac2a93c3af6e5869d7f056bef915a8d4a3eaed3676f53dcb3267a",
+      "rms_dbfs": -13.374183,
+      "sample_peak": 0.806824,
+      "peak_sample_step": 0.360596,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.039093,
+        "CRANKING": 0.101288,
+        "RUNNING": 0.006104
+      }
+    },
+    "source/a86_kitsune/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "a14fd7e6b7675e32e08b6e67989073896ac0260bb39daf3ab4d16ae11caf34cc",
+      "rms_dbfs": -21.386532,
+      "sample_peak": 0.397278,
+      "peak_sample_step": 0.230133,
+      "r_cycle": 0.750997,
+      "peak_cycle_ms": 120.5,
+      "firing_lock_150_400": 0.315169
+    },
+    "source/a86_kitsune/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "dc66a1c1fa03fc59c8a4e9ebfcf132d1b47dd50bbf34bb17baf5776172e4cb50",
+      "rms_dbfs": -16.087761,
+      "sample_peak": 0.645355,
+      "peak_sample_step": 0.179749
+    },
+    "source/a86_kitsune/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "48bff190c26ab32891662284e17dd080af4679ee2fa51fdcba1062894ebd410a",
+      "rms_dbfs": -10.980631,
+      "sample_peak": 0.853394,
+      "peak_sample_step": 0.162476
+    },
+    "source/a86_kitsune/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "e0d1936ee25ad2419c57a623f64080bd7e5817dc9eaa1dab0adb6ce955dac48f",
+      "rms_dbfs": -12.413406,
+      "sample_peak": 0.64212,
+      "peak_sample_step": 0.112091
+    },
+    "source/a86_kitsune/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "e0664e7076798133ec4e0c2cca0880ac5470b438e31663e9427ee7eb80e432db",
+      "rms_dbfs": -10.898525,
+      "sample_peak": 0.847076,
+      "peak_sample_step": 0.755981,
+      "plateau_rpm": 7700.0,
+      "harmonic_share_median": 0.927771,
+      "frame_count": 9
+    },
+    "source/a86_kitsune/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "a779d3cb3826206a29aaea499aeb3c5a6ab878870535e46f01165c4710b92faf",
+      "rms_dbfs": -12.393737,
+      "sample_peak": 0.843842,
+      "peak_sample_step": 0.652863
+    },
+    "source/a86_kitsune/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "8de88e54bb31744bc0f142eb8d04bbe827fdffc8ddd1923f5cf7025011f2eeb7",
+      "rms_dbfs": -23.639075,
+      "sample_peak": 0.508789,
+      "peak_sample_step": 0.277161,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.003662,
+        "CRANKING": 0.206879,
+        "RUNNING": 0.015747
+      },
+      "tonal_share_crank": 0.162933,
+      "crank_k_db": -29.976074,
+      "catch_k_db": -25.658573,
+      "run_k_db": -27.575231
+    },
+    "source/a86_kitsune/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "f08c77070a30f9b2108e06bc87d45616108012e0d773d03780046e6131375cc7",
+      "rms_dbfs": -12.007259,
+      "sample_peak": 0.774445,
+      "peak_sample_step": 0.277496,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.003662,
+        "CRANKING": 0.206879,
+        "RUNNING": 0.026367
+      }
+    },
+    "source/a86_kaiju/8128/idle.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 132300,
+      "sha256": "cf2636b0bf963f8553a477199d921df9ece82f12e932edd089d3e38df3cfc770",
+      "rms_dbfs": -20.572944,
+      "sample_peak": 0.380188,
+      "peak_sample_step": 0.198334,
+      "r_cycle": 0.815783,
+      "peak_cycle_ms": 133.5,
+      "firing_lock_150_400": 0.111051
+    },
+    "source/a86_kaiju/8128/rpm1200.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "6dffd9604c278f87537ddafbcdcd0c0c6dd1cfc5432876ee599022568bc1eb3e",
+      "rms_dbfs": -13.829527,
+      "sample_peak": 0.601959,
+      "peak_sample_step": 0.18985
+    },
+    "source/a86_kaiju/8128/rpm1800.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "ed9ecae98f9a3cfb202b10bf9bd0e214318bb87b6eba0721bb3a0e9f9fac0636",
+      "rms_dbfs": -10.235392,
+      "sample_peak": 0.775543,
+      "peak_sample_step": 0.191467
+    },
+    "source/a86_kaiju/8128/rpm2500.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 66150,
+      "sha256": "913fa9937952da9a4f935be767e0561611659d260196cbd70dac65a838e094b6",
+      "rms_dbfs": -11.12375,
+      "sample_peak": 0.799835,
+      "peak_sample_step": 0.196716
+    },
+    "source/a86_kaiju/8128/sweep_high.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 121275,
+      "sha256": "421c55d7e89c57dde2b0f6620a90e2813f03f844aa5483f3372136dc6b200669",
+      "rms_dbfs": -9.952198,
+      "sample_peak": 0.88739,
+      "peak_sample_step": 0.490265,
+      "plateau_rpm": 6700.0,
+      "harmonic_share_median": 0.101988,
+      "frame_count": 9
+    },
+    "source/a86_kaiju/8128/lift_shift.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 99225,
+      "sha256": "3f956795e2381f652a761d6134f2a66f7568b2a6b67c72241df54a642a32ec84",
+      "rms_dbfs": -10.920895,
+      "sample_peak": 0.889557,
+      "peak_sample_step": 0.454071
+    },
+    "source/a86_kaiju/8128/start_tap.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "7e46ad4b7a6d2b2a370df589a808f866113ca860642de3307d8e996e0b2d9e11",
+      "rms_dbfs": -22.601596,
+      "sample_peak": 0.396973,
+      "peak_sample_step": 0.300873,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.032379,
+        "CRANKING": 0.224335,
+        "RUNNING": 0.010559
+      },
+      "tonal_share_crank": 0.18462,
+      "crank_k_db": -27.985741,
+      "catch_k_db": -24.108843,
+      "run_k_db": -23.659687
+    },
+    "source/a86_kaiju/8128/start_held.wav": {
+      "rate": 22050,
+      "channels": 2,
+      "frames": 58433,
+      "sha256": "9956977331069d7ae93251789263a63f7a4247487b33486875eab08689f53a8b",
+      "rms_dbfs": -13.58147,
+      "sample_peak": 0.804749,
+      "peak_sample_step": 0.300873,
+      "run_frame": 32016,
+      "off_peak": 0.0,
+      "phase_boundary_step": {
+        "CATCH": 0.032379,
+        "CRANKING": 0.224335,
+        "RUNNING": 0.008789
+      }
+    }
+  }
+}

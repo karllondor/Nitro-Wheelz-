@@ -1,3 +1,7 @@
+## Unreleased · independent Astra engine audio experiment
+
+Add a selectable procedural voice with angle-timed exhaust pulses and a mechanically driven starter. The experiment branch runs the candidate by default. [Prototype and blind listening pack](docs/review/issue-109/03_engine_synth/astra/README.md)
+
 # v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 - Two new cars from the A86 workshop: KITSUNE (3S-GE turbo I4, pop-up xenon lamps) and KAIJU (1UZ-FE turbo V8), rebuilt from the owner's AI concepts with a baked texture body on Wheel Factory 2.0 wheels. Race bodies stay inside the 42 000-triangle race view; the garage loads the high-detail body only at render quality HIGH or ULTRA; LOW, MEDIUM and the Android app's AUTO (= MEDIUM) show the race body, and the race always uses the race body. Switching cars in the garage keeps memory flat (session probe: ten switches and two garage re-entries). [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)

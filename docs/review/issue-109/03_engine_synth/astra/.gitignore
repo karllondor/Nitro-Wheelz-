@@ -1,0 +1,7 @@
+# Full audio is delivered on the private project Drive (media workflow 2.1).
+*.wav
+*.m4a
+*.ogg
+*.mp3
+*.flac
+*.zip

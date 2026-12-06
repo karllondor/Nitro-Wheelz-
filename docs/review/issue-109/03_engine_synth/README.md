@@ -1,5 +1,7 @@
 # Issue #109 · Stage 3 · Live Engine Synth 2.0 + engine startup — status
 
+[Independent Astra experiment · phone listening files, raw renders and measurements](astra/README.md)
+
 Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
 - Part 1 is **done**: the limiter harness fix and the first low-rpm voicing (owner: "idle and low revs sound like
   flapping, not an engine"). Its voicing is replaced by part 3.

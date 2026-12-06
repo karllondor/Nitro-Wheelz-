@@ -1,0 +1,1160 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "series": "Dev Log",
+  "record_kind": "experimental_audio_delivery",
+  "producer": "agent",
+  "story_id": "issue-109-astra-engine-synth",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-06",
+  "timezone": "Etc/UTC",
+  "task_id": "109",
+  "topic": "Pressure pulses and coupled starter in the A86 cars",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/109",
+    "branch": "experiment/astra-engine-synth",
+    "baseline_sha": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+    "source_only_sha": "84819d1535e003b44db5b5df02d8ab47de26a0ab",
+    "candidate_sha": "f757ddd083dda0d8c23782f1282df589c67dd7f7",
+    "opus_pr": "https://github.com/karllondor/Nitro-Wheelz-/pull/123",
+    "observed_pr_head_sha": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c"
+  },
+  "feature_status": "experimental",
+  "owner_test": {
+    "status": "pending_phone_listening",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+    "web_view_link": "https://drive.google.com/drive/folders/1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+    "listening_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+    "listening_url": "https://drive.google.com/drive/folders/1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+    "upload_route": "authenticated_connector"
+  },
+  "events": [
+    {
+      "event_id": "baseline",
+      "stage": "before",
+      "observation": "Frozen v6 post-hiss-reduction voice",
+      "asset_ids": [
+        "astra-109-raw-baseline-a86_kitsune-2106-idle.wav-v001",
+        "astra-109-baseline__raw.zip-v001"
+      ]
+    },
+    {
+      "event_id": "trials",
+      "stage": "attempt",
+      "observation": "Narrow pressure source exceeded idle peak gate. Wider low-rpm stroke and mechanical contact excitation retained after measured trials.",
+      "asset_ids": [
+        "astra-109-source_tuning_01__raw.zip-v001",
+        "astra-109-source__raw.zip-v001",
+        "astra-109-first_starter__raw.zip-v001",
+        "astra-109-starter_contact_trials__raw.zip-v001"
+      ]
+    },
+    {
+      "event_id": "candidate",
+      "stage": "after",
+      "observation": "Three-seed final render reproduced byte-for-byte",
+      "asset_ids": [
+        "astra-109-candidate__raw.zip-v001",
+        "astra-109-listen-kitsune-01_start_tap.wav-v001",
+        "astra-109-listen-kaiju-01_start_tap.wav-v001",
+        "astra-109-listen-kitsune-02_start_held.wav-v001",
+        "astra-109-listen-kaiju-02_start_held.wav-v001",
+        "astra-109-listen-kitsune-03_idle.wav-v001",
+        "astra-109-listen-kaiju-03_idle.wav-v001",
+        "astra-109-listen-kitsune-04_rpm1200.wav-v001",
+        "astra-109-listen-kaiju-04_rpm1200.wav-v001",
+        "astra-109-listen-kitsune-05_rpm1800.wav-v001",
+        "astra-109-listen-kaiju-05_rpm1800.wav-v001",
+        "astra-109-listen-kitsune-06_rpm2500.wav-v001",
+        "astra-109-listen-kaiju-06_rpm2500.wav-v001",
+        "astra-109-listen-kitsune-07_sweep_high.wav-v001",
+        "astra-109-listen-kaiju-07_sweep_high.wav-v001",
+        "astra-109-listen-kitsune-08_lift_shift.wav-v001",
+        "astra-109-listen-kaiju-08_lift_shift.wav-v001"
+      ]
+    }
+  ],
+  "unknowns": [
+    "Early source and contact trials were scratch parameter variants. Their archives and the small source patch identify exact inputs. See analysis/source_tuning.md and analysis/starter_contact.json.",
+    "The Drive archives contain WAVs, manifests and where applicable scratch source. The uncompressed WAV hashes and scenario controls are in the corresponding render manifests. Archive captured_at is local packaging time; original WAV timestamps are in the archive.",
+    "Binary media are stored on Drive. archive_commit_sha is null for these files."
+  ],
+  "assets": [
+    {
+      "asset_id": "astra-109-raw-baseline-a86_kitsune-2106-idle.wav-v001",
+      "shot_id": "raw/baseline/a86_kitsune/2106/idle.wav",
+      "local_path": "raw/baseline/a86_kitsune/2106/idle.wav",
+      "filename": "before__kitsune_idle__2106.wav",
+      "stage": "before",
+      "kind": "audio",
+      "captured_at": "2026-12-06T20:55:56.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 529244,
+        "sha256": "2630175a1fe0e9717774406678a3b20c00d4c09a4947688cc53e592cbedb6a18",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1E76mlzMgpRP2DvIseM-iZdA-XTIWC6da",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1E76mlzMgpRP2DvIseM-iZdA-XTIWC6da/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T20:56:56.967Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "reconstructed_render",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+        "source_repository_path": "raw/baseline/a86_kitsune/2106/idle.wav",
+        "depicted_code_state": "committed"
+      }
+    },
+    {
+      "asset_id": "astra-109-baseline__raw.zip-v001",
+      "shot_id": "baseline__raw.zip",
+      "local_path": "baseline__raw.zip",
+      "filename": "baseline__raw.zip",
+      "stage": "before",
+      "kind": "archive",
+      "captured_at": "2026-12-06T20:58:02.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 14775909,
+        "sha256": "edf52188c5e295376991d2f0ecba8faa0ef72fb1026d7486d02a07b9dd802847",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1GJ8Zm8X6mTcfikT39ctJZembjkSC5Z5p",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1GJ8Zm8X6mTcfikT39ctJZembjkSC5Z5p/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T20:58:21.346Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+        "source_repository_path": "baseline__raw.zip",
+        "depicted_code_state": "committed"
+      }
+    },
+    {
+      "asset_id": "astra-109-source_tuning_01__raw.zip-v001",
+      "shot_id": "source_tuning_01__raw.zip",
+      "local_path": "source_tuning_01__raw.zip",
+      "filename": "source_tuning_01__raw.zip",
+      "stage": "attempt",
+      "kind": "archive",
+      "captured_at": "2026-12-06T21:01:21.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 4976797,
+        "sha256": "bc7f7569960278e2c88fcb098a8f084e5844a8a0208de212b1244e3b9a36e489",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1_VCMQDk2f9SGIc5800yb3lsx7aUeWqr6",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1_VCMQDk2f9SGIc5800yb3lsx7aUeWqr6/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:01:36.043Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "source_tuning_01__raw.zip",
+        "depicted_code_state": "mixed_or_instrumented"
+      }
+    },
+    {
+      "asset_id": "astra-109-source__raw.zip-v001",
+      "shot_id": "source__raw.zip",
+      "local_path": "source__raw.zip",
+      "filename": "source__raw.zip",
+      "stage": "attempt",
+      "kind": "archive",
+      "captured_at": "2026-12-06T21:02:08.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 14711036,
+        "sha256": "9069558e14f85fc3060d8b692d3497af402cdc00144d60b01436e6c3fef58222",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1JoPM3bsNWfwV1KZX8Eo0hkM1pQA0H0H-",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1JoPM3bsNWfwV1KZX8Eo0hkM1pQA0H0H-/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:02:21.397Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": "84819d1535e003b44db5b5df02d8ab47de26a0ab",
+        "source_repository_path": "source__raw.zip",
+        "depicted_code_state": "committed"
+      }
+    },
+    {
+      "asset_id": "astra-109-first_starter__raw.zip-v001",
+      "shot_id": "first_starter__raw.zip",
+      "local_path": "first_starter__raw.zip",
+      "filename": "first_starter__raw.zip",
+      "stage": "attempt",
+      "kind": "archive",
+      "captured_at": "2026-12-06T21:02:43.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 4896678,
+        "sha256": "c3c12f2eb82ad496279f77b977df6ac58d8e0d4c0e6738512db94b7d72fe73b0",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1sa_WCvwK_u31gc-7xhx9x4qxVWI5yWNa",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1sa_WCvwK_u31gc-7xhx9x4qxVWI5yWNa/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:02:55.493Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": "84819d1535e003b44db5b5df02d8ab47de26a0ab",
+        "source_repository_path": "first_starter__raw.zip",
+        "depicted_code_state": "committed"
+      }
+    },
+    {
+      "asset_id": "astra-109-starter_contact_trials__raw.zip-v001",
+      "shot_id": "starter_contact_trials__raw.zip",
+      "local_path": "starter_contact_trials__raw.zip",
+      "filename": "starter_contact_trials__raw.zip",
+      "stage": "attempt",
+      "kind": "archive",
+      "captured_at": "2026-12-06T21:03:56.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 2030354,
+        "sha256": "858f363d92cdb9563c2ae37d504d96957fbfccf30d7c93269d0479babd8520a5",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1_bNOAG4YrJ3Zx3gFPOaDlFtY3GUB59En",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/1_bNOAG4YrJ3Zx3gFPOaDlFtY3GUB59En/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:35.001Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "starter_contact_trials__raw.zip",
+        "depicted_code_state": "mixed_or_instrumented"
+      }
+    },
+    {
+      "asset_id": "astra-109-candidate__raw.zip-v001",
+      "shot_id": "candidate__raw.zip",
+      "local_path": "candidate__raw.zip",
+      "filename": "candidate__raw.zip",
+      "stage": "after",
+      "kind": "archive",
+      "captured_at": "2026-12-06T21:03:37.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 14690026,
+        "sha256": "4f779ee9e99caa09d59c6f03bfa81a90c4673f1f81e549f72b1d7b7f4db4a01d",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "16jh_Dxt6Gcf7OauxPbQTaobaK1TmOjKC",
+        "parent_folder_id": "1bQZs-G9Qu4oKrxj57LIs7y5l7TsOad5Z",
+        "web_view_link": "https://drive.google.com/file/d/16jh_Dxt6Gcf7OauxPbQTaobaK1TmOjKC/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:03:50.489Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "lossless_archive_of_offline_renders",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": "f757ddd083dda0d8c23782f1282df589c67dd7f7",
+        "source_repository_path": "candidate__raw.zip",
+        "depicted_code_state": "committed"
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-01_start_tap.wav-v001",
+      "shot_id": "listen/kitsune/01_start_tap.wav",
+      "local_path": "listen/kitsune/01_start_tap.wav",
+      "filename": "kitsune_01_start_tap.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 507196,
+        "sha256": "37b9ad124d3b5d4a438f4afae5265eaf7e83243409d1235db16a951fb5074cb9",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1iolwDgLKn9bTCPaeTrGjip_ra9iTYbJ3",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1iolwDgLKn9bTCPaeTrGjip_ra9iTYbJ3/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:03:59.488Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/01_start_tap.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "01_start_tap.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000003
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-01_start_tap.wav-v001",
+      "shot_id": "listen/kaiju/01_start_tap.wav",
+      "local_path": "listen/kaiju/01_start_tap.wav",
+      "filename": "kaiju_01_start_tap.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 507196,
+        "sha256": "939fb4292da25dec22536756ac61f7effd6b62b5b677738ca1abcd447b2109be",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1-ObglIfYAxz8jiTS5Qs8QMRod1o9XOvw",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1-ObglIfYAxz8jiTS5Qs8QMRod1o9XOvw/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:05.659Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/01_start_tap.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "01_start_tap.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000001
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-02_start_held.wav-v001",
+      "shot_id": "listen/kitsune/02_start_held.wav",
+      "local_path": "listen/kitsune/02_start_held.wav",
+      "filename": "kitsune_02_start_held.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 507196,
+        "sha256": "ab083939cbb8ba1141f567b528480cbc7825e64db496a8c75e28e4757b2fdd08",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1YKYbzAFL3F48LAGyiPUMLGBCDS6Q5HB2",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1YKYbzAFL3F48LAGyiPUMLGBCDS6Q5HB2/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:11.786Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/02_start_held.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "02_start_held.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-02_start_held.wav-v001",
+      "shot_id": "listen/kaiju/02_start_held.wav",
+      "local_path": "listen/kaiju/02_start_held.wav",
+      "filename": "kaiju_02_start_held.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 507196,
+        "sha256": "1dbc62c5b5e6e7970f7faf77dce1f01a33d755895193e65d49a344e0d77187ae",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1OgGpyM_v6JCz0iPxz7xMaDQxWkesycwR",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1OgGpyM_v6JCz0iPxz7xMaDQxWkesycwR/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:17.322Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/02_start_held.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "02_start_held.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000002
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-03_idle.wav-v001",
+      "shot_id": "listen/kitsune/03_idle.wav",
+      "local_path": "listen/kitsune/03_idle.wav",
+      "filename": "kitsune_03_idle.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 480732,
+        "sha256": "7237a5e9eb2514a3ef16e672ac1da49d03bc8bace0e7955840f80431ca047b72",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1HBNpin74JsWYykn8eP6ZHug6e3bQziUq",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1HBNpin74JsWYykn8eP6ZHug6e3bQziUq/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:23.337Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/03_idle.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "03_idle.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000002
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-03_idle.wav-v001",
+      "shot_id": "listen/kaiju/03_idle.wav",
+      "local_path": "listen/kaiju/03_idle.wav",
+      "filename": "kaiju_03_idle.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 480732,
+        "sha256": "9fd943da198ddfbea031c20b9b0f6f3d73caef9d17635fc7b91f905a48e83324",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Z1K0y6pu6cjg9LNcRhOHDKjtgRNnaAo3",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1Z1K0y6pu6cjg9LNcRhOHDKjtgRNnaAo3/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:29.440Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/03_idle.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "03_idle.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000002
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-04_rpm1200.wav-v001",
+      "shot_id": "listen/kitsune/04_rpm1200.wav",
+      "local_path": "listen/kitsune/04_rpm1200.wav",
+      "filename": "kitsune_04_rpm1200.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "b3a5be2327d85bbdf23f3deafe7453c241552c2921cad328c735140b4cf43560",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1UHmbtIOgOInoJB7ATUqQBsMl_HIqGzHo",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1UHmbtIOgOInoJB7ATUqQBsMl_HIqGzHo/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:35.286Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/04_rpm1200.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "04_rpm1200.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000004
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-04_rpm1200.wav-v001",
+      "shot_id": "listen/kaiju/04_rpm1200.wav",
+      "local_path": "listen/kaiju/04_rpm1200.wav",
+      "filename": "kaiju_04_rpm1200.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "9fe5cf17ef0f42fac064ffa8d0c521e20cec729bffa32e63513f8802ab42bd04",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1ERMuGky-fDH8UGoI2ZAsTZUwMaJyV2DG",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1ERMuGky-fDH8UGoI2ZAsTZUwMaJyV2DG/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:41.502Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/04_rpm1200.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "04_rpm1200.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-05_rpm1800.wav-v001",
+      "shot_id": "listen/kitsune/05_rpm1800.wav",
+      "local_path": "listen/kitsune/05_rpm1800.wav",
+      "filename": "kitsune_05_rpm1800.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "700a5a44fd94f54a4ff3115d5bc641fddf1dc6e2bf0189bd9e60da7e47155fbb",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Flb4NdxNI6z7jkHJeQk4ngQiNigZ-ER_",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1Flb4NdxNI6z7jkHJeQk4ngQiNigZ-ER_/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:47.579Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/05_rpm1800.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "05_rpm1800.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-05_rpm1800.wav-v001",
+      "shot_id": "listen/kaiju/05_rpm1800.wav",
+      "local_path": "listen/kaiju/05_rpm1800.wav",
+      "filename": "kaiju_05_rpm1800.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "af2f0a74458a7a874916995d4341dae6161e4b229b8dac0fe74cc3904e5d8571",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1_ZjNrHx8ak-6zq6BGK5mggoHNeUBuoth",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1_ZjNrHx8ak-6zq6BGK5mggoHNeUBuoth/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:04:53.661Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/05_rpm1800.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "05_rpm1800.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000001
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-06_rpm2500.wav-v001",
+      "shot_id": "listen/kitsune/06_rpm2500.wav",
+      "local_path": "listen/kitsune/06_rpm2500.wav",
+      "filename": "kitsune_06_rpm2500.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "3a67a01fa75c19525f4dc78a48b0046ddbefac8e464f41dab7eee125a7b4f90e",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1ip0vd9UycD6Ld7BCcWfvU9c11E3vGgP7",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1ip0vd9UycD6Ld7BCcWfvU9c11E3vGgP7/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:00.100Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/06_rpm2500.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "06_rpm2500.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000001
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-06_rpm2500.wav-v001",
+      "shot_id": "listen/kaiju/06_rpm2500.wav",
+      "local_path": "listen/kaiju/06_rpm2500.wav",
+      "filename": "kaiju_06_rpm2500.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 436628,
+        "sha256": "2f194a0fd33c5f862e3b51eafb064d94725a4e33053ba65413f2637f8b45d9e0",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Qxn0w0lok1fJ2_hRZJx-XC45QZ4CeOv-",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1Qxn0w0lok1fJ2_hRZJx-XC45QZ4CeOv-/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:06.419Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/06_rpm2500.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "06_rpm2500.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000004
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-07_sweep_high.wav-v001",
+      "shot_id": "listen/kitsune/07_sweep_high.wav",
+      "local_path": "listen/kitsune/07_sweep_high.wav",
+      "filename": "kitsune_07_sweep_high.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 1009932,
+        "sha256": "2727d1b66c55c8d861263a62f4782440cb12399cb9b7399a904493e9095dcf69",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Y-Imu8lx7bCeZybIw7Y61716MdlInGMg",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1Y-Imu8lx7bCeZybIw7Y61716MdlInGMg/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:12.589Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/07_sweep_high.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "07_sweep_high.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-07_sweep_high.wav-v001",
+      "shot_id": "listen/kaiju/07_sweep_high.wav",
+      "local_path": "listen/kaiju/07_sweep_high.wav",
+      "filename": "kaiju_07_sweep_high.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 1009932,
+        "sha256": "4814d5109dacae7280d8bb739ba4671e490bf61deef0e46cc9b0cf1c6b6c05ef",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "18um7svqheZ_UJQL4Pm0Yz2jGkOHnZB_L",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/18um7svqheZ_UJQL4Pm0Yz2jGkOHnZB_L/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:18.733Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/07_sweep_high.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "07_sweep_high.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000003
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kitsune-08_lift_shift.wav-v001",
+      "shot_id": "listen/kitsune/08_lift_shift.wav",
+      "local_path": "listen/kitsune/08_lift_shift.wav",
+      "filename": "kitsune_08_lift_shift.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 833532,
+        "sha256": "218f8ea3498276232dfcc3281c8ee85fc7745b2e079cec9f937aa51f08206ba8",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1XYMQ-oTyY4gMa1aTGgjktva6trLWYTNF",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/1XYMQ-oTyY4gMa1aTGgjktva6trLWYTNF/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:24.811Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kitsune/08_lift_shift.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kitsune",
+        "seed": 2106,
+        "trial": "08_lift_shift.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000004
+      }
+    },
+    {
+      "asset_id": "astra-109-listen-kaiju-08_lift_shift.wav-v001",
+      "shot_id": "listen/kaiju/08_lift_shift.wav",
+      "local_path": "listen/kaiju/08_lift_shift.wav",
+      "filename": "kaiju_08_lift_shift.wav",
+      "stage": "after",
+      "kind": "audio",
+      "captured_at": "2026-12-06T21:03:40.000Z",
+      "capture_origin": "offline_render",
+      "media": {
+        "bytes": 833532,
+        "sha256": "35109bde79aa2e1509bcad3c2f86aef7db4e1b0beb576c3adcd71f4cb95041fd",
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "18uBp1TC_UslR0DvY74sxVolG0PJ0foNw",
+        "parent_folder_id": "1mtnPvyU_rA59-IPBk4QkyzLdFOPuKhed",
+        "web_view_link": "https://drive.google.com/file/d/18uBp1TC_UslR0DvY74sxVolG0PJ0foNw/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T21:05:30.755Z",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive files.get SHA-256 against local bytes",
+        "uploaded_by": "Karllondor Drive connector"
+      },
+      "producer": "agent",
+      "source_kind": "derived_ab_comparison",
+      "provenance": {
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "source_repository_path": "listen/kaiju/08_lift_shift.wav",
+        "depicted_code_state": "mixed_or_instrumented",
+        "depicted_code_shas": [
+          "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+          "f757ddd083dda0d8c23782f1282df589c67dd7f7"
+        ],
+        "order_map": "author_map.json"
+      },
+      "conditions": {
+        "car": "kaiju",
+        "seed": 2106,
+        "trial": "08_lift_shift.wav",
+        "audio_gain_change_db": "author_map.json",
+        "max_delta_db": 0.000005
+      }
+    }
+  ]
+}

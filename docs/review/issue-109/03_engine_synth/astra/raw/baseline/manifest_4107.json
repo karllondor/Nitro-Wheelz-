@@ -1,0 +1,1079 @@
+{
+  "baseline_commit": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+  "block_frames": 368,
+  "channels": 2,
+  "checkout_commit": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+  "encoding": "signed little-endian PCM16",
+  "gain_db": 0.0,
+  "godot": "4.7.2-stable (official)",
+  "initial_state": "fresh instance per WAV",
+  "physics_hz": 120,
+  "profiles": {
+    "a86_kaiju": {
+      "cylinders": 8.0,
+      "engine": {
+        "afterfire": 0.8,
+        "bank": [
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bank_lag_m": 0.45,
+        "boom_bw": 80.0,
+        "boom_gain": 1.3,
+        "boom_hz": 78.0,
+        "bore_stroke_mm": [
+          87.5,
+          82.5
+        ],
+        "cylinder_gain": [
+          1.0,
+          0.88,
+          1.0,
+          0.96,
+          0.86,
+          1.0,
+          0.9,
+          0.86
+        ],
+        "cylinder_timing": [
+          0.0,
+          0.008,
+          -0.005,
+          0.004,
+          0.01,
+          -0.004,
+          0.007,
+          -0.008
+        ],
+        "cylinders": 8.0,
+        "displacement_cc": 3969.0,
+        "firing_order": [
+          1.0,
+          8.0,
+          4.0,
+          3.0,
+          6.0,
+          5.0,
+          7.0,
+          2.0
+        ],
+        "gear_end_rpm": 7100.0,
+        "gear_top_kmh": [
+          93.5,
+          129.4,
+          163.5,
+          197.8,
+          233.3,
+          273.0
+        ],
+        "header_m": [
+          0.6,
+          0.78
+        ],
+        "header_reflect": -0.32,
+        "idle_rpm": 900.0,
+        "intake_bw": 190.0,
+        "intake_gain": 1.0,
+        "intake_hz": 480.0,
+        "jet": 0.7,
+        "jitter_high": 0.004,
+        "jitter_idle": 0.01,
+        "layout": "1UZ-FE TURBO V8",
+        "limit_rpm": 7400.0,
+        "loudness": 1.22,
+        "low_voice": {
+          "_why": "Synth 2.0 low voice: a big V8 muffler (larger chambers, lower colour); stronger pipe / tail ring keep the cross-plane burble (between-firing harmonics measured against a real warm cross-plane V8 idle). v4: its firing note already sits on the muffler boom, so less boom (bass) and pipe body than an I4 (real V8 idles: 91-96 % below 150 Hz, 3-6 % at 150-400 Hz; more body would lift a firing harmonic over the cross-plane burble); louder valve ticks over a quieter jet, the lifter tick on top of the rumble (the real clips' 2.5-6 kHz band is impulsive); level 3.2 -> 2.75 keeps the idle peaks under 0.5",
+          "bass": 0.4,
+          "body": 0.25,
+          "jet": 28.0,
+          "level": 2.75,
+          "muffle_size": 1.2,
+          "pipe": 3.5,
+          "ring": 1.2,
+          "ticks": 1.3
+        },
+        "mech": 0.45,
+        "mech_hz": 3300.0,
+        "misfire": 0.12,
+        "pipe_bw": 110.0,
+        "pipe_damp_hz": 850.0,
+        "pipe_hz": 235.0,
+        "rasp_bw": 250.0,
+        "rasp_hz": 600.0,
+        "room": 0.2,
+        "shift_floor_rpm": 3600.0,
+        "tail_m": 3.3,
+        "tail_reflect": 0.32,
+        "turbo": {
+          "boost_bar": 1.2,
+          "flutter": 0.9,
+          "level": 1.0,
+          "spool_seconds": 0.7,
+          "whistle_hz": [
+            2300.0,
+            6400.0
+          ]
+        },
+        "uneven_high": 0.04,
+        "uneven_idle": 0.14,
+        "wander": 0.008
+      },
+      "idle_rpm": 900.0,
+      "limit_rpm": 7400.0,
+      "path": "res://cars/a86_kaiju.json",
+      "sha256": "f52fb21d285fef4dcba77153c3a644665d5099c0b1658adc9d320512ea0c040d"
+    },
+    "a86_kitsune": {
+      "cylinders": 4.0,
+      "engine": {
+        "afterfire": 0.6,
+        "bank": [
+          0.0,
+          1.0,
+          0.0,
+          1.0
+        ],
+        "boom_bw": 90.0,
+        "boom_gain": 0.85,
+        "boom_hz": 100.0,
+        "bore_stroke_mm": [
+          86.0,
+          86.0
+        ],
+        "cylinder_gain": [
+          1.0,
+          0.93,
+          0.97,
+          0.9
+        ],
+        "cylinder_timing": [
+          0.0,
+          0.008,
+          -0.006,
+          0.005
+        ],
+        "cylinders": 4.0,
+        "displacement_cc": 1998.0,
+        "firing_order": [
+          1.0,
+          3.0,
+          4.0,
+          2.0
+        ],
+        "gear_end_rpm": 8200.0,
+        "gear_top_kmh": [
+          84.2,
+          116.6,
+          147.3,
+          178.3,
+          210.3,
+          246.0
+        ],
+        "header_m": [
+          0.42,
+          0.42
+        ],
+        "header_reflect": -0.24,
+        "idle_rpm": 1000.0,
+        "intake_bw": 230.0,
+        "intake_gain": 0.8,
+        "intake_hz": 640.0,
+        "jet": 1.3,
+        "jitter_high": 0.004,
+        "jitter_idle": 0.014,
+        "layout": "3S-GE TURBO I4",
+        "limit_rpm": 8500.0,
+        "loudness": 1.12,
+        "low_voice": {
+          "_why": "Synth 2.0 low voice: muffler chamber size (x the base lengths) gives this car its own exhaust colour",
+          "muffle_size": 0.85
+        },
+        "mech": 0.62,
+        "mech_hz": 3600.0,
+        "misfire": 0.22,
+        "pipe_bw": 130.0,
+        "pipe_damp_hz": 900.0,
+        "pipe_hz": 320.0,
+        "rasp_bw": 360.0,
+        "rasp_hz": 1050.0,
+        "room": 0.2,
+        "shift_floor_rpm": 4600.0,
+        "tail_m": 2.2,
+        "tail_reflect": 0.3,
+        "turbo": {
+          "boost_bar": 1.2,
+          "flutter": 1.1,
+          "level": 1.15,
+          "spool_seconds": 0.55,
+          "whistle_hz": [
+            2900.0,
+            8200.0
+          ]
+        },
+        "uneven_high": 0.04,
+        "uneven_idle": 0.18,
+        "wander": 0.012
+      },
+      "idle_rpm": 1000.0,
+      "limit_rpm": 8500.0,
+      "path": "res://cars/a86_kitsune.json",
+      "sha256": "be827b8c910c96607d7ef255ed8a10f97f3c0b424cf944cfaff8736e196855bf"
+    }
+  },
+  "records": [
+    {
+      "control": "pinned_rpm",
+      "frames": 132300,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.19143888354301453,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/idle.wav",
+      "peak": 0.39019492268562317,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.09135576470782587,
+      "scenario": "idle",
+      "seconds": 6.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 6.0,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            1000.0,
+            1000.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "884c3ccee9c821601250398cc0f6026ac6aa2e0e09c6a206407f5329dfb14d20",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.19938084483146667,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/rpm1200.wav",
+      "peak": 0.537666380405426,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.1434478915591195,
+      "scenario": "rpm1200",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            1200.0,
+            1200.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "e95cb74d46646ebab1600d0b0ab041550e24bc0238e5e5789325a40bdfafc787",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.16499429941177368,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/rpm1800.wav",
+      "peak": 0.8309864401817322,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.26487580280988654,
+      "scenario": "rpm1800",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            1800.0,
+            1800.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "441b0851df234198e0b919fa6748d586d77b0e8ba39f41f2eff8a8017add71d1",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.11723368614912033,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/rpm2500.wav",
+      "peak": 0.6343930959701538,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.2509036441389644,
+      "scenario": "rpm2500",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            2500.0,
+            2500.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "5379474a21bc8b7ffd843da91a439f9c26cb37f48b9a49153e583d4a534088b8",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 121275,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.6716541647911072,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/sweep_high.wav",
+      "peak": 0.791182816028595,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.2824312192832037,
+      "scenario": "sweep_high",
+      "seconds": 5.5,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            1.0
+          ],
+          "rpm": [
+            1000.0,
+            1000.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 3.5,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            1000.0,
+            7700.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 5.5,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            7700.0,
+            7700.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "6262b2c4d9b00b43837cd23f4b2c86ef80ccc9ee6d3834a45fc2eba32f198903",
+      "shifts": 0
+    },
+    {
+      "control": "drive",
+      "frames": 99225,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.5908727645874023,
+      "misfires": 1,
+      "path": "baseline/a86_kitsune/4107/lift_shift.wav",
+      "peak": 0.8597109913825989,
+      "phase_frames": {},
+      "profile_id": "a86_kitsune",
+      "rms": 0.2395642178779421,
+      "scenario": "lift_shift",
+      "seconds": 4.5,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.4,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.8,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            119.56400299072266
+          ]
+        },
+        {
+          "end_s": 3.2,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            119.56400299072266,
+            119.56400299072266
+          ]
+        },
+        {
+          "end_s": 4.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            119.56400299072266,
+            65.76020050048828
+          ]
+        }
+      ],
+      "sha256": "3af76351bd3dc992f10cc5ded4c49dab44ef796f57606e159ab53ea6d2bb229f",
+      "shifts": 2
+    },
+    {
+      "control": "drive",
+      "frames": 58433,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.29653263092041016,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/start_tap.wav",
+      "peak": 0.4371162950992584,
+      "phase_frames": {
+        "CATCH": 24288,
+        "CRANKING": 11040,
+        "OFF": 0,
+        "RUNNING": 32016
+      },
+      "profile_id": "a86_kitsune",
+      "rms": 0.07325079713701813,
+      "scenario": "start_tap",
+      "seconds": 2.6500226757369614,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 0.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.65,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "b25baa5ff6b27d9b1e8f316c407075cd26ba682712858b2e44dbe5fd1224e7c0",
+      "shifts": 0
+    },
+    {
+      "control": "drive",
+      "frames": 58433,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.35811305046081543,
+      "misfires": 0,
+      "path": "baseline/a86_kitsune/4107/start_held.wav",
+      "peak": 0.8008121848106384,
+      "phase_frames": {
+        "CATCH": 24288,
+        "CRANKING": 11040,
+        "OFF": 0,
+        "RUNNING": 32016
+      },
+      "profile_id": "a86_kitsune",
+      "rms": 0.24989946064595955,
+      "scenario": "start_held",
+      "seconds": 2.6500226757369614,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 0.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "4ae0b466d0bd2c3f4adea2f5ac2065f8207fcd4d15abe079115f6fe04d78e59a",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 132300,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.21066823601722717,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/idle.wav",
+      "peak": 0.40903010964393616,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.12870452675116145,
+      "scenario": "idle",
+      "seconds": 6.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 6.0,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            900.0,
+            900.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "2e49e2be67e480036065f0009890c01a8415664e29a47dff5a8e5d0f6123b7b1",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.21324239671230316,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/rpm1200.wav",
+      "peak": 0.589934229850769,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.2108517806950083,
+      "scenario": "rpm1200",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            1200.0,
+            1200.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "e9702458cecf453b9f0d413f980b3db1a04d0833b72cc2eceb2407deb49d98b6",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.19936759769916534,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/rpm1800.wav",
+      "peak": 0.7609701752662659,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.30078847308694706,
+      "scenario": "rpm1800",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            1800.0,
+            1800.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "2cb4c71578daf84c5c01bfffde263a7310ea7838fd4a05200db102d7aea1e6ec",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 66150,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.24338439106941223,
+      "misfires": 1,
+      "path": "baseline/a86_kaiju/4107/rpm2500.wav",
+      "peak": 0.7705037593841553,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.2871175817361342,
+      "scenario": "rpm2500",
+      "seconds": 3.0,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 3.0,
+          "gas": [
+            0.6000000238418579,
+            0.6000000238418579
+          ],
+          "rpm": [
+            2500.0,
+            2500.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "1de6deca00e9098ebec063627db5aaa405a38ed65e9c807f171dc44aac0d6ed2",
+      "shifts": 0
+    },
+    {
+      "control": "pinned_rpm",
+      "frames": 121275,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.48744478821754456,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/sweep_high.wav",
+      "peak": 0.8734090924263,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.3239591316178773,
+      "scenario": "sweep_high",
+      "seconds": 5.5,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            1.0
+          ],
+          "rpm": [
+            900.0,
+            900.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 3.5,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            900.0,
+            6700.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 5.5,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            6700.0,
+            6700.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "605e71a0cfdc038bd295c87a9c306034e2e1022913fda99b00bd6125f1d15354",
+      "shifts": 0
+    },
+    {
+      "control": "drive",
+      "frames": 99225,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.5741357803344727,
+      "misfires": 3,
+      "path": "baseline/a86_kaiju/4107/lift_shift.wav",
+      "peak": 0.9831595420837402,
+      "phase_frames": {},
+      "profile_id": "a86_kaiju",
+      "rms": 0.2925171088144065,
+      "scenario": "lift_shift",
+      "seconds": 4.5,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.4,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.8,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            132.77000427246094
+          ]
+        },
+        {
+          "end_s": 3.2,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            132.77000427246094,
+            132.77000427246094
+          ]
+        },
+        {
+          "end_s": 4.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            132.77000427246094,
+            73.02349853515625
+          ]
+        }
+      ],
+      "sha256": "aadf040bf44256b4210b473ce65ccbee938528dc214f9792a0c10532d497b9f5",
+      "shifts": 2
+    },
+    {
+      "control": "drive",
+      "frames": 58433,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.3778892755508423,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/start_tap.wav",
+      "peak": 0.586982250213623,
+      "phase_frames": {
+        "CATCH": 24288,
+        "CRANKING": 11040,
+        "OFF": 0,
+        "RUNNING": 32016
+      },
+      "profile_id": "a86_kaiju",
+      "rms": 0.1026621861698737,
+      "scenario": "start_tap",
+      "seconds": 2.6500226757369614,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 0.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.65,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "272a0e5b6b6148366042f8f6aecfbb1ef36875ce7a427e66eb5dcd2d2460a64c",
+      "shifts": 0
+    },
+    {
+      "control": "drive",
+      "frames": 58433,
+      "limiter_hits": 0,
+      "max_adjacent_step": 0.3778892755508423,
+      "misfires": 0,
+      "path": "baseline/a86_kaiju/4107/start_held.wav",
+      "peak": 0.8141497373580933,
+      "phase_frames": {
+        "CATCH": 24288,
+        "CRANKING": 11040,
+        "OFF": 0,
+        "RUNNING": 32016
+      },
+      "profile_id": "a86_kaiju",
+      "rms": 0.2208904841435676,
+      "scenario": "start_held",
+      "seconds": 2.6500226757369614,
+      "seed": 4107,
+      "segments": [
+        {
+          "end_s": 0.5,
+          "gas": [
+            0.0,
+            0.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 0.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "end_s": 2.65,
+          "gas": [
+            1.0,
+            1.0
+          ],
+          "rpm": [
+            -1.0,
+            -1.0
+          ],
+          "speed_kmh": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "sha256": "7af2a000390c82fb699cddaaefc86cd3245d9c145090acdd2d03c9e1fd350a3f",
+      "shifts": 0
+    }
+  ],
+  "renderer": "astra-wav-1",
+  "renderer_sha256": "83c8187f18ef56e62a2c4bf257272de220fdfb960016437c0a0a5c910f7d6475",
+  "rng_seeds": {
+    "_rng": 4107,
+    "_rng_lv": 3907,
+    "_seed": 4107,
+    "_seed2": 8013
+  },
+  "sample_rate": 22050,
+  "seed": 4107,
+  "slip": 0.0,
+  "synth_script": "res://scripts/audio/engine_synth.gd",
+  "synth_sha256": "ad7d4c2d2154c4503bd1067c3c713a1ac71fe444c21224b63ec118235491d27a",
+  "variant": "baseline"
+}

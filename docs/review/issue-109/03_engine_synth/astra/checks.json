@@ -1,0 +1,273 @@
+{
+  "platform": "Linux x86_64, Godot 4.7.2.stable.official.ed1daf0bf, Dummy audio",
+  "candidate_code_commit": "f757ddd083dda0d8c23782f1282df589c67dd7f7",
+  "notes": [
+    "Direct baseline fingerprints pin engine_synth.gd. DriveAudio exercises the branch default candidate with existing race, pause, restart and profile tests.",
+    "net_session_test and net_race_test used real ENet on a single machine's loopback interface.",
+    "The legacy engine_start_test directly instantiates the frozen synth for its per-profile measurements and uses DriveAudio for its race portion. astra_audio_test exercises Astra directly on all profiles."
+  ],
+  "command_template": "godot --headless --path game --script res://tests/{name}.gd",
+  "tests": {
+    "audio_synth_golden_test": {
+      "status": "PASS",
+      "script_sha256": "46f21e91b418c476fc6b0017f01915404d56b11a8c0a82457be31335f066091f",
+      "result": "engine synth renders the approved samples (Synth 2.0 low-rpm voicing; above 3600 rpm bit-identical to v0.1.66: I4, V8, turbo)"
+    },
+    "engine_audio_test": {
+      "status": "PASS",
+      "script_sha256": "f4397478603d58f56dabf62a3d943bbf6b94f0a0684fc03136c75a1315174e66",
+      "result": "gearbox rpm, inline-four ITB firing pitch, uneven idle, shift cut, limiter bounce, overrun crackle, cycle-to-cycle variation, V8 burble, overrun misfires, valvetrain tick, stereo room, noisy tyre squeal, impact thud, wall scrape, no clipping, controller wiring"
+    },
+    "engine_build_test": {
+      "status": "PASS",
+      "script_sha256": "574fb4226a006af2c519bace6e663c263c6a643b1805e784d8f03191be4bcd05",
+      "result": "engine builds (KITSUNE, RYU-32 V8, E30): all-stock = the approved sound sample for sample, re-applied profiles never compound or keep parts; sport / straight exhaust louder and less muffled step by step, straight pipe crackles more; race cams idle higher and lumpier; ITB louder induction; no NaN, no clipping"
+    },
+    "garage_audio_test": {
+      "status": "PASS",
+      "script_sha256": "8ad56e06cfe397beb363e90250639aad708b9aab6d2a4d9f62d5128811f7136f",
+      "result": "4.166m/2.424m Lada, red/white/blue garage, synth-only car audio (no recorded SFX)"
+    },
+    "audio_lifecycle_test": {
+      "status": "PASS",
+      "script_sha256": "12d55ee9bee6bd953743d5bdb41cb7ad7be0fe9588d8cd4cec38db0e84d5f905",
+      "result": "audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the legacy hook, auto_activate=false honoured, pause/resume/silence/restart/deactivate/re-activate/free, fixed 368-frame blocks, budgeted refill, adaptive fill (never below legacy), perf counters + overlay lines, one tyre-slip rule"
+    },
+    "engine_start_test": {
+      "status": "PASS",
+      "script_sha256": "d07ba0598a202ea34d9b1fe5047c67944e7884d0e08791111e2d89d1c30c9b94",
+      "result": "engine start-up OFF -> CRANKING -> CATCH -> RUNNING (0.95 s at 120 / 60 / 30 Hz; no torque, motion or run clock before RUNNING; released throttle starts without launching; repeat press, pause, restart) in the real race scene for KITSUNE, KAIJU and 13B; synth start sound for every car (OFF silent, cranking audible and 6-28 dB under the running engine, no rev flare with the throttle released, straight to the asked revs with it held, idle, no clipping)"
+    },
+    "audio_regression_test": {
+      "status": "PASS",
+      "script_sha256": "996e00154d9c2d8c304bfc29bf255cc1116214c3c088b97074a45ffeaec68c51",
+      "result": "no recorded SFX in the game (archived outside the export), one synth player per race, per-car profiles (Lada red = white, RYU-32 own), garage model in race, car choice survives restart, idle/accel/shifts/drift/lift/braking/impact for I4 + V8, no rev flares braking, restart clears transients, seamless pause (race + sound state kept), no carry-over between cars, music under the engine"
+    },
+    "astra_audio_test": {
+      "status": "PASS",
+      "script_sha256": "0f36cfaffdb47e31a957291e90d4f80ce9463c4ffba836e5024b3fc0e5d1533c",
+      "result": "Astra per-event overlap, fractional valve timing, V8 bank order, starter work and clutch, phase continuity, tap/held and restart on every catalog profile"
+    },
+    "net_session_test": {
+      "status": "PASS",
+      "script_sha256": "a3a7b19b04f928bf606c40c0b3278da73e925f4cb44ebc34de51cb1eaca40701",
+      "result": "local multiplayer network layer on the loopback - protocol (44-byte snapshots, malformed / NaN / huge / stale / oversized / object packets dropped), host + join + roster + READY + START + LOADED + synchronized countdown (host and joiner GO 0.0 ms apart on the loopback, NOT a Wi-Fi measurement), snapshot stream in order, leave / lost host / lost joiner / silence timeout, the room stays open after a leave, a third player refused (FULL), wrong version + wrong track layout + unreachable host + malformed IP all end in readable messages"
+    },
+    "net_race_test": {
+      "status": "PASS",
+      "script_sha256": "17180c6f7562351f7fa073b3a5f7542671c314c5acde438e94f830198e0f7642",
+      "result": "local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.10 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up"
+    }
+  },
+  "additional_runs": {
+    "audio_regression_test -- --baseline-engine": "PASS",
+    "astra_audio_perf": "PASS; performance.json contains the profile-by-profile driver counters and wall-clock timings",
+    "DriveAudio.create_synth() default": "PASS; candidate=true baseline_flag=false",
+    "DriveAudio.create_synth() --baseline-engine": "PASS; candidate=false baseline_flag=true"
+  },
+  "candidate_starts": [
+    {
+      "profile": "red",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.582,
+      "max_catch_rpm": 1174,
+      "end_catch_rpm": 1107,
+      "max_boundary_sample_step_fs": 0.006
+    },
+    {
+      "profile": "red",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.897,
+      "max_catch_rpm": 3398,
+      "end_catch_rpm": 3387,
+      "max_boundary_sample_step_fs": 0.0089
+    },
+    {
+      "profile": "white",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.424,
+      "max_catch_rpm": 838,
+      "end_catch_rpm": 838,
+      "max_boundary_sample_step_fs": 0.0348
+    },
+    {
+      "profile": "white",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.844,
+      "max_catch_rpm": 2927,
+      "end_catch_rpm": 2927,
+      "max_boundary_sample_step_fs": 0.0539
+    },
+    {
+      "profile": "blue",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.372,
+      "max_catch_rpm": 770,
+      "end_catch_rpm": 768,
+      "max_boundary_sample_step_fs": 0.0412
+    },
+    {
+      "profile": "blue",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.891,
+      "max_catch_rpm": 2594,
+      "end_catch_rpm": 2594,
+      "max_boundary_sample_step_fs": 0.0386
+    },
+    {
+      "profile": "e30",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.496,
+      "max_catch_rpm": 864,
+      "end_catch_rpm": 856,
+      "max_boundary_sample_step_fs": 0.0094
+    },
+    {
+      "profile": "e30",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.934,
+      "max_catch_rpm": 3069,
+      "end_catch_rpm": 3064,
+      "max_boundary_sample_step_fs": 0.0117
+    },
+    {
+      "profile": "flame",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.372,
+      "max_catch_rpm": 770,
+      "end_catch_rpm": 768,
+      "max_boundary_sample_step_fs": 0.0412
+    },
+    {
+      "profile": "flame",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.891,
+      "max_catch_rpm": 2594,
+      "end_catch_rpm": 2594,
+      "max_boundary_sample_step_fs": 0.0386
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.404,
+      "max_catch_rpm": 991,
+      "end_catch_rpm": 975,
+      "max_boundary_sample_step_fs": 0.0429
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.863,
+      "max_catch_rpm": 2333,
+      "end_catch_rpm": 2333,
+      "max_boundary_sample_step_fs": 0.0456
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 2106,
+      "pedal": "tap",
+      "peak_fs": 0.381,
+      "max_catch_rpm": 883,
+      "end_catch_rpm": 883,
+      "max_boundary_sample_step_fs": 0.0417
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 2106,
+      "pedal": "held",
+      "peak_fs": 0.86,
+      "max_catch_rpm": 1916,
+      "end_catch_rpm": 1916,
+      "max_boundary_sample_step_fs": 0.116
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 4107,
+      "pedal": "tap",
+      "peak_fs": 0.485,
+      "max_catch_rpm": 1021,
+      "end_catch_rpm": 1003,
+      "max_boundary_sample_step_fs": 0.0118
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 4107,
+      "pedal": "held",
+      "peak_fs": 0.882,
+      "max_catch_rpm": 2729,
+      "end_catch_rpm": 2729,
+      "max_boundary_sample_step_fs": 0.0238
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 8128,
+      "pedal": "tap",
+      "peak_fs": 0.448,
+      "max_catch_rpm": 1015,
+      "end_catch_rpm": 992,
+      "max_boundary_sample_step_fs": 0.0171
+    },
+    {
+      "profile": "a86_kitsune",
+      "seed": 8128,
+      "pedal": "held",
+      "peak_fs": 0.853,
+      "max_catch_rpm": 2334,
+      "end_catch_rpm": 2334,
+      "max_boundary_sample_step_fs": 0.0281
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 4107,
+      "pedal": "tap",
+      "peak_fs": 0.497,
+      "max_catch_rpm": 910,
+      "end_catch_rpm": 899,
+      "max_boundary_sample_step_fs": 0.0111
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 4107,
+      "pedal": "held",
+      "peak_fs": 0.899,
+      "max_catch_rpm": 2696,
+      "end_catch_rpm": 2696,
+      "max_boundary_sample_step_fs": 0.0173
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 8128,
+      "pedal": "tap",
+      "peak_fs": 0.359,
+      "max_catch_rpm": 906,
+      "end_catch_rpm": 900,
+      "max_boundary_sample_step_fs": 0.0349
+    },
+    {
+      "profile": "a86_kaiju",
+      "seed": 8128,
+      "pedal": "held",
+      "peak_fs": 0.848,
+      "max_catch_rpm": 2466,
+      "end_catch_rpm": 2466,
+      "max_boundary_sample_step_fs": 0.0391
+    }
+  ],
+  "not_run": {
+    "Android performance, device underruns and speaker playback": "No handset or adb transport available",
+    "Two-device LAN round": "Desktop loopback integration only",
+    "Owner listening": "Owner decision pending"
+  }
+}

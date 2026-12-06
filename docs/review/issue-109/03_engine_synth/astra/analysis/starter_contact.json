@@ -1,0 +1,253 @@
+{
+  "base_engine": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+  "first_integrated": "84819d1535e003b44db5b5df02d8ab47de26a0ab",
+  "final_integrated": "f757ddd083dda0d8c23782f1282df589c67dd7f7",
+  "method": "Same start_tap race controls, stock profiles, 22,050 Hz stereo PCM16. Use the mono arithmetic mean for metrics. CRANK spans 0.55 to 1.08 s, CATCH 1.12 to 1.45 s, RUN 2.0 to 2.6 s. K-level and 40 ms tonal peak test use tools/analyze_astra_audio.py. The phone-band proxy divides Welch power in 1–4.5 kHz by power in all bins (1024-sample Hann).",
+  "experiment": {
+    "first_integrated": "Raised-cosine tooth force cubed, brush force first power. The deterministic mesh component contains just three orders. At 200 RPM, order three is 1.2 kHz and leaves much of the broad 2.4 kHz housing mode excited by noise.",
+    "short_contact_force": "Eighth-power tooth and fourth-power brush with larger coherent weights produced a large low-order component. Just 31–35% of CRANK power fell in 1–4.5 kHz.",
+    "short_contact_force_difference": "Apply a first difference to each force. Loading and unloading excite the housing with opposite polarity. This preserves cranking order structure while recovering the 1–4.5 kHz band. Couplings 3.8 and 1.8 raised CRANK level by roughly 1 dB at seed 2106.",
+    "final_integrated": "Couplings 3.0 and 1.3 plus 0.95 fixed output trim on the starter keep CRANK within 0.4 dB of the first integrated prototype at seed 2106. Contact widths and the differentiated excitation carry over. The 18 assumed commutator bars and integral pinion tooth count derive the two contact rates from shaft motion. Housing frequencies stay fixed. Zero initial forces and phases prevent an artificial leading edge.",
+    "limitations": "These diagnostics measure a phone-band proxy, layout, and relative levels. No listening test or phone measurement was performed for this experiment."
+  },
+  "scratch_archive": {
+    "local_name": "starter_contact_trials__raw.zip",
+    "sha256": "858f363d92cdb9563c2ae37d504d96957fbfccf30d7c93269d0479babd8520a5",
+    "includes": "12 full unnormalized WAVs, six original per-seed manifests and exact helper sources for the two discarded contact trials. Use source checkout first_integrated, replace only astra_starter.gd in a separate checkout, and run the renderer recorded by the manifest."
+  },
+  "direct_pedal_checks": {
+    "method": "Independent synth API held/released pedal, 57 blocks of 368 frames, PH_CRANK for first 0.60 s, then PH_CATCH. Seeds 3 + 3511*k, 0 <= k < 30. These values use raw pedal at the synth API. The start_tap and start_held WAVs instead exercise the race torque gate.",
+    "max_tap_rpm_over_idle": {
+      "a86_kitsune": 1.0274,
+      "a86_kaiju": 1.0126,
+      "red_13b": 1.0399
+    },
+    "min_held_end_catch_rpm_over_idle": {
+      "a86_kitsune": 1.7761,
+      "a86_kaiju": 1.9853,
+      "red_13b": 2.3955
+    }
+  },
+  "results": [
+    {
+      "trial": "first_integrated",
+      "rows": [
+        {
+          "profile": "a86_kitsune",
+          "seed": 2106,
+          "tonal_share": 0.0211,
+          "power_1_to_4p5_kHz_share": 0.573,
+          "crank_K_dB": -31.25,
+          "catch_K_dB": -27.02,
+          "run_K_dB": -26.09,
+          "wav_sha256": "c44ee1a218569d1719365ae95368292af7904a60823225b333af10176596c2e2"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 2106,
+          "tonal_share": 0.0228,
+          "power_1_to_4p5_kHz_share": 0.5817,
+          "crank_K_dB": -31.27,
+          "catch_K_dB": -28.31,
+          "run_K_dB": -23.77,
+          "wav_sha256": "73c5cdbb4e4cd99e9b482f8b784949e4085e3907b2b5ba9b700c908a399575e8"
+        }
+      ]
+    },
+    {
+      "trial": "short_contact_force",
+      "rows": [
+        {
+          "profile": "a86_kitsune",
+          "seed": 2106,
+          "tonal_share": 0.4274,
+          "power_1_to_4p5_kHz_share": 0.3304,
+          "crank_K_dB": -28.89,
+          "catch_K_dB": -26.61,
+          "run_K_dB": -26.09,
+          "wav_sha256": "545851ddb98c017b866c3ff265113c870b131cd1b5310d47fc852a696444d089"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 2106,
+          "tonal_share": 0.3906,
+          "power_1_to_4p5_kHz_share": 0.331,
+          "crank_K_dB": -28.83,
+          "catch_K_dB": -27.45,
+          "run_K_dB": -23.77,
+          "wav_sha256": "a53999a71a35a3f35536f4f3270c92522d7754abab3adc600456f8129fd10a43"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 4107,
+          "tonal_share": 0.3663,
+          "power_1_to_4p5_kHz_share": 0.3544,
+          "crank_K_dB": -29.01,
+          "catch_K_dB": -24.61,
+          "run_K_dB": -26.1,
+          "wav_sha256": "157262b74b6f30a0149c3e573a7462409f6de38d2247a29ceb8174b00ffca638"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 4107,
+          "tonal_share": 0.3862,
+          "power_1_to_4p5_kHz_share": 0.3286,
+          "crank_K_dB": -28.83,
+          "catch_K_dB": -24.37,
+          "run_K_dB": -24.2,
+          "wav_sha256": "24ef0e9bb6ebfa108555899a3b20978f413f6e734751d40217a9c5c5b9bda48b"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 8128,
+          "tonal_share": 0.3663,
+          "power_1_to_4p5_kHz_share": 0.3336,
+          "crank_K_dB": -29.18,
+          "catch_K_dB": -32.66,
+          "run_K_dB": -26.88,
+          "wav_sha256": "3932a71277f41e861199b232f32890400461a0747dd3d4904fa3f2564fe89f47"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 8128,
+          "tonal_share": 0.3827,
+          "power_1_to_4p5_kHz_share": 0.3121,
+          "crank_K_dB": -28.79,
+          "catch_K_dB": -24.41,
+          "run_K_dB": -24.11,
+          "wav_sha256": "b3ebeb756d4c61387155c534861fb5d259f31914c541b97abef81f73d21588f7"
+        }
+      ]
+    },
+    {
+      "trial": "short_contact_force_difference",
+      "rows": [
+        {
+          "profile": "a86_kitsune",
+          "seed": 2106,
+          "tonal_share": 0.2795,
+          "power_1_to_4p5_kHz_share": 0.5809,
+          "crank_K_dB": -30.01,
+          "catch_K_dB": -26.79,
+          "run_K_dB": -26.09,
+          "wav_sha256": "30c8a3c2a698080beb08c5416c3d6acc6150638c21657fc12fb92d6c927f5fb3"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 2106,
+          "tonal_share": 0.2235,
+          "power_1_to_4p5_kHz_share": 0.5503,
+          "crank_K_dB": -30.13,
+          "catch_K_dB": -27.75,
+          "run_K_dB": -23.77,
+          "wav_sha256": "3af3ce74813f427bd4c7c9bd1c7bbd55be59e6e50cc5efeceaee9805e089f591"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 4107,
+          "tonal_share": 0.3216,
+          "power_1_to_4p5_kHz_share": 0.5929,
+          "crank_K_dB": -30.0,
+          "catch_K_dB": -24.65,
+          "run_K_dB": -26.1,
+          "wav_sha256": "adf04036a515beeb20ec1ac383ba501f6a8be18861530bd6ea60950decaae8ec"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 4107,
+          "tonal_share": 0.2925,
+          "power_1_to_4p5_kHz_share": 0.5773,
+          "crank_K_dB": -29.88,
+          "catch_K_dB": -24.42,
+          "run_K_dB": -24.2,
+          "wav_sha256": "497d27026835add039b44c1a43851dca536fe4ed620beb976d031ff20acb6136"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 8128,
+          "tonal_share": 0.2745,
+          "power_1_to_4p5_kHz_share": 0.56,
+          "crank_K_dB": -30.36,
+          "catch_K_dB": -33.13,
+          "run_K_dB": -26.88,
+          "wav_sha256": "70e95e4755886c914953fae07f9fe13458880d7836b02bf88b4a8b6beb706675"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 8128,
+          "tonal_share": 0.1918,
+          "power_1_to_4p5_kHz_share": 0.5559,
+          "crank_K_dB": -30.33,
+          "catch_K_dB": -24.46,
+          "run_K_dB": -24.11,
+          "wav_sha256": "b9a242e9dfd6e493a37dfb7747cbdd569f588258006dd9397e1d76b03da96980"
+        }
+      ]
+    },
+    {
+      "trial": "final_integrated",
+      "rows": [
+        {
+          "profile": "a86_kitsune",
+          "seed": 2106,
+          "tonal_share": 0.165,
+          "power_1_to_4p5_kHz_share": 0.6038,
+          "crank_K_dB": -31.56,
+          "catch_K_dB": -27.02,
+          "run_K_dB": -26.09,
+          "wav_sha256": "440565b866806e1b4c92ff029b114fad88b2278e99b7135d33726279d7dd9a29"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 2106,
+          "tonal_share": 0.1538,
+          "power_1_to_4p5_kHz_share": 0.5748,
+          "crank_K_dB": -31.61,
+          "catch_K_dB": -28.24,
+          "run_K_dB": -23.77,
+          "wav_sha256": "82e324619fe14144b5f639d3e84a2ce1a14c6daaddd3f7a045e4a46af9990bea"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 4107,
+          "tonal_share": 0.2327,
+          "power_1_to_4p5_kHz_share": 0.6202,
+          "crank_K_dB": -31.55,
+          "catch_K_dB": -24.79,
+          "run_K_dB": -26.1,
+          "wav_sha256": "668234a52682b99c2187f187aa34b3f2863c597b071cfafb0a4d30dfb7822cc5"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 4107,
+          "tonal_share": 0.1896,
+          "power_1_to_4p5_kHz_share": 0.6083,
+          "crank_K_dB": -31.33,
+          "catch_K_dB": -24.53,
+          "run_K_dB": -24.2,
+          "wav_sha256": "7250c33888c1728158e7e03d765c0d552533274a03ea59c40d6d99db1ab7de04"
+        },
+        {
+          "profile": "a86_kitsune",
+          "seed": 8128,
+          "tonal_share": 0.1358,
+          "power_1_to_4p5_kHz_share": 0.5821,
+          "crank_K_dB": -31.95,
+          "catch_K_dB": -34.83,
+          "run_K_dB": -26.88,
+          "wav_sha256": "896781b382fba8debb5444d4da59ef84204703dd031c002086dd265f6872c59a"
+        },
+        {
+          "profile": "a86_kaiju",
+          "seed": 8128,
+          "tonal_share": 0.1251,
+          "power_1_to_4p5_kHz_share": 0.5854,
+          "crank_K_dB": -31.8,
+          "catch_K_dB": -24.67,
+          "run_K_dB": -24.11,
+          "wav_sha256": "7444e06a839e31d42220ff934fcce408e3f06569b543932d80ad49de984f896d"
+        }
+      ]
+    }
+  ]
+}

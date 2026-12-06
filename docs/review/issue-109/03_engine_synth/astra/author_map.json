@@ -1,0 +1,430 @@
+{
+  "seed": 2106,
+  "A": "first excerpt",
+  "B": "second excerpt",
+  "gap_seconds": 0.45,
+  "encoding": "WAV, signed little-endian PCM16 at native rate, original channel layout",
+  "level_method": "One gain per complete excerpt after 10 ms endpoint fades. Ungated BS.1770 channel-summed level, target -20 or lower for -1 dBFS peak. Each startup includes the complete OFF/CRANK/CATCH/RUN trace at that one gain.",
+  "authors": {
+    "baseline": "frozen reference f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+    "candidate": "Astra"
+  },
+  "trials": {
+    "listen/kitsune/01_start_tap.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -23.716136,
+          "gain_db": 3.716136,
+          "offset_frame": 0,
+          "decoded_k_db": -20.0,
+          "decoded_peak_dbfs": -3.164027
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -25.225915,
+          "gain_db": 5.225915,
+          "offset_frame": 68355,
+          "decoded_k_db": -19.999997,
+          "decoded_peak_dbfs": -2.493828
+        }
+      },
+      "delta_db": 3e-06,
+      "sha256": "37b9ad124d3b5d4a438f4afae5265eaf7e83243409d1235db16a951fb5074cb9"
+    },
+    "listen/kitsune/02_start_held.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -10.683588,
+          "gain_db": -9.316412,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000003,
+          "decoded_peak_dbfs": -11.505644
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -10.71346,
+          "gain_db": -9.28654,
+          "offset_frame": 68355,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -11.167394
+        }
+      },
+      "delta_db": 0.0,
+      "sha256": "ab083939cbb8ba1141f567b528480cbc7825e64db496a8c75e28e4757b2fdd08"
+    },
+    "listen/kitsune/03_idle.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 22050,
+          "source_end_frame": 77175,
+          "before_k_db": -23.338644,
+          "gain_db": 3.338644,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -3.922296
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 22050,
+          "source_end_frame": 77175,
+          "before_k_db": -22.260831,
+          "gain_db": 2.260831,
+          "offset_frame": 65047,
+          "decoded_k_db": -20.0,
+          "decoded_peak_dbfs": -6.082315
+        }
+      },
+      "delta_db": 2e-06,
+      "sha256": "7237a5e9eb2514a3ef16e672ac1da49d03bc8bace0e7955840f80431ca047b72"
+    },
+    "listen/kitsune/04_rpm1200.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -16.602435,
+          "gain_db": -3.397565,
+          "offset_frame": 0,
+          "decoded_k_db": -19.999997,
+          "decoded_peak_dbfs": -8.451078
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -15.3509,
+          "gain_db": -4.6491,
+          "offset_frame": 59534,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -8.227455
+        }
+      },
+      "delta_db": 4e-06,
+      "sha256": "b3a5be2327d85bbdf23f3deafe7453c241552c2921cad328c735140b4cf43560"
+    },
+    "listen/kitsune/05_rpm1800.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -12.649416,
+          "gain_db": -7.350584,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -9.391591
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -10.946482,
+          "gain_db": -9.053518,
+          "offset_frame": 59534,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -10.39805
+        }
+      },
+      "delta_db": 0.0,
+      "sha256": "700a5a44fd94f54a4ff3115d5bc641fddf1dc6e2bf0189bd9e60da7e47155fbb"
+    },
+    "listen/kitsune/06_rpm2500.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -11.590129,
+          "gain_db": -8.409871,
+          "offset_frame": 0,
+          "decoded_k_db": -20.0,
+          "decoded_peak_dbfs": -11.54461
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -11.167644,
+          "gain_db": -8.832356,
+          "offset_frame": 59534,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -12.897409
+        }
+      },
+      "delta_db": 1e-06,
+      "sha256": "3a67a01fa75c19525f4dc78a48b0046ddbefac8e464f41dab7eee125a7b4f90e"
+    },
+    "listen/kitsune/07_sweep_high.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 121275,
+          "before_k_db": -8.707538,
+          "gain_db": -11.292462,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -13.084286
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 121275,
+          "before_k_db": -8.698779,
+          "gain_db": -11.301221,
+          "offset_frame": 131197,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -12.854222
+        }
+      },
+      "delta_db": 0.0,
+      "sha256": "2727d1b66c55c8d861263a62f4782440cb12399cb9b7399a904493e9095dcf69"
+    },
+    "listen/kitsune/08_lift_shift.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 99225,
+          "before_k_db": -10.418443,
+          "gain_db": -9.581557,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000002,
+          "decoded_peak_dbfs": -10.953361
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 99225,
+          "before_k_db": -10.431336,
+          "gain_db": -9.568664,
+          "offset_frame": 109147,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -11.34661
+        }
+      },
+      "delta_db": 4e-06,
+      "sha256": "218f8ea3498276232dfcc3281c8ee85fc7745b2e079cec9f937aa51f08206ba8"
+    },
+    "listen/kaiju/01_start_tap.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -23.746638,
+          "gain_db": 3.746638,
+          "offset_frame": 0,
+          "decoded_k_db": -20.0,
+          "decoded_peak_dbfs": -4.685603
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -19.907493,
+          "gain_db": -0.092507,
+          "offset_frame": 68355,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -7.677267
+        }
+      },
+      "delta_db": 1e-06,
+      "sha256": "939fb4292da25dec22536756ac61f7effd6b62b5b677738ca1abcd447b2109be"
+    },
+    "listen/kaiju/02_start_held.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -11.455033,
+          "gain_db": -8.544967,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -9.908406
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 58433,
+          "before_k_db": -12.057503,
+          "gain_db": -7.942497,
+          "offset_frame": 68355,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -9.358829
+        }
+      },
+      "delta_db": 2e-06,
+      "sha256": "1dbc62c5b5e6e7970f7faf77dce1f01a33d755895193e65d49a344e0d77187ae"
+    },
+    "listen/kaiju/03_idle.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 22050,
+          "source_end_frame": 77175,
+          "before_k_db": -20.96851,
+          "gain_db": 0.96851,
+          "offset_frame": 0,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -8.405612
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 22050,
+          "source_end_frame": 77175,
+          "before_k_db": -17.843984,
+          "gain_db": -2.156016,
+          "offset_frame": 65047,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -10.296847
+        }
+      },
+      "delta_db": 2e-06,
+      "sha256": "9fd943da198ddfbea031c20b9b0f6f3d73caef9d17635fc7b91f905a48e83324"
+    },
+    "listen/kaiju/04_rpm1200.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -12.450801,
+          "gain_db": -7.549199,
+          "offset_frame": 0,
+          "decoded_k_db": -20.0,
+          "decoded_peak_dbfs": -12.272207
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -12.491311,
+          "gain_db": -7.508689,
+          "offset_frame": 59534,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -12.237433
+        }
+      },
+      "delta_db": 0.0,
+      "sha256": "9fe5cf17ef0f42fac064ffa8d0c521e20cec729bffa32e63513f8802ab42bd04"
+    },
+    "listen/kaiju/05_rpm1800.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -9.514424,
+          "gain_db": -10.485576,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000003,
+          "decoded_peak_dbfs": -12.639177
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -9.585122,
+          "gain_db": -10.414878,
+          "offset_frame": 59534,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -12.740861
+        }
+      },
+      "delta_db": 1e-06,
+      "sha256": "af2f0a74458a7a874916995d4341dae6161e4b229b8dac0fe74cc3904e5d8571"
+    },
+    "listen/kaiju/06_rpm2500.wav": {
+      "positions": {
+        "A": {
+          "variant": "candidate",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -9.798932,
+          "gain_db": -10.201068,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000001,
+          "decoded_peak_dbfs": -12.163997
+        },
+        "B": {
+          "variant": "baseline",
+          "source_start_frame": 16538,
+          "source_end_frame": 66150,
+          "before_k_db": -9.225905,
+          "gain_db": -10.774095,
+          "offset_frame": 59534,
+          "decoded_k_db": -20.000005,
+          "decoded_peak_dbfs": -13.378545
+        }
+      },
+      "delta_db": 4e-06,
+      "sha256": "2f194a0fd33c5f862e3b51eafb064d94725a4e33053ba65413f2637f8b45d9e0"
+    },
+    "listen/kaiju/07_sweep_high.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 121275,
+          "before_k_db": -7.798179,
+          "gain_db": -12.201821,
+          "offset_frame": 0,
+          "decoded_k_db": -19.999999,
+          "decoded_peak_dbfs": -13.355078
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 121275,
+          "before_k_db": -7.916134,
+          "gain_db": -12.083866,
+          "offset_frame": 131197,
+          "decoded_k_db": -19.999996,
+          "decoded_peak_dbfs": -12.952581
+        }
+      },
+      "delta_db": 3e-06,
+      "sha256": "4814d5109dacae7280d8bb739ba4671e490bf61deef0e46cc9b0cf1c6b6c05ef"
+    },
+    "listen/kaiju/08_lift_shift.wav": {
+      "positions": {
+        "A": {
+          "variant": "baseline",
+          "source_start_frame": 0,
+          "source_end_frame": 99225,
+          "before_k_db": -9.15825,
+          "gain_db": -10.84175,
+          "offset_frame": 0,
+          "decoded_k_db": -20.000003,
+          "decoded_peak_dbfs": -11.371115
+        },
+        "B": {
+          "variant": "candidate",
+          "source_start_frame": 0,
+          "source_end_frame": 99225,
+          "before_k_db": -9.405403,
+          "gain_db": -10.594597,
+          "offset_frame": 109147,
+          "decoded_k_db": -19.999998,
+          "decoded_peak_dbfs": -11.219324
+        }
+      },
+      "delta_db": 5e-06,
+      "sha256": "35109bde79aa2e1509bcad3c2f86aef7db4e1b0beb576c3adcd71f4cb95041fd"
+    }
+  }
+}

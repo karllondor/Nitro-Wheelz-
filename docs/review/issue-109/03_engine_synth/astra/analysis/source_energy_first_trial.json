@@ -1,0 +1,360 @@
+{
+  "godot": "4.7.2-stable (official)",
+  "sample_rate": 22050,
+  "source": "Pre-header RMS sqrt(mean(a0^2+a1^2)), includes overlapping firings per bank. Normal 368-frame blocks, pinned RPM/load, including wander and roughness. 1 s warm-up, then 2 s measured. Only header reflection zeroed for both diagnostic taps. Divide each forward header sample by its known per-sample rasp factor; the RNG and all layer gains remain identical.",
+  "source_rms": [
+    {
+      "base_rms": 0.13895041245082118,
+      "candidate_rms": 0.13945573567601935,
+      "delta_db": 0.03153081650761066,
+      "load": 0.0,
+      "profile": "a86_kitsune",
+      "rpm": 1000,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.14049030062324358,
+      "candidate_rms": 0.14009809253537897,
+      "delta_db": -0.02428238992159064,
+      "load": 0.0,
+      "profile": "a86_kitsune",
+      "rpm": 1000,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.1357444330605561,
+      "candidate_rms": 0.1361219991917875,
+      "delta_db": 0.024125816697694792,
+      "load": 0.0,
+      "profile": "a86_kitsune",
+      "rpm": 1000,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.24570107939136154,
+      "candidate_rms": 0.24544043377583527,
+      "delta_db": -0.009219091455099391,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1200,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.2543299635288909,
+      "candidate_rms": 0.2525269074758506,
+      "delta_db": -0.0617973745493783,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1200,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.24754289571369176,
+      "candidate_rms": 0.2462723923731331,
+      "delta_db": -0.04469475294421844,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1200,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.21740127713842872,
+      "candidate_rms": 0.21740344980769483,
+      "delta_db": 8.680478521053395e-05,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1800,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.2189223399035608,
+      "candidate_rms": 0.21846865656722358,
+      "delta_db": -0.018018865660601766,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1800,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.21477849270749907,
+      "candidate_rms": 0.21464502150090167,
+      "delta_db": -0.005399407202159622,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 1800,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.17774365805008965,
+      "candidate_rms": 0.17766562970177185,
+      "delta_db": -0.0038138881361547833,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 2500,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.17807513544584141,
+      "candidate_rms": 0.1785698119844844,
+      "delta_db": 0.024095160228992968,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 2500,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.17610117777920026,
+      "candidate_rms": 0.17624545434924635,
+      "delta_db": 0.0071132817546619735,
+      "load": 0.6,
+      "profile": "a86_kitsune",
+      "rpm": 2500,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.32830420025108836,
+      "candidate_rms": 0.3279429940317444,
+      "delta_db": -0.00956163379277094,
+      "load": 1.0,
+      "profile": "a86_kitsune",
+      "rpm": 7700,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.327320288601119,
+      "candidate_rms": 0.32719574917996824,
+      "delta_db": -0.0033054520235321107,
+      "load": 1.0,
+      "profile": "a86_kitsune",
+      "rpm": 7700,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.3275586585083459,
+      "candidate_rms": 0.3276420256794324,
+      "delta_db": 0.0022103702541158726,
+      "load": 1.0,
+      "profile": "a86_kitsune",
+      "rpm": 7700,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.12800928297730005,
+      "candidate_rms": 0.128188106848599,
+      "delta_db": 0.012125374610984733,
+      "load": 0.0,
+      "profile": "a86_kaiju",
+      "rpm": 900,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.1282485865761717,
+      "candidate_rms": 0.12884774488994602,
+      "delta_db": 0.040484688219052614,
+      "load": 0.0,
+      "profile": "a86_kaiju",
+      "rpm": 900,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.12524367245835216,
+      "candidate_rms": 0.12549170799775797,
+      "delta_db": 0.017184730933723587,
+      "load": 0.0,
+      "profile": "a86_kaiju",
+      "rpm": 900,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.23049789402027243,
+      "candidate_rms": 0.22954466926310046,
+      "delta_db": -0.035995003727653165,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1200,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.22731562837719396,
+      "candidate_rms": 0.22606126963211337,
+      "delta_db": -0.04806265812812067,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1200,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.224352350557225,
+      "candidate_rms": 0.22390104772958783,
+      "delta_db": -0.01748996390737878,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1200,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.2013498649866701,
+      "candidate_rms": 0.2016541563162207,
+      "delta_db": 0.013116699927849074,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1800,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.19950317477580912,
+      "candidate_rms": 0.19961584892402454,
+      "delta_db": 0.004904177372399012,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1800,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.20023215590399493,
+      "candidate_rms": 0.200220384228246,
+      "delta_db": -0.0005106596472376064,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 1800,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.21574681946150037,
+      "candidate_rms": 0.21810564137075406,
+      "delta_db": 0.09444993638809385,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 2500,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.21299951730262662,
+      "candidate_rms": 0.2153251505420883,
+      "delta_db": 0.09432280548458272,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 2500,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.2145813498121356,
+      "candidate_rms": 0.21689357313107077,
+      "delta_db": 0.09309421129423591,
+      "load": 0.6,
+      "profile": "a86_kaiju",
+      "rpm": 2500,
+      "seed": 8128
+    },
+    {
+      "base_rms": 0.4399992988725524,
+      "candidate_rms": 0.4317946329003984,
+      "delta_db": -0.1634948918021881,
+      "load": 1.0,
+      "profile": "a86_kaiju",
+      "rpm": 6700,
+      "seed": 2106
+    },
+    {
+      "base_rms": 0.4396694924449184,
+      "candidate_rms": 0.43157797726965147,
+      "delta_db": -0.1613411368277471,
+      "load": 1.0,
+      "profile": "a86_kaiju",
+      "rpm": 6700,
+      "seed": 4107
+    },
+    {
+      "base_rms": 0.4393110523851029,
+      "candidate_rms": 0.4313062974461414,
+      "delta_db": -0.15972660620519047,
+      "load": 1.0,
+      "profile": "a86_kaiju",
+      "rpm": 6700,
+      "seed": 8128
+    }
+  ],
+  "timing": "Constant-RPM 0.6 s isolated fixture with crank speed modulation zero. Preserve real cylinder timing/jitter. Compare (write position + 1 - sub-sample age) to engine-cycle opening angle converted independently to exact frames. Integer quantization is the delay if interpolation were omitted.",
+  "timing_samples": [
+    {
+      "fractional_max_error": 3.510649548843503e-10,
+      "integer_max": 0.9940123395263072,
+      "integer_mean": 0.565737741014533,
+      "openings": 20,
+      "profile": "a86_kitsune",
+      "rpm": 1000
+    },
+    {
+      "fractional_max_error": 2.546585164964199e-10,
+      "integer_max": 0.945504933223674,
+      "integer_mean": 0.47916059240535464,
+      "openings": 24,
+      "profile": "a86_kitsune",
+      "rpm": 1200
+    },
+    {
+      "fractional_max_error": 3.5652192309498787e-10,
+      "integer_max": 0.9550371009607943,
+      "integer_mean": 0.49735014389205173,
+      "openings": 36,
+      "profile": "a86_kitsune",
+      "rpm": 1800
+    },
+    {
+      "fractional_max_error": 1.2005330063402653e-10,
+      "integer_max": 0.9512594182106113,
+      "integer_mean": 0.5180857451668299,
+      "openings": 50,
+      "profile": "a86_kitsune",
+      "rpm": 2500
+    },
+    {
+      "fractional_max_error": 9.458744898438454e-11,
+      "integer_max": 0.9976509441621602,
+      "integer_mean": 0.48295464364526314,
+      "openings": 154,
+      "profile": "a86_kitsune",
+      "rpm": 7700
+    },
+    {
+      "fractional_max_error": 4.1109160520136356e-10,
+      "integer_max": 0.9933138337346463,
+      "integer_mean": 0.49943565014574787,
+      "openings": 35,
+      "profile": "a86_kaiju",
+      "rpm": 900
+    },
+    {
+      "fractional_max_error": 2.5647750589996576e-10,
+      "integer_max": 0.9839318852543784,
+      "integer_mean": 0.5037582554631181,
+      "openings": 47,
+      "profile": "a86_kaiju",
+      "rpm": 1200
+    },
+    {
+      "fractional_max_error": 3.5652192309498787e-10,
+      "integer_max": 0.9907211499430559,
+      "integer_mean": 0.5241213033326554,
+      "openings": 71,
+      "profile": "a86_kaiju",
+      "rpm": 1800
+    },
+    {
+      "fractional_max_error": 1.2005330063402653e-10,
+      "integer_max": 0.9985097035787476,
+      "integer_mean": 0.48079343386258283,
+      "openings": 99,
+      "profile": "a86_kaiju",
+      "rpm": 2500
+    },
+    {
+      "fractional_max_error": 6.912159733474255e-11,
+      "integer_max": 0.9912496861225009,
+      "integer_mean": 0.5091582341384824,
+      "openings": 267,
+      "profile": "a86_kaiju",
+      "rpm": 6700
+    }
+  ]
+}

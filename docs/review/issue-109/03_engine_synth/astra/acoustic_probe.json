@@ -1,0 +1,545 @@
+{
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "render_rate_hz": 22050,
+  "block_frames": 256,
+  "even_odd_input_frames": [
+    256,
+    257
+  ],
+  "inputs": "game/cars/a86_{kitsune,kaiju}.json engine block, stock build; idle load and boost 0, 6000 rpm load and boost 1",
+  "seed": "fresh synth, default RNG seeds 2106/1906 and noise states 2106/6012",
+  "impulse_pressure": 1e-05,
+  "speed_of_sound_mps": 480,
+  "analyzed_impulse_frames": 4096,
+  "reported_delta_floor_db": -160,
+  "nonlinearity_reference": "8x Fourier interpolation, memoryless map, Fourier low-pass and decimation",
+  "renderers": {
+    "base": {
+      "sha256": {
+        "engine_synth.gd": "ad7d4c2d2154c4503bd1067c3c713a1ac71fe444c21224b63ec118235491d27a"
+      },
+      "measurements": {
+        "kitsune_1000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 759.05,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -1.053,
+                "150-400": 3.229,
+                "400-1500": 0.972,
+                "1500-5000": 0.298
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 1841.09,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.955,
+                "150-400": 3.279,
+                "400-1500": 0.9,
+                "1500-5000": 0.392
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 759.05,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -1.053,
+                "150-400": 3.229,
+                "400-1500": 0.972,
+                "1500-5000": 0.298
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 1841.09,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.955,
+                "150-400": 3.279,
+                "400-1500": 0.9,
+                "1500-5000": 0.392
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": 1.698,
+            "bank_1_4025_dbc_for_7000_inlet": 1.698,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -24.062
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 0.303246,
+            "saturator_native_vs_8x_db_40_9000": -91.979,
+            "peak_pre_left_knee": 0.346013,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          }
+        },
+        "kitsune_6000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": -160.0,
+            "bank_1_4025_dbc_for_7000_inlet": -160.0,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -160.0
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 1.042313,
+            "saturator_native_vs_8x_db_40_9000": -49.202,
+            "peak_pre_left_knee": 0.667953,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          },
+          "boost_1_whistle": {
+            "fundamental_hz": 8200,
+            "fundamental_peak": 0.0439208,
+            "folded_hz": 5650,
+            "folded_dbc": -11.057
+          }
+        },
+        "kaiju_900": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 19.546,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 1.103,
+                "150-400": 1.687,
+                "400-1500": 0.608,
+                "1500-5000": 0.269
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 19.365,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 1.194,
+                "150-400": 1.627,
+                "400-1500": 0.861,
+                "1500-5000": 0.17
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 20.272,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 2.65,
+                "150-400": 0.768,
+                "400-1500": 0.6,
+                "1500-5000": 0.037
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 20.544,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 2.614,
+                "150-400": 0.779,
+                "400-1500": 0.454,
+                "1500-5000": -0.011
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": 6.531,
+            "bank_1_4025_dbc_for_7000_inlet": 6.531,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -21.457
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 0.382474,
+            "saturator_native_vs_8x_db_40_9000": -90.107,
+            "peak_pre_left_knee": 0.38649,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          }
+        },
+        "kaiju_6000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 25.941,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.039,
+                "150-400": 2.303,
+                "400-1500": 1.077,
+                "1500-5000": 0.071
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 25.941,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.039,
+                "150-400": 2.303,
+                "400-1500": 1.077,
+                "1500-5000": 0.071
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 26.893,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 0.895,
+                "150-400": 0.489,
+                "400-1500": 0.477,
+                "1500-5000": 0.122
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 26.893,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 0.895,
+                "150-400": 0.489,
+                "400-1500": 0.477,
+                "1500-5000": 0.122
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": -160.0,
+            "bank_1_4025_dbc_for_7000_inlet": -160.0,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -160.0
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 1.359142,
+            "saturator_native_vs_8x_db_40_9000": -55.505,
+            "peak_pre_left_knee": 0.915767,
+            "left_knee_active_samples": 42,
+            "left_knee_native_vs_8x_db_40_9000": -83.667
+          },
+          "boost_1_whistle": {
+            "fundamental_hz": 6400,
+            "fundamental_peak": 0.041602,
+            "folded_hz": 9250,
+            "folded_dbc": -11.057
+          }
+        }
+      }
+    },
+    "astra": {
+      "sha256": {
+        "engine_synth.gd": "ad7d4c2d2154c4503bd1067c3c713a1ac71fe444c21224b63ec118235491d27a",
+        "astra_blowdown.gd": "b7cc34e8a890aecc9e09849f4193a7675f6070bfd74b6d20c90c7215aa64049b",
+        "astra_engine_synth.gd": "960ef209a032069970762430dc7a25b6bbf602dfba700e259d089def2782108d",
+        "astra_starter.gd": "029033e3eb9712c4adb7c0ea5d71845fcd3bf8240dfded4a8d1eccdb389a54ec"
+      },
+      "measurements": {
+        "kitsune_1000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 759.05,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -1.053,
+                "150-400": 3.229,
+                "400-1500": 0.972,
+                "1500-5000": 0.298
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 1841.09,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.955,
+                "150-400": 3.279,
+                "400-1500": 0.9,
+                "1500-5000": 0.392
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 759.05,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -1.053,
+                "150-400": 3.229,
+                "400-1500": 0.972,
+                "1500-5000": 0.298
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 15.601,
+              "largest_response_40_5000_hz": 1841.09,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.955,
+                "150-400": 3.279,
+                "400-1500": 0.9,
+                "1500-5000": 0.392
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": 1.698,
+            "bank_1_4025_dbc_for_7000_inlet": 1.698,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -17.604
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 0.3179,
+            "saturator_native_vs_8x_db_40_9000": -89.5,
+            "peak_pre_left_knee": 0.397835,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          },
+          "max_abs_bank_transfer_delta_vs_base": 0.0
+        },
+        "kitsune_6000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 17.506,
+              "largest_response_40_5000_hz": 102.28,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.701,
+                "150-400": 1.904,
+                "400-1500": 0.126,
+                "1500-5000": -0.012
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": -160.0,
+            "bank_1_4025_dbc_for_7000_inlet": -160.0,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -160.0
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 1.224855,
+            "saturator_native_vs_8x_db_40_9000": -47.421,
+            "peak_pre_left_knee": 0.737563,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          },
+          "boost_1_whistle": {
+            "fundamental_hz": 8200,
+            "fundamental_peak": 0.0439208,
+            "folded_hz": 5650,
+            "folded_dbc": -160.0
+          },
+          "max_abs_bank_transfer_delta_vs_base": 0.0
+        },
+        "kaiju_900": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 19.546,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 1.103,
+                "150-400": 1.687,
+                "400-1500": 0.608,
+                "1500-5000": 0.269
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 19.365,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 1.194,
+                "150-400": 1.627,
+                "400-1500": 0.861,
+                "1500-5000": 0.17
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 20.272,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 2.65,
+                "150-400": 0.768,
+                "400-1500": 0.6,
+                "1500-5000": 0.037
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 20.544,
+              "largest_response_40_5000_hz": 1302.76,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 2.614,
+                "150-400": 0.779,
+                "400-1500": 0.454,
+                "1500-5000": -0.011
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": 6.531,
+            "bank_1_4025_dbc_for_7000_inlet": 6.531,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -12.508
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 0.320117,
+            "saturator_native_vs_8x_db_40_9000": -85.333,
+            "peak_pre_left_knee": 0.423115,
+            "left_knee_active_samples": 0,
+            "left_knee_native_vs_8x_db_40_9000": -160.0
+          },
+          "max_abs_bank_transfer_delta_vs_base": 0.0
+        },
+        "kaiju_6000": {
+          "bank_impulses": {
+            "0_phase_0": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 25.941,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.039,
+                "150-400": 2.303,
+                "400-1500": 1.077,
+                "1500-5000": 0.071
+              }
+            },
+            "0_phase_1": {
+              "onset_samples_after_pulse": 0,
+              "ms_to_99pct_energy": 25.941,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": -0.039,
+                "150-400": 2.303,
+                "400-1500": 1.077,
+                "1500-5000": 0.071
+              }
+            },
+            "1_phase_0": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 26.893,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 0.895,
+                "150-400": 0.489,
+                "400-1500": 0.477,
+                "1500-5000": 0.122
+              }
+            },
+            "1_phase_1": {
+              "onset_samples_after_pulse": 21,
+              "ms_to_99pct_energy": 26.893,
+              "largest_response_40_5000_hz": 69.98,
+              "band_power_db_vs_zero_pipe_reflection": {
+                "40-150": 0.895,
+                "150-400": 0.489,
+                "400-1500": 0.477,
+                "1500-5000": 0.122
+              }
+            }
+          },
+          "half_rate_fdn_probe": {
+            "bank_0_4025_dbc_for_7000_inlet": -160.0,
+            "bank_1_4025_dbc_for_7000_inlet": -160.0,
+            "real_inlets_folded_db_150_5000_vs_linearized_output": -160.0
+          },
+          "shapers": {
+            "peak_pre_exhaust_shaper": 1.40777,
+            "saturator_native_vs_8x_db_40_9000": -54.231,
+            "peak_pre_left_knee": 0.86946,
+            "left_knee_active_samples": 50,
+            "left_knee_native_vs_8x_db_40_9000": -80.156
+          },
+          "boost_1_whistle": {
+            "fundamental_hz": 6400,
+            "fundamental_peak": 0.041602,
+            "folded_hz": 9250,
+            "folded_dbc": -160.0
+          },
+          "max_abs_bank_transfer_delta_vs_base": 0.0
+        }
+      }
+    }
+  }
+}

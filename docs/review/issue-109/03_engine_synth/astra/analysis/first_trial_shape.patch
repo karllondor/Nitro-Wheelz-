@@ -1,0 +1,19 @@
+--- a/game/scripts/audio/astra_blowdown.gd
++++ b/game/scripts/audio/astra_blowdown.gd
+@@ -105,14 +105,9 @@
+     # Below idle, gas can still discharge on a pressure-driven timescale.
+     var samples_per_degree := sample_rate/(6.0*maxf(shaft_rpm, maxf(0.78*idle, 1.0)))
+     var weakness := clampf(-event.z, -0.30, 0.90)
+-    # At idle the effective jet builds over a larger fraction of valve lift.
+-    # Higher residual pressure under load drives flow through a smaller opening.
+-    var high_speed := smoothstep(1400.0, 4000.0, shaft_rpm)
+-    var idle_rise_deg := lerpf(34.0, 19.0, at_load) if not rotary else 44.0
+-    var rise_deg := lerpf(idle_rise_deg, 4.4 if not rotary else 13.0, high_speed)
++    var rise_deg := lerpf(10.0, 4.4, at_load) if not rotary else 13.0
+     var rise := maxf(2.5, samples_per_degree*rise_deg*(1.0+0.8*weakness)*_shape_rng.randf_range(0.70, 1.30))
+-    var unload_deg := lerpf(lerpf(77.0, 60.0, at_load), 34.0, high_speed)
+-    var unload := maxf(3.0, samples_per_degree*unload_deg
++    var unload := maxf(3.0, samples_per_degree*lerpf(43.0, 34.0, at_load)
+             *(1.0+0.28*weakness)*_shape_rng.randf_range(0.73, 1.27))
+     var sweep := maxf(4.0, samples_per_degree*(112.0 if rotary else 94.0)*_shape_rng.randf_range(0.8, 1.2))
+     var shoulder := clampf(0.22+0.09*weakness+_shape_rng.randf_range(-0.09, 0.09), 0.10, 0.41)

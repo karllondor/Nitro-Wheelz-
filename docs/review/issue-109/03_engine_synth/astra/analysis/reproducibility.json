@@ -1,0 +1,53 @@
+{
+  "method": "Independently re-rendered Godot processes into new directories. Compared SHA256 of every WAV, checked PCM format and frame count, and matched segments, phase transitions, RPM and throttle controls against the frozen reference.",
+  "seeds": [
+    2106,
+    4107,
+    8128
+  ],
+  "variants": {
+    "baseline": {
+      "code_commit": "f6e2c46458d776f8ccf4948e7adb5857ec16a31c",
+      "wav_count": 48,
+      "identical_on_independent_render": 48,
+      "scenarios_with_three_distinct_seed_hashes": 16
+    },
+    "source": {
+      "code_commit": "84819d1535e003b44db5b5df02d8ab47de26a0ab",
+      "wav_count": 48,
+      "identical_on_independent_render": 48,
+      "scenarios_with_three_distinct_seed_hashes": 16
+    },
+    "candidate": {
+      "code_commit": "f757ddd083dda0d8c23782f1282df589c67dd7f7",
+      "wav_count": 48,
+      "identical_on_independent_render": 48,
+      "scenarios_with_three_distinct_seed_hashes": 16
+    }
+  },
+  "identical_source_and_candidate_wavs_per_scenario_out_of_six": {
+    "idle": 6,
+    "lift_shift": 0,
+    "rpm1200": 6,
+    "rpm1800": 6,
+    "rpm2500": 6,
+    "start_held": 0,
+    "start_tap": 0,
+    "sweep_high": 0
+  },
+  "frozen_baseline_renderer": {
+    "version": "astra-wav-1",
+    "sha256": "83c8187f18ef56e62a2c4bf257272de220fdfb960016437c0a0a5c910f7d6475",
+    "archive": "../raw/baseline/renderer_v1.gd.txt",
+    "git_blob": "0c917df45450d44c668436dcf1d446bee59869e8"
+  },
+  "comparison_renderer": {
+    "version": "astra-wav-2",
+    "sha256": "e992f58ece4f6af58e4e20b98071d1f0007cc0a3426a1044fffa951ece32afb5",
+    "control_equivalence": "All 48 frozen WAVs and complete per-WAV records also reproduced byte-for-byte with v2."
+  },
+  "negative_controls": {
+    "existing_partial_wav": "PASS: exit 1 with pre-existing different PCM file preserved.",
+    "lock_already_held": "PASS: exit 1, existing lock and output intact."
+  }
+}
