@@ -7,13 +7,19 @@
   "folder_url": "https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
   "protocol": "main:docs/content-lab/OWNER_CAPTURE_INBOX.md",
   "processing_owner": "existing_dotek_process",
-  "last_scan_at": null,
-  "last_scan_status": "NOT_RUN_BY_DOTEK",
+  "last_scan_at": "2026-12-06T19:17:45.327Z",
+  "last_scan_status": "COMPLETE_NO_OWNER_MEDIA",
   "cursor": null,
   "pending_file_ids": [],
   "items": [],
   "notes": [
     "Registry initialized for future owner uploads; no Dotek ingestion or background watcher is claimed.",
     "Scan all result pages and revisit pending files; record actual processing before advancing a cursor."
-  ]
+  ],
+  "last_scan_summary": {
+    "new_media": 0,
+    "changed_media": 0,
+    "ignored_administrative_files": 1,
+    "pages": 1
+  }
 }
