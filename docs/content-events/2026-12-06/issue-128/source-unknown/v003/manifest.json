@@ -1,0 +1,1180 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "content-lab",
+  "record_kind": "task_evidence",
+  "story_id": "issue-128-event-results-persistence",
+  "manifest_revision": "v003",
+  "supersedes_manifest": "../v002/manifest.json",
+  "event_at": null,
+  "recorded_at": "2026-12-06T23:27:21Z",
+  "timezone": "Europe/London",
+  "task_id": "128",
+  "topic": "Completed event results must persist and remain visible after restarting the game",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/128",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/129",
+    "observed_pr_head_sha": "6b91204684213d2dfcff64fd51bd8ba75f5132d9",
+    "observed_at": "2026-12-06T23:27:21Z",
+    "implementation_base_sha": "7bf780e943a8c1af704bfe3e6259c77bb97f18d6",
+    "candidate_tree_sha": "db8cd9ee666dc6074252d9b01b52ad06ceea048f",
+    "initial_candidate_sha": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+    "qa_merge_sha": "634836da509bf833c24d3d9f1f8c7696a07d659c",
+    "qa_merge_tree_sha": "db8cd9ee666dc6074252d9b01b52ad06ceea048f",
+    "qa_tree_equals_tested_candidate": true
+  },
+  "feature_status": "merged_qa",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": null,
+    "notes": "Physical-phone acceptance of the fix has NOT RUN. The owner explicitly reported the BEFORE event-save defect; that earlier report is FAIL and is preserved with the before asset.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "CAPTURE_PENDING",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+    "owner_inbox_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+    "upload_route": "direct_connected_google_drive",
+    "uploader_handoff_location": null,
+    "story_folder_url": "https://drive.google.com/drive/folders/1FharfL2voMKtgQqgX40boNdF56LFhIHU"
+  },
+  "content_plan": "Preserve the actual owner screenshot and code diagnosis; add genuine post-fix event-results and cold-start history evidence from the task, with device/source limitations clearly distinguished. Root task handoff: docs/dev/handoffs/event-results-persistence-20261206-astra.md. Follow-up: preserve the genuine combined-CI layout failure and unchanged-test pass after the one-line vertical-alignment fix, with old/new candidate outcomes kept separate. Preserve the full original head42 API36 failed-preflight artifact and useful individual unmodified SystemUI screenshots. Record the actual setup-correction CI outcome and QA merge, with release delivery remaining a separate state.",
+  "events": [
+    {
+      "event_id": "issue128-owner-report-v001",
+      "stage": "before",
+      "occurred_at": null,
+      "observation": "Owner screenshot shows TERIJAKI PRO EVENT RESULTS after three laps, 49,367 banked points and footer EVENT RESULTS · THIS RUN IS NOT SAVED.",
+      "decision": "Persist completed solo event results for all track types and retain discoverable history after restart.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-owner-event-unsaved-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-code-diagnosis-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "At QA68 base 7bf780e943a8c1af704bfe3e6259c77bb97f18d6, race._show_results routes events to show_event without track ID; show_event does not call save_run, and the footer is hardcoded as unsaved. Catalog-only progress also hides temporary/generated track history.",
+      "decision": "Use persistent results with actual track identity and mode context, preserve truthful save status, and retain historical records when a track is unavailable.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/7bf780e943a8c1af704bfe3e6259c77bb97f18d6/game/scripts/ui/race_results.gd",
+      "asset_ids": []
+    },
+    {
+      "event_id": "issue128-regression-attempts-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "Early regression logs preserve the lap-array comparison failure, a missing event-summary key in a fault-injection fixture, and the first revised contract comparisons. Later scalar-field assertions and the complete fixture pass. Expected negative controls refuse non-isolated or unrelated player history.",
+      "decision": "Keep actual failed attempts and expected rejections alongside the final successful write/read evidence; do not hide them or describe the faults as phone tests.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-local-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Actual write-03.log and read-02-guard-positive.log report PASS for eight real race-scene finishes across four scoring modes and open/closed routes, retry, persisted metadata, failure behavior, exclusions and a separate-process read with profile record navigation. Both contract attempt02 logs also report PASS.",
+      "decision": "Candidate code is ready for combined CI and signed Android validation; physical-phone acceptance remains NOT RUN.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/129",
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-capture-blocker-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "The local Xorg attempt could not establish listening sockets. No after image was produced.",
+      "decision": "Publish the verified before source and text evidence with CAPTURE_PENDING for after visuals; do not let this content limitation replace or fabricate runtime/device evidence.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-owner-practice-feedback-v001",
+      "stage": "feedback",
+      "occurred_at": null,
+      "observation": "While the fix was being prepared, owner reported the same missing-save behavior in Practice on his built track; screenshot MY TOUGE CIRCUIT shows 20,681 points, 3:04.47 and three laps.",
+      "decision": "Keep this as a second original BEFORE report. It confirms the existing Practice/custom-track scope; it is not a failed test of the unreleased candidate.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-owner-practice-unsaved-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-combined-ci-layout-failure-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "First candidate fa75cee passed Android, foundation and desktop CI, but Godot run 47710245037 failed the existing 800×600 profile RECORDS button-height assertion. A local before run reproduced 121 UI units against the unchanged 115.2 limit.",
+      "decision": "Keep the failure visible and correct only vertical alignment of the new unavailable-track card's RECORDS action.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47710245037",
+      "asset_ids": [
+        "issue128-profile-layout-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-layout-correction-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "After adding Control.SIZE_SHRINK_CENTER to the RECORDS action, unchanged ui_desktop_layout_test passes six window sizes × PC/Web, eight pages, pause and garage. New candidate 42ec4cb requires fresh full CI.",
+      "decision": "Preserve full before/after LOGS. Reuse earlier owner images and log archive; do not represent targeted local PASS as current-head full CI or phone acceptance.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/42ec4cb161d1bc07722a9dd4bb96e68608bb4d54/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+      "asset_ids": [
+        "issue128-profile-layout-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-head42-ci-api36-failure-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "Candidate 42ec4cb passes full Godot, foundation and desktop CI plus Android API35, but API 36 fails BACK/page assertions. Original screenshots visibly show SystemUI Viewing full screen/Got it still covering the Developer screen.",
+      "decision": "Preserve the complete failed artifact and original screenshots; correct identified emulator setup rather than relaxing measured app assertions.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47711670655",
+      "asset_ids": [
+        "issue128-head42-api36-failure-artifact-v001",
+        "issue128-head42-api36-overlay-top-v001",
+        "issue128-head42-api36-overlay-back-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-systemui-setup-correction-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "New candidate 6b912046 changes only test harness/helper/tests and handoff docs. Setup verifies the SystemUI-owned education dialog and clears it before measured app input, with original setup screenshot/XML/window evidence.",
+      "decision": "Wait for the actual new candidate's CI outcomes and setup artifacts before publishing final v003. No candidate PASS inferred.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/commit/6b91204684213d2dfcff64fd51bd8ba75f5132d9",
+      "asset_ids": []
+    },
+    {
+      "event_id": "issue128-setup-candidate-android-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Candidate 6b912046 API35 and API36 pass measured checks and preserve six saved files through QA68→69. All eight SystemUI setup stages in each lane take the no-overlay/no-input path; no positive live dismissal is exercised. API36 edge gesture is not delivered and is not counted.",
+      "decision": "Reference the verified new artifacts without duplicating equivalent setup captures. Continue waiting for exact-head Godot gates before publishing final V003.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47713524137",
+      "asset_ids": []
+    },
+    {
+      "event_id": "issue128-final-premerge-ci-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Exact candidate 6b912046 finishes all required PR and push gates: 6 successes, 2 intentional skips. Actual full Godot log passes event write and fresh-process restoration; both Android preflight lanes pass with no-overlay/no-input setup.",
+      "decision": "Advance the verified candidate while keeping genuine earlier failures and the unexercised positive live-dismissal path explicit.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/129",
+      "asset_ids": [
+        "issue128-head6b-godot-pr-full-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-qa-merge-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "PR 129 merged into qa-channel as 634836da509bf833c24d3d9f1f8c7696a07d659c; its tree exactly matches the tested candidate tree db8cd9ee666dc6074252d9b01b52ad06ceea048f.",
+      "decision": "At merge, track installable APK creation and post-merge API35/API36 separately. Their later observed results are recorded in delivery.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/commit/634836da509bf833c24d3d9f1f8c7696a07d659c",
+      "asset_ids": []
+    },
+    {
+      "event_id": "issue128-qa-delivery-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Actual QA69 APK is exported from merge 634836da and independently hash-verified; post-merge Android build and both API35/API36 qa-device jobs finish SUCCESS in run 47715408522.",
+      "decision": "Record actual release evidence separately from pre-merge tests; keep physical-phone acceptance NOT RUN and actual event-results after capture pending.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47715408522",
+      "asset_ids": []
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "issue128-owner-event-unsaved-v001",
+      "shot_id": "issue128-owner-finished-pro-event",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Screenshot_2026-12-06-22-08-47-170_com.karllondor.nitrowheelz.review.pr45.jpg",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original Android screenshot supplied by the owner in ChatGPT; preserved byte-for-byte.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": null,
+        "task_association_evidence": "Owner attached this screenshot to the request to fix event-result saving; related task #128. Package name is present in the filename but does not identify the build commit."
+      },
+      "media": {
+        "bytes": 60874,
+        "sha256": "1fbf02ef6f5d35437dc7a5c5f62b12d7ed96e5fb1ef663b84c0b515266472a66",
+        "width": 691,
+        "height": 1536,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Highest available original supplied in the chat, 691×1536 JPEG. No EXIF metadata.",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Owner Android phone; model unknown",
+        "renderer": null,
+        "track": "TERIJAKI",
+        "event_mode": "pro",
+        "lap_count": 3,
+        "banked_score": 49367,
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "web_view_link": "https://drive.google.com/file/d/1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:19:53.340Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "Screenshot_2026-12-06-22-08-47-170_com.karllondor.nitrowheelz.review.pr45.jpg",
+        "modified_at": "2026-12-06T22:19:53.340Z",
+        "detected_at": "2026-12-06T22:19:53.340Z",
+        "is_owner_inbox": true
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Readback using Drive files.get metadata; exact original filename, parent folder and 60,874-byte size verified; sha256Checksum equals local SHA-256.",
+        "checked_at": "2026-12-06T22:20:57Z",
+        "media_inspected": true,
+        "notes": "Owner inbox was paginated before upload; only START_HERE.txt existed, no next page. No duplicate original found. Capture time is not inferred from upload time."
+      },
+      "what_it_proves": "The owner-reported finish screen displays a completed PRO event and explicitly says the run is not saved.",
+      "what_it_does_not_prove": "The precise installed version/commit, the phone's file contents, persistence after the fix, performance, or owner acceptance of a new build.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Canonical OWNER_CAPTURE_INBOX.md at 3582a3e3307eaa48db19a7dd3d1ab9b8fb166835: owner inbox media may be used for Nitro Wheelz content; this image contains only the game screen.",
+      "unknowns": [
+        "Exact capture time/timezone: filename has a time-like value, but no EXIF verifies it.",
+        "Exact installed build/depicted code SHA.",
+        "Android phone model and rendering settings."
+      ],
+      "origin": "karll",
+      "source_kind": "other",
+      "owner_test": {
+        "status": "fail",
+        "source": "Owner supplied screenshot and explicitly reported that the event does not save results."
+      }
+    },
+    {
+      "asset_id": "issue128-diagnostic-logs-v001",
+      "shot_id": "issue128-automated-persistence-evidence",
+      "stage": "attempt",
+      "kind": "log",
+      "role": "evidence",
+      "filename": "issue128-diagnostic-logs-v001.zip",
+      "capture_origin": "new_capture",
+      "capture_method": "Lossless ZIP snapshot of 12 actual local text logs plus README and per-file checksums; source log bytes retained.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "mixed working-tree attempts; text logs, no depicted image",
+        "working_tree_dirty": true,
+        "panel_provenance": [],
+        "build_version": "0.1.69 candidate",
+        "candidate_commit_sha": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+        "candidate_tree_sha": "1bd091aed6465f309ba2926ea9c5e6a6a3f75710",
+        "task_association_evidence": "Main executor supplied actual issue 128 test directories and confirmed final local commit 366d5f0 has the same tree as remote candidate fa75cee. Earlier failed attempt revisions are not falsely assigned to the final commit."
+      },
+      "media": {
+        "bytes": 15467,
+        "sha256": "47fd246c5fdaca14a6ac4ff64228aa84337a124d2b831838d2d858ede6ca09a1",
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original UTF-8 text logs with lossless ZIP compression; archive integrity and each source log checksum verified.",
+        "transfer_reencoded": false,
+        "log_count": 12
+      },
+      "conditions": {
+        "device": "Linux executor, headless Godot; not a physical Android phone",
+        "renderer": "headless; no rendered after visual",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1vVabGWpWFlukFQfJIMITEOyKZbmBn3cM",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1vVabGWpWFlukFQfJIMITEOyKZbmBn3cM/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:29:28.650Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "issue128-diagnostic-logs-v001.zip",
+        "modified_at": "2026-12-06T22:29:28.650Z",
+        "detected_at": "2026-12-06T22:29:38Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "ZIP test and per-log SHA-256 checks locally; Drive metadata readback confirmed file ID, original name, folder, size 15467 and sha256Checksum matching the local ZIP.",
+        "checked_at": "2026-12-06T22:29:38Z",
+        "media_inspected": true,
+        "notes": "Text-only evidence. The guard FAIL lines are expected rejection controls. The Xorg failure is retained, not converted into a visual PASS."
+      },
+      "what_it_proves": "Actual test attempts, their final write/read PASS summaries, expected history-safety refusals, two passing contract suites and the failed local capture setup.",
+      "what_it_does_not_prove": "No after screenshot, phone acceptance, full combined CI, released APK, hardware FPS, or recovery of an unsaved historical player result.",
+      "usable_in_public_content": false,
+      "usage_scope_source": "Private diagnostic evidence for source verification. Summarize verified findings in Dev Log; raw diagnostic files are not visual footage.",
+      "unknowns": [
+        "Exact code SHA of each transient earlier failed attempt.",
+        "Per-test execution timestamp where the original log has no timestamp."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "issue128-owner-practice-unsaved-v001",
+      "shot_id": "issue128-owner-built-practice-event",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Screenshot_2026-12-06-22-29-10-738_com.karllondor.nitrowheelz.review.pr45.jpg",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original Android screenshot supplied by the owner in ChatGPT; preserved byte-for-byte.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": null,
+        "task_association_evidence": "Owner supplied this second screenshot during issue 128 work and explicitly said Practice also did not save, on a track he built. The package in the filename does not identify the installed version."
+      },
+      "media": {
+        "bytes": 55394,
+        "sha256": "c64b06ee93f5d499bdbaf11ec8e3a51f17ece1a4483a032ba66c54eeca449b2d",
+        "width": 691,
+        "height": 1536,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Highest available original supplied in the chat, 691×1536 JPEG. No EXIF metadata.",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Owner Android phone; model unknown",
+        "renderer": null,
+        "track": "MY TOUGE CIRCUIT",
+        "event_mode": "practice",
+        "lap_count": 3,
+        "banked_score": 20681,
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null,
+        "run_time_seconds": 184.47,
+        "best_chain": 4216,
+        "transitions": 16,
+        "kerb_clips": 26,
+        "chains_lost": 12,
+        "sectors": "off"
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1nhMkJ9MZM44YNTra61jXt--JGrza1Rkr",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "web_view_link": "https://drive.google.com/file/d/1nhMkJ9MZM44YNTra61jXt--JGrza1Rkr/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:31:39.826Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "Screenshot_2026-12-06-22-29-10-738_com.karllondor.nitrowheelz.review.pr45.jpg",
+        "modified_at": "2026-12-06T22:31:39.826Z",
+        "detected_at": "2026-12-06T22:31:43Z",
+        "is_owner_inbox": true
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata readback confirmed original filename, owner inbox parent and 55,394-byte size; sha256Checksum equals local SHA-256.",
+        "checked_at": "2026-12-06T22:31:43Z",
+        "media_inspected": true,
+        "notes": "Paginated owner inbox before upload contained the previously verified Pro screenshot and START_HERE only, no next page. New Practice source was absent. Original image visually inspected; no EXIF verifies capture time."
+      },
+      "what_it_proves": "Owner screenshot shows a completed three-lap Practice event on MY TOUGE CIRCUIT with 20,681 points, sectors off and explicit unsaved footer. Owner states this is a track he built.",
+      "what_it_does_not_prove": "The precise installed version/commit, the phone's file contents, persistence after the fix, performance, or owner acceptance of a new build.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Canonical OWNER_CAPTURE_INBOX.md at 3582a3e3307eaa48db19a7dd3d1ab9b8fb166835: owner inbox media may be used for Nitro Wheelz content; this image contains only the game screen.",
+      "unknowns": [
+        "Exact capture time/timezone: filename has a time-like value, but no EXIF verifies it.",
+        "Exact installed build/depicted code SHA.",
+        "Android phone model and rendering settings."
+      ],
+      "origin": "karll",
+      "source_kind": "other",
+      "owner_test": {
+        "status": "fail",
+        "source": "Owner explicitly reported that Practice also failed to save on a track he built, and supplied this screenshot."
+      }
+    },
+    {
+      "asset_id": "issue128-profile-layout-logs-v001",
+      "shot_id": "issue128-profile-records-layout-followup",
+      "stage": "attempt",
+      "kind": "log",
+      "role": "evidence",
+      "filename": "issue128-profile-layout-logs-v001.zip",
+      "capture_origin": "new_capture",
+      "capture_method": "Lossless ZIP of two original full local ui_desktop_layout_test logs, README and source checksums; before FAIL and after PASS meanings preserved.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/42ec4cb161d1bc07722a9dd4bb96e68608bb4d54/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "Text logs from baseline/follow-up candidates; no depicted image",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "0.1.69 candidate",
+        "baseline_commit_sha": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+        "candidate_commit_sha": "42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+        "candidate_tree_sha": "e10fce8054dba0c18e8bb0b8d69b8d2779ec6b1f",
+        "task_association_evidence": "Root supplied the actual before/after paths and source candidates. Remote compare confirms only boot.gd one-line production fix plus handoff documentation; layout test unchanged."
+      },
+      "media": {
+        "bytes": 2076,
+        "sha256": "f56b8e6ba8bd4f18bce642bd0f4d37d3b027032b77abc64901de4855fda07679",
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original full text logs, lossless ZIP with per-file checksums; no images.",
+        "transfer_reencoded": false,
+        "log_count": 2
+      },
+      "conditions": {
+        "device": "Linux executor, headless Godot; not a physical Android phone",
+        "renderer": "headless; no rendered after visual",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1KqjOKsljfD2zuPSLRin6fbWL81mQ1Z-E",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1KqjOKsljfD2zuPSLRin6fbWL81mQ1Z-E/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:45:16.325Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "issue128-profile-layout-logs-v001.zip",
+        "modified_at": "2026-12-06T22:45:16.325Z",
+        "detected_at": "2026-12-06T22:45:19Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Local ZIP integrity and both log checksums; Drive readback confirms file ID, name, parent, 2076-byte size and matching SHA-256.",
+        "checked_at": "2026-12-06T22:45:19Z",
+        "media_inspected": true,
+        "notes": "The failing local before log matches the assertion from Godot CI; after is targeted local PASS only. Logs are not imagery."
+      },
+      "what_it_proves": "Actual reproduction of the oversized 800×600 profile RECORDS action and subsequent unchanged-layout-suite PASS after vertical alignment correction.",
+      "what_it_does_not_prove": "No after screenshot, physical-phone acceptance or full combined-CI PASS for candidate 42ec4cb.",
+      "usable_in_public_content": false,
+      "usage_scope_source": "Private diagnostic evidence for source verification. Summarize verified findings in Dev Log; raw diagnostic files are not visual footage.",
+      "unknowns": [
+        "Exact test execution timestamp is absent from these original logs."
+      ],
+      "origin": "agent",
+      "source_kind": "other",
+      "contents": [
+        {
+          "path": "before/ui_desktop_layout_test.log",
+          "bytes": 234,
+          "sha256": "ff5d1a04fe883deb4d14150e3ad9d7f947a937992697da5c2e4a20edb35cd51d",
+          "result": "FAIL",
+          "meaning": "Actual local reproduction of the first candidate's CI failure."
+        },
+        {
+          "path": "after/ui_desktop_layout_test.log",
+          "bytes": 683,
+          "sha256": "ab5d7293a9dca8cf87369d80696c242b2b4704c010e7fedd196c09b26467c0e0",
+          "result": "PASS",
+          "meaning": "Targeted local test, unchanged suite after the vertical-alignment fix."
+        }
+      ]
+    },
+    {
+      "asset_id": "issue128-head42-api36-failure-artifact-v001",
+      "shot_id": "issue128-api36-failed-preflight-source",
+      "stage": "attempt",
+      "kind": "archive",
+      "role": "evidence",
+      "filename": "issue128-head42-api36-failure-original.zip",
+      "capture_origin": "archive_capture",
+      "capture_method": "Full original GitHub Actions diagnostic artifact ZIP, unchanged bytes.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47711670655",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "e7b70197aedd8369895b10ed79d6a8d5c37d0854",
+        "depicted_code_state": "Actual PR merge build recorded in Android job 146278550899; associated PR head 42ec4cb",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69/code69",
+        "candidate_commit_sha": "42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+        "artifact_id": 16014410058,
+        "artifact_name": "QA-preflight-evidence-api36",
+        "archive_member": null,
+        "task_association_evidence": "Artifact metadata identifies run 47711670655 and head 42ec4cb; job logs record exact tested merge SHA e7b70197 and APK identity."
+      },
+      "media": {
+        "bytes": 3820470,
+        "sha256": "75a46a5be734093c4590f5ea49e9ea82eca6fe370bfbb8885bacb6e3f4c6259c",
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original 3820470-byte CI artifact ZIP; unzip integrity PASS",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Android API 36 x86_64 CI emulator, gesture navigation; not an owner phone",
+        "renderer": "Godot 4.7.2 Compatibility, OpenGL ES via Android Emulator/ANGLE/SwiftShader",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null,
+        "screen": "Developer menu under SystemUI immersive education"
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null,
+        "archive_member": null
+      },
+      "drive": {
+        "file_id": "1rw_VtIN4-UmTuzlDC7XU0OHgnHujQ8Nx",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1rw_VtIN4-UmTuzlDC7XU0OHgnHujQ8Nx/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T23:01:45.303Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "pr129-head42-api36-failure.zip",
+        "modified_at": "2026-12-06T23:01:45.303Z",
+        "detected_at": "2026-12-06T23:01:57Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Local source SHA-256 and Drive metadata readback: exact filename, parent, size and matching stored sha256Checksum. Full archive also matches GitHub artifact digest.",
+        "checked_at": "2026-12-06T23:01:57Z",
+        "media_inspected": true,
+        "notes": "Actual diagnostic evidence. The SystemUI overlay is visible; this is not an event-results after image or physical-phone acceptance."
+      },
+      "what_it_proves": "The actual API 36 failure verdict, logs, upgrade fixtures and all original screenshots from that CI attempt.",
+      "what_it_does_not_prove": "No new-candidate pass, physical-phone acceptance, game-result after visual, recovered historical score or hardware performance.",
+      "usable_in_public_content": false,
+      "usage_scope_source": "Nitro Wheelz Dev Log evidence; caption as API36 emulator/SystemUI diagnostics. Archive is private source verification.",
+      "unknowns": [
+        "Precise individual screenshot capture timestamp is not separately verified; upload time is not capture time."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "issue128-head42-api36-overlay-top-v001",
+      "shot_id": "issue128-api36-systemui-over-developer-top",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "evidence",
+      "filename": "issue128-head42-api36-ux-dev-top-original.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original PNG extracted byte-for-byte from the actual API 36 GitHub Actions preflight artifact; no resizing, cropping or recompression.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47711670655",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "e7b70197aedd8369895b10ed79d6a8d5c37d0854",
+        "depicted_code_state": "Actual PR merge build recorded in Android job 146278550899; associated PR head 42ec4cb",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69/code69",
+        "candidate_commit_sha": "42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+        "artifact_id": 16014410058,
+        "artifact_name": "QA-preflight-evidence-api36",
+        "archive_member": "ux-dev-top.png",
+        "task_association_evidence": "Artifact metadata identifies run 47711670655 and head 42ec4cb; job logs record exact tested merge SHA e7b70197 and APK identity."
+      },
+      "media": {
+        "bytes": 294791,
+        "sha256": "75cd01a62686553ed36759ceb363652a000fac9f39d2c12f27e09d5e55e0bee7",
+        "width": 720,
+        "height": 1280,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original 720×1280 emulator PNG, no reencoding",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Android API 36 x86_64 CI emulator, gesture navigation; not an owner phone",
+        "renderer": "Godot 4.7.2 Compatibility, OpenGL ES via Android Emulator/ANGLE/SwiftShader",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": "issue128-head42-api36-overlay",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null,
+        "screen": "Developer menu under SystemUI immersive education"
+      },
+      "derivation": {
+        "parent_asset_id": "issue128-head42-api36-failure-artifact-v001",
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true,
+        "archive_member": "ux-dev-top.png"
+      },
+      "drive": {
+        "file_id": "1_hehUKaztwFI6PGTWGcijFhwLDPwrQPy",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1_hehUKaztwFI6PGTWGcijFhwLDPwrQPy/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T23:01:47.528Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "ux-dev-top.png",
+        "modified_at": "2026-12-06T23:01:47.528Z",
+        "detected_at": "2026-12-06T23:01:57Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Local source SHA-256 and Drive metadata readback: exact filename, parent, size and matching stored sha256Checksum. Full archive also matches GitHub artifact digest.",
+        "checked_at": "2026-12-06T23:01:57Z",
+        "media_inspected": true,
+        "notes": "Actual diagnostic evidence. The SystemUI overlay is visible; this is not an event-results after image or physical-phone acceptance."
+      },
+      "what_it_proves": "The full-screen SystemUI education card visibly covers the Developer menu during this failed API 36 preflight.",
+      "what_it_does_not_prove": "No new-candidate pass, physical-phone acceptance, game-result after visual, recovered historical score or hardware performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Nitro Wheelz Dev Log evidence; caption as API36 emulator/SystemUI diagnostics. Archive is private source verification.",
+      "unknowns": [
+        "Precise individual screenshot capture timestamp is not separately verified; upload time is not capture time."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "issue128-head42-api36-overlay-back-v001",
+      "shot_id": "issue128-api36-systemui-after-back-sequence",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "evidence",
+      "filename": "issue128-head42-api36-ux-main-back-original.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original PNG extracted byte-for-byte from the actual API 36 GitHub Actions preflight artifact; no resizing, cropping or recompression.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47711670655",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "e7b70197aedd8369895b10ed79d6a8d5c37d0854",
+        "depicted_code_state": "Actual PR merge build recorded in Android job 146278550899; associated PR head 42ec4cb",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69/code69",
+        "candidate_commit_sha": "42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+        "artifact_id": 16014410058,
+        "artifact_name": "QA-preflight-evidence-api36",
+        "archive_member": "ux-main-back.png",
+        "task_association_evidence": "Artifact metadata identifies run 47711670655 and head 42ec4cb; job logs record exact tested merge SHA e7b70197 and APK identity."
+      },
+      "media": {
+        "bytes": 282837,
+        "sha256": "a1c76ac71a58d203598204ab7bb33a72769f7314c9aabeee288708184c75d8ef",
+        "width": 720,
+        "height": 1280,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original 720×1280 emulator PNG, no reencoding",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Android API 36 x86_64 CI emulator, gesture navigation; not an owner phone",
+        "renderer": "Godot 4.7.2 Compatibility, OpenGL ES via Android Emulator/ANGLE/SwiftShader",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": "issue128-head42-api36-overlay",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null,
+        "screen": "Developer menu under SystemUI immersive education"
+      },
+      "derivation": {
+        "parent_asset_id": "issue128-head42-api36-failure-artifact-v001",
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true,
+        "archive_member": "ux-main-back.png"
+      },
+      "drive": {
+        "file_id": "11HIX6NJ2-dILFHS8iRbmgEM9p6kU-rgX",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/11HIX6NJ2-dILFHS8iRbmgEM9p6kU-rgX/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T23:01:50.428Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "ux-main-back.png",
+        "modified_at": "2026-12-06T23:01:50.428Z",
+        "detected_at": "2026-12-06T23:01:57Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Local source SHA-256 and Drive metadata readback: exact filename, parent, size and matching stored sha256Checksum. Full archive also matches GitHub artifact digest.",
+        "checked_at": "2026-12-06T23:01:57Z",
+        "media_inspected": true,
+        "notes": "Actual diagnostic evidence. The SystemUI overlay is visible; this is not an event-results after image or physical-phone acceptance."
+      },
+      "what_it_proves": "The full-screen SystemUI education card visibly covers the Developer menu during this failed API 36 preflight.",
+      "what_it_does_not_prove": "No new-candidate pass, physical-phone acceptance, game-result after visual, recovered historical score or hardware performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Nitro Wheelz Dev Log evidence; caption as API36 emulator/SystemUI diagnostics. Archive is private source verification.",
+      "unknowns": [
+        "Precise individual screenshot capture timestamp is not separately verified; upload time is not capture time."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "issue128-head6b-godot-pr-full-v001",
+      "shot_id": "issue128-exact-candidate-full-godot-proof",
+      "stage": "after",
+      "kind": "log",
+      "role": "evidence",
+      "filename": "issue128-head6b-godot-pr-full.log",
+      "capture_origin": "archive_capture",
+      "capture_method": "Complete decoded UTF-8 job log returned by the GitHub connector, preserved without editing or filtering.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47713524095",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "Full text CI log, no depicted image",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69 candidate",
+        "candidate_commit_sha": "6b91204684213d2dfcff64fd51bd8ba75f5132d9",
+        "tested_merge_sha": "5b56562cf435a7728ca995df6f7a290109301d88",
+        "run_id": 47713524095,
+        "job_id": 146284484899,
+        "task_association_evidence": "Workflow head is 6b912046; checkout log records actual merge 5b56562. Full log contains the event write and separate-process restore PASS, warnings and final overall PASS."
+      },
+      "media": {
+        "bytes": 627400,
+        "sha256": "d1d74d3bf693436134464e8933dd89052025b4250fde016a8ffb16a93463a8dc",
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Full original 627400-byte UTF-8 decoded GitHub job log, no excerpts replacing source.",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "GitHub Actions Linux runner, pinned Godot 4.7.2 headless",
+        "renderer": "Headless test process; no after image",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1HSUm8YHJA5JTwrikxjXKA3cUAzaWDUIj",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1HSUm8YHJA5JTwrikxjXKA3cUAzaWDUIj/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T23:19:16.771Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "pr129-head6b-godot-pr.log",
+        "modified_at": "2026-12-06T23:19:16.771Z",
+        "detected_at": "2026-12-06T23:19:32Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Local full-log SHA-256 and Drive metadata readback confirmed exact name, folder, 627400-byte size and matching stored SHA-256.",
+        "checked_at": "2026-12-06T23:19:32Z",
+        "media_inspected": true,
+        "notes": "Complete log retained, including warnings. Exact event write/cold restore PASS lines inspected; not phone or graphical evidence."
+      },
+      "what_it_proves": "The actual final-candidate full Godot CI output, including eight open/closed finishes and a fresh-process restore across all four result modes, with scratch-track profile record navigation.",
+      "what_it_does_not_prove": "No physical-phone event restart acceptance, game-result after image, delivered installable APK or post-merge device verdict.",
+      "usable_in_public_content": false,
+      "usage_scope_source": "Private source verification for Dev Log; use verified findings in narration, not as game footage.",
+      "unknowns": [],
+      "origin": "agent",
+      "source_kind": "other"
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": [],
+    "notes": "All four V002 source assets remain unchanged. V003 adds four verified sources. New API35/API36 passing captures are referenced by exact artifact IDs/digests; no duplicate no-overlay frames uploaded."
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Game event-results after visual; emulator SystemUI diagnostics do not replace it.",
+    "Physical Android event restart and owner acceptance.",
+    "Exact original owner screenshot build identities."
+  ],
+  "next_capture": "After owner/runtime availability, capture the saved event board and records after restart with exact build/device. Record final QA APK and post-merge device verdicts independently. New visual sources get new immutable asset IDs and manifest revision.",
+  "available_evidence": "Four earlier verified sources reused; full head42 failed API36 artifact, two original SystemUI PNGs and full final-candidate PR Godot log verified on private Drive. New no-overlay Android artifacts are referenced by exact ID/digest without duplicating equivalent frames.",
+  "test_evidence": {
+    "initial_candidate": {
+      "commit": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+      "local_results": {
+        "handoff_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+        "local_platform": "Linux",
+        "godot": "4.7.2.stable.official.ed1daf0bf",
+        "new_write_phase": "PASS",
+        "fresh_process_read_phase": "PASS",
+        "existing_regression_suites": 10,
+        "python_foundation_tests": 9,
+        "release_channel_tests": 14,
+        "import": "PASS",
+        "physical_android": "NOT RUN",
+        "after_visual": "NOT RUN",
+        "combined_ci": "PENDING at original v001 snapshot; final initial-candidate CI outcomes are preserved below.",
+        "notes": "The wider suite counts are recorded in the linked exact-commit handoff. The private bundle includes the dedicated write/read/negative-control logs, two contract regression attempts and the failed Xorg setup; it is not a complete CI log export."
+      },
+      "combined_ci": {
+        "foundation": {
+          "status": "PASS",
+          "run_id": 47710244954
+        },
+        "desktop": {
+          "status": "PASS",
+          "run_id": 47710244934,
+          "notes": "Linux/Windows export and Linux runtime; Windows runtime NOT RUN."
+        },
+        "android": {
+          "status": "PASS",
+          "run_id": 47710244933,
+          "notes": "API35/buttons and API36/gesture QA68→69 preflight, as recorded in exact-commit handoff."
+        },
+        "godot": {
+          "status": "FAIL",
+          "run_id": 47710245037,
+          "job_id": 146274005596,
+          "reason": "800×600 player-profile RECORDS control oversized: 121 of 960 UI units; unchanged cap 115.2."
+        },
+        "web_preview": {
+          "status": "SKIPPED",
+          "run_id": 47710244932,
+          "reason": "Existing PR workflow policy."
+        }
+      }
+    },
+    "followup_candidate": {
+      "commit": "42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+      "tree": "e10fce8054dba0c18e8bb0b8d69b8d2779ec6b1f",
+      "production_change": "Set the existing RECORDS action's size_flags_vertical to Control.SIZE_SHRINK_CENTER; minimum size and status text retained.",
+      "test_file_unchanged": true,
+      "local_ui_desktop_layout_test": "PASS: 6 window sizes × PC/Web; 8 pages + pause + garage",
+      "full_combined_ci": "Godot, foundation and desktop PASS; Android API35 PASS, API36 FAIL with visible SystemUI full-screen education over the app.",
+      "physical_android": "NOT RUN",
+      "after_visual": "CAPTURE_PENDING",
+      "handoff_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/42ec4cb161d1bc07722a9dd4bb96e68608bb4d54/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+      "comparison_url": "https://github.com/karllondor/Nitro-Wheelz-/compare/fa75cee7ed5f8522202d52092fe3da41f8f7eaea...42ec4cb161d1bc07722a9dd4bb96e68608bb4d54",
+      "ci_runs": {
+        "godot": {
+          "status": "PASS",
+          "run_id": 47711670717
+        },
+        "foundation": {
+          "status": "PASS",
+          "run_id": 47711670702
+        },
+        "desktop": {
+          "status": "PASS",
+          "run_id": 47711670666
+        },
+        "android": {
+          "status": "FAIL",
+          "run_id": 47711670655,
+          "job_id": 146278550899,
+          "api35": "PASS",
+          "api36": "FAIL",
+          "source_merge_sha": "e7b70197aedd8369895b10ed79d6a8d5c37d0854",
+          "artifact_id": 16014410058,
+          "reason": "SystemUI Viewing full screen/Got it overlay remained over Developer; first BACK did not reach the app and subsequent page assertions failed."
+        }
+      }
+    },
+    "setup_candidate": {
+      "commit": "6b91204684213d2dfcff64fd51bd8ba75f5132d9",
+      "tree": "db8cd9ee666dc6074252d9b01b52ad06ceea048f",
+      "game_runtime_changed": false,
+      "change": "Test setup identifies only SystemUI-owned Viewing full screen/Got it education, validates its clickable bounds, permits one dismissal tap and verifies absence before measured app input. Screenshots, XML and window dumps are retained.",
+      "full_combined_ci": "PASS for exact-head PR and push gates; Web preview and post-merge-only qa-device are intentionally skipped at the PR stage. Post-merge delivery has its own section.",
+      "physical_phone": "NOT RUN",
+      "game_results_after_visual": "CAPTURE_PENDING",
+      "api35": {
+        "status": "PASS",
+        "artifact_id": 16014079351,
+        "artifact_zip_sha256": "c030012b3f7a81a209887ae404af31921560371680eed4c19fc73f566aadb67e",
+        "verification_source": "Root watcher verified the actual artifact.",
+        "observed_setup": "All eight setup stages took the no-overlay / no-input path.",
+        "upgrade": "Six saved files remained byte-identical after QA68→69.",
+        "limitation": "Does not prove the positive identified-dismissal path on an emulator.",
+        "run_id": 47713524137,
+        "bytes": 15586540,
+        "artifact_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47713524137/artifacts/16014079351"
+      },
+      "api36": {
+        "status": "PASS",
+        "run_id": 47713524137,
+        "job_id": 146284485040,
+        "artifact_id": 16015120729,
+        "bytes": 15586101,
+        "artifact_zip_sha256": "a474de64a9dc0054380d39196a7d3ec7d74ce1f586702cb5f8beef919edfe21a",
+        "artifact_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47713524137/artifacts/16015120729",
+        "verification_source": "Root watcher verified run/job; content agent independently checked full local artifact hash/ZIP and eight stage verdicts.",
+        "observed_setup": "All eight stages found no SystemUI overlay and sent no setup input. No dismissal.txt or after.xml exists.",
+        "upgrade": "Six saved files byte-identical after QA68→69.",
+        "measured_checks": "Swipe, system KEYCODE_BACK, modals, Garage and HUD PASS.",
+        "edge_gesture": "Not delivered by this emulator; not counted under existing policy.",
+        "limitation": "Positive live dismissal path was NOT exercised."
+      },
+      "pr_ci": {
+        "foundation": {
+          "status": "PASS",
+          "run_id": 47713524127
+        },
+        "godot": {
+          "status": "PASS",
+          "run_id": 47713524095
+        },
+        "desktop": {
+          "status": "PASS",
+          "run_id": 47713524098
+        },
+        "android": {
+          "status": "PASS",
+          "run_id": 47713524137
+        },
+        "web_preview": {
+          "status": "SKIPPED",
+          "reason": "Existing PR workflow policy."
+        }
+      },
+      "push_ci": {
+        "foundation": {
+          "status": "PASS",
+          "run_id": 47713518611
+        },
+        "godot": {
+          "status": "PASS",
+          "run_id": 47713518569
+        }
+      },
+      "check_runs_summary": {
+        "success": 6,
+        "intentional_skipped": 2,
+        "skip_reasons": [
+          "Web preview follows existing independent-release policy.",
+          "qa-device job runs after an installable QA upload; both PR emulator lanes already ran inside android."
+        ]
+      },
+      "pr_godot_source": {
+        "run_id": 47713524095,
+        "job_id": 146284484899,
+        "tested_merge_sha": "5b56562cf435a7728ca995df6f7a290109301d88",
+        "full_log_drive_file_id": "1HSUm8YHJA5JTwrikxjXKA3cUAzaWDUIj",
+        "observed_event_write": "PASS at 2026-12-06T23:13:50.0704990Z",
+        "observed_cold_read": "PASS at 2026-12-06T23:13:53.0839847Z"
+      }
+    }
+  },
+  "supersedes_manifest_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/a33cbf6a29dac1a745e33f0d37072efef9ba95c1/docs/content-events/2026-12-06/issue-128/source-unknown/v002/manifest.json",
+  "delivery": {
+    "channel": "qa-channel",
+    "merge_status": "MERGED",
+    "merge_sha": "634836da509bf833c24d3d9f1f8c7696a07d659c",
+    "tree_sha": "db8cd9ee666dc6074252d9b01b52ad06ceea048f",
+    "version": "0.1.69",
+    "version_code": 69,
+    "post_merge_android_run_id": 47715408522,
+    "post_merge_android_run_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47715408522",
+    "installable_apk": {
+      "status": "EXPORTED_AND_HASH_VERIFIED",
+      "filename": "Nitro-Wheelz-QA_v0.1.69_code69_634836da.apk",
+      "bytes": 152610879,
+      "sha256": "a6c89c46635257128f0bc27f1800c792d01bacb68889a5c595952f08b7009340",
+      "artifact_id": 16015385534,
+      "artifact_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47715408522/artifacts/16015385534",
+      "artifact_name": "Nitro-Wheelz-QA_v0.1.69_code69_634836da509bf833c24d3d9f1f8c7696a07d659c-Android",
+      "artifact_created_at": "2026-12-06T23:20:12Z",
+      "zip_bytes": 133353712,
+      "zip_sha256": "d192f7413af156f88bdd4b2ac4cf0348ae361f100970360ea0e9990cff03339f",
+      "verification": "Root and content agent independently hashed the actual extracted APK and ZIP; ZIP matches Actions artifact digest, APK matches original sidecar and CI log. Canonical game delivery stays in Actions, no content Drive duplicate.",
+      "persistent_identity": "PASS per root verified package/version/signer contract"
+    },
+    "post_merge_api35": {
+      "status": "PASS",
+      "job_id": 146290971802,
+      "artifact_id": 16014289669,
+      "artifact_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47715408522/artifacts/16014289669",
+      "bytes": 15586567,
+      "artifact_zip_sha256": "7b63dc425366a1e14d7124f82c1cf6036082f53a6d7ae364ef0acfd6c21e4bdf",
+      "controls": "11 setup controls PASS per actual job log",
+      "observed_setup": "All eight stages took no-overlay/no-input path. Positive live dismissal not exercised.",
+      "upgrade": "All six saved files byte-identical after QA68→69.",
+      "measured_checks": "Measured swipe, system KEYCODE_BACK, modals, Garage and HUD PASS.",
+      "verification": "Root watcher downloaded the actual artifact and verified its digest and verdicts; content agent independently checked the full local ZIP hash and final verdict."
+    },
+    "post_merge_api36": {
+      "status": "PASS",
+      "job_id": 146290971755,
+      "artifact_id": 16015860973,
+      "artifact_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47715408522/artifacts/16015860973",
+      "bytes": 15586236,
+      "artifact_zip_sha256": "e4747f9887b270d337ab9828e4566fa23109ce6b7de36c4d5ff9ff47b12e0816",
+      "verification": "Root watcher verified the actual archive hash, eight original XML hierarchies and verdicts. Content agent independently checked full ZIP hash/integrity, eight setup verdicts, absent dismissal/afterXML and final upgrade/app verdicts.",
+      "controls": "11 setup controls PASS per actual job log",
+      "observed_setup": "All eight stages took no-overlay/no-input path. No after.xml or dismissal.txt. Positive live dismissal not exercised.",
+      "upgrade": "All six saved files byte-identical after QA68→69.",
+      "measured_checks": "Measured swipe, system KEYCODE_BACK, modals, Garage and HUD PASS.",
+      "edge_gesture": "Not delivered by this emulator; not counted under existing policy."
+    },
+    "physical_phone_acceptance": "NOT RUN",
+    "stable_main_promotion": "Not performed in this task snapshot",
+    "status": "QA_RELEASE_VALIDATED",
+    "observed_at": "2026-12-06T23:27:21Z",
+    "post_merge_android_status": "SUCCESS",
+    "android_build_job_id": 146290398837
+  }
+}
