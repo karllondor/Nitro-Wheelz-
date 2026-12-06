@@ -1,0 +1,102 @@
+PINNED: 4.7.2.stable.official.ed1daf0bf
+START TEST: import
+START TEST: smoke_test
+START TEST: input_test
+START TEST: driving_test
+START TEST: mobile_visual_test
+START TEST: track_dna_test
+START TEST: benchmark_track_test
+START TEST: generated_track_test
+START TEST: editor_results_test
+START TEST: brand_pause_surface_test
+START TEST: garage_audio_test
+START TEST: dynamic_camera_test
+START TEST: visual_identity_test
+START TEST: track_builder_test
+START TEST: drift_scoring_test
+START TEST: engine_audio_test
+START TEST: wall_body_test
+START TEST: results_screen_test
+START TEST: main_menu_test
+START TEST: car_profiles_test
+START TEST: audio_regression_test
+START TEST: editor_geometry_test
+START TEST: hud_layout_test
+START TEST: procedural_world_test
+START TEST: e30_factory_car_test
+START TEST: factory_models_test
+START TEST: builder_touch_test
+START TEST: wheel_visual_test
+START TEST: track_records_test
+START TEST: terrain_world_test
+START TEST: terrain_scenery_test
+START TEST: terrain_builder_test
+START TEST: terrain_physics_test
+START TEST: terrain_route_minimap_test
+START TEST: wheel_smoke_test
+START TEST: terrain_water_road_test
+START TEST: terrain_water_footprint_test
+START TEST: vegetation_stability_test
+START TEST: loading_screen_test
+START TEST: car_factory_default_test
+START TEST: driver_profile_test
+START TEST: player_profile_test
+START TEST: gas_pedal_shape_test
+START TEST: track_details_test
+START TEST: car_performance_test
+START TEST: park_layout_test
+START TEST: park_site_test
+START TEST: park_stunt_test
+START TEST: production_lighting_test
+START TEST: desktop_hud_layout_test
+START TEST: park_damage_test
+START TEST: park_tutorial_test
+START TEST: physics_modes_test
+START TEST: white_lada_test
+START TEST: android_start_test
+START TEST: park_navigation_test
+START TEST: event_workshop_test
+START TEST: net_session_test
+START TEST: net_race_test
+START TEST: net_remote_view_test
+START TEST: multiplayer_lobby_test
+START TEST: node_editor_open_test
+START TEST: terrain_integration_matrix_test
+START TEST: integration_boundary_test
+START TEST: three_circuits_test
+START TEST: qa_hotfix_test
+START TEST: track_management_test
+START TEST: android_ux_rescue_test
+START TEST: gas_pedal_visual_test
+START TEST: minimap_marker_test
+START TEST: scoring_palette_test
+START TEST: forest_lab_factory_test
+START TEST: terrain_forest_lab_test
+START TEST: forest_lab_designer_test
+START TEST: environment_polish_test
+START TEST: render_quality_test
+START TEST: task01d_image_quality_test
+START TEST: task01d_integration_test
+START TEST: task01e_shadow_proxy_test
+START TEST: pause_single_press_test
+START TEST: ui_desktop_layout_test
+START TEST: ui_v2_polish_test
+START TEST: ui_icons_test
+START TEST: ui_design_system_test
+START TEST: audio_lifecycle_test
+START TEST: audio_synth_golden_test
+START TEST: task05_camera_skid_test
+START TEST: task05_camera_loading_test
+START TEST: ui_v2_hud_contract
+START TEST: ui_v2_touch_contract
+START TEST: ui_v2_map_projection_test
+START TEST: task02a_menus_editors_test (fresh profile)
+START TEST: task_c_arch_rays
+START TEST: creative_tools_test (fresh profile)
+START TEST: creative_tools_navigation_test (fresh profile)
+START TEST: creative_tools_navigation_test (cold process, saved profile)
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: Godot import, real scenes, input and driving regressions
+NOT RUN: Xbox real controller, Android, Windows export and physical device performance

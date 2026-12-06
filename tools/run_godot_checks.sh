@@ -34,12 +34,16 @@ check_log() {
 run_spec() {
     local spec="$1" limit="$2" log="$LOG_DIR/$1.log"
     local entry=(--script "res://tests/$spec.gd")
+    local replay_clock=()
+    mkdir -p "$(dirname "$log")"
+    if [[ "$spec" == replay/* ]]; then replay_clock=(--fixed-fps 60); fi
     if [ "$spec" = task05_camera_loading_test ]; then
         # Launch the scene so the race takes the normal asynchronous load path.
         entry=("res://tests/$spec.tscn")
     fi
+    if [ "$spec" = replay/studio_test ]; then entry=("res://tests/$spec.tscn"); fi
     : > "$log"
-    "$GODOT_BIN" --headless --audio-driver Dummy --path game "${entry[@]}" > "$log" 2>&1 &
+    "$GODOT_BIN" --headless --audio-driver Dummy --path game "${replay_clock[@]}" "${entry[@]}" > "$log" 2>&1 &
     local pid=$! start=$SECONDS passed_at=-1 code=0
     while kill -0 "$pid" 2>/dev/null; do
         if [ "$passed_at" -lt 0 ] && grep -q '^PASS:' "$log"; then passed_at=$SECONDS; fi
@@ -102,6 +106,29 @@ check_log creative_tools_navigation_test
 echo "START TEST: creative_tools_navigation_test (cold process, saved profile)"
 XDG_DATA_HOME="$LOG_DIR/creative-navigation" PERSIST_CHECK=read run_spec creative_tools_navigation_test 45
 check_log creative_tools_navigation_test
+
+# Exercise the combined feature contracts, not only their original isolated PRs.
+for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test; do
+    echo "START TEST: $spec (fresh integration profile)"
+    mkdir -p "$LOG_DIR/feature-profiles/$spec"
+    XDG_DATA_HOME="$LOG_DIR/feature-profiles/$spec" run_spec "$spec" 150
+    check_log "$spec"
+done
+
+# Recording creates the take consumed by the studio. The contract and storage
+# checks each get their own profile so they cannot replace that fixture.
+mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/replay-storage"
+echo "START TEST: replay/integration_test (fresh integration profile)"
+XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
+check_log replay/integration_test
+for spec in replay/recording_test replay/studio_test; do
+    echo "START TEST: $spec (isolated replay profile)"
+    XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
+    check_log "$spec"
+done
+echo "START TEST: replay/storage_test (fresh storage profile)"
+XDG_DATA_HOME="$LOG_DIR/replay-storage" run_spec replay/storage_test 150
+check_log replay/storage_test
 
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park

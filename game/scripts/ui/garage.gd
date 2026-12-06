@@ -20,6 +20,8 @@ const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 const TUNING = preload("res://scripts/ui/v2/creative/tuning_panel.gd")
+const WORKSPACE = preload("res://scripts/ui/v2/creative/workspace.gd")
+const EDITOR_DIALOG = preload("res://scripts/ui/track_file_dialog.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
 signal portrait_ready(still: Image)
 var loading_portrait_only := false
@@ -184,6 +186,8 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     var u: float = float(L.u)
     ui_unit = u
     theme = THEME_V2.build(u,not compact)
+    if creative_page != "":
+        WORKSPACE.straighten_tools(theme, ["Button", "NWSelected", "NWTab", "NWTabOn"])
     paint_buttons.clear()
     cosmetic_buttons.clear()
     swatch_row = null
@@ -210,29 +214,29 @@ func _build_ui(preview_display: SubViewportContainer) -> void:
     margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     margin.add_theme_constant_override("margin_left",roundi(float(L.margin_l)))
     margin.add_theme_constant_override("margin_right",roundi(float(L.margin_r)))
-    margin.add_theme_constant_override("margin_top",roundi(float(L.margin_t)))
-    margin.add_theme_constant_override("margin_bottom",roundi(float(L.margin_b)))
+    var safe: Vector4 = L.safe
+    margin.add_theme_constant_override("margin_top", roundi(float(L.margin_t) if creative_page == "" else safe.y + 12.0 * u))
+    margin.add_theme_constant_override("margin_bottom", roundi(float(L.margin_b) if creative_page == "" else safe.w + 12.0 * u))
     root.add_child(margin)
     var frame := UI.vbox((12.0 if compact else 16.0)*u,"Garage frame")
     margin.add_child(frame)
-    var breadcrumb := "GARAGE  /  CAR SELECT"
-    if creative_page != "":
-        breadcrumb = "LIVERY EDITOR" if creative_page == "livery" else "TUNING & UPGRADES"
-    var top: Control = UI.top_bar(L, _open_profile, breadcrumb if compact or creative_page != "" else "", creative_page == "")
-    if compact and creative_page == "":
-        var links := _creative_links()
-        links.custom_minimum_size.x = 350.0 * u
-        top.add_child(links)
-    frame.add_child(top)
+    if creative_page == "":
+        var top := UI.top_bar(L, _open_profile, "GARAGE  /  CAR SELECT" if compact else "")
+        if compact:
+            var links := _creative_links()
+            links.custom_minimum_size.x = 350.0 * u
+            top.add_child(links)
+        frame.add_child(top)
+        title_label = UI.label("", "NWTitle" if compact else "NWSection")
+        title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        title_label.max_lines_visible = 2
+    else:
+        _build_creative_header(frame, margin)
+    title_label.name = "Garage title"
     # ---- preview stage: title + live viewport + facts line
     var stage := UI.vbox(6.0*u,"Garage preview column")
     stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
-    title_label = UI.label("","NWTitle" if compact else "NWSection")
-    title_label.name = "Garage title"
-    # owner polish: the car's full name wraps (two lines at most) instead of ending in an ellipsis
-    title_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    title_label.max_lines_visible = 2
     version_label = UI.label("","NWKicker",true)
     version_label.name = "Garage version"
     var card := PanelContainer.new()
@@ -381,9 +385,30 @@ func _focus_creative() -> void:
     if creative_page != "" and is_instance_valid(creative_back):
         creative_back.grab_focus(true)
 
+func _build_creative_header(frame: VBoxContainer, margin: MarginContainer) -> void:
+    var layout := WORKSPACE.editor_layout(get_viewport())
+    var width: float = layout.size.x - margin.get_theme_constant("margin_left") - margin.get_theme_constant("margin_right")
+    var rect := WORKSPACE.editor_header_rect(Rect2(0, 0, width, layout.size.y), layout)
+    rect.position.y = 0.0
+    var top := Control.new()
+    top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    top.custom_minimum_size.y = rect.size.y
+    frame.add_child(top)
+    var heading := "LIVERY EDITOR" if creative_page == "livery" else "TUNING & UPGRADES"
+    var header := WORKSPACE.editor_header(top, rect, layout, heading, _back, _creative_help)
+    creative_back = header.back
+    creative_back.name = "Creative back"
+    creative_back.set_meta("nw_back", true)
+    title_label = header.name
+
+func _creative_help() -> void:
+    var livery := creative_page == "livery"
+    var message := "Drag the car to look around. Presets, palette colors and wheels save immediately for this car. SIGNATURE RESET restores its original look." if livery else \
+        "Drag the car to look around. Compare the current differential and steering with future upgrades. TEST DRIVE uses the current setup."
+    EDITOR_DIALOG.editor_list(self, _layout_root, "LIVERY EDITOR HELP" if livery else "TUNING & UPGRADES HELP", message)
+
 func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelContainer, facts: VBoxContainer) -> void:
     var mobile: bool = not compact
-    stage.add_child(title_label)
     stage.add_child(version_label)
     stage.add_child(card)
     stage.add_child(facts)
@@ -441,26 +466,17 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         stage.size_flags_vertical = Control.SIZE_FILL
         frame.add_child(stage)
         frame.add_child(scroll)
-    var footer := UI.hbox(14.0 * ui_unit, "Creative footer")
-    creative_back = UI.button("GARAGE", _back, L, "", "back", "Creative back")
-    creative_back.set_meta("nw_back", true)
-    footer.add_child(creative_back)
-    if compact:
-        footer.add_child(UI.spacer(false))
-    else:
-        creative_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     if creative_page == "tuning":
+        var footer := UI.hbox(14.0 * ui_unit, "Creative footer")
         var unavailable := UI.button("APPLY", Callable(), L, "", "", "Tuning apply")
         unavailable.disabled = true
         unavailable.tooltip_text = "Upgrade installation is unavailable."
-        if mobile:
-            unavailable.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        footer.add_child(unavailable)
         var drive := UI.button("TEST DRIVE", _drive, L, "", "flag", "Tuning test drive")
-        if mobile:
-            drive.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        footer.add_child(drive)
-    frame.add_child(footer)
+        for action in [unavailable, drive]:
+            action.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            footer.add_child(action)
+        frame.add_child(footer)
 
 func _focus_presets() -> void:
     _preset_tab.grab_focus(true)

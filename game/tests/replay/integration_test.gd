@@ -1,0 +1,184 @@
+extends SceneTree
+## Combined A86 / Task01 / Task02 / Task03 / Task04 contract, fresh test profile.
+const Race = preload("res://scenes/race.tscn")
+const Stage = preload("res://scripts/replay/replay_stage.gd")
+const Store = preload("res://scripts/replay/replay_store.gd")
+const Take = preload("res://scripts/replay/replay_take.gd")
+const TimeOfDay = preload("res://scripts/lighting/time_of_day.gd")
+var failures := 0
+
+func _initialize() -> void:
+    call_deferred("_run")
+
+func check(ok: bool, message: String) -> void:
+    if not ok:
+        failures += 1
+        push_error(message)
+
+func _run() -> void:
+    if DirAccess.dir_exists_absolute(Store.DIR):
+        push_error("Replay integration test needs a fresh test profile.")
+        quit(1)
+        return
+    ProjectSettings.set_setting("nitro/selected_track","res://tracks/benchmark_oval.json")
+    ProjectSettings.set_setting("nitro/car_variant","a86_kitsune")
+    ProjectSettings.set_setting("nitro/selected_time_of_day",TimeOfDay.Preset.NIGHT)
+    var race = Race.instantiate()
+    root.add_child(race)
+    race.set_physics_process(false)
+    race.set_process(false)
+    check(race.replay_recorder != null,"Solo scene creates recorder")
+    check(race.car_root.has_popups(),"Combined replay uses real KITSUNE pop-ups")
+    if race.replay_recorder == null:
+        race.queue_free()
+        quit(1)
+        return
+    race.race_environment.restore_atmosphere_state({"phase_seconds":9.0,"clouds":true},true)
+    race.car_root.set_popups(0.5)
+    race.replay_recorder.tick(race,0.0,0.0,0.0,{}, {})
+    var waiting: Dictionary = race.replay_recorder.take.visual_state(0.0)
+    check(is_equal_approx(waiting.phase_seconds,9.0) and is_equal_approx(waiting.popup_open,0.5),
+        "Waiting before GAS refreshes the initial cloud and pop-up sample")
+    _reverse_states(race)
+
+    # Capture actual controller states into two frames with known wind phases.
+    race.model.reset(race.track.start_position(),race.track.start_heading())
+    race.time_elapsed = 0.0
+    race._update_visuals()
+    race.race_environment.restore_atmosphere_state({"phase_seconds":12.0,"clouds":true},true)
+    race.car_root.set_popups(0.25)
+    race.replay_recorder.begin(race)
+    race.race_environment.restore_atmosphere_state({"phase_seconds":14.0,"clouds":false},true)
+    race.car_root.set_popups(1.0)
+    race.replay_recorder._frame(race,1.0,0.0,0.0,0.0,race.last_progress,0.0)
+    var take: Take = race.replay_recorder.take
+    check(take.validate(),"Captured visual stream validates")
+    var middle := take.visual_state(0.5)
+    check(is_equal_approx(middle.phase_seconds,13.0) and is_equal_approx(middle.popup_open,0.625),
+        "Cloud phase and pop-up pose interpolate from captured samples")
+    take.visuals[Take.POPUP] = 2.0
+    check(not take.validate(),"Reject out-of-range pop-up data")
+    take.visuals[Take.POPUP] = 0.25
+    take.visuals[Take.VISUAL_WIDTH+Take.VT] = 0.75
+    check(not take.validate(),"Reject visual timestamps that do not match poses")
+    take.visuals[Take.VISUAL_WIDTH+Take.VT] = 1.0
+    check(Store.save(take,true)==Store.LAST,"Write version-2 take")
+    var disk := Store.read(Store.LAST)
+    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals,
+        "Version-2 exact pose and visual stream round trip")
+    _legacy_file(take)
+    var legacy := Store.read("take-109117118.nwr")
+    check(legacy != null and legacy.visuals.is_empty() and legacy.frames == take.frames,
+        "Existing version-1 recordings remain readable")
+    check(not Store.summary("take-109117118.nwr").is_empty(),"Library can list version-1 recordings")
+    if disk == null:
+        race.queue_free()
+        quit(1)
+        return
+
+    var stage := Stage.new()
+    root.add_child(stage)
+    stage.setup(disk)
+    stage.display(0.5,true)
+    check(is_equal_approx(stage.environment.atmosphere_state().phase_seconds,13.0),
+        "Library stage restores captured cloud phase")
+    check(is_equal_approx(stage.car.popup_open,0.625) and not stage.lamps.spots[0].visible,
+        "Seek restores partial pop-up geometry before enabling beams")
+    await create_timer(0.08).timeout
+    check(is_equal_approx(stage.environment.atmosphere_state().phase_seconds,13.0),
+        "Paused standalone replay does not advance atmosphere wall clock")
+    stage.display(1.0,true)
+    check(is_equal_approx(stage.car.popup_open,1.0) and stage.lamps.spots[0].visible,
+        "Open recorded pop-ups enable headlights")
+    check(not stage.environment.atmosphere_state().clouds,"Recorded cloud visibility is restored")
+    stage.display(0.25,true)
+    check(is_equal_approx(stage.environment.atmosphere_state().phase_seconds,12.5)
+        and stage.environment.atmosphere_state().clouds,"Backward seek restores wind and cloud visibility")
+    stage.queue_free()
+    await process_frame
+    await process_frame
+
+    # Real Results -> WATCH REPLAY -> same Results, without replaying persistence.
+    race.race_environment.restore_atmosphere_state({"phase_seconds":77.0,"clouds":false})
+    race.finished = true
+    race.time_elapsed = take.duration()
+    race.replay_recorder.completed = true
+    race._show_results()
+    var board = race.results_layer.get_child(0)
+    var watch := board.get_node_or_null("WATCH REPLAY") as Button
+    var retry := board.get_node_or_null("RESTART") as Button
+    check(watch != null and retry != null and watch != retry,"Results provides independent watch and restart actions")
+    if watch != null:
+        watch.pressed.emit()
+        await create_timer(0.3).timeout
+        var studio = race.get_node_or_null("ReplayStudio")
+        check(studio != null and studio.state == studio.PAUSED,"Actual watch callback opens paused studio")
+        if studio != null:
+            studio.seek(0.5)
+            check(is_equal_approx(studio.stage.environment.atmosphere_state().phase_seconds,13.0),
+                "Borrowed race environment follows replay seek")
+            studio.play()
+            await create_timer(0.33).timeout
+            check(studio.seconds > 0.5 and studio.stage.environment.atmosphere_state().phase_seconds > 13.0,
+                "Borrowed environment advances with replay while host race is disabled")
+            studio._close()
+            await process_frame
+            check(is_equal_approx(race.race_environment.atmosphere_state().phase_seconds,77.0)
+                and not race.race_environment.atmosphere_state().clouds,
+                "Leaving replay restores borrowed atmosphere without changing preferences")
+            check(race.results_layer.get_child(0)==board and race.results_layer.visible,
+                "Returning retains the same results instance")
+    if retry != null:
+        retry.pressed.emit()
+        check(not race.finished and race.replay_recorder.take.count()==1,"Restart remains a fresh live run")
+    race.queue_free()
+    await process_frame
+    await process_frame
+    if failures == 0:
+        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2")
+    quit(1 if failures else 0)
+
+func _reverse_states(race) -> void:
+    race.race_started = true
+    race.model.velocity = -race.model.forward()
+    _step(race)
+    check(not race.lamps.get_replay_state().reverse,"Passive rollback leaves local reverse lamps off")
+    check(not (int(race.replay_recorder.take.sample(race.time_elapsed)[Take.FLAGS]) & Take.REVERSE),
+        "Recorder uses resolved lamps instead of backward velocity")
+    Input.action_press("brake")
+    _step(race)
+    check(race.lamps.get_replay_state().reverse and (race.lamps.bits & race.LAMPS.BRAKING) != 0,
+        "Powered reverse and STOP can both be active")
+    check((int(race.replay_recorder.take.sample(race.time_elapsed)[Take.FLAGS]) & Take.REVERSE) != 0,
+        "Recorder retains resolved reverse")
+    Input.action_release("brake")
+    _step(race)
+    check(race.lamps.get_replay_state().reverse,"Reverse selection remains on while coasting backward")
+    Input.action_press("throttle")
+    _step(race)
+    check(not race.lamps.get_replay_state().reverse,"Forward intent clears reverse before velocity changes sign")
+    Input.action_release("throttle")
+    race.model.reset(race.track.start_position(),race.track.start_heading())
+    race._update_visuals()
+    check(not race.lamps.get_replay_state().reverse,"Reset clears selected reverse")
+
+func _step(race) -> void:
+    for i in 6:
+        race._physics_process(1.0/120.0)
+
+func _legacy_file(take: Take) -> void:
+    var meta := take.meta.duplicate(true)
+    meta.erase("atmosphere")
+    var payload := PackedByteArray()
+    for block in [JSON.stringify(meta).to_utf8_buffer(),take.frames.to_byte_array(),
+            take.impacts.to_byte_array(),take.marks.to_byte_array()]:
+        var offset := payload.size()
+        payload.resize(offset+4)
+        payload.encode_u32(offset,block.size())
+        payload.append_array(block)
+    var out := FileAccess.open(Store.DIR.path_join("take-109117118.nwr"),FileAccess.WRITE)
+    out.store_buffer(Store.MAGIC.to_ascii_buffer())
+    out.store_32(1)
+    out.store_buffer(Store._digest(payload))
+    out.store_buffer(payload)
+    out.close()

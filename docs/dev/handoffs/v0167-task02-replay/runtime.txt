@@ -1,0 +1,59 @@
+Recording and Task 09 adapter rehearsal
+MENU ADAPTER Developer auto-save and Leaderboards replay library
+RECORDED res://tracks/event_workshop_29.json laps=1 seconds=56.6666679382324 frames=1701 impacts=0 marks=0 bytes=136704
+RESULTS ADAPTER Event workshop S-bends watch / return / retry, files=["back_events.log", "nitro_dev.cfg", "nitro_driver.cfg", "nitro_garage.cfg", "nitro_settings.cfg", "nitro_track_replay_qa.json"]
+RECORDED res://tracks/benchmark_oval.json laps=3 seconds=81.5749969482422 frames=2449 impacts=0 marks=37 bytes=197554
+RESULTS ADAPTER OVAL watch / return / retry, files=["back_events.log", "nitro_dev.cfg", "nitro_driver.cfg", "nitro_garage.cfg", "nitro_local_runs.json", "nitro_settings.cfg", "nitro_track_replay_qa.json"]
+PASS: open route and three-lap circuit driven through the production finish and persistence paths
+
+Storage and world-fixed / obstruction checks
+FIVE_MINUTE frames=9001 bytes=812222 static_memory_delta=1786158 impact_count=5
+PASS: five-minute recording, impacts, version/checksum validation, bounded library, confirmed deletion and return
+
+Linux 960x540
+CAMERA ORDER [1, 2, 3, 4, 5, 6, 7, 0, 1, 2]
+ASSERTIONS 36 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+Resource still in use: res://assets/music/night_drift.ogg::OggPacketSequence_nduct (OggPacketSequence)
+Resource still in use: res://assets/music/night_drift.ogg (AudioStreamOggVorbis)
+
+Linux portrait 390x844
+CAMERA ORDER [1, 2, 3, 4, 5, 6, 7, 0, 1, 2]
+ASSERTIONS 36 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+Leaked instance: AudioStreamGeneratorPlayback:9223372132451354819 - Reference count: 1
+Resource still in use: res://assets/music/night_drift.ogg::OggPacketSequence_nduct (OggPacketSequence)
+Resource still in use: res://assets/music/night_drift.ogg (AudioStreamOggVorbis)
+
+Chromium WebGL2
+log CAMERA ORDER [1, 2, 3, 4, 5, 6, 7, 0, 1, 2]
+log ASSERTIONS 36 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+PAGE ERROR Cannot read properties of null (reading 'currentTime')
+BROWSER PASS 156.0.8078.79
+
+Live native frame captures
+MONTAGE frames=721 replay_seconds=60.0000000000006 live_shots=[0, 1, 2, 3, 6, 8, 4] capture_wall_s=63.75016
+
+Portrait transport
+CONTROL CLIP 150 rendered frames
+
+First attempt at net_race_test
+FAIL: the remote car jumped 0.88 m in one frame of 0.012 s (jitter / teleport)
+FAIL: net_race_test exited with code 1
+
+First attempt at ui_desktop_layout_test
+FAIL: ui_desktop_layout_test did not finish within 150s
+
+First attempt at audio_lifecycle_test
+FAIL: With budget available the ring must reach its target (fill 5632 of 6142)
+FAIL: audio_lifecycle_test exited with code 1
+
+Final loopback results
+Host KARLL, observed GO differences on loopback (ms) [1, 6, 1]
+Host KEVIN, observed GO differences on loopback (ms) [3, 0, 4]
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: Godot import, real scenes, input and driving regressions
+NOT RUN: Xbox real controller, Android, Windows export and physical device performance

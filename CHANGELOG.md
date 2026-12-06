@@ -1,3 +1,12 @@
+# v0.1.68 (versionCode 68) — combined merge preparation, audio pending
+
+- Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.
+- Preserve A86 tagged lights, KITSUNE pop-ups, KAIJU yellow lamps and garage memory fixes. Keep remote reverse lamps stable across LAN snapshots.
+- Connect WATCH REPLAY, replay library and auto-save. Recorded reverse, pop-up position and cloud phase stay synchronized during pause and seek; old NWR v1 files remain readable.
+- Add mobile controls and return navigation to the separate Crossover Pass and Touge marking/barrier labs. Terrain3D remains an external laboratory; the normal track generator and saves retain their existing behavior.
+- Prepare the v0.1.67 → v0.1.68 QA upgrade metadata. Engine Synth PR #123 is still separate pending its final sound review and integration.
+- [Source manifest, integration fixes, validation and remaining gates](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+
 # v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 - Two new cars from the A86 workshop: KITSUNE (3S-GE turbo I4, pop-up xenon lamps) and KAIJU (1UZ-FE turbo V8), rebuilt from the owner's AI concepts with a baked texture body on Wheel Factory 2.0 wheels. Race bodies stay inside the 42 000-triangle race view; the garage loads the high-detail body only at render quality HIGH or ULTRA; LOW, MEDIUM and the Android app's AUTO (= MEDIUM) show the race body, and the race always uses the race body. Switching cars in the garage keeps memory flat (session probe: ten switches and two garage re-entries). [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)

@@ -78,7 +78,7 @@ func _run() -> void:
     for screen in [Vector2(720,1600),Vector2(1280,2276),Vector2(1280,720),Vector2(1080,1920),Vector2(1080,2400)]:
         var lay: Dictionary = view.layout(screen)
         var full := Rect2(Vector2.ZERO,screen)
-        var keys: Array[String] = ["title","hero","laps","chips","top","restart","menu"]
+        var keys: Array[String] = ["announcement","title","hero","laps","chips","top","restart","menu"]
         for key in keys:
             if not full.encloses(Rect2(lay[key])):
                 _fail("Results section off-screen: %s at %s" % [key,str(screen)])
@@ -94,13 +94,89 @@ func _run() -> void:
     view.show_race(ID,"QA",61.92,7680,90.0,func(): pass,func(): pass,{"laps":laps,"best_chain":956})
     await process_frame
     if view.buttons.size() != 2 or view.buttons[0].text != "RESTART":
-        _fail("Finish screen must offer RESTART and GARAGE / MENU")
+        _fail("Finish screen must offer RESTART and GARAGE / MENU with no playback callback")
         return
     view.queue_free()
+    await process_frame
+    if not await _action_contract(laps):
+        return
     _clear()
-    print("PASS: results ranked by points with this run highlighted, best/delta logic, per-lap splits sum to total, layout fits portrait + landscape")
+    print("PASS: results ranking and lap splits, centered announcement above the board and car, independent restart/edit/menu/playback and event actions")
     print("NOT RUN: readability check on the owner's phone")
     quit(0)
+
+func _action_contract(laps: Array) -> bool:
+    var calls: Array[String] = []
+    var retry := func(): calls.append("retry")
+    var leave := func(): calls.append("menu")
+    var watch := func(): calls.append("watch")
+    var stats := {"laps": laps, "length_m": 860.0, "on_edit": func(): calls.append("edit")}
+    NWTokens.simulated_insets = Vector4(12, 48, 18, 32)
+    root.size = Vector2i(360, 800)
+    await process_frame
+    var view := RESULTS.new()
+    root.add_child(view)
+    view.show_race(ID, "QA", 61.92, 9120, 90.0, retry, leave, stats, watch)
+    var saved := FileAccess.get_sha256(RESULTS.STORAGE)
+    for size in [Vector2i(360, 800), Vector2i(390, 844), Vector2i(960, 540), Vector2i(1920, 1080)]:
+        root.size = size
+        await process_frame
+        await process_frame
+        var sections := view.layout(root.get_visible_rect().size)
+        var banner: Rect2 = sections.title
+        var car := view.get_node("Banner art/Car") as TextureRect
+        var registry: GDScript = load("res://scripts/ui/v2/nw_data.gd")
+        var opaque: Rect2 = registry.car_box(view.data.this_run.car)
+        var silhouette := Rect2(car.global_position + opaque.position * car.size, opaque.size * car.size)
+        var safe: Vector4 = NWTokens.layout(root).safe
+        var usable := root.get_visible_rect().grow_individual(-safe.x, -safe.y, -safe.z, -safe.w)
+        var announcement: Rect2 = sections.announcement
+        if not banner.grow(0.01).encloses(silhouette) or not usable.encloses(announcement) \
+                or not is_equal_approx(announcement.get_center().x, usable.get_center().x):
+            _fail("Car or announcement escapes its bounds at " + str(size))
+            return false
+        for key in ["title", "hero", "chips", "laps", "top", "restart", "menu", "watch_replay"]:
+            if announcement.end.y >= Rect2(sections[key]).position.y:
+                _fail("Announcement must sit above %s at %s" % [key, size])
+                return false
+        var rects: Array[Rect2] = []
+        for button in view.buttons:
+            var rect := button.get_global_rect()
+            if not usable.encloses(rect) or rects.any(func(used: Rect2): return used.intersects(rect)):
+                _fail("Result action outside the safe area or overlapping another action at " + str(size))
+                return false
+            rects.append(rect)
+    for caption in ["WATCH REPLAY", "RESTART", "EDIT TRACK", "GARAGE / MENU"]:
+        for button in view.buttons:
+            if button.text == caption:
+                await _click(button)
+    if calls != ["watch", "retry", "edit", "menu"] or FileAccess.get_sha256(RESULTS.STORAGE) != saved:
+        _fail("The four actions must run independently and navigation must leave run records intact")
+        return false
+    view.queue_free()
+    await process_frame
+    var event := RESULTS.new()
+    root.add_child(event)
+    event.show_event("QA EVENT", 61.92, 7680, retry, leave, stats, {"mode":"practice", "label":"PRACTICE"}, watch)
+    await process_frame
+    await _click(event.get_node("WATCH REPLAY"))
+    await _click(event.get_node("DRIVE AGAIN"))
+    await _click(event.get_node("EDIT ROAD"))
+    if calls.slice(4) != ["watch", "retry", "edit"] or FileAccess.get_sha256(RESULTS.STORAGE) != saved:
+        _fail("Event results must keep their session-only score and separate actions")
+        return false
+    event.queue_free()
+    await process_frame
+    return true
+
+func _click(button: Button) -> void:
+    for down in [true, false]:
+        var event := InputEventMouseButton.new()
+        event.position = button.get_global_rect().get_center()
+        event.button_index = MOUSE_BUTTON_LEFT
+        event.pressed = down
+        root.push_input(event, true)
+        await process_frame
 
 func _clear() -> void:
     var keep: Array = []

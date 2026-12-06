@@ -376,7 +376,8 @@ func _build_top(which: String) -> void:
     var crumbs := {"setup":"PLAY  /  FREESTYLE","drive":"PLAY  /  TRACK SELECT","track_trash":"TRACKS  /  TRACK TRASH",
         "park":"PLAY  /  NITRO WHEELZ PARK","profile":"DRIVER  /  PLAYER CARD","records":"DRIVER  /  LEADERBOARDS",
         "build":"CREATE  /  TRACK BUILDER","settings":"SETTINGS","dev":"SETTINGS  /  DEVELOPER","elev":"DEVELOPER  /  ELEVATION PHYSICS"}
-    var bar: Control = UI.top_bar(L,_open_player_card,str(crumbs.get(which,"")) if compact else "",which != "welcome")
+    var home := which == "main"
+    var bar: Control = UI.top_bar(L,_open_player_card,str(crumbs.get(which,"")) if compact else "",which != "welcome",home)
     bar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     _top.custom_minimum_size.y = bar.custom_minimum_size.y
     _top.add_child(bar)
@@ -384,7 +385,7 @@ func _build_top(which: String) -> void:
     if which not in ["welcome", "dev", "elev"] and not returns_to_developer:
         bar.add_child(UI.developer_shortcut(L, func():
             developer_origin = which
-            show_page("dev")))
+            show_page("dev"), home))
 
 func _open_player_card() -> void:
     if page_name == "profile":
@@ -1589,6 +1590,7 @@ func _records_page() -> void:
         if chosen_path != "":
             var go: Button = UI.button("DRIVE THIS TRACK",_pick_track.bind(chosen_path),L,"","flag","Records drive")
             body.add_child(go)
+    footer.add_child(UI.button("REPLAY LIBRARY", func(): _go("res://scenes/replay/library.tscn"), L, "", "", "Replay library"))
     _back_button(func(): show_page("profile")).name = "Back"
 
 func _col(l: Label, w: float, right: bool) -> void:

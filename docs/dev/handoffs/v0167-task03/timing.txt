@@ -1,0 +1,16 @@
+before
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+TIMING home p50_ms=19.786 p95_ms=28.007 fps=47.8185382111962 godot_static_mib=65.1341552734375
+TIMING node p50_ms=15.956 p95_ms=23.97 fps=59.4300068047358 godot_static_mib=64.4030952453613
+TIMING results p50_ms=24.462 p95_ms=32.036 fps=38.4390910180017 godot_static_mib=67.9302043914795
+TIMING results_best p50_ms=28.021 p95_ms=35.172 fps=33.8544759707983 godot_static_mib=68.4189472198486
+TIMING results_event p50_ms=12.163 p95_ms=14.657 fps=78.9889415481832 godot_static_mib=69.1991062164307
+PASS: native Task 03 viewport captures
+after
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+TIMING home p50_ms=19.914 p95_ms=26.005 fps=48.0810068803921 godot_static_mib=65.0912523269653
+TIMING node p50_ms=13.092 p95_ms=16.571 fps=73.6780319124116 godot_static_mib=64.4477586746216
+TIMING results p50_ms=23.239 p95_ms=28.891 fps=41.4545288727339 godot_static_mib=67.9511137008667
+TIMING results_best p50_ms=27.958 p95_ms=35.937 fps=35.247145642087 godot_static_mib=68.5705785751343
+TIMING results_event p50_ms=15.947 p95_ms=20.082 fps=61.7430368003935 godot_static_mib=68.712592124939
+PASS: native Task 03 viewport captures

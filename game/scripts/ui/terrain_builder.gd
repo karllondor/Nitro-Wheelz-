@@ -427,8 +427,8 @@ func _build_ui() -> void:
     var gap: float = (4.0 if mobile else 5.0) * ui_unit
     var row: float = layout.target
     var step: float = row + gap
-    var header_height: float = maxf(row, 52.0 * ui_unit)
-    header_rect = Rect2(bounds.position, Vector2(bounds.size.x, header_height))
+    header_rect = WORK.editor_header_rect(bounds, layout)
+    WORK.dock(ui_root, header_rect, layout, true)
     var header := WORK.editor_header(ui_root, header_rect, layout, "TERRAIN BUILDER", _guarded.bind("_back"), _help)
     editor_title = header.title
     title_label = header.name
@@ -438,8 +438,8 @@ func _build_ui() -> void:
     var bottom := WORK.editor_bottom(bounds, layout)
     var files_y := bottom - row
     var setup_bottom := files_y - step
-    var setup_start: float = setup_bottom - 3.0 * step
-    var setup_y: float = setup_start - (65.0 if mobile else 54.0) * ui_unit
+    var setup_start: float = setup_bottom - (3.0 if mobile else 2.0) * step
+    var setup_y: float = setup_start - (59.0 if mobile else 26.0) * ui_unit
     map_rect_setup = Rect2(bounds.position.x, top, bounds.size.x, setup_y - gap - top)
     setup_box = Control.new()
     setup_box.name = "Setup"
@@ -451,15 +451,19 @@ func _build_ui() -> void:
     var width: float = bounds.size.x - 2.0 * inset
     _row(setup_box, [["JAPAN","_pick_country","japan"],["POLAND","_pick_country","poland"],["IRELAND","_pick_country","ireland"]],
         setup_start, row, left, width, "country_")
-    landscape_buttons = Rect2(left, setup_start + step, width, row)
+    var picker_width := width if mobile else (width - gap) * 0.5
+    landscape_buttons = Rect2(left, setup_start + step, picker_width, row)
     _landscape_row()
+    var event_left := left if mobile else landscape_buttons.end.x + gap
+    var event_y := setup_start + (2.0 if mobile else 1.0) * step
     _row(setup_box, [["PRACTICE","_pick_event","practice"],["CLUB EVENT","_pick_event","club"],["PRO EVENT","_pick_event","pro"]],
-        setup_start + 2.0 * step, row, left, width, "event_")
+        event_y, row, event_left, picker_width, "event_")
     _row(setup_box, [["GENERATE TERRAIN","_generate_pressed",null],["VIEW","_cycle_view",null],
         ["DRAW ROAD","_enter_build",null]], setup_bottom, row, left, width, "")
     desc_label = UI.label("", "NWSmall", true)
     desc_label.name = "Landscape description"
-    WORK.place(setup_box, desc_label, Rect2(left, setup_y + inset, width, setup_start - setup_y - 2.0 * inset))
+    var description_pad := (6.0 if mobile else 2.0) * ui_unit
+    WORK.place(setup_box, desc_label, Rect2(left, setup_y + description_pad, width, setup_start - setup_y - 2.0 * description_pad))
     dim_rect = ColorRect.new()
     dim_rect.name = "Pending dim"
     dim_rect.color = Color(0.0, 0.0, 0.0, 0.42)
@@ -484,14 +488,14 @@ func _build_ui() -> void:
     var files: Array = [["OPEN","_open_tracks",null],["SAVE","_save",null],["SAVE AS","_request_save_as",null],
         ["RENAME","_request_rename",null],["DRIVE","_drive",null]]
     var tools_y: float = files_y - 2.0 * step
-    var info_height := 30.0 * ui_unit
+    var info_height := 24.0 * ui_unit
     if terrain_details_open:
         info_height += step + (72.0 * ui_unit if mobile else 0)
     map_rect_build = Rect2(bounds.position.x, top, bounds.size.x, tools_y - info_height - top)
     WORK.dock(build_box, Rect2(bounds.position.x, map_rect_build.end.y, bounds.size.x, bounds.end.y - map_rect_build.end.y), layout, false)
-    var status_rect := Rect2(left, map_rect_build.end.y, width, 36.0 * ui_unit)
-    _row(build_box, tool_items, tools_y, row, left, width, "")
-    var options := Rect2(left, tools_y + step, width, row)
+    var status_rect := Rect2(left, map_rect_build.end.y, width, 24.0 * ui_unit)
+    _row(build_box, tool_items, tools_y, row, bounds.position.x, bounds.size.x, "")
+    var options := Rect2(bounds.position.x, tools_y + step, bounds.size.x, row)
     var mode_cell := WORK.cell(options, gap, 5, 0)
     _button(build_box, "EVENT", "_cycle_event", mode_cell, "EVENT")
     _button(build_box, "ROAD", "_toggle_topology", WORK.cell(options, gap, 5, 1), "b_LOOP")
@@ -616,7 +620,8 @@ func _refresh_titles() -> void:
     if buttons.has("DRAW ROAD"):
         (buttons["DRAW ROAD"] as Button).disabled = pending
     title_label.tooltip_text = title_label.text
-    desc_label.text = "%s\nROAD GRADE %s • EVENT %s" % [str(inf["desc"]),str(inf["grade_hint"]),event_mode.to_upper()]
+    var desc_break := "\n" if workspace_layout.mobile else "  •  "
+    desc_label.text = "%s%sROAD GRADE %s • EVENT %s" % [inf["desc"], desc_break, inf["grade_hint"], event_mode.to_upper()]
     for c in CAT.COUNTRIES:
         if buttons.has("country_"+c):
             (buttons["country_"+c] as Button).theme_type_variation = "NWSelected" if c == country else ""

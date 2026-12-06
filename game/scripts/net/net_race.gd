@@ -345,7 +345,12 @@ func _physics_process(_delta: float) -> void:
 func _on_snapshot(s: Dictionary) -> void:
     var flags: int = int(s["flags"])
     var lamp_state := (LAMPS.POSITION if (flags & P.LAMP_POSITION_BIT) != 0 else 0) | (LAMPS.BRAKING if (flags & P.LAMP_BRAKE_BIT) != 0 else 0)
-    if remote_lamps != null and remote_lamps.set_remote(lamp_state):
+    # The existing protocol has no selected-gear bit. Preserve the A86 remote
+    # view's signed-motion approximation here, so each packet cannot clear its
+    # reverse lenses before the next visual interpolation frame. Passive
+    # rollback cannot be distinguished from selected reverse on the remote peer.
+    var remote_reverse := VIEW.signed_speed(s) < -0.5
+    if remote_lamps != null and remote_lamps.set_remote(lamp_state,remote_reverse):
         race.refresh_road_lighting()
     remote_paused = (flags&2) != 0
     remote_score = int(s["score"])
