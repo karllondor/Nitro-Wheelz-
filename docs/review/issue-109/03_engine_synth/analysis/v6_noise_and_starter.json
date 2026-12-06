@@ -1,0 +1,1370 @@
+{
+ "what": "Issue #109 Synth 2.0 part 6: where the noise in the v4 / v5 samples comes from, and why the start sounded synthetic. All synth numbers are measured on headless renders (engine_wav_demo.gd, Godot 4.7.2); the real recordings are the scratch copies already listed in v3_idle_vs_real.json and v4_vs_real.json (analysed locally, never committed, nothing derived from them plays in the game).",
+ "method": {
+  "bands_re_A": "Welch power per band, in dB relative to the A-weighted power of the same window: the same listening level for every variant.",
+  "floor_re_A": "20th percentile of the power spectrum in 1/6-octave sub-bands (2 Hz bins), summed per band: the steady floor under the harmonics.",
+  "kurtosis_above_2k": "4th moment of the >2 kHz signal: 3 = steady noise, high = isolated ticks.",
+  "envelope_depth": "std/mean of the 200 Hz-smoothed Hilbert envelope of the band: 0 = steady hiss, high = pulsed.",
+  "removed_pct": "share of each band's power that disappears when that layer is muted (or with the new synth), at the same rpm and load.",
+  "mute": "a scratch copy of the part-5 synth with a switch per noise layer (bit-identical to it with no switch set; muting does not change the random sequence): jet = tail-pipe flow noise, rasp = noise on each pulse, tick floor = random valvetrain ticks, cam ticks, kick = per-firing tick, all noise = jet + rasp + intake + pop + all mechanical noise.",
+  "crank": "CRANK window 0.55-1.08 s, CATCH 1.12-1.45 s, run 2.6-3.4 s of *_13_startup_tap (Barracuda: 0.4-2.05 / 2.05-2.3 / 2.3-3.3 s). L = K-weighted loudness (BS.1770 filters, no gating). tonal share = share of the 0.7-5 kHz energy in bins 10 dB or more over their +-250 Hz median (40 ms frames). regularity = autocorrelation peak (50-300 ms) of the 0.7-5 kHz level / of the 1.8-3.2 kHz centroid track. co-move = correlation of the 1.0-1.3 kHz and 1.8-3.2 kHz centroid tracks.",
+  "export": "the listening-file pipeline (20 ms fades, soundfile Vorbis); error = decoded minus raw, per band, relative to the raw band power."
+ },
+ "kaiju_noise_isolation": {
+  "bands_hz": ["20-80", "80-150", "150-400", "400-1000", "1000-2500", "2500-5000", "5000-11025"],
+  "01_idle": {
+   "current_v4": {
+    "A_dB": -29.5,
+    "bands_re_A_dB": [10.2, 4.4, -2.3, -4.2, -5.0, -8.9, -11.0],
+    "floor_re_A_dB": [7.4, -7.4, -8.8, -6.6, -6.7, -10.5, -12.2],
+    "kurtosis_above_2k": 12.5,
+    "envelope_depth_above_2k": 0.3,
+    "envelope_depth_400_2500": 0.25
+   },
+   "v3": {
+    "A_dB": -24.4,
+    "bands_re_A_dB": [-2.2, 4.0, -0.6, -0.6, -5.8, -17.3, -23.8],
+    "floor_re_A_dB": [-5.2, -10.6, -10.8, -8.3, -10.1, -19.8, -25.3],
+    "kurtosis_above_2k": 5.5,
+    "envelope_depth_above_2k": 0.39,
+    "envelope_depth_400_2500": 0.33,
+    "removed_pct_vs_current": [81.4, -195.9, -381.7, -658.5, -170.0, 53.3, 82.9]
+   },
+   "jet_muted": {
+    "A_dB": -33.3,
+    "bands_re_A_dB": [14.1, 8.3, 0.9, -4.0, -7.1, -9.4, -10.2],
+    "floor_re_A_dB": [11.3, -3.7, -9.5, -10.4, -10.4, -11.6, -11.5],
+    "kurtosis_above_2k": 47.1,
+    "envelope_depth_above_2k": 0.6,
+    "envelope_depth_400_2500": 0.28,
+    "removed_pct_vs_current": [-0.5, 0.1, 13.6, 55.9, 74.6, 63.1, 50.4]
+   },
+   "rasp_muted": {
+    "A_dB": -29.8,
+    "bands_re_A_dB": [10.5, 4.7, -2.0, -4.0, -5.1, -9.2, -11.1],
+    "floor_re_A_dB": [7.7, -7.1, -8.6, -6.5, -6.5, -10.4, -12.2],
+    "kurtosis_above_2k": 15.3,
+    "envelope_depth_above_2k": 0.33,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [-0.0, -0.2, 0.3, 0.5, 8.9, 12.2, 8.0]
+   },
+   "tick_floor_muted": {
+    "A_dB": -29.6,
+    "bands_re_A_dB": [10.3, 4.5, -2.2, -4.2, -5.0, -9.0, -11.3],
+    "floor_re_A_dB": [7.5, -7.3, -8.8, -6.6, -6.7, -10.6, -12.5],
+    "kurtosis_above_2k": 13.2,
+    "envelope_depth_above_2k": 0.31,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [-0.0, 0.0, 0.3, 1.1, 1.4, 4.5, 7.9]
+   },
+   "cam_ticks_muted": {
+    "A_dB": -30.1,
+    "bands_re_A_dB": [10.8, 5.0, -1.8, -3.8, -4.7, -9.8, -13.8],
+    "floor_re_A_dB": [8.0, -6.8, -8.4, -6.3, -6.5, -11.5, -15.2],
+    "kurtosis_above_2k": 3.0,
+    "envelope_depth_above_2k": 0.15,
+    "envelope_depth_400_2500": 0.24,
+    "removed_pct_vs_current": [-0.0, -0.0, 0.9, 3.7, 6.9, 29.4, 54.3]
+   },
+   "kick_muted": {
+    "A_dB": -29.5,
+    "bands_re_A_dB": [10.3, 4.5, -2.3, -4.2, -5.0, -8.9, -11.1],
+    "floor_re_A_dB": [7.5, -7.4, -8.8, -6.6, -6.7, -10.5, -12.3],
+    "kurtosis_above_2k": 12.8,
+    "envelope_depth_above_2k": 0.31,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [-0.0, 0.0, 0.0, 0.3, 0.4, 1.1, 1.9]
+   },
+   "jet_and_rasp_muted": {
+    "A_dB": -34.1,
+    "bands_re_A_dB": [14.9, 9.1, 1.7, -3.3, -8.3, -10.9, -10.2],
+    "floor_re_A_dB": [12.1, -2.9, -8.8, -10.0, -11.8, -12.1, -11.3],
+    "kurtosis_above_2k": 95.4,
+    "envelope_depth_above_2k": 1.19,
+    "envelope_depth_400_2500": 0.31,
+    "removed_pct_vs_current": [-0.5, -0.0, 13.7, 57.2, 83.9, 77.9, 58.2]
+   },
+   "all_mechanical_muted": {
+    "A_dB": -30.2,
+    "bands_re_A_dB": [10.9, 5.1, -1.7, -3.8, -4.7, -10.0, -14.5],
+    "floor_re_A_dB": [8.1, -6.7, -8.4, -6.3, -6.5, -11.7, -16.0],
+    "kurtosis_above_2k": 3.0,
+    "envelope_depth_above_2k": 0.16,
+    "envelope_depth_400_2500": 0.24,
+    "removed_pct_vs_current": [-0.0, -0.0, 1.2, 5.1, 8.5, 33.9, 62.0]
+   },
+   "all_noise_layers_muted": {
+    "A_dB": -35.3,
+    "bands_re_A_dB": [16.0, 10.2, 2.8, -2.2, -8.3, -24.7, -34.7],
+    "floor_re_A_dB": [13.2, -1.7, -7.7, -9.2, -13.2, -33.9, -40.0],
+    "kurtosis_above_2k": 12.8,
+    "envelope_depth_above_2k": 0.82,
+    "envelope_depth_400_2500": 0.31,
+    "removed_pct_vs_current": [-0.5, -0.1, 13.8, 58.0, 87.6, 99.3, 99.9]
+   },
+   "v6": {
+    "A_dB": -32.9,
+    "bands_re_A_dB": [13.6, 7.9, 0.9, -2.8, -7.0, -10.2, -13.7],
+    "floor_re_A_dB": [10.9, -4.0, -6.3, -6.5, -10.2, -12.6, -15.2],
+    "kurtosis_above_2k": 27.5,
+    "envelope_depth_above_2k": 0.49,
+    "envelope_depth_400_2500": 0.3,
+    "removed_pct_vs_current": [-0.2, -0.2, 4.1, 36.8, 71.6, 66.4, 75.7]
+   }
+  },
+  "02_steady_1200_load": {
+   "current_v4": {
+    "A_dB": -23.0,
+    "bands_re_A_dB": [1.1, 7.0, -0.2, -4.7, -4.3, -8.8, -12.3],
+    "floor_re_A_dB": [-10.2, -11.7, -9.5, -6.8, -6.4, -10.8, -13.9],
+    "kurtosis_above_2k": 3.9,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.25
+   },
+   "v3": {
+    "A_dB": -20.4,
+    "bands_re_A_dB": [-4.6, 3.6, 3.1, -0.7, -5.9, -15.4, -21.0],
+    "floor_re_A_dB": [-20.6, -11.8, -11.2, -8.7, -9.6, -18.3, -22.8],
+    "kurtosis_above_2k": 4.7,
+    "envelope_depth_above_2k": 0.36,
+    "envelope_depth_400_2500": 0.31,
+    "removed_pct_vs_current": [50.9, 16.8, -281.7, -364.3, -27.6, 61.0, 75.6]
+   },
+   "jet_muted": {
+    "A_dB": -27.7,
+    "bands_re_A_dB": [5.9, 11.8, 4.2, -5.4, -5.8, -8.7, -12.2],
+    "floor_re_A_dB": [-5.5, -8.2, -12.6, -13.2, -9.3, -13.6, -14.2],
+    "kurtosis_above_2k": 7.4,
+    "envelope_depth_above_2k": 0.31,
+    "envelope_depth_400_2500": 0.27,
+    "removed_pct_vs_current": [-1.3, -1.2, 9.5, 71.0, 76.1, 66.5, 66.0]
+   },
+   "rasp_muted": {
+    "A_dB": -23.7,
+    "bands_re_A_dB": [1.8, 7.7, 0.6, -4.2, -4.6, -9.3, -12.6],
+    "floor_re_A_dB": [-9.6, -10.8, -9.0, -6.5, -6.2, -10.8, -14.0],
+    "kurtosis_above_2k": 4.3,
+    "envelope_depth_above_2k": 0.21,
+    "envelope_depth_400_2500": 0.26,
+    "removed_pct_vs_current": [-0.2, -0.5, -0.2, 2.8, 19.4, 25.2, 20.9]
+   },
+   "tick_floor_muted": {
+    "A_dB": -23.0,
+    "bands_re_A_dB": [1.1, 7.0, -0.1, -4.7, -4.3, -8.8, -12.5],
+    "floor_re_A_dB": [-10.2, -11.6, -9.5, -6.8, -6.4, -10.8, -14.1],
+    "kurtosis_above_2k": 3.9,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [0.0, 0.0, 0.1, 0.7, 0.7, 2.2, 5.1]
+   },
+   "cam_ticks_muted": {
+    "A_dB": -23.2,
+    "bands_re_A_dB": [1.3, 7.2, 0.0, -4.6, -4.3, -9.0, -13.3],
+    "floor_re_A_dB": [-10.0, -11.5, -9.4, -6.8, -6.4, -11.0, -15.1],
+    "kurtosis_above_2k": 3.3,
+    "envelope_depth_above_2k": 0.17,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [0.0, 0.0, 0.3, 2.1, 2.8, 9.9, 24.5]
+   },
+   "kick_muted": {
+    "A_dB": -23.0,
+    "bands_re_A_dB": [1.1, 7.0, -0.1, -4.7, -4.3, -8.8, -12.4],
+    "floor_re_A_dB": [-10.2, -11.7, -9.5, -6.8, -6.4, -10.8, -14.0],
+    "kurtosis_above_2k": 3.9,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [0.0, 0.0, 0.0, 0.3, 0.2, 0.7, 1.5]
+   },
+   "jet_and_rasp_muted": {
+    "A_dB": -30.4,
+    "bands_re_A_dB": [8.6, 14.4, 6.8, -3.5, -9.6, -14.1, -13.6],
+    "floor_re_A_dB": [-2.9, -5.5, -10.4, -12.5, -14.5, -15.6, -14.9],
+    "kurtosis_above_2k": 70.9,
+    "envelope_depth_above_2k": 0.96,
+    "envelope_depth_400_2500": 0.34,
+    "removed_pct_vs_current": [-1.6, -1.6, 9.0, 75.5, 94.6, 94.7, 86.5]
+   },
+   "all_mechanical_muted": {
+    "A_dB": -23.3,
+    "bands_re_A_dB": [1.4, 7.2, 0.1, -4.6, -4.2, -9.1, -13.6],
+    "floor_re_A_dB": [-10.0, -11.5, -9.4, -6.7, -6.3, -11.1, -15.4],
+    "kurtosis_above_2k": 3.3,
+    "envelope_depth_above_2k": 0.17,
+    "envelope_depth_400_2500": 0.25,
+    "removed_pct_vs_current": [0.1, 0.1, 0.4, 3.1, 3.6, 12.5, 30.2]
+   },
+   "all_noise_layers_muted": {
+    "A_dB": -30.9,
+    "bands_re_A_dB": [9.1, 14.9, 7.3, -3.0, -9.9, -26.0, -36.5],
+    "floor_re_A_dB": [-2.4, -5.0, -9.8, -12.6, -16.1, -34.7, -41.5],
+    "kurtosis_above_2k": 10.9,
+    "envelope_depth_above_2k": 0.65,
+    "envelope_depth_400_2500": 0.34,
+    "removed_pct_vs_current": [-1.5, -1.5, 9.0, 75.8, 95.5, 99.7, 99.9]
+   },
+   "v6": {
+    "A_dB": -26.9,
+    "bands_re_A_dB": [5.1, 10.9, 3.7, -3.8, -5.9, -9.6, -14.1],
+    "floor_re_A_dB": [-6.3, -7.8, -6.6, -7.0, -9.1, -14.4, -16.4],
+    "kurtosis_above_2k": 5.3,
+    "envelope_depth_above_2k": 0.28,
+    "envelope_depth_400_2500": 0.29,
+    "removed_pct_vs_current": [-1.2, -1.1, 2.6, 49.4, 71.7, 66.3, 72.9]
+   }
+  },
+  "03_steady_1800_load": {
+   "current_v4": {
+    "A_dB": -21.4,
+    "bands_re_A_dB": [-1.4, 9.2, -1.3, -5.0, -5.3, -9.4, -13.0],
+    "floor_re_A_dB": [-6.1, -8.6, -11.1, -8.7, -7.8, -11.8, -14.7],
+    "kurtosis_above_2k": 3.6,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.27
+   },
+   "v3": {
+    "A_dB": -17.4,
+    "bands_re_A_dB": [-9.7, 6.5, -0.6, -0.8, -6.5, -15.4, -20.8],
+    "floor_re_A_dB": [-17.2, -14.4, -16.4, -13.8, -12.8, -18.5, -23.0],
+    "kurtosis_above_2k": 3.9,
+    "envelope_depth_above_2k": 0.25,
+    "envelope_depth_400_2500": 0.39,
+    "removed_pct_vs_current": [63.2, -37.2, -196.1, -568.0, -91.1, 37.5, 58.8]
+   },
+   "jet_muted": {
+    "A_dB": -24.1,
+    "bands_re_A_dB": [1.3, 11.9, 1.0, -5.1, -7.4, -10.5, -14.5],
+    "floor_re_A_dB": [-3.4, -6.1, -13.5, -15.6, -12.0, -16.4, -17.0],
+    "kurtosis_above_2k": 4.8,
+    "envelope_depth_above_2k": 0.28,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [-0.1, -1.7, 7.2, 48.0, 66.6, 58.8, 62.4]
+   },
+   "rasp_muted": {
+    "A_dB": -22.2,
+    "bands_re_A_dB": [-0.7, 9.9, -0.6, -4.5, -5.7, -10.4, -13.7],
+    "floor_re_A_dB": [-5.3, -7.9, -10.6, -8.1, -7.6, -11.9, -15.0],
+    "kurtosis_above_2k": 3.8,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.29,
+    "removed_pct_vs_current": [-0.0, -0.6, -0.5, 4.8, 22.8, 33.5, 28.0]
+   },
+   "tick_floor_muted": {
+    "A_dB": -21.5,
+    "bands_re_A_dB": [-1.4, 9.2, -1.3, -5.0, -5.3, -9.5, -13.2],
+    "floor_re_A_dB": [-6.0, -8.6, -11.1, -8.7, -7.8, -11.9, -15.0],
+    "kurtosis_above_2k": 3.6,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.27,
+    "removed_pct_vs_current": [0.0, -0.0, 0.1, 0.8, 1.0, 3.1, 6.1]
+   },
+   "cam_ticks_muted": {
+    "A_dB": -21.6,
+    "bands_re_A_dB": [-1.2, 9.3, -1.2, -4.9, -5.3, -9.7, -13.8],
+    "floor_re_A_dB": [-5.9, -8.5, -11.1, -8.6, -7.8, -12.2, -15.7],
+    "kurtosis_above_2k": 3.3,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.27,
+    "removed_pct_vs_current": [-0.0, -0.0, 0.3, 1.9, 2.8, 9.3, 21.4]
+   },
+   "kick_muted": {
+    "A_dB": -21.5,
+    "bands_re_A_dB": [-1.4, 9.2, -1.3, -5.0, -5.3, -9.4, -13.0],
+    "floor_re_A_dB": [-6.1, -8.6, -11.1, -8.7, -7.8, -11.8, -14.8],
+    "kurtosis_above_2k": 3.6,
+    "envelope_depth_above_2k": 0.18,
+    "envelope_depth_400_2500": 0.27,
+    "removed_pct_vs_current": [-0.0, -0.0, 0.1, 0.3, 0.4, 1.2, 2.4]
+   },
+   "jet_and_rasp_muted": {
+    "A_dB": -25.7,
+    "bands_re_A_dB": [2.9, 13.6, 2.7, -4.1, -11.2, -18.6, -18.5],
+    "floor_re_A_dB": [-1.8, -4.7, -12.3, -18.4, -18.7, -20.3, -19.9],
+    "kurtosis_above_2k": 34.2,
+    "envelope_depth_above_2k": 0.63,
+    "envelope_depth_400_2500": 0.43,
+    "removed_pct_vs_current": [-0.1, -2.3, 6.4, 54.0, 90.5, 95.6, 89.7]
+   },
+   "all_mechanical_muted": {
+    "A_dB": -21.7,
+    "bands_re_A_dB": [-1.2, 9.4, -1.1, -4.9, -5.3, -9.8, -14.2],
+    "floor_re_A_dB": [-5.9, -8.4, -11.1, -8.6, -7.8, -12.3, -16.1],
+    "kurtosis_above_2k": 3.4,
+    "envelope_depth_above_2k": 0.19,
+    "envelope_depth_400_2500": 0.27,
+    "removed_pct_vs_current": [-0.0, -0.0, 0.5, 2.9, 4.1, 13.0, 28.6]
+   },
+   "all_noise_layers_muted": {
+    "A_dB": -25.9,
+    "bands_re_A_dB": [3.1, 13.7, 2.8, -3.9, -11.4, -27.7, -37.6],
+    "floor_re_A_dB": [-1.7, -4.6, -12.1, -19.1, -20.6, -35.2, -43.7],
+    "kurtosis_above_2k": 8.4,
+    "envelope_depth_above_2k": 0.43,
+    "envelope_depth_400_2500": 0.43,
+    "removed_pct_vs_current": [-0.2, -2.3, 6.6, 54.1, 91.1, 99.5, 99.9]
+   },
+   "v6": {
+    "A_dB": -23.4,
+    "bands_re_A_dB": [0.6, 11.2, 0.6, -4.2, -6.8, -10.9, -15.4],
+    "floor_re_A_dB": [-4.1, -6.6, -9.5, -8.9, -10.7, -15.9, -18.2],
+    "kurtosis_above_2k": 4.2,
+    "envelope_depth_above_2k": 0.25,
+    "envelope_depth_400_2500": 0.31,
+    "removed_pct_vs_current": [-0.5, -1.1, 0.4, 23.5, 54.8, 55.0, 64.0]
+   }
+  },
+  "04_steady_2500_load": {
+   "current_v4": {
+    "A_dB": -19.4,
+    "bands_re_A_dB": [1.5, 3.1, 4.9, -3.0, -6.2, -11.2, -15.5],
+    "floor_re_A_dB": [-6.9, -2.4, -14.7, -12.8, -10.4, -14.1, -17.9],
+    "kurtosis_above_2k": 4.0,
+    "envelope_depth_above_2k": 0.23,
+    "envelope_depth_400_2500": 0.31
+   },
+   "v3": {
+    "A_dB": -15.4,
+    "bands_re_A_dB": [-3.3, 0.3, 2.9, -2.0, -5.1, -13.4, -18.4],
+    "floor_re_A_dB": [-11.3, -5.1, -18.3, -15.2, -12.0, -16.7, -20.8],
+    "kurtosis_above_2k": 4.3,
+    "envelope_depth_above_2k": 0.25,
+    "envelope_depth_400_2500": 0.31,
+    "removed_pct_vs_current": [15.7, -30.7, -57.9, -216.9, -221.1, -49.0, -28.4]
+   },
+   "jet_muted": {
+    "A_dB": -20.1,
+    "bands_re_A_dB": [2.3, 3.9, 5.7, -2.6, -6.8, -12.4, -17.3],
+    "floor_re_A_dB": [-6.1, -1.6, -15.7, -17.5, -13.1, -17.8, -21.7],
+    "kurtosis_above_2k": 5.2,
+    "envelope_depth_above_2k": 0.31,
+    "envelope_depth_400_2500": 0.34,
+    "removed_pct_vs_current": [-0.7, -0.5, -0.2, 8.5, 28.4, 36.6, 45.1]
+   },
+   "rasp_muted": {
+    "A_dB": -20.1,
+    "bands_re_A_dB": [2.2, 3.9, 5.7, -2.4, -6.9, -13.7, -17.8],
+    "floor_re_A_dB": [-6.3, -1.6, -14.5, -13.0, -11.3, -15.3, -19.2],
+    "kurtosis_above_2k": 4.7,
+    "envelope_depth_above_2k": 0.27,
+    "envelope_depth_400_2500": 0.33,
+    "removed_pct_vs_current": [1.5, -1.3, -0.6, 3.5, 30.1, 52.8, 51.1]
+   },
+   "tick_floor_muted": {
+    "A_dB": -19.4,
+    "bands_re_A_dB": [1.5, 3.1, 4.9, -3.0, -6.2, -11.3, -15.6],
+    "floor_re_A_dB": [-6.9, -2.4, -14.7, -12.9, -10.4, -14.2, -18.0],
+    "kurtosis_above_2k": 4.0,
+    "envelope_depth_above_2k": 0.23,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [0.0, -0.0, 0.0, 0.2, 0.5, 2.2, 3.0]
+   },
+   "cam_ticks_muted": {
+    "A_dB": -19.4,
+    "bands_re_A_dB": [1.5, 3.1, 4.9, -3.0, -6.2, -11.3, -15.7],
+    "floor_re_A_dB": [-6.9, -2.4, -14.7, -12.9, -10.4, -14.3, -18.1],
+    "kurtosis_above_2k": 4.1,
+    "envelope_depth_above_2k": 0.24,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [0.0, 0.0, 0.0, 0.2, 0.7, 3.4, 4.9]
+   },
+   "kick_muted": {
+    "A_dB": -19.4,
+    "bands_re_A_dB": [1.5, 3.1, 4.9, -3.0, -6.2, -11.3, -15.6],
+    "floor_re_A_dB": [-6.9, -2.4, -14.7, -12.9, -10.4, -14.3, -18.1],
+    "kurtosis_above_2k": 4.0,
+    "envelope_depth_above_2k": 0.23,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [0.0, 0.0, 0.0, 0.2, 0.7, 3.0, 4.3]
+   },
+   "jet_and_rasp_muted": {
+    "A_dB": -21.1,
+    "bands_re_A_dB": [3.2, 4.9, 6.7, -1.8, -8.2, -21.3, -28.5],
+    "floor_re_A_dB": [-5.3, -0.7, -15.6, -20.8, -21.3, -25.9, -31.1],
+    "kurtosis_above_2k": 4.8,
+    "envelope_depth_above_2k": 0.2,
+    "envelope_depth_400_2500": 0.36,
+    "removed_pct_vs_current": [0.8, -1.7, -0.8, 11.6, 58.3, 93.5, 96.7]
+   },
+   "all_mechanical_muted": {
+    "A_dB": -19.4,
+    "bands_re_A_dB": [1.6, 3.2, 5.0, -3.0, -6.2, -11.5, -15.9],
+    "floor_re_A_dB": [-6.8, -2.3, -14.7, -13.0, -10.4, -14.6, -18.6],
+    "kurtosis_above_2k": 4.1,
+    "envelope_depth_above_2k": 0.24,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [0.0, 0.0, 0.0, 0.6, 1.9, 8.1, 11.7]
+   },
+   "all_noise_layers_muted": {
+    "A_dB": -21.1,
+    "bands_re_A_dB": [3.2, 4.9, 6.7, -1.8, -8.2, -22.4, -32.1],
+    "floor_re_A_dB": [-5.3, -0.7, -15.7, -21.6, -21.7, -29.5, -40.9],
+    "kurtosis_above_2k": 5.5,
+    "envelope_depth_above_2k": 0.24,
+    "envelope_depth_400_2500": 0.36,
+    "removed_pct_vs_current": [0.8, -1.7, -0.8, 11.7, 58.5, 95.0, 98.6]
+   },
+   "v6": {
+    "A_dB": -19.6,
+    "bands_re_A_dB": [1.8, 3.4, 5.2, -2.8, -6.4, -11.9, -16.7],
+    "floor_re_A_dB": [-6.6, -2.1, -14.5, -13.0, -11.2, -15.7, -19.9],
+    "kurtosis_above_2k": 4.3,
+    "envelope_depth_above_2k": 0.25,
+    "envelope_depth_400_2500": 0.32,
+    "removed_pct_vs_current": [-0.3, -0.3, -0.1, 1.1, 10.7, 21.3, 29.8]
+   }
+  }
+ },
+ "export_wav_vs_ogg": {
+  "bands_hz": ["20-80", "80-150", "150-400", "400-1000", "1000-2500", "2500-5000", "5000-11025"],
+  "kaiju_idle_v4": {
+   "default (listen_v3 / v4 / v5 files)": {
+    "kbps": 74.3,
+    "error_re_signal_dB": [-39.0, -33.1, -21.1, -18.2, -13.5, -9.1, -7.1],
+    "decoded_minus_raw_level_dB": [0.0, 0.01, 0.08, 0.08, 0.22, 0.53, 0.96]
+   },
+   "compression_level 0.3": {
+    "kbps": 114.3,
+    "error_re_signal_dB": [-46.2, -39.8, -27.3, -22.7, -18.9, -15.5, -14.3],
+    "decoded_minus_raw_level_dB": [0.0, -0.0, 0.01, 0.05, 0.07, 0.14, 0.16]
+   },
+   "compression_level 0.0 (listen_v6 files)": {
+    "kbps": 166.6,
+    "error_re_signal_dB": [-51.3, -44.3, -31.9, -26.7, -23.4, -21.9, -21.9],
+    "decoded_minus_raw_level_dB": [-0.0, 0.0, 0.01, 0.01, 0.03, 0.04, 0.03]
+   }
+  },
+  "kaiju_idle_v3": {
+   "default (listen_v3 / v4 / v5 files)": {
+    "kbps": 60.2,
+    "error_re_signal_dB": [-28.0, -34.2, -22.8, -19.9, -13.5, -7.3, -4.8],
+    "decoded_minus_raw_level_dB": [0.04, 0.0, 0.03, 0.07, 0.23, 0.75, 1.47]
+   },
+   "compression_level 0.3": {
+    "kbps": 95.3,
+    "error_re_signal_dB": [-33.8, -39.6, -28.4, -24.6, -18.3, -13.2, -11.6],
+    "decoded_minus_raw_level_dB": [0.0, 0.01, 0.02, 0.02, 0.08, 0.24, 0.32]
+   },
+   "compression_level 0.0 (listen_v6 files)": {
+    "kbps": 182.4,
+    "error_re_signal_dB": [-39.1, -44.6, -33.3, -30.1, -26.0, -23.4, -22.1],
+    "decoded_minus_raw_level_dB": [0.0, -0.0, 0.01, 0.01, 0.02, 0.03, 0.03]
+   }
+  },
+  "kaiju_1200_v4": {
+   "default (listen_v3 / v4 / v5 files)": {
+    "kbps": 65.9,
+    "error_re_signal_dB": [-31.7, -38.3, -24.6, -16.2, -12.2, -7.8, -5.3],
+    "decoded_minus_raw_level_dB": [0.01, 0.0, 0.03, 0.12, 0.3, 0.67, 1.36]
+   },
+   "compression_level 0.3": {
+    "kbps": 93.5,
+    "error_re_signal_dB": [-38.8, -43.8, -30.3, -20.8, -16.8, -13.1, -11.5],
+    "decoded_minus_raw_level_dB": [0.0, 0.0, 0.01, 0.04, 0.12, 0.24, 0.29]
+   },
+   "compression_level 0.0 (listen_v6 files)": {
+    "kbps": 136.1,
+    "error_re_signal_dB": [-43.8, -48.9, -35.2, -25.0, -21.5, -19.6, -18.6],
+    "decoded_minus_raw_level_dB": [0.0, -0.0, 0.01, 0.03, 0.03, 0.05, 0.07]
+   }
+  },
+  "kaiju_start_v4": {
+   "default (listen_v3 / v4 / v5 files)": {
+    "kbps": 65.2,
+    "error_re_signal_dB": [-35.5, -36.9, -28.3, -17.6, -12.9, -8.9, -6.8],
+    "decoded_minus_raw_level_dB": [0.01, 0.0, -0.0, 0.11, 0.28, 0.53, 1.06]
+   },
+   "compression_level 0.3": {
+    "kbps": 101.6,
+    "error_re_signal_dB": [-41.6, -43.2, -33.8, -22.1, -17.8, -14.8, -13.8],
+    "decoded_minus_raw_level_dB": [-0.0, 0.0, 0.0, 0.05, 0.09, 0.17, 0.18]
+   },
+   "compression_level 0.0 (listen_v6 files)": {
+    "kbps": 152.1,
+    "error_re_signal_dB": [-46.7, -47.8, -38.5, -26.8, -23.1, -21.8, -21.4],
+    "decoded_minus_raw_level_dB": [0.0, 0.0, 0.01, 0.01, 0.02, 0.04, 0.04]
+   }
+  }
+ },
+ "real_idles_same_metrics": {
+  "ref02": {
+   "bands_re_A_dB": [-4.7, 4.1, 3.9, -6.7, -4.2, -10.2, -11.4],
+   "floor_re_A_dB": [-7.2, 1.7, 0.7, -9.8, -7.0, -12.4, -13.7],
+   "kurtosis_above_2k": 8.3,
+   "envelope_depth_above_2k": 0.62,
+   "envelope_depth_400_2500": 0.82,
+   "label": "Mazda3 2.0 I4 stock idle"
+  },
+  "ref03": {
+   "bands_re_A_dB": [10.4, 0.8, 0.9, 0.3, -9.9, -15.1, -16.9],
+   "floor_re_A_dB": [8.6, -6.3, -4.2, -3.4, -11.4, -16.6, -17.8],
+   "kurtosis_above_2k": 3.0,
+   "envelope_depth_above_2k": 0.14,
+   "envelope_depth_400_2500": 0.38,
+   "label": "Subaru BRZ boxer-4 idle"
+  },
+  "ref06": {
+   "bands_re_A_dB": [-0.3, -1.0, -2.1, -1.6, -5.4, -9.1, -23.3],
+   "floor_re_A_dB": [-3.8, -4.7, -4.5, -3.7, -7.4, -11.7, -26.6],
+   "kurtosis_above_2k": 23.3,
+   "envelope_depth_above_2k": 1.19,
+   "envelope_depth_400_2500": 1.14,
+   "label": "Civic Type R FL5 Tomei exhaust idle"
+  },
+  "ref07": {
+   "bands_re_A_dB": [-4.6, 1.4, 0.4, -0.3, -10.2, -10.7, -14.0],
+   "floor_re_A_dB": [-5.9, -4.4, -3.8, -3.1, -14.5, -13.2, -15.7],
+   "kurtosis_above_2k": 3.6,
+   "envelope_depth_above_2k": 0.26,
+   "envelope_depth_400_2500": 0.39,
+   "label": "Mazda RX-7 rotary idle"
+  },
+  "ref10": {
+   "bands_re_A_dB": [17.8, 5.7, 2.8, -4.9, -6.5, -9.6, -13.8],
+   "floor_re_A_dB": [11.9, -4.9, -1.4, -6.9, -8.8, -11.0, -14.8],
+   "kurtosis_above_2k": 3.3,
+   "envelope_depth_above_2k": 0.16,
+   "envelope_depth_400_2500": 0.25,
+   "label": "Cadillac CTS-V V8 warm idle"
+  }
+ },
+ "jet_corner_sweep_kaiju": {
+  "01_idle": {
+   "corner_900": {
+    "removed_pct_vs_current": [-0.1, -0.2, 1.9, 24.8, 61.8, 58.9, 44.5],
+    "dA_dB": -2.5
+   },
+   "corner_650": {
+    "removed_pct_vs_current": [-0.2, -0.2, 3.8, 36.3, 70.6, 62.3, 47.9],
+    "dA_dB": -3.1
+   },
+   "corner_450": {
+    "removed_pct_vs_current": [-0.2, -0.2, 6.7, 46.2, 74.0, 63.2, 49.3],
+    "dA_dB": -3.5
+   },
+   "jet_muted": {
+    "removed_pct_vs_current": [-0.5, 0.1, 13.6, 55.9, 74.6, 63.1, 50.4],
+    "dA_dB": -3.8
+   }
+  },
+  "02_steady_1200_load": {
+   "corner_900": {
+    "removed_pct_vs_current": [-1.0, -0.9, 1.2, 34.1, 62.4, 61.9, 59.7],
+    "dA_dB": -3.0
+   },
+   "corner_650": {
+    "removed_pct_vs_current": [-1.2, -1.1, 2.5, 49.3, 71.5, 65.4, 63.5],
+    "dA_dB": -3.8
+   },
+   "corner_450": {
+    "removed_pct_vs_current": [-1.4, -1.2, 4.6, 61.4, 75.2, 66.4, 65.0],
+    "dA_dB": -4.4
+   },
+   "jet_muted": {
+    "removed_pct_vs_current": [-1.3, -1.2, 9.5, 71.0, 76.1, 66.5, 66.0],
+    "dA_dB": -4.8
+   }
+  },
+  "04_steady_2500_load": {
+   "corner_900": {
+    "removed_pct_vs_current": [-0.2, -0.3, -0.1, 0.8, 8.4, 17.8, 23.4],
+    "dA_dB": -0.2
+   },
+   "corner_650": {
+    "removed_pct_vs_current": [-0.3, -0.3, -0.1, 1.1, 10.6, 21.3, 27.5],
+    "dA_dB": -0.3
+   },
+   "corner_450": {
+    "removed_pct_vs_current": [-0.3, -0.4, -0.1, 1.3, 12.4, 23.9, 30.4],
+    "dA_dB": -0.3
+   },
+   "jet_muted": {
+    "removed_pct_vs_current": [-0.7, -0.5, -0.2, 8.5, 28.4, 36.6, 45.1],
+    "dA_dB": -0.8
+   }
+  },
+  "ryu_cross_plane_gate": {
+   "what": "engine_audio_test's between/firing ratio at 150-600 Hz (RYU-32 idle, banks 0.5 m apart vs even banks); the test needs >= 0.45 and >= 2x the even-bank value, unchanged",
+   "current_v4": [0.521, 0.121],
+   "jet_muted (as PR #127)": [0.425, 0.061],
+   "corner_900": [0.503, 0.104],
+   "corner_650 (v6)": [0.486, 0.093],
+   "corner_450": [0.463, 0.081],
+   "v6 in engine_audio_test": [0.48, 0.09]
+  }
+ },
+ "cars_v4_vs_v6": {
+  "note": "blue = RYU-32 V8, red = Lada 13B rotary, white = Lada N20, e30 = E30 I6",
+  "a86_kitsune": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -30.6,
+     "bands_re_A_dB": [6.1, 3.0, -1.4, -4.9, -4.7, -8.5, -11.0],
+     "floor_re_A_dB": [4.4, -8.3, -6.4, -6.2, -6.0, -9.8, -12.1],
+     "kurtosis_above_2k": 10.2,
+     "envelope_depth_above_2k": 0.27,
+     "envelope_depth_400_2500": 0.23,
+     "noise_layer_share_pct": [-0.4, 2.8, 17.7, 93.3, 99.0, 99.8, 100.0]
+    },
+    "v6": {
+     "A_dB": -36.1,
+     "bands_re_A_dB": [11.6, 8.5, 3.9, -3.9, -8.4, -9.8, -12.8],
+     "floor_re_A_dB": [9.9, -2.8, -1.3, -5.3, -10.3, -11.6, -14.1],
+     "kurtosis_above_2k": 53.4,
+     "envelope_depth_above_2k": 0.66,
+     "envelope_depth_400_2500": 0.31,
+     "removed_pct_vs_v4": [-0.2, -0.4, 4.4, 64.4, 88.1, 79.0, 81.6],
+     "dA_dB": -5.5
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -22.6,
+     "bands_re_A_dB": [0.1, 0.6, -3.8, -4.7, -4.2, -8.5, -12.3],
+     "floor_re_A_dB": [-5.9, -11.5, -8.8, -6.3, -5.9, -10.2, -13.7],
+     "kurtosis_above_2k": 3.4,
+     "envelope_depth_above_2k": 0.17,
+     "envelope_depth_400_2500": 0.22,
+     "noise_layer_share_pct": [-1.8, -2.0, 24.5, 96.8, 99.7, 99.9, 100.0]
+    },
+    "v6": {
+     "A_dB": -28.8,
+     "bands_re_A_dB": [6.4, 7.0, 2.2, -3.1, -6.8, -10.2, -14.4],
+     "floor_re_A_dB": [0.4, -5.3, -3.3, -4.8, -9.2, -13.8, -16.4],
+     "kurtosis_above_2k": 7.9,
+     "envelope_depth_above_2k": 0.46,
+     "envelope_depth_400_2500": 0.28,
+     "removed_pct_vs_v4": [-1.3, -3.6, 4.6, 65.7, 86.8, 83.8, 85.4],
+     "dA_dB": -6.2
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -25.0,
+     "bands_re_A_dB": [-10.2, 12.3, 4.6, -5.5, -7.5, -10.3, -14.3],
+     "floor_re_A_dB": [-11.3, -0.7, -12.6, -10.8, -9.8, -12.5, -15.8],
+     "kurtosis_above_2k": 5.3,
+     "envelope_depth_above_2k": 0.4,
+     "envelope_depth_400_2500": 0.33,
+     "noise_layer_share_pct": [7.6, -0.7, 0.7, 38.5, 90.7, 92.2, 98.4]
+    },
+    "v6": {
+     "A_dB": -25.7,
+     "bands_re_A_dB": [-9.6, 13.0, 5.2, -5.1, -8.4, -11.8, -16.5],
+     "floor_re_A_dB": [-10.6, 0.0, -12.0, -10.7, -10.9, -14.7, -18.5],
+     "kurtosis_above_2k": 5.2,
+     "envelope_depth_above_2k": 0.41,
+     "envelope_depth_400_2500": 0.33,
+     "removed_pct_vs_v4": [0.0, -0.2, 0.1, 5.3, 30.3, 38.4, 48.7],
+     "dA_dB": -0.7
+    }
+   }
+  },
+  "blue": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -28.5,
+     "bands_re_A_dB": [7.4, 1.1, -1.9, -3.8, -4.6, -8.7, -11.6],
+     "floor_re_A_dB": [-2.5, -9.1, -9.1, -6.1, -6.1, -10.5, -12.7],
+     "kurtosis_above_2k": 7.5,
+     "envelope_depth_above_2k": 0.25,
+     "envelope_depth_400_2500": 0.23,
+     "noise_layer_share_pct": [-0.7, 0.0, 18.1, 66.3, 93.1, 99.4, 99.9]
+    },
+    "v6": {
+     "A_dB": -32.9,
+     "bands_re_A_dB": [11.9, 5.6, 2.4, -1.8, -7.0, -9.9, -14.0],
+     "floor_re_A_dB": [2.0, -4.6, -5.6, -5.2, -9.4, -13.4, -15.5],
+     "kurtosis_above_2k": 20.2,
+     "envelope_depth_above_2k": 0.49,
+     "envelope_depth_400_2500": 0.32,
+     "removed_pct_vs_v4": [-0.4, -0.1, 4.4, 43.6, 79.5, 73.0, 79.3],
+     "dA_dB": -4.5
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -20.9,
+     "bands_re_A_dB": [-3.3, 3.8, -3.6, -4.3, -4.3, -8.4, -12.6],
+     "floor_re_A_dB": [-11.6, -13.1, -9.8, -6.7, -6.0, -10.9, -14.2],
+     "kurtosis_above_2k": 3.3,
+     "envelope_depth_above_2k": 0.18,
+     "envelope_depth_400_2500": 0.24,
+     "noise_layer_share_pct": [-2.9, -2.4, 23.2, 71.7, 96.8, 99.7, 99.9]
+    },
+    "v6": {
+     "A_dB": -25.4,
+     "bands_re_A_dB": [1.3, 8.4, 0.7, -2.4, -6.3, -9.0, -14.4],
+     "floor_re_A_dB": [-7.0, -8.7, -6.4, -6.3, -9.0, -14.7, -17.2],
+     "kurtosis_above_2k": 4.9,
+     "envelope_depth_above_2k": 0.35,
+     "envelope_depth_400_2500": 0.3,
+     "removed_pct_vs_v4": [-2.7, -2.1, 4.8, 45.9, 77.7, 68.7, 76.8],
+     "dA_dB": -4.5
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -19.0,
+     "bands_re_A_dB": [3.5, 1.2, 2.1, -1.9, -6.1, -10.1, -15.0],
+     "floor_re_A_dB": [-5.9, -7.0, -16.1, -11.6, -9.8, -13.6, -17.5],
+     "kurtosis_above_2k": 4.0,
+     "envelope_depth_above_2k": 0.23,
+     "envelope_depth_400_2500": 0.34,
+     "noise_layer_share_pct": [-4.2, -1.2, 0.7, 13.2, 63.7, 97.3, 99.0]
+    },
+    "v6": {
+     "A_dB": -19.3,
+     "bands_re_A_dB": [3.9, 1.6, 2.5, -1.6, -6.4, -10.9, -16.4],
+     "floor_re_A_dB": [-5.5, -6.6, -15.8, -11.6, -10.5, -15.3, -19.7],
+     "kurtosis_above_2k": 4.1,
+     "envelope_depth_above_2k": 0.25,
+     "envelope_depth_400_2500": 0.35,
+     "removed_pct_vs_v4": [-0.4, -0.5, -0.0, 0.9, 13.6, 22.4, 33.1],
+     "dA_dB": -0.4
+    }
+   }
+  },
+  "red": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -29.8,
+     "bands_re_A_dB": [7.2, -0.8, -0.0, -4.3, -4.4, -9.6, -13.5],
+     "floor_re_A_dB": [2.4, -4.8, -4.4, -6.1, -5.8, -10.9, -14.8],
+     "kurtosis_above_2k": 2.9,
+     "envelope_depth_above_2k": 0.15,
+     "envelope_depth_400_2500": 0.23,
+     "noise_layer_share_pct": [-0.2, 2.3, 12.8, 88.2, 98.5, 99.9, 99.9]
+    },
+    "v6": {
+     "A_dB": -35.2,
+     "bands_re_A_dB": [12.6, 4.6, 5.2, -2.7, -7.9, -14.4, -18.2],
+     "floor_re_A_dB": [7.8, 0.5, 0.6, -5.1, -10.0, -17.5, -20.4],
+     "kurtosis_above_2k": 5.5,
+     "envelope_depth_above_2k": 0.41,
+     "envelope_depth_400_2500": 0.33,
+     "removed_pct_vs_v4": [-0.2, -0.4, 2.8, 58.6, 87.2, 90.4, 90.1],
+     "dA_dB": -5.4
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -22.0,
+     "bands_re_A_dB": [-0.3, 0.1, -3.4, -4.5, -3.9, -9.1, -13.3],
+     "floor_re_A_dB": [-5.7, -8.7, -7.0, -6.3, -5.7, -10.7, -14.8],
+     "kurtosis_above_2k": 3.0,
+     "envelope_depth_above_2k": 0.16,
+     "envelope_depth_400_2500": 0.24,
+     "noise_layer_share_pct": [-3.5, 0.3, 26.7, 95.3, 99.6, 100.0, 100.0]
+    },
+    "v6": {
+     "A_dB": -28.1,
+     "bands_re_A_dB": [5.9, 6.3, 2.4, -2.5, -6.0, -11.3, -16.4],
+     "floor_re_A_dB": [0.5, -2.4, -1.5, -4.7, -8.5, -15.2, -19.3],
+     "kurtosis_above_2k": 5.9,
+     "envelope_depth_above_2k": 0.45,
+     "envelope_depth_400_2500": 0.29,
+     "removed_pct_vs_v4": [-1.7, -2.3, 5.4, 61.8, 85.0, 85.2, 87.9],
+     "dA_dB": -6.1
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -25.0,
+     "bands_re_A_dB": [-6.9, 14.3, 6.3, -5.8, -8.0, -12.0, -15.8],
+     "floor_re_A_dB": [-8.0, 2.9, -8.6, -10.4, -9.7, -13.7, -17.4],
+     "kurtosis_above_2k": 5.6,
+     "envelope_depth_above_2k": 0.36,
+     "envelope_depth_400_2500": 0.31,
+     "noise_layer_share_pct": [1.4, -0.5, 0.2, 35.5, 91.7, 99.5, 99.8]
+    },
+    "v6": {
+     "A_dB": -25.6,
+     "bands_re_A_dB": [-6.3, 14.9, 6.9, -5.4, -9.2, -14.3, -18.6],
+     "floor_re_A_dB": [-7.4, 3.4, -8.1, -10.4, -11.2, -16.3, -20.6],
+     "kurtosis_above_2k": 6.4,
+     "envelope_depth_above_2k": 0.42,
+     "envelope_depth_400_2500": 0.33,
+     "removed_pct_vs_v4": [-0.2, -0.1, -0.0, 3.9, 33.8, 48.5, 54.8],
+     "dA_dB": -0.6
+    }
+   }
+  },
+  "white": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -30.4,
+     "bands_re_A_dB": [5.2, 2.6, -2.8, -4.6, -4.3, -8.7, -11.4],
+     "floor_re_A_dB": [4.0, -6.6, -6.1, -6.0, -5.7, -10.0, -12.5],
+     "kurtosis_above_2k": 7.2,
+     "envelope_depth_above_2k": 0.23,
+     "envelope_depth_400_2500": 0.23,
+     "noise_layer_share_pct": [-0.0, 0.8, 24.8, 93.9, 99.3, 99.9, 100.0]
+    },
+    "v6": {
+     "A_dB": -36.7,
+     "bands_re_A_dB": [11.5, 8.9, 3.2, -2.8, -7.5, -10.7, -13.4],
+     "floor_re_A_dB": [10.3, -0.3, -0.4, -4.2, -9.7, -12.8, -14.8],
+     "kurtosis_above_2k": 36.2,
+     "envelope_depth_above_2k": 0.56,
+     "envelope_depth_400_2500": 0.3,
+     "removed_pct_vs_v4": [-0.3, -0.2, 5.7, 63.8, 88.8, 85.1, 85.1],
+     "dA_dB": -6.3
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -22.3,
+     "bands_re_A_dB": [-0.4, -1.0, -4.1, -4.6, -4.0, -8.7, -12.5],
+     "floor_re_A_dB": [-6.0, -11.4, -8.6, -6.3, -5.7, -10.4, -13.9],
+     "kurtosis_above_2k": 3.1,
+     "envelope_depth_above_2k": 0.16,
+     "envelope_depth_400_2500": 0.22,
+     "noise_layer_share_pct": [-2.7, 1.0, 31.0, 96.7, 99.7, 100.0, 100.0]
+    },
+    "v6": {
+     "A_dB": -28.8,
+     "bands_re_A_dB": [6.3, 5.6, 2.3, -2.4, -6.5, -10.6, -15.3],
+     "floor_re_A_dB": [0.6, -4.8, -2.9, -4.3, -9.4, -14.2, -17.7],
+     "kurtosis_above_2k": 6.2,
+     "envelope_depth_above_2k": 0.43,
+     "envelope_depth_400_2500": 0.29,
+     "removed_pct_vs_v4": [-1.9, -2.5, 3.8, 63.4, 87.5, 85.8, 88.4],
+     "dA_dB": -6.5
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -25.9,
+     "bands_re_A_dB": [-7.0, 14.1, 3.4, -5.3, -6.8, -9.8, -14.0],
+     "floor_re_A_dB": [-8.8, -2.4, -11.9, -10.2, -8.8, -11.8, -15.6],
+     "kurtosis_above_2k": 6.3,
+     "envelope_depth_above_2k": 0.42,
+     "envelope_depth_400_2500": 0.31,
+     "noise_layer_share_pct": [1.5, -0.5, 1.7, 42.8, 92.4, 93.8, 98.6]
+    },
+    "v6": {
+     "A_dB": -26.6,
+     "bands_re_A_dB": [-6.3, 14.8, 4.0, -4.8, -7.5, -11.1, -16.2],
+     "floor_re_A_dB": [-8.1, -1.7, -11.3, -10.0, -9.7, -13.6, -18.3],
+     "kurtosis_above_2k": 5.6,
+     "envelope_depth_above_2k": 0.41,
+     "envelope_depth_400_2500": 0.3,
+     "removed_pct_vs_v4": [-0.2, -0.1, 0.2, 4.3, 27.1, 37.0, 49.1],
+     "dA_dB": -0.7
+    }
+   }
+  },
+  "e30": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -31.1,
+     "bands_re_A_dB": [6.6, 7.3, -0.8, -5.1, -5.1, -8.5, -10.4],
+     "floor_re_A_dB": [3.7, -5.2, -9.3, -6.8, -6.6, -9.8, -11.5],
+     "kurtosis_above_2k": 21.4,
+     "envelope_depth_above_2k": 0.36,
+     "envelope_depth_400_2500": 0.26,
+     "noise_layer_share_pct": [-0.0, -0.9, 13.9, 80.0, 95.6, 99.7, 100.0]
+    },
+    "v6": {
+     "A_dB": -35.1,
+     "bands_re_A_dB": [10.6, 11.3, 3.1, -4.3, -7.9, -9.3, -12.8],
+     "floor_re_A_dB": [7.7, -1.2, -6.4, -7.0, -10.1, -11.0, -14.0],
+     "kurtosis_above_2k": 56.3,
+     "envelope_depth_above_2k": 0.65,
+     "envelope_depth_400_2500": 0.34,
+     "removed_pct_vs_v4": [-0.1, -0.2, 3.1, 53.0, 79.2, 66.8, 76.9],
+     "dA_dB": -4.0
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -23.7,
+     "bands_re_A_dB": [9.0, 1.3, -3.6, -4.6, -4.3, -8.5, -12.0],
+     "floor_re_A_dB": [6.1, -13.0, -10.0, -6.6, -6.2, -10.5, -13.5],
+     "kurtosis_above_2k": 4.6,
+     "envelope_depth_above_2k": 0.21,
+     "envelope_depth_400_2500": 0.24,
+     "noise_layer_share_pct": [-1.0, -0.0, 23.7, 87.3, 98.4, 99.9, 100.0]
+    },
+    "v6": {
+     "A_dB": -28.3,
+     "bands_re_A_dB": [13.7, 6.0, 0.8, -3.6, -6.1, -9.0, -14.1],
+     "floor_re_A_dB": [10.7, -8.2, -6.6, -6.4, -8.7, -12.8, -16.6],
+     "kurtosis_above_2k": 7.5,
+     "envelope_depth_above_2k": 0.4,
+     "envelope_depth_400_2500": 0.27,
+     "removed_pct_vs_v4": [-0.8, -1.3, 5.1, 55.9, 77.2, 69.6, 78.7],
+     "dA_dB": -4.6
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -21.4,
+     "bands_re_A_dB": [-8.3, 14.0, -5.1, -6.9, -9.4, -12.8, -17.3],
+     "floor_re_A_dB": [-12.4, -13.5, -17.9, -14.4, -12.3, -15.3, -19.3],
+     "kurtosis_above_2k": 4.7,
+     "envelope_depth_above_2k": 0.25,
+     "envelope_depth_400_2500": 0.34,
+     "noise_layer_share_pct": [3.0, 0.0, 3.1, 27.0, 77.0, 98.1, 99.3]
+    },
+    "v6": {
+     "A_dB": -21.7,
+     "bands_re_A_dB": [-8.0, 14.2, -4.9, -6.8, -10.0, -14.0, -19.4],
+     "floor_re_A_dB": [-12.1, -13.3, -17.7, -14.7, -13.3, -16.9, -22.0],
+     "kurtosis_above_2k": 4.4,
+     "envelope_depth_above_2k": 0.25,
+     "envelope_depth_400_2500": 0.33,
+     "removed_pct_vs_v4": [0.0, -0.1, -0.6, 2.6, 18.6, 28.4, 41.0],
+     "dA_dB": -0.2
+    }
+   }
+  },
+  "a86_kaiju": {
+   "01_idle": {
+    "v4": {
+     "A_dB": -29.5,
+     "bands_re_A_dB": [10.2, 4.4, -2.3, -4.2, -5.0, -8.9, -11.0],
+     "floor_re_A_dB": [7.4, -7.4, -8.8, -6.6, -6.7, -10.5, -12.2],
+     "kurtosis_above_2k": 12.5,
+     "envelope_depth_above_2k": 0.3,
+     "envelope_depth_400_2500": 0.25,
+     "noise_layer_share_pct": [-0.5, -0.1, 13.8, 58.0, 87.6, 99.3, 99.9]
+    },
+    "v6": {
+     "A_dB": -32.9,
+     "bands_re_A_dB": [13.6, 7.9, 0.9, -2.8, -7.0, -10.2, -13.7],
+     "floor_re_A_dB": [10.9, -4.0, -6.3, -6.5, -10.2, -12.6, -15.2],
+     "kurtosis_above_2k": 27.5,
+     "envelope_depth_above_2k": 0.49,
+     "envelope_depth_400_2500": 0.3,
+     "removed_pct_vs_v4": [-0.2, -0.2, 4.1, 36.8, 71.6, 66.4, 75.7],
+     "dA_dB": -3.4
+    }
+   },
+   "02_steady_1200_load": {
+    "v4": {
+     "A_dB": -23.0,
+     "bands_re_A_dB": [1.1, 7.0, -0.2, -4.7, -4.3, -8.8, -12.3],
+     "floor_re_A_dB": [-10.2, -11.7, -9.5, -6.8, -6.4, -10.8, -13.9],
+     "kurtosis_above_2k": 3.9,
+     "envelope_depth_above_2k": 0.18,
+     "envelope_depth_400_2500": 0.25,
+     "noise_layer_share_pct": [-1.5, -1.5, 9.0, 75.8, 95.5, 99.7, 99.9]
+    },
+    "v6": {
+     "A_dB": -26.9,
+     "bands_re_A_dB": [5.1, 10.9, 3.7, -3.8, -5.9, -9.6, -14.1],
+     "floor_re_A_dB": [-6.3, -7.8, -6.6, -7.0, -9.1, -14.4, -16.4],
+     "kurtosis_above_2k": 5.3,
+     "envelope_depth_above_2k": 0.28,
+     "envelope_depth_400_2500": 0.29,
+     "removed_pct_vs_v4": [-1.2, -1.1, 2.6, 49.4, 71.7, 66.3, 72.9],
+     "dA_dB": -3.9
+    }
+   },
+   "04_steady_2500_load": {
+    "v4": {
+     "A_dB": -19.4,
+     "bands_re_A_dB": [1.5, 3.1, 4.9, -3.0, -6.2, -11.2, -15.5],
+     "floor_re_A_dB": [-6.9, -2.4, -14.7, -12.8, -10.4, -14.1, -17.9],
+     "kurtosis_above_2k": 4.0,
+     "envelope_depth_above_2k": 0.23,
+     "envelope_depth_400_2500": 0.31,
+     "noise_layer_share_pct": [0.8, -1.7, -0.8, 11.7, 58.5, 95.0, 98.6]
+    },
+    "v6": {
+     "A_dB": -19.6,
+     "bands_re_A_dB": [1.8, 3.4, 5.2, -2.8, -6.4, -11.9, -16.7],
+     "floor_re_A_dB": [-6.6, -2.1, -14.5, -13.0, -11.2, -15.7, -19.9],
+     "kurtosis_above_2k": 4.3,
+     "envelope_depth_above_2k": 0.25,
+     "envelope_depth_400_2500": 0.32,
+     "removed_pct_vs_v4": [-0.3, -0.3, -0.1, 1.1, 10.7, 21.3, 29.8],
+     "dA_dB": -0.3
+    }
+   }
+  }
+ },
+ "starter": {
+  "owner_reference_barracuda": {
+   "crank_L": -18.4,
+   "crank_band_pct": {
+    "<250": 10.9,
+    "250-1k": 6.2,
+    "1-4.5k": 80.7,
+    ">4.5k": 2.1
+   },
+   "centroid_hz": 2015,
+   "whine_prominence_db": 17.6,
+   "tonal_share": 0.19,
+   "envelope_regularity": [0.59, 104],
+   "pitch_regularity": [0.5, 208],
+   "partials_co_move": 0.51,
+   "pitch_swing_pct": 6.0,
+   "catch_minus_crank_dB": 3.6,
+   "run_minus_crank_dB": 7.6,
+   "catch_low_jump_dB": 11.7
+  },
+  "note_barracuda_catch": "its catch window holds the last of the cranking; on a 0.1 s timeline its bass jumps about 20 dB when it catches (-30 -> -8..-12 dB), as ours does",
+  "kaiju_variants": {
+   "v4_current": {
+    "crank_L": -25.5,
+    "crank_band_pct": {
+     "<250": 12.6,
+     "250-1k": 8.7,
+     "1-4.5k": 76.0,
+     ">4.5k": 2.6
+    },
+    "centroid_hz": 1947,
+    "whine_prominence_db": 17.5,
+    "tonal_share": 0.38,
+    "envelope_regularity": [0.56, 76],
+    "pitch_regularity": [0.27, 92],
+    "partials_co_move": -0.2,
+    "pitch_swing_pct": 6.3,
+    "catch_minus_crank_dB": 5.2,
+    "run_minus_crank_dB": 12.4,
+    "catch_low_jump_dB": 22.1
+   },
+   "whine_x0.5": {
+    "crank_L": -27.1,
+    "crank_band_pct": {
+     "<250": 30.5,
+     "250-1k": 8.4,
+     "1-4.5k": 55.4,
+     ">4.5k": 5.7
+    },
+    "centroid_hz": 1769,
+    "whine_prominence_db": 16.7,
+    "tonal_share": 0.3,
+    "envelope_regularity": [0.39, 80],
+    "pitch_regularity": [0.28, 92],
+    "partials_co_move": -0.14,
+    "pitch_swing_pct": 6.3,
+    "catch_minus_crank_dB": 6.8,
+    "run_minus_crank_dB": 14.0,
+    "catch_low_jump_dB": 22.3
+   },
+   "whine_x0.25": {
+    "crank_L": -27.7,
+    "crank_band_pct": {
+     "<250": 49.1,
+     "250-1k": 7.9,
+     "1-4.5k": 34.2,
+     ">4.5k": 8.9
+    },
+    "centroid_hz": 1581,
+    "whine_prominence_db": 15.5,
+    "tonal_share": 0.15,
+    "envelope_regularity": [0.31, 240],
+    "pitch_regularity": [0.29, 96],
+    "partials_co_move": -0.02,
+    "pitch_swing_pct": 6.1,
+    "catch_minus_crank_dB": 7.3,
+    "run_minus_crank_dB": 14.5,
+    "catch_low_jump_dB": 22.3
+   },
+   "whine_x0.125": {
+    "crank_L": -27.8,
+    "crank_band_pct": {
+     "<250": 58.0,
+     "250-1k": 7.6,
+     "1-4.5k": 24.0,
+     ">4.5k": 10.3
+    },
+    "centroid_hz": 1489,
+    "whine_prominence_db": 12.5,
+    "tonal_share": 0.05,
+    "envelope_regularity": [0.26, 236],
+    "pitch_regularity": [0.25, 100],
+    "partials_co_move": 0.09,
+    "pitch_swing_pct": 5.7,
+    "catch_minus_crank_dB": 7.4,
+    "run_minus_crank_dB": 14.7,
+    "catch_low_jump_dB": 22.3
+   },
+   "whine_muted": {
+    "crank_L": -27.9,
+    "crank_band_pct": {
+     "<250": 61.7,
+     "250-1k": 7.5,
+     "1-4.5k": 19.8,
+     ">4.5k": 11.0
+    },
+    "centroid_hz": 1447,
+    "whine_prominence_db": 11.4,
+    "tonal_share": 0.02,
+    "envelope_regularity": [0.23, 264],
+    "pitch_regularity": [0.23, 76],
+    "partials_co_move": -0.01,
+    "pitch_swing_pct": 5.3,
+    "catch_minus_crank_dB": 7.5,
+    "run_minus_crank_dB": 14.7,
+    "catch_low_jump_dB": 22.3
+   },
+   "whine_and_tooth_brush_hum_muted": {
+    "crank_L": -27.9,
+    "crank_band_pct": {
+     "<250": 64.5,
+     "250-1k": 7.6,
+     "1-4.5k": 19.1,
+     ">4.5k": 8.8
+    },
+    "centroid_hz": 1261,
+    "whine_prominence_db": 11.4,
+    "tonal_share": 0.01,
+    "envelope_regularity": [0.19, 264],
+    "pitch_regularity": [0.33, 76],
+    "partials_co_move": 0.15,
+    "pitch_swing_pct": 5.6,
+    "catch_minus_crank_dB": 7.5,
+    "run_minus_crank_dB": 14.7,
+    "catch_low_jump_dB": 22.3
+   },
+   "tones_x0.76_whirr_0.49_old_noise": {
+    "crank_L": -26.0,
+    "crank_band_pct": {
+     "<250": 14.9,
+     "250-1k": 8.3,
+     "1-4.5k": 72.6,
+     ">4.5k": 4.3
+    },
+    "centroid_hz": 1984,
+    "whine_prominence_db": 15.9,
+    "tonal_share": 0.22,
+    "envelope_regularity": [0.53, 76],
+    "pitch_regularity": [0.27, 92],
+    "partials_co_move": -0.1,
+    "pitch_swing_pct": 5.6,
+    "catch_minus_crank_dB": 5.6,
+    "run_minus_crank_dB": 12.8,
+    "catch_low_jump_dB": 22.1
+   },
+   "v6": {
+    "crank_L": -25.7,
+    "crank_band_pct": {
+     "<250": 13.2,
+     "250-1k": 6.7,
+     "1-4.5k": 77.0,
+     ">4.5k": 3.0
+    },
+    "centroid_hz": 1975,
+    "whine_prominence_db": 16.2,
+    "tonal_share": 0.16,
+    "envelope_regularity": [0.59, 76],
+    "pitch_regularity": [0.25, 92],
+    "partials_co_move": -0.09,
+    "pitch_swing_pct": 5.3,
+    "catch_minus_crank_dB": 5.1,
+    "run_minus_crank_dB": 12.4,
+    "catch_low_jump_dB": 22.2
+   }
+  },
+  "cars_v4_vs_v6": {
+   "a86_kitsune": {
+    "v4": {
+     "crank_L": -29.9,
+     "crank_band_pct": {
+      "<250": 6.2,
+      "250-1k": 12.3,
+      "1-4.5k": 78.2,
+      ">4.5k": 3.4
+     },
+     "centroid_hz": 2093,
+     "whine_prominence_db": 15.3,
+     "tonal_share": 0.43,
+     "envelope_regularity": [0.56, 152],
+     "pitch_regularity": [0.33, 156],
+     "partials_co_move": 0.07,
+     "pitch_swing_pct": 7.6,
+     "catch_minus_crank_dB": 5.2,
+     "run_minus_crank_dB": 12.1,
+     "catch_low_jump_dB": 22.7
+    },
+    "v6": {
+     "crank_L": -30.0,
+     "crank_band_pct": {
+      "<250": 6.2,
+      "250-1k": 8.8,
+      "1-4.5k": 80.9,
+      ">4.5k": 4.1
+     },
+     "centroid_hz": 2189,
+     "whine_prominence_db": 15.7,
+     "tonal_share": 0.18,
+     "envelope_regularity": [0.59, 156],
+     "pitch_regularity": [0.39, 148],
+     "partials_co_move": 0.21,
+     "pitch_swing_pct": 6.3,
+     "catch_minus_crank_dB": 5.0,
+     "run_minus_crank_dB": 12.0,
+     "catch_low_jump_dB": 23.0
+    }
+   },
+   "blue": {
+    "v4": {
+     "crank_L": -24.9,
+     "crank_band_pct": {
+      "<250": 14.2,
+      "250-1k": 9.6,
+      "1-4.5k": 74.3,
+      ">4.5k": 1.9
+     },
+     "centroid_hz": 1829,
+     "whine_prominence_db": 18.1,
+     "tonal_share": 0.37,
+     "envelope_regularity": [0.59, 80],
+     "pitch_regularity": [0.22, 92],
+     "partials_co_move": -0.14,
+     "pitch_swing_pct": 6.0,
+     "catch_minus_crank_dB": 4.3,
+     "run_minus_crank_dB": 11.5,
+     "catch_low_jump_dB": 21.0
+    },
+    "v6": {
+     "crank_L": -25.0,
+     "crank_band_pct": {
+      "<250": 15.0,
+      "250-1k": 7.0,
+      "1-4.5k": 75.2,
+      ">4.5k": 2.7
+     },
+     "centroid_hz": 1891,
+     "whine_prominence_db": 16.7,
+     "tonal_share": 0.15,
+     "envelope_regularity": [0.63, 80],
+     "pitch_regularity": [0.2, 92],
+     "partials_co_move": -0.14,
+     "pitch_swing_pct": 5.2,
+     "catch_minus_crank_dB": 4.0,
+     "run_minus_crank_dB": 11.5,
+     "catch_low_jump_dB": 21.1
+    }
+   },
+   "red": {
+    "v4": {
+     "crank_L": -29.6,
+     "crank_band_pct": {
+      "<250": 5.6,
+      "250-1k": 12.6,
+      "1-4.5k": 80.3,
+      ">4.5k": 1.5
+     },
+     "centroid_hz": 1988,
+     "whine_prominence_db": 13.8,
+     "tonal_share": 0.42,
+     "envelope_regularity": [0.54, 152],
+     "pitch_regularity": [0.32, 156],
+     "partials_co_move": 0.05,
+     "pitch_swing_pct": 7.4,
+     "catch_minus_crank_dB": 5.9,
+     "run_minus_crank_dB": 13.6,
+     "catch_low_jump_dB": 23.7
+    },
+    "v6": {
+     "crank_L": -29.7,
+     "crank_band_pct": {
+      "<250": 5.7,
+      "250-1k": 9.0,
+      "1-4.5k": 82.2,
+      ">4.5k": 3.2
+     },
+     "centroid_hz": 2138,
+     "whine_prominence_db": 15.0,
+     "tonal_share": 0.17,
+     "envelope_regularity": [0.58, 156],
+     "pitch_regularity": [0.37, 148],
+     "partials_co_move": 0.17,
+     "pitch_swing_pct": 6.1,
+     "catch_minus_crank_dB": 5.6,
+     "run_minus_crank_dB": 13.6,
+     "catch_low_jump_dB": 24.0
+    }
+   },
+   "white": {
+    "v4": {
+     "crank_L": -30.1,
+     "crank_band_pct": {
+      "<250": 5.7,
+      "250-1k": 12.6,
+      "1-4.5k": 79.5,
+      ">4.5k": 2.2
+     },
+     "centroid_hz": 2025,
+     "whine_prominence_db": 14.1,
+     "tonal_share": 0.43,
+     "envelope_regularity": [0.55, 152],
+     "pitch_regularity": [0.32, 156],
+     "partials_co_move": 0.07,
+     "pitch_swing_pct": 7.5,
+     "catch_minus_crank_dB": 5.4,
+     "run_minus_crank_dB": 11.9,
+     "catch_low_jump_dB": 24.0
+    },
+    "v6": {
+     "crank_L": -30.2,
+     "crank_band_pct": {
+      "<250": 5.7,
+      "250-1k": 8.9,
+      "1-4.5k": 81.8,
+      ">4.5k": 3.5
+     },
+     "centroid_hz": 2158,
+     "whine_prominence_db": 15.3,
+     "tonal_share": 0.18,
+     "envelope_regularity": [0.58, 156],
+     "pitch_regularity": [0.37, 148],
+     "partials_co_move": 0.21,
+     "pitch_swing_pct": 6.2,
+     "catch_minus_crank_dB": 5.1,
+     "run_minus_crank_dB": 11.6,
+     "catch_low_jump_dB": 24.2
+    }
+   },
+   "e30": {
+    "v4": {
+     "crank_L": -30.2,
+     "crank_band_pct": {
+      "<250": 15.7,
+      "250-1k": 10.5,
+      "1-4.5k": 72.2,
+      ">4.5k": 1.6
+     },
+     "centroid_hz": 1778,
+     "whine_prominence_db": 18.0,
+     "tonal_share": 0.45,
+     "envelope_regularity": [0.65, 104],
+     "pitch_regularity": [0.28, 216],
+     "partials_co_move": 0.04,
+     "pitch_swing_pct": 5.8,
+     "catch_minus_crank_dB": 9.4,
+     "run_minus_crank_dB": 14.9,
+     "catch_low_jump_dB": 23.2
+    },
+    "v6": {
+     "crank_L": -30.4,
+     "crank_band_pct": {
+      "<250": 16.8,
+      "250-1k": 8.0,
+      "1-4.5k": 72.4,
+      ">4.5k": 2.8
+     },
+     "centroid_hz": 1870,
+     "whine_prominence_db": 11.8,
+     "tonal_share": 0.19,
+     "envelope_regularity": [0.67, 104],
+     "pitch_regularity": [0.34, 220],
+     "partials_co_move": 0.06,
+     "pitch_swing_pct": 4.8,
+     "catch_minus_crank_dB": 9.5,
+     "run_minus_crank_dB": 14.9,
+     "catch_low_jump_dB": 23.3
+    }
+   }
+  }
+ },
+ "listen_v6": {
+  "01_KAIJU_IDLE_current_vs_clean.ogg": "KAIJU idle 0.8-5.3 s: part-5 synth, 0.7 s gap, v6; the second half +0.42 dB so both measure -20.3 LUFS (K-weighted; in the 300 Hz-8 kHz phone band the v6 idle is 2.7 dB quieter, the hiss carried that energy)",
+  "02_KAIJU_START_current_vs_reworked.ogg": "KAIJU tap start 0.3-2.6 s: part-5 synth, 0.7 s gap, v6; no gain change (crank -0.1 dB)",
+  "encoding": "Vorbis compression_level 0.0, decoded peak 0.46 / 0.67, no sample clipped; coding error 22-51 dB under the signal in every band"
+ }
+}

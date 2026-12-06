@@ -136,11 +136,16 @@ func _expected() -> Dictionary:
         # speed answering each combustion, muffler boom and pipe body, cam-synchronous valve ticks, a longer
         # blow-down pulse, an output trim for idle headroom: i4 idle 960550718 -> 85551604, i4 cruise 156892668 ->
         # 1422498511, v8 idle 96758984 -> 1682210954. The high-rpm cases and every PINNED_HIGH case are unchanged.
-        "i4 idle": 85551604,
-        "i4 cruise": 1422498511,
+        # Synth 2.0 v6 (owner: the samples are too noisy to judge the engine; the start sounds like an Atari): the
+        # tail-pipe flow noise at low revs stops at 650 Hz instead of 1.9 kHz (it was the steady hiss), the valve
+        # ticks ring their metallic head mode at half the level, the starter whine rides on a broadband whirr:
+        # i4 idle 85551604 -> 1398300583, i4 cruise 1422498511 -> 682036907, v8 idle 1682210954 -> 1213992329.
+        # The high-rpm cases and every PINNED_HIGH case are unchanged.
+        "i4 idle": 1398300583,
+        "i4 cruise": 682036907,
         "i4 full + squeal": 1951997213,
         "i4 full + squeal + scrape": 378491507,
         "v8 full": 1456579553,
-        "v8 idle": 1682210954,
+        "v8 idle": 1213992329,
         "i4 turbo full": 255636126,
     }

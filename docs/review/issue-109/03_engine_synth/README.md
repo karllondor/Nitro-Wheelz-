@@ -15,7 +15,188 @@ Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
   rate, only the 13B rotary differed clearly: its odd shaft orders were far too weak. Fixed in its car profile
   only (an 8 cm rotor runner lag); the synth code and every other car are unchanged. Listening files:
   [listen_v5_high_revs/](listen_v5_high_revs/).
+- Part 6 is **done**: owner feedback on parts 4 and 5 (idle and low revs better; the start sounds like an Atari;
+  the new samples are too noisy to judge the engine). The noise was traced to its sources in the synth and removed
+  there; the starter's six tones now ride on a broadband whirr. Listening files: [listen_v6/](listen_v6/).
 - The v0.1.67 QA APK keeps the old sound.
+
+## Part 6 · Owner feedback on v4 / v5 → noise removed at its source, starter v4
+
+Owner (2026-12-06, summarised from Polish): idle and low revs are better, but the start sounds like an Atari, and
+the new samples are too noisy to judge the engine. Asked for:
+- isolate the noise: v3, v4 and v4 with each noise layer muted, at the same rpm, load and listening level;
+- compare the raw WAV with the decoded OGG (generator or export?), and do not assume the noise comes from the
+  references;
+- fix it at the source, not by denoising samples, and keep the improved low end and the natural mechanical sounds;
+- starter: compare the crank with the six-tone layer muted and attenuated at similar loudness, CRANK and CATCH
+  separately;
+- keep the timing and the tap / held throttle behaviour, and leave the high revs alone.
+
+Claude cannot hear: this part is measured, not listened to.
+
+### Method ([analysis/v6_noise_and_starter.json](analysis/v6_noise_and_starter.json))
+- A scratch copy of the part-5 synth with one switch per noise layer (never committed):
+  - tail-pipe flow noise ("jet");
+  - noise riding on each pulse ("rasp");
+  - the random tick floor, the cam ticks and the per-firing kick;
+  - intake noise, pops, and all mechanical noise together.
+  With no switch set it renders the part-5 synth bit for bit, and muting does not change the random sequence.
+- KAIJU at idle and at 1,200, 1,800 and 2,500 rpm under load: v3 (the part-3 synth with its KAIJU values), v4 (the
+  part-5 synth) and v4 with each layer muted. Then every car.
+- Every band is given in dB relative to the A-weighted level of the same window, so the variants are compared at
+  the same listening level. Also measured:
+  - the floor under the harmonics;
+  - the kurtosis of the >2 kHz band (3 = steady hiss, high = separate ticks);
+  - the share of each band that disappears when a layer is muted.
+- Export: the listening-file pipeline (soundfile Vorbis) at its default quality, at 0.3 and at 0.0; the decoded
+  file minus the raw render, per band.
+- The five real idles of part 3 through the same metrics (analysis only; never committed or shipped).
+
+### Where the noise came from (measured)
+The cause is the generator, not the export:
+- **The noise layers made almost all of the sound above 400 Hz.**
+  - At KAIJU idle, all noise layers together are more than 99 % of everything above 2.5 kHz, 88 % of 1–2.5 kHz
+    and 58 % of 0.4–1 kHz.
+  - For the four-cylinders and the rotary they are 88–100 % of everything above 400 Hz: their own pulses barely
+    reach above 400 Hz at idle.
+- **The biggest single source is the tail-pipe flow noise (jet).** At idle its band reached 1.9 kHz.
+  - It is 55–75 % of KAIJU's 0.4–5 kHz at idle and 66–76 % at 1,200 rpm.
+  - It is steady: the envelope depth of the >2 kHz band is 0.30 with it and 0.60 without it. That is the "hiss"
+    over every car.
+- **Next, the v4 cam ticks, mostly through their metallic head mode (5.4 kHz).**
+  - They are 54 % of KAIJU's 5–11 kHz at idle.
+  - With it, the top band was as loud as the 2.5–5 kHz band. In real idles it sits 1–14 dB lower (median
+    ~3 dB).
+- **Rasp** (noise riding on each pulse): 8–12 % of the top bands at idle, 19–34 % at 1,200–1,800 rpm and 30–53 %
+  at 2,500 rpm.
+- **Tick floor and kick:** under 8 % each.
+
+Why v4 sounded noisier than v3:
+- The jet code is the same in both.
+- v4 moved energy into the bass (A-weighted −5 dB) and added the bright ticks.
+- Relative to the listening level, the 2.5–5 kHz band went from −17.3 to −8.9 dB and 5–11 kHz from −23.8 to
+  −11.0 dB. In v3 the 0.4–1 kHz band stood 8 dB over its floor; in v4, 2 dB.
+
+The steady hiss was a part-3 / v4 design choice ("the tail-pipe flow behind a muffler is nearly steady"). It was
+tuned toward the steady high band of the real recordings, which also holds wind, the microphone and the
+YouTube → Opus chain. No such assumption is made now.
+
+Export:
+- At the default quality (60–74 kbps), the Vorbis error is only 5–9 dB under the signal above 2.5 kHz, and the
+  decoded file has 0.5–1.5 dB more energy there. The v3 files had the same.
+- At compression level 0.0 (136–182 kbps), the error is at least 18 dB under the signal in every band, and the
+  level change is at most 0.07 dB.
+- So the export added a little, but it was not the cause. The listen_v6 files use the highest quality.
+
+### Noise fix (`engine_synth.gd`, below 3,600 rpm only)
+- **The low-rev flow noise stops at 650 Hz instead of 1.9 kHz** (the `low_jet_hz` default goes from
+  (120, 1900) to (120, 650)).
+  - Physically, the gas at the tail pipe is slow at idle, so its turbulent noise peaks low (Strouhal ~0.2 U/D)
+    and is weak. A 1–5 kHz hiss from it is not plausible.
+  - Its 150–400 Hz "breath" stays.
+- **The valve ticks ring their metallic head mode at half the level** (0.8 → 0.4).
+- Tried and not taken:
+  - a jet that follows each pulse: measurably the same once the hiss is gone;
+  - a 450 Hz corner: the RYU cross-plane gate drops to 0.463, too little margin;
+  - muting the jet altogether, as PR #127 does: it fails the gate (0.425).
+- Result on all six cars, at idle and at 1,200 rpm (KAIJU is at the low end of each range):
+  - 1–2.5 kHz −72 to −89 %, 2.5–5 kHz −66 to −90 %, 5–11 kHz −73 to −90 %, 0.4–1 kHz −37 to −66 %;
+  - 150–400 Hz −3 to −6 %; 0–150 Hz unchanged (within 0.2 dB).
+  - At 2,500 rpm, where the low voice fades out: −11 to −34 % at 1–2.5 kHz.
+  - From 3,600 rpm up, bit-identical (the PINNED_HIGH golden cases).
+- Against the real idles (bands relative to the A level):
+  - In v4, the 2.5–5 kHz and 5–11 kHz bands were at or over the top of the real range for five cars.
+  - In v6, every band from 400 Hz up is inside it, for every car.
+- Known differences:
+  - Relative to the now lower A level, the 80–150 Hz band sits 2.2–5.6 dB over the real maximum for KITSUNE,
+    N20, E30 and KAIJU, and the 13B's 150–400 Hz 1.3 dB over. The bass itself is unchanged; only its balance
+    against the quieter mids moved. It is not changed: the owner asked to keep the low end.
+  - What is left above 2 kHz is separate valve ticks: kurtosis 20–56 (13B 5.5), against 3–23 in the real clips.
+    The real ones also carry a steady background (partly road, wind and the microphone).
+- Loudness at idle:
+  - K-weighted (full range) −0.4 dB;
+  - in the phone band (300 Hz–8 kHz) −2.7 dB for KAIJU, because the hiss carried that energy.
+- RYU-32 cross-plane gate in `engine_audio_test` (threshold unchanged): 0.52 → 0.48, even banks 0.12 → 0.09. It
+  needs at least 0.45 and at least 2× the even banks.
+
+### Starter v4 (`engine_synth.gd`, start-up only)
+CRANK, KAIJU, measured against the owner's Barracuda reference start:
+- The six tones were 38 % of the 0.7–5 kHz energy in tonal peaks; the real starter 19 %.
+  - The real whine rides on a broadband whirr: 81 % of its energy is at 1–4.5 kHz.
+  - Ours were tones standing alone, which is the likely "Atari" quality.
+- Already real-like, and kept: the regularity of the rhythm (0.56 against 0.59) and the pitch swing (6.3 % against
+  6.0 %). Not changed: the running engine is 12.4 dB over our crank and 7.6 dB over the Barracuda's (the part-3
+  clips: 7–26 dB, from different microphone positions).
+- **Muted:** tonal share 0.02, but the crank turns dull. The centroid is 1,447 Hz (real 2,015), only 20 % is at
+  1–4.5 kHz (real 81 %), and the crank is 2.4 dB quieter.
+- **Attenuated:** ×0.5 gives 0.30, ×0.25 gives 0.15 and ×0.125 gives 0.05. Each also turns the crank bass-heavy
+  and 1.6–2.3 dB quieter.
+- **Chosen:** the tones at 0.76 of v3, over a whirr.
+  - The whirr is noise through a wide band-pass that follows the motor speed like the tones: 2.2 kHz centre,
+    1.2 kHz wide, cut below 800 Hz.
+  - It is roughened a little by each ring-gear tooth.
+- Result on all six cars:
+  - tonal share 0.37–0.45 → 0.15–0.19 (real 0.19);
+  - crank loudness within 0.2 dB of v4;
+  - 72–82 % of the energy at 1–4.5 kHz (real 81 %);
+  - centroid 1,870–2,190 Hz (real 2,015).
+
+CATCH, measured separately and not changed:
+- The whine and the whirr are gone within ~40 ms of the catch, as in the real start.
+- The catch is 4.0–9.5 dB over the crank, the same as v4 within 0.3 dB.
+- The bass jumps 21–24 dB as it catches. The real one jumps about 20 dB on a 0.1 s timeline.
+
+Timing and behaviour:
+- CRANK 0.6 s and CATCH 0.35 s are unchanged, as is the tap / held throttle behaviour.
+- With the part-5 noise layers, the starter change alters the render only from 0.51 to 1.15 s (the crank plus the
+  42 ms fade).
+- `reset_state()` now also clears the starter's housing filters and the whirr, so every restart starts silent.
+
+### Tests changed, and why
+- `audio_synth_golden_test`: the i4 idle, i4 cruise and v8 idle digests (the low-rev voice changed on purpose).
+  Every high-rpm case and every PINNED_HIGH case is unchanged.
+- `car_profiles_test`: the AUDIO_GOLDEN fingerprint (a drive from standstill, at low revs).
+- No threshold changed.
+
+### Test results
+- Full `tools/run_godot_checks.sh` (Godot 4.7.2, fresh profiles) with the final synth: **PASS**, exit 0,
+  123 PASS lines.
+  - It covers every Godot test, the creative tools, the LAN race rounds, Park LAN in all four roles and
+    `--damage`.
+  - No process had to be killed. The runner's WARNING lines are ObjectDB leak notices at exit, which it does not
+    count as failures.
+- Before it, each with a fresh profile:
+  - `audio_synth_golden_test` and `car_profiles_test` PASS after the digest / fingerprint update;
+  - `engine_audio_test` PASS (V8 burble 0.48, even banks 0.09);
+  - `engine_start_test`, `engine_build_test` and `audio_regression_test` PASS. They ran with an earlier whirr
+    level and passed again inside the full run with the final one.
+- NOT RUN: owner listening, Android, Web, phone CPU / speaker, a LAN round on two devices.
+
+### Listening files ([listen_v6/](listen_v6/), 2 OGG: current, 0.7 s silence, then new)
+- [01_KAIJU_IDLE_current_vs_clean.ogg](listen_v6/01_KAIJU_IDLE_current_vs_clean.ogg): KAIJU idle, 4.5 s each.
+  - The second half is raised 0.42 dB, so both halves measure −20.3 LUFS (K-weighted).
+  - Listen for the steady hiss over the idle: gone in the second half, while the bass and the valve ticks stay.
+- [02_KAIJU_START_current_vs_reworked.ogg](listen_v6/02_KAIJU_START_current_vs_reworked.ogg): KAIJU start with
+  a throttle tap, 2.3 s each, no gain change (crank −0.1 dB).
+  - Listen for the 0.6 s of cranking: tones over a gritty whirr instead of tones alone. The catch is the same.
+  - The idle after it is the new clean idle.
+- Encoded at the highest Vorbis quality. Decoded peaks 0.46 / 0.67, no sample clipped, and the coding error is
+  22–51 dB under the signal in every band.
+- RYU-32 and the other profiles were checked by measurement; no extra listening pack was made.
+
+### Relation to PR #127 (another agent's noise review, on HOLD)
+- It removes the jet at low revs entirely (`g_jet *= 1.0-lw`). That fails the RYU cross-plane gate (0.42 < 0.45),
+  the golden digests and the fingerprint.
+- This part reaches the same hiss reduction above 650 Hz while keeping the low breath, so the gate passes with its
+  threshold unchanged.
+- PR #127 was read, not modified. It would conflict with this change in `render()`.
+
+### NOT RUN / not claimed
+- Listening: subjective acceptance is the owner's.
+- Phone CPU and the phone speaker. The starter adds one filter while starting, and the noise fix adds nothing.
+- The real starter measuring stick is one recording (a carburetted V8 with a direct starter). Every car gets the
+  same tone / whirr balance; a modern four-cylinder with a reduction starter may whine less.
+- No APK, version bump, merge, release or Owner PASS.
 
 ## Part 5 · High revs: measured, one change (13B rotary)
 

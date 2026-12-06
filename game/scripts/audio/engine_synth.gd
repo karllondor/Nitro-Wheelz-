@@ -116,7 +116,7 @@ var low_pipe: float = 2.5
 var low_ring: float = 1.5             # header / tail reflection factor at idle
 var low_uneven: float = 1.25          # random pulse-strength scatter factor at idle
 var low_jet: float = 17.0              # tail-pipe flow noise gain factor at idle
-var low_jet_hz: Vector2 = Vector2(120.0,1900.0)   # tail-pipe flow noise band at idle
+var low_jet_hz: Vector2 = Vector2(120.0,650.0)    # tail-pipe flow noise band at idle (v6: 1900 -> 650 Hz, see render())
 var low_flow: float = 6.0             # flow smoothing: follower time constant / firing interval (v4: the tail-pipe
                                       # flow behind a muffler is nearly steady; its hiss breathes slowly, not per firing)
 var low_rasp: float = 0.3             # turbulent rasp riding on each pulse, factor at idle
@@ -225,7 +225,21 @@ var starter_whine_hz: float = 2400.0    # main whine at cranking speed
 const WHINE_RATIO: Array[float] = [0.464, 0.596, 0.808, 1.0, 1.163, 1.308]
 const WHINE_AMP: Array[float] = [0.62, 0.36, 0.34, 1.0, 0.42, 0.40]
 const WHINE_BW: Array[float] = [45.0, 55.0, 60.0, 38.0, 60.0, 70.0]
+# Starter v4 (owner: "the start sounds like an Atari"). Measured on the same recording, the real whine rides on a
+# broadband whirr (gear mesh, brushes, air): only 19 % of its 0.7-5 kHz energy sits in tonal peaks (10 dB or more
+# over the local floor). Our six v3 tones stood alone: 38 %. Muting them leaves a dull crank (centroid 1.45 kHz vs
+# 2.0 kHz, 20 % of the energy at 1-4.5 kHz vs 81 %), so the tones stay, at 0.76 of v3, on a whirr: noise through a
+# wide band-pass that follows the motor speed like the tones (2.2 kHz, 1.2 kHz wide, cut under 800 Hz), roughened a
+# little by every ring-gear tooth. Tonal share 0.16-0.19 (KAIJU, KITSUNE, E30; real 0.19), crank loudness within
+# 0.2 dB of v3, timing and the catch unchanged.
+const STARTER_WHINE: float = 1.9         # the six tones (v3: 2.5)
+const STARTER_WHIRR: float = 0.8
+const STARTER_WHIRR_HZ: float = 2200.0
+const STARTER_WHIRR_BW: float = 1200.0
+const STARTER_WHIRR_HP: float = 800.0
+const STARTER_GRIT: float = 0.35         # share of the whirr that pulses with the tooth hits
 var _wh := PackedFloat32Array([0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0])
+var _wz := PackedFloat32Array([0.0,0.0,0.0,0.0])   # starter whirr: resonator (2), tooth grit, high-pass
 var _st_ph: float = 0.0
 var _st_hum: float = 0.0
 var _st_click: float = 0.0
@@ -629,6 +643,9 @@ func reset_state() -> void:
     _st_click = 0.0
     _st_click2 = false
     _wh.fill(0.0)
+    # (v6: the starter's housing and whirr filters start silent on every restart as well)
+    _wz.fill(0.0)
+    _st_b.fill(0.0)
     _spd_dev = 0.0
     _fire_dev = 0.0
     _bz1 = 0.0
@@ -1036,6 +1053,11 @@ func render(frames: int) -> PackedVector2Array:
     if voicing:
         # Low revs: the tail-pipe jet is slow and wide, so its turbulence starts low (Strouhal ~0.2 U/D: a
         # few hundred Hz at idle) and keeps the low-mid "breath" going between pulses.
+        # v6 (issue #109, owner: "the samples are too noisy"): with the old 1.9 kHz corner this flow noise was
+        # 55-75 % of the idle's 0.4-5 kHz and the steady hiss over every car. Measured by muting each noise layer
+        # at the same rpm / load: the engine's own pulses barely reach above 400 Hz at idle, so above ~650 Hz
+        # the jet was pure hiss. At 650 Hz the 1-2.5 kHz idle hiss drops 72-89 %, the 150-400 Hz breath stays
+        # (-3 to -6 %), 0-150 Hz is untouched, and from 3,600 rpm up nothing changes (lw = 0).
         jlp_hz = lerpf(2400.0,low_jet_hz.y,lw)
         jhp_hz = lerpf(500.0,low_jet_hz.x,lw)
     var k_jlp: float = 1.0-exp(-TAU*jlp_hz/SAMPLE_RATE)
@@ -1238,6 +1260,17 @@ func render(frames: int) -> PackedVector2Array:
     var wq3: float = wr3*wr3
     var wq4: float = wr4*wr4
     var wq5: float = wr5*wr5
+    var wzr: float = exp(-PI*STARTER_WHIRR_BW/SAMPLE_RATE)
+    var wzf: float = TAU*STARTER_WHIRR_HZ/SAMPLE_RATE
+    var wzg: float = (1.0-wzr*wzr)*sin(wzf)
+    var wzq: float = wzr*wzr
+    var wzc: float = 0.0
+    var za: float = _wz[0]
+    var zb: float = _wz[1]
+    var tg: float = _wz[2]
+    var zh: float = _wz[3]
+    var k_zhp: float = 1.0-exp(-TAU*STARTER_WHIRR_HP/SAMPLE_RATE)
+    var tg_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
     var wc0: float = 0.0
     var wc1: float = 0.0
     var wc2: float = 0.0
@@ -1436,10 +1469,12 @@ func render(frames: int) -> PackedVector2Array:
         m1 = ym
         if voicing:
             # v4: the valve ticks also ring a higher, metallic mode of the head (a tick, not a thud).
+            # v6: at half the v4 level: with the jet hiss gone the 5-11 kHz band of a real idle sits 1-14 dB
+            # (median ~3 dB) under its 2.5-5 kHz band; at 0.8 ours was level with it (a sizzle on every tick).
             var ym2: float = cm2_z*xm+cm2_x*mk1-cm2_y*mk2
             mk2 = mk1
             mk1 = ym2
-            ym += ym2*0.8*lw
+            ym += ym2*0.4*lw
         # Turbulent jet at the pipe exit: band-passed noise that breathes
         # with every exhaust pulse (where a real recording's 1-4 kHz is).
         # Low revs: the flow at the tail pipe never stops between pulses (smoothed pulse envelope).
@@ -1462,9 +1497,10 @@ func render(frames: int) -> PackedVector2Array:
             s += bass*g_bass*amp*engine_gain*eng_g
             s *= lv_out
         if starting:
-            # Starter v3: the motor whine (six wavering tones) carries the sound; the pinion against the ring gear
-            # (tooth hits through two housing resonances), the brushes and the armature hum sit under it. Pitch and
-            # level follow the motor speed: quiet and low while a piston compresses, up again after top dead centre.
+            # Starter v3 / v4: the motor whine (six wavering tones, since v4 over a broadband whirr) carries the
+            # sound; the pinion against the ring gear (tooth hits through two housing resonances), the brushes and
+            # the armature hum sit under it. Pitch and level follow the motor speed: quiet and low while a piston
+            # compresses, up again after top dead centre.
             if (i & 7) == 0:
                 var sf: float = wsp*spd
                 wc0 = 2.0*wr0*cos(wf0*sf)
@@ -1473,6 +1509,7 @@ func render(frames: int) -> PackedVector2Array:
                 wc3 = 2.0*wr3*cos(wf3*sf)
                 wc4 = 2.0*wr4*cos(wf4*sf)
                 wc5 = 2.0*wr5*cos(wf5*sf)
+                wzc = 2.0*wzr*cos(wzf*sf)
             var y0: float = wg0*noise+wc0*wa0-wq0*wb0
             wb0 = wa0
             wa0 = y0
@@ -1496,6 +1533,7 @@ func render(frames: int) -> PackedVector2Array:
             if st_ph >= 1.0:
                 st_ph -= 1.0
                 tooth = 0.65+0.35*noise      # no two teeth hit alike
+                tg = tooth
             st_hum += st_hinc*spd
             if st_hum >= 1.0:
                 st_hum -= 1.0
@@ -1508,7 +1546,14 @@ func render(frames: int) -> PackedVector2Array:
             st_lp += (noise2-st_lp)*0.5
             var u: float = 0.5+0.5*gcr
             var am: float = 0.32+0.68*u*sqrt(u)
-            var whine: float = (y0+y1+y2+y3+y4+y5)*2.5
+            # Starter v4: the whirr under the tones (band-passed noise at the motor speed, a little grit per tooth).
+            var yz: float = wzg*noise2*(1.0-STARTER_GRIT+STARTER_GRIT*tg)+wzc*za-wzq*zb
+            zb = za
+            za = yz
+            tg *= tg_decay
+            zh += (yz-zh)*k_zhp
+            yz -= zh
+            var whine: float = (y0+y1+y2+y3+y4+y5)*STARTER_WHINE+yz*STARTER_WHIRR
             s += (whine+(hy1*0.9+hy2*0.75)*0.3+(noise2-st_lp)*0.03+sin(TAU*st_hum)*0.02)*st_amp*am*engine_gain
             if st_click > 0.0005:
                 # Solenoid / pinion clack: a short burst with a metallic body (~2-3 kHz), not a raw spike.
@@ -1611,6 +1656,7 @@ func render(frames: int) -> PackedVector2Array:
     _st_b = PackedFloat32Array([sb0,sb1,sb2,sb3,0.0])
     if starting:
         _wh = PackedFloat32Array([wa0,wb0,wa1,wb1,wa2,wb2,wa3,wb3,wa4,wb4,wa5,wb5])
+        _wz = PackedFloat32Array([za,zb,tg,zh])
     _spd_dev = spd_dev
     _tick_at = tick_at
     _tick_i = tick_i
