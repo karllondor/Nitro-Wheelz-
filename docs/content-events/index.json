@@ -31,6 +31,83 @@
       "publication_status": "not_started",
       "past_usage_status": "unknown",
       "missing_1080p_master": true
+    },
+    {
+      "story_id": "2026-12-06-pr-116-four-skies",
+      "manifest_revision": "v001",
+      "title": "Cztery pory dnia na Fuji i sterowanie chmurami",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-01/source-62801cefe0470e372406e7dbbbd3893d44c0f6ec/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-01/source-62801cefe0470e372406e7dbbbd3893d44c0f6ec/v001/manifest.json",
+      "asset_count": 146,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "2026-12-06-task-02-replay-studio",
+      "manifest_revision": "v001",
+      "title": "Od ukośnych przycisków do kompaktowego Replay Studio",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-02/53baab7f075316357702c1e2e966c55eea08dd01/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-02/53baab7f075316357702c1e2e966c55eea08dd01/v001/manifest.json",
+      "asset_count": 29,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "2026-12-06-task-03-pr-121-ui",
+      "manifest_revision": "v001",
+      "title": "Wynik nad samochodem, progres na Home i więcej miejsca w edytorze",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-03/bdbf42af453fdc0aeaaf57d1401c7ce01c8b08dd/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-03/bdbf42af453fdc0aeaaf57d1401c7ce01c8b08dd/v001/manifest.json",
+      "asset_count": 21,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "2026-12-06-pr-117-vehicle-lighting",
+      "manifest_revision": "v001",
+      "title": "Nocne światła, po których widać hamowanie",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-04/3fcfebdee91d026b4f6aa282ccd691700e72df4a/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-04/3fcfebdee91d026b4f6aa282ccd691700e72df4a/v001/manifest.json",
+      "asset_count": 23,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "nw-task05-pr115-tatra-terrain3d",
+      "manifest_revision": "v001",
+      "title": "Ten sam zakręt w dwóch wariantach terenu",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-05/e4c3995deb7b95f3d7843f199092fcb4e24099e9/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-05/e4c3995deb7b95f3d7843f199092fcb4e24099e9/v001/manifest.json",
+      "asset_count": 31,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "pr119-crossover-pass",
+      "manifest_revision": "v001",
+      "title": "Grywalne skrzyżowanie na dwóch poziomach i tunel na Crossover Pass",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-06/592fc7cc0d05607cc8c95fffd6b733a97fab07bb/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-06/592fc7cc0d05607cc8c95fffd6b733a97fab07bb/v001/manifest.json",
+      "asset_count": 27,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "nw-pr120-touge",
+      "manifest_revision": "v001",
+      "title": "Czerwone pasy i jeden ciąg szrafowania na japońskim nawrocie",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/task-07/87ccc986d50917671805aad58e70bbff62e7b9d8/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/task-07/87ccc986d50917671805aad58e70bbff62e7b9d8/v001/manifest.json",
+      "asset_count": 28,
+      "publication_status": "draft",
+      "past_usage_status": "unknown"
     }
   ],
   "series": "Dev Log",
