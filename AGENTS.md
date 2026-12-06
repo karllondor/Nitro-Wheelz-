@@ -31,3 +31,25 @@ MODEL | BRANCH/COMMIT | FILES | TESTS (PASS/FAIL/NOT RUN) | DEVICE | EVIDENCE | 
 
 ## Nitro Wheelz shared work + conflict safety (2026-11-21)
 Before every new session on Nitro Wheelz, read [docs/dev/COORDINATION_PROTOCOL.md](docs/dev/COORDINATION_PROTOCOL.md), [docs/dev/WORK_STATE.json](docs/dev/WORK_STATE.json), and [docs/dev/REVIEW_2026-11-21.md](docs/dev/REVIEW_2026-11-21.md). Then inspect ALL open PRs and issues (especially unmerged PR #15 and #16/#18/#19/#20) before editing overlapping files. Claim the issue, work on an isolated branch, provide an issue-specific handoff, and only integrate after reviewed approval. No regression may be declared fixed only because automated headless tests pass. The old HANDOFF.md is a release summary, not a substitute for the per-task ledger.
+
+## Dev Log content handoff — required in every task
+
+The owner's series is **Dev Log**, a daily development diary. Content planning, evidence preservation and delivery are part of every normal issue, update and fix; a separate content trigger is not required for future tasks.
+
+At normal task start/resume and before the final handoff, always read the current published canonical contract (v2.1 or later) and destination configuration, even when this branch already contains older copies:
+
+- https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md
+- https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/drive-config.json
+
+Record the exact canonical commit in `WORKFLOW_REF`. Read through the connector or a separate read-only fetch; do not switch, reset or overwrite a dirty working checkout to obtain instructions. If the current contract cannot be read, report that limitation and the actual revision available.
+
+1. **Before changes:** write `CONTENT_PLAN` in the task handoff: the player-facing goal, intended before/after evidence, source version, and relevant stills, clips or audio. Every task records a plan or a concrete `NO_MEDIA_NEEDED` reason.
+2. **During work:** preserve meaningful before/start, actual attempts/feedback, changed approach and after/evidence before overwriting outputs. Preserve genuine chronology and limitations. Do not invent missing failures, owner approval or device tests. Not every commit needs a capture.
+3. **Quality and storage:** all full content images, renders, video, audio and masters belong in the configured private Google Drive, at the highest genuinely available original quality. Keep uncropped originals; previews and crops are separate derivatives. Do not recompress or downscale a master merely to fit Git. Existing game assets and archived QA evidence remain in place.
+4. **Git handoff:** save a short public-safe `STORY.md` and `manifest.json` in a unique package under `content-lab:docs/content-events/`, following the canonical path/template. Git stores instructions, stories, metadata, the index and permitted small previews; a contact sheet does not replace full individual source images on Drive.
+5. **Transfer:** use local staging, then the authorized Drive connector or uploader. Verify the real destination, returned file IDs and transfer evidence before claiming delivery. Preserve staged originals until confirmed. A working ChatGPT connector does not prove this Claude/Codex environment can upload. When unavailable, report `WAITING_FOR_UPLOADER` with the real package and an accessible transfer route.
+6. **Completion:** include `WORKFLOW_REF`, `CONTENT_PLAN`, `CONTENT_STATUS`, `STORY`, `MANIFEST`, `DRIVE` and `BRAKI` in the existing task/PR handoff. Use verified links/IDs, or explicit pending status and missing material. `READY_FOR_EDIT` requires available verified sources; `NO_MEDIA_NEEDED` requires a concrete reason.
+
+Keep content delivery, code readiness, actual device acceptance and game integration/release independent. The single designated collector updates shared editorial indexes; workers create unique packages rather than concurrently rewriting the index.
+
+The one-time retrospective trigger for the seven existing Task 01–07 implementations is `main:docs/content-lab/BACKFILL_TRIGGER.md`. It is a pilot/backfill instruction, not a new requirement for Karll to ping every future task. These repository instructions govern an agent once its normal session starts; they do not create an always-on observer or wake a dormant process.
