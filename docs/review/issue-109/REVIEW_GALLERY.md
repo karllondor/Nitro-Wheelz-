@@ -7,7 +7,7 @@ Technical report: **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)** · full suite: 
 |---|---|
 | 1 · Wheel Factory 2.0 | DONE (`e90024a`) |
 | 2 · KITSUNE & KAIJU | **QA APK candidate v0.1.67 (code 67)**: audit fixes (HQ garage bodies, glass v3, multiplayer reverse lamps); owner phone test pending |
-| 3 · Engine Synth 2.0 + startup | **Checkpoint ready for owner listening** (branch `feat/a86-engine-synth-v2-audio`, not in the v0.1.67 APK). Part 3: low voice v3 tuned against real recordings, start-up v2 (no rev flare unless the throttle is held), each car its own exhaust colour, sound builds (exhaust / cams / intake); A/B listening files ([status + listening files](03_engine_synth/README.md)) |
+| 3 · Engine Synth 2.0 + startup | **Checkpoint ready for owner listening** (branch `feat/a86-engine-synth-v2-audio`, not in the v0.1.67 APK). Part 4 (latest): starter v3 (the whine of a real starter, measured on the owner's reference start), low voice v4 (muffler boom, pipe body, longer blow-down, cam-synchronous valve ticks); v3 → new listening files ([status + listening files](03_engine_synth/README.md)). Part 3: low voice v3 tuned against real recordings, start-up v2 (no rev flare unless the throttle is held), each car its own exhaust colour, sound builds (exhaust / cams / intake) |
 
 All images are real renders and captures from the committed assets. None are mock-ups.
 Blender = Cycles. Godot = the game's own `CARS.make()` car nodes, `car_lamps.gd` and

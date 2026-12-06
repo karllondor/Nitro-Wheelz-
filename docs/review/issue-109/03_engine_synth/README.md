@@ -6,8 +6,175 @@ Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
 - Part 2 is **done**: the start-up sequence OFF → CRANKING → CATCH → RUNNING. Its sound is replaced by part 3.
 - Part 3 is **done**: owner feedback on part 1 + 2 → low voice v3 tuned against real recordings, start-up v2
   (no rev flare unless the throttle is held), each car its own exhaust colour, sound builds (exhaust / cams /
-  intake). Listening files: [listen_v3/](listen_v3/).
+  intake). Listening files: [listen_v3/](listen_v3/). Its low voice and starter are refined by part 4.
+- Part 4 is **done**: owner feedback on v3 (the start-up sounds the most synthetic; idle and low revs lack bass and
+  the mechanics of a real engine) → starter v3, measured on the owner's own reference start, and low voice v4
+  (longer blow-down, muffler boom, pipe body, cam-synchronous valve ticks). Listening files:
+  [listen_v4/](listen_v4/).
 - The v0.1.67 QA APK keeps the old sound.
+
+## Part 4 · Owner feedback on v3 → starter v3, low voice v4
+
+Owner (2026-12-06, after listening to `listen_v3/`, summarised from Polish; a reference recording attached):
+- it still sounds synthetic, most of all the start-up;
+- idle and low revs are a little better, but the bass and the mechanics of a real engine are missing: it sounds
+  artificial;
+- "listen to how a starter really sounds".
+
+Claude cannot hear. Everything in this part is measured, not listened to.
+
+### The owner's reference (analysis only)
+The owner's MP3 is a real carburetted V8 start: crank, catch, revs, idle (Plymouth Barracuda, Pixabay). It was
+decoded and analysed locally as a measuring stick. It is not committed or shipped, and nothing derived from it plays
+in the game.
+- **The starter is a whine, not a buzz:**
+  - inharmonic tones at 1.12, 1.19, 1.44, 1.58, 1.95, **2.41** (the strongest, 26 dB over the floor), 2.81,
+    3.16 and 4.34 kHz, plus a 43–45 Hz hum;
+  - all of them follow the motor speed: ±8 % with every compression stroke (~9.6 Hz for this V8 at ~145 rpm);
+  - the speed rises quickly over ~30 % of a stroke cycle and falls slowly over ~70 %, and the level dips 8–10 dB
+    at the slowest point;
+  - the low end stays ~15 dB under the whine; the centroid is ~2.0 kHz;
+  - when the engine catches, the whine is gone within ~40 ms and the bass jumps 15–20 dB at once.
+- **The idle:**
+  - a smeared, dominant band at 75–90 Hz;
+  - 91 % of the energy below 150 Hz (the CTS-V V8 of part 3: 96 %);
+  - slow 2–20 Hz envelope movement and a few loud, sparse mechanical ticks.
+
+### What v3 had wrong (measured)
+- **Starter:** a broadband whir of tooth hits (centroid 1.1–1.5 kHz) with no whine at all.
+- **Every band of the idle clicked with every firing:** the firing-locked share of the band envelopes was
+  0.28–0.86 at 400 Hz–6 kHz and 0.55–0.80 at 150–400 Hz. Real idles: 0.00–0.12 above 400 Hz and 0.04–0.22 at
+  150–400 Hz. This is the clearest "synthetic" mark.
+- **V8 bass:** the V8 idles had 48–61 % of their energy below 150 Hz (real 91–96 %).
+- **No distinct ticks:** the high band was a dense, even crackle (kurtosis 3.7–8.0; real 8–73).
+
+### Changes (`engine_synth.gd`, below 3,600 rpm and at start-up only)
+Above 3,600 rpm the sound is still v0.1.66 bit for bit (PINNED_HIGH golden cases).
+- **Starter v3:**
+  - the whine is six narrow, noise-driven resonances at the measured frequency ratios (main tone 2.4 kHz,
+    `start.whine_hz`), each one wavering in level;
+  - their pitch follows the motor speed, which follows the measured compression cycle (quick rise, slow fall:
+    ±8 % for a V8, more for fewer cylinders), and the level dips at the slowest point;
+  - the tooth hits, brush hiss and armature hum stay underneath. While cranking there is no combustion, so the
+    engine's own boom and pipe body barely ring;
+  - when the engine catches, the whine is gone within ~40 ms;
+  - the cranking is 4.0–7.4 dB louder than in v3, all of it from the whine: the old tooth-hit, hiss and hum
+    layers play 6–15 dB quieter under it;
+  - the running engine is now 7.8–12.2 dB over the cranking (v3 13.3–16.8 dB in the same harness; the owner's
+    reference 11.6 dB).
+- **Blow-down pulse:** 30 % of the firing interval with a 2 ms rise (v3: 7 % and 0.6 ms). A real blow-down lasts
+  40–60 crank degrees. The tail-pipe flow noise now breathes slowly (smoothing of 6 firing intervals, v3: 1.5).
+- **Muffler boom (the bass):**
+  - the muffler volume and the tail pipe form a Helmholtz resonator (72 Hz, Q 1.6), driven by the radiated flow;
+  - it rings from one firing into the next: a rumble, not separate thumps;
+  - it fades with revs and load. It is added after the soft saturation, so it does not squeeze the note.
+- **Pipe body:** the pipe between the muffler and the tip resonates at the car's `pipe_hz`. This is the warm
+  150–400 Hz body.
+- **Valvetrain ticks:**
+  - each engine layout gets a fixed, cam-synchronous tick pattern: two valve events per cylinder and cycle at
+    irregular crank angles;
+  - most of them are faint, and two or three are loud (a noisy lifter, an injector);
+  - a second, metallic head mode rings with them;
+  - they scale with the car's mechanical level, so the rotary stays quiet;
+  - v3's dense random tick bed is reduced to a faint floor.
+- **Crank speed:**
+  - each combustion nudges the crank speed by its physical amount, about 0.1–0.3 %: a warm idle delivers
+    25–50 J per firing into a crank and flywheel that hold 450–650 J;
+  - the nudge is smaller at higher revs and under load;
+  - the idle hunts by ±0.2 %, with a closed throttle near idle only;
+  - a ten-times-larger setting matched the real clips' cycle-to-cycle similarity. It also smeared the V8
+    harmonics far beyond the real cross-plane V8: burble ratio 4.8 against 0.58 real, and
+    `engine_audio_test` failed. The physical size was kept.
+- **Level:** the low voice is 1.5 dB quieter at idle, and the trim fades out by 3,600 rpm. This keeps the idle's
+  headroom with the added bass.
+- **Per car** (`engine.low_voice`; new keys `bass`, `bass_hz`, `bass_q`, `body`, `ticks`, `rough`, `hunt`,
+  `kick`):
+  - RYU-32 and KAIJU get less boom (0.4) and pipe body (0.25), because their firing note already sits on the
+    boom. More pipe body would also lift a firing harmonic over the cross-plane burble;
+  - both V8s get louder valve ticks (1.3) over a quieter jet;
+  - KAIJU's level goes from 3.2 to 2.75, which keeps its idle peaks under 0.5;
+  - the E30 gets a little less boom (0.8).
+
+### Result (same render harness and traces as part 3; [analysis/v4_vs_real.json](analysis/v4_vs_real.json))
+- **Starter against the owner's reference:**
+  - centroid 1.83–1.96 kHz (real 2.0 kHz; v3 1.1–1.5 kHz);
+  - share below 250 Hz 6.6–15.1 % (real 11.3 %);
+  - whine prominence 14.8–18.5 dB (real 16.7 dB);
+  - pitch swing 5.3–7.7 % (real 6.0 %);
+  - level swing 8.2–9.0 dB (real 9.5 dB);
+  - the running engine is 7.8–12.2 dB louder than the cranking (real 11.6 dB). `engine_start_test` requires 6–28 dB.
+- **Idle:**
+  - energy below 150 Hz: V8s 81–90 % (v3 48–61 %, real 91–96 %), the I4s, I6 and rotary 76–86 % (v3 38–69 %);
+  - firing-locked share of the band envelopes at 400 Hz–6 kHz: 0.03–0.18 (v3 0.28–0.86, real 0.00–0.12);
+  - high-band kurtosis (distinct ticks): 5.5–16.1 (v3 3.7–8.0, real 8–73). The 13B rotary reads 2.9: it has no
+    valvetrain;
+  - V8 burble (RYU-32): 0.52, against 0.12 with even banks (real warm V8 0.58; v3 0.63).
+- **Idle, known differences:**
+  - the firing-locked share at 150–400 Hz is still 0.33–0.71 (real 0.04–0.22);
+  - the engine cycle still repeats more than in the real clips: 0.67–0.87 (v3 0.50–0.79, real 0.06–0.66). The
+    crank-speed part of that is modelled at its physical size. The rest (combustion-shape scatter, recording
+    conditions) is not.
+- **Loudness against v3 (full band):**
+  - idle −0.5…+1.6 dB (steady 1–6 s window);
+  - idle peaks through the game's audio path 0.36–0.45 (v3 0.30–0.43; the `audio_regression_test` limit is
+    0.5);
+  - under load at 1,200–2,500 rpm −1.7…+3.5 dB. The extremes are the N20 at 1,800 rpm (+3.5 dB) and KAIJU at
+    2,500 rpm (−1.7 dB);
+  - sweeps −1.6…+1.7 dB below the hand-over, unchanged above it, no step at 3,600 rpm;
+  - no clipping: the maximum peak is 0.990 in the 98 renders, as in v3.
+- **Phone speaker, a trade-off for the owner:** through the phone model the V8 idles are 4.1 dB (RYU-32) and
+  6.1 dB (KAIJU) quieter than v3. Their energy moved into the bass, as in the real V8s, and a phone plays almost
+  nothing below 150 Hz. The I4s, the I6 and the rotary are within −2.3…+0.9 dB. If the phone matters more, one
+  value per car (`body`, `jet`) brings the V8s back up.
+
+### CPU (desktop GDScript, best of 7; one 368-frame block = 16.7 ms of audio)
+- Against v3: idle ×1.08–1.28, 2,500 rpm ×1.14–1.19, 5,000 rpm ×1.00–1.06, cranking ×1.36–1.42 (only for the
+  0.6 s of cranking).
+- Against v0.1.66: idle ×1.55–1.79 (1.5–1.8 ms per block), 2,500 rpm ×1.80–1.87, 5,000 rpm ×1.01–1.24.
+- **Phone CPU / underruns: NOT RUN.** Developer → Audio benchmark reports idle and 2,500 rpm on the phone.
+
+### Tests changed, and why
+- **`audio_synth_golden_test`:** the i4 idle, i4 cruise and v8 idle digests changed on purpose. Every
+  PINNED_HIGH case and every case above 3,600 rpm is unchanged.
+- **`car_profiles_test`:** the Lada fingerprint is updated. Synth defaults == `lada_baseline.json` is still
+  proven.
+- No check was loosened. `engine_audio_test`'s cross-plane check failed with the first v4 draft; it led to the
+  physical crank-speed size above. Its floor (0.45) and the even-bank control are unchanged.
+
+### Test results
+- **Full `tools/run_godot_checks.sh`** (Godot 4.7.2, fresh profiles), on this code with the V8 valve ticks at 1.6:
+  - 108 PASS lines: every Godot test, the creative tools and the LAN race rounds;
+  - it stopped at the Park LAN stunt step (`test_net_rounds.py --park`), the intermittent step described in part
+    3: the host waited at `stunt_end` for the guest, which never got there (the harness prints only the host's
+    log);
+  - `test_net_rounds.py --park` run alone four more times, each with fresh profiles: FAIL, then PASS three
+    times. With the suite run, 3 of 5 passed. This part does not touch the net code, the game loop or
+    `drive_audio.gd`;
+  - `--damage`, run alone: PASS (both host roles, collisions on and off).
+- **After the last per-car value** (V8 valve ticks 1.6 → 1.3, car JSON only), each with a fresh profile, all
+  PASS: `audio_synth_golden_test`, `engine_start_test`, `engine_audio_test`, `audio_regression_test`,
+  `engine_build_test`, `car_profiles_test`, `garage_audio_test`, `audio_lifecycle_test`, `main_menu_test`,
+  `a86_drive_test`.
+
+### Listening files ([listen_v4/](listen_v4/), 34 OGG)
+For each engine (kitsune, kaiju, ryu32_v8, lada_13b, lada_n20, e30), each file plays its parts in order,
+separated by short gaps:
+1. `…_1_idle__v3_NEW`: idle, v3 then new (5 s each).
+2. `…_2_low_revs_1200_1800_2500__v3_NEW`: v3 / new pairs at 1,200, 1,800 and 2,500 rpm under load.
+3. `…_3_sweep__v3_NEW`: the gradual full-throttle sweep, v3 then new.
+4. `…_4_startup__v3_NEW_tap_NEW_held`: the v3 start, the new start with a throttle tap, the new start with the
+   throttle held.
+5. `…_5_gears_liftoff_NEW`: gear changes, then a lift-off (control path).
+
+For the builds (kitsune, ryu32_v8): `…_6_builds_idle / 2500rpm__stock_sport_straight_racecam_full`. Each plays
+stock, sport exhaust, straight pipe, race cams, then straight pipe + race cams + ITB. Above 3,600 rpm the builds
+sound as in `listen_v3/`.
+
+### NOT RUN / not claimed
+- **Owner listening (ART_LOCK):** the decision is the owner's. Claude did not hear any of this.
+- **An automatic "sounds like an engine" score:** a pretrained audio classifier (YAMNet) was considered as an
+  extra measuring stick. The environment's safety check refused the run, and it was not worked around.
+- Phone listening, phone CPU / underruns, Web build listening, a LAN round on two devices.
 
 ## Part 3 · Owner feedback → low voice v3, start-up v2, sound builds
 

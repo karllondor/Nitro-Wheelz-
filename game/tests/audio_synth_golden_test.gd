@@ -131,11 +131,16 @@ func _expected() -> Dictionary:
         # recordings: muffler chambers, tail-pipe radiation, flow noise, slow-burn cycles): i4 idle 1797475808 ->
         # 960550718, i4 cruise 322778523 -> 156892668, v8 idle 1952802737 -> 96758984. The high-rpm cases and
         # every PINNED_HIGH case are unchanged.
-        "i4 idle": 960550718,
-        "i4 cruise": 156892668,
+        # Synth 2.0 low voice v4 (owner: the start-up is the most synthetic, idle / low revs lack bass and the
+        # mechanics of a real engine; measured against the owner's reference start and the real idle clips): crank
+        # speed answering each combustion, muffler boom and pipe body, cam-synchronous valve ticks, a longer
+        # blow-down pulse, an output trim for idle headroom: i4 idle 960550718 -> 85551604, i4 cruise 156892668 ->
+        # 1422498511, v8 idle 96758984 -> 1682210954. The high-rpm cases and every PINNED_HIGH case are unchanged.
+        "i4 idle": 85551604,
+        "i4 cruise": 1422498511,
         "i4 full + squeal": 1951997213,
         "i4 full + squeal + scrape": 378491507,
         "v8 full": 1456579553,
-        "v8 idle": 96758984,
+        "v8 idle": 1682210954,
         "i4 turbo full": 255636126,
     }

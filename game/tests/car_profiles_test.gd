@@ -30,7 +30,9 @@ const GOLDEN: Array = [
 # The check still proves the synth defaults == lada_baseline.json's engine block.
 # Synth 2.0 low voice v3 (owner feedback: idle / low revs / start; tuned against real idle recordings) changes it
 # again on purpose: was [-82.6319278030209,332496.145669015,132487].
-const AUDIO_GOLDEN: Array = [286.138839268285,328463.204687678,132487]
+# Synth 2.0 low voice v4 (owner: start-up most synthetic, idle / low revs lack bass and engine mechanics) changes it
+# again on purpose: was [286.138839268285,328463.204687678,132487].
+const AUDIO_GOLDEN: Array = [1659.57558710842,352997.565134388,132487]
 
 func _initialize() -> void:
     call_deferred("_run")
