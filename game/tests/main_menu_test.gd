@@ -3,6 +3,7 @@ extends SceneTree
 ## SETTINGS, track list under DRIVE, tools under DEVELOPER, settings panel
 ## with volumes, no developer tools on the first page.
 const BOOT = preload("res://scenes/boot.tscn")
+const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -57,14 +58,9 @@ func _run() -> void:
         if not (menu.find_child(n,true,false) is Button):
             _fail("Main page is missing "+n)
             return
+    if not _home_header(menu):
+        return
     var developer := menu.find_child("DEVELOPER", true, false) as Button
-    if developer.icon != NitroUiIcons.canonical("terminal") or developer.accessibility_name != "Developer":
-        _fail("The Home Developer shortcut needs its terminal icon and accessible name")
-        return
-    var face := developer.get_theme_stylebox("normal") as NWSlantBox
-    if developer.flat or face == null or not face.draw_face or not developer.is_visible_in_tree() or developer.size.x <= 0.0:
-        _fail("Home needs a visible Developer button face")
-        return
     developer.pressed.emit()
     if menu.page_name != "dev" or menu.go_back() != "back" or menu.page_name != "main":
         _fail("The Home Developer shortcut must open Developer and return to Home")
@@ -173,11 +169,55 @@ func _run() -> void:
     if not report.contains("ROTARY") or not report.contains("V8") or not report.contains("ms per second"):
         _fail("Audio benchmark must report both engines: "+report)
         return
+    NWTokens.simulated_insets = Vector4(60, 48, 74, 48)
+    root.size = Vector2i(360, 800)
+    menu.show_page("main")
+    for i in 6:
+        await process_frame
+    if not _home_header(menu):
+        return
+    var name_label := menu.find_child("Driver name", true, false) as Label
+    var dev := menu.find_child("DEVELOPER", true, false) as Button
+    name_label.text = "W".repeat(24)
+    await process_frame
+    if name_label.get_global_rect().end.x > dev.global_position.x or not name_label.clip_text \
+            or name_label.text_overrun_behavior != TextServer.OVERRUN_TRIM_ELLIPSIS:
+        _fail("A long player name must fit the Home header without displacing Developer")
+        return
     menu.queue_free()
     await process_frame
     print("PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section")
     print("NOT RUN: thumb reach and readability on the owner's phone")
     quit(0)
+
+func _home_header(menu: Control) -> bool:
+    var profile := menu.find_child("PROFILE", true, false) as Button
+    var face := profile.get_theme_stylebox("normal") as StyleBoxFlat
+    var picture := profile.get_node("Avatar") as Control
+    if face == null or face.corner_radius_top_left < floori(profile.size.x * 0.5) \
+            or not is_equal_approx(profile.size.x, profile.size.y) or not picture.material is ShaderMaterial:
+        _fail("The Home avatar and its face must stay circular")
+        return false
+    var name_label := menu.find_child("Driver name", true, false) as Label
+    var stars := menu.find_child("Total stars", true, false) as Label
+    if name_label == null or stars == null or not name_label.is_visible_in_tree() or not stars.is_visible_in_tree() \
+            or name_label.text != DATA.driver_name().to_upper() or stars.text != "%d STARS" % DATA.total_stars() \
+            or name_label.global_position.x < profile.get_global_rect().end.x:
+        _fail("Home must show the saved driver name and earned stars beside the avatar")
+        return false
+    var dev := menu.find_child("DEVELOPER", true, false) as Button
+    var dev_face := dev.get_theme_stylebox("normal") as StyleBoxFlat
+    if dev_face == null or not dev.icon is DPITexture or dev.icon != NWUI.HOME_DEVELOPER_ICON \
+            or dev.accessibility_name != "Developer":
+        _fail("Home Developer needs a visible face, vector code icon and accessible name")
+        return false
+    var side := dev.size.x + dev_face.expand_margin_left + dev_face.expand_margin_right
+    if not is_equal_approx(dev.size.x, dev.size.y) or not is_equal_approx(dev.size.x, profile.size.x) \
+            or side > dev.size.x * 0.80 or dev_face.corner_radius_top_left <= 0 \
+            or dev_face.corner_radius_top_left >= side * 0.33:
+        _fail("Developer must paint a small rounded square within its full pointer target")
+        return false
+    return true
 
 ## Position of a node in the depth-first order of the menu tree.
 func _pos(menu: Node, node: Node) -> int:
