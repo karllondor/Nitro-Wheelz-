@@ -1,4 +1,8 @@
-# v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
+# v0.1.68 audio join review · start-up and replay verification
+
+The separate audio-preflight draft joins current Engine Synth v3 with #124 and fixes reproduced reverse torque while ignition is OFF and lost held-throttle start-up audio. The replay witness schedule now follows the delayed run clock without changing tolerances. [Current work inventory, exact parents, validation and remaining owner gates](docs/dev/handoffs/issue-113-20261206-audio-preflight.md). QA/main delivery and sound acceptance remain pending.
+
+# v0.1.68 preparation baseline · cinematic, A86 and qualified laboratories
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
 

@@ -63,6 +63,7 @@
     "status": "PROPOSED handling, not owner-approved."
   },
   "engine": {
+    "low_voice": {"level": 3.2, "jet": 34, "muffle_size": 1.2, "pipe": 3.5, "ring": 1.2, "_why": "Synth 2.0 low voice: a big V8 muffler (larger chambers, lower colour); stronger pipe / tail ring keep the cross-plane burble (between-firing harmonics measured against a real warm cross-plane V8 idle)"},
     "layout": "1UZ-FE TURBO V8",
     "cylinders": 8,
     "firing_order": [

@@ -93,6 +93,116 @@ var misfire: float = 0.10              # overrun lean-misfire probability
 var mech_level: float = 1.0            # valvetrain / timing-chain noise
 var mech_hz: float = 2900.0
 var room: float = 0.20                 # early-reflection level
+# Synth 2.0 low-rpm voice (issue #109, owner: idle and low revs sound "flapping", not like an engine).
+# Measured against real idle recordings (Subaru BRZ, Mazda3, Civic Type R, RX-7; reference analysis only):
+# - real idle has a broad plateau from ~80 Hz to ~1.5 kHz and still real energy at 2-5 kHz (centroid 360-450 Hz);
+#   the firing fundamental itself is weak (a tail pipe radiates the CHANGE of its flow);
+# - every combustion differs (per-firing energy CV 0.1-0.3);
+# - between pulses the sound never stops (envelope p10/p90 ~0.5, stock muffler);
+# - the old voice put the fundamental on top and almost nothing above 1 kHz.
+# Below low_voice_end_rpm this voice takes over (weight 1 at idle, 0 at low_voice_end_rpm):
+# - sharp blow-down pulses (valve opening);
+# - a muffler made of 4 diffusing chambers (feedback delay network), not fixed narrow resonances;
+# - tail-pipe radiation (derivative of the flow up to the pipe-tip corner);
+# - continuous turbulent flow noise up to ~5.5 kHz;
+# - larger cycle-to-cycle scatter, occasional weak combustions (cam "lope").
+# From low_voice_end_rpm up the sound is exactly the v0.1.66 synth.
+var low_voice_end_rpm: float = 3600.0
+var low_pulse: float = 0.07         # blow-down decay as a fraction of the firing interval
+var low_attack_s: float = 0.0006    # valve-opening rise (s)
+var low_boom: float = 0.25            # (old chain at idle, kept for the cross-fade region)
+var low_pipe: float = 2.5
+var low_ring: float = 1.5             # header / tail reflection factor at idle
+var low_uneven: float = 1.25          # random pulse-strength scatter factor at idle
+var low_jet: float = 17.0              # tail-pipe flow noise gain factor at idle
+var low_jet_hz: Vector2 = Vector2(120.0,1900.0)   # tail-pipe flow noise band at idle
+var low_flow: float = 1.5             # flow smoothing: follower time constant / firing interval
+var low_rasp: float = 0.3             # turbulent rasp riding on each pulse, factor at idle
+var low_level: float = 1.6            # level of the low voice against the old chain
+var muffle: float = 0.9              # share of the sound that goes through the muffler chambers (stock ~0.6, sport ~0.35, straight pipe ~0.1)
+var muffle_t60_ms: float = 62.0       # how long the muffler chambers ring
+var muffle_size: float = 1.0          # chamber size (x the base lengths): each car's own muffler colour
+var muffle_damp_hz: float = 900.0    # chamber wall / packing absorption (highs die first)
+var radiate: float = 0.95             # tail-pipe radiation (0 = flow, 1 = pure derivative)
+var radiate_hz: float = 800.0         # corner at idle: above it the radiation is flat again (tip size, muffler losses)
+var radiate_load_hz: float = 300.0    # corner under load (the pulses are already bright; real low-rev pulls sit at 400-800 Hz)
+var lope: float = 0.04                # chance of a weak combustion per firing at idle (cams with overlap: 0.1-0.25)
+var crackle: float = 1.0              # overrun crackle factor (exhaust builds: a freer exhaust pops more)
+var build: Dictionary = {}            # installed sound-relevant parts (see BUILD_PARTS); empty = the car as approved
+var _build_base: Dictionary = {}      # the car's own values the installed parts replaced (restored by apply_profile)
+
+## Synth 2.0: what installed parts do to the sound, as factors on the car's own values ("x") or replacements
+## ("="). Physically: a sport (straight-through) muffler has less chamber volume and absorption, so more of the
+## raw pulse and the flow noise gets out, louder and raspier, with more crackle; a straight pipe (no muffler, no
+## cat) has almost none; cams with more overlap idle higher with uneven, slow-burning cycles (the lumpy "lope");
+## an open pod filter / individual throttle bodies let the induction roar through. "stock" = no change.
+const BUILD_PARTS: Dictionary = {
+    "exhaust": {
+        "stock": {},
+        "sport": {"muffle": 0.6, "muffle_t60_ms": 0.7, "muffle_damp_hz": 1.5, "low_level": 1.5, "low_jet": 1.4,
+            "jet": 1.25, "master": 1.15, "low_rasp": 1.5, "crackle": 1.8, "low_pipe": 1.3},
+        "straight": {"muffle": 0.25, "muffle_t60_ms": 0.45, "muffle_damp_hz": 2.5, "low_level": 2.2, "low_jet": 2.0,
+            "jet": 1.6, "master": 1.3, "low_rasp": 2.2, "crackle": 2.8, "misfire": 1.5, "low_pipe": 1.5},
+    },
+    "cam": {
+        "stock": {},
+        "fast": {"=lope": 0.14, "uneven_idle": 1.5, "jitter_idle": 1.4, "wander": 1.3, "+idle_rpm": 100.0},
+        "race": {"=lope": 0.3, "uneven_idle": 2.3, "jitter_idle": 1.8, "wander": 1.8, "misfire": 1.4, "+idle_rpm": 250.0},
+    },
+    "intake": {
+        "airbox": {},
+        "pod": {"intake_gain": 1.6},
+        "itb": {"intake_gain": 2.3, "intake_hz": 1.2},
+    },
+}
+var low_mech: float = 2.4             # valvetrain / injector ticking at idle (heard at idle, masked later)
+var _lw: float = 0.0
+# Engine start-up (issue #109): the phase comes from NitroEngineStart (race.gd). RUNNING is the default, so a
+# synth that is never told otherwise (garage, tests, benchmark) sounds exactly as before.
+const PH_OFF: int = 0
+const PH_CRANK: int = 1
+const PH_CATCH: int = 2
+const PH_RUN: int = 3
+var start_phase: int = PH_RUN
+var start_t: float = 1.0                # progress 0..1 of CRANKING / CATCH
+# Measured on real starts (Opel Corsa, Subaru BRZ, Civic Type R; reference analysis only): the starter is a
+# broadband, gritty whir (pinion / ring-gear teeth, brushes) whose speed and strain swing with every
+# compression stroke (envelope rhythm ~5-8 Hz, deep), 8-15 dB under the running engine; the first combustions
+# are distinct broadband pops; a warm engine then settles at idle (owner: no rev flare unless the throttle is held).
+var crank_rpm: float = 200.0            # starter cranking speed
+var ring_teeth: float = 120.0           # flywheel ring gear: tooth-mesh rate = crank turns/s x teeth
+var starter_hz: float = 52.0            # armature hum at crank_rpm
+var start_flare: float = 1.0            # catch target (x idle) with the throttle released: 1 = no flare
+var comp_depth: float = 0.38            # crank speed dip on every compression stroke
+var starter_level: float = 1.0
+var _st_ph: float = 0.0
+var _st_hum: float = 0.0
+var _st_click: float = 0.0
+var _st_click2: bool = false
+var _st_lp: float = 0.0
+var _st_b: PackedFloat32Array = PackedFloat32Array([0.0,0.0,0.0,0.0,0.0])
+var _flare_rpm: float = 0.0
+var _start_gas: float = 0.0
+var _flow: float = 0.0
+# Muffler chambers: 4 delay lines run at half the sample rate (their sound is absorbed above ~1 kHz anyway); half
+# the cost of the chamber network, which matters for phones and the single-threaded web build.
+var _fd0 := PackedFloat32Array()
+var _fd1 := PackedFloat32Array()
+var _fd2 := PackedFloat32Array()
+var _fd3 := PackedFloat32Array()
+var _fdw: int = 0
+var _fd_ph: int = 0               # 0 / 1: which of the two samples of a chamber step comes next
+var _fd_x: float = 0.0            # input summed over the current step
+var _fd_y0: float = 0.0           # the last two chamber outputs (linear interpolation back to the full rate)
+var _fd_y1: float = 0.0
+var _fl := PackedFloat32Array([0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0])   # chamber absorption: low-pass + DC-leak states
+var _rad_x: float = 0.0           # radiation: previous flow sample, smoothed derivative
+var _rad_y: float = 0.0
+var _air: float = 0.0             # air / distance absorption of the low voice (one-pole)
+var _lv_on: bool = false          # the low voice ran in the previous block (else its state is stale)
+var _t_last: float = 0.0          # last tail-pipe sample of the previous block (primes the radiation)
+const FDN_LEN: Array[int] = [29,41,59,83]   # 1.3 / 1.9 / 2.7 / 3.8 ms chambers at muffle_size 1
+var _fdn_len: PackedInt32Array = PackedInt32Array([15,21,30,42])   # in half-rate steps
 # Turbo layer (v0.1.38, white Lada N20B20): compressor whistle that rises with boost and a
 # short flutter / blow-off when the throttle closes. turbo_level 0 (every other engine) =
 # the layer does not run and the sound is bit-identical to before.
@@ -198,9 +308,19 @@ func _init() -> void:
     _hb1.resize(PIPE_BUF)
     _tb.resize(PIPE_BUF)
     _rb.resize(ROOM_BUF)
+    for b in [_fd0,_fd1,_fd2,_fd3]:
+        b.resize(64)
     _compute_coefs()
 
 func _compute_coefs() -> void:
+    # Muffler chamber lengths for this car, in half-rate steps (distinct, within the 64-step lines).
+    var prev: int = 0
+    for i in range(4):
+        var n: int = clampi(int(round(float(FDN_LEN[i])*clampf(muffle_size,0.4,1.5)*0.5)),4,63)
+        if n <= prev:
+            n = mini(prev+1,63)
+        _fdn_len[i] = n
+        prev = n
     for key in ["boom","pipe","rasp","intake"]:
         var f: Vector2 = {"boom":f_boom,"pipe":f_pipe,"rasp":f_rasp,"intake":f_intake}[key]
         _coef[key] = _reso(f.x,f.y)
@@ -229,6 +349,7 @@ static func gear_for(speed_kmh: float) -> int:
 
 ## Engine profile from a car profile's "engine" block (see game/cars/*.json).
 func apply_profile(engine: Dictionary) -> void:
+    _restore_build()
     layout = str(engine.get("layout",layout))
     cylinders = int(engine.get("cylinders",cylinders))
     idle_rpm = float(engine.get("idle_rpm",idle_rpm))
@@ -258,6 +379,22 @@ func apply_profile(engine: Dictionary) -> void:
             ["wander","wander"],["misfire","misfire"],["jet","jet"],["mech","mech_level"],["mech_hz","mech_hz"],["room","room"]]:
         if engine.has(key[0]):
             set(key[1],float(engine[key[0]]))
+    var lv: Dictionary = engine.get("low_voice",{})
+    for key in ["low_voice_end_rpm","low_pulse","low_attack_s","low_boom","low_pipe","low_ring","low_uneven",
+            "low_jet","low_flow","low_level","low_mech","low_rasp"]:
+        var short: String = key.trim_prefix("low_") if key != "low_voice_end_rpm" else "end_rpm"
+        if lv.has(short):
+            set(key,float(lv[short]))
+    for key in ["muffle","muffle_t60_ms","muffle_damp_hz","muffle_size","radiate","radiate_hz","radiate_load_hz","lope"]:
+        if lv.has(key):
+            set(key,float(lv[key]))
+    if lv.has("jet_hz") and lv["jet_hz"] is Array and lv["jet_hz"].size() == 2:
+        low_jet_hz = Vector2(float(lv["jet_hz"][0]),float(lv["jet_hz"][1]))
+    var st: Dictionary = engine.get("start",{})
+    for pair in [["crank_rpm","crank_rpm"],["starter_hz","starter_hz"],["ring_teeth","ring_teeth"],
+            ["flare","start_flare"],["compression_dip","comp_depth"],["starter_level","starter_level"]]:
+        if st.has(pair[0]):
+            set(pair[1],float(st[pair[0]]))
     if engine.has("loudness"):
         master = 0.55*float(engine["loudness"])
     var turbo: Dictionary = engine.get("turbo",{})
@@ -267,6 +404,9 @@ func apply_profile(engine: Dictionary) -> void:
         turbo_hz = Vector2(float(hz[0]),float(hz[1]))
         turbo_spool_s = float(turbo.get("spool_seconds",turbo_spool_s))
         turbo_flutter = float(turbo.get("flutter",turbo_flutter))
+    var b: Variant = engine.get("build",{})
+    build = b.duplicate() if b is Dictionary else {}
+    _apply_build()
     # Firing pattern arrays must match the cylinder count.
     while cyl_gain.size() < cylinders:
         cyl_gain.append(1.0)
@@ -282,15 +422,47 @@ func apply_profile(engine: Dictionary) -> void:
     _jit_prev = 0.0
     _next_fire = cyl_timing[0]/float(cylinders)
 
+## Installed parts (BUILD_PARTS) on top of the car's own profile values. Unknown parts / names are ignored.
+## The values they replace are remembered: applying a profile again (a garage re-using this synth) starts from the
+## car's own values, so parts never compound and never stay on a profile without them.
+func _apply_build() -> void:
+    for part in build.keys():
+        var choices: Dictionary = BUILD_PARTS.get(str(part),{})
+        var mods: Dictionary = choices.get(str(build[part]),{})
+        for key in mods.keys():
+            var k: String = str(key)
+            var v: float = float(mods[key])
+            var prop: String = k.trim_prefix("=").trim_prefix("+")
+            if not _build_base.has(prop):
+                _build_base[prop] = f_intake.x if prop == "intake_hz" else float(get(prop))
+            if k.begins_with("="):
+                set(prop,v)
+            elif k.begins_with("+"):
+                set(prop,float(get(prop))+v)
+            elif prop == "intake_hz":
+                f_intake = Vector2(f_intake.x*v,f_intake.y)
+            else:
+                set(prop,float(get(prop))*v)
+
+func _restore_build() -> void:
+    for prop in _build_base.keys():
+        if prop == "intake_hz":
+            f_intake = Vector2(float(_build_base[prop]),f_intake.y)
+        else:
+            set(prop,_build_base[prop])
+    _build_base.clear()
+
 ## Developer benchmark: CPU milliseconds needed to render one second of
-## audio for an engine profile (full load, mid revs, tyre squeal on). Shown
-## under DEVELOPER > AUDIO BENCHMARK so it can be read on Android and Web.
-static func benchmark(engine: Dictionary, seconds: float = 2.0) -> float:
+## audio for an engine profile (default: full load, mid revs, tyre squeal on). Shown
+## under DEVELOPER > AUDIO BENCHMARK so it can be read on Android and Web. rpm <= 0 = the car's idle (Synth 2.0:
+## the low voice costs most at idle and in the 1,500-3,600 rpm hand-over).
+static func benchmark(engine: Dictionary, seconds: float = 2.0, at_rpm: float = 4500.0, at_load: float = 1.0) -> float:
     var s = load("res://scripts/audio/engine_synth.gd").new()
     s.apply_profile(engine)
-    s.rpm = 4500.0
-    s.load = 1.0
-    s.squeal = 0.5
+    s.rpm = at_rpm if at_rpm > 0.0 else s.idle_rpm
+    s.target_rpm = s.rpm
+    s.load = at_load
+    s.squeal = 0.5 if at_load > 0.5 else 0.0
     var frames: int = int(SAMPLE_RATE*seconds)
     var t0: int = Time.get_ticks_usec()
     var done: int = 0
@@ -377,8 +549,83 @@ func reset_state() -> void:
     shifts = 0
     limiter_hits = 0
     misfires = 0
+    _st_click = 0.0
+    _st_click2 = false
+    _lv_on = false
+    _flow = 0.0
+    # A restart begins from a quiet engine: nothing of the last run may ring on in the pipes, the resonators, the
+    # flow noise or the DC blocker (its memory of a full-load pulse train came out as a thump on restart).
+    _hb0.fill(0.0)
+    _hb1.fill(0.0)
+    _tb.fill(0.0)
+    _rb.fill(0.0)
+    _hl0 = 0.0
+    _hl1 = 0.0
+    _tl = 0.0
+    _rl = 0.0
+    _body = 0.0
+    _b1 = 0.0
+    _b2 = 0.0
+    _p1 = 0.0
+    _p2 = 0.0
+    _r1 = 0.0
+    _r2 = 0.0
+    _i1 = 0.0
+    _i2 = 0.0
+    _m1 = 0.0
+    _m2 = 0.0
+    _jh = 0.0
+    _jh2 = 0.0
+    _jl = 0.0
+    _dc_x = 0.0
+    _dc_y = 0.0
+    _t_last = 0.0
+
+## Start-up phase from the race (NitroEngineStart): OFF / CRANKING / CATCH / RUNNING and its progress 0..1.
+func set_engine_phase(phase: int, t: float) -> void:
+    if phase == PH_CRANK and start_phase != PH_CRANK:
+        _st_click = 1.0          # starter solenoid
+        _st_click2 = true        # pinion engages a moment later
+        rpm = crank_rpm*0.5
+        _cycle = 0.0
+        _next_fire = cyl_timing[0]/float(cylinders)
+        _slot = 0
+    if phase == PH_CATCH and start_phase != PH_CATCH:
+        _flare_rpm = rpm
+    start_phase = clampi(phase,PH_OFF,PH_RUN)
+    start_t = clampf(t,0.0,1.0)
+
+## Revs and load while the engine is not RUNNING (tyres and scrape keep working).
+func _start_state(speed_kmh: float, gas: float, slip: float, dt: float) -> void:
+    _start_gas = clampf(gas,0.0,1.0)
+    match start_phase:
+        PH_OFF:
+            rpm = 0.0
+            load = 0.0
+        PH_CRANK:
+            # The starter spins the engine up to its cranking speed in the first ~100 ms.
+            rpm = lerpf(rpm,crank_rpm*lerpf(0.9,1.05,start_t),1.0-exp(-25.0*dt))
+            load = 0.0
+        PH_CATCH:
+            # It catches: the revs climb from cranking speed to idle and settle (a warm engine, no flare). With the
+            # throttle held the engine goes straight on to the revs the throttle asks for.
+            var target: float = idle_rpm*start_flare
+            if _start_gas > 0.05:
+                target = clampf(idle_rpm+_start_gas*2200.0,idle_rpm,limit_rpm)
+            var k: float = 1.0-pow(1.0-start_t,3.0)
+            rpm = lerpf(_flare_rpm,target,k)
+            load = maxf(0.25*(1.0-start_t),_start_gas)
+    target_rpm = rpm
+    boost = 0.0
+    afterfire = 0.0
+    _prev_gas = 0.0
+    var squeal_target: float = clampf(slip,0.0,1.0)*clampf(speed_kmh/60.0,0.0,1.0)
+    squeal = lerpf(squeal,squeal_target,1.0-exp(-8.0*dt))
 
 func set_state(speed_kmh: float, gas: float, slip: float, dt: float) -> void:
+    if start_phase != PH_RUN:
+        _start_state(speed_kmh,gas,slip,dt)
+        return
     target_rpm = _drive_rpm(speed_kmh,gas,slip)
     _cut_timer = maxf(0.0,_cut_timer-dt)
     if _cut_timer > 0.0:
@@ -433,18 +680,37 @@ func firing_hz() -> float:
 func _fire() -> float:
     var k: int = _slot
     var rev_t: float = clampf((rpm-idle_rpm)/2500.0,0.0,1.0)
-    var uneven: float = lerpf(uneven_idle,uneven_high,rev_t)
+    var uneven: float = lerpf(uneven_idle,uneven_high,rev_t)*lerpf(1.0,low_uneven,_lw)
     var strength: float = cyl_gain[k]*(1.0+_rng.randf_range(-uneven,uneven))
     strength *= lerpf(0.42,1.0,load)
-    if _cut_timer > 0.0:
+    if start_phase != PH_RUN:
+        if start_phase == PH_CRANK:
+            # Cranking: no combustion yet, only the air each cylinder pushes out; in the last third the first
+            # cylinders fire now and then: distinct pops.
+            # A first combustion is about one idle firing (real starts: the first pops sit at or under the level
+            # of the running engine), it only stands out against the quiet cranking.
+            var one_idle_firing: float = strength
+            strength = cyl_gain[k]*0.09
+            # (about as many first pops per second whatever the cylinder count)
+            if _rng.randf() < clampf((start_t-0.62)/0.38,0.0,1.0)*0.45*4.0/float(maxi(cylinders,4)):
+                strength = one_idle_firing*_rng.randf_range(0.8,1.2)
+                _pop = maxf(_pop,_rng.randf_range(0.06,0.14))
+        elif _rng.randf() < 0.3*(1.0-start_t):
+            strength *= 0.2      # still catching: an occasional cylinder misses
+        else:
+            strength *= 1.0+0.35*(1.0-start_t)   # the first full combustions are a little strong (rich start mixture)
+    elif _cut_timer > 0.0:
         strength *= 0.08
         if rpm > 5000.0 and _rng.randf() < 0.35:
             _pop = maxf(_pop,_rng.randf_range(0.4,0.8))
     elif afterfire > 0.0 and load < 0.25:
-        var p: float = 0.30*afterfire*clampf((rpm-2200.0)/3000.0,0.0,1.0)
+        var p: float = 0.30*afterfire*clampf((rpm-2200.0)/3000.0,0.0,1.0)*crackle
         if _rng.randf() < p:
             _pop = maxf(_pop,_rng.randf_range(0.5,1.0))
             strength += 0.9
+    elif _lw > 0.0 and _rng.randf() < lope*_lw*(1.0-0.6*load):
+        # Low revs: now and then a combustion burns slowly (residual gas, cam overlap): a weak, late cycle.
+        strength *= _rng.randf_range(0.35,0.7)
     elif load < 0.3 and rpm > 1800.0 and _rng.randf() < misfire*(1.0-load/0.3):
         # Closed throttle, high vacuum: a lean cylinder barely burns.
         strength *= _rng.randf_range(0.10,0.35)
@@ -472,24 +738,141 @@ func render(frames: int) -> PackedVector2Array:
         _wander_t = _rng.randf_range(0.08,0.30)
     _wander += (_wander_target-_wander)*minf(1.0,span/0.15)
     var cyc_inc: float = rpm*(1.0+_wander*wander*lerpf(1.0,0.25,rev_t))/120.0/SAMPLE_RATE
+    var lw_pre: float = 1.0-smoothstep(idle_rpm+300.0,maxf(low_voice_end_rpm,idle_rpm+400.0),rpm)
     # Sharper pulses and more rasp under load; softer, hollow on overrun.
     var tau: float = lerpf(0.0019,0.0010,load)
+    var att: float = lerpf(0.00010,0.00004,load)
+    _lw = 1.0-smoothstep(idle_rpm+300.0,maxf(low_voice_end_rpm,idle_rpm+400.0),rpm)
+    var lw: float = _lw
+    var voicing: bool = lw > 0.0
+    if voicing:
+        # Blow-down pulse at low revs: the valve opening gives a steep rise, the cylinder empties within a
+        # fraction of the firing interval (lw squared: by ~3000 rpm the v0.1.66 pulse is back).
+        # Below idle (cranking, the first combustions) the cylinder still empties in about the idle time: the
+        # blow-down is set by the pressure and the valve area, not by the slow crank.
+        var idle_fire_hz: float = idle_rpm/120.0*float(cylinders)
+        tau = lerpf(tau,low_pulse/maxf(firing_hz(),maxf(idle_fire_hz,1.0)),lw*lw)
+        att = lerpf(att,low_attack_s,lw*lw)
     var env_decay: float = exp(-1.0/(tau*SAMPLE_RATE))
-    var k_att: float = 1.0-exp(-1.0/(lerpf(0.00010,0.00004,load)*SAMPLE_RATE))
+    var k_att: float = 1.0-exp(-1.0/(att*SAMPLE_RATE))
     var pop_decay: float = exp(-1.0/(0.009*SAMPLE_RATE))
     var mech_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
     var rasp: float = lerpf(0.12,0.55,load)
+    if lw_pre > 0.0:
+        # Low voice: the pulse itself stays smooth; the hiss comes from the continuous tail-pipe flow instead
+        # (real low-rev high band is steady noise, not a burst per firing).
+        rasp *= lerpf(1.0,low_rasp,lw_pre)
     var body_k: float = lerpf(0.10,0.22,load)
     var rev: float = clampf(rpm/limit_rpm,0.0,1.0)
     var g_body: float = 0.55
     var g_boom: float = lerpf(1.0,0.55,rev)*boom_gain
     var g_pipe: float = lerpf(0.55,0.95,load)
+    if voicing:
+        g_boom *= lerpf(1.0,low_boom,lw)
+        g_pipe *= lerpf(1.0,low_pipe,lw)
+    var flow: float = _flow
+    var k_flow: float = 1.0
+    if voicing:
+        k_flow = 1.0-exp(-1.0/(low_flow/maxf(firing_hz(),1.0)*SAMPLE_RATE))
+    # Low voice: muffler chambers (FDN), tail-pipe radiation.
+    var fd0: PackedFloat32Array = _fd0
+    var fd1: PackedFloat32Array = _fd1
+    var fd2: PackedFloat32Array = _fd2
+    var fd3: PackedFloat32Array = _fd3
+    _fd0 = PackedFloat32Array()
+    _fd1 = PackedFloat32Array()
+    _fd2 = PackedFloat32Array()
+    _fd3 = PackedFloat32Array()
+    var fdw: int = _fdw
+    var fd_ph: int = _fd_ph
+    var fd_x: float = _fd_x
+    var fd_y0: float = _fd_y0
+    var fd_y1: float = _fd_y1
+    var fl0: float = _fl[0]
+    var fl1: float = _fl[1]
+    var fl2: float = _fl[2]
+    var fl3: float = _fl[3]
+    var fh0: float = _fl[4]
+    var fh1: float = _fl[5]
+    var fh2: float = _fl[6]
+    var fh3: float = _fl[7]
+    var k_fhp: float = 1.0-exp(-TAU*110.0/(SAMPLE_RATE*0.5))
+    var rad_x: float = _rad_x
+    var rad_y: float = _rad_y
+    var muf: float = muffle
+    var k_fdn: float = 1.0-exp(-TAU*muffle_damp_hz/(SAMPLE_RATE*0.5))
+    var t60: float = maxf(muffle_t60_ms,1.0)*0.001*SAMPLE_RATE*0.5
+    var n0: int = _fdn_len[0]
+    var n1: int = _fdn_len[1]
+    var n2: int = _fdn_len[2]
+    var n3: int = _fdn_len[3]
+    var g_f0: float = 0.5*pow(10.0,-3.0*float(n0)/t60)
+    var g_f1: float = 0.5*pow(10.0,-3.0*float(n1)/t60)
+    var g_f2: float = 0.5*pow(10.0,-3.0*float(n2)/t60)
+    var g_f3: float = 0.5*pow(10.0,-3.0*float(n3)/t60)
+    var g_lv: float = low_level*9.0
+    # The unmuffled share (the crack of each pulse) belongs to idle and light revs; toward the hand-over the voice
+    # is all chamber sound, so it meets the v0.1.66 timbre smoothly.
+    var dry_w: float = (1.0-muf)*lw
+    # Deep idle (lw = 1): the low voice replaces the v0.1.66 exhaust body completely, so its resonators are not
+    # run at all (they resume as the revs rise; their weight then starts from zero, so no step is heard).
+    var lv_only: bool = lw >= 1.0
+    var g_dry: float = dry_w*g_lv
+    var g_wet: float = (1.0-dry_w)*g_lv*0.5   # x 1/2: the chamber outputs are unscaled Hadamard sums
+    var rad_k: float = SAMPLE_RATE/(TAU*400.0)
+    var k_rad: float = 1.0-exp(-TAU*lerpf(radiate_hz,radiate_load_hz,load)/SAMPLE_RATE)
+    var rad_w: float = radiate*lw*lw   # fades out faster than the voice: toward 3600 rpm the timbre meets the v0.1.66 voice
+    var air: float = _air
+    # Entering the low voice (from high revs or after a reset): start the chambers and the radiation from rest,
+    # otherwise stale chamber contents / an old derivative sample would come out as a burst or a click.
+    var lv_prime: bool = voicing and not _lv_on
+    _lv_on = voicing
+    if lv_prime:
+        fd0.fill(0.0)
+        fd1.fill(0.0)
+        fd2.fill(0.0)
+        fd3.fill(0.0)
+        fd_ph = 0
+        fd_x = 0.0
+        fd_y0 = 0.0
+        fd_y1 = 0.0
+        flow = _a0+_a1
+        fl0 = 0.0
+        fl1 = 0.0
+        fl2 = 0.0
+        fl3 = 0.0
+        fh0 = 0.0
+        fh1 = 0.0
+        fh2 = 0.0
+        fh3 = 0.0
+        rad_y = 0.0
+        rad_x = _t_last
+        air = _t_last
+    var k_air: float = 1.0-exp(-TAU*3800.0/SAMPLE_RATE)
     var g_rasp: float = lerpf(0.12,0.60,load)*lerpf(0.6,1.4,rev)
     var g_intake: float = lerpf(0.0,0.75,load)*rev*intake_gain
     var g_mech: float = MECH_GAIN*lerpf(1.0,0.55,load)*lerpf(0.8,1.6,rev)
+    # Valvetrain at low revs: a real head has 8-32 valves, so between firings it ticks continuously (lifters,
+    # rockers, injectors), not once per firing. tick_th: chance per sample of an extra tick (noise2 is uniform).
+    var tick_th: float = 2.0
+    var tick_amp: float = 0.0
+    if voicing:
+        g_mech *= lerpf(1.0,low_mech,lw)
+        tick_th = 1.0-2.0*minf(0.25,6.0*firing_hz()/SAMPLE_RATE)
+        tick_amp = 0.22*mech_level*lw
     var g_jet: float = JET_GAIN*jet*lerpf(0.12,1.0,load*load)*lerpf(0.55,1.25,rev)
-    var k_jlp: float = 1.0-exp(-TAU*2400.0/SAMPLE_RATE)
-    var k_jhp: float = 1.0-exp(-TAU*500.0/SAMPLE_RATE)
+    if voicing:
+        # Idle / light load only: under load the flow noise is already up (load squared above).
+        g_jet *= lerpf(1.0,low_jet,lw*(1.0-load))
+    var jlp_hz: float = 2400.0
+    var jhp_hz: float = 500.0
+    if voicing:
+        # Low revs: the tail-pipe jet is slow and wide, so its turbulence starts low (Strouhal ~0.2 U/D: a
+        # few hundred Hz at idle) and keeps the low-mid "breath" going between pulses.
+        jlp_hz = lerpf(2400.0,low_jet_hz.y,lw)
+        jhp_hz = lerpf(500.0,low_jet_hz.x,lw)
+    var k_jlp: float = 1.0-exp(-TAU*jlp_hz/SAMPLE_RATE)
+    var k_jhp: float = 1.0-exp(-TAU*jhp_hz/SAMPLE_RATE)
     var amp: float = master*0.66*lerpf(0.85,1.0,load)*lerpf(0.85,1.35,rev)
     # Soft saturation of the exhaust note, harder under load.
     var drive: float = lerpf(0.35,0.9,load)
@@ -523,6 +906,9 @@ func render(frames: int) -> PackedVector2Array:
     var k_damp: float = 1.0-exp(-TAU*pipe_damp_hz/SAMPLE_RATE)
     var hr: float = header_reflect
     var tr: float = tail_reflect
+    if voicing:
+        hr = clampf(hr*lerpf(1.0,low_ring,lw),-0.7,0.7)
+        tr = clampf(tr*lerpf(1.0,low_ring,lw),-0.7,0.7)
     var two_banks: bool = _banks > 1
     var room_g: float = room
     # Tyres: same level for every car (not scaled by engine loudness), kept
@@ -615,6 +1001,50 @@ func render(frames: int) -> PackedVector2Array:
     var sq5: float = _sq_state[5]
     var fl_ph: float = _sq_flutter_ph
     var turbo_on: bool = turbo_level > 0.0 and (boost > 0.02 or _flutter > 0.01)
+    # Start-up: OFF = engine / exhaust / turbo silent; CRANKING / CATCH = starter motor + compression rhythm.
+    var eng_g: float = 0.0 if start_phase == PH_OFF else 1.0
+    if start_phase == PH_OFF:
+        turbo_on = false
+    var cranking: bool = start_phase == PH_CRANK
+    var starting: bool = cranking or (start_phase == PH_CATCH and start_t < 0.35)
+    var st_ph: float = _st_ph
+    var st_hum: float = _st_hum
+    var st_lp: float = _st_lp
+    var st_click: float = _st_click
+    var st_cl: float = 0.0
+    var st_mesh: float = 0.0
+    var st_hinc: float = 0.0
+    var st_amp: float = 0.0
+    var cdepth: float = comp_depth
+    var cyl_f: float = float(cylinders)
+    var click_decay: float = exp(-1.0/(0.004*SAMPLE_RATE))
+    var sb0: float = _st_b[0]
+    var sb1: float = _st_b[1]
+    var sb2: float = _st_b[2]
+    var sb3: float = _st_b[3]
+    var h1c: Vector3 = _reso(1150.0,520.0)
+    var h2c: Vector3 = _reso(2700.0,1100.0)
+    if starting:
+        if _st_click2 and cranking and start_t >= 0.06:
+            st_click = maxf(st_click,0.7)   # pinion meets the flywheel
+            _st_click2 = false
+        var sp: float = rpm/maxf(crank_rpm,1.0)
+        if cranking:
+            st_mesh = rpm/60.0*ring_teeth/SAMPLE_RATE
+            st_hinc = starter_hz*sp/SAMPLE_RATE
+            st_amp = master*starter_level*0.6
+        else:
+            # It caught: the starter overruns (pitch up) and disengages.
+            var off: float = smoothstep(0.0,0.35,start_t)
+            st_mesh = crank_rpm/60.0*ring_teeth*(1.0+1.4*off)/SAMPLE_RATE
+            st_hinc = starter_hz*(1.0+1.4*off)/SAMPLE_RATE
+            st_amp = master*starter_level*0.6*(1.0-off)
+    var h1x: float = h1c.x
+    var h1y: float = h1c.y
+    var h1z: float = h1c.z
+    var h2x: float = h2c.x
+    var h2y: float = h2c.y
+    var h2z: float = h2c.z
     var t_inc: float = lerpf(turbo_hz.x,turbo_hz.y,boost)/SAMPLE_RATE
     var g_whistle: float = turbo_level*0.062*boost*lerpf(0.35,1.0,load)*master
     var g_flut: float = turbo_level*turbo_flutter*0.55*master
@@ -626,8 +1056,14 @@ func render(frames: int) -> PackedVector2Array:
     var sq_g: float = _sq_gain
     var sq_g_target: float = _sq_gain_target
     for i in range(frames):
-        cyc += cyc_inc
-        if cyc >= next_fire:
+        var spd: float = 1.0
+        if cranking:
+            # Every compression stroke slows the crank; it speeds up again after top dead centre.
+            spd = 1.0-cdepth*cos(TAU*cyc*cyl_f)
+            cyc += cyc_inc*spd
+        else:
+            cyc += cyc_inc
+        if cyc >= next_fire and eng_g > 0.0:
             _next_fire = next_fire
             _pop = pop
             var st: float = _fire()
@@ -649,6 +1085,8 @@ func render(frames: int) -> PackedVector2Array:
         a0 += (e0-a0)*k_att
         pop *= pop_decay
         mech *= mech_decay
+        if noise2 > tick_th:
+            mech += (noise+1.0)*tick_amp
         # Blow-down pulse with turbulent flow noise, through its header.
         var hp: int = w & 511
         hl0 += (hb0[(w-hd0) & 511]-hl0)*k_damp
@@ -661,21 +1099,76 @@ func render(frames: int) -> PackedVector2Array:
             hb1[hp] = a1*(1.0+noise2*rasp)+hr*hl1
             h += hb1[(w-lag) & 511]
         var x: float = h+noise*pop*1.4
-        body += (x-body)*body_k
-        var yb: float = cb_z*x+cb_x*b1-cb_y*b2
-        b2 = b1
-        b1 = yb
-        var yp: float = cp_z*x+cp_x*p1-cp_y*p2
-        p2 = p1
-        p1 = yp
-        var yr: float = cr_z*x+cr_x*r1-cr_y*r2
-        r2 = r1
-        r1 = yr
-        var ex: float = body*g_body+yb*g_boom*6.0+yp*g_pipe*3.0+yr*g_rasp*2.0
+        var ex: float = 0.0
+        if not lv_only:
+            body += (x-body)*body_k
+            var yb: float = cb_z*x+cb_x*b1-cb_y*b2
+            b2 = b1
+            b1 = yb
+            var yp: float = cp_z*x+cp_x*p1-cp_y*p2
+            p2 = p1
+            p1 = yp
+            var yr: float = cr_z*x+cr_x*r1-cr_y*r2
+            r2 = r1
+            r1 = yr
+            ex = body*g_body+yb*g_boom*6.0+yp*g_pipe*3.0+yr*g_rasp*2.0
+        if voicing:
+            # Muffler chambers: four delay lines with a Hadamard mix and absorbing walls (highs die first). Each
+            # pulse is spread over tens of ms into a dense, irregular response instead of ringing a few fixed
+            # resonances; muffle = how much of the sound takes that path (stock > sport > straight pipe).
+            # (Hadamard, not Householder: a Householder mix rings the sum of all chambers at ~200 Hz.)
+            # One chamber step per two samples; the output is interpolated back (one sample late).
+            fd_x += x
+            var hs: float = fd_y1
+            if fd_ph == 1:
+                var fi: int = fdw & 63
+                var d0: float = fd0[(fdw-n0) & 63]
+                var d1: float = fd1[(fdw-n1) & 63]
+                var d2: float = fd2[(fdw-n2) & 63]
+                var d3: float = fd3[(fdw-n3) & 63]
+                var ha: float = d0+d1
+                var hb: float = d0-d1
+                var hc: float = d2+d3
+                var he: float = d2-d3
+                fl0 += (ha+hc-fl0)*k_fdn      # (the Hadamard 1/2 is folded into the feedback gains)
+                fl1 += (hb+he-fl1)*k_fdn
+                fl2 += (ha-hc-fl2)*k_fdn
+                fl3 += (hb-he-fl3)*k_fdn
+                # Chambers do not hold a steady (sub-firing) pressure: the loop leaks below ~110 Hz.
+                fh0 += (fl0-fh0)*k_fhp
+                fh1 += (fl1-fh1)*k_fhp
+                fh2 += (fl2-fh2)*k_fhp
+                fh3 += (fl3-fh3)*k_fhp
+                var xin: float = fd_x*0.25
+                fd0[fi] = xin+g_f0*(fl0-fh0)
+                fd1[fi] = xin+g_f1*(fl1-fh1)
+                fd2[fi] = xin+g_f2*(fl2-fh2)
+                fd3[fi] = xin+g_f3*(fl3-fh3)
+                fdw += 1
+                fd_x = 0.0
+                fd_y0 = fd_y1
+                fd_y1 = ha+hc
+                hs = (fd_y0+fd_y1)*0.5
+                fd_ph = 0
+            else:
+                fd_ph = 1
+            var lv_ex: float = x*g_dry+hs*g_wet
+            ex += (lv_ex-ex)*lw
         # Tail pipe: the whole exhaust note rings through its modes.
         tl += (tb[(w-td) & 511]-tl)*k_damp
         var t_out: float = ex+tr*tl
         tb[hp] = t_out
+        var t_mix: float = t_out
+        if voicing:
+            # Tail-pipe radiation: an open pipe end radiates the change of its flow (+6 dB/octave) up to the
+            # tip corner, so the firing fundamental is weak and its harmonics carry the note.
+            var dr: float = (t_out-rad_x)*rad_k
+            rad_x = t_out
+            rad_y += (dr-rad_y)*k_rad
+            t_mix = t_out+(rad_y-t_out)*rad_w
+            # A few metres of air and the car body soften the very top (real idle falls ~3 dB/octave above 1 kHz).
+            air += (t_mix-air)*k_air
+            t_mix += (air-t_mix)*lw
         var xi: float = noise*(0.25+a0+a1)
         var yi: float = ci_z*xi+ci_x*i1-ci_y*i2
         i2 = i1
@@ -686,17 +1179,47 @@ func render(frames: int) -> PackedVector2Array:
         m1 = ym
         # Turbulent jet at the pipe exit: band-passed noise that breathes
         # with every exhaust pulse (where a real recording's 1-4 kHz is).
-        jh += (noise2*(a0+a1+0.02)-jh)*k_jlp
+        # Low revs: the flow at the tail pipe never stops between pulses (smoothed pulse envelope).
+        var drive_j: float = a0+a1
+        if voicing:
+            flow += (drive_j-flow)*k_flow
+            drive_j += (flow-drive_j)*lw
+        jh += (noise2*(drive_j+0.02)-jh)*k_jlp
         jh2 += (jh-jh2)*k_jlp
         jl += (jh2-jl)*k_jhp
-        var mix: float = t_out+yi*g_intake*1.6+(jh2-jl)*g_jet
+        var mix: float = t_mix+yi*g_intake*1.6+(jh2-jl)*g_jet
         # DC blocker (pulses are one-sided pressure).
         var dc: float = mix-dc_x+0.996*dc_y
         dc_x = mix
         dc_y = dc
         var e: float = dc*amp
         e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
-        var s: float = (e+ym*g_mech*amp)*engine_gain
+        var s: float = (e+ym*g_mech*amp)*engine_gain*eng_g
+        if starting:
+            # Starter: every ring-gear tooth the pinion strikes rings the starter housing (two broad resonances),
+            # brushes hiss, the armature hums. Speed (pitch) and strain (level) swing with every compression stroke.
+            st_ph += st_mesh*spd
+            var tooth: float = 0.0
+            if st_ph >= 1.0:
+                st_ph -= 1.0
+                tooth = 0.65+0.35*noise      # no two teeth hit alike
+            st_hum += st_hinc*spd
+            if st_hum >= 1.0:
+                st_hum -= 1.0
+            var hy1: float = h1z*tooth+h1x*sb0-h1y*sb1
+            sb1 = sb0
+            sb0 = hy1
+            var hy2: float = h2z*tooth+h2x*sb2-h2y*sb3
+            sb3 = sb2
+            sb2 = hy2
+            st_lp += (noise2-st_lp)*0.5
+            var strain: float = maxf(0.3,0.5+1.6*(1.0-spd))
+            s += (hy1*0.9+hy2*0.75+(noise2-st_lp)*0.035+sin(TAU*st_hum)*0.03)*st_amp*strain*engine_gain
+            if st_click > 0.0005:
+                # Solenoid / pinion clack: a short burst with a metallic body (~2-3 kHz), not a raw spike.
+                st_cl += (noise*st_click-st_cl)*0.55
+                s += st_cl*master*0.7*engine_gain
+                st_click *= click_decay
         if turbo_on:
             t_ph += t_inc
             if t_ph >= 1.0:
@@ -769,11 +1292,30 @@ func render(frames: int) -> PackedVector2Array:
         elif right < -0.8:
             right = -(0.8+0.19*(1.0-exp(-(-right-0.8)/0.19)))
         out[i] = Vector2(left,right)
+    _flow = flow
+    _fd0 = fd0
+    _fd1 = fd1
+    _fd2 = fd2
+    _fd3 = fd3
+    _fdw = fdw & 0xffff
+    _fd_ph = fd_ph
+    _fd_x = fd_x
+    _fd_y0 = fd_y0
+    _fd_y1 = fd_y1
+    _fl = PackedFloat32Array([fl0,fl1,fl2,fl3,fh0,fh1,fh2,fh3])
+    _rad_x = rad_x
+    _rad_y = rad_y
+    _air = air
     _hb0 = hb0
     _hb1 = hb1
     _tb = tb
     _rb = rb
     _turbo_ph = t_ph
+    _st_ph = st_ph
+    _st_hum = st_hum
+    _st_b = PackedFloat32Array([sb0,sb1,sb2,sb3,0.0])
+    _st_lp = st_lp
+    _st_click = st_click
     _turbo_fph = t_fph
     _turbo_lp = t_lp
     _flutter = t_fl
@@ -802,6 +1344,7 @@ func render(frames: int) -> PackedVector2Array:
     _hl0 = hl0
     _hl1 = hl1
     _tl = tl
+    _t_last = tb[(w-1) & 511]
     _rl = rl
     _dc_x = dc_x
     _dc_y = dc_y

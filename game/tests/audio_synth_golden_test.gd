@@ -26,6 +26,45 @@ const CASES: Array = [
     ["i4 turbo full", TURBO, 4500.0, 1.0, 0.0, 0.0, 0],
 ]
 
+## Issue #109 (Synth 2.0): the low-rpm voicing only acts below low_voice_end_rpm (3600 rpm). These cases hold the
+## revs at or above it (render only, no set_state) and must reproduce the v0.1.66 synth bit for bit: the high-rpm
+## sound the owner approved is untouched. Their digests were recorded from the v0.1.66 synth (NW_SYNTH_PATH).
+## name, profile, rpm, load, squeal, boost
+const PINNED_HIGH: Array = [
+    ["i4 3600 part", {}, 3600.0, 0.5, 0.0, 0.0],
+    ["i4 5200 full + squeal", {}, 5200.0, 1.0, 0.5, 0.0],
+    ["i4 7000 overrun", {}, 7000.0, 0.0, 0.0, 0.0],
+    ["v8 3800 full", V8, 3800.0, 1.0, 0.0, 0.0],
+    ["v8 6500 overrun", V8, 6500.0, 0.0, 0.0, 0.0],
+    ["i4 turbo 5500 full", TURBO, 5500.0, 1.0, 0.0, 0.8],
+]
+
+func _pinned(script: GDScript) -> Dictionary:
+    var out: Dictionary = {}
+    for c in PINNED_HIGH:
+        var s = script.new()
+        s.apply_profile(c[1])
+        s.rpm = c[2]
+        s.target_rpm = c[2]
+        s.load = c[3]
+        s.squeal = c[4]
+        s.boost = c[5]
+        var h: int = 0
+        for b in range(60):
+            h = (h*131+_digest(s.render(368))) & 0x7fffffff
+        out[c[0]] = h
+    return out
+
+func _expected_pinned() -> Dictionary:
+    return {
+        "i4 3600 part": 458451148,
+        "i4 5200 full + squeal": 1723910902,
+        "i4 7000 overrun": 1646863791,
+        "v8 3800 full": 180458544,
+        "v8 6500 overrun": 774761624,
+        "i4 turbo 5500 full": 889491,
+    }
+
 func _initialize() -> void:
     call_deferred("_run")
 
@@ -66,23 +105,37 @@ func _run() -> void:
             print("\"%s\": %d," % [c[0],h])
         elif int(expected.get(c[0],-1)) != h:
             bad.append("%s digest %d != approved %d" % [c[0],h,int(expected.get(c[0],-1))])
+    var pinned: Dictionary = _pinned(script)
+    var exp_pinned: Dictionary = _expected_pinned()
+    for k in pinned.keys():
+        if print_only:
+            print("PINNED \"%s\": %d," % [k,pinned[k]])
+        elif int(exp_pinned.get(k,-1)) != int(pinned[k]):
+            bad.append("high-rpm %s digest %d != v0.1.66 %d" % [k,pinned[k],int(exp_pinned.get(k,-1))])
     if print_only:
         quit(0)
         return
     if not bad.is_empty():
         _fail("The synth no longer renders the approved sound: "+"; ".join(bad))
         return
-    print("PASS: engine synth renders the approved v0.1.62 samples (I4 idle/cruise/squeal/scrape, V8, turbo) - DSP unchanged")
+    print("PASS: engine synth renders the approved samples (Synth 2.0 low-rpm voicing; above 3600 rpm bit-identical to v0.1.66: I4, V8, turbo)")
     print("NOT RUN: listening test (identical samples do not replace an owner listening approval)")
     quit(0)
 
 func _expected() -> Dictionary:
     return {
-        "i4 idle": 82074938,
-        "i4 cruise": 716808750,
+        # Issue #109 Synth 2.0 (low-rpm voicing, intentional, owner listening pending): i4 idle 82074938 ->
+        # 1797475808, i4 cruise 716808750 -> 322778523, v8 idle 1781152754 -> 1952802737. Every case that stays above
+        # 3600 rpm and every PINNED_HIGH case keeps its v0.1.62 / v0.1.66 digest.
+        # Synth 2.0 low voice v3 (owner: idle / low revs / start still unnatural; tuned against real idle
+        # recordings: muffler chambers, tail-pipe radiation, flow noise, slow-burn cycles): i4 idle 1797475808 ->
+        # 960550718, i4 cruise 322778523 -> 156892668, v8 idle 1952802737 -> 96758984. The high-rpm cases and
+        # every PINNED_HIGH case are unchanged.
+        "i4 idle": 960550718,
+        "i4 cruise": 156892668,
         "i4 full + squeal": 1951997213,
         "i4 full + squeal + scrape": 378491507,
         "v8 full": 1456579553,
-        "v8 idle": 1781152754,
+        "v8 idle": 96758984,
         "i4 turbo full": 255636126,
     }

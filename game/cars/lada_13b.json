@@ -55,6 +55,7 @@
   },
   "engine": {
     "layout": "13B ROTARY ITB",
+    "low_voice": {"muffle_size": 0.9, "_why": "Synth 2.0 low voice: muffler chamber size (x the base lengths) gives this car its own exhaust colour"},
     "cylinders": 4,
     "idle_rpm": 1150,
     "limit_rpm": 9200,

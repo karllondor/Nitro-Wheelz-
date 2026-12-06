@@ -43,6 +43,9 @@ func _run() -> void:
         var wanted := 10.0
         var inputs := Vector2.ZERO
         var witnesses: Array[Dictionary] = []
+        # Witness the run clock, which begins after engine start-up. Integer
+        # seconds coincide with recorded 30 Hz samples, even after a start delay.
+        var next_witness_time := 1.0
         for tick in 120*595:
             if tick % 8 == 0:
                 var info: Dictionary = race.track.sample_info(race.model.position)
@@ -61,10 +64,11 @@ func _run() -> void:
                 _axis("throttle",inputs.y)
                 _axis("brake",-inputs.y)
             race._physics_process(step)
-            if tick%120==119:
+            if race.race_started and race.time_elapsed+0.000001>=next_witness_time:
                 witnesses.append({"t":race.time_elapsed,"position":race.car_root.position,
                     "rotation":race.car_root.quaternion,"rpm":race.sfx.synth.rpm,
                     "lamp":race.lamps.bits,"wheel":race.car_root.rolling_wheels[0].rotation.x})
+                next_witness_time += 1.0
             if race.finished:
                 break
         for key in ["steer_left","steer_right","throttle","brake","handbrake"]:

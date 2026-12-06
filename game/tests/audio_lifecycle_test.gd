@@ -245,18 +245,24 @@ func _run() -> void:
     # (c) time budget: a refill that runs over its budget stops, once the ring holds the urgent minimum.
     d.deactivate()
     await _frames(2)
+    # Pausing may leave a mixer quantum in flight. Hold the real consumer while
+    # measuring the producer, then unlock before any assertion can return.
+    AudioServer.lock()
     d.synth_player.stream_paused = true       # nothing is consumed while we measure
     d._budget_us = 1                           # (the prefill inside activate() uses the same budget)
     d.target_fill = real_base
     d.activate()
     var urgent: int = int(NitroDriveAudio.URGENT_FILL_S*22050.0)
     var fill: int = d.ring_frames-d.synth_playback.get_frames_available()
+    AudioServer.unlock()
     if d.perf.refills_over_budget < 1 or fill < urgent or fill >= d.target_fill-NitroDriveAudio.BLOCK_FRAMES:
         _fail("A refill over its budget must stop once the urgent minimum is queued (fill %d, over %d)" % [fill,d.perf.refills_over_budget])
         return
+    AudioServer.lock()
     d._budget_us = 100000
     d._refill()
     fill = d.ring_frames-d.synth_playback.get_frames_available()
+    AudioServer.unlock()
     if fill < d.target_fill-NitroDriveAudio.BLOCK_FRAMES:
         _fail("With budget available the ring must reach its target (fill %d of %d)" % [fill,d.target_fill])
         return

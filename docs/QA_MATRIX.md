@@ -1,4 +1,8 @@
-## v0.1.68 · combined merge preparation (issue #113)
+## v0.1.68 · audio join review (issue #113)
+
+The current audio-preflight draft combines #124 and audio #123, reproduces and fixes both-direction start-up torque and real-scene CATCH audio, and corrects the replay witness timing without relaxing tolerances. Foundation, provenance, release identity and targeted real-scene checks pass; negative controls fail as expected. The draft PR records the final focused and combined CI results. Owner listening, Xiaomi performance/underruns, physical gesture BACK and two-phone LAN remain NOT RUN. [Exact inputs, evidence and merge gates](dev/handoffs/issue-113-20261206-audio-preflight.md).
+
+## v0.1.68 · preparation baseline before audio (issue #113)
 
 PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.
 
