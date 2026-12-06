@@ -1,0 +1,2642 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "workflow_commit_sha_unknown_reason": null,
+  "metadata_branch": "content-lab",
+  "record_kind": "backfill",
+  "story_id": "nw-task05-pr115-tatra-terrain3d",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "series": "Dev Log",
+  "producer": "agent",
+  "event_at": "2026-12-05",
+  "recorded_at": "2026-12-06T19:05:36+00:00",
+  "timezone": "Europe/London",
+  "content_plan": "Retrospektywa istniejącego drive A/B. Źródło: PNG i wyniki QA z 5 grudnia.",
+  "task_id": "05",
+  "topic": "Ten sam zakręt w dwóch wariantach terenu",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/112",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/115",
+    "observed_pr_head_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+    "observed_at": "2026-12-06T19:05:36+00:00"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "unknown",
+    "source_url": null,
+    "notes": "Brak udokumentowanego werdyktu właściciela. Test fizycznego telefonu nie został wykonany.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+    "upload_route": "direct",
+    "uploader_handoff_location": null
+  },
+  "events": [
+    {
+      "event_id": "nw-task05-pr115-tatra-terrain3d__control",
+      "stage": "before",
+      "occurred_at": "2026-12-05",
+      "observation": "Zamrożono seed 1/layout 11 z istniejącej receptury testowej.",
+      "decision": "Właściciel wymagał odrębnego selektora i ochrony zapisów oryginału.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/112",
+      "asset_ids": [
+        "nw-task05-pr115-tatra-terrain3d__before__linux-chase__v001",
+        "nw-task05-pr115-tatra-terrain3d__before__linux-overview__v001"
+      ]
+    },
+    {
+      "event_id": "nw-task05-pr115-tatra-terrain3d__collision",
+      "stage": "attempt",
+      "occurred_at": "2026-12-05",
+      "observation": "Siatka 8 m dawała odchylenie 1,724 m. Po zagęszczeniu przy granicach pozostawało pięć chybień.",
+      "decision": "Siatka 2 m oraz dokładny obrót ćwierćobrotowy colliderów.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#geometry-and-materials",
+      "asset_ids": [
+        "nw-task05-pr115-tatra-terrain3d__attempt__web-selector-control__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native-overview__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original-overview__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native-overview__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original-overview__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native-overview__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native__v001",
+        "nw-task05-pr115-tatra-terrain3d__attempt__collider-fail__v001"
+      ]
+    },
+    {
+      "event_id": "nw-task05-pr115-tatra-terrain3d__comparison",
+      "stage": "after",
+      "occurred_at": "2026-12-05",
+      "observation": "23 829 zgodnych wysokości i 816/816 trafień.",
+      "decision": "Przebieg i wygląd porównano przy tej samej pozie.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/linux.json",
+      "asset_ids": [
+        "nw-task05-pr115-tatra-terrain3d__after__linux-chase__v001",
+        "nw-task05-pr115-tatra-terrain3d__after__linux-overview__v001"
+      ]
+    },
+    {
+      "event_id": "nw-task05-pr115-tatra-terrain3d__decision",
+      "stage": "proof",
+      "occurred_at": "2026-12-05",
+      "observation": "Wzrost RSS o 40–48 MiB i 50 draw calls na testowym Linuksie.",
+      "decision": "Pozostawić jako laboratorium. Produkcja NO-GO.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md",
+      "asset_ids": [
+        "nw-task05-pr115-tatra-terrain3d__proof__linux-comparison__v001",
+        "nw-task05-pr115-tatra-terrain3d__proof__web-selector-native__v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-comparison__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-comparison",
+      "stage": "proof",
+      "kind": "image",
+      "role": "derivative",
+      "filename": "PR115__e4c3995__27f424__linux-comparison.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "archiwalna plansza z czterech pełnych PNG",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/dev/handoffs/evidence/v0167-task05/linux-comparison.png",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/linux-comparison.png",
+        "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [
+          {
+            "source_asset_id": "nw-task05-pr115-tatra-terrain3d__before__linux-chase__v001",
+            "xywh_in_composite": [
+              0,
+              30,
+              640,
+              360
+            ],
+            "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+            "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+            "comparison_lane": "original",
+            "pixels_match_source": true
+          },
+          {
+            "source_asset_id": "nw-task05-pr115-tatra-terrain3d__after__linux-chase__v001",
+            "xywh_in_composite": [
+              640,
+              30,
+              640,
+              360
+            ],
+            "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+            "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+            "comparison_lane": "Terrain3D",
+            "pixels_match_source": true
+          },
+          {
+            "source_asset_id": "nw-task05-pr115-tatra-terrain3d__before__linux-overview__v001",
+            "xywh_in_composite": [
+              0,
+              420,
+              640,
+              360
+            ],
+            "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+            "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+            "comparison_lane": "original",
+            "pixels_match_source": true
+          },
+          {
+            "source_asset_id": "nw-task05-pr115-tatra-terrain3d__after__linux-overview__v001",
+            "xywh_in_composite": [
+              640,
+              420,
+              640,
+              360
+            ],
+            "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+            "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+            "comparison_lane": "Terrain3D",
+            "pixels_match_source": true
+          }
+        ],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": null
+      },
+      "media": {
+        "bytes": 1032876,
+        "sha256": "7ef76136ec89ec12f58d8bc6ca35aaefe68c4bd94438bfa19374f96c63a1feb9",
+        "width": 1280,
+        "height": 780,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "archiwalna plansza porównawcza",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase i panorama",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true,
+        "parent_asset_ids": [
+          "nw-task05-pr115-tatra-terrain3d__before__linux-chase__v001",
+          "nw-task05-pr115-tatra-terrain3d__after__linux-chase__v001",
+          "nw-task05-pr115-tatra-terrain3d__before__linux-overview__v001",
+          "nw-task05-pr115-tatra-terrain3d__after__linux-overview__v001"
+        ]
+      },
+      "drive": {
+        "file_id": "1wtXoh5xvdWRc4xjd_6j3Y9MBXPOFUg5L",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1wtXoh5xvdWRc4xjd_6j3Y9MBXPOFUg5L/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T18:25:06.872Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "linux-comparison.png",
+        "modified_at": "2026-12-06T18:25:06.872Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Zestawienie dwóch par przy tych samych warunkach i pozie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas złożenia planszy nie został zapisany. Czasy klatek źródłowych są w osobnych wpisach."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__web-selector-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__web-selector-native",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "PR115__e4c3995__bf227e__selector.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Playwright screenshot",
+      "captured_at": "2026-12-05T14:14:19+00:00",
+      "provenance": {
+        "source_repository_path": "docs/dev/handoffs/evidence/v0167-task05/selector.png",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/selector.png",
+        "archive_commit_sha": "e4c3995deb7b95f3d7843f199092fcb4e24099e9",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/web.json",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 9623,
+        "sha256": "6580547e81c15e9b91b6c008f291f7d35d3ad583af4b98a0eea69618af242f6e",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64 / Chromium 156.0.8078.79",
+        "renderer": "WebGL2 / SwiftShader",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": null,
+        "camera": "selektor",
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": "web-initial",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1o7f2-8LFzNkD-HKug6tsqmp7TAAE5_hv",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1o7f2-8LFzNkD-HKug6tsqmp7TAAE5_hv/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T18:25:09.738Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "runtime.png",
+        "modified_at": "2026-12-06T18:25:09.738Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Selektor po pierwszej próbie Web. Widoczne dwie opcje w wariancie z dodatkiem.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__web-selector-control__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__web-selector-control",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__web-selector-control__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Playwright screenshot",
+      "captured_at": "2026-12-05T14:15:24+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/web.json",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/evidence/v0167-task05/web.json",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 10777,
+        "sha256": "f98b1e156ca6de205341a2543cf56bb1cf0cd9725e0752bb2e1cfc474921f5bd",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64 / Chromium 156.0.8078.79",
+        "renderer": "WebGL2 / SwiftShader",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": null,
+        "camera": "selektor",
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": "web-initial",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1gmCn3wUF0vjPz04P93nR1hTQ15K-L2qL",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1gmCn3wUF0vjPz04P93nR1hTQ15K-L2qL/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:09.941Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "runtime.png",
+        "modified_at": "2026-12-06T19:02:09.941Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Selektor po pierwszej próbie Web. Kontrola bez dodatku zgłasza jego niedostępność.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__after__linux-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__after__linux-overview",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__after__linux-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:16:45+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353188,
+        "sha256": "5c673fcdab7601e030aaf1ee12d7ecd0d25ec3d4c82bb121f81ede444d6578b4",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1cVphrIumE49Ophdd_q4avC7fz3gnWQbA",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1cVphrIumE49Ophdd_q4avC7fz3gnWQbA/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:15.782Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:02:15.782Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__after__linux-chase__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__after__linux-chase",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__after__linux-chase__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:16:44+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293094,
+        "sha256": "7a066422e2eec6685697759eb0695d83d0bf53c672733c68e96bcb578f1513d3",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1upk55pQ5LcT4dw27n5ZkODkOCG_U3K3f",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1upk55pQ5LcT4dw27n5ZkODkOCG_U3K3f/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:32.189Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:02:32.189Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__before__linux-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__before__linux-overview",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__before__linux-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:16:12+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 364234,
+        "sha256": "5e29cbac47f3af73d3a12523567e3b7ab43723201d172a7dc8077fd82d12c581",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1EJGII8IOz8pA5SSieCJH4g2zyDkWTXys",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1EJGII8IOz8pA5SSieCJH4g2zyDkWTXys/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:21.269Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original-overview.png",
+        "modified_at": "2026-12-06T19:02:21.269Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__before__linux-chase__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__before__linux-chase",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__before__linux-chase__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:16:12+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 301997,
+        "sha256": "e90575de7e1dc88fa6e1b36b910034d209090aaeac07f765cc29221693129e4a",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1FsJxhVsyC79wR7GSkHn4pFxqnrZgqf7P",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1FsJxhVsyC79wR7GSkHn4pFxqnrZgqf7P/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:01:19.758Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original.png",
+        "modified_at": "2026-12-06T19:01:19.758Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-native-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-native-overview",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-2-native-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:17:16+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353210,
+        "sha256": "225b60cd1158d3ba5534fc4f8108051f8d3ad2997050059886b1f26693b544cc",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "17ZSxPzueM51AtwIFHWKkfgTswdyF5gCU",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/17ZSxPzueM51AtwIFHWKkfgTswdyF5gCU/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:26.397Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:02:26.397Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-native",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-2-native__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:17:16+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293153,
+        "sha256": "235780cde7e9b27f6914577705cd0e467c47313b787e50d1ea2982348ba28c4e",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1yAOAXYBFrHn1G4BUKnV1opxygAcwArWF",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1yAOAXYBFrHn1G4BUKnV1opxygAcwArWF/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:43.845Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:02:43.845Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-original-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-original-overview",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-2-original-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:17:47+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 364156,
+        "sha256": "aeb4a92a363661743f5210edfebff677d66f8cfc05de0d2602b3d7807ba738f5",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1zUN2zF53r_d0BIST6FT8IuJK-4s-Csu-",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1zUN2zF53r_d0BIST6FT8IuJK-4s-Csu-/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:38.854Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original-overview.png",
+        "modified_at": "2026-12-06T19:02:38.854Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-original__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-2-original",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-2-original__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:17:46+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "760b7bc002c71a472dda1284d48445b3d049a143",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 302065,
+        "sha256": "a5b5543dfff977c457a1964bc8526de465de259dedc37951ccf86d56086ee450",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1EIkvxlYkHV5rq5OfGzh-BMVczZdCRXC2",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1EIkvxlYkHV5rq5OfGzh-BMVczZdCRXC2/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:54.182Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original.png",
+        "modified_at": "2026-12-06T19:02:54.182Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-native-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-native-overview",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-3-native-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:45:49+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "6eae51d30ee9dd7b41fbff59a53f3c05f078ba3e",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353183,
+        "sha256": "6ec5c8044303a2ac95c9b6cff982a8904a00fe0e833847a3660543516ac9c018",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-3",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1f7CP4ka1vf0Z4FJXbz4_U1vjqseSCniu",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1f7CP4ka1vf0Z4FJXbz4_U1vjqseSCniu/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:02:49.091Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:02:49.091Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-native",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-3-native__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:45:49+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "6eae51d30ee9dd7b41fbff59a53f3c05f078ba3e",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293098,
+        "sha256": "83f157f6ca9a60e5a4c6e4545cf8a8be52be6d670703cbf25fdde53ce4d9bab1",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-3",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1XLad4i-oDsxuk13cAlTn7OsCCS0oytTB",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1XLad4i-oDsxuk13cAlTn7OsCCS0oytTB/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:01.122Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:03:01.122Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-original-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-original-overview",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-3-original-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:45:18+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "6eae51d30ee9dd7b41fbff59a53f3c05f078ba3e",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 364206,
+        "sha256": "e0d454c723eff8bccaf82dd6f8cca2d648fc78c44c52fc2748b806196a41006c",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-3",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1yeF8muntdLWGbOYHvOsEYRGlqV65HuIq",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1yeF8muntdLWGbOYHvOsEYRGlqV65HuIq/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:06.353Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original-overview.png",
+        "modified_at": "2026-12-06T19:03:06.353Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-original__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__linux-pair-3-original",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__proof__linux-pair-3-original__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:45:17+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "6eae51d30ee9dd7b41fbff59a53f3c05f078ba3e",
+        "depicted_code_state": "known",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 302004,
+        "sha256": "1b2710bc9404b932a5a9083d2ff982a2a03c2facdd49896e839d5f2ee8663ce4",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-pair-3",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1p6NK7rpZQMViFkfVcD3VNQ_Vb29bBGSh",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1p6NK7rpZQMViFkfVcD3VNQ_Vb29bBGSh/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:20.851Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original.png",
+        "modified_at": "2026-12-06T19:03:20.851Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native-overview",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-1-native-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:06:57+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353256,
+        "sha256": "181d30760112bfa09a5d62c512720645c4757daf0c707e56241de06a2e2db1fb",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1r_lUMExjW-84htzkTl_mwA12149hnQfS",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1r_lUMExjW-84htzkTl_mwA12149hnQfS/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:15.416Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:03:15.416Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-native",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-1-native__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:06:56+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293246,
+        "sha256": "18c29acd9268c0e9a1b4b92ac60da8c51b9d8ec1ef3a8e814467616064dba7d3",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1g37gMDw0P8iykGAx0l_YYtv4qvroS3R5",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1g37gMDw0P8iykGAx0l_YYtv4qvroS3R5/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:31.498Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:03:31.498Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original-overview",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-1-original-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:06:25+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 364157,
+        "sha256": "08ec890bc2d63d865cd00ccc1e5d02aad4fdec36644567e16b0550f9fa108578",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1ACe-BqxOLs7NTuAhpe6w9Zhliyn6AnyZ",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1ACe-BqxOLs7NTuAhpe6w9Zhliyn6AnyZ/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:42.383Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original-overview.png",
+        "modified_at": "2026-12-06T19:03:42.383Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-1-original",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-1-original__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:06:24+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 302148,
+        "sha256": "844da59c98bd088dc26ba2ab68be60187556ed5a2546a03e549e7e410d459cac",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-1",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1xYP-kuPnPa_CIqhDfmM2UPRr_dECKhhV",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1xYP-kuPnPa_CIqhDfmM2UPRr_dECKhhV/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:37.339Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original.png",
+        "modified_at": "2026-12-06T19:03:37.339Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native-overview",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-2-native-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:07:29+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353285,
+        "sha256": "dafe90af6c84310f8de311b515d4b7e191cc583d611def6e5a4b742631a84f7f",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1iyFEGfKvyYpqZ45VRBx7aGBafUuE5-aM",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1iyFEGfKvyYpqZ45VRBx7aGBafUuE5-aM/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:26.630Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:03:26.630Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-native",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-2-native__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:07:28+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293214,
+        "sha256": "0012d8638edb583584228e1d647e3774d7d43c620d8bd060cd370383b6285f1f",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1k7tm4Xv1seR68JmqjP0gMqSwuiCbJFAe",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1k7tm4Xv1seR68JmqjP0gMqSwuiCbJFAe/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:57.630Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:03:57.630Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original-overview",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-2-original-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:08:01+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 364235,
+        "sha256": "b241a81db2d7bdae8b47df599205c9269550653d61b6004746bb0da7f07a8eba",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1xzXnFvw-aEqnKDkukWiP4rQqXGx4rtQb",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1xzXnFvw-aEqnKDkukWiP4rQqXGx4rtQb/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:52.627Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original-overview.png",
+        "modified_at": "2026-12-06T19:03:52.627Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-preflight-2-original",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-preflight-2-original__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:08:01+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "original"
+      },
+      "media": {
+        "bytes": 302044,
+        "sha256": "505668f5cc705a5dd28c49617c7f391851a662d101c3e7c4822413363ff519ae",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-preflight-2",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1eVE9b2jnLzW3MQNB70yhIzsX1or5BTmV",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1eVE9b2jnLzW3MQNB70yhIzsX1or5BTmV/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:04:03.033Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "original.png",
+        "modified_at": "2026-12-06T19:04:03.033Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Kontrola z oryginalnym terenem z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native-overview__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native-overview",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-first-native-native-overview__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:04:30+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 353186,
+        "sha256": "d4f8ecdf58e0df43a8367493d47706e706670b45eb3f86e1e9f74f0a13dab9eb",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "panorama testowa",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-first-native",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1ug3vETzFTJlB7pbk5onEGhy5p0m0lhGa",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1ug3vETzFTJlB7pbk5onEGhy5p0m0lhGa/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:03:47.678Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native-overview.png",
+        "modified_at": "2026-12-06T19:03:47.678Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D na szerokim kadrze tej samej trasy.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__linux-first-native-native",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": "tatra-terrain3d__attempt__linux-first-native-native__v001.png",
+      "capture_origin": "archive_capture",
+      "capture_method": "Godot viewport PNG po benchmarku",
+      "captured_at": "2026-12-05T14:04:30+00:00",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": "Godot 4.7.2-stable, Nitro Wheelz v0.1.66 lab",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#matched-linux-evidence",
+        "terrain_variant": "Terrain3D"
+      },
+      "media": {
+        "bytes": 293078,
+        "sha256": "b05b01762fc5fd8cbf34f57c296f09f469a7439df7e2a90f790609c6c04f8381",
+        "width": 640,
+        "height": 360,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "pełny zapis klatki 640×360",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux VM x86-64",
+        "renderer": "Godot GL Compatibility / Mesa llvmpipe",
+        "track_seed": {
+          "landscape": 1,
+          "layout": 11
+        },
+        "car": "Łada 2106, czerwona",
+        "camera": "Chase",
+        "time_of_day": "DAY",
+        "quality": "Standard, skala 1×, MSAA 0",
+        "comparison_group": "linux-first-native",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1sjV8PURMBZ6suuUYFj3Y4IgMPyYldG7y",
+        "parent_folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+        "web_view_link": "https://drive.google.com/file/d/1sjV8PURMBZ6suuUYFj3Y4IgMPyYldG7y/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T19:04:08.441Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "native.png",
+        "modified_at": "2026-12-06T19:04:08.441Z",
+        "detected_at": "2026-12-06T19:05:36+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata SHA-256 + parent/name/size; local PNG decoded and verified",
+        "checked_at": "2026-12-06T19:05:36+00:00",
+        "media_inspected": true,
+        "notes": "Odczyt przez konto Karllondor, bez zmiany udostępniania."
+      },
+      "what_it_proves": "Wariant Terrain3D z kamery Chase po porównywalnej próbie.",
+      "what_it_does_not_prove": "Płynność ani osiągi na fizycznym telefonie. Wyniki ilościowe są w QA.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "https://github.com/karllondor/Nitro-Wheelz-/pull/115#issuecomment-7458596082",
+      "unknowns": [
+        "Próba QA z aktywnego projektu roboczego. Brak zapisu dokładnego commita lub diffu użytego do eksportu.",
+        "Czas UTC odczytano z mtime pliku PNG zapisanego przez capture harness. Dokładny moment renderowania jest nieznany.",
+        "Oryginalny PNG odzyskany z plików wykonawcy. Brak commita archiwizującego ten oddzielny plik."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__physical-phone__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__physical-phone",
+      "stage": "proof",
+      "kind": "video",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Test i nagranie fizycznego telefonu ARM64"
+      ],
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__matched-drive-video__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__matched-drive-video",
+      "stage": "proof",
+      "kind": "video",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Pełny klip A/B ani pionowy master 1080×1920 nie zachował się w przejrzanym archiwum."
+      ],
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__audio__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__audio",
+      "stage": "proof",
+      "kind": "audio",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Samodzielna ścieżka dźwięku z przejazdu A/B."
+      ],
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__before__original-before-task__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__before__original-before-task",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Kadr sprzed prac. Dostępna kontrola A została wykonana podczas wspólnego testu."
+      ],
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__collider-fail__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__attempt__collider-fail",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#geometry-and-materials",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Pierwotna siatka 8 m i pięć chybień. Zachowały się wyniki tekstowe."
+      ],
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__windows-ci-stills__v001",
+      "shot_id": "nw-task05-pr115-tatra-terrain3d__proof__windows-ci-stills",
+      "stage": "proof",
+      "kind": "image",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": null,
+      "captured_at": null,
+      "source_kind": "unknown",
+      "origin": "unknown",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47531799986/artifacts/15937521977",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null
+      },
+      "media": {
+        "sha256": null,
+        "bytes": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "upload_status": "MISSING"
+      },
+      "verification": {
+        "accessible": false,
+        "stored_bytes_hash_checked": false
+      },
+      "unknowns": [
+        "Artefakt CI istnieje. Bezpośrednio i przez odnośnik pobrania z konektora środowisko zwróciło HTTP 403."
+      ],
+      "usable_in_public_content": false
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__physical-phone__v001",
+      "description": "Test i nagranie fizycznego telefonu ARM64",
+      "status": "missing",
+      "source_url": null
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__matched-drive-video__v001",
+      "description": "Pełny klip A/B ani pionowy master 1080×1920 nie zachował się w przejrzanym archiwum.",
+      "status": "missing",
+      "source_url": null
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__audio__v001",
+      "description": "Samodzielna ścieżka dźwięku z przejazdu A/B.",
+      "status": "missing",
+      "source_url": null
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__before__original-before-task__v001",
+      "description": "Kadr sprzed prac. Dostępna kontrola A została wykonana podczas wspólnego testu.",
+      "status": "missing",
+      "source_url": null
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__attempt__collider-fail__v001",
+      "description": "Pierwotna siatka 8 m i pięć chybień. Zachowały się wyniki tekstowe.",
+      "status": "missing",
+      "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/e4c3995deb7b95f3d7843f199092fcb4e24099e9/docs/dev/handoffs/v0167-task05-tatra-terrain3d.md#geometry-and-materials"
+    },
+    {
+      "asset_id": "nw-task05-pr115-tatra-terrain3d__proof__windows-ci-stills__v001",
+      "description": "Artefakt CI istnieje. Bezpośrednio i przez odnośnik pobrania z konektora środowisko zwróciło HTTP 403.",
+      "status": "missing",
+      "source_url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47531799986/artifacts/15937521977"
+    }
+  ],
+  "next_capture": "Jeśli powstanie fizyczny test, zachować pełny sparowany przejazd A/B na tym samym urządzeniu i kamerze."
+}
