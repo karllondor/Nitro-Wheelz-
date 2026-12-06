@@ -221,24 +221,47 @@ var starter_level: float = 1.0
 #   a slow fall while the piston compresses, a quick rise after top dead centre;
 # - quietest (-8 to -10 dB) at the slowest point, loudest once it speeds up again;
 # - the low end (compression "chuff") stays ~15 dB under the whine; when it catches, the whine is gone in ~40 ms.
-var starter_whine_hz: float = 2400.0    # main whine at cranking speed
-const WHINE_RATIO: Array[float] = [0.464, 0.596, 0.808, 1.0, 1.163, 1.308]
-const WHINE_AMP: Array[float] = [0.62, 0.36, 0.34, 1.0, 0.42, 0.40]
-const WHINE_BW: Array[float] = [45.0, 55.0, 60.0, 38.0, 60.0, 70.0]
+var starter_whine_hz: float = 2400.0    # main whine at cranking speed (v5: the mesh's octave line)
 # Starter v4 (owner: "the start sounds like an Atari"). Measured on the same recording, the real whine rides on a
 # broadband whirr (gear mesh, brushes, air): only 19 % of its 0.7-5 kHz energy sits in tonal peaks (10 dB or more
-# over the local floor). Our six v3 tones stood alone: 38 %. Muting them leaves a dull crank (centroid 1.45 kHz vs
-# 2.0 kHz, 20 % of the energy at 1-4.5 kHz vs 81 %), so the tones stay, at 0.76 of v3, on a whirr: noise through a
-# wide band-pass that follows the motor speed like the tones (2.2 kHz, 1.2 kHz wide, cut under 800 Hz), roughened a
-# little by every ring-gear tooth. Tonal share 0.16-0.19 (KAIJU, KITSUNE, E30; real 0.19), crank loudness within
-# 0.2 dB of v3, timing and the catch unchanged.
-const STARTER_WHINE: float = 1.9         # the six tones (v3: 2.5)
-const STARTER_WHIRR: float = 0.8
+# over the local floor). The v3 tones stood alone: 38 %. So the tones sit on a whirr: noise through a wide band-pass
+# that follows the motor speed (2.2 kHz, 1.2 kHz wide, cut under 800 Hz), roughened a little by every ring-gear tooth.
+# Starter v5 (owner on v4: "still an 8-bit sound; it sounds like neither a starter nor an engine"). The whine tracked
+# through 11 compression strokes of the same recording and resampled to the motor's rotation (order analysis):
+# - it is ONE gear mesh, not six tones: a line near 1.2 kHz and its octave near 2.4 kHz with weaker sidebands, all
+#   sliding together with the motor speed. The six v3 / v4 ratios were these two lines caught at different speeds;
+#   played at once as narrow noise bands they made a warbling six-note chord whose level fluttered like filtered
+#   noise (a real gear line holds steady);
+# - after each top dead centre the speed jumps ~25 % within ~15 % of the stroke, falls back by mid-stroke and stays
+#   low while the next piston compresses; the whine is quietest at that low point (-12 dB), loudest mid-stroke;
+# - no two strokes are alike: stroke length cv 0.14, speed swing cv 0.17.
+# v5 plays the mesh as one coherent waveform: a table of one armature turn holding the tooth orders (12 teeth: the
+# 1.2 kHz line, 24: its octave, 36) and their sidebands at the armature speed, read at the motor speed.
+const MESH_TEETH: float = 12.0
+const MESH_N: int = 1024
+# [order, level]: orders of the armature turn (12 = tooth mesh); levels from the order spectrum of the recording.
+const MESH_ORDERS: Array = [[12,0.70],[11,0.22],[13,0.22],[10,0.08],[14,0.08],[24,1.0],[23,0.32],[25,0.32],
+        [22,0.12],[26,0.12],[36,0.18],[35,0.07],[37,0.07],[48,0.05]]
+const STARTER_MESH: float = 0.28         # crank loudness within ~1 dB of v4, tonal share ~0.15-0.2 (recording 0.19)
+const MESH_JIT: float = 0.03            # tooth-to-tooth phase wander of the mesh: lines a few tens of Hz wide, as recorded
+const MESH_JIT_HZ: float = 150.0
+const STARTER_WHIRR: float = 0.75
 const STARTER_WHIRR_HZ: float = 2200.0
 const STARTER_WHIRR_BW: float = 1200.0
 const STARTER_WHIRR_HP: float = 800.0
 const STARTER_GRIT: float = 0.35         # share of the whirr that pulses with the tooth hits
-var _wh := PackedFloat32Array([0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0])
+static var _mesh_tab := PackedFloat32Array()   # one armature turn of the mesh (MESH_N + 1 points), built once
+var _mesh_ph: float = 0.0                       # armature turn, 0..1
+# Compression strokes while cranking: phase at the last sample, this stroke's speed swing and pace, level wander.
+var _cr := PackedFloat32Array([0.0,1.0,1.0,0.0,0.0,0.0])
+var _rng_st := RandomNumberGenerator.new()      # starter v5 only: the other voices keep their random sequences
+# Synth 2.0 v7: the crank speed and the output level of the previous block, to glide across each block instead of
+# stepping at its start (-1 = start from the new value).
+var _ci_prev: float = -1.0
+var _tk_n: int = 0          # v7 valve-event cluster: samples to the next hit, its level, hits left
+var _tk_a: float = 0.0
+var _tk_k: int = 0
+var _amp_prev: float = -1.0
 var _wz := PackedFloat32Array([0.0,0.0,0.0,0.0])   # starter whirr: resonator (2), tooth grit, high-pass
 var _st_ph: float = 0.0
 var _st_hum: float = 0.0
@@ -275,6 +298,16 @@ var turbo_level: float = 0.0
 var turbo_hz: Vector2 = Vector2(2600.0,7200.0)   # whistle pitch at no boost .. full boost
 var turbo_spool_s: float = 0.45                  # time constant of the boost build-up
 var turbo_flutter: float = 1.0
+# v7 (owner: "8-bit"): the whistle was a pure sine (+ a faint octave), sliding as one thin bright line through every
+# rev: the one sound in the sweep spectrograms that no real engine recording has. A real compressor's tone is the
+# shaft speed's orders; the shaft is driven by the exhaust pulses, so its speed (the pitch) and the tone's level wobble
+# with every firing, and the air through the wheel adds a breathy whoosh around it.
+const TURBO_FM: float = 0.006          # pitch wobble per exhaust pulse (x the pulse's excess over its running mean)
+const TURBO_AM: float = 0.35
+const TURBO_TONE: float = 0.75         # share of the old sine's level kept as tone
+const TURBO_WHOOSH: float = 1.1        # breathy band around the tone (~0.45 x its pitch wide)
+const TURBO_AIR: float = 5.0          # random level flutter of the tone (air through the wheel): a breathy, ~200 Hz wide line
+var _tw := PackedFloat32Array([0.0,0.0,0.0,0.0])   # whoosh resonator (2), running mean of the exhaust pulses, air flutter
 var boost: float = 0.0                           # 0..1 (state)
 var _flutter: float = 0.0
 var _turbo_ph: float = 0.0
@@ -370,6 +403,9 @@ var _coef: Dictionary = {}
 func _init() -> void:
     _rng.seed = 2106
     _rng_lv.seed = 1906   # low voice v4 / starter v3 only: the high-rpm voice keeps its own random sequence
+    _rng_st.seed = 4086
+    if _mesh_tab.is_empty():
+        _mesh_tab = _build_mesh()
     _hb0.resize(PIPE_BUF)
     _hb1.resize(PIPE_BUF)
     _tb.resize(PIPE_BUF)
@@ -377,6 +413,29 @@ func _init() -> void:
     for b in [_fd0,_fd1,_fd2,_fd3]:
         b.resize(64)
     _compute_coefs()
+
+## Starter v5: one armature turn of the gear mesh (orders and levels: MESH_ORDERS), fixed phases, RMS 0.5.
+static func _build_mesh() -> PackedFloat32Array:
+    var r := RandomNumberGenerator.new()
+    r.seed = 1186
+    var t := PackedFloat32Array()
+    t.resize(MESH_N+1)
+    var ph := PackedFloat32Array()
+    for o in MESH_ORDERS:
+        ph.append(r.randf()*TAU)
+    var sq: float = 0.0
+    for i in range(MESH_N):
+        var a: float = TAU*float(i)/float(MESH_N)
+        var v: float = 0.0
+        for j in range(MESH_ORDERS.size()):
+            v += float(MESH_ORDERS[j][1])*sin(float(MESH_ORDERS[j][0])*a+ph[j])
+        t[i] = v
+        sq += v*v
+    var g: float = 0.5/sqrt(sq/float(MESH_N))
+    for i in range(MESH_N):
+        t[i] *= g
+    t[MESH_N] = t[0]
+    return t
 
 func _compute_coefs() -> void:
     # Muffler chamber lengths for this car, in half-rate steps (distinct, within the 64-step lines).
@@ -642,7 +701,13 @@ func reset_state() -> void:
     misfires = 0
     _st_click = 0.0
     _st_click2 = false
-    _wh.fill(0.0)
+    _mesh_ph = 0.0
+    _cr = PackedFloat32Array([0.0,1.0,1.0,0.0,0.0,0.0])
+    _ci_prev = -1.0
+    _amp_prev = -1.0
+    _tk_n = 0
+    _tk_k = 0
+    _tw.fill(0.0)
     # (v6: the starter's housing and whirr filters start silent on every restart as well)
     _wz.fill(0.0)
     _st_b.fill(0.0)
@@ -860,6 +925,13 @@ func render(frames: int) -> PackedVector2Array:
         _wander_t = _rng.randf_range(0.08,0.30)
     _wander += (_wander_target-_wander)*minf(1.0,span/0.15)
     var cyc_inc: float = rpm*(1.0+_wander*wander*lerpf(1.0,0.25,rev_t))/120.0/SAMPLE_RATE
+    # v7 (owner: "an 8-bit game engine"): the speed and the level used to change in steps, once per block (60 times a
+    # second in the game). In a fast rev every harmonic then wobbled by the step, the zipper of old console music:
+    # at 12,000 rpm/s the smear around a V8's 3.4 kHz harmonic was 16 dB under it, around 6 kHz 11 dB (computed for
+    # the 368-frame block). Both now glide sample by sample from the last block's value to this one's (> 70 dB under).
+    var cinc: float = _ci_prev if _ci_prev >= 0.0 else cyc_inc
+    var dci: float = (cyc_inc-cinc)/float(maxi(frames,1))
+    _ci_prev = cyc_inc
     var lw_pre: float = 1.0-smoothstep(idle_rpm+300.0,maxf(low_voice_end_rpm,idle_rpm+400.0),rpm)
     # Sharper pulses and more rasp under load; softer, hollow on overrun.
     var tau: float = lerpf(0.0019,0.0010,load)
@@ -1001,7 +1073,12 @@ func render(frames: int) -> PackedVector2Array:
     var tick_at: float = _tick_at
     var tick_i: int = _tick_i
     var n_ticks: int = _tick_ph.size()
-    var g_tick: float = 2.6*mech_level*lv_ticks*lw   # (a rotary has no valvetrain: its mech level is low)
+    # v7: x 0.65 and the faint bed (tick_amp) x 2: on the real idles the distinct ticks stand out of a busy mechanical
+    # bed (bed 0.3-0.6 of a tick's peak, Civic Tomei ~0.2); ours were lone clicks over near silence (0.1-0.2).
+    var g_tick: float = 1.7*mech_level*lv_ticks*lw   # (a rotary has no valvetrain: its mech level is low)
+    var tk_n: int = _tk_n
+    var tk_a: float = _tk_a
+    var tk_k: int = _tk_k
     var cz: Vector3 = _coef["bass"]
     var cz_x: float = cz.x
     var cz_y: float = cz.y
@@ -1021,6 +1098,10 @@ func render(frames: int) -> PackedVector2Array:
         # barely ring (the real start: the low end sits ~15 dB under the starter whine).
         g_bass *= 0.25
         g_body_lv *= 0.25
+        # (starter v5: the valvetrain at starter speed sits under the starter; on the recording no single valve tick
+        # stands out of the whine, ours were sharp clicks over it)
+        g_tick *= 0.5
+        kick_w *= 0.5
     var by1: float = _by1
     var by2: float = _by2
     var bz1: float = _bz1
@@ -1043,7 +1124,7 @@ func render(frames: int) -> PackedVector2Array:
         g_mech *= lerpf(1.0,low_mech,lw)
         tick_th = 1.0-2.0*minf(0.25,6.0*firing_hz()/SAMPLE_RATE)
         # (v4: a faint bed under the cam-synchronous ticks: the distinct ones carry the mechanics)
-        tick_amp = 0.22*mech_level*lw*lerpf(1.0,0.4,lw)
+        tick_amp = 0.44*mech_level*lw*lerpf(1.0,0.4,lw)
     var g_jet: float = JET_GAIN*jet*lerpf(0.12,1.0,load*load)*lerpf(0.55,1.25,rev)
     if voicing:
         # Idle / light load only: under load the flow noise is already up (load squared above).
@@ -1062,7 +1143,10 @@ func render(frames: int) -> PackedVector2Array:
         jhp_hz = lerpf(500.0,low_jet_hz.x,lw)
     var k_jlp: float = 1.0-exp(-TAU*jlp_hz/SAMPLE_RATE)
     var k_jhp: float = 1.0-exp(-TAU*jhp_hz/SAMPLE_RATE)
-    var amp: float = master*0.66*lerpf(0.85,1.0,load)*lerpf(0.85,1.35,rev)
+    var amp_to: float = master*0.66*lerpf(0.85,1.0,load)*lerpf(0.85,1.35,rev)
+    var amp: float = _amp_prev if _amp_prev >= 0.0 else amp_to
+    var d_amp: float = (amp_to-amp)/float(maxi(frames,1))
+    _amp_prev = amp_to
     # Soft saturation of the exhaust note, harder under load.
     var drive: float = lerpf(0.35,0.9,load)
     var make_up: float = 1.0+drive*0.25
@@ -1225,41 +1309,32 @@ func render(frames: int) -> PackedVector2Array:
             wsp = sp
             st_mesh = rpm/60.0*ring_teeth/SAMPLE_RATE
             st_hinc = starter_hz*sp/SAMPLE_RATE
-            st_amp = master*starter_level*0.34   # (real start: the running engine ~12 dB over the cranking)
+            # (real starts: the running engine 7-9 dB over the cranking, up to ~26 dB with the microphone at the pipe;
+            # v5 -2.5 dB: its mesh lines carry more of the energy, and the four- and six-cylinder cars had come within
+            # 2-5 dB of their own idle)
+            st_amp = master*starter_level*0.255
         else:
             # It caught: the engine runs away from the starter (a short overrun, pitch up) and the pinion lets go.
             var off: float = smoothstep(0.0,0.12,start_t)
             wsp = 1.0+0.35*off
             st_mesh = crank_rpm/60.0*ring_teeth*wsp/SAMPLE_RATE
             st_hinc = starter_hz*wsp/SAMPLE_RATE
-            st_amp = master*starter_level*0.34*(1.0-off)*(1.0-off)
-    # Starter whine: six narrow noise-driven resonances (gear mesh, armature) at the measured ratios; their centres
-    # follow the motor speed (updated every 8 samples), so they swing with every compression stroke.
-    var wsr: float = TAU*starter_whine_hz/SAMPLE_RATE
-    var wr0: float = exp(-PI*WHINE_BW[0]/SAMPLE_RATE)
-    var wr1: float = exp(-PI*WHINE_BW[1]/SAMPLE_RATE)
-    var wr2: float = exp(-PI*WHINE_BW[2]/SAMPLE_RATE)
-    var wr3: float = exp(-PI*WHINE_BW[3]/SAMPLE_RATE)
-    var wr4: float = exp(-PI*WHINE_BW[4]/SAMPLE_RATE)
-    var wr5: float = exp(-PI*WHINE_BW[5]/SAMPLE_RATE)
-    var wf0: float = wsr*WHINE_RATIO[0]
-    var wf1: float = wsr*WHINE_RATIO[1]
-    var wf2: float = wsr*WHINE_RATIO[2]
-    var wf3: float = wsr*WHINE_RATIO[3]
-    var wf4: float = wsr*WHINE_RATIO[4]
-    var wf5: float = wsr*WHINE_RATIO[5]
-    var wg0: float = (1.0-wr0*wr0)*sin(wf0)*WHINE_AMP[0]
-    var wg1: float = (1.0-wr1*wr1)*sin(wf1)*WHINE_AMP[1]
-    var wg2: float = (1.0-wr2*wr2)*sin(wf2)*WHINE_AMP[2]
-    var wg3: float = (1.0-wr3*wr3)*sin(wf3)*WHINE_AMP[3]
-    var wg4: float = (1.0-wr4*wr4)*sin(wf4)*WHINE_AMP[4]
-    var wg5: float = (1.0-wr5*wr5)*sin(wf5)*WHINE_AMP[5]
-    var wq0: float = wr0*wr0
-    var wq1: float = wr1*wr1
-    var wq2: float = wr2*wr2
-    var wq3: float = wr3*wr3
-    var wq4: float = wr4*wr4
-    var wq5: float = wr5*wr5
+            st_amp = master*starter_level*0.255*(1.0-off)*(1.0-off)
+    # Starter v5: the gear mesh as one coherent waveform read at the motor speed (MESH_ORDERS), over the v4 whirr.
+    var mesh: PackedFloat32Array = _mesh_tab
+    var mesh_inc: float = starter_whine_hz*0.5/MESH_TEETH/SAMPLE_RATE   # armature turns per sample at cranking speed
+    var mesh_ph: float = _mesh_ph
+    var cr_prev: float = _cr[0]
+    var cr_swing: float = _cr[1]
+    var cr_rate: float = _cr[2]
+    var cr_wan: float = _cr[3]
+    var cr_wan_to: float = _cr[4]
+    # Speed swing per stroke: V8 ~25 % peak to peak as measured, more for fewer (bigger) cylinders (capped).
+    var cr_depth: float = minf(3.1*cdepth,0.26)
+    var mesh_jit: float = _cr[5] if _cr.size() > 5 else 0.0
+    var k_mj: float = 1.0-exp(-TAU*MESH_JIT_HZ/SAMPLE_RATE)
+    var k_wan: float = 1.0-exp(-1.0/(0.04*SAMPLE_RATE))
+    var cph: float = 0.0
     var wzr: float = exp(-PI*STARTER_WHIRR_BW/SAMPLE_RATE)
     var wzf: float = TAU*STARTER_WHIRR_HZ/SAMPLE_RATE
     var wzg: float = (1.0-wzr*wzr)*sin(wzf)
@@ -1271,24 +1346,6 @@ func render(frames: int) -> PackedVector2Array:
     var zh: float = _wz[3]
     var k_zhp: float = 1.0-exp(-TAU*STARTER_WHIRR_HP/SAMPLE_RATE)
     var tg_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
-    var wc0: float = 0.0
-    var wc1: float = 0.0
-    var wc2: float = 0.0
-    var wc3: float = 0.0
-    var wc4: float = 0.0
-    var wc5: float = 0.0
-    var wa0: float = _wh[0]
-    var wb0: float = _wh[1]
-    var wa1: float = _wh[2]
-    var wb1: float = _wh[3]
-    var wa2: float = _wh[4]
-    var wb2: float = _wh[5]
-    var wa3: float = _wh[6]
-    var wb3: float = _wh[7]
-    var wa4: float = _wh[8]
-    var wb4: float = _wh[9]
-    var wa5: float = _wh[10]
-    var wb5: float = _wh[11]
     var h1x: float = h1c.x
     var h1y: float = h1c.y
     var h1z: float = h1c.z
@@ -1296,6 +1353,18 @@ func render(frames: int) -> PackedVector2Array:
     var h2y: float = h2c.y
     var h2z: float = h2c.z
     var t_inc: float = lerpf(turbo_hz.x,turbo_hz.y,boost)/SAMPLE_RATE
+    var t_hz: float = lerpf(turbo_hz.x,turbo_hz.y,boost)
+    var tw_c: Vector3 = _reso(t_hz,0.45*t_hz)
+    var tw_x: float = tw_c.x
+    var tw_y: float = tw_c.y
+    var tw_z: float = tw_c.z
+    var tw1: float = _tw[0]
+    var tw2: float = _tw[1]
+    var tw_m: float = _tw[2]
+    var tw_n: float = _tw[3]
+    var k_twm4: float = 1.0-exp(-4.0/(0.08*SAMPLE_RATE))
+    var t_fm: float = t_inc
+    var t_mod: float = TURBO_TONE
     var g_whistle: float = turbo_level*0.062*boost*lerpf(0.35,1.0,load)*master
     var g_flut: float = turbo_level*turbo_flutter*0.55*master
     var tfl_decay: float = exp(-1.0/(0.32*SAMPLE_RATE))
@@ -1306,24 +1375,27 @@ func render(frames: int) -> PackedVector2Array:
     var sq_g: float = _sq_gain
     var sq_g_target: float = _sq_gain_target
     for i in range(frames):
+        cinc += dci
+        amp += d_amp
         var spd: float = 1.0
-        var gcr: float = 1.0
         if cranking:
-            # Every compression stroke slows the crank while the piston compresses (slowly) and lets it run up again
-            # after top dead centre (quickly): the shape measured on a real start.
-            var cph: float = cyc*cyl_f
+            # Starter v5: after each top dead centre the crank jumps ~25 % faster within ~15 % of the stroke, falls
+            # back by mid-stroke and stays slow while the next piston compresses (the shape averaged over 11 strokes
+            # of a real start; v3 / v4 used one smooth cosine swing). No two strokes alike: swing and pace vary.
+            cph = cyc*cyl_f
             cph -= floorf(cph)
-            if cph < 0.3:
-                gcr = -cos(cph*10.471976)
-            else:
-                gcr = cos((cph-0.3)*4.4879895)
-            spd = 1.0+cdepth*gcr
-            cyc += cyc_inc*spd
+            if cph < cr_prev:
+                cr_swing = _rng_st.randf_range(0.75,1.25)
+                cr_rate = _rng_st.randf_range(0.85,1.15)
+            cr_prev = cph
+            var shp: float = smoothstep(0.03,0.15,cph)-smoothstep(0.18,0.62,cph)
+            spd = (1.0+cr_depth*cr_swing*(shp-0.31))*cr_rate
+            cyc += cinc*spd
         elif voicing:
             # Idle: the crank never turns at one speed (slow hunting + the last combustions).
-            cyc += cyc_inc*(1.0+(spd_dev+lv_hunt)*lw)
+            cyc += cinc*(1.0+(spd_dev+lv_hunt)*lw)
         else:
-            cyc += cyc_inc
+            cyc += cinc
         if cyc >= next_fire and eng_g > 0.0:
             _next_fire = next_fire
             _pop = pop
@@ -1350,7 +1422,13 @@ func render(frames: int) -> PackedVector2Array:
         var noise2: float = float(seed2)/1073741823.5-1.0
         if voicing and n_ticks > 0 and cyc >= tick_at:
             # Valvetrain tick at its crank angle; no two alike.
-            mech += _tick_amp[tick_i]*g_tick*(1.0+0.35*noise)
+            var ta: float = _tick_amp[tick_i]*g_tick*(1.0+0.35*noise)
+            mech += ta
+            # v7: a real valve event is a short cluster, not one click (a cylinder's valves and followers do not land
+            # at once): on the measured idles one or two smaller hits follow ~6-8 and ~13-15 ms later.
+            tk_a = ta*(0.45+0.2*noise2)
+            tk_n = int((0.0068+0.0012*noise)*SAMPLE_RATE)
+            tk_k = 2
             var nx: int = tick_i+1
             if nx >= n_ticks:
                 tick_at += _tick_ph[0]+1.0-_tick_ph[tick_i]
@@ -1358,6 +1436,14 @@ func render(frames: int) -> PackedVector2Array:
             else:
                 tick_at += _tick_ph[nx]-_tick_ph[tick_i]
                 tick_i = nx
+        if tk_n > 0:
+            tk_n -= 1
+            if tk_n == 0:
+                mech += tk_a
+                tk_k -= 1
+                if tk_k > 0:
+                    tk_a *= 0.6+0.15*noise
+                    tk_n = int((0.0068+0.0012*noise2)*SAMPLE_RATE)
         e0 *= env_decay
         a0 += (e0-a0)*k_att
         pop *= pop_decay
@@ -1497,37 +1583,24 @@ func render(frames: int) -> PackedVector2Array:
             s += bass*g_bass*amp*engine_gain*eng_g
             s *= lv_out
         if starting:
-            # Starter v3 / v4: the motor whine (six wavering tones, since v4 over a broadband whirr) carries the
-            # sound; the pinion against the ring gear (tooth hits through two housing resonances), the brushes and
-            # the armature hum sit under it. Pitch and level follow the motor speed: quiet and low while a piston
-            # compresses, up again after top dead centre.
+            # Starter v5: the gear mesh (one coherent waveform: a ~1.2 kHz line, its octave, sidebands) over the v4
+            # whirr carries the sound; the pinion against the ring gear (tooth hits through two housing resonances),
+            # the brushes and the armature hum sit under it. Pitch follows the motor speed; the level is lowest at
+            # the slowest point of each stroke and highest mid-stroke (measured), with a slow wander of its own.
+            var sf: float = wsp*spd
             if (i & 7) == 0:
-                var sf: float = wsp*spd
-                wc0 = 2.0*wr0*cos(wf0*sf)
-                wc1 = 2.0*wr1*cos(wf1*sf)
-                wc2 = 2.0*wr2*cos(wf2*sf)
-                wc3 = 2.0*wr3*cos(wf3*sf)
-                wc4 = 2.0*wr4*cos(wf4*sf)
-                wc5 = 2.0*wr5*cos(wf5*sf)
                 wzc = 2.0*wzr*cos(wzf*sf)
-            var y0: float = wg0*noise+wc0*wa0-wq0*wb0
-            wb0 = wa0
-            wa0 = y0
-            var y1: float = wg1*noise+wc1*wa1-wq1*wb1
-            wb1 = wa1
-            wa1 = y1
-            var y2: float = wg2*noise+wc2*wa2-wq2*wb2
-            wb2 = wa2
-            wa2 = y2
-            var y3: float = wg3*noise+wc3*wa3-wq3*wb3
-            wb3 = wa3
-            wa3 = y3
-            var y4: float = wg4*noise+wc4*wa4-wq4*wb4
-            wb4 = wa4
-            wa4 = y4
-            var y5: float = wg5*noise+wc5*wa5-wq5*wb5
-            wb5 = wa5
-            wa5 = y5
+                if (i & 255) == 0:
+                    cr_wan_to = _rng_st.randf_range(-1.0,1.0)
+            cr_wan += (cr_wan_to-cr_wan)*k_wan
+            mesh_jit += (noise2-mesh_jit)*k_mj
+            mesh_ph += mesh_inc*sf*(1.0+MESH_JIT*mesh_jit)
+            if mesh_ph >= 1.0:
+                mesh_ph -= 1.0
+            var mx: float = mesh_ph*MESH_N
+            var mi: int = int(mx)
+            var m0: float = mesh[mi]
+            var mv: float = m0+(mesh[mi+1]-m0)*(mx-float(mi))
             st_ph += st_mesh*spd
             var tooth: float = 0.0
             if st_ph >= 1.0:
@@ -1544,8 +1617,9 @@ func render(frames: int) -> PackedVector2Array:
             sb3 = sb2
             sb2 = hy2
             st_lp += (noise2-st_lp)*0.5
-            var u: float = 0.5+0.5*gcr
-            var am: float = 0.32+0.68*u*sqrt(u)
+            var am: float = 1.0
+            if cranking:
+                am = 0.25+0.75*smoothstep(0.04,0.2,cph)*(1.0-0.8*smoothstep(0.6,1.0,cph))
             # Starter v4: the whirr under the tones (band-passed noise at the motor speed, a little grit per tooth).
             var yz: float = wzg*noise2*(1.0-STARTER_GRIT+STARTER_GRIT*tg)+wzc*za-wzq*zb
             zb = za
@@ -1553,7 +1627,7 @@ func render(frames: int) -> PackedVector2Array:
             tg *= tg_decay
             zh += (yz-zh)*k_zhp
             yz -= zh
-            var whine: float = (y0+y1+y2+y3+y4+y5)*STARTER_WHINE+yz*STARTER_WHIRR
+            var whine: float = mv*STARTER_MESH*(1.0+0.15*cr_wan)+yz*STARTER_WHIRR
             s += (whine+(hy1*0.9+hy2*0.75)*0.3+(noise2-st_lp)*0.03+sin(TAU*st_hum)*0.02)*st_amp*am*engine_gain
             if st_click > 0.0005:
                 # Solenoid / pinion clack: a short burst with a metallic body (~2-3 kHz), not a raw spike.
@@ -1561,16 +1635,31 @@ func render(frames: int) -> PackedVector2Array:
                 s += st_cl*master*0.7*engine_gain
                 st_click *= click_decay
         if turbo_on:
-            t_ph += t_inc
+            # v7: the exhaust pulses drive the shaft (pitch and level wobble with each firing, see TURBO_FM). The slow
+            # parts (the pulse ratio and the air flutter) are updated every 4th sample, to keep the CPU cost low.
+            if (i & 3) == 0:
+                var tpu: float = a0+a1
+                tw_m += (tpu-tw_m)*k_twm4
+                var tdev: float = clampf(tpu/(tw_m+1e-4)-1.0,-1.0,3.0)
+                t_fm = t_inc*(1.0+TURBO_FM*tdev)
+                tw_n += (noise-tw_n)*0.115
+                t_mod = TURBO_TONE*clampf(1.0+TURBO_AIR*tw_n,0.0,2.0)*(1.0+TURBO_AM*minf(tdev,1.0))
+            t_ph += t_fm
             if t_ph >= 1.0:
                 t_ph -= 1.0
+            var twy: float = tw_z*noise2+tw_x*tw1-tw_y*tw2
+            tw2 = tw1
+            tw1 = twy
+            # second harmonic from the same sine (cos 2x = 1 - 2 sin^2 x): one sin() per sample instead of two
+            var sv: float = sin(TAU*t_ph)
+            s += ((sv+0.28*(1.0-2.0*sv*sv))*t_mod+twy*TURBO_WHOOSH)*g_whistle*engine_gain
             t_fl *= tfl_decay
-            t_fph += 0.00045
-            if t_fph >= 1.0:
-                t_fph -= 1.0
-            t_lp += (noise2-t_lp)*0.30
-            s += (sin(TAU*t_ph)+0.28*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
-            s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
+            if t_fl > 0.0005:
+                t_fph += 0.00045
+                if t_fph >= 1.0:
+                    t_fph -= 1.0
+                t_lp += (noise2-t_lp)*0.30
+                s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
         if squealing:
             var y0: float = q0_z*noise+q0_x*sq0-q0_y*sq1
             sq1 = sq0
@@ -1651,15 +1740,20 @@ func render(frames: int) -> PackedVector2Array:
     _tb = tb
     _rb = rb
     _turbo_ph = t_ph
+    _tw = PackedFloat32Array([tw1,tw2,tw_m,tw_n])
     _st_ph = st_ph
     _st_hum = st_hum
     _st_b = PackedFloat32Array([sb0,sb1,sb2,sb3,0.0])
     if starting:
-        _wh = PackedFloat32Array([wa0,wb0,wa1,wb1,wa2,wb2,wa3,wb3,wa4,wb4,wa5,wb5])
+        _mesh_ph = mesh_ph
+        _cr = PackedFloat32Array([cr_prev,cr_swing,cr_rate,cr_wan,cr_wan_to,mesh_jit])
         _wz = PackedFloat32Array([za,zb,tg,zh])
     _spd_dev = spd_dev
     _tick_at = tick_at
     _tick_i = tick_i
+    _tk_n = tk_n
+    _tk_a = tk_a
+    _tk_k = tk_k
     _bz1 = bz1
     _bz2 = bz2
     _by1 = by1

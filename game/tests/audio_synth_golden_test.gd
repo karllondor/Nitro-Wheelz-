@@ -27,8 +27,13 @@ const CASES: Array = [
 ]
 
 ## Issue #109 (Synth 2.0): the low-rpm voicing only acts below low_voice_end_rpm (3600 rpm). These cases hold the
-## revs at or above it (render only, no set_state) and must reproduce the v0.1.66 synth bit for bit: the high-rpm
-## sound the owner approved is untouched. Their digests were recorded from the v0.1.66 synth (NW_SYNTH_PATH).
+## revs at or above it (render only, no set_state). Up to v6 they reproduced the v0.1.66 synth bit for bit (digests
+## recorded from it with NW_SYNTH_PATH). Synth 2.0 v7 changes them on purpose: the owner asked (2026-12-06) to apply
+## the same principles to the revs. Two changes reach above 3600 rpm and nothing else does:
+##   - the speed and the level glide sample by sample instead of stepping once per block (the block steps put
+##     zipper sidebands around every harmonic in a rev);
+##   - the turbo whistle has flow-driven pitch / level wobble, breath and a whoosh instead of a pure tone.
+## Checked: with the glide disabled, the five non-turbo cases give their v0.1.66 digests again, bit for bit.
 ## name, profile, rpm, load, squeal, boost
 const PINNED_HIGH: Array = [
     ["i4 3600 part", {}, 3600.0, 0.5, 0.0, 0.0],
@@ -57,12 +62,15 @@ func _pinned(script: GDScript) -> Dictionary:
 
 func _expected_pinned() -> Dictionary:
     return {
-        "i4 3600 part": 458451148,
-        "i4 5200 full + squeal": 1723910902,
-        "i4 7000 overrun": 1646863791,
-        "v8 3800 full": 180458544,
-        "v8 6500 overrun": 774761624,
-        "i4 turbo 5500 full": 889491,
+        # Synth 2.0 v7 (see PINNED_HIGH), v0.1.66 -> v7: i4 3600 part 458451148 -> 926010172, i4 5200 full + squeal
+        # 1723910902 -> 819710694, i4 7000 overrun 1646863791 -> 1305751511, v8 3800 full 180458544 -> 708928246,
+        # v8 6500 overrun 774761624 -> 21170390, i4 turbo 5500 full 889491 -> 1816447409.
+        "i4 3600 part": 926010172,
+        "i4 5200 full + squeal": 819710694,
+        "i4 7000 overrun": 1305751511,
+        "v8 3800 full": 708928246,
+        "v8 6500 overrun": 21170390,
+        "i4 turbo 5500 full": 1816447409,
     }
 
 func _initialize() -> void:
@@ -111,14 +119,14 @@ func _run() -> void:
         if print_only:
             print("PINNED \"%s\": %d," % [k,pinned[k]])
         elif int(exp_pinned.get(k,-1)) != int(pinned[k]):
-            bad.append("high-rpm %s digest %d != v0.1.66 %d" % [k,pinned[k],int(exp_pinned.get(k,-1))])
+            bad.append("high-rpm %s digest %d != approved %d" % [k,pinned[k],int(exp_pinned.get(k,-1))])
     if print_only:
         quit(0)
         return
     if not bad.is_empty():
         _fail("The synth no longer renders the approved sound: "+"; ".join(bad))
         return
-    print("PASS: engine synth renders the approved samples (Synth 2.0 low-rpm voicing; above 3600 rpm bit-identical to v0.1.66: I4, V8, turbo)")
+    print("PASS: engine synth renders the approved samples (Synth 2.0 v7; above 3600 rpm: v0.1.66 plus the v7 glide and turbo: I4, V8, turbo)")
     print("NOT RUN: listening test (identical samples do not replace an owner listening approval)")
     quit(0)
 
@@ -141,11 +149,18 @@ func _expected() -> Dictionary:
         # ticks ring their metallic head mode at half the level, the starter whine rides on a broadband whirr:
         # i4 idle 85551604 -> 1398300583, i4 cruise 1422498511 -> 682036907, v8 idle 1682210954 -> 1213992329.
         # The high-rpm cases and every PINNED_HIGH case are unchanged.
-        "i4 idle": 1398300583,
-        "i4 cruise": 682036907,
-        "i4 full + squeal": 1951997213,
-        "i4 full + squeal + scrape": 378491507,
-        "v8 full": 1456579553,
-        "v8 idle": 1213992329,
-        "i4 turbo full": 255636126,
+        # Synth 2.0 v7 (owner: still "an 8-bit game engine", the start unacceptable; the same principles for the
+        # revs): speed and level glide within each block (no zipper), the turbo whistle breathes, valve ticks land as
+        # short clusters, starter v5 (one ring-gear mesh with the measured stroke shape). Every case changes:
+        # i4 idle 1398300583 -> 1862874449, i4 cruise 682036907 -> 1331702709, i4 full + squeal 1951997213 ->
+        # 1609907287, i4 full + squeal + scrape 378491507 -> 1811856716, v8 full 1456579553 -> 58617687, v8 idle
+        # 1213992329 -> 364454837, i4 turbo full 255636126 -> 513810540. With the glide disabled, i4 full + squeal,
+        # i4 full + squeal + scrape and v8 full give their v6 digests again.
+        "i4 idle": 1862874449,
+        "i4 cruise": 1331702709,
+        "i4 full + squeal": 1609907287,
+        "i4 full + squeal + scrape": 1811856716,
+        "v8 full": 58617687,
+        "v8 idle": 364454837,
+        "i4 turbo full": 513810540,
     }

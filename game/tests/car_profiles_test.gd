@@ -35,7 +35,10 @@ const GOLDEN: Array = [
 # Synth 2.0 v6 (owner: the samples are too noisy; the start sounds like an Atari): low-rev flow noise stops at 650 Hz,
 # softer metallic tick mode, starter whine on a broadband whirr. Changes it on purpose: was
 # [1659.57558710842,352997.565134388,132487].
-const AUDIO_GOLDEN: Array = [1659.74573420318,352776.809078417,132487]
+# Synth 2.0 v7 (owner: still "an 8-bit game engine", the start unacceptable, the same principles for the revs): speed
+# and level glide within each block, a breathing turbo whistle, valve-tick clusters, starter v5. High revs change too
+# now (see audio_synth_golden_test PINNED_HIGH). Changes it on purpose: was [1659.74573420318,352776.809078417,132487].
+const AUDIO_GOLDEN: Array = [1607.13213167488,351120.77056795,132487]
 
 func _initialize() -> void:
     call_deferred("_run")
