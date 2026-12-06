@@ -44,13 +44,15 @@ The combined candidate reserves v0.1.68 / Android versionCode 68. Audio must joi
 
 `tools/channels.env` now points to the actual delivered v0.1.67 QA artifact from run `47580551647`, commit `1c4dfbdb`, with APK SHA-256 `7d8d69aba55dbdf74e310b682b02ae7897a939bf7ece84f9a7c669ed26d7d08b`. The APK checksum and persistent signing certificate were read from build job `145865995955`; the artifact ZIP digest is not used as an APK checksum. Package identity and certificate are unchanged.
 
+The Android preflight now recognizes this exact preparation branch as well as the historical integration branch. It retains the same-repository and QA-base guards, QA package/signing verification, and `upload=false` behavior for PRs. This enables the existing API 35 and API 36 update/save/swipe/BACK checks against QA 67 before delivery; it does not publish an installable APK.
+
 ## Validation
 
 - PASS: nine Python foundation/provenance tests and protected assets against `origin/main`.
 - PASS: pinned Godot import after source integration.
 - PASS: A86 lamps/cars, vehicle lighting, remote view and network race focused checks.
 - PASS: replay integration, real recording/results/menu routes, 96 studio assertions and five-minute storage. The storage sample has 9,001 frames and 992,324 bytes.
-- Combined Godot suite: the complete local run was still running when this source snapshot was committed. Its final result and the authoritative exact-head CI runs are recorded in the candidate PR description/checks. The Godot workflow runs the expanded `tools/run_godot_checks.sh`; source-branch green checks do not replace this gate.
+- PASS: the complete local Godot suite on a fresh profile: 109 test entries and all three independent multiplayer round variants, ending `PASS: Godot import, real scenes, input and driving regressions`. No FAIL/ERROR/parser errors were present; 46 nonfatal warning lines remain, mainly object/resource cleanup at test-process shutdown. The runtime tree tested here is `e7092de4bd6cdc26a151e1660edd96553f3e7ef9`; the subsequent Android workflow/handoff update changes no game or test-runner code. Authoritative combined-head CI is recorded in draft PR #124; source-branch green checks do not replace it.
 - NOT RUN: physical Xiaomi/Android performance and listening, two-device LAN, controller hardware, independent Web runtime and rendered visual approval of this combined tree.
 
 Original approved assets, car geometry/profiles, engine audio source and production track saves are preserved. The last proposed artistic reduction of the red pavement pools has not been applied; the candidate keeps PR #117's published appearance for owner review.

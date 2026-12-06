@@ -25,7 +25,7 @@ jobs:
       contents: read
       actions: read
     env:
-      QA_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && github.head_ref == 'integration/v0166-unified-qa' && github.event.pull_request.head.repo.full_name == github.repository }}
+      QA_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && (github.head_ref == 'integration/v0166-unified-qa' || github.head_ref == 'agent/nitro-v0168-merge-prep') && github.event.pull_request.head.repo.full_name == github.repository }}
     outputs:
       channel: ${{ steps.channel.outputs.channel }}
       upload: ${{ steps.channel.outputs.upload }}
