@@ -1,0 +1,499 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.0",
+  "workflow_commit_sha": "e52e5970cdfa7dc679809e9a5995a2026113da75",
+  "metadata_branch": "content-lab",
+  "record_kind": "archive_backfill",
+  "story_id": "2026-12-06-pr-122-archive-pilot",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": null,
+  "recorded_at": null,
+  "recorded_date": "2026-12-06",
+  "timezone": "Europe/London",
+  "task_id": "pr-122",
+  "topic": "A86: odrzucona próba, odbudowa i poprawka szkła",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/122",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/109",
+    "observed_pr_head_sha": "02121822fa1936ec9fd6e1404b135a86067f88b8",
+    "observed_date": "2026-12-06"
+  },
+  "feature_status": "merged_qa",
+  "owner_test": {
+    "status": "unknown",
+    "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/REVIEW_GALLERY.md",
+    "note": "Checkpoint scope only; reread latest status before narration."
+  },
+  "material_status": "READY_FOR_EDIT",
+  "readiness_scope": "Verified archival source package for topic selection and editing; not a finished/publishable episode or new 1080p capture.",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+    "upload_route": "central_authorized_uploader"
+  },
+  "events": [
+    {
+      "event_id": "2026-12-06-pr-122-archive-pilot-archive-handoff",
+      "stage": "archive_backfill",
+      "occurred_at": null,
+      "recorded_date": "2026-12-06",
+      "observation": "Existing repository evidence copied without edits to Drive and verified by SHA-256. Historical process is described in STORY.md.",
+      "asset_ids": [
+        "2026-12-06-pr-122-archive-pilot-01-v001",
+        "2026-12-06-pr-122-archive-pilot-02-v001",
+        "2026-12-06-pr-122-archive-pilot-03-v001",
+        "2026-12-06-pr-122-archive-pilot-04-v001",
+        "2026-12-06-pr-122-archive-pilot-05-v001",
+        "2026-12-06-pr-122-archive-pilot-06-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-01-v001",
+      "shot_id": "nw-archive-4ccc7197a1ea904c487d02401cf2d6b0ee1f1eb3",
+      "stage": "reference",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "01_a86_kitsune_source_vs_built_hq.jpg",
+      "caption": "AI source comparison on left; rebuilt garage model on right, same camera. Source GLB itself is not committed. This comparison predates glass v3.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/review/issue-109/02_a86_cars/blender_closeups_vs_source/a86_kitsune_source_vs_built_hq.jpg",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/02_a86_cars/blender_closeups_vs_source/a86_kitsune_source_vs_built_hq.jpg",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "4ccc7197a1ea904c487d02401cf2d6b0ee1f1eb3",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 546813,
+        "sha256": "79371034f0f9beb62e652fb1448ce94514391d627c9049a97e92ac7006abecdc",
+        "width": 1656,
+        "height": 2595,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "18htdLNuAY4Vk0k2cgRhJezGs7_ccCjiy",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/18htdLNuAY4Vk0k2cgRhJezGs7_ccCjiy/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "AI source comparison on left; rebuilt garage model on right, same camera. Source GLB itself is not committed. This comparison predates glass v3.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Contains original AI plate/badge text in the source comparison. Do not mistake it for an approved logo-free final render."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    },
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-02-v001",
+      "shot_id": "nw-archive-3b772c5b58524400c8d63157df8e2f5b020079bf",
+      "stage": "attempt",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "02_a86_kitsune_v1_rejected_nine_closed.jpg",
+      "caption": "Nine-view sheet of rejected first build; repository documents jagged region borders, crude lamps and a dented fender.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/review/issue-109/02_a86_cars/v1_rejected_flat_colour/a86_kitsune_nine_closed.jpg",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/02_a86_cars/v1_rejected_flat_colour/a86_kitsune_nine_closed.jpg",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "3b772c5b58524400c8d63157df8e2f5b020079bf",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 366969,
+        "sha256": "12717c5766d3b358a5c7014013e85d73d1be4071053463a4324d1c9aeb448e24",
+        "width": 2700,
+        "height": 1776,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "1nzqEUdwwUxVby2h-yJlT2vG9YTOASuRl",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/1nzqEUdwwUxVby2h-yJlT2vG9YTOASuRl/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "Nine-view sheet of rejected first build; repository documents jagged region borders, crude lamps and a dented fender.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Historical rejected result, not current build. Do not attribute all defects only to triangle reduction; the documented method also converted texture to flat colour regions."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    },
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-03-v001",
+      "shot_id": "nw-archive-31ca171cfacbb905dce5ee561277b39d70cc6827",
+      "stage": "before",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "03_a86_kitsune_glass_before_race_tint.jpg",
+      "caption": "KITSUNE glass with race-body tint before glass v3. Paired with item 04.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/review/issue-109/02_a86_cars/glass_v3/a86_kitsune_glass_before_race_tint.jpg",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/02_a86_cars/glass_v3/a86_kitsune_glass_before_race_tint.jpg",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "31ca171cfacbb905dce5ee561277b39d70cc6827",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 160736,
+        "sha256": "9211cd18b5cf0f40c00de724499de75d8e305fca49473a087ce4c22a1f6462b3",
+        "width": 1600,
+        "height": 1070,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "1HU7rnk7VDH4HEjoLZ15tAJ8D6k30mYTb",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/1HU7rnk7VDH4HEjoLZ15tAJ8D6k30mYTb/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "KITSUNE glass with race-body tint before glass v3. Paired with item 04.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Diagnostic still. Preserve before/after labels and source context."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    },
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-04-v001",
+      "shot_id": "nw-archive-ff577c1a064772186349ae4e3eef1da0c1a5438e",
+      "stage": "after",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "04_a86_kitsune_glass_after_race_tint.jpg",
+      "caption": "KITSUNE glass with race-body tint after glass v3. Paired with item 03.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/review/issue-109/02_a86_cars/glass_v3/a86_kitsune_glass_after_race_tint.jpg",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/02_a86_cars/glass_v3/a86_kitsune_glass_after_race_tint.jpg",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "ff577c1a064772186349ae4e3eef1da0c1a5438e",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 146181,
+        "sha256": "671bf75dd8b33809c1b82e90fc4f4dd93e77d42cbf460785d29c11f06498020d",
+        "width": 1600,
+        "height": 1070,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "15uz44PSVrto8ehzI52_6zPl4-G-s67SS",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/15uz44PSVrto8ehzI52_6zPl4-G-s67SS/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "KITSUNE glass with race-body tint after glass v3. Paired with item 03.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Diagnostic still; not evidence of completed owner phone acceptance."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    },
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-05-v001",
+      "shot_id": "nw-archive-b3126ced124265671ded72f10cbfd066987f805c",
+      "stage": "evidence",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "05_a86_kitsune_day_current_snapshot.png",
+      "caption": "Single Godot capture; review gallery section 2.4 is documented as current after glass v3 at this source commit.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/review/issue-109/02_a86_cars/godot/a86_kitsune_day.png",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/review/issue-109/02_a86_cars/godot/a86_kitsune_day.png",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "b3126ced124265671ded72f10cbfd066987f805c",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 141729,
+        "sha256": "a0dc1a79c9678e67d0e5182ee2eb7034d77943545646c433eb8a20224b1c0ccc",
+        "width": 1280,
+        "height": 720,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "1pKPC3XVIrvNe6v6mkhpNyT4ty1YVfwuI",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/1pKPC3XVIrvNe6v6mkhpNyT4ty1YVfwuI/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "Single Godot capture; review gallery section 2.4 is documented as current after glass v3 at this source commit.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Current means current in the recorded repository snapshot, not necessarily latest release or owner approval."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    },
+    {
+      "asset_id": "2026-12-06-pr-122-archive-pilot-06-v001",
+      "shot_id": "nw-archive-eb608846e9dabce3a09c50b83bcb6df7ae4049dd",
+      "stage": "evidence",
+      "kind": "image",
+      "role": "archive_source",
+      "filename": "06_wheel_factory_v2_closeups.jpg",
+      "caption": "Committed Cycles detail renders of procedurally built reusable wheel assets.",
+      "capture_origin": "archive_capture",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/car_factory/wheel_factory_v2/renders/sheet_closeups.jpg",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb/docs/car_factory/wheel_factory_v2/renders/sheet_closeups.jpg",
+        "archive_commit_sha": "3eb8de9bb3c2e542e73fddaee2a73c1664a8e3bb",
+        "source_git_blob_oid": "eb608846e9dabce3a09c50b83bcb6df7ae4049dd",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 291191,
+        "sha256": "775dd794cd011a65e23a63f3cf9d5eae103bb205864d11a6a532b5b5e837b48d",
+        "width": 1280,
+        "height": 1998,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null,
+        "codec": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "1V6yD3Luovcka6hHSVa_JXOJoPOFnPQw1",
+        "parent_folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+        "web_view_link": "https://drive.google.com/file/d/1V6yD3Luovcka6hHSVa_JXOJoPOFnPQw1/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "Committed Cycles detail renders of procedurally built reusable wheel assets.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "A diagnostic multi-panel sheet, not a portrait reel master. Original high-poly AI wheel source was measured and is not included."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "past_usage_status": "unknown",
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "not_started",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Current clean 1080x1920 video master, usually 5–10 seconds.",
+    "Confirmed original capture times and depicted code/model SHAs.",
+    "A86 in-game video: archive gallery says no A86 clips recorded at this checkpoint.",
+    "Updated owner phone acceptance evidence."
+  ],
+  "next_capture": "Use existing integrated capture/replay at a known isolated SHA; record a clean 5–10 s portrait take and actual conditions."
+}

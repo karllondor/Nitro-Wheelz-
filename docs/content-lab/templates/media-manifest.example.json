@@ -1,0 +1,139 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.0",
+  "workflow_commit_sha": null,
+  "workflow_commit_sha_unknown_reason": "Template only; bootstrap canonical workflow commit not yet known. Set the canonical main instructions commit SHA when known.",
+  "metadata_branch": "content-lab",
+  "record_kind": "template_only",
+  "story_id": "REPLACE_WITH_STABLE_STORY_ID",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": null,
+  "recorded_at": null,
+  "timezone": "Europe/London",
+  "task_id": null,
+  "topic": "REPLACE_WITH_ONE_PLAYER_VISIBLE_CHANGE",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null,
+    "observed_pr_head_sha": null,
+    "observed_at": null
+  },
+  "feature_status": "unknown",
+  "owner_test": {
+    "status": "unknown",
+    "source_url": null
+  },
+  "material_status": "CAPTURE_PENDING",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": null,
+    "upload_route": "unknown",
+    "uploader_handoff_location": null
+  },
+  "events": [
+    {
+      "event_id": "REPLACE_WITH_EVENT_ID",
+      "stage": "before",
+      "occurred_at": null,
+      "observation": "REPLACE_WITH_OBSERVED_FACT",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": []
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "REPLACE_WITH_IMMUTABLE_ASSET_ID_v001",
+      "shot_id": "REPLACE_WITH_LOGICAL_SHOT_ID",
+      "stage": "before",
+      "kind": "video",
+      "role": "source",
+      "filename": null,
+      "capture_origin": "missing",
+      "capture_method": "unknown",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": null,
+        "sha256": null,
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": null
+      },
+      "conditions": {
+        "device": null,
+        "renderer": null,
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": null,
+        "parent_folder_id": null,
+        "web_view_link": null,
+        "uploaded_at": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "metadata_checked": false,
+        "accessible": false,
+        "size_matches": false,
+        "stored_bytes_hash_checked": false,
+        "method": null,
+        "checked_at": null,
+        "media_inspected": false,
+        "notes": null
+      },
+      "what_it_proves": null,
+      "what_it_does_not_prove": null,
+      "usable_in_public_content": false,
+      "usage_scope_source": null,
+      "unknowns": [
+        "Template only: no capture, file, upload or verification has occurred."
+      ]
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [],
+  "next_capture": null
+}

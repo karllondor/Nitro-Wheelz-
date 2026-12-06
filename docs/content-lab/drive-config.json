@@ -1,0 +1,106 @@
+{
+  "schema_version": "2.0",
+  "provider": "google_drive",
+  "account_label": "Karllondor",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "root_folder_url": "https://drive.google.com/drive/folders/16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "folders": {
+    "01_STORIES": {
+      "id": "13hrcVACoPZYjcIlg9Z-VjcSaRDf_6Pp9",
+      "url": "https://drive.google.com/drive/folders/13hrcVACoPZYjcIlg9Z-VjcSaRDf_6Pp9"
+    },
+    "02_EPISODES": {
+      "id": "1h1N9YtB9zoNoP4gHvbOAf6HiJKcM7Ne6",
+      "url": "https://drive.google.com/drive/folders/1h1N9YtB9zoNoP4gHvbOAf6HiJKcM7Ne6"
+    },
+    "03_BRAND": {
+      "id": "1S5brQ75iES17eDxaMWcF84Ay8Mar95OV",
+      "url": "https://drive.google.com/drive/folders/1S5brQ75iES17eDxaMWcF84Ay8Mar95OV"
+    },
+    "90_INBOX": {
+      "id": "1JcIiHQLrVb8P8IaPLoxY0oyZO8m3R6lf",
+      "url": "https://drive.google.com/drive/folders/1JcIiHQLrVb8P8IaPLoxY0oyZO8m3R6lf"
+    }
+  },
+  "current_backfill": {
+    "pr_115": {
+      "folder_id": "19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+      "url": "https://drive.google.com/drive/folders/19xwOV7UzEwL0ls3dIntvPiiQFsAbxtRF",
+      "name": "2026-12-06_PR-115_Terrain3D"
+    },
+    "pr_116": {
+      "folder_id": "1OQSNTydNdzUdH-AlPavtdL9NBHuVI-i-",
+      "url": "https://drive.google.com/drive/folders/1OQSNTydNdzUdH-AlPavtdL9NBHuVI-i-",
+      "name": "2026-12-06_PR-116_Skies"
+    },
+    "pr_117": {
+      "folder_id": "1zA1Q3oafa4P8h09cbhlqHX_rirI9zAZ2",
+      "url": "https://drive.google.com/drive/folders/1zA1Q3oafa4P8h09cbhlqHX_rirI9zAZ2",
+      "name": "2026-12-06_PR-117_Vehicle-Lighting"
+    },
+    "pr_118": {
+      "folder_id": "1d29zc3_jUj3g4JjDO0VQOD2y7SGFHQCS",
+      "url": "https://drive.google.com/drive/folders/1d29zc3_jUj3g4JjDO0VQOD2y7SGFHQCS",
+      "name": "2026-12-06_PR-118_Replay-Studio"
+    },
+    "pr_119": {
+      "folder_id": "1O_9dyCYgr47bYrvWmGRb7ugOzeGx4lTq",
+      "url": "https://drive.google.com/drive/folders/1O_9dyCYgr47bYrvWmGRb7ugOzeGx4lTq",
+      "name": "2026-12-06_PR-119_Multilevel-Tracks"
+    },
+    "pr_120": {
+      "folder_id": "16qcSCs2tuIZsj0g8IftHsaEn10GHh-uk",
+      "url": "https://drive.google.com/drive/folders/16qcSCs2tuIZsj0g8IftHsaEn10GHh-uk",
+      "name": "2026-12-06_PR-120_Touge-Markings"
+    },
+    "pr_121": {
+      "folder_id": "1m3kbDANjq05LxJee7erq1nrIAjh41iar",
+      "url": "https://drive.google.com/drive/folders/1m3kbDANjq05LxJee7erq1nrIAjh41iar",
+      "name": "2026-12-06_PR-121_UI-Polish"
+    },
+    "pr_122": {
+      "folder_id": "1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+      "url": "https://drive.google.com/drive/folders/1gD1l8mxl4bKLc7p3GPpKQjT0n14KgTA5",
+      "name": "2026-12-06_PR-122_A86-WheelFactory"
+    },
+    "pr_123": {
+      "folder_id": "1B9l97g2fHCi6BgalIs_WVAOPLEbBdVZ4",
+      "url": "https://drive.google.com/drive/folders/1B9l97g2fHCi6BgalIs_WVAOPLEbBdVZ4",
+      "name": "2026-12-06_PR-123_Engine-Synth"
+    }
+  },
+  "permissions": {
+    "mode": "authenticated_account",
+    "public_write": false,
+    "last_verified": "2026-12-06",
+    "note": "An authenticated upload was tested only from the configured connector in this session; every producer/collector environment must verify its own access.",
+    "verification_scope": "Only this ChatGPT connected Google Drive environment; no inference of Claude/Codex/Dotek access.",
+    "verification_result": "7 original media uploads; returned Drive metadata parent/name/size and SHA-256 match local originals."
+  },
+  "storage": {
+    "original_images": "google_drive",
+    "original_video": "google_drive",
+    "original_audio": "google_drive",
+    "master_exports": "google_drive",
+    "repository_metadata": "content-lab:docs/content-events/YYYY-MM-DD/task-ID/source-SHA-or-source-unknown/vNNN/",
+    "optional_thumbnails": {
+      "max_per_story": 3,
+      "max_bytes_each": 307200
+    },
+    "forbidden_new_git_media_extensions": [
+      ".mp4",
+      ".mov",
+      ".avi",
+      ".wav",
+      ".flac",
+      ".blend",
+      ".psd",
+      ".zip"
+    ],
+    "scope": "New content-production media only; does not prohibit actual game assets in Git and does not delete existing evidence."
+  },
+  "workflow_version": "2.0",
+  "canonical_instruction_branch": "main",
+  "editorial_metadata_branch": "content-lab",
+  "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126"
+}

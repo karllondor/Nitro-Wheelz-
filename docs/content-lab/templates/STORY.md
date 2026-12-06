@@ -1,47 +1,73 @@
-# [Temat zmiany]
+# [Jedna zmiana widoczna lub słyszalna dla gracza]
 
-To jest szablon. Skopiuj go do nowej paczki zdarzenia. Nie zastępuj starych prób.
+Szablon v2. Przeczytaj [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
+Wypełnij krótko; zachowaj poprzednie wersje. Nie wymyślaj brakujących etapów.
 
-- Story ID:
-- Data zdarzenia / data zapisu / strefa:
-- Zadanie / PR:
-- Source branch + commit / WIP:
-- Build:
+- Story ID / revision: [stałe ID] / v001
+- Workflow: 2.0 / workflow_commit_sha: [SHA kanonicznej instrukcji albo null + powód]
+- Gałąź metadanych: content-lab; wspólny indeks aktualizuje kolektor
+- Zadanie / PR: [linki]
+- Data zdarzenia / data zapisu / strefa: [wartości lub unknown] / Europe/London
 - Filar: Collect / Drift / Unlock / Create
-- Status funkcji: plan / lab / implemented / merged_qa / owner_tested / released
-- Stan materiału: capture_pending / available / ready_for_edit
+- Stan funkcji: plan / lab / implemented / merged_qa / released / unknown
+- Test właściciela: pending / pass / fail / not_run / unknown + źródło
+- Materiały: CAPTURE_PENDING / WAITING_FOR_UPLOADER / VERIFYING / READY_FOR_EDIT / BLOCKED
+- Manifest: [manifest.json](manifest.json)
+- Drive folder ID / link: [istniejący folder z drive-config.json]
+- Zastępuje manifest: [poprzednia wersja lub brak]
 
-## Cel dla gracza
+## Cel
 
-Jedno zdanie: po co zmiana i co odbiorca zobaczy lub poczuje.
+[Jedno zdanie: co gracz ma zobaczyć, zrobić lub poczuć po tej zmianie.]
 
 ## Przebieg
 
-| Etap i data | Co zrobiliśmy | Co rzeczywiście się stało | Dowód / asset ID | Decyzja i autor decyzji |
-|---|---|---|---|---|
-| Before | | | | |
-| Attempt | | | | |
-| Correction | | | | |
-| Current result | | | | |
+| Etap / data | Co zrobiliśmy i co naprawdę wyszło | Feedback / decyzja / źródło | Asset ID |
+|---|---|---|---|
+| Before / start | | | |
+| Istotna próba | | | |
+| Feedback / poprawka, jeśli były | | | |
+| After / evidence | | | |
 
-## Obecny wynik
+Brak próby nieudanej: [nie wystąpiła / nie udokumentowano / dotyczy].
+Brak historycznego capture: [missing + czego konkretnie brakuje].
 
-Co potwierdzono i w jakim środowisku? Co pozostaje nieprzetestowane? Nie traktuj samej obecności obrazu jako dowodu testu urządzenia.
+## Pochodzenie i warunki
 
-## Dla montażysty
+- Commit zawierający archiwalne pliki (`archive_commit_sha`): [SHA / unknown / nie dotyczy]
+- Commit kodu/modelu pokazanego w każdym etapie (`depicted_code_sha`): [mapowanie etap → SHA / unknown]
+- WIP lub zmieniony lokalny stan: [opis; nie podpisuj czystym SHA]
+- Capture origin: archive_capture / new_capture / reconstructed_render / reference / missing
+- Metoda / urządzenie / renderer: [rzeczywiste dane lub unknown]
+- Tor, seed, auto, kamera, poza/czas, światło, jakość: [istotne warunki porównania]
+- Audio: [RPM/load, oryginalne źródło, jawne zmiany poziomu]
+- Rzeczywista data nowych rekonstrukcji: [data lub nie dotyczy]
 
-- Najmocniejszy widoczny moment:
-- Obraz do pary Before/After:
-- Klip / zakres czasu:
-- Audio / warunki porównania:
-- Kamera / obiekt, na który patrzeć:
-- Co można powiedzieć publicznie zgodnie ze źródłem:
-- Czego materiał nie dowodzi:
-- Co nagrać następnie, jeśli brakuje capture:
+Każdy plik i panel porównania ma własne pochodzenie w manifeście.
+Data zapisania pliku do Drive nie jest datą historycznego zdarzenia.
 
-## Źródła i publikacja
+## Wynik
 
-- Trwałe odnośniki/ID plików (bez sekretów):
-- Materiały własne / referencyjne:
-- Wcześniejsze użycie tej historii lub ujęć:
-- Gotowy hook (opcjonalny; fakt oddzielony od propozycji):
+[2–4 zdania: co potwierdzono, jak to sprawdzono i co nadal jest otwarte.]
+
+- Ten materiał pokazuje: [konkret]
+- Ten materiał nie dowodzi: [np. testu telefonu, FPS, wdrożenia do QA]
+- Kolejne potrzebne ujęcie: [scena/kamera/akcja lub brak]
+
+## Dla Dotka
+
+- Proponowany hook: [pomysł, nie nowy fakt]
+- Sekwencja 3–5 assetów: [ID → co widz zobaczy]
+- Para Before/After: [ID, zgodność kamery i skali]
+- Klip i zakres: [oryginalny asset ID, in/out; nowe ujęcia 5–10 s jeśli dostępne]
+- Materiały referencyjne tylko do analizy: [ID lub brak]
+- Wcześniejsze użycie / episode_id: [znane wpisy lub unknown]
+
+## Dostarczenie i publikacja
+
+- Upload: [direct / central uploader; rzeczywisty wynik]
+- Weryfikacja: [ID, folder, rozmiar, dostępność; hash zapisanej kopii jeśli sprawdzony]
+- Jeśli WAITING_FOR_UPLOADER: [wykonawca, dostępna lokalizacja pakietu, lista plików i SHA-256]
+- Status odcinka: draft / scheduled / published / failed / uncertain
+- Episode ID / post ID / URL: [dopiero po rzeczywistym wyniku]
+- Braki lub blokada: [konkretny powód; bez deklaracji nowego harmonogramu]

@@ -1,0 +1,148 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.0",
+  "workflow_commit_sha": "e52e5970cdfa7dc679809e9a5995a2026113da75",
+  "metadata_branch": "content-lab",
+  "record_kind": "archive_backfill",
+  "story_id": "2026-12-06-pr-118-archive-pilot",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": null,
+  "recorded_at": null,
+  "recorded_date": "2026-12-06",
+  "timezone": "Europe/London",
+  "task_id": "pr-118",
+  "topic": "Replay UI: archiwalny test sterowania i kadrowania",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/118",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/114",
+    "observed_pr_head_sha": "53baab7f075316357702c1e2e966c55eea08dd01",
+    "observed_date": "2026-12-06"
+  },
+  "feature_status": "open_draft",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/53baab7f075316357702c1e2e966c55eea08dd01/docs/dev/handoffs/v0167-task02b-player.md",
+    "note": "Checkpoint scope only; reread latest status before narration."
+  },
+  "material_status": "READY_FOR_EDIT",
+  "readiness_scope": "Verified archival source package for topic selection and editing; not a finished/publishable episode or new 1080p capture.",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1d29zc3_jUj3g4JjDO0VQOD2y7SGFHQCS",
+    "upload_route": "central_authorized_uploader"
+  },
+  "events": [
+    {
+      "event_id": "2026-12-06-pr-118-archive-pilot-archive-handoff",
+      "stage": "archive_backfill",
+      "occurred_at": null,
+      "recorded_date": "2026-12-06",
+      "observation": "Existing repository evidence copied without edits to Drive and verified by SHA-256. Historical process is described in STORY.md.",
+      "asset_ids": [
+        "2026-12-06-pr-118-archive-pilot-07-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "2026-12-06-pr-118-archive-pilot-07-v001",
+      "shot_id": "nw-archive-7d7a26cd72c013f622487fd929f79b1aaf4fcf67",
+      "stage": "evidence",
+      "kind": "video",
+      "role": "archive_source",
+      "filename": "07_portrait_controls_pr118_diagnostic.mp4",
+      "caption": "Original silent 12-second portrait recording of replay controls from PR118; Linux Godot framebuffer capture at phone dimensions.",
+      "capture_origin": "archive_capture",
+      "capture_method": "Linux Godot framebuffer capture (handoff)",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "docs/dev/handoffs/v0167-task02b-player/portrait-controls.mp4",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/53baab7f075316357702c1e2e966c55eea08dd01/docs/dev/handoffs/v0167-task02b-player/portrait-controls.mp4",
+        "archive_commit_sha": "53baab7f075316357702c1e2e966c55eea08dd01",
+        "source_git_blob_oid": "7d7a26cd72c013f622487fd929f79b1aaf4fcf67",
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": []
+      },
+      "media": {
+        "bytes": 916343,
+        "sha256": "59a1204cb0afafbffd7589c270d1b1fe7a0c1eba8dd0e77c20da6a2fd337b693",
+        "width": 390,
+        "height": 844,
+        "fps": 30,
+        "duration_seconds": 12.0,
+        "audio_present": false,
+        "codec": "h264"
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "copied_byte_for_byte": true,
+        "modified": false
+      },
+      "drive": {
+        "file_id": "1ooDQL2iuEiLM7hr93x1fuhpAIizomOA2",
+        "parent_folder_id": "1d29zc3_jUj3g4JjDO0VQOD2y7SGFHQCS",
+        "web_view_link": "https://drive.google.com/file/d/1ooDQL2iuEiLM7hr93x1fuhpAIizomOA2/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_date": "2026-12-06",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "access_scope": "configured authenticated uploader account; consumer environment access not yet tested",
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name/parent/size and sha256_checksum matched to repository bytes",
+        "checked_at": null,
+        "checked_date": "2026-12-06",
+        "media_inspected": true,
+        "notes": "Source media inspected during pilot; no new capture, crop or re-encoding."
+      },
+      "what_it_proves": "Original silent 12-second portrait recording of replay controls from PR118; Linux Godot framebuffer capture at phone dimensions.",
+      "what_it_does_not_prove": "Current release, owner phone acceptance or native 1080x1920 master.",
+      "usable_in_public_content": null,
+      "usage_scope": "editorial_selection_required",
+      "limitations": [
+        "Low-resolution 390x844 diagnostic portrait recording, not 1080x1920 marketing master.",
+        "No audio stream; silence is intentional in this source.",
+        "Linux framebuffer recording at phone dimensions, not a physical Android capture.",
+        "Shows control interactions and camera changes; not an uninterrupted cinematic drift take.",
+        "PR118 was open/draft at source lookup; this is not evidence of production release."
+      ],
+      "unknowns": [
+        "Actual original capture time is unknown.",
+        "The depicted code/model SHA was not established separately from the archive commit.",
+        "Prior social publication/use is unknown.",
+        "Editorial selection and source scope must be checked before publication."
+      ]
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "past_usage_status": "unknown",
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "not_started",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Current clean 1080x1920 video master, usually 5–10 seconds.",
+    "Confirmed original capture times and depicted code/model SHAs.",
+    "Historical before/attempt visuals not included in this one-clip pilot.",
+    "Physical phone test and original game audio."
+  ],
+  "next_capture": "Use existing integrated capture/replay at a known isolated SHA; record a clean 5–10 s portrait take and actual conditions."
+}

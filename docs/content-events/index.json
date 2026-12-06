@@ -1,0 +1,36 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.0",
+  "workflow_commit_sha": "e52e5970cdfa7dc679809e9a5995a2026113da75",
+  "metadata_branch": "content-lab",
+  "updated_date": "2026-12-06",
+  "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
+  "registry_complete": false,
+  "past_usage_status": "unknown",
+  "stories": [
+    {
+      "story_id": "2026-12-06-pr-122-archive-pilot",
+      "manifest_revision": "v001",
+      "title": "A86: odrzucona próba, odbudowa i poprawka szkła",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/pr-122/source-unknown/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/pr-122/source-unknown/v001/manifest.json",
+      "asset_count": 6,
+      "publication_status": "not_started",
+      "past_usage_status": "unknown",
+      "missing_1080p_master": true
+    },
+    {
+      "story_id": "2026-12-06-pr-118-archive-pilot",
+      "manifest_revision": "v001",
+      "title": "Replay UI: archiwalny test sterowania i kadrowania",
+      "material_status": "READY_FOR_EDIT",
+      "story_path": "docs/content-events/2026-12-06/pr-118/source-unknown/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/pr-118/source-unknown/v001/manifest.json",
+      "asset_count": 1,
+      "publication_status": "not_started",
+      "past_usage_status": "unknown",
+      "missing_1080p_master": true
+    }
+  ]
+}

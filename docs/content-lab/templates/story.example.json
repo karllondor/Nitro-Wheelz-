@@ -1,52 +1,8 @@
 {
-  "schema_version": "1.0-draft",
-  "record_kind": "template_only",
-  "story_id": "REPLACE_DATE-task-REPLACE_ID-REPLACE_SOURCE_SHA",
-  "event_at": null,
-  "recorded_at": null,
-  "timezone": "Europe/London",
-  "pillar": "Create",
-  "topic": "REPLACE_WITH_ONE_VISIBLE_CHANGE",
-  "why_it_matters_to_player": "REPLACE_WITH_ONE_SENTENCE",
-  "source": {
-    "repository": "karllondor/Nitro-Wheelz-",
-    "branch": null,
-    "commit": null,
-    "working_tree_dirty": null,
-    "build": null,
-    "pull_request_url": null
-  },
-  "feature_status": "unknown",
-  "material_status": "capture_pending",
-  "events": [],
-  "assets": [
-    {
-      "asset_id": "REPLACE_WITH_UNIQUE_ID",
-      "shot_id": "REPLACE_WITH_LOGICAL_SHOT_ID",
-      "stage": "before",
-      "kind": "video",
-      "uri": null,
-      "sha256": null,
-      "width": null,
-      "height": null,
-      "fps": null,
-      "duration_seconds": null,
-      "audio_present": null,
-      "capture_method": "unknown",
-      "device": null,
-      "camera_match_group": null,
-      "focus": "REPLACE_WITH_VISIBLE_DETAIL",
-      "what_it_proves": null,
-      "what_it_does_not_prove": null,
-      "source_owner": null,
-      "usage_scope": "unreviewed",
-      "usable_in_public_content": false,
-      "rights_note": null
-    }
-  ],
-  "publication": {
-    "status": "not_published",
-    "episode_ids": [],
-    "post_ids": []
-  }
+  "schema_version": "1.0-deprecated",
+  "record_kind": "deprecated_template",
+  "deprecated": true,
+  "replacement": "media-manifest.example.json",
+  "canonical_workflow_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md",
+  "note": "Use schema 2.0 in media-manifest.example.json. This file is not an event, capture, upload, publication or readiness claim."
 }
