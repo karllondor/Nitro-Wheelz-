@@ -1,0 +1,141 @@
+{
+  "episode_id": "dev-log-2026-12-06-replay-studio-v001",
+  "series": "Dev Log",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "title": "One drift, two cameras",
+  "source_story_id": "2026-12-06-task-02-replay-studio",
+  "source_manifest_revision": "v001",
+  "build": "unknown",
+  "owner_test": "unknown",
+  "editorial_duration_seconds": 23.6,
+  "assets": [
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-manual-camera-cut-v001",
+      "shot_id": "pr118-controls-12s",
+      "source_sha256": "1ca7e80465129ad5dbf41f9501069f6d75e72a3790ae420ad3272ce9555ed95c",
+      "source_kind": "desktop_replay_capture",
+      "source_range_seconds": [
+        0,
+        2.3333333333333335
+      ],
+      "episode_range_seconds": [
+        0,
+        2.333
+      ],
+      "treatment": "portrait crop; last frame held to finish final question"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-auto-camera-cut-v001",
+      "shot_id": "pr118-auto-60s",
+      "source_sha256": "26f63b09da604be86baf1fbc67e1082fd9c54748fabc1e4ee6aaf6f0f330cd06",
+      "source_kind": "desktop_replay_capture",
+      "source_range_seconds": [
+        0,
+        1.1
+      ],
+      "episode_range_seconds": [
+        2.333,
+        3.433
+      ],
+      "treatment": "full landscape frame on portrait plate"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-slanted-toolbar-v001",
+      "shot_id": "pr118-slanted-toolbar",
+      "source_sha256": "73a890aeda8e8d884a31d8e4d47639961092eadfb1b21e26b1b7a5bfb9de2f62",
+      "source_kind": "desktop_replay_still",
+      "source_range_seconds": null,
+      "episode_range_seconds": [
+        3.433,
+        7.3
+      ],
+      "treatment": "full image, aspect preserved"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-compact-toolbar-v001",
+      "shot_id": "pr118-compact-toolbar",
+      "source_sha256": "92602e0884ee58b88198c4ae05124fc19dd7d0841d4d2ad5530ac848caf03b5c",
+      "source_kind": "desktop_replay_still",
+      "source_range_seconds": null,
+      "episode_range_seconds": [
+        7.3,
+        10
+      ],
+      "treatment": "full image, aspect preserved"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-balanced-toolbar-v001",
+      "shot_id": "pr118-balanced-toolbar",
+      "source_sha256": "7316ac666e7bc95150f4dd493584de4eed4fa3c7a51738d79990b06831ecf081",
+      "source_kind": "desktop_replay_still",
+      "source_range_seconds": null,
+      "episode_range_seconds": [
+        10,
+        14.1
+      ],
+      "treatment": "full image, aspect preserved"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-auto-camera-cut-v001",
+      "shot_id": "pr118-auto-60s",
+      "source_sha256": "26f63b09da604be86baf1fbc67e1082fd9c54748fabc1e4ee6aaf6f0f330cd06",
+      "source_kind": "desktop_replay_capture",
+      "source_range_seconds": [
+        2.25,
+        7.45
+      ],
+      "episode_range_seconds": [
+        14.1,
+        19.3
+      ],
+      "treatment": "full landscape frame on portrait plate"
+    },
+    {
+      "asset_id": "2026-12-06-task-02-replay-studio-manual-camera-cut-v001",
+      "shot_id": "pr118-controls-12s",
+      "source_sha256": "1ca7e80465129ad5dbf41f9501069f6d75e72a3790ae420ad3272ce9555ed95c",
+      "source_kind": "desktop_replay_capture",
+      "source_range_seconds": [
+        2.5,
+        5.7333
+      ],
+      "episode_range_seconds": [
+        19.3,
+        23.6
+      ],
+      "treatment": "portrait crop; last frame held to finish final question"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Dev-Log-01-Replay-Studio-Master.mp4",
+      "bytes": 4580610,
+      "sha256": "14362e1a2ae609fc1d44fa0a96aeabfafd1e077b399715393637fffc57463c7b",
+      "storage": "02_EPISODES (private Drive)",
+      "byte_verified": true
+    },
+    {
+      "name": "Dev-Log-01-Replay-Studio-Preview.mp4",
+      "bytes": 1199383,
+      "sha256": "f9e3886768559501f98c7fefc4aad2d1a8875656aae7f8cbf0cd513dc09d7350",
+      "storage": "02_EPISODES (private Drive)",
+      "byte_verified": true
+    },
+    {
+      "name": "Dev-Log-01-Replay-Studio-Project.zip",
+      "bytes": 3716452,
+      "sha256": "9efc57c721d58d30f35b318254084bc7683aaebdb3eef03ccaa159f95169a740",
+      "storage": "02_EPISODES (private Drive)",
+      "byte_verified": true
+    }
+  ],
+  "publication": {
+    "status": "draft",
+    "post_id": null,
+    "post_url": null,
+    "scheduled_for": null,
+    "hold_reason": "Source Replay clips are silent desktop diagnostics. This review cut has narration only. Need original game audio on a matching capture and permission for any source marked HOLD before publication."
+  },
+  "editorial_note": "Recent native grid and native schedule checked. Wheel Factory remains booked, no Replay post added. Historical file reuse not fully indexed."
+}
