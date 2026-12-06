@@ -11,7 +11,87 @@ Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
   the mechanics of a real engine) → starter v3, measured on the owner's own reference start, and low voice v4
   (longer blow-down, muffler boom, pipe body, cam-synchronous valve ticks). Listening files:
   [listen_v4/](listen_v4/).
+- Part 5 is **done**: the owner asked whether the high revs can be improved. Measured against real clips by rev
+  rate, only the 13B rotary differed clearly: its odd shaft orders were far too weak. Fixed in its car profile
+  only (an 8 cm rotor runner lag); the synth code and every other car are unchanged. Listening files:
+  [listen_v5_high_revs/](listen_v5_high_revs/).
 - The v0.1.67 QA APK keeps the old sound.
+
+## Part 5 · High revs: measured, one change (13B rotary)
+
+Owner (2026-12-06): check whether something can be improved at high revs. In part 3 the owner had called the
+high revs and the turbo good, and above 3,600 rpm the sound is still v0.1.66 bit for bit. Claude cannot hear:
+this part is measured, not listened to.
+
+### Method ([analysis/v5_high_revs_vs_real.json](analysis/v5_high_revs_vs_real.json))
+- The same real clips as part 3 (Wikimedia Commons, CC BY 3.0 / public domain; analysis only, never committed or
+  shipped), at 3,800 rpm and up.
+- The firing pitch is tracked in 0.2 s frames. Frames are sorted by how fast the revs move: steady (under
+  4 %/s), slow sweep, fast sweep. A first comparison (end of part 4) mixed our sweeps with real frames of any
+  rev rate; a moving pitch smears the harmonics, so like must be compared with like.
+- Ours: steady renders at 4,500, 6,000 and 7,500 rpm (full and light throttle) and a slow sweep, through the same
+  harness.
+- Measured: how much of the sound sits on the firing harmonics, the odd shaft orders (the tones between them),
+  the brightness and the harmonic profile.
+
+### Findings
+- **Four-cylinders (KITSUNE, N20):** inside the real range on every measure, at its clean and bright end.
+  - Harmonic share: ours 0.92–0.98; real steady-frame medians: S2000 0.86, Civic Type R (Tomei) 0.81,
+    Mazda3 0.70.
+  - Odd orders: ours −15 to −23 dB; real −8 to −22 dB.
+  - Full-load brightness: ours 4.1–5.8 % above the 10th harmonic; real 0.0–4.6 %.
+  - Possibly a little too clean. The real clips also carry road, wind and room sound, which cannot be
+    separated, so nothing changed. An option for the owner.
+- **I6 (E30) and V8s:** too few real high-rpm frames to compare (Supra 4, E46 16, CTS-V 15–36). For a cross-plane
+  V8 the firing pitch is also ambiguous. No conclusion, no change.
+- **13B rotary: a clear difference.** In the real RX-7 the odd shaft orders (the tones between the firing
+  harmonics) sit only 3–9 dB under the even ones from 2,100 to 7,200 rpm. At 3,800 rpm and up they are real
+  tones, 4–10 dB over the floor between them. Ours sat 10–17 dB under: a smoother, four-cylinder-like scream
+  without the rotary's rasp.
+
+### The change: an 8 cm rotor runner lag (`game/cars/lada_13b.json` only)
+- `engine.bank_lag_m` 0.08: the rear rotor's pulses reach the collector 8 cm later than the front rotor's, as
+  with unequal runners. The synth already had this value for V8s and the I6; the 13B had equal runners.
+- Odd re even orders (dB), ours before → new, against the real RX-7:
+  - 2,200 rpm: −12.4 → −8.9 (real −8.6 at 2,107 rpm);
+  - 3,000 rpm: −12.8 → −7.4 (real −6.3);
+  - 4,500 rpm: −15.0 → −7.5 (real −4.0 at 4,254 rpm);
+  - 6,000 rpm: −11.8 → −4.0 (real −2.6 at 5,767 rpm);
+  - 7,500 rpm: −9.7 → −1.7 (real −5.4 at 7,183 rpm).
+- Tried and rejected:
+  - a longer lag (0.24 m) turns into a comb, with odd orders up to 10 dB over the even ones;
+  - a longer second header alone helps only at low revs;
+  - lag plus header was no better than the lag alone.
+- Loudness −0.04…+0.09 dB on every render. Max peak 0.962 → 0.961, no clipping, limiter hits 7 → 7. The idle
+  is practically unchanged: the lag is 0.18 ms against a 52 ms shaft turn.
+- Known differences:
+  - at 4,500 rpm ours is still 3.5 dB under the real clip, and at 7,500 rpm 3.7 dB over it;
+  - the real first shaft order rises from −25 dB at 2,100 rpm to −5 dB at 7,200 rpm, while ours stays at −11 to
+    −25 dB. Its cause is not known, so it is not modelled;
+  - there is one real rotary clip, of an unknown RX-7 variant, so the measuring stick is thin.
+- Replays: `car_sha256` of the red Lada changes, so 13B replays recorded before are refused by the existing
+  check, by design.
+
+### Tests
+With fresh profiles, all PASS:
+- `audio_synth_golden_test`: unchanged, because no golden case uses the 13B profile;
+- `car_profiles_test`, `audio_regression_test` (idle peaks under 0.5), `engine_start_test` (the 13B start),
+  `engine_audio_test`, `garage_audio_test`, `main_menu_test`.
+- Full `tools/run_godot_checks.sh` with the 13B change: PASS (exit 0, 123 PASS lines). The Park LAN rounds
+  passed in all four roles, and `--damage` passed.
+
+### Listening files ([listen_v5_high_revs/](listen_v5_high_revs/), 5 OGG, 13B only: before, then new)
+1. `lada_13b_hi_1_sweep__before_NEW`: the gradual full-throttle sweep.
+2. `lada_13b_hi_2_fast_sweep__before_NEW`: the fast sweep.
+3. `lada_13b_hi_3_steady_4500_6000_7500__before_NEW`: before / new pairs at 4,500, 6,000 and 7,500 rpm.
+4. `lada_13b_hi_4_gears_limiter__before_NEW`: gear changes, then the limiter (control path).
+5. `lada_13b_hi_5_idle_2500__before_NEW`: idle and 2,500 rpm, where the change is meant to be small.
+
+Every file decodes at ≤ 0.97 (file 4 is trimmed by 1 dB as a whole, see the headroom note under part 4).
+
+### NOT RUN / not claimed
+- Owner listening (ART_LOCK). The high revs were approved in part 3; this change is the owner's call.
+- Phone listening, Web, and a LAN round on two devices.
 
 ## Part 4 · Owner feedback on v3 → starter v3, low voice v4
 
@@ -169,6 +249,13 @@ separated by short gaps:
 For the builds (kitsune, ryu32_v8): `…_6_builds_idle / 2500rpm__stock_sport_straight_racecam_full`. Each plays
 stock, sport exhaust, straight pipe, race cams, then straight pipe + race cams + ITB. Above 3,600 rpm the builds
 sound as in `listen_v3/`.
+
+Headroom fix (part 5): the OGG encoder overshot full scale on the loudest passages, although the renders never
+clip (peak ≤ 0.99). Decoded, 7 of these files went over 1.0, up to 1.29 in a RYU-32 build demo, and could
+crackle on playback: the file, not the synth. Ten files are re-encoded with one gain for the whole file, so
+before and after stay comparable: −0.1 to −1.35 dB, −2.5 dB on `ryu32_v8_6_builds_2500rpm`. Every file now
+decodes at ≤ 0.97. `listen_v3/` is left as delivered; 11 of its files, mostly the build demos, decode over 1.0,
+up to 1.52.
 
 ### NOT RUN / not claimed
 - **Owner listening (ART_LOCK):** the decision is the owner's. Claude did not hear any of this.
