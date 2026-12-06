@@ -63,6 +63,29 @@ func _cycle_change(buf: PackedVector2Array, period: int, lo: float, hi: float) -
         den += y[i]*y[i]+y[i+period]*y[i+period]
     return num/maxf(den,1e-12)
 
+## Per-firing energy scatter (coefficient of variation of the RMS of each firing interval, 60-3000 Hz).
+func _fire_cv(buf: PackedVector2Array, firing_hz: float) -> float:
+    var y: PackedFloat32Array = _band(buf,60.0,3000.0)
+    var per: float = SYNTH.SAMPLE_RATE/firing_hz
+    var e := PackedFloat32Array()
+    var t: float = 0.0
+    while t+per < float(y.size()):
+        var acc: float = 0.0
+        var n: int = 0
+        for i in range(int(t),int(t+per)):
+            acc += y[i]*y[i]
+            n += 1
+        e.append(sqrt(acc/float(maxi(n,1))))
+        t += per
+    var mean: float = 0.0
+    for v in e:
+        mean += v
+    mean /= float(maxi(e.size(),1))
+    var vr: float = 0.0
+    for v in e:
+        vr += (v-mean)*(v-mean)
+    return sqrt(vr/float(maxi(e.size(),1)))/maxf(mean,1e-12)
+
 func _steady(s, rpm: float, load: float, frames: int) -> PackedVector2Array:
     s.rpm = rpm
     s.load = load
@@ -79,13 +102,34 @@ func _realism() -> String:
     off.jitter_high = 0.0
     off.wander = 0.0
     off.jet = 0.0
-    var period: int = int(round(120.0/3000.0*SYNTH.SAMPLE_RATE))
-    var c_on: float = _cycle_change(_steady(on,3000.0,1.0,16384),period,1500.0,4000.0)
-    var c_off: float = _cycle_change(_steady(off,3000.0,1.0,16384),period,1500.0,4000.0)
+    # Measured at 4500 rpm: the v0.1.21 voice these features belong to (Synth 2.0 keeps it bit-identical above
+    # 3600 rpm). Below that the low voice adds tail-pipe flow turbulence, which is random by nature; its own
+    # scatter is checked against real idle recordings in 1b.
+    var period: int = int(round(120.0/4500.0*SYNTH.SAMPLE_RATE))
+    var c_on: float = _cycle_change(_steady(on,4500.0,1.0,16384),period,1500.0,4000.0)
+    var c_off: float = _cycle_change(_steady(off,4500.0,1.0,16384),period,1500.0,4000.0)
     if c_on < 0.15 or c_on < 3.0*c_off:
         return "Engine cycles repeat too exactly (change %.3f, frozen synth %.3f)" % [c_on,c_off]
+    # 1b) Synth 2.0 low voice: combustion-to-combustion scatter at idle in the range measured on real idle
+    #     recordings (per-firing energy CV 0.10-0.30: Subaru BRZ, Mazda3, Civic Type R, RX-7), and clearly
+    #     above the same voice with its random sources frozen (negative control).
+    var idle_on: NitroEngineSynth = SYNTH.new()
+    var idle_off: NitroEngineSynth = SYNTH.new()
+    idle_off.jitter_idle = 0.0
+    idle_off.wander = 0.0
+    idle_off.lope = 0.0
+    idle_off.low_uneven = 0.0
+    idle_off.uneven_idle = 0.0
+    var cv_on: float = _fire_cv(_steady(idle_on,idle_on.idle_rpm,0.0,44100),idle_on.firing_hz())
+    var cv_off: float = _fire_cv(_steady(idle_off,idle_off.idle_rpm,0.0,44100),idle_off.firing_hz())
+    if cv_on < 0.08 or cv_on > 0.35 or cv_on < 1.5*cv_off:
+        return "Idle combustions out of the real range (per-firing CV %.3f, frozen %.3f; real 0.10-0.30)" % [cv_on,cv_off]
     # 2) RYU-32 cross-plane burble: bank 1 reaches the collector later, so
     #    cycle harmonics between the firing harmonics appear (150-600 Hz).
+    #    The floor comes from a real cross-plane V8 (Cadillac CTS-V, Wikimedia Commons CC BY 3.0, reference
+    #    analysis only, not shipped): this same between/firing power ratio measures 0.58 at its warm idle and
+    #    7.65 at its fast cold idle. (Until Synth 2.0 the floor was 1.5, taken from the synth's own output.)
+    #    The negative control stays: the same engine with even banks must measure under half of it.
     var lope: Array = []
     for lag in [0.5,0.0]:
         var v8: NitroEngineSynth = SYNTH.new()
@@ -105,7 +149,7 @@ func _realism() -> String:
                 between += _goertzel(b,float(k)*fc)
             k += 1
         lope.append(between/maxf(firing,1e-12))
-    if float(lope[0]) < 1.5 or float(lope[0]) < 2.0*float(lope[1]):
+    if float(lope[0]) < 0.45 or float(lope[0]) < 2.0*float(lope[1]):
         return "V8 lacks the cross-plane burble (%.2f vs even banks %.2f)" % [lope[0],lope[1]]
     # 3) Overrun: lean misfires on a closed throttle, none under load.
     var coast: NitroEngineSynth = SYNTH.new()
@@ -138,8 +182,8 @@ func _realism() -> String:
     var corr: float = lr/sqrt(ll*rr)
     if corr > 0.995 or corr < 0.85:
         return "Stereo room out of range (L/R correlation %.3f)" % corr
-    print("REALISM cycle change %.3f (frozen %.3f)  V8 burble %.2f (even %.2f)  coast misfires %d  idle tick x%.2f  L/R %.3f" % [
-        c_on,c_off,lope[0],lope[1],coast.misfires,t_on/t_off,corr])
+    print("REALISM cycle change %.3f (frozen %.3f)  idle firing CV %.3f (frozen %.3f)  V8 burble %.2f (even %.2f)  coast misfires %d  idle tick x%.2f  L/R %.3f" % [
+        c_on,c_off,cv_on,cv_off,lope[0],lope[1],coast.misfires,t_on/t_off,corr])
     return ""
 
 func _run() -> void:

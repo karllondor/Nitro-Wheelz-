@@ -1,0 +1,1116 @@
+{
+ "what": "Issue #109 part 5: are the high revs (3,800 rpm and up) measurably different from real engines? Analysis only: the real clips are measuring sticks, never committed or shipped, and nothing derived from them plays in the game. Claude cannot hear; nothing here was listened to.",
+ "method": {
+  "frames": "0.2 s Hann frames every 0.1 s, 22,050 Hz mono. Firing f0 per frame from a harmonic sum (harmonics 1-6, 1/sqrt(k) weights) searched within the rpm range; for our pinned renders the known rpm is used where stated.",
+  "selection": "rpm 3,800-9,500, harmonic share >= 0.25, sub-harmonic (0.5 f0) < -6 dB, within 15 dB of the clip's loud frames (95th percentile).",
+  "rev_rate_classes": "rev rate = |ln f0[i+1]/f0[i-1]| / 0.2 s: steady < 4 %/s, slow 4-25 %/s, fast > 25 %/s. A first comparison (end of part 4) mixed our sweeps with real frames of any rev rate; a moving pitch smears the harmonics, so like is compared with like. The real 'steady' frames are mostly short plateaus between revs.",
+  "metrics": {
+   "harm": "share of the energy within +-2 % (+6 Hz) of firing harmonics 1-10, in [0.5, 10.5] f0; lo = harmonics 1-4, mid = 5-10, hi = 11-24 (+-1 %).",
+   "hf": "energy share above 10.5 f0.",
+   "cen": "spectral centroid / f0 above 0.5 f0.",
+   "ho": "mean level at (k+0.5) f0 re k f0, k = 1-4, dB (odd shaft orders for two firings per turn).",
+   "hp": "harmonic profile, firing harmonics 1-8, dB re the strongest.",
+   "orders": "two-firings-per-turn engines (rotary, I4): shaft orders 1-12 (order n at n f0 / 2), dB re the strongest even order; 'odd re even' = each odd order (3, 5, 7, 9, 11) re the mean of its two even neighbours, averaged. Clean frames only (20-60 Hz share < -15 dB: no road / wind rumble)."
+  },
+  "our_renders": "engine_wav_demo.gd harness (rpm pinned, the real control path otherwise) with a temporary probe adding steady traces: h45_full / h60_full (gas 1.0 held at 4,500 / 6,000 rpm; 5,900 for a 6,500 limit), h45_light / h60_light (gas 0.3), h75_full (7,500 rpm), m22_load (2,200 rpm, gas 0.6), m30_load (3,000 rpm, gas 0.7), h_slow (gas 1.0, 3,800 rpm to the limit - 400 over 12 s). 7 s each, the first second skipped. The probe was removed after use."
+ },
+ "real_clips": {
+  "ref00": {
+   "title": "Open Corsa E model 2014 engine startup sound.ogg",
+   "url": "https://commons.wikimedia.org/wiki/File:Open_Corsa_E_model_2014_engine_startup_sound.ogg",
+   "license": "Public domain"
+  },
+  "ref01": {
+   "title": "Mazda 3 with modified exhaust - engine and exhaust sound (YouTube g E1tlU8UpQ).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_3_with_modified_exhaust_-_engine_and_exhaust_sound_(YouTube_g_E1tlU8UpQ).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref02": {
+   "title": "Mazda Mazda3 - engine and exhaust sound (YouTube UqHNv5Th0Do).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_Mazda3_-_engine_and_exhaust_sound_(YouTube_UqHNv5Th0Do).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref03": {
+   "title": "Subaru BRZ - engine and exhaust sound (YouTube YtkrB7Hcv7A).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Subaru_BRZ_-_engine_and_exhaust_sound_(YouTube_YtkrB7Hcv7A).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref04": {
+   "title": "Toyota GR86 with modified exhaust - engine and exhaust sound (YouTube ha-izf KFrg).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Toyota_GR86_with_modified_exhaust_-_engine_and_exhaust_sound_(YouTube_ha-izf_KFrg).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref05": {
+   "title": "Honda Civic Type R (FL5) - engine and exhaust sound (YouTube EVKAlCyqUkU).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_(FL5)_-_engine_and_exhaust_sound_(YouTube_EVKAlCyqUkU).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref06": {
+   "title": "Honda Civic Type R FL5 with Tomei exhaust - engine and exhaust sound (YouTube c Hkf8Z6LYM).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_Civic_Type_R_FL5_with_Tomei_exhaust_-_engine_and_exhaust_sound_(YouTube_c_Hkf8Z6LYM).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref07": {
+   "title": "Mazda RX-7 - engine and exhaust sound (YouTube 4z0y1H2REvE).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Mazda_RX-7_-_engine_and_exhaust_sound_(YouTube_4z0y1H2REvE).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref08": {
+   "title": "Toyota Supra (A80) - engine and exhaust sound (YouTube YlRjnMnHRO4).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Toyota_Supra_(A80)_-_engine_and_exhaust_sound_(YouTube_YlRjnMnHRO4).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref09": {
+   "title": "Honda S2000 - engine and exhaust sound (YouTube aTd8viYxxnU).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Honda_S2000_-_engine_and_exhaust_sound_(YouTube_aTd8viYxxnU).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref10": {
+   "title": "Cadillac CTS-V - engine and exhaust sound (YouTube Hy 3QD QdCg).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:Cadillac_CTS-V_-_engine_and_exhaust_sound_(YouTube_Hy_3QD_QdCg).opus",
+   "license": "CC BY 3.0"
+  },
+  "ref11": {
+   "title": "BMW E46 - engine and exhaust sound (YouTube lIaGAT4slbs).opus",
+   "url": "https://commons.wikimedia.org/wiki/File:BMW_E46_-_engine_and_exhaust_sound_(YouTube_lIaGAT4slbs).opus",
+   "license": "CC BY 3.0"
+  }
+ },
+ "real_by_rev_rate": {
+  "ref01 Mazda3 mod I4": {
+   "steady": {
+    "n": 4,
+    "rpm": 4183.5,
+    "rate": 2.022,
+    "harm": 0.51,
+    "hlo": 0.512,
+    "hmid": 0.365,
+    "hhi": 0.39,
+    "hf": 0.006,
+    "cen": 1.197,
+    "ho": -10.0,
+    "hp": [0.0, -16.7, -24.7, -27.1, -26.6, -27.5, -34.4, -33.9]
+   },
+   "slow": {
+    "n": 5,
+    "rpm": 4457.9,
+    "rate": 7.509,
+    "harm": 0.731,
+    "hlo": 0.732,
+    "hmid": 0.467,
+    "hhi": 0.397,
+    "hf": 0.004,
+    "cen": 1.108,
+    "ho": -10.5,
+    "hp": [0.0, -21.3, -23.6, -27.7, -30.7, -28.6, -31.5, -32.4]
+   },
+   "fast": {
+    "n": 13,
+    "rpm": 4059.7,
+    "rate": 51.4,
+    "harm": 0.854,
+    "hlo": 0.859,
+    "hmid": 0.615,
+    "hhi": 0.389,
+    "hf": 0.002,
+    "cen": 1.318,
+    "ho": -14.0,
+    "hp": [0.0, -14.3, -16.2, -23.4, -24.8, -30.9, -33.1, -33.8]
+   }
+  },
+  "ref04 GR86 mod flat-4": {
+   "steady": {
+    "n": 9,
+    "rpm": 3871.9,
+    "rate": 0.578,
+    "harm": 0.389,
+    "hlo": 0.388,
+    "hmid": 0.437,
+    "hhi": 0.418,
+    "hf": 0.001,
+    "cen": 1.304,
+    "ho": -12.8,
+    "hp": [0.0, -19.6, -13.0, -24.4, -26.7, -32.3, -41.9, -44.3]
+   },
+   "slow": {
+    "n": 20,
+    "rpm": 3892.1,
+    "rate": 8.376,
+    "harm": 0.397,
+    "hlo": 0.397,
+    "hmid": 0.39,
+    "hhi": 0.414,
+    "hf": 0.0,
+    "cen": 1.097,
+    "ho": -9.675,
+    "hp": [0.0, -23.3, -18.2, -39.0, -35.4, -42.9, -47.0, -48.0]
+   },
+   "fast": {
+    "n": 25,
+    "rpm": 4008.4,
+    "rate": 88.4,
+    "harm": 0.63,
+    "hlo": 0.591,
+    "hmid": 0.441,
+    "hhi": 0.416,
+    "hf": 0.005,
+    "cen": 1.58,
+    "ho": -15.5,
+    "hp": [0.0, -14.3, -12.6, -19.0, -22.0, -30.3, -36.6, -33.3]
+   }
+  },
+  "ref02 Mazda3 I4": {
+   "steady": {
+    "n": 9,
+    "rpm": 5708.2,
+    "rate": 2.31,
+    "harm": 0.702,
+    "hlo": 0.722,
+    "hmid": 0.37,
+    "hhi": 0.364,
+    "hf": 0.035,
+    "cen": 2.389,
+    "ho": -7.835,
+    "hp": [0.0, -24.3, -20.0, -21.3, -15.5, -18.6, -26.1, -30.9]
+   },
+   "slow": {
+    "n": 50,
+    "rpm": 4709.6,
+    "rate": 15.9,
+    "harm": 0.686,
+    "hlo": 0.726,
+    "hmid": 0.406,
+    "hhi": 0.409,
+    "hf": 0.046,
+    "cen": 2.676,
+    "ho": -8.848,
+    "hp": [0.0, -9.429, -16.1, -20.1, -20.2, -23.6, -25.6, -28.1]
+   },
+   "fast": {
+    "n": 116,
+    "rpm": 4351.1,
+    "rate": 51.4,
+    "harm": 0.72,
+    "hlo": 0.752,
+    "hmid": 0.448,
+    "hhi": 0.4,
+    "hf": 0.041,
+    "cen": 3.257,
+    "ho": -9.555,
+    "hp": [0.0, -10.2, -13.9, -17.9, -19.6, -22.2, -24.2, -25.5]
+   }
+  },
+  "ref05 Civic R I4": {
+   "slow": {
+    "n": 10,
+    "rpm": 3953.2,
+    "rate": 13.9,
+    "harm": 0.513,
+    "hlo": 0.513,
+    "hmid": 0.378,
+    "hhi": 0.322,
+    "hf": 0.0,
+    "cen": 1.205,
+    "ho": -15.2,
+    "hp": [-1.613, 0.0, -27.5, -35.5, -32.0, -39.9, -38.9, -40.5]
+   },
+   "fast": {
+    "n": 12,
+    "rpm": 3967.0,
+    "rate": 66.4,
+    "harm": 0.595,
+    "hlo": 0.596,
+    "hmid": 0.353,
+    "hhi": 0.357,
+    "hf": 0.0,
+    "cen": 1.167,
+    "ho": -9.817,
+    "hp": [0.0, -10.4, -31.2, -33.2, -32.2, -37.2, -37.1, -39.2]
+   }
+  },
+  "ref09 S2000 I4": {
+   "steady": {
+    "n": 20,
+    "rpm": 5159.5,
+    "rate": 2.022,
+    "harm": 0.859,
+    "hlo": 0.868,
+    "hmid": 0.626,
+    "hhi": 0.365,
+    "hf": 0.002,
+    "cen": 2.092,
+    "ho": -18.4,
+    "hp": [0.0, -10.4, -12.3, -10.7, -17.0, -24.5, -28.8, -26.3]
+   },
+   "slow": {
+    "n": 206,
+    "rpm": 5542.5,
+    "rate": 11.6,
+    "harm": 0.911,
+    "hlo": 0.923,
+    "hmid": 0.604,
+    "hhi": 0.372,
+    "hf": 0.002,
+    "cen": 1.755,
+    "ho": -19.4,
+    "hp": [0.0, -14.9, -17.9, -15.7, -21.0, -26.9, -33.1, -31.0]
+   },
+   "fast": {
+    "n": 238,
+    "rpm": 5255.7,
+    "rate": 49.7,
+    "harm": 0.792,
+    "hlo": 0.806,
+    "hmid": 0.492,
+    "hhi": 0.38,
+    "hf": 0.004,
+    "cen": 2.03,
+    "ho": -13.6,
+    "hp": [0.0, -18.0, -20.4, -19.8, -22.2, -25.7, -30.3, -29.7]
+   }
+  },
+  "ref07 RX-7 rotary": {
+   "steady": {
+    "n": 102,
+    "rpm": 4617.8,
+    "rate": 1.733,
+    "harm": 0.512,
+    "hlo": 0.53,
+    "hmid": 0.36,
+    "hhi": 0.443,
+    "hf": 0.047,
+    "cen": 3.111,
+    "ho": -6.071,
+    "hp": [0.0, -13.6, -15.0, -16.6, -17.6, -19.5, -23.7, -25.6]
+   },
+   "slow": {
+    "n": 349,
+    "rpm": 4494.1,
+    "rate": 11.6,
+    "harm": 0.518,
+    "hlo": 0.529,
+    "hmid": 0.381,
+    "hhi": 0.433,
+    "hf": 0.046,
+    "cen": 3.029,
+    "ho": -6.078,
+    "hp": [0.0, -13.8, -14.4, -17.1, -18.1, -18.4, -24.2, -25.6]
+   },
+   "fast": {
+    "n": 446,
+    "rpm": 4556.8,
+    "rate": 97.6,
+    "harm": 0.452,
+    "hlo": 0.464,
+    "hmid": 0.361,
+    "hhi": 0.431,
+    "hf": 0.061,
+    "cen": 3.5,
+    "ho": -6.206,
+    "hp": [0.0, -12.4, -13.4, -14.8, -16.7, -17.0, -22.3, -23.5]
+   }
+  },
+  "ref08 Supra I6": {
+   "fast": {
+    "n": 4,
+    "rpm": 5921.8,
+    "rate": 266.9,
+    "harm": 0.735,
+    "hlo": 0.813,
+    "hmid": 0.292,
+    "hhi": 0.338,
+    "hf": 0.02,
+    "cen": 2.786,
+    "ho": -9.684,
+    "hp": [-21.5, -4.96, -8.519, -24.9, -28.4, -25.6, -27.1, -25.5]
+   }
+  },
+  "ref03 BRZ flat-4": {
+   "steady": {
+    "n": 33,
+    "rpm": 3894.3,
+    "rate": 1.155,
+    "harm": 0.331,
+    "hlo": 0.327,
+    "hmid": 0.302,
+    "hhi": 0.389,
+    "hf": 0.026,
+    "cen": 3.006,
+    "ho": -8.357,
+    "hp": [0.0, -3.467, -7.115, -3.506, -15.5, -13.0, -19.5, -21.1]
+   },
+   "slow": {
+    "n": 59,
+    "rpm": 3903.3,
+    "rate": 9.82,
+    "harm": 0.319,
+    "hlo": 0.318,
+    "hmid": 0.302,
+    "hhi": 0.399,
+    "hf": 0.025,
+    "cen": 2.996,
+    "ho": -7.113,
+    "hp": [0.0, -4.366, -7.06, -4.398, -16.2, -11.8, -18.7, -21.5]
+   },
+   "fast": {
+    "n": 70,
+    "rpm": 3898.8,
+    "rate": 115.5,
+    "harm": 0.31,
+    "hlo": 0.312,
+    "hmid": 0.306,
+    "hhi": 0.375,
+    "hf": 0.027,
+    "cen": 3.075,
+    "ho": -7.757,
+    "hp": [0.0, -6.961, -6.667, -6.395, -15.6, -13.6, -18.3, -21.7]
+   }
+  },
+  "ref06 Civic Tomei I4": {
+   "steady": {
+    "n": 117,
+    "rpm": 4998.1,
+    "rate": 1.733,
+    "harm": 0.809,
+    "hlo": 0.801,
+    "hmid": 0.673,
+    "hhi": 0.41,
+    "hf": 0.031,
+    "cen": 3.472,
+    "ho": -22.2,
+    "hp": [-9.009, -3.824, -7.574, -9.299, -18.6, -23.6, -29.8, -30.0]
+   },
+   "slow": {
+    "n": 477,
+    "rpm": 4917.9,
+    "rate": 13.3,
+    "harm": 0.755,
+    "hlo": 0.75,
+    "hmid": 0.652,
+    "hhi": 0.425,
+    "hf": 0.032,
+    "cen": 3.799,
+    "ho": -19.8,
+    "hp": [-9.563, -3.395, -6.107, -9.76, -17.4, -22.5, -27.2, -29.3]
+   },
+   "fast": {
+    "n": 1865,
+    "rpm": 4929.2,
+    "rate": 103.4,
+    "harm": 0.613,
+    "hlo": 0.609,
+    "hmid": 0.558,
+    "hhi": 0.413,
+    "hf": 0.042,
+    "cen": 3.987,
+    "ho": -14.9,
+    "hp": [-9.124, -3.477, -5.681, -9.637, -16.3, -20.1, -24.0, -26.6]
+   }
+  },
+  "ref11 E46 I6": {
+   "slow": {
+    "n": 3,
+    "rpm": 5774.7,
+    "rate": 8.087,
+    "harm": 0.296,
+    "hlo": 0.217,
+    "hmid": 0.438,
+    "hhi": 0.367,
+    "hf": 0.033,
+    "cen": 3.852,
+    "ho": -2.451,
+    "hp": [-2.275, -7.072, -2.978, -6.815, -5.341, -6.701, -10.3, -21.1]
+   },
+   "fast": {
+    "n": 13,
+    "rpm": 5868.8,
+    "rate": 53.7,
+    "harm": 0.303,
+    "hlo": 0.299,
+    "hmid": 0.344,
+    "hhi": 0.344,
+    "hf": 0.026,
+    "cen": 3.125,
+    "ho": -7.503,
+    "hp": [0.0, -9.062, -6.554, -11.9, -12.2, -13.2, -17.3, -26.0]
+   }
+  },
+  "ref10 CTS-V V8": {
+   "steady": {
+    "n": 3,
+    "rpm": 5675.3,
+    "rate": 1.155,
+    "harm": 0.402,
+    "hlo": 0.405,
+    "hmid": 0.39,
+    "hhi": 0.354,
+    "hf": 0.032,
+    "cen": 2.43,
+    "ho": -10.7,
+    "hp": [-5.657, 0.0, -18.9, -18.3, -22.3, -14.0, -24.4, -27.6]
+   },
+   "slow": {
+    "n": 3,
+    "rpm": 4041.0,
+    "rate": 8.087,
+    "harm": 0.367,
+    "hlo": 0.386,
+    "hmid": 0.38,
+    "hhi": 0.353,
+    "hf": 0.072,
+    "cen": 3.456,
+    "ho": -4.415,
+    "hp": [0.0, -11.0, -11.7, -17.2, -13.1, -15.0, -22.0, -18.0]
+   },
+   "fast": {
+    "n": 9,
+    "rpm": 4031.6,
+    "rate": 113.2,
+    "harm": 0.291,
+    "hlo": 0.272,
+    "hmid": 0.374,
+    "hhi": 0.341,
+    "hf": 0.07,
+    "cen": 2.912,
+    "ho": -9.028,
+    "hp": [0.0, -9.28, -11.7, -14.2, -15.8, -14.2, -16.6, -18.2]
+   }
+  }
+ },
+ "ours_by_rev_rate_before_part5": {
+  "a86_kitsune h60_light": {
+   "steady": {
+    "n": 68,
+    "rpm": 5923.2,
+    "rate": 0.0,
+    "harm": 0.965,
+    "hlo": 0.97,
+    "hmid": 0.669,
+    "hhi": 0.382,
+    "hf": 0.012,
+    "cen": 1.448,
+    "ho": -20.0,
+    "hp": [0.0, -12.0, -22.2, -20.9, -24.8, -23.7, -28.7, -37.2]
+   }
+  },
+  "a86_kitsune h45_full": {
+   "steady": {
+    "n": 68,
+    "rpm": 4452.8,
+    "rate": 0.578,
+    "harm": 0.96,
+    "hlo": 0.975,
+    "hmid": 0.691,
+    "hhi": 0.372,
+    "hf": 0.055,
+    "cen": 3.798,
+    "ho": -20.4,
+    "hp": [-2.552, 0.0, -16.7, -20.0, -15.9, -19.9, -21.4, -21.4]
+   }
+  },
+  "a86_kitsune h60_full": {
+   "steady": {
+    "n": 62,
+    "rpm": 5923.2,
+    "rate": 0.578,
+    "harm": 0.932,
+    "hlo": 0.957,
+    "hmid": 0.527,
+    "hhi": 0.357,
+    "hf": 0.056,
+    "cen": 2.97,
+    "ho": -15.8,
+    "hp": [0.0, -12.3, -24.4, -16.8, -20.8, -20.6, -24.0, -30.7]
+   },
+   "slow": {
+    "n": 6,
+    "rpm": 5926.6,
+    "rate": 11.6,
+    "harm": 0.929,
+    "hlo": 0.955,
+    "hmid": 0.523,
+    "hhi": 0.322,
+    "hf": 0.058,
+    "cen": 3.015,
+    "ho": -15.0,
+    "hp": [0.0, -12.0, -26.1, -17.3, -21.2, -20.9, -24.2, -31.9]
+   }
+  },
+  "a86_kitsune h_slow": {
+   "slow": {
+    "n": 116,
+    "rpm": 5875.5,
+    "rate": 6.354,
+    "harm": 0.943,
+    "hlo": 0.964,
+    "hmid": 0.545,
+    "hhi": 0.379,
+    "hf": 0.042,
+    "cen": 2.739,
+    "ho": -18.4,
+    "hp": [0.0, -12.1, -18.2, -19.0, -21.1, -24.2, -27.0, -29.1]
+   }
+  },
+  "a86_kitsune h45_light": {
+   "steady": {
+    "n": 68,
+    "rpm": 4432.2,
+    "rate": 0.0,
+    "harm": 0.981,
+    "hlo": 0.984,
+    "hmid": 0.795,
+    "hhi": 0.4,
+    "hf": 0.008,
+    "cen": 1.75,
+    "ho": -23.3,
+    "hp": [0.0, -1.033, -15.5, -23.2, -20.8, -25.1, -25.6, -25.7]
+   }
+  },
+  "a86_kaiju h_slow": {
+   "steady": {
+    "n": 8,
+    "rpm": 3842.9,
+    "rate": 2.022,
+    "harm": 0.421,
+    "hlo": 0.422,
+    "hmid": 0.355,
+    "hhi": 0.559,
+    "hf": 0.018,
+    "cen": 1.42,
+    "ho": -16.6,
+    "hp": [0.0, -15.3, -18.7, -21.9, -29.7, -33.1, -31.5, -31.8]
+   },
+   "slow": {
+    "n": 23,
+    "rpm": 4092.6,
+    "rate": 6.931,
+    "harm": 0.44,
+    "hlo": 0.441,
+    "hmid": 0.337,
+    "hhi": 0.342,
+    "hf": 0.022,
+    "cen": 1.598,
+    "ho": -16.1,
+    "hp": [0.0, -14.8, -18.1, -25.5, -29.6, -31.1, -31.6, -32.1]
+   }
+  },
+  "a86_kaiju h45_full": {
+   "steady": {
+    "n": 15,
+    "rpm": 4499.3,
+    "rate": 1.155,
+    "harm": 0.257,
+    "hlo": 0.255,
+    "hmid": 0.319,
+    "hhi": 0.338,
+    "hf": 0.034,
+    "cen": 1.801,
+    "ho": -11.8,
+    "hp": [0.0, -10.0, -17.2, -25.1, -27.2, -26.2, -26.5, -30.4]
+   },
+   "slow": {
+    "n": 28,
+    "rpm": 4520.1,
+    "rate": 8.087,
+    "harm": 0.255,
+    "hlo": 0.253,
+    "hmid": 0.322,
+    "hhi": 0.489,
+    "hf": 0.035,
+    "cen": 1.827,
+    "ho": -12.6,
+    "hp": [0.0, -10.2, -16.9, -25.5, -27.3, -26.5, -27.1, -29.3]
+   }
+  },
+  "a86_kaiju h60_light": {},
+  "a86_kaiju h60_full": {},
+  "a86_kaiju h45_light": {
+   "steady": {
+    "n": 25,
+    "rpm": 4509.7,
+    "rate": 0.578,
+    "harm": 0.274,
+    "hlo": 0.274,
+    "hmid": 0.356,
+    "hhi": 0.224,
+    "hf": 0.006,
+    "cen": 1.019,
+    "ho": -17.5,
+    "hp": [0.0, -13.8, -19.0, -28.0, -33.2, -32.4, -32.2, -36.3]
+   },
+   "slow": {
+    "n": 43,
+    "rpm": 4447.6,
+    "rate": 11.0,
+    "harm": 0.276,
+    "hlo": 0.275,
+    "hmid": 0.341,
+    "hhi": 0.233,
+    "hf": 0.006,
+    "cen": 1.023,
+    "ho": -16.3,
+    "hp": [0.0, -14.1, -19.1, -27.6, -33.6, -33.1, -33.6, -36.3]
+   }
+  },
+  "white h45_full": {
+   "steady": {
+    "n": 68,
+    "rpm": 4452.8,
+    "rate": 0.578,
+    "harm": 0.952,
+    "hlo": 0.97,
+    "hmid": 0.594,
+    "hhi": 0.382,
+    "hf": 0.052,
+    "cen": 3.468,
+    "ho": -16.4,
+    "hp": [-5.057, 0.0, -22.9, -17.8, -19.5, -19.6, -24.3, -26.0]
+   }
+  },
+  "white h45_light": {
+   "steady": {
+    "n": 68,
+    "rpm": 4432.2,
+    "rate": 0.578,
+    "harm": 0.965,
+    "hlo": 0.968,
+    "hmid": 0.685,
+    "hhi": 0.4,
+    "hf": 0.008,
+    "cen": 1.892,
+    "ho": -18.2,
+    "hp": [-2.188, 0.0, -22.5, -20.2, -24.3, -22.8, -29.1, -30.6]
+   }
+  },
+  "white h60_full": {
+   "steady": {
+    "n": 68,
+    "rpm": 5923.2,
+    "rate": 0.578,
+    "harm": 0.934,
+    "hlo": 0.954,
+    "hmid": 0.423,
+    "hhi": 0.373,
+    "hf": 0.041,
+    "cen": 2.378,
+    "ho": -14.8,
+    "hp": [0.0, -14.2, -16.1, -13.9, -24.3, -25.0, -29.1, -32.2]
+   }
+  },
+  "white h60_light": {
+   "steady": {
+    "n": 8,
+    "rpm": 5923.2,
+    "rate": 0.0,
+    "harm": 0.944,
+    "hlo": 0.948,
+    "hmid": 0.589,
+    "hhi": 0.444,
+    "hf": 0.01,
+    "cen": 1.364,
+    "ho": -16.2,
+    "hp": [0.0, -13.9, -18.3, -17.9, -25.6, -27.5, -33.8, -38.8]
+   }
+  },
+  "white h_slow": {
+   "steady": {
+    "n": 34,
+    "rpm": 5885.6,
+    "rate": 3.177,
+    "harm": 0.923,
+    "hlo": 0.949,
+    "hmid": 0.477,
+    "hhi": 0.355,
+    "hf": 0.051,
+    "cen": 2.637,
+    "ho": -14.8,
+    "hp": [0.0, -13.5, -17.0, -15.6, -21.4, -24.6, -28.0, -30.4]
+   },
+   "slow": {
+    "n": 83,
+    "rpm": 4772.4,
+    "rate": 5.199,
+    "harm": 0.932,
+    "hlo": 0.954,
+    "hmid": 0.57,
+    "hhi": 0.396,
+    "hf": 0.052,
+    "cen": 3.309,
+    "ho": -15.5,
+    "hp": [0.0, -0.815, -17.6, -16.8, -17.4, -21.4, -24.7, -28.3]
+   }
+  },
+  "blue h60_full": {
+   "fast": {
+    "n": 4,
+    "rpm": 3816.4,
+    "rate": 115.5,
+    "harm": 0.278,
+    "hlo": 0.276,
+    "hmid": 0.315,
+    "hhi": 0.355,
+    "hf": 0.024,
+    "cen": 1.641,
+    "ho": -7.444,
+    "hp": [0.0, -18.4, -20.2, -25.1, -23.8, -25.1, -25.4, -27.6]
+   }
+  },
+  "blue h60_light": {},
+  "blue h45_light": {},
+  "blue h45_full": {},
+  "blue h_slow": {
+   "steady": {
+    "n": 10,
+    "rpm": 3898.8,
+    "rate": 2.888,
+    "harm": 0.629,
+    "hlo": 0.638,
+    "hmid": 0.327,
+    "hhi": 0.34,
+    "hf": 0.016,
+    "cen": 1.475,
+    "ho": -12.9,
+    "hp": [0.0, -18.5, -20.8, -25.2, -32.2, -30.5, -32.8, -31.2]
+   },
+   "slow": {
+    "n": 33,
+    "rpm": 3994.6,
+    "rate": 9.82,
+    "harm": 0.422,
+    "hlo": 0.424,
+    "hmid": 0.34,
+    "hhi": 0.352,
+    "hf": 0.023,
+    "cen": 1.647,
+    "ho": -12.2,
+    "hp": [0.0, -18.6, -21.1, -25.3, -28.2, -28.2, -29.8, -29.4]
+   }
+  },
+  "red h60_full": {
+   "steady": {
+    "n": 68,
+    "rpm": 5923.2,
+    "rate": 1.155,
+    "harm": 0.891,
+    "hlo": 0.925,
+    "hmid": 0.534,
+    "hhi": 0.368,
+    "hf": 0.046,
+    "cen": 2.631,
+    "ho": -15.5,
+    "hp": [0.0, -10.3, -16.1, -17.8, -17.4, -17.1, -27.1, -29.0]
+   }
+  },
+  "red h60_light": {
+   "steady": {
+    "n": 54,
+    "rpm": 5923.2,
+    "rate": 0.578,
+    "harm": 0.937,
+    "hlo": 0.942,
+    "hmid": 0.664,
+    "hhi": 0.355,
+    "hf": 0.007,
+    "cen": 1.366,
+    "ho": -17.3,
+    "hp": [0.0, -10.4, -20.2, -23.3, -22.8, -21.8, -32.5, -37.1]
+   },
+   "fast": {
+    "n": 9,
+    "rpm": 5909.5,
+    "rate": 331.6,
+    "harm": 0.938,
+    "hlo": 0.943,
+    "hmid": 0.646,
+    "hhi": 0.381,
+    "hf": 0.007,
+    "cen": 1.358,
+    "ho": -18.3,
+    "hp": [0.0, -10.3, -20.1, -23.7, -23.7, -21.8, -34.7, -38.0]
+   }
+  },
+  "red h45_light": {
+   "steady": {
+    "n": 67,
+    "rpm": 4437.4,
+    "rate": 0.578,
+    "harm": 0.98,
+    "hlo": 0.982,
+    "hmid": 0.719,
+    "hhi": 0.375,
+    "hf": 0.002,
+    "cen": 1.277,
+    "ho": -21.7,
+    "hp": [0.0, -8.933, -15.8, -25.4, -26.7, -30.4, -30.5, -28.7]
+   }
+  },
+  "red h45_full": {
+   "steady": {
+    "n": 68,
+    "rpm": 4452.8,
+    "rate": 0.0,
+    "harm": 0.955,
+    "hlo": 0.971,
+    "hmid": 0.625,
+    "hhi": 0.394,
+    "hf": 0.028,
+    "cen": 2.232,
+    "ho": -19.4,
+    "hp": [0.0, -5.137, -14.6, -19.5, -19.2, -23.5, -22.9, -21.3]
+   }
+  },
+  "red h_slow": {
+   "steady": {
+    "n": 7,
+    "rpm": 7593.2,
+    "rate": 3.466,
+    "harm": 0.901,
+    "hlo": 0.929,
+    "hmid": 0.406,
+    "hhi": 0.371,
+    "hf": 0.025,
+    "cen": 2.052,
+    "ho": -13.4,
+    "hp": [0.0, -21.3, -17.8, -18.3, -24.2, -27.7, -28.9, -30.7]
+   },
+   "slow": {
+    "n": 111,
+    "rpm": 6125.0,
+    "rate": 7.509,
+    "harm": 0.933,
+    "hlo": 0.952,
+    "hmid": 0.504,
+    "hhi": 0.361,
+    "hf": 0.028,
+    "cen": 2.157,
+    "ho": -16.3,
+    "hp": [0.0, -9.308, -17.4, -18.5, -22.1, -24.4, -28.1, -28.9]
+   }
+  },
+  "e30 h60_light": {
+   "steady": {
+    "n": 20,
+    "rpm": 5838.4,
+    "rate": 1.155,
+    "harm": 0.864,
+    "hlo": 0.869,
+    "hmid": 0.337,
+    "hhi": 0.308,
+    "hf": 0.008,
+    "cen": 1.21,
+    "ho": -9.757,
+    "hp": [0.0, -14.9, -22.7, -28.3, -36.7, -38.1, -39.6, -39.2]
+   },
+   "slow": {
+    "n": 48,
+    "rpm": 5889.2,
+    "rate": 7.22,
+    "harm": 0.884,
+    "hlo": 0.89,
+    "hmid": 0.32,
+    "hhi": 0.334,
+    "hf": 0.008,
+    "cen": 1.212,
+    "ho": -9.503,
+    "hp": [0.0, -15.1, -22.8, -29.1, -37.0, -38.7, -38.9, -39.5]
+   }
+  },
+  "e30 h60_full": {
+   "steady": {
+    "n": 19,
+    "rpm": 5835.0,
+    "rate": 0.578,
+    "harm": 0.865,
+    "hlo": 0.884,
+    "hmid": 0.316,
+    "hhi": 0.35,
+    "hf": 0.02,
+    "cen": 1.667,
+    "ho": -7.9,
+    "hp": [0.0, -12.4, -21.4, -26.9, -31.1, -31.9, -32.5, -33.2]
+   },
+   "slow": {
+    "n": 49,
+    "rpm": 5896.0,
+    "rate": 8.087,
+    "harm": 0.872,
+    "hlo": 0.891,
+    "hmid": 0.323,
+    "hhi": 0.324,
+    "hf": 0.02,
+    "cen": 1.665,
+    "ho": -8.805,
+    "hp": [0.0, -12.0, -20.6, -26.4, -31.4, -31.3, -32.9, -33.0]
+   }
+  },
+  "e30 h45_full": {
+   "steady": {
+    "n": 42,
+    "rpm": 4437.5,
+    "rate": 0.578,
+    "harm": 0.912,
+    "hlo": 0.922,
+    "hmid": 0.342,
+    "hhi": 0.355,
+    "hf": 0.014,
+    "cen": 1.495,
+    "ho": -6.643,
+    "hp": [0.0, -16.9, -19.4, -22.4, -30.6, -34.4, -34.1, -36.2]
+   },
+   "slow": {
+    "n": 25,
+    "rpm": 4458.0,
+    "rate": 9.82,
+    "harm": 0.916,
+    "hlo": 0.926,
+    "hmid": 0.333,
+    "hhi": 0.349,
+    "hf": 0.014,
+    "cen": 1.479,
+    "ho": -6.649,
+    "hp": [0.0, -17.0, -19.6, -22.5, -30.4, -34.6, -35.8, -35.6]
+   }
+  },
+  "e30 h45_light": {
+   "steady": {
+    "n": 41,
+    "rpm": 4437.5,
+    "rate": 0.578,
+    "harm": 0.907,
+    "hlo": 0.91,
+    "hmid": 0.363,
+    "hhi": 0.349,
+    "hf": 0.005,
+    "cen": 1.176,
+    "ho": -7.313,
+    "hp": [0.0, -16.5, -23.8, -24.9, -33.2, -40.5, -41.8, -43.2]
+   },
+   "slow": {
+    "n": 27,
+    "rpm": 4437.5,
+    "rate": 8.087,
+    "harm": 0.903,
+    "hlo": 0.905,
+    "hmid": 0.369,
+    "hhi": 0.359,
+    "hf": 0.005,
+    "cen": 1.174,
+    "ho": -7.746,
+    "hp": [0.0, -16.5, -23.7, -24.8, -33.4, -40.5, -41.1, -42.7]
+   }
+  },
+  "e30 h_slow": {
+   "steady": {
+    "n": 34,
+    "rpm": 5234.7,
+    "rate": 2.31,
+    "harm": 0.913,
+    "hlo": 0.923,
+    "hmid": 0.325,
+    "hhi": 0.344,
+    "hf": 0.014,
+    "cen": 1.533,
+    "ho": -8.448,
+    "hp": [0.0, -14.1, -16.0, -27.5, -32.6, -33.5, -34.7, -35.5]
+   },
+   "slow": {
+    "n": 75,
+    "rpm": 4636.6,
+    "rate": 5.199,
+    "harm": 0.923,
+    "hlo": 0.932,
+    "hmid": 0.324,
+    "hhi": 0.352,
+    "hf": 0.013,
+    "cen": 1.455,
+    "ho": -8.555,
+    "hp": [0.0, -16.7, -15.8, -24.7, -31.4, -33.0, -35.3, -36.1]
+   }
+  }
+ },
+ "findings": {
+  "i4": "Steady harmonic share: ours 0.92-0.98; real steady-frame medians: S2000 0.86 (single rumble-free frames 0.52-0.96), Civic Type R Tomei 0.81, Mazda3 0.70. Odd orders: ours -15 to -23 dB, real -8 to -22 dB. Full-load brightness (energy above 10.5 f0): ours 4.1-5.8 %, real 0.0-4.6 %. Ours sits at the clean, bright end of the real range. Possibly too clean, but the real clips also carry road, wind and room sound that we cannot separate: no change, reported as an option for the owner.",
+  "i6": "Too few real high-rpm frames (Supra 4, E46 16, all sweeping): no conclusion, no change.",
+  "v8": "Too few real high-rpm frames (CTS-V 15-36), and the firing-rate pitch is ambiguous for a cross-plane V8 (the tracker locks to other orders on our renders too): no conclusion, no change.",
+  "rotary": "Clear difference. The real RX-7's odd shaft orders sit 3-9 dB under the even ones, ours (equal runners) 10-17 dB under. At 3,800 rpm and up the real odd orders are tones (4-10 dB over the floor between them), not noise; at 1,500-3,700 rpm 2-4 dB."
+ },
+ "rx7_orders_by_rpm_band": {
+  "1500-2500": {
+   "n": 796,
+   "rpm": 2107,
+   "orders_1_12": [-25, -11, -15, 0, -18, -7, -17, -9, -19, -19, -21, -15],
+   "odd_re_even": [-9.6, -14.4, -8.8, -5.4, -4.7],
+   "odd_re_even_mean": -8.6,
+   "order_1": -24.7
+  },
+  "2500-3700": {
+   "n": 304,
+   "rpm": 3013,
+   "orders_1_12": [-17, -3, -10, 0, -17, -14, -21, -15, -20, -17, -20, -17],
+   "odd_re_even": [-8.2, -10.0, -6.3, -3.7, -3.3],
+   "odd_re_even_mean": -6.3,
+   "order_1": -17.1
+  },
+  "3800-5000": {
+   "n": 574,
+   "rpm": 4254,
+   "orders_1_12": [-11, 0, -8, -11, -20, -13, -18, -16, -20, -17, -19, -16],
+   "odd_re_even": [-3.2, -7.6, -2.8, -3.4, -2.8],
+   "odd_re_even_mean": -4.0,
+   "order_1": -11.1
+  },
+  "5000-6500": {
+   "n": 187,
+   "rpm": 5767,
+   "orders_1_12": [-8, 0, -14, -15, -17, -16, -20, -18, -18, -18, -20, -21],
+   "odd_re_even": [-6.8, -1.6, -3.1, -0.6, -1.0],
+   "odd_re_even_mean": -2.6,
+   "order_1": -8.1
+  },
+  "6500-9500": {
+   "n": 226,
+   "rpm": 7183,
+   "orders_1_12": [-5, 0, -18, -9, -18, -15, -17, -15, -18, -18, -24, -26],
+   "odd_re_even": [-13.8, -6.0, -2.5, -2.1, -2.6],
+   "odd_re_even_mean": -5.4,
+   "order_1": -5.0
+  }
+ },
+ "lada_13b_change": {
+  "what": "lada_13b.json engine.bank_lag_m 0.08: the rear rotor's runner reaches the collector 8 cm later (4 samples, 0.18 ms at the synth's 480 m/s gas speed). Profile only: the synth code is unchanged, so every other car is unchanged.",
+  "candidates_tried": {
+   "_note": "odd re even mean, dB, our steady renders at known rpm 2,200 / 3,000 / 4,500 (full) / 6,000 / 7,500; real at 2,107 / 3,013 / 4,254 / 5,767 / 7,183: -8.6 / -6.3 / -4.0 / -2.6 / -5.4",
+   "equal runners (before)": [-12.4, -12.8, -15.0, -11.8, -9.7],
+   "bank_lag_m 0.06": [-9.8, -8.5, -9.1, -5.8, -3.7],
+   "bank_lag_m 0.08 (chosen)": [-8.9, -7.4, -7.5, -4.0, -1.7],
+   "bank_lag_m 0.24": "comb: odd orders up to 10 dB over the even ones at 4,500 rpm",
+   "header_m [0.5, 0.75]": [-8.0, -10.2, -11.3, -8.1, -7.8],
+   "bank_lag_m 0.06 + header_m [0.5, 0.65]": [-7.3, -7.5, -8.9, -3.7, -5.0]
+  },
+  "why_this_one": "One physical value. It fits the real clip within 0.3-3.7 dB from 2,200 to 7,500 rpm (before: 3.8-11 dB). A longer lag turns into a comb (some odd orders over the even ones); two-value fits were no better.",
+  "before_after_steady_orders": {
+   "2200 (gas 0.6)": {
+    "before": [-26, 0, -24, -10, -24, -13, -31, -25, -33, -21, -36, -33],
+    "after": [-25, 0, -20, -10, -19, -14, -28, -26, -29, -22, -36, -34]
+   },
+   "4500 (gas 1)": {
+    "before": [-23, 0, -28, -5, -24, -15, -33, -19, -31, -19, -29, -23],
+    "after": [-18, 0, -20, -5, -16, -15, -28, -21, -26, -21, -23, -26]
+   },
+   "6000 (gas 1)": {
+    "before": [-16, 0, -23, -10, -29, -16, -25, -18, -28, -17, -24, -17],
+    "after": [-11, 0, -14, -11, -26, -17, -20, -19, -23, -20, -15, -22]
+   },
+   "7500 (gas 1)": {
+    "before": [-21, 0, -26, -18, -26, -18, -29, -17, -30, -24, -30, -30],
+    "after": [-16, 0, -15, -19, -22, -19, -23, -20, -22, -28, -27, -31]
+   }
+  },
+  "level": "RMS change -0.04 to +0.09 dB on every render (idle, 2,500 rpm, sweeps, gears, limiter, lift-off, steady 2,200-7,500 rpm); max peak 0.962 -> 0.961; no clipping; limiter hits 7 -> 7.",
+  "known_differences": [
+   "At 4,500 rpm ours is still 3.5-4 dB under the real clip; at 7,500 rpm 3.7 dB over it, and orders 9 and 11 are 2-3 dB over their even neighbours (real: 2-3 dB under).",
+   "The real first shaft order (one pulse per turn) rises from -25 dB at 2,100 rpm to -5 dB at 7,200 rpm; ours stays at -11 to -25 dB. Not modelled: the cause is not known (exhaust, intake or the car itself).",
+   "One real rotary clip of an unknown RX-7 variant: the measuring stick is thin."
+  ]
+ }
+}
