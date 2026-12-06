@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
-  "workflow_version": "2.0",
-  "workflow_commit_sha": "e52e5970cdfa7dc679809e9a5995a2026113da75",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
   "metadata_branch": "content-lab",
   "updated_date": "2026-12-06",
   "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
@@ -32,5 +32,8 @@
       "past_usage_status": "unknown",
       "missing_1080p_master": true
     }
-  ]
+  ],
+  "series": "Dev Log",
+  "owner_inbox_registry": "docs/content-events/owner-inbox-index.json",
+  "owner_inbox_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc"
 }

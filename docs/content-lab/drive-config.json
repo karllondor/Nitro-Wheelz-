@@ -20,6 +20,10 @@
     "90_INBOX": {
       "id": "1JcIiHQLrVb8P8IaPLoxY0oyZO8m3R6lf",
       "url": "https://drive.google.com/drive/folders/1JcIiHQLrVb8P8IaPLoxY0oyZO8m3R6lf"
+    },
+    "04_KARLL_TESTS": {
+      "id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+      "url": "https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc"
     }
   },
   "current_backfill": {
@@ -99,8 +103,46 @@
     ],
     "scope": "New content-production media only; does not prohibit actual game assets in Git and does not delete existing evidence."
   },
-  "workflow_version": "2.0",
+  "workflow_version": "2.1",
   "canonical_instruction_branch": "main",
   "editorial_metadata_branch": "content-lab",
-  "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126"
+  "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
+  "series_name": "Dev Log",
+  "quality_policy": {
+    "originals": "preserve_highest_available_source_bytes_no_transfer_reencode",
+    "preview": "separate_derivative_never_replaces_master",
+    "editing_source": "download_original_by_drive_file_id_not_preview",
+    "preserve_full_recording": true,
+    "delivery_resolution_is_not_source_ceiling": true
+  },
+  "owner_capture_inbox": {
+    "folder_key": "04_KARLL_TESTS",
+    "manifest_required_from_owner": false,
+    "filename_required_from_owner": false,
+    "process": "existing_dotek_process_on_each_run",
+    "protocol": "main:docs/content-lab/OWNER_CAPTURE_INBOX.md",
+    "registry": "content-lab:docs/content-events/owner-inbox-index.json",
+    "preserve_original_location": true,
+    "source_kind_default": "unknown",
+    "scan_all_pages": true,
+    "revisit_pending": true,
+    "automation_installed_by_this_config": false,
+    "owner_test_status_default": "unknown"
+  },
+  "task_obligation": {
+    "start": "CONTENT_PLAN",
+    "during": "preserve_actual_before_attempt_feedback_after",
+    "finish": "STORY_manifest_media_and_CONTENT_STATUS",
+    "separate_prompt_required_for_future_tasks": false,
+    "one_time_backfill_prs": [
+      116,
+      118,
+      121,
+      117,
+      115,
+      119,
+      120
+    ],
+    "backfill_prompt": "main:docs/content-lab/BACKFILL_TRIGGER.md"
+  }
 }

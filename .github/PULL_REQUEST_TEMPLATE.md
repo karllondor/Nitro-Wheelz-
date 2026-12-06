@@ -11,12 +11,16 @@ Rollback commit:
 AI model / version when known:
 Known blockers:
 
-## Content handoff
+## Dev Log content
 
-- Workflow revision, Git story/manifest paths and Drive package ID:
-- Content status: `READY_FOR_EDIT` / `CAPTURE_PENDING` / `WAITING_FOR_UPLOADER` / `NO_MEDIA_NEEDED` (reason):
-- Verified Drive folder/file IDs, or exact staged package and upload blocker:
-- Before → attempt/feedback → after; clean clip/audio and actual capture method:
-- Feature status and remaining unverified claims:
+Every normal issue includes this handoff without a separate content trigger. Read the current `main:docs/content-lab/MEDIA_WORKFLOW.md` (v2.1 or later) and `drive-config.json`, even if a local older copy exists.
 
-Follow `docs/content-lab/MEDIA_WORKFLOW.md`. Media masters and private extended logs/notes belong on the configured private Google Drive. Git contains the short factual story, manifest and optional small public-safe previews. Preserve original sources. Content upload status is separate from code tests, merge status and device acceptance.
+WORKFLOW_REF (canonical commit actually read):
+CONTENT_PLAN (recorded before changes; meaningful before/attempt/after):
+CONTENT_STATUS (READY_FOR_EDIT / CAPTURE_PENDING / WAITING_FOR_UPLOADER / VERIFYING / BLOCKED / NO_MEDIA_NEEDED):
+STORY (Git path/link):
+MANIFEST (Git path/link):
+DRIVE (verified private package/file IDs, or real staged package and accessible transfer route):
+BRAKI (exact missing material/access/verification; explain NO_MEDIA_NEEDED):
+
+Full media retain maximum available original quality on private Drive; Git holds stories, metadata/indexes and permitted small previews. Content delivery is independent of code readiness, device testing and release. The one-time seven-task pilot is `main:docs/content-lab/BACKFILL_TRIGGER.md`.

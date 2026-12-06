@@ -2,6 +2,8 @@
 
 Stan dokumentacji: **6 grudnia 2026**. Standard produkcyjny Nitro Wheelz Content Lab.
 
+Seria: **Dev Log**. Aktualny podział źródeł i obowiązki wykonawców określa [kanoniczny workflow 2.1](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md): wszystkie pełne media na Drive w oryginalnej jakości, opisy/manifesty/indeks w Git. Nagrania Karlla odbieraj zgodnie z [OWNER_CAPTURE_INBOX.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/OWNER_CAPTURE_INBOX.md).
+
 ## 1. Co wiemy, a co trzeba zmierzyć
 
 Dotek jest agentem, który zleca i wykonuje pracę za pomocą dostępnych narzędzi. Długość i jakość filmu zależą od materiałów, renderera, ustawień eksportu i środowiska wykonawczego. W sprawdzonej dokumentacji OpenAI nie znaleziono uniwersalnego limitu montowanego filmu wynoszącego 45 sekund ani maksymalnej rozdzielczości 720p. Nie oznacza to nieograniczonego czasu pracy lub transferu.
@@ -160,7 +162,7 @@ godot --path /path/to/project \
 
 600 klatek przy 60 FPS daje 10 sekund. Ta komenda sama nie uruchamia właściwego przejazdu, nie wybiera kamery i nie pomija menu. To musi zapewnić istniejący skrypt capture lub scena.
 
-**Rozróżnienie materiałów:** kontrolowany render offline oznacz w metadanych jako `offline_render`; nagranie rzeczywistej rozgrywki jako `realtime_capture`; pomiar z telefonu jako `device_capture`. Płynny render offline nie potwierdza wydajności na telefonie. Do historii o FPS, sterowaniu lub zachowaniu konkretnego urządzenia używaj odpowiedniego realnego nagrania.
+**Rozróżnienie materiałów:** w nowych manifestach używaj pola `source_kind`: `offline_render`, `replay_studio`, `device_recording` (przy potwierdzonym urządzeniu), `other` lub `unknown`. Dawne opisy `realtime_capture` i `device_capture` zachowaj jako historyczne dane metody; nie nadpisuj ich ani nie wnioskuj o urządzeniu wyłącznie z etykiety. Plik danych replay oznacz `replay_data`; wymaga odtworzenia do filmu. Płynny render offline nie potwierdza wydajności na telefonie. Do historii o FPS, sterowaniu lub zachowaniu konkretnego urządzenia używaj odpowiedniego realnego nagrania.
 
 Źródła projektu, punkt kontrolny `53baab7f075316357702c1e2e966c55eea08dd01`:
 

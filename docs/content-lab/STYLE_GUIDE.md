@@ -1,4 +1,4 @@
-# Nitro Wheelz — styl krótkich filmów v1
+# Nitro Wheelz — Dev Log i styl krótkich filmów v1.1
 
 Propozycja do pierwszej serii porównawczej, 6 grudnia 2026. Punktem wyjścia jest obecny styl Nitro: ciemna baza, biel, żółty i fiolet. Zmiany dotyczą czytelności oraz kadrowania. Nie jest to rebranding gry.
 
@@ -6,7 +6,9 @@ Propozycja do pierwszej serii porównawczej, 6 grudnia 2026. Punktem wyjścia je
 
 **Jeden film = jedno zdarzenie, jedna decyzja, jeden widoczny rezultat.**
 
-Codzienny devlog: zwykle 20–35 s. Podsumowanie weekendu: 40–55 s. Real Car → Nitro Wheelz: zwykle 8–15 s. To zakresy redakcyjne do testów, nie ograniczenia techniczne platform.
+Seria codzienna nazywa się **Dev Log**: pamiętnik dewelopera pokazujący świeży postęp gry. Tematem może być próba, odkryty błąd, test Karlla, zmiana decyzji albo poprawka. Nie każda historia oznacza ukończoną lub wydaną funkcję.
+
+Codzienny Dev Log: zwykle 20–35 s. Podsumowanie weekendu: 40–55 s. Real Car → Nitro Wheelz: zwykle 8–15 s. To zakresy redakcyjne do testów, nie ograniczenia techniczne platform.
 
 Najpierw pokazujemy rzecz, o którą chodzi: samochód, koło, światła, tor albo błąd. Tytuł i narracja wyjaśniają jej znaczenie.
 
@@ -32,6 +34,16 @@ Jeden kolor podkreślenia na frazę; biel dla czytania. Żółty dla kluczowego 
 Nagłówek zmienia się wraz z sensem sceny. `WHAT DID WE FINISH?` nie pozostaje przez cały film. Nie zasłaniamy obrazu wielkim stałym logotypem.
 
 ## 2. Obraz i kadrowanie
+
+### Źródła i jakość
+
+Wszystkie pełne zdjęcia, rendery, filmy, audio i mastery contentowe trafiają na prywatny Drive zgodnie z aktualnym [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md). Git przechowuje historię, manifest, indeks i opcjonalne małe podglądy: do 3 na historię, każdy do 300 KiB. Miniatura jest pomocą w wyborze, a źródłem montażu pozostaje pobrany oryginał.
+
+Zachowuj najwyższą dostępną jakość oryginału bez zmniejszania i ponownego kodowania tylko na potrzeby transferu. Proxy, kadry i fragmenty montażowe zapisuj osobno z powiązaniem do źródła. Pełne nagranie pozostaje dostępne, nawet gdy do filmu wybierzesz klip 5–10 s. Pobieraj oryginalny plik przez jego Drive file ID; podgląd odtwarzany w Drive nie jest masterem. Mniejsze archiwalne źródło opisuj jego rzeczywistymi parametrami.
+
+Uwzględniaj również [nagrania testów Karlla i Replay Studio](https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc) zgodnie z [OWNER_CAPTURE_INBOX.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/OWNER_CAPTURE_INBOX.md). Wynik testu właściciela pochodzi z jego rzeczywistego feedbacku. Sam film nie uprawnia do dopisania PASS; replay i render offline nie potwierdzają wydajności telefonu.
+
+### Kompozycja
 
 - Gameplay nagrywamy z kompozycją 9:16 i wypełnieniem kadru. Bez rozciągania proporcji auta.
 - Dla modeli eksportujemy pojedyncze widoki: przód ¾, tył ¾, bok, detal. Auto w poziomym panelu zajmuje orientacyjnie 75–90% szerokości; koła i bryła pozostają kompletne.
@@ -93,3 +105,4 @@ Nie podpisujemy dowolnej Łady jako pierwszego auta Karlla. Brak archiwalnego zd
 ## Kontrola przed eksportem
 
 Odtwórz całość w wielkości telefonu i sprawdź pierwszy kadr, każdy nowy układ oraz koniec. Czy da się bez pauzowania przeczytać tekst? Czy obraz pokazuje przedmiot zdania? Czy auto jest wyraźne? Czy końcowy wynik naprawdę dotyczy tej historii? Popraw błędy kompozycji przed zwiększaniem bitrate.
+

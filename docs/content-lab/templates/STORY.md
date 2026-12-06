@@ -1,17 +1,20 @@
 # [Jedna zmiana widoczna lub słyszalna dla gracza]
 
-Szablon v2. Przeczytaj [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
+Szablon workflow v2.1 (zgodny ze starszymi paczkami v2.0). Przeczytaj [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
 Wypełnij krótko; zachowaj poprzednie wersje. Nie wymyślaj brakujących etapów.
 
 - Story ID / revision: [stałe ID] / v001
-- Workflow: 2.0 / workflow_commit_sha: [SHA kanonicznej instrukcji albo null + powód]
+- Seria: Dev Log
+- Producent: agent / karll / unknown
+- CONTENT_PLAN: [cel i plan capture zapisany przy rozpoczęciu zadania]
+- Workflow: 2.1 / workflow_commit_sha: [SHA kanonicznej instrukcji albo null + powód]
 - Gałąź metadanych: content-lab; wspólny indeks aktualizuje kolektor
 - Zadanie / PR: [linki]
 - Data zdarzenia / data zapisu / strefa: [wartości lub unknown] / Europe/London
 - Filar: Collect / Drift / Unlock / Create
 - Stan funkcji: plan / lab / implemented / merged_qa / released / unknown
-- Test właściciela: pending / pass / fail / not_run / unknown + źródło
-- Materiały: CAPTURE_PENDING / WAITING_FOR_UPLOADER / VERIFYING / READY_FOR_EDIT / BLOCKED
+- Test właściciela: pending / pass / fail / notes / not_run / unknown + źródło
+- Materiały: CAPTURE_PENDING / WAITING_FOR_UPLOADER / VERIFYING / READY_FOR_EDIT / BLOCKED / NO_MEDIA_NEEDED (konkretny powód)
 - Manifest: [manifest.json](manifest.json)
 - Drive folder ID / link: [istniejący folder z drive-config.json]
 - Zastępuje manifest: [poprzednia wersja lub brak]
@@ -37,7 +40,10 @@ Brak historycznego capture: [missing + czego konkretnie brakuje].
 - Commit zawierający archiwalne pliki (`archive_commit_sha`): [SHA / unknown / nie dotyczy]
 - Commit kodu/modelu pokazanego w każdym etapie (`depicted_code_sha`): [mapowanie etap → SHA / unknown]
 - WIP lub zmieniony lokalny stan: [opis; nie podpisuj czystym SHA]
+- Source kind: device_recording / replay_studio / replay_data / offline_render / other / unknown
 - Capture origin: archive_capture / new_capture / reconstructed_render / reference / missing
+- Materiał Karlla bez manifestu: [Drive file ID, pierwotna nazwa i folder; opis przygotowuje Dotek]
+- Powiązanie z zadaniem / buildem: [źródło potwierdzenia albo unknown]
 - Metoda / urządzenie / renderer: [rzeczywiste dane lub unknown]
 - Tor, seed, auto, kamera, poza/czas, światło, jakość: [istotne warunki porównania]
 - Audio: [RPM/load, oryginalne źródło, jawne zmiany poziomu]
@@ -65,9 +71,11 @@ Data zapisania pliku do Drive nie jest datą historycznego zdarzenia.
 
 ## Dostarczenie i publikacja
 
-- Upload: [direct / central uploader; rzeczywisty wynik]
+- Oryginalna jakość: [pełny oryginał bez zmniejszania; crop/proxy/fragment jako osobne pliki]
+- Upload: [direct / central uploader / owner upload; rzeczywisty wynik]
 - Weryfikacja: [ID, folder, rozmiar, dostępność; hash zapisanej kopii jeśli sprawdzony]
 - Jeśli WAITING_FOR_UPLOADER: [wykonawca, dostępna lokalizacja pakietu, lista plików i SHA-256]
 - Status odcinka: draft / scheduled / published / failed / uncertain
 - Episode ID / post ID / URL: [dopiero po rzeczywistym wyniku]
 - Braki lub blokada: [konkretny powód; bez deklaracji nowego harmonogramu]
+
