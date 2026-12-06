@@ -20,3 +20,18 @@ NEXT SAFE ACTION FOR THE NEXT AGENT:
 ```
 
 Do not reuse a prior handoff filename; each agent writes a new evidence snapshot in its isolated PR. Do not overwrite or delete earlier handoffs. The GitHub issue tracks task status and phone acceptance; `WORK_STATE.json` is only a snapshot.
+
+## Content delivery
+
+```text
+WORKFLOW REVISION / CONTENT PLAN:
+CONTENT STATUS: READY_FOR_EDIT / CAPTURE_PENDING / WAITING_FOR_UPLOADER / NO_MEDIA_NEEDED (reason)
+GIT STORY.md / manifest.json PATHS / DRIVE PACKAGE ID:
+SOURCE SHA(S) / CAPTURE DATE / ACTUAL DEVICE OR RENDER METHOD:
+DRIVE ACCOUNT LABEL / FOLDER ID / VERIFIED FILE IDS:
+BEFORE / ATTEMPT (if any) / AFTER / CLEAN CLIP / AUDIO:
+FEATURE STATUS / PUBLICATION-USE STATUS / UNVERIFIED CLAIMS:
+UPLOAD ENVIRONMENT / VERIFIED AT / CHECKSUM OR TRANSFER CHECK:
+MISSING MATERIAL / EXACT BLOCKER / NEXT SHOT OR TRANSFER ACTION:
+RETROACTIVE: yes/no; original source date; reconstruction date; unknown steps:
+```
