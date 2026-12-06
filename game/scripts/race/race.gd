@@ -439,9 +439,9 @@ func _make_tyre_marks() -> void:
     if track.has_method("is_park") and track.is_park():
         skid_node.cache_park_surface(track)
 
-func _local_best_score(id: String) -> int:
+func _local_best_score(id: String, mode: String = "standard") -> int:
     var best: int = -1
-    for run in RESULTS.track_runs(id):
+    for run in RESULTS.track_runs(id, mode):
         best = maxi(best,int((run as Dictionary).get("score",0)))
     return best
 
@@ -475,7 +475,7 @@ func _make_ui() -> void:
     hud.start_progress = 0.0 if track.closed_loop else float(track.arc_lengths[track.start_index])/maxf(track.length_metres,1.0)
     hud.finish_progress = track.finish_progress
     hud.track_id = track.track_id
-    hud.best_score = _local_best_score(track.track_id)
+    hud.best_score = _local_best_score(track.track_id,track.event_mode)
     # Next-star target of THIS track (same tiers as the finish screen).
     hud.star_tiers = RESULTS.star_tiers(track.length_metres/(3.0 if route_mode else 1.0))
     # Same provisional local target as the finish screen uses, so the HUD
@@ -654,14 +654,14 @@ func _show_results() -> void:
     var stats := {"best_chain":scorer.best_chain,"transitions":scorer.transitions,
         "kerb_clips":scorer.kerb_clips,"chains_lost":scorer.chains_lost,
         "laps":lap_splits.duplicate(true),"length_m":track.length_metres/(3.0 if route_mode else 1.0),
-        "lap_limit":laps_total}
+        "lap_limit":laps_total,"route":route_mode,"track_length_m":track.length_metres}
     var on_watch_replay := Callable()
     if replay_recorder != null and replay_recorder.completed:
         on_watch_replay = preload("res://scripts/replay/replay_studio.gd").watch_finished.bind(self)
     var on_menu := func(): get_tree().change_scene_to_file("res://scenes/boot.tscn")
     if track.event_mode != "":
         stats["on_edit"] = _edit_this_track
-        view.show_event(track.display_name,time_elapsed,scorer.total,Callable(self,"_restart"),on_menu,stats,
+        view.show_event(track.track_id,track.display_name,time_elapsed,scorer.total,Callable(self,"_restart"),on_menu,stats,
             {"mode":track.event_mode,"label":track.EVENT_LAYOUT.MODES[track.event_mode],
             "filled":judge.complete,"missed":judge.missed,"technical":roundi(judge.technical),
             "planned":track.event_layout.zones.size()*laps_total},on_watch_replay)

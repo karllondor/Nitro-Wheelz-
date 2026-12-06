@@ -55,6 +55,14 @@ func _run() -> void:
     before_path = ProjectSettings.get_setting("nitro/selected_track",null)
     before_car = ProjectSettings.get_setting("nitro/car_variant",null)
     _snapshot_files()
+    # Legacy standard records share the event track ids, so mode isolation and
+    # preservation of existing awards are checked against real prior history.
+    var history := FileAccess.open(RESULTS.STORAGE,FileAccess.WRITE)
+    history.store_string(JSON.stringify([
+        {"track_id":str(_read(CIRCUIT)["id"]),"seconds":75.21,"score":3400,"stars":2,"date":"qa-hotfix-standard"},
+        {"track_id":"qa_hotfix_custom","seconds":81.32,"score":4600,"stars":3,"date":"qa-hotfix-custom-standard"}
+    ]))
+    history.close()
     var active := get_tree().current_scene as Control
     if active != null:
         active.hide()
@@ -97,7 +105,7 @@ func _run() -> void:
     _restore()
     if active != null:
         active.show()
-    var verdict := "PASS: results in four modes, exact GAS contacts, ROAD/CIRCUIT A/B, paint in all presets and five retries"
+    var verdict := "PASS: four result modes save exactly once with correct score/time and separate records; events grant no stars, prior records survive five retries; exact GAS contacts, ROAD/CIRCUIT A/B and paint in all presets"
     if not failures.is_empty():
         verdict = "FAIL: "+str(failures)
     print(verdict)
@@ -275,7 +283,11 @@ func _paint_and_retries(race) -> void:
     await _shot("retry-paint")
 
 func _finish(race, mode: String, capture: bool = true) -> NitroRaceResults:
-    var prior := FileAccess.get_file_as_string(RESULTS.STORAGE)
+    var record_mode := "standard" if mode == "ordinary" else mode
+    var track_id: String = race.track.track_id
+    var prior: Array = RESULTS.read_runs().duplicate(true)
+    var prior_mode: Array = RESULTS.track_runs(track_id,record_mode).duplicate(true)
+    var prior_standard: Array = RESULTS.track_runs(track_id).duplicate(true)
     race.finished = true
     race.time_elapsed = 86.34
     race.scorer.total = 12040
@@ -299,8 +311,25 @@ func _finish(race, mode: String, capture: bool = true) -> NitroRaceResults:
     _check(event.is_empty() if mode=="ordinary" else event.get("mode")==mode,mode+" result mode")
     if mode in ["club","pro"]:
         _check(event.get("filled")==3 and event.get("missed")==2 and event.get("technical")==164,mode+" sector statistics")
+    var saved: Array = RESULTS.read_runs()
+    var saved_mode: Array = RESULTS.track_runs(track_id,record_mode)
+    _check(bool(view.data.get("stored",false)) and saved.size() == prior.size()+1
+        and saved_mode.size() == prior_mode.size()+1,mode+" must save exactly once even when the finish screen opens twice")
+    _check(saved.slice(0,prior.size()) == prior,mode+" changed earlier records")
+    _check(saved_mode.slice(0,prior_mode.size()) == prior_mode,mode+" changed earlier runs of the same mode")
+    if not saved_mode.is_empty():
+        var record: Dictionary = saved_mode.back()
+        var splits: Array = record.get("laps",[])
+        _check(str(record.get("track_id","")) == track_id and str(record.get("mode","")) == record_mode
+            and int(record.get("score",-1)) == 12040 and absf(float(record.get("seconds",0.0))-86.34) < 0.00001,
+            mode+" saved incorrect identity, score or time: "+str(record))
+        _check(splits.size() == 1 and splits[0] is Dictionary
+            and int(splits[0].get("score",-1)) == 12040 and absf(float(splits[0].get("time",0.0))-86.34) < 0.00001,
+            mode+" saved incorrect lap splits: "+str(splits))
+        _check(int(record.get("stars",-1)) == (int(view.data.stars) if mode == "ordinary" else 0),
+            mode+" changed the standard awards or granted event stars")
     if mode != "ordinary":
-        _check(FileAccess.get_file_as_string(RESULTS.STORAGE)==prior,mode+" changed earned records")
+        _check(RESULTS.track_runs(track_id) == prior_standard,mode+" changed standard-race records")
     for button in view.buttons:
         var r := button.get_global_rect()
         var screen := get_viewport().get_visible_rect()

@@ -107,6 +107,16 @@ echo "START TEST: creative_tools_navigation_test (cold process, saved profile)"
 XDG_DATA_HOME="$LOG_DIR/creative-navigation" PERSIST_CHECK=read run_spec creative_tools_navigation_test 45
 check_log creative_tools_navigation_test
 
+# Completed results must survive a fresh process, including generated layouts
+# absent from My Tracks. Keep this fixture isolated from the rest of the suite.
+mkdir -p "$LOG_DIR/event-results"
+echo "START TEST: event_results_persistence_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/event-results" PERSIST_CHECK="" run_spec event_results_persistence_test 180
+check_log event_results_persistence_test
+echo "START TEST: event_results_persistence_test (cold process, saved profile)"
+XDG_DATA_HOME="$LOG_DIR/event-results" PERSIST_CHECK=read run_spec event_results_persistence_test 45
+check_log event_results_persistence_test
+
 # Exercise the combined feature contracts, not only their original isolated PRs.
 for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test; do
     echo "START TEST: $spec (fresh integration profile)"

@@ -1,3 +1,9 @@
+# v0.1.69 candidate · persistent event results (#128)
+
+Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.
+
+The corrected results/UI head passed full Godot, foundation and desktop CI. API35 upgrade passed; API36 was blocked by the visible Android SystemUI full-screen education overlay intercepting BACK. A setup-only guard now identifies and dismisses that exact overlay before measured inputs, preserving evidence and all existing assertions; the new head requires its own CI. Physical-phone acceptance remains NOT RUN.
+
 # v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).

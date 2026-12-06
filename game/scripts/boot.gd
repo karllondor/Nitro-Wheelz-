@@ -79,8 +79,9 @@ var navigate_enabled: bool = true
 var last_scene: String = ""
 ## Track list inspector (desktop) follows the focused / hovered card.
 var _inspector: VBoxContainer
-## LEADERBOARDS page: which track's local top runs are shown.
+## LEADERBOARDS page: which track and scoring mode's local top runs are shown.
 var records_track: String = ""
+var records_mode: String = "standard"
 ## A sticky primary action kept at the right end of the footer (YOUR RACE: DRIVE).
 var _footer_tail: Button
 
@@ -570,7 +571,7 @@ func _main_cards() -> Array:
     out.append(c2)
     var path: String = _current_track()
     var tinfo: Dictionary = _track_info(path)
-    var best: Dictionary = DATA.best(str(tinfo["id"])) if str(tinfo["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
+    var best: Dictionary = DATA.best(str(tinfo["id"]),str(tinfo.get("mode","standard"))) if str(tinfo["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
     var c3: Button = _card_button("Main best",func(): _open_track_list("setup"))
     var row3 := UI.hbox(12.0*u)
     row3.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -580,7 +581,10 @@ func _main_cards() -> Array:
     b3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b3.alignment = BoxContainer.ALIGNMENT_CENTER
     row3.add_child(b3)
-    b3.add_child(_card_caption("PERSONAL BEST","trophy"))
+    var best_caption := "PERSONAL BEST"
+    if str(tinfo.get("mode","standard")) != "standard":
+        best_caption += "  •  "+RESULTS.mode_label(str(tinfo["mode"]))
+    b3.add_child(_card_caption(best_caption,"trophy"))
     var tn := UI.label(track_label(path),"NWBody",true)
     tn.max_lines_visible = 2
     b3.add_child(tn)
@@ -781,7 +785,8 @@ func _scroll_to(node_name: String) -> void:
 ## One track card: compiled outline, name, best score / time, three stars. Hover / focus feeds the inspector.
 func _track_card(title: String, path: String, id: String, builtin: bool, raw: Dictionary = {}) -> Button:
     var u: float = ui_unit
-    var best: Dictionary = DATA.best(id)
+    var mode: String = DATA.track_mode(path,raw)
+    var best: Dictionary = DATA.best(id,mode)
     var selected: bool = path == _current_track()
     var b := Button.new()
     b.theme_type_variation = "NWCardSelected" if selected else "NWCardButton"
@@ -837,7 +842,10 @@ func _track_card(title: String, path: String, id: String, builtin: bool, raw: Di
     name_l.max_lines_visible = 2
     info.add_child(name_l)
     var meta := UI.hbox(8.0*u)
-    meta.add_child(UI.stars(int(best.stars),L,0.7))
+    if mode == "standard":
+        meta.add_child(UI.stars(int(best.stars),L,0.7))
+    else:
+        meta.add_child(UI.label(RESULTS.mode_label(mode),"NWSmall"))
     var kind := UI.label(DATA.track_kind(path) if compact else ("BUILT-IN" if builtin else "MY TRACK")+"  •  "+DATA.track_kind(path),"NWSmall",true)
     kind.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     meta.add_child(kind)
@@ -935,7 +943,8 @@ func _inspect(path: String) -> void:
         c.queue_free()
     var u: float = ui_unit
     var info: Dictionary = _track_info(path)
-    var best: Dictionary = DATA.best(str(info["id"])) if str(info["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
+    var mode: String = str(info.get("mode","standard"))
+    var best: Dictionary = DATA.best(str(info["id"]),mode) if str(info["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
     var geo: Dictionary = DATA.track_geometry(path)
     var p: PanelContainer = UI.card("",L,"","NWGlass","Inspector card")
     p.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
@@ -952,10 +961,13 @@ func _inspect(path: String) -> void:
     art.size_flags_vertical = Control.SIZE_EXPAND_FILL if compact else Control.SIZE_FILL
     body.add_child(art)
     var srow := UI.hbox(10.0*u)
-    srow.add_child(UI.label("STARS EARNED","NWCaps"))
+    srow.add_child(UI.label("STARS EARNED" if mode == "standard" else "MODE","NWCaps"))
     srow.add_child(UI.spacer(false))
-    srow.add_child(UI.stars(int(best.stars),L,0.9))
-    srow.add_child(UI.label("%d / 3" % int(best.stars),"NWCaps"))
+    if mode == "standard":
+        srow.add_child(UI.stars(int(best.stars),L,0.9))
+        srow.add_child(UI.label("%d / 3" % int(best.stars),"NWCaps"))
+    else:
+        srow.add_child(UI.label(RESULTS.mode_label(mode),"NWCaps"))
     body.add_child(srow)
     body.add_child(UI.rule(L))
     body.add_child(UI.stat_row("trophy","BEST SCORE",DATA.points(int(best.points)) if int(best.runs) > 0 else "—","",L))
@@ -1196,22 +1208,9 @@ func audio_benchmark() -> String:
 
 # ------------------------------------------------- v0.1.35 profile + flow
 
-## Every track that can be loaded again: built-in circuits + MY TRACKS.
+## Current track files enrich history with names and safe drive actions.
 func _known_tracks(include_trash: bool = false) -> Array:
-    var out: Array = []
-    for t in TRACKS:
-        out.append({"id":str(t[2]),"name":str(t[0]),"path":str(t[1])})
-    for t2 in saved_tracks():
-        out.append({"id":str(t2["id"]),"name":str(t2["name"]).to_upper(),"path":str(t2["path"])})
-    if include_trash:
-        var known_ids := {}
-        for track in out:
-            known_ids[track.id] = true
-        for entry in STORE.entries(true):
-            if not known_ids.has(entry.id):
-                out.append({"id":entry.id,"name":str(entry.name).to_upper(),"path":""})
-                known_ids[entry.id] = true
-    return out
+    return DATA.known_tracks(include_trash)
 ## The track DRIVE would start now: this session's pick, else the last one the
 ## player chose (saved), else SHIN-KAWA.
 static func current_track() -> String:
@@ -1243,7 +1242,8 @@ static func _track_info(path: String) -> Dictionary:
     var compiled: Dictionary = STORE._compile(raw)
     if compiled.get("ok", false):
         var title := str(raw.get("name", "")).strip_edges()
-        return {"id": str(compiled.track_id), "name": title.to_upper() if not title.is_empty() else "UNNAMED TRACK", "path": path}
+        return {"id": str(compiled.track_id), "name": title.to_upper() if not title.is_empty() else "UNNAMED TRACK",
+            "path": path, "mode": DATA.track_mode(path,raw)}
     return {"id": "", "name": "TRACK UNAVAILABLE", "path": path}
 
 func _pick_track(path: String) -> void:
@@ -1283,7 +1283,8 @@ func _setup_page() -> void:
     var u: float = ui_unit
     var path: String = _current_track()
     var info: Dictionary = _track_info(path)
-    var best: Dictionary = DATA.best(str(info["id"])) if str(info["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
+    var mode: String = str(info.get("mode","standard"))
+    var best: Dictionary = DATA.best(str(info["id"]),mode) if str(info["id"]) != "" else {"points":0,"seconds":INF,"stars":0,"runs":0}
     var geo: Dictionary = DATA.track_geometry(path)
     var row: BoxContainer = UI.hbox(22.0*u,"Setup layout") if compact else UI.vbox(16.0*u,"Setup layout")
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1313,8 +1314,12 @@ func _setup_page() -> void:
         col.add_child(UI.label(str(s[1]),"NWData"))
         stats.add_child(col)
     var scol := UI.vbox(4.0*u)
-    scol.add_child(UI.label("STARS %d / 3" % int(best.stars),"NWCaps"))
-    scol.add_child(UI.stars(int(best.stars),L,0.95))
+    if mode == "standard":
+        scol.add_child(UI.label("STARS %d / 3" % int(best.stars),"NWCaps"))
+        scol.add_child(UI.stars(int(best.stars),L,0.95))
+    else:
+        scol.add_child(UI.label("MODE","NWCaps"))
+        scol.add_child(UI.label(RESULTS.mode_label(mode),"NWCaps"))
     stats.add_child(scol)
     var track_b: Button = UI.button("TRACK SELECT",func(): _open_track_list("setup"),L,"","tracks","Setup track")
     tb.add_child(track_b)
@@ -1430,7 +1435,10 @@ func _profile_page() -> void:
     col.add_child(name_in)
     var star_row := UI.hbox(8.0*u)
     star_row.add_child(UI.icon("star",L,1.1,T.REWARD))
-    var stars_l := UI.label("%d STARS  •  %d TRACKS" % [PROGRESS.total_stars(rows),rows.size()],"NWDataGold")
+    var driven_ids := {}
+    for r in rows:
+        driven_ids[str((r as Dictionary)["id"])] = true
+    var stars_l := UI.label("%d STARS  •  %d TRACKS" % [PROGRESS.total_stars(rows),driven_ids.size()],"NWDataGold")
     stars_l.name = "Total stars"
     star_row.add_child(stars_l)
     col.add_child(star_row)
@@ -1474,26 +1482,35 @@ func _profile_page() -> void:
     list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     scroll.add_child(list)
     if rows.is_empty():
-        list.add_child(UI.label("Drive any circuit: your best points, time and stars appear here.","NWMuted",true))
+        list.add_child(UI.label("Finish any track or event: your best points and time appear here.","NWMuted",true))
     for r in rows:
         var rd: Dictionary = r
-        var line := UI.hbox(10.0*u,"Driven row "+str(rd["id"]))
+        var id: String = str(rd["id"])
+        var mode: String = str(rd["mode"])
+        var node_id: String = id+(" "+mode if mode != "standard" else "")
+        var line := UI.hbox(10.0*u,"Driven row "+node_id)
         list.add_child(line)
         var path: String = rd.path
-        var label: String = "%s\n%d/3 STARS   %s  •  %s PTS  •  %d RUNS" % [str(rd["name"]),int(rd["best_stars"]),
+        var title: String = str(rd["name"])+("  •  "+RESULTS.mode_label(mode) if mode != "standard" else "")
+        var label: String = "%s\n%s%s  •  %s PTS  •  %d RUNS" % [title,
+            "%d/3 STARS   " % int(rd["best_stars"]) if mode == "standard" else "",
             RESULTS.clock(float(rd["best_seconds"])),RESULTS.points(int(rd["best_points"])),int(rd["runs"])]
-        var b: Button = UI.button(label+("\nIN TRACK TRASH" if path == "" else ""),_pick_track.bind(path),L,"NWCardButton","","Driven "+str(rd["id"]))
+        if path == "":
+            label += "\nIN TRACK TRASH" if bool(rd["trashed"]) else "\nTRACK FILE UNAVAILABLE"
+        var on_drive: Callable = _pick_track.bind(path) if path != "" else Callable()
+        var b: Button = UI.button(label,on_drive,L,"NWCardButton","","Driven "+node_id)
         b.alignment = HORIZONTAL_ALIGNMENT_LEFT
         b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         b.custom_minimum_size.y = (64.0 if compact else 120.0)*u
         b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         b.disabled = path == ""
         line.add_child(b)
-        var id: String = str(rd["id"])
         var rb: Button = UI.button("RECORDS",func():
             records_track = id
-            show_page("records"),L,"NWGhost","trophy","Records "+id)
+            records_mode = mode
+            show_page("records"),L,"NWGhost","trophy","Records "+node_id)
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
+        rb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
         line.add_child(rb)
     _back_button(_leave_player_card).name = "Back"
 
@@ -1516,8 +1533,15 @@ func _records_page() -> void:
     _title("LEADERBOARDS","LOCAL TOP RUNS  •  THIS DEVICE")
     var u: float = ui_unit
     var rows: Array = PROGRESS.rows(_known_tracks(true))
-    if records_track == "" and not rows.is_empty():
+    records_mode = RESULTS.normalize_mode(records_mode)
+    var selection_exists: bool = rows.any(func(r: Dictionary) -> bool:
+        return str(r["id"]) == records_track and str(r["mode"]) == records_mode)
+    if not selection_exists and not rows.is_empty():
         records_track = str((rows[0] as Dictionary)["id"])
+        records_mode = str((rows[0] as Dictionary)["mode"])
+    elif rows.is_empty():
+        records_track = ""
+        records_mode = "standard"
     var row: BoxContainer = UI.hbox(22.0*u,"Records layout") if compact else UI.vbox(14.0*u,"Records layout")
     row.size_flags_vertical = Control.SIZE_EXPAND_FILL
     page.add_child(row)
@@ -1527,15 +1551,21 @@ func _records_page() -> void:
     row.add_child(tabs)
     tabs.add_child(UI.label("SELECT TRACK","NWCaps"))
     var chosen_path: String = ""
+    var chosen_trashed: bool = false
     for r in rows:
         var rd: Dictionary = r
         var id: String = str(rd["id"])
-        var on: bool = id == records_track
+        var mode: String = str(rd["mode"])
+        var node_id: String = id+(" "+mode if mode != "standard" else "")
+        var on: bool = id == records_track and mode == records_mode
         if on:
             chosen_path = str(rd["path"])
-        var tb: Button = UI.button(str(rd["name"]),func():
+            chosen_trashed = bool(rd["trashed"])
+        var title: String = str(rd["name"])+("\n"+RESULTS.mode_label(mode) if mode != "standard" else "")
+        var tb: Button = UI.button(title,func():
             records_track = id
-            show_page("records"),L,"NWSelected" if on else "","flag","Records tab "+id)
+            records_mode = mode
+            show_page("records"),L,"NWSelected" if on else "","flag","Records tab "+node_id)
         tb.alignment = HORIZONTAL_ALIGNMENT_LEFT
         tb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         tabs.add_child(tb)
@@ -1547,10 +1577,14 @@ func _records_page() -> void:
     box.add_child(body)
     if rows.is_empty():
         body.add_child(UI.label("NO TRACK DRIVEN YET","NWSection"))
-        body.add_child(UI.label("Finish a run on any circuit to start your local leaderboard.","NWMuted",true))
+        body.add_child(UI.label("Finish any track or event to start your local leaderboard.","NWMuted",true))
     else:
+        if records_mode != "standard":
+            body.add_child(UI.label(RESULTS.mode_label(records_mode),"NWCaps"))
         var head := UI.hbox(10.0*u,"Records head")
         var widths: Array = [50.0,0.0,170.0,90.0,110.0,110.0] if compact else [44.0,0.0,0.0,0.0,130.0,140.0]
+        if records_mode != "standard":
+            widths[3] = 0.0
         # a narrow desktop window drops the CAR column (it stays on the player card) instead of cutting the names
         var table_w: float = float(L.size.x)-float(L.margin_l)-float(L.margin_r)-(300.0+22.0+40.0)*u
         if compact and table_w < 760.0*u:
@@ -1565,7 +1599,7 @@ func _records_page() -> void:
         body.add_child(head)
         body.add_child(UI.rule(L))
         var rank: int = 0
-        for e in DATA.leaderboard(records_track,10):
+        for e in DATA.leaderboard(records_track,10,records_mode):
             rank += 1
             var ed: Dictionary = e
             var line := UI.hbox(10.0*u,"Record %d" % rank)
@@ -1590,6 +1624,9 @@ func _records_page() -> void:
         if chosen_path != "":
             var go: Button = UI.button("DRIVE THIS TRACK",_pick_track.bind(chosen_path),L,"","flag","Records drive")
             body.add_child(go)
+        else:
+            body.add_child(UI.label("Track is in the trash. Restore it to drive again." if chosen_trashed else
+                "Track file unavailable. Saved results remain on this device.","NWSmall",true))
     footer.add_child(UI.button("REPLAY LIBRARY", func(): _go("res://scenes/replay/library.tscn"), L, "", "", "Replay library"))
     _back_button(func(): show_page("profile")).name = "Back"
 

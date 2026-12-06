@@ -10,6 +10,7 @@ const PROFILE = preload("res://scripts/player/driver_profile.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const STORE = preload("res://scripts/world/player_track_store.gd")
 const DNA = preload("res://scripts/world/track_dna.gd")
+const TERRAIN_TRACK = preload("res://scripts/world/terrain/terrain_track.gd")
 const PARK_PROGRESS = preload("res://scripts/park/park_progress.gd")
 const PARK_TUTORIAL = preload("res://scripts/park/park_tutorial.gd")
 const HERO_DIR: String = "res://assets/ui/v2/hero/"
@@ -22,18 +23,41 @@ static func builtin_tracks() -> Array:
 static func known_tracks(include_trash: bool = false) -> Array:
     var out: Array = []
     for t in builtin_tracks():
-        out.append({"id": str(t[2]), "name": str(t[0]), "path": str(t[1]), "builtin": true})
+        out.append({"id": str(t[2]), "name": str(t[0]), "path": str(t[1]), "builtin": true,
+            "mode": track_mode(str(t[1])), "trashed": false})
     for t2 in STORE.entries():
-        out.append({"id": str(t2["id"]), "name": str(t2["name"]).to_upper(), "path": str(t2["path"]), "builtin": false})
+        out.append({"id": str(t2["id"]), "name": str(t2["name"]).to_upper(), "path": str(t2["path"]), "builtin": false,
+            "mode": track_mode(str(t2["path"]),t2["raw"]), "trashed": false})
     if include_trash:
-        var known_ids := {}
+        var known_groups := {}
         for track in out:
-            known_ids[track.id] = true
+            known_groups[PROGRESS.group_key(str(track.id),str(track.mode))] = true
         for entry in STORE.entries(true):
-            if not known_ids.has(entry.id):
-                out.append({"id": entry.id, "name": str(entry.name).to_upper(), "path": "", "builtin": false})
-                known_ids[entry.id] = true
+            var mode := track_mode("",entry["raw"])
+            var key := PROGRESS.group_key(str(entry.id),mode)
+            if not known_groups.has(key):
+                out.append({"id": entry.id, "name": str(entry.name).to_upper(), "path": "", "builtin": false,
+                    "mode": mode, "trashed": true})
+                known_groups[key] = true
     return out
+
+## Match drift_track.build: only a supported terrain world with event_version 1
+## activates event scoring. An arbitrary event_mode field on a flat track does not.
+static func track_mode(path: String, raw: Dictionary = {}) -> String:
+    var data: Dictionary = raw
+    if data.is_empty():
+        if path == "" or not FileAccess.file_exists(path):
+            return "standard"
+        var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+        if not parsed is Dictionary:
+            return "standard"
+        data = parsed
+    if data.get("event_version",0) != 1:
+        return "standard"
+    var world: Dictionary = TERRAIN_TRACK.world_of(data)
+    if world.is_empty():
+        return "standard"
+    return RESULTS.normalize_mode(str(world.get("event_mode","practice")))
 
 static func driver_name() -> String:
     return PROFILE.get_driver_name()
@@ -43,9 +67,9 @@ static func total_stars() -> int:
 
 ## Best local record of a track: {points, seconds, stars, runs}; zeros / INF when never driven. Best points and best time
 ## can come from DIFFERENT runs (the records table shows that honestly).
-static func best(track_id: String) -> Dictionary:
+static func best(track_id: String, mode: String = "standard") -> Dictionary:
     var out := {"points": 0, "seconds": INF, "stars": 0, "runs": 0}
-    for r in RESULTS.track_runs(track_id):
+    for r in RESULTS.track_runs(track_id,mode):
         var run: Dictionary = r
         out.points = maxi(int(out.points), int(run.get("score", 0)))
         out.seconds = minf(float(out.seconds), float(run.get("seconds", INF)))
@@ -55,9 +79,9 @@ static func best(track_id: String) -> Dictionary:
 
 ## Local top runs of a track, ranked by points then time (race_results.sorted_by_score). Old records without a driver /
 ## car keep "UNKNOWN" (never guessed).
-static func leaderboard(track_id: String, limit: int = 10) -> Array:
+static func leaderboard(track_id: String, limit: int = 10, mode: String = "standard") -> Array:
     var out: Array = []
-    for r in RESULTS.sorted_by_score(track_id):
+    for r in RESULTS.sorted_by_score(track_id,mode):
         var run: Dictionary = r
         out.append({
             "driver": str(run.get("driver", "")) if str(run.get("driver", "")) != "" else "UNKNOWN",
