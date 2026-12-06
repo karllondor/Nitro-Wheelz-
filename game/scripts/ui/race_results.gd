@@ -17,7 +17,7 @@ const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const NET_SESSION = preload("res://scripts/net/net_session.gd")
 const DRIVER = preload("res://scripts/player/driver_profile.gd")
 ## v0.1.65 UI/UX 2.0: shared tokens / theme (carbon panels, orange action, gold reward, brand violet glow). The board
-## layout, record rules (local only; multiplayer / diagnostic / events never saved), three stars and data are unchanged.
+## layout and local record rules are shared by standard and event runs; multiplayer / diagnostic runs are not saved.
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
@@ -83,14 +83,46 @@ static func record_allowed() -> bool:
 static func read_runs() -> Array:
     if not FileAccess.file_exists(STORAGE):
         return []
-    var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(STORAGE))
-    if raw is Array:
-        return raw
+    var json := JSON.new()
+    if json.parse(FileAccess.get_file_as_string(STORAGE)) == OK and json.data is Array:
+        return json.data
     return []
 
+## Older records have no mode: events were not persisted before this change.
+static func normalize_mode(mode: String) -> String:
+    return mode if mode in ["practice", "club", "pro"] else "standard"
+
+static func mode_label(mode: String) -> String:
+    return {"standard":"STANDARD", "practice":"PRACTICE", "club":"CLUB EVENT", "pro":"PRO EVENT"}[normalize_mode(mode)]
+
+## Persist only serializable result facts, never the navigation callbacks in stats.
+static func record_context(track_name: String, stats: Dictionary, mode: String = "standard",
+        event: Dictionary = {}) -> Dictionary:
+    var context := {
+        "track_name":track_name, "mode":normalize_mode(mode),
+        "lap_limit":int(stats.get("lap_limit", LAPS)), "route":bool(stats.get("route", false)),
+        "length_m":float(stats.get("track_length_m", stats.get("length_m", 0.0))), "stats":{}
+    }
+    for key in ["best_chain", "transitions", "kerb_clips", "chains_lost"]:
+        context.stats[key] = int(stats.get(key, 0))
+    if not event.is_empty():
+        context["event"] = {"mode":normalize_mode(mode), "label":mode_label(mode)}
+        for key in ["filled", "missed", "technical", "planned"]:
+            context.event[key] = int(event.get(key, 0))
+    return context
+
 static func save_run(track_id: String,seconds: float,score: int,stars: int,
-        laps: Array = [],date: String = "",driver_name: String = "",car_variant: String = "") -> bool:
-    var runs: Array = read_runs()
+        laps: Array = [],date: String = "",driver_name: String = "",car_variant: String = "",
+        context: Dictionary = {}) -> bool:
+    if track_id.is_empty() or not is_finite(seconds) or seconds <= 0.0:
+        return false
+    # A damaged/unreadable history must not be silently replaced with a fresh one.
+    var runs: Array = []
+    if FileAccess.file_exists(STORAGE):
+        var old := JSON.new()
+        if old.parse(FileAccess.get_file_as_string(STORAGE)) != OK or not old.data is Array:
+            return false
+        runs = old.data
     var record: Dictionary = {
         "track_id":track_id,
         "seconds":snappedf(seconds,0.01),
@@ -98,37 +130,52 @@ static func save_run(track_id: String,seconds: float,score: int,stars: int,
         "stars":stars,
         "date":date if not date.is_empty() else Time.get_datetime_string_from_system(),
         "driver":DRIVER.clean(driver_name) if not driver_name.is_empty() else DRIVER.get_driver_name(),
-        "car":CARS.valid(car_variant) if not car_variant.is_empty() else CARS.selected()
+        "car":CARS.valid(car_variant) if not car_variant.is_empty() else CARS.selected(),
+        "mode":normalize_mode(str(context.get("mode", "standard")))
     }
+    for key in ["track_name", "lap_limit", "route", "length_m", "stats", "event"]:
+        if context.has(key):
+            record[key] = context[key]
     if not laps.is_empty():
         record["laps"] = laps
     runs.append(record)
     if runs.size() > 250:
         runs.pop_front()
-    var f: FileAccess = FileAccess.open(STORAGE,FileAccess.WRITE)
+    # Same-directory staging leaves the previous history intact until the complete
+    # replacement has been flushed and read back. Rename is the commit point.
+    var text := JSON.stringify(runs,"  ")
+    var temporary := "user://.nitro_runs_" + Crypto.new().generate_random_bytes(16).hex_encode() + ".tmp"
+    var f: FileAccess = FileAccess.open(temporary,FileAccess.WRITE)
     if f == null:
         return false
-    f.store_string(JSON.stringify(runs,"  "))
+    var written := f.store_string(text)
+    f.flush()
+    var write_error := f.get_error()
     f.close()
+    if not written or write_error != OK or FileAccess.get_file_as_string(temporary) != text \
+            or DirAccess.rename_absolute(temporary,STORAGE) != OK:
+        DirAccess.remove_absolute(temporary)
+        return false
     return true
 
-static func track_runs(track_id: String) -> Array:
+static func track_runs(track_id: String, mode: String = "standard") -> Array:
     var matches: Array = []
     for item in read_runs():
-        if item is Dictionary and str(item.get("track_id","")) == track_id and float(item.get("seconds",-1.0)) > 0.0:
+        if item is Dictionary and str(item.get("track_id","")) == track_id and float(item.get("seconds",-1.0)) > 0.0 \
+                and normalize_mode(str(item.get("mode", "standard"))) == normalize_mode(mode):
             matches.append(item)
     return matches
 
 ## Fastest first (kept for the time-based stars and older tests).
-static func sorted_local(track_id: String) -> Array:
-    var entries: Array = track_runs(track_id)
+static func sorted_local(track_id: String, mode: String = "standard") -> Array:
+    var entries: Array = track_runs(track_id, mode)
     entries.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
         return float(a["seconds"]) < float(b["seconds"]))
     return entries
 
 ## Drift ranking: most points first, faster time breaks ties.
-static func sorted_by_score(track_id: String) -> Array:
-    var entries: Array = track_runs(track_id)
+static func sorted_by_score(track_id: String, mode: String = "standard") -> Array:
+    var entries: Array = track_runs(track_id, mode)
     entries.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
         if int(a["score"]) != int(b["score"]):
             return int(a["score"]) > int(b["score"])
@@ -220,7 +267,7 @@ func show_race(track_id: String,track_name: String,seconds: float,score: int,
     var stored: bool = false
     if record_allowed():
         stored = save_run(track_id,seconds,score,stars,stats.get("laps",[]),stamp,
-            DRIVER.get_driver_name(),CARS.selected())
+            DRIVER.get_driver_name(),CARS.selected(),record_context(track_name,stats))
     data = summarize(track_id,track_name,seconds,score,stars,previous,track_runs(track_id),stamp,stats)
     data["tiers"] = star_tiers(length_m)
     # Older stored runs were starred by time: re-star every row by points.
@@ -231,12 +278,36 @@ func show_race(track_id: String,track_name: String,seconds: float,score: int,
     data["multiplayer"] = NET_SESSION.race_active()
     _show_board(on_retry, on_garage, on_watch_replay)
 
-## Event runs use the race board and keep their existing session-only scoring.
-func show_event(track_name: String, seconds: float, score: int, on_retry: Callable,
+## Events keep their judging/sector presentation and persist in the same local history.
+## Their scores are compared only within the same event mode; standard star tiers do not apply.
+func show_event(track_id: String, track_name: String, seconds: float, score: int, on_retry: Callable,
         on_menu: Callable, stats: Dictionary, event: Dictionary, on_watch_replay: Callable = Callable()) -> void:
-    data = summarize("",track_name,seconds,score,0,[],[],"",stats)
+    var mode := normalize_mode(str(event.get("mode", "practice")))
+    var previous := track_runs(track_id,mode)
+    var stamp := Time.get_datetime_string_from_system()
+    var stored := false
+    if record_allowed():
+        stored = save_run(track_id,seconds,score,0,stats.get("laps",[]),stamp,
+            DRIVER.get_driver_name(),CARS.selected(),record_context(track_name,stats,mode,event))
+    data = summarize(track_id,track_name,seconds,score,0,previous,track_runs(track_id,mode),stamp,stats)
     data["event"] = event
+    data["stored"] = stored
+    data["diagnostic"] = CARS.real_power_active()
+    data["multiplayer"] = NET_SESSION.race_active()
     _show_board(on_retry, on_menu, on_watch_replay)
+
+## The finish footer reports the actual write outcome, including event failures.
+static func save_status_text(result: Dictionary) -> String:
+    if bool(result.get("multiplayer",false)):
+        return "LOCAL MULTIPLAYER  •  THIS RUN IS NOT SAVED  •  NO STARS, NO RECORDS"
+    if bool(result.get("diagnostic",false)):
+        return "DIAGNOSTIC PHYSICS (REAL_POWER_TEST)  •  THIS RUN IS NOT SAVED"
+    if not bool(result.get("stored",false)):
+        return "WARNING: THIS RUN COULD NOT BE SAVED ON THIS DEVICE"
+    if result.has("event"):
+        return "EVENT RESULTS  •  SAVED ON THIS DEVICE ONLY"
+    return "SAVED ON THIS DEVICE ONLY  •  STARS = DRIFT POINTS  •  v" + str(
+        ProjectSettings.get_setting("application/config/version","?"))
 
 func _show_board(on_retry: Callable, on_menu: Callable, on_watch_replay: Callable) -> void:
     retry = on_retry
@@ -372,17 +443,8 @@ func _draw_board() -> void:
         _event_summary(Rect2(lay["top"]),k,u)
     elif not bool(data.get("multiplayer",false)):
         _top_runs(Rect2(lay["top"]),k)
-    var foot: String = "SAVED ON THIS DEVICE ONLY  •  STARS = DRIFT POINTS  •  v"+str(
-        ProjectSettings.get_setting("application/config/version","?"))
+    var foot: String = save_status_text(data)
     var diagnostic: bool = bool(data.get("diagnostic",false))
-    if data.has("event"):
-        foot = "EVENT RESULTS  •  THIS RUN IS NOT SAVED"
-    elif bool(data.get("multiplayer",false)):
-        foot = "LOCAL MULTIPLAYER  •  THIS RUN IS NOT SAVED  •  NO STARS, NO RECORDS"
-    elif diagnostic:
-        foot = "DIAGNOSTIC PHYSICS (REAL_POWER_TEST)  •  THIS RUN IS NOT SAVED"
-    elif not bool(data.get("stored",true)):
-        foot = "WARNING: THIS RUN COULD NOT BE SAVED ON THIS DEVICE"
     var actions := Rect2(lay["restart"]).merge(lay.get("watch_replay", lay["menu"]))
     STYLE.text(canvas, Vector2(actions.position.x, actions.end.y + 32.0 * k), foot, 22.0 * k,
         STYLE.DIM if (bool(data.get("stored",true)) or diagnostic) else BAD,

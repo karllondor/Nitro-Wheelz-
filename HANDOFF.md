@@ -1,3 +1,7 @@
+# v0.1.69 candidate · persistent event results (#128)
+
+Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.
+
 # v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).

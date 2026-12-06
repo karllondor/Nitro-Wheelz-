@@ -157,13 +157,18 @@ func _action_contract(laps: Array) -> bool:
     await process_frame
     var event := RESULTS.new()
     root.add_child(event)
-    event.show_event("QA EVENT", 61.92, 7680, retry, leave, stats, {"mode":"practice", "label":"PRACTICE"}, watch)
+    var event_count := RESULTS.track_runs(ID, "practice").size()
+    event.show_event(ID, "QA EVENT", 61.92, 7680, retry, leave, stats, {"mode":"practice", "label":"PRACTICE"}, watch)
+    if RESULTS.track_runs(ID, "practice").size() != event_count + 1 or not event.data.get("stored", false):
+        _fail("A completed event must save its result before offering navigation or replay")
+        return false
+    var event_saved := FileAccess.get_sha256(RESULTS.STORAGE)
     await process_frame
     await _click(event.get_node("WATCH REPLAY"))
     await _click(event.get_node("DRIVE AGAIN"))
     await _click(event.get_node("EDIT ROAD"))
-    if calls.slice(4) != ["watch", "retry", "edit"] or FileAccess.get_sha256(RESULTS.STORAGE) != saved:
-        _fail("Event results must keep their session-only score and separate actions")
+    if calls.slice(4) != ["watch", "retry", "edit"] or FileAccess.get_sha256(RESULTS.STORAGE) != event_saved:
+        _fail("Event replay and navigation must run independently without saving the completed run twice")
         return false
     event.queue_free()
     await process_frame

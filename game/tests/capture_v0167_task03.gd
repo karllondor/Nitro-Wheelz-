@@ -125,7 +125,7 @@ func _results() -> void:
         await _remove(board)
     var event := RESULTS.new()
     root.add_child(event)
-    event.show_event("WORKSHOP S-BENDS", 56.4, 9200, func(): pass, func(): pass, stats,
+    event.show_event("capture_event_workshop", "WORKSHOP S-BENDS", 56.4, 9200, func(): pass, func(): pass, stats,
         {"mode":"pro", "label":"Pro event", "filled":9, "missed":2, "planned":12, "technical":11500})
     await _shot("results_event")
     await _remove(event)
