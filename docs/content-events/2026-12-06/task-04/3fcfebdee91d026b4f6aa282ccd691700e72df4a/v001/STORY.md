@@ -52,4 +52,4 @@ Eksport Linuksa na końcowej rewizji przeszedł akceptację obu klastrów. Build
 
 ## Dostarczenie
 
-`READY_FOR_EDIT`. Sprawdzono nazwę, folder, rozmiar, dostęp przez skonfigurowane konto i SHA-256 każdej zapisanej kopii. W folderze jest 20 plików z tej paczki. Oryginały zachowano w natywnej jakości, a MP4 i podpisana plansza mają własne powiązania i identyfikatory. [Folder źródeł](https://drive.google.com/drive/folders/1zA1Q3oafa4P8h09cbhlqHX_rirI9zAZ2) · [Klip 8 s](https://drive.google.com/file/d/1vUQRu1zsmv_iZT8DoE0LO52wMIWZCuH9/view?usp=drivesdk)
+`READY_FOR_EDIT`. Sprawdzono nazwę, folder, rozmiar, dostęp przez skonfigurowane konto i SHA-256 każdej zapisanej kopii. W folderze jest 20 plików z tej paczki. Oryginały zachowano w natywnej jakości. MP4 jest osobną pochodną, a podpisana plansza korzysta z wcześniejszego file ID o tym samym SHA-256. [Folder źródeł](https://drive.google.com/drive/folders/1zA1Q3oafa4P8h09cbhlqHX_rirI9zAZ2) · [Klip 8 s](https://drive.google.com/file/d/1vUQRu1zsmv_iZT8DoE0LO52wMIWZCuH9/view?usp=drivesdk)

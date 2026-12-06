@@ -8,7 +8,7 @@
   "manifest_revision": "v001",
   "supersedes_manifest": null,
   "event_at": "2026-12-05",
-  "recorded_at": "2026-12-06T19:09:13Z",
+  "recorded_at": "2026-12-06T19:10:57Z",
   "timezone": "UTC",
   "task_id": "04",
   "topic": "Nocne światła, po których widać hamowanie",
@@ -18,7 +18,7 @@
     "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/46",
     "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/117",
     "observed_pr_head_sha": "3fcfebdee91d026b4f6aa282ccd691700e72df4a",
-    "observed_at": "2026-12-06T19:09:13Z",
+    "observed_at": "2026-12-06T19:10:57Z",
     "technical_handoff_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/3fcfebdee91d026b4f6aa282ccd691700e72df4a/docs/dev/handoffs/v0167-task04b-vehicle-lighting-correction.md"
   },
   "feature_status": "implemented",
@@ -221,8 +221,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "beam-18.5.png",
         "modified_at": "2026-12-06T19:03:04.156Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -230,7 +231,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -313,8 +314,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "rear-previous-stop.png",
         "modified_at": "2026-12-06T19:02:57.537Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -322,7 +324,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -405,8 +407,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "rear-stop.png",
         "modified_at": "2026-12-06T19:03:16.061Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -414,7 +417,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -497,8 +500,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-before.png",
         "modified_at": "2026-12-06T19:03:10.945Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -506,7 +510,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -589,8 +593,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-22.png",
         "modified_at": "2026-12-06T19:03:22.224Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -598,7 +603,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -681,8 +686,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-25.png",
         "modified_at": "2026-12-06T19:03:33.647Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -690,7 +696,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -773,8 +779,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "base-tail.png",
         "modified_at": "2026-12-06T19:03:39.323Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -782,7 +789,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -865,8 +872,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-red-position.png",
         "modified_at": "2026-12-06T19:03:50.979Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -874,7 +882,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -956,8 +964,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-side-after.png",
         "modified_at": "2026-12-06T19:03:44.843Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -965,7 +974,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1047,8 +1056,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-side-position.png",
         "modified_at": "2026-12-06T19:03:27.636Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1056,7 +1066,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1139,8 +1149,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-side-after.png",
         "modified_at": "2026-12-06T18:59:53.376Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1148,7 +1159,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1231,8 +1242,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-red-position.png",
         "modified_at": "2026-12-06T19:04:22.008Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1240,7 +1252,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1323,8 +1335,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "reference-red-stop.png",
         "modified_at": "2026-12-06T19:04:01.925Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1332,7 +1345,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1415,8 +1428,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "12-day-released-off.png",
         "modified_at": "2026-12-06T19:04:09.134Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1424,7 +1438,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1506,8 +1520,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "13-day-handbrake-off.png",
         "modified_at": "2026-12-06T19:04:15.937Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1515,7 +1530,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1597,8 +1612,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "13-day-handbrake-off.png",
         "modified_at": "2026-12-06T19:04:28.866Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1606,7 +1622,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1689,8 +1705,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "15-day-brake-off.png",
         "modified_at": "2026-12-06T19:04:43.713Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1698,7 +1715,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1719,7 +1736,7 @@
       "stage": "after",
       "kind": "image",
       "role": "derivative",
-      "filename": "nw-task04-pr117-lighting__after__three-state-comparison__v001.jpg",
+      "filename": "PR117__3fcfebd__74de2f__rear-stop-halo-comparison.jpg",
       "capture_origin": "archive_capture",
       "capture_method": "Godot task capture",
       "captured_at": "2026-12-05T22:39:54+00:00",
@@ -1837,15 +1854,16 @@
         ]
       },
       "drive": {
-        "file_id": "1DxdADGMmGqCoas7pSXopDiiIBI7i9RfS",
+        "file_id": "1xw9nhBkUXuZygAiIPtC6Xw5h7Rf-Txkz",
         "parent_folder_id": "1zA1Q3oafa4P8h09cbhlqHX_rirI9zAZ2",
-        "web_view_link": "https://drive.google.com/file/d/1DxdADGMmGqCoas7pSXopDiiIBI7i9RfS/view?usp=drivesdk",
-        "uploaded_at": "2026-12-06T19:04:35.596Z",
+        "web_view_link": "https://drive.google.com/file/d/1xw9nhBkUXuZygAiIPtC6Xw5h7Rf-Txkz/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T18:25:28.563Z",
         "upload_status": "VERIFIED",
         "original_filename": "jasniejsze-pozycje-stop-porownanie.jpg",
-        "modified_at": "2026-12-06T19:04:35.596Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "modified_at": "2026-12-06T18:25:28.563Z",
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": true
       },
       "verification": {
         "metadata_checked": true,
@@ -1853,7 +1871,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -1938,8 +1956,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "nw-task04-pr117-lighting__after__brake-sequence-master__v001.avi",
         "modified_at": "2026-12-06T19:06:24.298Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -1947,7 +1966,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -2027,8 +2046,9 @@
         "upload_status": "VERIFIED",
         "original_filename": "nw-task04-pr117-lighting__after__brake-sequence-edit__v001.mp4",
         "modified_at": "2026-12-06T19:06:15.552Z",
-        "detected_at": "2026-12-06T19:09:13Z",
-        "is_owner_inbox": false
+        "detected_at": "2026-12-06T19:10:57Z",
+        "is_owner_inbox": false,
+        "reused_existing_copy": false
       },
       "verification": {
         "metadata_checked": true,
@@ -2036,7 +2056,7 @@
         "size_matches": true,
         "stored_bytes_hash_checked": true,
         "method": "Google Drive files.get: filename, size, parents, sha256Checksum against local original",
-        "checked_at": "2026-12-06T19:09:13Z",
+        "checked_at": "2026-12-06T19:10:57Z",
         "media_inspected": true,
         "notes": "Dostęp potwierdzony w skonfigurowanym koncie. Publikacja i test na telefonie mają własne statusy."
       },
@@ -2113,7 +2133,7 @@
     }
   ],
   "reuse": {
-    "registry_checked_at": "2026-12-06T19:09:13Z",
+    "registry_checked_at": "2026-12-06T19:10:57Z",
     "registry_complete": false,
     "reserved_episode_id": null,
     "known_episode_ids": [],
