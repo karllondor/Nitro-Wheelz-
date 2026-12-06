@@ -41,6 +41,21 @@ class Resolve(unittest.TestCase):
         r = self.r(GITHUB_EVENT_NAME="workflow_dispatch", GITHUB_REF="refs/heads/" + CFG["QA_BRANCH"], INPUT_CHANNEL="stable")
         self.assertEqual((r["channel"], r["upload"]), ("stable", False))
 
+    def test_nested_signed_preflight_updates_qa_without_uploading(self):
+        event = {"GITHUB_EVENT_NAME": "pull_request",
+                 "GITHUB_BASE_REF": "agent/nitro-v0168-merge-prep",
+                 "GITHUB_REF": "refs/pull/125/merge"}
+        r = rc.resolve({**event, "QA_PREFLIGHT": "true"})
+        self.assertEqual((r["channel"], r["upload"]), ("qa", False))
+        text, _ = rc.configure(r["channel"], r["upload"], PRESETS, VERSION, "", CFG)
+        self.assertIn('package/unique_name="%s"' % CFG["QA_PACKAGE"], text)
+        for flag in ("false", "", "TRUE"):
+            ordinary = rc.resolve({**event, "QA_PREFLIGHT": flag})
+            self.assertEqual((ordinary["channel"], ordinary["upload"]), ("check", False))
+        # The flag does not promote a feature push into a QA delivery.
+        other = self.r(GITHUB_EVENT_NAME="push", GITHUB_REF="refs/heads/feature/x", QA_PREFLIGHT="true")
+        self.assertEqual((other["channel"], other["upload"]), ("check", False))
+
 
 class Configure(unittest.TestCase):
     def test_qa_identity(self):

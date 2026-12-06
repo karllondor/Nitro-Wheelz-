@@ -49,6 +49,13 @@ def resolve(env, qa_branch=None):
         return {"channel": "stable", "upload": False, "reason": "push to main: build check only (release = tag)"}
     if event == "pull_request":
         base = env.get("GITHUB_BASE_REF", "")
+        # The workflow sets this only for its explicitly allowed same-repository
+        # preflight pairs. Nested integration PRs must exercise an actual QA
+        # update, rather than installing the default STABLE package alongside it.
+        # A preflight is still a dry run; it never authorizes an APK upload.
+        if env.get("QA_PREFLIGHT", "false") == "true":
+            return {"channel": "qa", "upload": False,
+                    "reason": "signed QA upgrade preflight into %s: build check only" % (base or "?")}
         if base in (qa_branch, "main"):
             return {"channel": "qa" if base == qa_branch else "stable", "upload": False,
                     "reason": "pull request into %s: build check only" % base}

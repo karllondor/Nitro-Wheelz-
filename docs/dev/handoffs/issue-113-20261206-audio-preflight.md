@@ -54,7 +54,7 @@ Witnesses now follow integer seconds of the run clock. Recording, playback inter
 ## Validation and evidence limits
 
 - PASS: pinned Godot import of the combined sources.
-- PASS: 9 foundation/provenance unit tests, protected assets against `origin/main`, 14 release-channel unit tests, package-identity configuration audit and `git diff --check`.
+- PASS: 9 foundation/provenance unit tests, protected assets against `origin/main`, 15 release-channel unit tests, package-identity configuration audit and `git diff --check`.
 - PASS: corrected real-scene start-up test for KITSUNE, KAIJU and the 13B Lada, plus the before/after independent diagnostic probe.
 - PASS: baseline physics fingerprint after the new optional torque flag.
 - Negative control: temporarily restoring the two faulty call-site behaviors makes the extended start-up test fail on raw CATCH throttle, powered reverse before RUNNING and service braking; it exits 1 without a parse error. The corrected source was restored before the final checks.
@@ -68,6 +68,8 @@ Witnesses now follow integer seconds of the run clock. Recording, playback inter
 The candidate retains **v0.1.68 / code 68**, the persistent QA package and signer, and the actual delivered QA67 baseline already prepared in #124. There is no extra independent code-68 rollout.
 
 The existing API35/API36 signed upgrade/save preflight is enabled for exactly this same-repository head/base PR pair, in addition to its existing accepted pairs. Upload rules are unchanged: pull requests do not publish an installable QA APK. Both versions and source branches remain reviewable; no QA/main branch is advanced by this preparation.
+
+The first nested preflight on `e7ee41f` failed before launching the upgraded app on both APIs: the generic channel resolver selected `check` for the non-QA base and consequently built the STABLE package. Installing it succeeded alongside QA67, so the expected QA version remained 67. This was a preparation-workflow error, not a successful QA update. The resolver now honors the workflow's explicit `QA_PREFLIGHT=true` only within pull-request dry runs, choosing QA identity with `upload=false`. An end-to-end resolver/configuration regression verifies that package choice, and the APK verification step requires channel QA before a signed upgrade preflight. Game files and focused-test evidence are unchanged by this correction. The final rerun must pass; the original failure is retained in Actions [47625808775](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47625808775).
 
 ## Replay compatibility clarification
 
