@@ -18,11 +18,15 @@ func _check(ok: bool, msg: String) -> void:
     if not ok:
         failures.append(msg)
 
-func _start(car: String, held: bool) -> void:
+func _start(car: String, held: bool, seed_value := 2106) -> void:
     var synth := ASTRA.new()
     synth.apply_profile(CARS.engine(car))
     synth.reset_state()
     synth.set_engine_phase(synth.PH_OFF, 0.0)
+    synth._rng.seed = seed_value
+    synth._rng_lv.seed = seed_value - 200
+    synth._seed = seed_value
+    synth._seed2 = seed_value + 3906
     var state := START.new()
     var previous_sample := Vector2.ZERO
     var peak := 0.0
@@ -30,7 +34,7 @@ func _start(car: String, held: bool) -> void:
     var catch_peak_rpm := 0.0
     var end_rpm := 0.0
     var boundary_step := 0.0
-    var prefix := "%s %s " % [car, "held" if held else "tap"]
+    var prefix := "%s seed=%d %s " % [car, seed_value, "held" if held else "tap"]
     var cut_count := 0
     var previous_frame := 0
     for tick in range(240):
@@ -209,7 +213,11 @@ func _run() -> void:
         _start(car, false)
         _start(car, true)
         _full_load(car)
-    _check(completed_cases == 2 + 3 * CARS.ORDER.size(), "incomplete candidate test cases")
+    for car in ["a86_kitsune", "a86_kaiju"]:
+        for seed_value in [4107, 8128]:
+            _start(car, false, seed_value)
+            _start(car, true, seed_value)
+    _check(completed_cases == 10 + 3 * CARS.ORDER.size(), "incomplete candidate test cases")
     for problem in failures:
         printerr("FAIL: ", problem)
     if failures.is_empty():

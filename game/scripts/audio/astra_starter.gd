@@ -20,7 +20,8 @@ var _motor_speed := 0.0       # crank-equivalent rad/s, coasts after separation
 var _mesh_phase := 0.0
 var _brush_phase := 0.0
 var _compression := 0.0
-var _contact := 0.0
+var _last_tooth := 0.0
+var _last_brush := 0.0
 var _release := 1.0
 var _clack := 0.0
 var _age := 0.0
@@ -57,7 +58,8 @@ func configure(rate: float, cylinders: int, rotary: bool, cranking_rpm: float,
     _motor_speed = 0.0
     _mesh_phase = 0.0
     _brush_phase = 0.0
-    _contact = 0.0
+    _last_tooth = 0.0
+    _last_brush = 0.0
     _release = 1.0
     _clack = 1.0
     _age = 0.0
@@ -128,12 +130,21 @@ func sound(noise: float, brush_noise: float) -> float:
     _brush_phase = fposmod(_brush_phase + motor_turns * _gear_ratio * BRUSH_BARS, 1.0)
     var tooth := 0.5 - 0.5 * cos(TAU * _mesh_phase)
     var brush := 0.5 - 0.5 * cos(TAU * _brush_phase)
-    tooth *= tooth * tooth
+    # Finite contact widths: powers of a raised cosine contain at most eight
+    # gear-mesh orders and four brush orders. Both phases and previous forces
+    # start at zero, so first differences have no artificial leading edge.
+    tooth *= tooth
+    tooth *= tooth
+    tooth *= tooth
+    brush *= brush
+    brush *= brush
     var pressure := clampf(0.63 + 0.36 * _compression, 0.20, 1.08)
     var speed := clampf(_motor_speed / _nominal, 0.0, 1.5)
+    # Loading and unloading the contact throws opposite pulses into the housing.
     var excitation := (0.55 * noise * (0.48 + tooth) + 0.58 * brush_noise * (0.58 + brush)
-            + 0.45 * (tooth - _contact) + 0.13 * (brush - 0.5)) * pressure * speed * _release
-    _contact += (tooth - _contact) * 0.065
+            + 3.0 * (tooth - _last_tooth) + 1.3 * (brush - _last_brush)) * pressure * speed * _release
+    _last_tooth = tooth
+    _last_brush = brush
     excitation += _clack * noise * 2.5
     _clack -= _clack * (300.0 * _dt)
     var y1 := _lower.z * excitation + _lower.x * _lower_y.x - _lower.y * _lower_y.y
@@ -141,4 +152,4 @@ func sound(noise: float, brush_noise: float) -> float:
     _lower_y = Vector2(y1, _lower_y.x)
     _upper_y = Vector2(y2, _upper_y.x)
     _brush_lp += (excitation - _brush_lp) * 0.48
-    return 0.75 * y1 + 1.20 * y2 + 0.12 * (excitation - _brush_lp)
+    return (0.75 * y1 + 1.20 * y2 + 0.12 * (excitation - _brush_lp)) * 0.95
