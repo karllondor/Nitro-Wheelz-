@@ -27,6 +27,9 @@ const SCORER = preload("res://scripts/race/drift_scorer.gd")
 const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 
+const ReplayRecorder = preload("res://scripts/replay/replay_recorder.gd")
+var replay_recorder: ReplayRecorder
+
 var model: NitroDriveModel
 var sfx: NitroDriveAudio
 var track: NitroDriftTrack
@@ -198,6 +201,9 @@ func _ready() -> void:
     if not track.pending_terrain.is_empty():
         await _load_terrain()
     sfx.activate()
+    if net == null and park == null:
+        replay_recorder = ReplayRecorder.new()
+        replay_recorder.begin(self)
     if net != null:
         net.report_scene_ready()
 
@@ -607,6 +613,8 @@ func _physics_process(delta: float) -> void:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
     _record_marks(delta,info,previous_position,bool(collision["hit"]))
     _update_visuals()
+    if replay_recorder != null:
+        replay_recorder.tick(self, gas, braking, handbrake, info, collision)
     if finished and not results_open:
         _show_results()
 
@@ -1240,6 +1248,8 @@ func _reset_run() -> void:
     wall_collision_count = 0
     _update_visuals()
     _snap_cameras()
+    if replay_recorder != null:
+        replay_recorder.begin(self)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("camera_toggle"):
