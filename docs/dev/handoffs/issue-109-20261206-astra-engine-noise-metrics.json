@@ -1,0 +1,390 @@
+{
+  "base_commit": "c4328cee49244647fbca5c189ea6c7a8929fc435",
+  "candidate_synth_sha256": "58dbfb543506fd6b76b4e2eebfe40cda9882277430ef16fc1102a667770a32bf",
+  "idle_low_high": {
+    "a86_kaiju": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.177,
+        "peak": 0.4069,
+        "bands_db_change": {
+          "40-150": 0.013,
+          "150-400": -0.524,
+          "400-2500": -4.504,
+          "2500-8000": -3.92
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.044,
+        "peak": 0.7694,
+        "bands_db_change": {
+          "40-150": 0.023,
+          "150-400": 0.001,
+          "400-2500": -0.452,
+          "2500-8000": -1.221
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.7019,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "a86_kitsune": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.438,
+        "peak": 0.3702,
+        "bands_db_change": {
+          "40-150": -0.065,
+          "150-400": -0.782,
+          "400-2500": -11.202,
+          "2500-8000": -5.909
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.029,
+        "peak": 0.6423,
+        "bands_db_change": {
+          "40-150": 0.016,
+          "150-400": -0.02,
+          "400-2500": -1.75,
+          "2500-8000": -2.453
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.7282,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "ryu32_v8": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.393,
+        "peak": 0.4135,
+        "bands_db_change": {
+          "40-150": 0.019,
+          "150-400": -1.066,
+          "400-2500": -5.796,
+          "2500-8000": -5.16
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.071,
+        "peak": 0.7695,
+        "bands_db_change": {
+          "40-150": 0.039,
+          "150-400": -0.027,
+          "400-2500": -0.487,
+          "2500-8000": -1.37
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.7655,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "e30_blessed": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.214,
+        "peak": 0.3496,
+        "bands_db_change": {
+          "40-150": 0.014,
+          "150-400": -0.552,
+          "400-2500": -6.839,
+          "2500-8000": -3.731
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.009,
+        "peak": 0.7874,
+        "bands_db_change": {
+          "40-150": 0.006,
+          "150-400": -0.018,
+          "400-2500": -0.997,
+          "2500-8000": -1.749
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.6043,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "lada_13b": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.432,
+        "peak": 0.4091,
+        "bands_db_change": {
+          "40-150": -0.014,
+          "150-400": -0.629,
+          "400-2500": -10.124,
+          "2500-8000": -10.455
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.015,
+        "peak": 0.7154,
+        "bands_db_change": {
+          "40-150": 0.012,
+          "150-400": -0.004,
+          "400-2500": -1.852,
+          "2500-8000": -3.285
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.6934,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "lada_n20": {
+      "idle": {
+        "same_samples": false,
+        "rms_db_change": -0.53,
+        "peak": 0.3946,
+        "bands_db_change": {
+          "40-150": -0.048,
+          "150-400": -1.21,
+          "400-2500": -11.681,
+          "2500-8000": -7.242
+        }
+      },
+      "low": {
+        "same_samples": false,
+        "rms_db_change": -0.024,
+        "peak": 0.6601,
+        "bands_db_change": {
+          "40-150": 0.012,
+          "150-400": -0.033,
+          "400-2500": -1.793,
+          "2500-8000": -2.403
+        }
+      },
+      "high": {
+        "same_samples": true,
+        "rms_db_change": 0.0,
+        "peak": 0.709,
+        "bands_db_change": {
+          "40-150": 0.0,
+          "150-400": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    }
+  },
+  "additional_controls": {
+    "transition": {
+      "a86_kaiju_1800_half": {
+        "identical_samples": false,
+        "rms_change_db": -0.112,
+        "peak": 0.7348,
+        "band_change_db": {
+          "40-150": 0.065,
+          "400-2500": -3.453,
+          "2500-8000": -3.719
+        }
+      },
+      "a86_kaiju_1800_off": {
+        "identical_samples": false,
+        "rms_change_db": -0.08,
+        "peak": 0.4925,
+        "band_change_db": {
+          "40-150": 0.014,
+          "400-2500": -2.511,
+          "2500-8000": -3.183
+        }
+      },
+      "a86_kaiju_2500_half": {
+        "identical_samples": false,
+        "rms_change_db": -0.045,
+        "peak": 0.7456,
+        "band_change_db": {
+          "40-150": 0.019,
+          "400-2500": -0.514,
+          "2500-8000": -1.508
+        }
+      },
+      "a86_kaiju_2500_off": {
+        "identical_samples": false,
+        "rms_change_db": -0.027,
+        "peak": 0.5936,
+        "band_change_db": {
+          "40-150": 0.002,
+          "400-2500": -0.481,
+          "2500-8000": -2.053
+        }
+      }
+    },
+    "rotor-high": {
+      "lada_13b_6000": {
+        "identical_samples": true,
+        "rms_change_db": 0.0,
+        "peak": 0.7121,
+        "band_change_db": {
+          "40-150": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      },
+      "lada_13b_7500": {
+        "identical_samples": true,
+        "rms_change_db": 0.0,
+        "peak": 0.846,
+        "band_change_db": {
+          "40-150": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      }
+    },
+    "straight": {
+      "a86_kaiju_high": {
+        "identical_samples": true,
+        "rms_change_db": 0.0,
+        "peak": 0.8512,
+        "band_change_db": {
+          "40-150": 0.0,
+          "400-2500": 0.0,
+          "2500-8000": 0.0
+        }
+      },
+      "a86_kaiju_idle": {
+        "identical_samples": false,
+        "rms_change_db": -0.359,
+        "peak": 0.9466,
+        "band_change_db": {
+          "40-150": 0.069,
+          "400-2500": -2.691,
+          "2500-8000": -0.894
+        }
+      },
+      "a86_kaiju_low": {
+        "identical_samples": false,
+        "rms_change_db": -0.105,
+        "peak": 0.9754,
+        "band_change_db": {
+          "40-150": 0.114,
+          "400-2500": -0.539,
+          "2500-8000": -0.813
+        }
+      }
+    }
+  },
+  "tests": {
+    "synth_sha256": "58dbfb543506fd6b76b4e2eebfe40cda9882277430ef16fc1102a667770a32bf",
+    "tests": {
+      "smoke_test": {
+        "exit_code": 0,
+        "outcome": [
+          "PASS: all Nitro Wheelz scenes entered tree and ran _ready"
+        ]
+      },
+      "engine_audio_test": {
+        "exit_code": 1,
+        "outcome": [
+          "FAIL: V8 lacks the cross-plane burble (0.42 vs even banks 0.06)"
+        ]
+      },
+      "engine_build_test": {
+        "exit_code": 0,
+        "outcome": [
+          "PASS: engine builds (KITSUNE, RYU-32 V8, E30): all-stock = the approved sound sample for sample, re-applied profiles never compound or keep parts; sport / straight exhaust louder and less muffled step by step, straight pipe crackles more; race cams idle higher and lumpier; ITB louder induction; no NaN, no clipping"
+        ]
+      },
+      "engine_start_test": {
+        "exit_code": 0,
+        "outcome": [
+          "PASS: engine start-up OFF -> CRANKING -> CATCH -> RUNNING (0.95 s at 120 / 60 / 30 Hz; no torque, motion or run clock before RUNNING; released throttle starts without launching; repeat press, pause, restart) in the real race scene for KITSUNE, KAIJU and 13B; synth start sound for every car (OFF silent, cranking audible and 6-28 dB under the running engine, no rev flare with the throttle released, straight to the asked revs with it held, idle, no clipping)"
+        ]
+      },
+      "audio_regression_test": {
+        "exit_code": 0,
+        "outcome": [
+          "PASS: no recorded SFX in the game (archived outside the export), one synth player per race, per-car profiles (Lada red = white, RYU-32 own), garage model in race, car choice survives restart, idle/accel/shifts/drift/lift/braking/impact for I4 + V8, no rev flares braking, restart clears transients, seamless pause (race + sound state kept), no carry-over between cars, music under the engine",
+          "WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details)."
+        ]
+      },
+      "car_profiles_test": {
+        "exit_code": 1,
+        "outcome": [
+          "FAIL: Lada engine sound changed: [1662.44616488674, 352776.607883007, 132487]"
+        ]
+      },
+      "audio_synth_golden_test": {
+        "exit_code": 1,
+        "outcome": [
+          "FAIL: The synth no longer renders the approved sound: i4 idle digest 1617724464 != approved 85551604; i4 cruise digest 1729827137 != approved 1422498511; v8 idle digest 1147427537 != approved 1682210954"
+        ]
+      }
+    },
+    "golden_same": {
+      "i4 full + squeal": 1951997213,
+      "i4 full + squeal + scrape": 378491507,
+      "v8 full": 1456579553,
+      "i4 turbo full": 255636126,
+      "PINNED i4 3600 part": 458451148,
+      "PINNED i4 5200 full + squeal": 1723910902,
+      "PINNED i4 7000 overrun": 1646863791,
+      "PINNED v8 3800 full": 180458544,
+      "PINNED v8 6500 overrun": 774761624,
+      "PINNED i4 turbo 5500 full": 889491
+    },
+    "golden_changed": {
+      "i4 idle": {
+        "before": 85551604,
+        "after": 1617724464
+      },
+      "i4 cruise": {
+        "before": 1422498511,
+        "after": 1729827137
+      },
+      "v8 idle": {
+        "before": 1682210954,
+        "after": 1147427537
+      }
+    },
+    "subjective_listening": "NOT RUN",
+    "physical_device": "NOT RUN"
+  }
+}
