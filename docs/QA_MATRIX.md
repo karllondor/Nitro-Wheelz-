@@ -2,6 +2,8 @@
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.
 
+Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.
+
 ## v0.1.68 · combined merge preparation (issue #113)
 
 PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.

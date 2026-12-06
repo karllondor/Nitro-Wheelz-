@@ -17,6 +17,8 @@ case "${NITRO_SMOKE:-circuits}" in
         # issue #65 / #59: real adb swipe + Android BACK on the menus, cards and garage (android_ux_checks.gd)
         case_name=uxrescue
         shots=(ux-dev-top ux-dev-scrolled ux-main-back ux-gesture ux-delete ux-rename ux-garage ux-race-hud)
+        # Run the setup guard's negative controls once, before any emulator input.
+        python3 tools/test_android_system_ui_setup.py
         ;;
     circuits)
         case_name=circuits
@@ -185,6 +187,14 @@ after_shot() {
 
 for shot in "${shots[@]}"; do
     await_file "ready-$shot"
+    if [[ "$case_name" == uxrescue ]]; then
+        # API 36 can show SystemUI's immersive education despite the secure setting.
+        # Verify setup before measured input; never replace swipe/BACK with retries.
+        if ! python3 tools/android_system_ui_setup.py "$out/system-ui-setup/$shot"; then
+            echo "FAIL: Android SystemUI setup before $shot (see system-ui-setup evidence)" | tee "$out/verdict.txt" >&2
+            exit 1
+        fi
+    fi
     adb exec-out screencap -p > "$out/$shot.png"
     after_shot "$shot"
     adb shell run-as "$pkg" touch "files/captured-$shot"
