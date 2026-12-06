@@ -227,11 +227,16 @@ func _yaw_rate_limit(speed_now: float, slide: float) -> float:
         0.29, 2.25
     )
 
-func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -> void:
+func step(dt: float, steer: float, gas: float, brake: float, handbrake: float,
+        drive_torque_enabled: bool = true) -> void:
     if dt <= 0.0:
         return
     steer = clampf(steer,-1.0,1.0)
     gas = clampf(gas,0.0,1.0)
+    # Ignition gates propulsion in both directions, never the service brake.
+    # The default preserves the existing running-engine physics exactly.
+    if not drive_torque_enabled:
+        gas = 0.0
     brake = clampf(brake,0.0,1.0)
     handbrake = clampf(handbrake,0.0,1.0)
     var drift_pressed: bool = handbrake > 0.35 and not handbrake_previously_held
@@ -258,14 +263,17 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
         steering_angle = move_toward(steering_angle,steer*max_steer,18.0*dt)
         var reverse_speed: float = signed_speed
         if brake > 0.01 and gas < 0.01:
-            reverse_speed = maxf(reverse_speed-reverse_accel*brake*dt,-reverse_limit)
+            if drive_torque_enabled:
+                reverse_speed = maxf(reverse_speed-reverse_accel*brake*dt,-reverse_limit)
+            else:
+                reverse_speed = minf(0.0,reverse_speed+brake_accel*brake*dt)
         elif gas > 0.01:
             reverse_speed = minf(reverse_speed+brake_accel*gas*dt,0.0)
         else:
             reverse_speed = minf(0.0,reverse_speed+rolling_drag*dt)
         if handbrake > 0.10:
             reverse_speed = minf(0.0,reverse_speed+handbrake_decel*handbrake*dt)
-        _reverse_drive_engaged = gas < 0.01 and reverse_speed < -0.02 and (
+        _reverse_drive_engaged = drive_torque_enabled and gas < 0.01 and reverse_speed < -0.02 and (
             brake > 0.01 or _reverse_drive_engaged)
         var reverse_yaw: float = clampf(reverse_speed*tan(steering_angle)/wheelbase,-1.5,1.5)
         yaw_rate = move_toward(yaw_rate,reverse_yaw,6.0*dt)
@@ -367,9 +375,11 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
     # BRAKE doubles as REVERSE. Forward speed must be nearly zero before
     # negative motor torque engages; holding BRAKE then backs up to a limit.
     var longitudinal_accel: float = 0.0
-    _reverse_drive_engaged = gas < 0.01 and signed_speed < -0.02 and _reverse_drive_engaged
+    _reverse_drive_engaged = drive_torque_enabled and gas < 0.01 and signed_speed < -0.02 and _reverse_drive_engaged
     if brake > 0.01:
-        if signed_speed > 0.40:
+        if not drive_torque_enabled:
+            longitudinal_accel = -signf(signed_speed)*minf(brake_accel*brake,absf(signed_speed)/dt)
+        elif signed_speed > 0.40:
             longitudinal_accel = -minf(brake_accel*brake,signed_speed/dt)
         elif gas < 0.01:
             longitudinal_accel = -reverse_accel*brake if signed_speed > -reverse_limit else 0.0

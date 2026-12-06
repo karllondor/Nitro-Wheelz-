@@ -71,6 +71,7 @@
   },
   "engine": {
     "layout": "I6 M52B28 2.8 NA",
+    "low_voice": {"level": 2.15, "jet": 23, "muffle_size": 1.12, "_why": "Synth 2.0 low voice: muffler chamber size (x the base lengths) gives this car its own exhaust colour"},
     "cylinders": 6,
     "idle_rpm": 850,
     "limit_rpm": 6500,

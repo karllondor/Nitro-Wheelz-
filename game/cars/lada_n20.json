@@ -62,6 +62,7 @@
   },
   "engine": {
     "layout": "N20 I4 TURBO",
+    "low_voice": {"muffle_size": 0.95, "_why": "Synth 2.0 low voice: muffler chamber size (x the base lengths) gives this car its own exhaust colour"},
     "cylinders": 4,
     "idle_rpm": 820,
     "limit_rpm": 6900,

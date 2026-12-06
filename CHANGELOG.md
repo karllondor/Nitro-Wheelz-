@@ -1,4 +1,11 @@
-# v0.1.68 (versionCode 68) — combined merge preparation, audio pending
+# Unreleased v0.1.68 audio join review
+
+- Join Engine Synth 2.0 low voice v3, start-up v2 and sound builds with the cinematic/A86 preparation candidate; listening approval remains pending.
+- Block reverse motor torque before the engine runs while retaining service braking. Preserve raw held throttle for the start-up sound and the existing first-GAS ignition rule.
+- Extend real-scene start-up regressions and align replay witnesses to the run clock after ignition, with unchanged replay tolerances.
+- Run signed QA67-to-QA68 preflight for the explicitly named nested review PR without uploading an installable APK. [Audit and merge sequence](docs/dev/handoffs/issue-113-20261206-audio-preflight.md).
+
+# v0.1.68 (versionCode 68) — preparation baseline before the audio join
 
 - Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.
 - Preserve A86 tagged lights, KITSUNE pop-ups, KAIJU yellow lamps and garage memory fixes. Keep remote reverse lamps stable across LAN snapshots.
