@@ -1,0 +1,6 @@
+FRAME before p50_ms=48.14 p95_ms=60.60 p50_fps=20.8 static_mib=102.9 rss_mib=562.4 draw_calls=115
+FRAME candidate p50_ms=50.62 p95_ms=62.99 p50_fps=19.8 static_mib=102.9 rss_mib=562.8 draw_calls=115
+FRAME candidate p50_ms=50.64 p95_ms=60.33 p50_fps=19.7 static_mib=102.9 rss_mib=562.8 draw_calls=115
+FRAME before p50_ms=47.99 p95_ms=55.80 p50_fps=20.8 static_mib=102.9 rss_mib=562.8 draw_calls=115
+FRAME before p50_ms=48.71 p95_ms=57.83 p50_fps=20.5 static_mib=102.9 rss_mib=563.0 draw_calls=115
+FRAME candidate p50_ms=50.71 p95_ms=60.09 p50_fps=19.7 static_mib=102.9 rss_mib=563.0 draw_calls=115

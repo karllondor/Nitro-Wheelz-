@@ -276,6 +276,14 @@ func _build_graphics() -> void:
         "OPEN", _go.bind("res://scenes/forest_lab_designer.tscn"))
 
 func _build_tools() -> void:
+    _switch("Auto-save replays", "Keep completed solo runs until the replay library is full.",
+        bool(DEV.get_value("developer", "auto_save_replays", false)), _set_value.bind("auto_save_replays"))
+    _action("Replay library", "Watch and manage recorded solo runs.", "OPEN",
+        _go.bind("res://scenes/replay/library.tscn"))
+    _action("Crossover Pass lab", "Drive the separate bridge and tunnel test route.", "OPEN",
+        _go.bind("res://scenes/labs/crossover_pass.tscn"))
+    _action("Touge markings lab", "Try road paint and solid, breakable or open barriers on the test route.", "OPEN",
+        _go.bind("res://scenes/touge_markings_barriers_lab.tscn"))
     var result := UI.label("", "NWBody", true)
     result.hide()
     _action("Restore developer defaults", "Resets developer and test options only.", "RESET", func():

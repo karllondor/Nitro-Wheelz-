@@ -27,6 +27,9 @@ const SCORER = preload("res://scripts/race/drift_scorer.gd")
 const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 
+const ReplayRecorder = preload("res://scripts/replay/replay_recorder.gd")
+var replay_recorder: ReplayRecorder
+
 var model: NitroDriveModel
 var sfx: NitroDriveAudio
 var track: NitroDriftTrack
@@ -198,6 +201,9 @@ func _ready() -> void:
     if not track.pending_terrain.is_empty():
         await _load_terrain()
     sfx.activate()
+    if net == null and park == null:
+        replay_recorder = ReplayRecorder.new()
+        replay_recorder.begin(self)
     if net != null:
         net.report_scene_ready()
 
@@ -607,6 +613,8 @@ func _physics_process(delta: float) -> void:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
     _record_marks(delta,info,previous_position,bool(collision["hit"]))
     _update_visuals()
+    if replay_recorder != null:
+        replay_recorder.tick(self, gas, braking, handbrake, info, collision)
     if finished and not results_open:
         _show_results()
 
@@ -647,18 +655,21 @@ func _show_results() -> void:
         "kerb_clips":scorer.kerb_clips,"chains_lost":scorer.chains_lost,
         "laps":lap_splits.duplicate(true),"length_m":track.length_metres/(3.0 if route_mode else 1.0),
         "lap_limit":laps_total}
+    var on_watch_replay := Callable()
+    if replay_recorder != null and replay_recorder.completed:
+        on_watch_replay = preload("res://scripts/replay/replay_studio.gd").watch_finished.bind(self)
     var on_menu := func(): get_tree().change_scene_to_file("res://scenes/boot.tscn")
     if track.event_mode != "":
         stats["on_edit"] = _edit_this_track
         view.show_event(track.display_name,time_elapsed,scorer.total,Callable(self,"_restart"),on_menu,stats,
             {"mode":track.event_mode,"label":track.EVENT_LAYOUT.MODES[track.event_mode],
             "filled":judge.complete,"missed":judge.missed,"technical":roundi(judge.technical),
-            "planned":track.event_layout.zones.size()*laps_total})
+            "planned":track.event_layout.zones.size()*laps_total},on_watch_replay)
     else:
         if _player_track_path().begins_with("user://nitro_track_"):
             stats["on_edit"] = _edit_this_track
         view.show_race(track.track_id,track.display_name,time_elapsed,lap_score,target,
-            Callable(self,"_restart"),on_menu,stats)
+            Callable(self,"_restart"),on_menu,stats,on_watch_replay)
 
 func _player_track_path() -> String:
     return str(ProjectSettings.get_setting("nitro/selected_track",""))
@@ -807,6 +818,9 @@ func _update_visuals() -> void:
         smoke.emitting = smoking
     if car_root.has_method("set_motion"):
         car_root.call("set_motion",model.steering_angle,model.signed_forward_speed_mps(),get_physics_process_delta_time())
+    # GLB motion also updates its legacy reverse visual. Resolve the live local
+    # state last, so passive rollback cannot overwrite the drivetrain selection.
+    _read_lamps()
     if hud != null:
         hud.race_time = time_elapsed
         hud.car_world_position = model.position
@@ -1127,7 +1141,8 @@ func _read_lamps() -> void:
     if not paused and not finished and touch != null and touch.visible:
         brake_on = brake_on or touch.brake > 0.1
         handbrake_on = handbrake_on or touch.handbrake > 0.1
-    if lamps.set_local(time_of_day,brake_on,handbrake_on):
+    var reverse_on := not paused and not finished and model != null and model.reverse_lamps_on()
+    if lamps.set_local(time_of_day,brake_on,handbrake_on,reverse_on):
         refresh_road_lighting()
 
 func _set_lamp_mode(mode: int) -> void:
@@ -1240,6 +1255,8 @@ func _reset_run() -> void:
     wall_collision_count = 0
     _update_visuals()
     _snap_cameras()
+    if replay_recorder != null:
+        replay_recorder.begin(self)
 
 func _unhandled_input(event: InputEvent) -> void:
     if event.is_action_pressed("camera_toggle"):

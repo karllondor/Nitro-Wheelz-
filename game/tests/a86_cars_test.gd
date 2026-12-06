@@ -264,8 +264,11 @@ func _model_checks(id: String) -> String:
     if absf(lv.z-0.52) > 1e-4:
         return id+": tail lamps not at position level"
     lamps.set_local(TIME.Preset.NIGHT,true,false)
-    if absf((mat.get_shader_parameter("lamp_tag_levels") as Vector4).z-1.0) > 1e-4:
-        return id+": brake lamps not lit"
+    # Vehicle Lighting 2.0 raises STOP to 1.18 (day) / 2.0 (night); the tagged
+    # body must follow that controller and still brighten over its position level.
+    var brake_level: float = (mat.get_shader_parameter("lamp_tag_levels") as Vector4).z
+    if absf(brake_level-1.18) > 1e-4 or brake_level <= lv.z:
+        return id+": tagged brake lamps did not brighten to the current STOP level"
     glb.set_motion(0.0,-2.0,1.0/60.0)
     if float(mat.get_shader_parameter("lamp_reverse_level")) != 1.0:
         return id+": reverse lamps not lit when rolling backwards"

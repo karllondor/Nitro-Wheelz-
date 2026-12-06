@@ -113,10 +113,11 @@ func _run() -> void:
     race._set_lamp_mode(LAMPS.Mode.ON)
     race._update_visuals()
     var beam: SpotLight3D = race.lamps.spots[0]
-    var forward := -beam.global_basis.z.normalized()
+    var other_beam: SpotLight3D = race.lamps.spots[1]
+    var forward := -(beam.global_basis.z.normalized() + other_beam.global_basis.z.normalized())
     _check(Vector2(forward.x,forward.z).normalized().dot(race.model.forward()) > 0.99,
         "beam follows body instead of sideways velocity")
-    _check(beam.spot_range == LAMPS.RANGE and is_equal_approx(beam.light_energy, LAMPS.LAB_ENERGY * 8.0) and not beam.shadow_enabled,
+    _check(is_equal_approx(beam.spot_range, 64.8) and is_equal_approx(beam.light_energy, LAMPS.ENERGY) and not beam.shadow_enabled,
         "light calibration and no per-lamp shadow")
     race.queue_free()
     await process_frame

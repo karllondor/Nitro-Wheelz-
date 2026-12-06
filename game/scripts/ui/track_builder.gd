@@ -203,7 +203,8 @@ func _build_ui() -> void:
     root.theme = WORK.editor_theme(layout)
     ui_layer.add_child(root)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    header_rect = Rect2(bounds.position, Vector2(bounds.size.x, maxf(row, 54 * ui_unit)))
+    header_rect = WORK.editor_header_rect(bounds, layout)
+    WORK.dock(root, header_rect, layout, true)
     var header := WORK.editor_header(root, header_rect, layout, "TILE BUILDER", _back, _help)
     title_label = header.name
     buttons["BACK"] = header.back
@@ -229,7 +230,7 @@ func _build_ui() -> void:
         [["OPEN", _request_open], ["SAVE", _save], ["SAVE AS", _request_save_as], ["RENAME", _request_rename], ["DRIVE", _drive]]]
     var bottom := WORK.editor_bottom(bounds, layout)
     var tools := Rect2(bounds.position.x, bottom - 3 * row - 2 * gap, bounds.size.x, row)
-    var status_height := 28.0 * ui_unit
+    var status_height := 22.0 * ui_unit
     var map_end := tools.position.y - status_height
     WORK.dock(root, Rect2(bounds.position.x, map_end, bounds.size.x, bounds.end.y - map_end), layout, false)
     WORK.place(root, status_label, Rect2(bounds.position.x, map_end, bounds.size.x, status_height))

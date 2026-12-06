@@ -1,0 +1,82 @@
+{
+  "rear_lens_observations": {
+    "13-day-handbrake-off": {
+      "polls": 51,
+      "elapsed_ms": 5963,
+      "matched": true,
+      "red_excess": [
+        143.51,
+        133.94
+      ]
+    },
+    "13-day-handbrake-off-released": {
+      "polls": 4,
+      "elapsed_ms": 371,
+      "matched": true,
+      "red_excess": [
+        49.59,
+        48.86
+      ]
+    },
+    "14-day-combined-brakes-off": {
+      "polls": 1,
+      "elapsed_ms": 15,
+      "matched": true,
+      "red_excess": [
+        165.12,
+        159.59
+      ]
+    },
+    "14-day-combined-brakes-off-released": {
+      "polls": 54,
+      "elapsed_ms": 6536,
+      "matched": true,
+      "red_excess": [
+        49.04,
+        49.62
+      ]
+    },
+    "15-day-brake-off": {
+      "polls": 1,
+      "elapsed_ms": 17,
+      "matched": true,
+      "red_excess": [
+        152.95,
+        140.61
+      ]
+    },
+    "15-day-brake-off-released": {
+      "polls": 4,
+      "elapsed_ms": 360,
+      "matched": true,
+      "red_excess": [
+        50.41,
+        53.09
+      ]
+    }
+  },
+  "red_pixels_released_handbrake_combined_brake": [
+    2483,
+    2579,
+    2621,
+    2586
+  ],
+  "rear_lens_red_excess": [
+    [
+      49.59,
+      48.86
+    ],
+    [
+      143.51,
+      133.94
+    ],
+    [
+      165.12,
+      159.59
+    ],
+    [
+      152.95,
+      140.61
+    ]
+  ]
+}

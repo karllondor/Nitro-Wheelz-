@@ -1,6 +1,5 @@
 extends RefCounted
-## Per-race resources. DAY keeps the original environment but uses its own
-## afternoon sun; all four presets use lit pavement and paint.
+## Per-race atmosphere, directional lights and shadow-receiving surfaces.
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const ROAD_NAMES := ["Nitro Wheelz Park paving", "Site asphalt", "Single continuous driving surface"]
 const ROAD_SHADER = preload("res://assets/shaders/road_lighting.gdshader")
@@ -27,32 +26,16 @@ const DAY_SUN_ROTATION := Vector3(-45.0, -50.0, 0.0)
 const DAY_SUN_COLOR := Color(1.0, 0.96, 0.90)
 const DAY_SUN_ENERGY := 1.15
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
-const LOOKS := {
-    TIME.Preset.DAWN: {
-        "angle": Vector2(-25, 38), "sun": Color("#ffbc94"), "energy": 0.64,
-        "ambient": Color("#8595d7"), "ambient_energy": 0.54,
-        "sky": Color("#364475"), "horizon": Color("#b47987"), "haze": Color("#7579a1"),
-        "art": Color(0.55, 0.55, 0.73), "reflection": 0.58
-    },
-    TIME.Preset.GOLDEN_HOUR: {
-        "angle": Vector2(-30, -64), "sun": Color("#ffb870"), "energy": 1.03,
-        "ambient": Color("#d5bcab"), "ambient_energy": 0.57,
-        "sky": Color("#675f8a"), "horizon": Color("#e2a06e"), "haze": Color("#ac816f"),
-        "art": Color(0.86, 0.72, 0.61), "reflection": 0.78
-    },
-    TIME.Preset.NIGHT: {
-        "angle": Vector2(-48, -21), "sun": Color("#8fa7fb"), "energy": 0.13,
-        "ambient": Color("#889de0"), "ambient_energy": 0.28,
-        "sky": Color("#0b132d"), "horizon": Color("#192748"), "haze": Color("#202b49"),
-        "art": Color(0.30, 0.36, 0.54), "reflection": 0.31
-    }
-}
+const ATMOSPHERE = preload("res://scripts/lighting/race_atmosphere.gd")
+const LOOKS := ATMOSPHERE.LOOKS
 
 var _world: WorldEnvironment
 var _sun: DirectionalLight3D
 var _day: Environment
 var _alternate: Environment
-var _sky: ProceduralSkyMaterial
+var _atmosphere: ATMOSPHERE
+var _original_environment: Environment
+var _legacy_cloud_shadows: Array[MeshInstance3D] = []
 var _preset_sun: DirectionalLight3D
 var _day_light: DirectionalLight3D
 var _surface_states: Array[Dictionary] = []
@@ -85,6 +68,14 @@ func bind(track: Node3D) -> void:
     _surface_polish = surface_polish_enabled()
     RenderingServer.global_shader_parameter_set(&"nitro_surface_polish", _surface_polish)
     # Terrain tracks can bind twice as their world finishes building.
+    if is_instance_valid(_atmosphere):
+        _atmosphere.free()
+    if is_instance_valid(_world) and _world.environment in [_day, _alternate]:
+        _world.environment = _original_environment
+    for plane in _legacy_cloud_shadows:
+        if is_instance_valid(plane):
+            plane.show()
+    _legacy_cloud_shadows.clear()
     if is_instance_valid(_day_light):
         _day_light.free()
     if is_instance_valid(_preset_sun):
@@ -119,7 +110,9 @@ func bind(track: Node3D) -> void:
     _world = worlds.back() as WorldEnvironment
     _preset_sun = suns.back() as DirectionalLight3D
     _sun = _preset_sun
-    _day = _world.environment
+    _original_environment = _world.environment
+    _day = _original_environment.duplicate() as Environment
+    _day.sky = ATMOSPHERE.make_sky()
     # A fresh independent light for DAY. Do not stack two active sun lights.
     _day_light = DirectionalLight3D.new()
     _day_light.name = "Afternoon DAY Sun"
@@ -130,17 +123,7 @@ func bind(track: Node3D) -> void:
     _day_light.shadow_enabled = false
     _preset_sun.get_parent().add_child(_day_light)
     _alternate = _day.duplicate() as Environment
-    _alternate.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    _alternate.ambient_light_sky_contribution = 0.0
-    _alternate.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-    _alternate.sky = Sky.new()
-    _alternate.sky.process_mode = Sky.PROCESS_MODE_QUALITY
-    _sky = ProceduralSkyMaterial.new()
-    _sky.sun_angle_max = 9.0
-    _sky.sun_curve = 0.17
-    _alternate.sky.sky_material = _sky
-    _alternate.background_mode = Environment.BG_SKY
-    _alternate.background_energy_multiplier = 1.0
+    _alternate.sky = ATMOSPHERE.make_sky()
     _alternate.fog_enabled = true
     _alternate.fog_mode = Environment.FOG_MODE_DEPTH
     _alternate.fog_depth_begin = 115.0
@@ -162,6 +145,14 @@ func bind(track: Node3D) -> void:
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
+    # The new projection uses the opaque receiver's actual world position.
+    # Disable the flat overlay, including in Park's embedded circuit.
+    for plane in track.find_children("Cloud shadows", "MeshInstance3D", true, false):
+        if plane.visible:
+            _legacy_cloud_shadows.append(plane)
+            plane.hide()
+    _atmosphere = ATMOSPHERE.new()
+    _atmosphere.setup(track, animated_clouds_enabled())
     _apply_shadow_quality(_bound_option, _viewport, _cfg)
     _shadow_owner = get_instance_id()
     if _viewport != null and not track.tree_exiting.is_connected(_restore_viewport):
@@ -490,31 +481,25 @@ func apply(preset: int, headlights: bool) -> void:
         _day_light.shadow_enabled = day
         _sun = _day_light if day else _preset_sun
         _fit = {}
+        var look: Dictionary = LOOKS[preset]
+        var ambient: Color = look.ambient
+        art = look.art
+        _world.environment = _day if day else _alternate
         if day:
-            _world.environment = _day
             _preset_sun.shadow_enabled = false
             _day_light.rotation_degrees = DAY_SUN_ROTATION + Vector3(0.0, 0.0, _roll())
             _day_light.light_color = DAY_SUN_COLOR
             _day_light.light_energy = DAY_SUN_ENERGY
         else:
-            var look: Dictionary = LOOKS[preset]
-            if _surface_polish and preset == TIME.Preset.GOLDEN_HOUR:
-                look = look.duplicate()
-                look["sun"] = Color("#ffc58b")
-                look["ambient"] = Color("#c8c0bc")
-            art = look.art
-            _sky.sky_top_color = look.sky
-            _sky.sky_horizon_color = look.horizon
-            _sky.ground_horizon_color = look.horizon.darkened(0.28)
-            _sky.ground_bottom_color = look.sky.darkened(0.28)
-            _alternate.ambient_light_color = look.ambient
-            _alternate.ambient_light_energy = look.ambient_energy
-            _alternate.fog_light_color = look.haze
-            _world.environment = _alternate
             _sun.rotation_degrees = Vector3(look.angle.x, look.angle.y, _roll())
             _sun.light_color = look.sun
             _sun.light_energy = look.energy
             _sun.shadow_enabled = preset != TIME.Preset.NIGHT
+            if _surface_polish and preset == TIME.Preset.GOLDEN_HOUR:
+                _sun.light_color = Color("#ffc58b")
+                ambient = Color("#c8c0bc")
+        var basis := _sun.global_basis if _sun.is_inside_tree() else _sun.basis
+        _atmosphere.apply(_world.environment, preset, basis.z.normalized(), ambient)
         for shader in _tinted_shaders:
             shader.set_shader_parameter("time_of_day_tint", art)
         for entry in _labels:
@@ -537,6 +522,44 @@ func apply(preset: int, headlights: bool) -> void:
         # the renderer as it actually runs on this device.
         _reported = true
         print("NITRO_RENDER " + JSON.stringify(describe()))
+
+## Task 09 can read this preference from a menu before a race exists.
+static func animated_clouds_enabled() -> bool:
+    return bool(DEV.get_value("developer", "atmosphere_clouds", true))
+
+## Persist first, then update this binding immediately, including while paused.
+## OFF freezes wind and skips the cloud draw. ON resumes from the held phase.
+func set_animated_clouds_enabled(enabled: bool) -> Error:
+    if enabled != animated_clouds_enabled():
+        var error := DEV.set_value("developer", "atmosphere_clouds", enabled)
+        if error != OK:
+            return error
+    if is_instance_valid(_atmosphere) and _atmosphere.clouds_enabled != enabled:
+        _atmosphere.set_clouds_enabled(enabled)
+    return OK
+
+## Read-only snapshot for replay and vehicle lighting. TimeOfDay IDs are shared with LAN.
+func atmosphere_state() -> Dictionary:
+    if not is_instance_valid(_atmosphere):
+        return {}
+    return {"preset": _preset, "seed": _atmosphere.cloud_seed, "phase_seconds": _atmosphere.phase_seconds,
+        "clouds": _atmosphere.clouds_enabled}
+
+## Restore an in-memory playback snapshot without writing developer preferences.
+## The replay owns wind time until it releases a borrowed live environment.
+func restore_atmosphere_state(state: Dictionary, replay_clock := false) -> void:
+    if not is_instance_valid(_atmosphere):
+        return
+    _atmosphere.set_replay_controlled(replay_clock)
+    var seed := int(state.get("seed",_atmosphere.cloud_seed))
+    if seed != _atmosphere.cloud_seed:
+        _atmosphere.set_seed(seed)
+    var clouds := bool(state.get("clouds",_atmosphere.clouds_enabled))
+    if clouds != _atmosphere.clouds_enabled:
+        _atmosphere.set_clouds_enabled(clouds)
+    var phase := float(state.get("phase_seconds",_atmosphere.phase_seconds))
+    if is_finite(phase) and phase >= 0.0:
+        _atmosphere.set_phase(phase)
 
 static func reflection(preset: int) -> float:
     return 1.0 if preset == TIME.Preset.DAY else float(LOOKS[preset].reflection)

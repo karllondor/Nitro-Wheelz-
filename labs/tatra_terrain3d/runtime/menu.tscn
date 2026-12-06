@@ -1,0 +1,49 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://lab/menu.gd" id="1"]
+
+[node name="TatraLaboratory" type="Node"]
+script = ExtResource("1")
+
+[node name="Menu" type="CanvasLayer" parent="."]
+
+[node name="Center" type="CenterContainer" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Options" type="VBoxContainer" parent="Menu/Center"]
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Menu/Center/Options"]
+theme_override_font_sizes/font_size = 30
+text = "Tatry terrain laboratory"
+
+[node name="Details" type="Label" parent="Menu/Center/Options"]
+text = "Regression circuit  •  Terrain 1 / layout 11
+Red Lada  •  Chase  •  Day  •  Standard"
+
+[node name="Original" type="Button" parent="Menu/Center/Options"]
+custom_minimum_size = Vector2(0, 54)
+text = "TATRY MOUNTAIN · ORIGINAL"
+
+[node name="Native" type="Button" parent="Menu/Center/Options"]
+custom_minimum_size = Vector2(0, 54)
+text = "TATRA 2 3D"
+
+[node name="Status" type="Label" parent="Menu/Center/Options"]
+horizontal_alignment = 1
+
+[node name="Return" type="CanvasLayer" parent="."]
+layer = 32
+visible = false
+
+[node name="Lab" type="Button" parent="Return"]
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -52.0
+offset_right = 52.0
+offset_top = 8.0
+offset_bottom = 50.0
+text = "LAB"
