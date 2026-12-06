@@ -1,0 +1,428 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "content-lab",
+  "record_kind": "task_evidence",
+  "story_id": "issue-128-event-results-persistence",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": null,
+  "recorded_at": "2026-12-06T22:31:43Z",
+  "timezone": "Europe/London",
+  "task_id": "128",
+  "topic": "Completed event results must persist and remain visible after restarting the game",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/128",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/129",
+    "observed_pr_head_sha": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+    "observed_at": "2026-12-06T22:29:38Z",
+    "implementation_base_sha": "7bf780e943a8c1af704bfe3e6259c77bb97f18d6",
+    "candidate_tree_sha": "1bd091aed6465f309ba2926ea9c5e6a6a3f75710"
+  },
+  "feature_status": "implemented",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": null,
+    "notes": "Physical-phone acceptance of the fix has NOT RUN. The owner explicitly reported the BEFORE event-save defect; that earlier report is FAIL and is preserved with the before asset.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "CAPTURE_PENDING",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+    "owner_inbox_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+    "upload_route": "direct_connected_google_drive",
+    "uploader_handoff_location": null,
+    "story_folder_url": "https://drive.google.com/drive/folders/1FharfL2voMKtgQqgX40boNdF56LFhIHU"
+  },
+  "content_plan": "Preserve the actual owner screenshot and code diagnosis; add genuine post-fix event-results and cold-start history evidence from the task, with device/source limitations clearly distinguished. Root task handoff: docs/dev/handoffs/event-results-persistence-20261206-astra.md.",
+  "events": [
+    {
+      "event_id": "issue128-owner-report-v001",
+      "stage": "before",
+      "occurred_at": null,
+      "observation": "Owner screenshot shows TERIJAKI PRO EVENT RESULTS after three laps, 49,367 banked points and footer EVENT RESULTS · THIS RUN IS NOT SAVED.",
+      "decision": "Persist completed solo event results for all track types and retain discoverable history after restart.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-owner-event-unsaved-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-code-diagnosis-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "At QA68 base 7bf780e943a8c1af704bfe3e6259c77bb97f18d6, race._show_results routes events to show_event without track ID; show_event does not call save_run, and the footer is hardcoded as unsaved. Catalog-only progress also hides temporary/generated track history.",
+      "decision": "Use persistent results with actual track identity and mode context, preserve truthful save status, and retain historical records when a track is unavailable.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/7bf780e943a8c1af704bfe3e6259c77bb97f18d6/game/scripts/ui/race_results.gd",
+      "asset_ids": []
+    },
+    {
+      "event_id": "issue128-regression-attempts-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "Early regression logs preserve the lap-array comparison failure, a missing event-summary key in a fault-injection fixture, and the first revised contract comparisons. Later scalar-field assertions and the complete fixture pass. Expected negative controls refuse non-isolated or unrelated player history.",
+      "decision": "Keep actual failed attempts and expected rejections alongside the final successful write/read evidence; do not hide them or describe the faults as phone tests.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-local-pass-v001",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Actual write-03.log and read-02-guard-positive.log report PASS for eight real race-scene finishes across four scoring modes and open/closed routes, retry, persisted metadata, failure behavior, exclusions and a separate-process read with profile record navigation. Both contract attempt02 logs also report PASS.",
+      "decision": "Candidate code is ready for combined CI and signed Android validation; physical-phone acceptance remains NOT RUN.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/129",
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-capture-blocker-v001",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "The local Xorg attempt could not establish listening sockets. No after image was produced.",
+      "decision": "Publish the verified before source and text evidence with CAPTURE_PENDING for after visuals; do not let this content limitation replace or fabricate runtime/device evidence.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-diagnostic-logs-v001"
+      ]
+    },
+    {
+      "event_id": "issue128-owner-practice-feedback-v001",
+      "stage": "feedback",
+      "occurred_at": null,
+      "observation": "While the fix was being prepared, owner reported the same missing-save behavior in Practice on his built track; screenshot MY TOUGE CIRCUIT shows 20,681 points, 3:04.47 and three laps.",
+      "decision": "Keep this as a second original BEFORE report. It confirms the existing Practice/custom-track scope; it is not a failed test of the unreleased candidate.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "issue128-owner-practice-unsaved-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "issue128-owner-event-unsaved-v001",
+      "shot_id": "issue128-owner-finished-pro-event",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Screenshot_2026-12-06-22-08-47-170_com.karllondor.nitrowheelz.review.pr45.jpg",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original Android screenshot supplied by the owner in ChatGPT; preserved byte-for-byte.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": null,
+        "task_association_evidence": "Owner attached this screenshot to the request to fix event-result saving; related task #128. Package name is present in the filename but does not identify the build commit."
+      },
+      "media": {
+        "bytes": 60874,
+        "sha256": "1fbf02ef6f5d35437dc7a5c5f62b12d7ed96e5fb1ef663b84c0b515266472a66",
+        "width": 691,
+        "height": 1536,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Highest available original supplied in the chat, 691×1536 JPEG. No EXIF metadata.",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Owner Android phone; model unknown",
+        "renderer": null,
+        "track": "TERIJAKI",
+        "event_mode": "pro",
+        "lap_count": 3,
+        "banked_score": 49367,
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "web_view_link": "https://drive.google.com/file/d/1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:19:53.340Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "Screenshot_2026-12-06-22-08-47-170_com.karllondor.nitrowheelz.review.pr45.jpg",
+        "modified_at": "2026-12-06T22:19:53.340Z",
+        "detected_at": "2026-12-06T22:19:53.340Z",
+        "is_owner_inbox": true
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Readback using Drive files.get metadata; exact original filename, parent folder and 60,874-byte size verified; sha256Checksum equals local SHA-256.",
+        "checked_at": "2026-12-06T22:20:57Z",
+        "media_inspected": true,
+        "notes": "Owner inbox was paginated before upload; only START_HERE.txt existed, no next page. No duplicate original found. Capture time is not inferred from upload time."
+      },
+      "what_it_proves": "The owner-reported finish screen displays a completed PRO event and explicitly says the run is not saved.",
+      "what_it_does_not_prove": "The precise installed version/commit, the phone's file contents, persistence after the fix, performance, or owner acceptance of a new build.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Canonical OWNER_CAPTURE_INBOX.md at 3582a3e3307eaa48db19a7dd3d1ab9b8fb166835: owner inbox media may be used for Nitro Wheelz content; this image contains only the game screen.",
+      "unknowns": [
+        "Exact capture time/timezone: filename has a time-like value, but no EXIF verifies it.",
+        "Exact installed build/depicted code SHA.",
+        "Android phone model and rendering settings."
+      ],
+      "origin": "karll",
+      "source_kind": "other",
+      "owner_test": {
+        "status": "fail",
+        "source": "Owner supplied screenshot and explicitly reported that the event does not save results."
+      }
+    },
+    {
+      "asset_id": "issue128-diagnostic-logs-v001",
+      "shot_id": "issue128-automated-persistence-evidence",
+      "stage": "attempt",
+      "kind": "log",
+      "role": "evidence",
+      "filename": "issue128-diagnostic-logs-v001.zip",
+      "capture_origin": "new_capture",
+      "capture_method": "Lossless ZIP snapshot of 12 actual local text logs plus README and per-file checksums; source log bytes retained.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "mixed working-tree attempts; text logs, no depicted image",
+        "working_tree_dirty": true,
+        "panel_provenance": [],
+        "build_version": "0.1.69 candidate",
+        "candidate_commit_sha": "fa75cee7ed5f8522202d52092fe3da41f8f7eaea",
+        "candidate_tree_sha": "1bd091aed6465f309ba2926ea9c5e6a6a3f75710",
+        "task_association_evidence": "Main executor supplied actual issue 128 test directories and confirmed final local commit 366d5f0 has the same tree as remote candidate fa75cee. Earlier failed attempt revisions are not falsely assigned to the final commit."
+      },
+      "media": {
+        "bytes": 15467,
+        "sha256": "47fd246c5fdaca14a6ac4ff64228aa84337a124d2b831838d2d858ede6ca09a1",
+        "width": null,
+        "height": null,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original UTF-8 text logs with lossless ZIP compression; archive integrity and each source log checksum verified.",
+        "transfer_reencoded": false,
+        "log_count": 12
+      },
+      "conditions": {
+        "device": "Linux executor, headless Godot; not a physical Android phone",
+        "renderer": "headless; no rendered after visual",
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1vVabGWpWFlukFQfJIMITEOyKZbmBn3cM",
+        "parent_folder_id": "1FharfL2voMKtgQqgX40boNdF56LFhIHU",
+        "web_view_link": "https://drive.google.com/file/d/1vVabGWpWFlukFQfJIMITEOyKZbmBn3cM/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:29:28.650Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "issue128-diagnostic-logs-v001.zip",
+        "modified_at": "2026-12-06T22:29:28.650Z",
+        "detected_at": "2026-12-06T22:29:38Z",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "ZIP test and per-log SHA-256 checks locally; Drive metadata readback confirmed file ID, original name, folder, size 15467 and sha256Checksum matching the local ZIP.",
+        "checked_at": "2026-12-06T22:29:38Z",
+        "media_inspected": true,
+        "notes": "Text-only evidence. The guard FAIL lines are expected rejection controls. The Xorg failure is retained, not converted into a visual PASS."
+      },
+      "what_it_proves": "Actual test attempts, their final write/read PASS summaries, expected history-safety refusals, two passing contract suites and the failed local capture setup.",
+      "what_it_does_not_prove": "No after screenshot, phone acceptance, full combined CI, released APK, hardware FPS, or recovery of an unsaved historical player result.",
+      "usable_in_public_content": false,
+      "usage_scope_source": "Private diagnostic evidence for source verification. Summarize verified findings in Dev Log; raw diagnostic files are not visual footage.",
+      "unknowns": [
+        "Exact code SHA of each transient earlier failed attempt.",
+        "Per-test execution timestamp where the original log has no timestamp."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    },
+    {
+      "asset_id": "issue128-owner-practice-unsaved-v001",
+      "shot_id": "issue128-owner-built-practice-event",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Screenshot_2026-12-06-22-29-10-738_com.karllondor.nitrowheelz.review.pr45.jpg",
+      "capture_origin": "archive_capture",
+      "capture_method": "Original Android screenshot supplied by the owner in ChatGPT; preserved byte-for-byte.",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "unknown",
+        "working_tree_dirty": null,
+        "panel_provenance": [],
+        "build_version": null,
+        "task_association_evidence": "Owner supplied this second screenshot during issue 128 work and explicitly said Practice also did not save, on a track he built. The package in the filename does not identify the installed version."
+      },
+      "media": {
+        "bytes": 55394,
+        "sha256": "c64b06ee93f5d499bdbaf11ec8e3a51f17ece1a4483a032ba66c54eeca449b2d",
+        "width": 691,
+        "height": 1536,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Highest available original supplied in the chat, 691×1536 JPEG. No EXIF metadata.",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Owner Android phone; model unknown",
+        "renderer": null,
+        "track": "MY TOUGE CIRCUIT",
+        "event_mode": "practice",
+        "lap_count": 3,
+        "banked_score": 20681,
+        "track_seed": null,
+        "car": null,
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": null,
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null,
+        "run_time_seconds": 184.47,
+        "best_chain": 4216,
+        "transitions": 16,
+        "kerb_clips": 26,
+        "chains_lost": 12,
+        "sectors": "off"
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": true
+      },
+      "drive": {
+        "file_id": "1nhMkJ9MZM44YNTra61jXt--JGrza1Rkr",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "web_view_link": "https://drive.google.com/file/d/1nhMkJ9MZM44YNTra61jXt--JGrza1Rkr/view?usp=drivesdk",
+        "uploaded_at": "2026-12-06T22:31:39.826Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "Screenshot_2026-12-06-22-29-10-738_com.karllondor.nitrowheelz.review.pr45.jpg",
+        "modified_at": "2026-12-06T22:31:39.826Z",
+        "detected_at": "2026-12-06T22:31:43Z",
+        "is_owner_inbox": true
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata readback confirmed original filename, owner inbox parent and 55,394-byte size; sha256Checksum equals local SHA-256.",
+        "checked_at": "2026-12-06T22:31:43Z",
+        "media_inspected": true,
+        "notes": "Paginated owner inbox before upload contained the previously verified Pro screenshot and START_HERE only, no next page. New Practice source was absent. Original image visually inspected; no EXIF verifies capture time."
+      },
+      "what_it_proves": "Owner screenshot shows a completed three-lap Practice event on MY TOUGE CIRCUIT with 20,681 points, sectors off and explicit unsaved footer. Owner states this is a track he built.",
+      "what_it_does_not_prove": "The precise installed version/commit, the phone's file contents, persistence after the fix, performance, or owner acceptance of a new build.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Canonical OWNER_CAPTURE_INBOX.md at 3582a3e3307eaa48db19a7dd3d1ab9b8fb166835: owner inbox media may be used for Nitro Wheelz content; this image contains only the game screen.",
+      "unknowns": [
+        "Exact capture time/timezone: filename has a time-like value, but no EXIF verifies it.",
+        "Exact installed build/depicted code SHA.",
+        "Android phone model and rendering settings."
+      ],
+      "origin": "karll",
+      "source_kind": "other",
+      "owner_test": {
+        "status": "fail",
+        "source": "Owner explicitly reported that Practice also failed to save on a track he built, and supplied this screenshot."
+      }
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Actual post-fix visual capture; local Xorg could not establish listening sockets.",
+    "Physical Android upgrade/restart and owner acceptance.",
+    "Exact original screenshot build identity."
+  ],
+  "next_capture": "After a verified runtime/device is available, capture the saved event board and records after an app restart; record exact build SHA/device. Add new immutable assets and a new manifest revision rather than relabelling these logs as visual footage.",
+  "available_evidence": "Verified owner before screenshot and actual automated text logs; after visual capture remains pending.",
+  "test_evidence": {
+    "handoff_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/fa75cee7ed5f8522202d52092fe3da41f8f7eaea/docs/dev/handoffs/event-results-persistence-20261206-astra.md",
+    "local_platform": "Linux",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "new_write_phase": "PASS",
+    "fresh_process_read_phase": "PASS",
+    "existing_regression_suites": 10,
+    "python_foundation_tests": 9,
+    "release_channel_tests": 14,
+    "import": "PASS",
+    "physical_android": "NOT RUN",
+    "after_visual": "NOT RUN",
+    "combined_ci": "PENDING at package snapshot; consult PR129 for current state",
+    "notes": "The wider suite counts are recorded in the linked exact-commit handoff. The private bundle includes the dedicated write/read/negative-control logs, two contract regression attempts and the failed Xorg setup; it is not a complete CI log export."
+  }
+}
