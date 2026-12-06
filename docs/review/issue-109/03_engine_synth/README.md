@@ -1,9 +1,9 @@
 # Issue #109 · Stage 3 · Live Engine Synth 2.0 + engine startup — status
 
-Status: **IN PROGRESS.**
+Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
 - Part 1 is **done**: the limiter harness fix and the low-rpm voicing (owner: "idle and low revs sound like
   flapping, not an engine").
-- Part 2 is in progress: the start-up sequence OFF → CRANKING → CATCH → RUNNING.
+- Part 2 is **done**: the start-up sequence OFF → CRANKING → CATCH → RUNNING.
 - The v0.1.67 QA APK keeps the old sound.
 
 ## Part 1a · Limiter test: control path vs DSP
@@ -85,8 +85,64 @@ Across all 72 "after" files:
 - To re-render "before": `git show 0212182:game/scripts/audio/engine_synth.gd` into a scratch file, remove its
   `class_name` line, then pass `SYNTH=<that file>`.
 
-**Not done yet:** the start-up sequence and its demo; spectrogram plots (band / continuity numbers only);
-listening on a phone.
+## Part 2 · Engine start-up OFF → CRANKING → CATCH → RUNNING
+
+- **State machine:** `game/scripts/driving/engine_start.gd` (`NitroEngineStart`).
+  - Every run starts **OFF**: engine, exhaust and turbo are silent, there is no drive torque, and tyres /
+    impacts / UI keep working.
+  - The first throttle press, once the car may move (after a LAN countdown or Park lesson freeze), starts
+    **CRANKING** (0.60 s), then **CATCH** (0.35 s), then **RUNNING**.
+  - That is **0.95 s for every car**, inside the owner's 0.7–1.2 s, and the same everywhere, so a LAN round
+    stays fair. Only the sound differs per car.
+  - Releasing the throttle while cranking still starts the engine, without launching the car.
+  - A later press never restarts it. Pause freezes the sequence. Restart (or a LAN `restart_race`) returns to
+    OFF. There is no stalling and no fuel.
+- **`race.gd`:**
+  - Throttle reaches the drive model only once RUNNING.
+  - The solo run clock starts with the first throttle while running, so the start does not cost lap time and
+    old records stay comparable.
+  - The switch is `engine_start_enabled`. `boot.gd` turns it on for the game; scenes instantiated directly
+    (most tests) keep a running engine as before.
+- **LAN:**
+  - The readiness / countdown protocol is unchanged.
+  - The car cannot ignite before GO (countdown freeze). The round clock runs from GO, so every player's launch
+    is 0.95 s after their first throttle press.
+  - Deterministic: advanced only by the fixed physics tick, with no randomness in the timing. Remote cars are
+    unaffected (snapshots).
+  - **Not tested on two devices.**
+- **Sound (`engine_synth.gd`, `set_engine_phase`):**
+  - **CRANKING:**
+    - starter solenoid clack, then the pinion engaging;
+    - the starter motor's rotation plus its pinion / ring-gear whine, both following the crank speed, which
+      dips on every compression stroke (louder strain);
+    - brush hiss and the air pulses of the cylinders;
+    - in the second half, the first cylinders fire more and more often.
+  - **CATCH:** the rev flare (1.6 × idle), occasional misses, and the starter overrunning (pitch up) as it
+    disengages.
+  - Then idle. A throttle held through the start goes straight on to the revs.
+  - Per-car tuning: `engine.start` (crank_rpm, starter_hz, starter_teeth, flare, compression_dip,
+    starter_level). All cars use the defaults for now.
+  - RUNNING is untouched: `audio_synth_golden_test` still matches.
+- **Tests:** `engine_start_test` (in `run_godot_checks.sh`):
+  - the state machine at 120 / 60 / 30 Hz ticks;
+  - the real race scene for KITSUNE, KAIJU and 13B: no motion or clock before RUNNING, synth in step, pause,
+    restart, released throttle;
+  - the start-up sound of every catalog car: OFF silent, cranking audible at ~250 rpm, catch flare, idle,
+    no NaN, no full-scale sample.
+- **Demos:** [wav/startup/](wav/startup/), driven by the real state machine at 120 Hz, for all 6 engines.
+  - `13_startup_tap`: tap the throttle, it starts and idles, two blips.
+  - `14_startup_held`: the throttle is held through the start.
+  - Envelope: 0.5 s silence, starter −21…−28 dBFS, catch flare −14, idle −18.
+  - Largest sample step at the phase changes: 0.04–0.14 (no click). The solenoid clack is ≤ 0.33, like the
+    running engine.
+- **Garage:** unchanged. The preview engine sound is as before, with no start-up there.
+
+**Known limitations / not done:**
+- no HUD hint ("press throttle to start");
+- start-up sound and spectrogram plots: band / continuity numbers only;
+- no phone listening or phone CPU measurement;
+- no LAN round on two devices;
+- no owner approval of either sound yet (ART_LOCK).
 **Not claimed:** no real engine recording was compared, and subjective acceptance is the owner's.
 
 ## Plan (from `docs/dev/tasks/A86_WORKSHOP_MASTER.md` §3)

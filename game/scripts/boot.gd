@@ -92,6 +92,8 @@ func _measure() -> Vector2:
 
 func _ready() -> void:
     STYLE.ensure_settings()
+    # Issue #109: in the game every run starts with the engine off and the first throttle press starts it.
+    load("res://scripts/race/race.gd").engine_start_enabled = true
     _measure()
     theme = _make_theme()
     _backdrop = BACKDROP.new("main")

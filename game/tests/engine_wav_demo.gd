@@ -25,7 +25,15 @@ func _initialize() -> void:
 ## The first "09_limiter" was a pinned DSP trace and never fired the limiter (limiter_hits 0); it is kept as
 ## "09_dsp_high_rpm_pinned" and the limiter is now "11_limiter_control_path" (wheelspin at the end of 1st gear, the
 ## way the limiter is reached in the game), which must report limiter_hits > 0 (checked here: the run fails otherwise).
-const CONTROL_PATH: Array[String] = ["08_gear_changes", "11_limiter_control_path", "12_lift_off_control_path"]
+const CONTROL_PATH: Array[String] = ["08_gear_changes", "11_limiter_control_path", "12_lift_off_control_path", "13_startup_tap", "14_startup_held"]
+const START = preload("res://scripts/driving/engine_start.gd")
+## Start-up demos (synths with set_engine_phase only), driven by the game's NitroEngineStart at 120 Hz:
+## [seconds, gas] segments. 13: the driver taps the throttle (released while cranking): it starts and idles, then
+## two blips. 14: the throttle is held through the start: it catches and goes straight on to the held revs.
+const START_TRACES: Dictionary = {
+    "13_startup_tap": [[0.5, 0.0], [0.25, 1.0], [2.25, 0.0], [0.35, 0.7], [0.9, 0.0], [0.35, 1.0], [1.4, 0.0]],
+    "14_startup_held": [[0.5, 0.0], [3.0, 1.0], [2.0, 0.0]],
+}
 
 func _traces(idle: float, limit: float, first_gear_top: float) -> Dictionary:
     var top: float = limit - 150.0
@@ -76,6 +84,8 @@ func _run() -> void:
         metrics["cars"][id] = {"layout": engine.get("layout", ""), "idle_rpm": idle, "limit_rpm": limit, "wavs": {}}
         var gear_top: Array = engine.get("gear_top_kmh", [60.0])
         var traces: Dictionary = _traces(idle, limit, float(gear_top[0]))
+        for k in START_TRACES.keys():
+            traces[k] = START_TRACES[k]
         var only := OS.get_environment("TRACES")
         for name in traces.keys():
             if only != "" and not (only.split(",") as Array).has(name):
@@ -86,7 +96,9 @@ func _run() -> void:
                 s.reset_state()
             var sr: float = float(s.SAMPLE_RATE)
             metrics["sample_rate"] = int(sr)
-            var pcm: PackedVector2Array = _play(s, traces[name], sr)
+            if START_TRACES.has(name) and not s.has_method("set_engine_phase"):
+                continue   # the v0.1.66 synth has no start-up
+            var pcm: PackedVector2Array = _play_start(s, traces[name], sr) if START_TRACES.has(name) else _play(s, traces[name], sr)
             var path: String = out_dir.path_join("%s_%s.wav" % [id, name])
             var m: Dictionary = _write_wav(path, pcm, int(sr))
             m["mode"] = "control_path" if CONTROL_PATH.has(name) else "dsp_rpm_pinned"
@@ -122,6 +134,26 @@ func _play(s, trace: Array, sr: float) -> PackedVector2Array:
                 if not (s.has_method("on_limiter") and s.on_limiter()):
                     s.rpm = minf(r, s.limit_rpm)
                     s.target_rpm = r
+            pcm.append_array(s.render(BLOCK))
+    return pcm
+
+## The real start-up state machine at the 120 Hz physics tick feeds the synth, as race.gd does (standstill).
+func _play_start(s, trace: Array, sr: float) -> PackedVector2Array:
+    var pcm := PackedVector2Array()
+    var es = START.new()
+    var tick: float = 1.0 / 120.0
+    var acc: float = 0.0
+    var dt: float = float(BLOCK) / sr
+    s.set_engine_phase(es.phase, es.progress())
+    for seg in trace:
+        var n: int = maxi(1, int(round(float(seg[0]) / dt)))
+        for i in range(n):
+            acc += dt
+            while acc >= tick:
+                acc -= tick
+                es.tick(float(seg[1]), true, tick)
+            s.set_engine_phase(es.phase, es.progress())
+            s.set_state(0.0, float(seg[1]) * es.torque_gate(), 0.0, dt)
             pcm.append_array(s.render(BLOCK))
     return pcm
 

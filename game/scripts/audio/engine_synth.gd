@@ -113,6 +113,25 @@ var low_diffuse: float = 0.72       # muffler chamber diffusion (all-pass gain) 
 var low_jet: float = 2.6           # tail-pipe flow noise gain factor at idle
 var low_flow: float = 0.6          # flow smoothing: follower time constant / firing interval
 var _lw: float = 0.0
+# Engine start-up (issue #109): the phase comes from NitroEngineStart (race.gd). RUNNING is the default, so a
+# synth that is never told otherwise (garage, tests, benchmark) sounds exactly as before.
+const PH_OFF: int = 0
+const PH_CRANK: int = 1
+const PH_CATCH: int = 2
+const PH_RUN: int = 3
+var start_phase: int = PH_RUN
+var start_t: float = 1.0                # progress 0..1 of CRANKING / CATCH
+var crank_rpm: float = 240.0            # starter cranking speed
+var starter_hz: float = 55.0            # starter motor rotation at crank_rpm (geared ~14:1)
+var starter_teeth: float = 11.0         # pinion teeth: gear-mesh whine = starter_hz x teeth
+var start_flare: float = 1.6            # rev flare when it catches (x idle)
+var comp_depth: float = 0.30            # crank speed dip on every compression stroke
+var starter_level: float = 1.0
+var _st_ph: float = 0.0
+var _st_click: float = 0.0
+var _st_click2: bool = false
+var _st_lp: float = 0.0
+var _flare_rpm: float = 0.0
 var _flow: float = 0.0
 var _ap := PackedFloat32Array()   # three all-pass diffusers (muffler chambers), 256 samples each
 var _apw: int = 0
@@ -291,6 +310,11 @@ func apply_profile(engine: Dictionary) -> void:
         var short: String = key.trim_prefix("low_") if key != "low_voice_end_rpm" else "end_rpm"
         if lv.has(short):
             set(key,float(lv[short]))
+    var st: Dictionary = engine.get("start",{})
+    for pair in [["crank_rpm","crank_rpm"],["starter_hz","starter_hz"],["starter_teeth","starter_teeth"],
+            ["flare","start_flare"],["compression_dip","comp_depth"],["starter_level","starter_level"]]:
+        if st.has(pair[0]):
+            set(pair[1],float(st[pair[0]]))
     if lv.has("mid_band_hz"):
         mid_band = Vector2(float(lv["mid_band_hz"][0]),float(lv["mid_band_hz"][1]))
     if engine.has("loudness"):
@@ -412,8 +436,51 @@ func reset_state() -> void:
     shifts = 0
     limiter_hits = 0
     misfires = 0
+    _st_click = 0.0
+    _st_click2 = false
+
+## Start-up phase from the race (NitroEngineStart): OFF / CRANKING / CATCH / RUNNING and its progress 0..1.
+func set_engine_phase(phase: int, t: float) -> void:
+    if phase == PH_CRANK and start_phase != PH_CRANK:
+        _st_click = 1.0          # starter solenoid
+        _st_click2 = true        # pinion engages a moment later
+        rpm = crank_rpm*0.5
+        _cycle = 0.0
+        _next_fire = cyl_timing[0]/float(cylinders)
+        _slot = 0
+    if phase == PH_CATCH and start_phase != PH_CATCH:
+        _flare_rpm = rpm
+    start_phase = clampi(phase,PH_OFF,PH_RUN)
+    start_t = clampf(t,0.0,1.0)
+
+## Revs and load while the engine is not RUNNING (tyres and scrape keep working).
+func _start_state(speed_kmh: float, slip: float, dt: float) -> void:
+    match start_phase:
+        PH_OFF:
+            rpm = 0.0
+            load = 0.0
+        PH_CRANK:
+            # The starter spins the engine up to its cranking speed in the first ~100 ms.
+            rpm = lerpf(rpm,crank_rpm*lerpf(0.9,1.05,start_t),1.0-exp(-25.0*dt))
+            load = 0.0
+        PH_CATCH:
+            # First firings: a short flare above idle, then it settles to its idle.
+            var peak: float = idle_rpm*start_flare
+            var up: float = smoothstep(0.0,0.3,start_t)
+            var settle: float = smoothstep(0.3,1.0,start_t)
+            rpm = lerpf(lerpf(_flare_rpm,peak,up),idle_rpm,settle)
+            load = 0.35*(1.0-settle)
+    target_rpm = rpm
+    boost = 0.0
+    afterfire = 0.0
+    _prev_gas = 0.0
+    var squeal_target: float = clampf(slip,0.0,1.0)*clampf(speed_kmh/60.0,0.0,1.0)
+    squeal = lerpf(squeal,squeal_target,1.0-exp(-8.0*dt))
 
 func set_state(speed_kmh: float, gas: float, slip: float, dt: float) -> void:
+    if start_phase != PH_RUN:
+        _start_state(speed_kmh,slip,dt)
+        return
     target_rpm = _drive_rpm(speed_kmh,gas,slip)
     _cut_timer = maxf(0.0,_cut_timer-dt)
     if _cut_timer > 0.0:
@@ -471,7 +538,16 @@ func _fire() -> float:
     var uneven: float = lerpf(uneven_idle,uneven_high,rev_t)*lerpf(1.0,low_uneven,_lw)
     var strength: float = cyl_gain[k]*(1.0+_rng.randf_range(-uneven,uneven))
     strength *= lerpf(0.42,1.0,load)
-    if _cut_timer > 0.0:
+    if start_phase != PH_RUN:
+        if start_phase == PH_CRANK:
+            # Cranking: no combustion yet, only the air each cylinder pushes out; near the end the first
+            # cylinders fire (more and more often), then it catches.
+            strength = cyl_gain[k]*0.16
+            if _rng.randf() < clampf((start_t-0.5)/0.5,0.0,1.0)*0.5:
+                strength = cyl_gain[k]*_rng.randf_range(0.45,0.85)
+        elif _rng.randf() < 0.25*(1.0-start_t):
+            strength *= 0.25     # still catching: an occasional cylinder misses
+    elif _cut_timer > 0.0:
         strength *= 0.08
         if rpm > 5000.0 and _rng.randf() < 0.35:
             _pop = maxf(_pop,_rng.randf_range(0.4,0.8))
@@ -682,6 +758,35 @@ func render(frames: int) -> PackedVector2Array:
     var sq5: float = _sq_state[5]
     var fl_ph: float = _sq_flutter_ph
     var turbo_on: bool = turbo_level > 0.0 and (boost > 0.02 or _flutter > 0.01)
+    # Start-up: OFF = engine / exhaust / turbo silent; CRANKING / CATCH = starter motor + compression rhythm.
+    var eng_g: float = 0.0 if start_phase == PH_OFF else 1.0
+    if start_phase == PH_OFF:
+        turbo_on = false
+    var cranking: bool = start_phase == PH_CRANK
+    var starting: bool = cranking or (start_phase == PH_CATCH and start_t < 0.35)
+    var st_ph: float = _st_ph
+    var st_lp: float = _st_lp
+    var st_click: float = _st_click
+    var st_cl: float = 0.0
+    var st_inc: float = 0.0
+    var st_amp: float = 0.0
+    var st_teeth: float = starter_teeth
+    var cdepth: float = comp_depth
+    var cyl_f: float = float(cylinders)
+    var click_decay: float = exp(-1.0/(0.004*SAMPLE_RATE))
+    if starting:
+        if _st_click2 and cranking and start_t >= 0.06:
+            st_click = maxf(st_click,0.7)   # pinion meets the flywheel
+            _st_click2 = false
+        var sp: float = rpm/maxf(crank_rpm,1.0)
+        if cranking:
+            st_inc = starter_hz*sp/SAMPLE_RATE
+            st_amp = master*0.20*starter_level
+        else:
+            # It caught: the starter overruns (pitch up) and disengages.
+            var off: float = smoothstep(0.0,0.35,start_t)
+            st_inc = starter_hz*(1.0+1.4*off)/SAMPLE_RATE
+            st_amp = master*0.20*starter_level*(1.0-off)
     var t_inc: float = lerpf(turbo_hz.x,turbo_hz.y,boost)/SAMPLE_RATE
     var g_whistle: float = turbo_level*0.062*boost*lerpf(0.35,1.0,load)*master
     var g_flut: float = turbo_level*turbo_flutter*0.55*master
@@ -693,7 +798,13 @@ func render(frames: int) -> PackedVector2Array:
     var sq_g: float = _sq_gain
     var sq_g_target: float = _sq_gain_target
     for i in range(frames):
-        cyc += cyc_inc
+        var spd: float = 1.0
+        if cranking:
+            # Every compression stroke slows the crank; it speeds up again after top dead centre.
+            spd = 1.0-cdepth*cos(TAU*cyc*cyl_f)
+            cyc += cyc_inc*spd
+        else:
+            cyc += cyc_inc
         if cyc >= next_fire:
             _next_fire = next_fire
             _pop = pop
@@ -789,7 +900,24 @@ func render(frames: int) -> PackedVector2Array:
         dc_y = dc
         var e: float = dc*amp
         e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
-        var s: float = (e+ym*g_mech*amp)*engine_gain
+        var s: float = (e+ym*g_mech*amp)*engine_gain*eng_g
+        if starting:
+            # Starter motor: its rotation and the pinion / ring-gear whine follow the crank speed and strain
+            # (louder) against each compression; brush hiss; solenoid / pinion clicks.
+            st_ph += st_inc*spd
+            if st_ph >= 1.0:
+                st_ph -= 1.0
+            var sph: float = TAU*st_ph
+            var motor: float = sin(sph)+0.45*sin(2.0*sph)+0.25*sin(3.0*sph)
+            var mesh_w: float = sin(sph*st_teeth)
+            st_lp += (noise2-st_lp)*0.45
+            var strain: float = maxf(0.25,0.6+1.4*(1.0-spd))
+            s += (motor*0.55+mesh_w*0.22+st_lp*0.20)*st_amp*strain*engine_gain
+            if st_click > 0.0005:
+                # Solenoid / pinion clack: a short burst with a metallic body (~2-3 kHz), not a raw spike.
+                st_cl += (noise*st_click-st_cl)*0.55
+                s += st_cl*master*0.7*engine_gain
+                st_click *= click_decay
         if turbo_on:
             t_ph += t_inc
             if t_ph >= 1.0:
@@ -873,6 +1001,9 @@ func render(frames: int) -> PackedVector2Array:
     _tb = tb
     _rb = rb
     _turbo_ph = t_ph
+    _st_ph = st_ph
+    _st_lp = st_lp
+    _st_click = st_click
     _turbo_fph = t_fph
     _turbo_lp = t_lp
     _flutter = t_fl

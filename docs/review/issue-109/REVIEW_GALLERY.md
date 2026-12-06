@@ -7,7 +7,7 @@ Technical report: **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)** · full suite: 
 |---|---|
 | 1 · Wheel Factory 2.0 | DONE (`e90024a`) |
 | 2 · KITSUNE & KAIJU | **QA APK candidate v0.1.67 (code 67)**: audit fixes (HQ garage bodies, glass v3, multiplayer reverse lamps); owner phone test pending |
-| 3 · Engine Synth 2.0 + startup | **IN PROGRESS**: baseline "before" WAVs recorded ([status + WAVs](03_engine_synth/README.md)); synth 2.0 and startup not done yet (next checkpoint, not in this APK) |
+| 3 · Engine Synth 2.0 + startup | **Checkpoint ready for owner listening** (branch `feat/a86-engine-synth-v2-audio`, not in the v0.1.67 APK): low-rpm voicing, start-up, before/after WAVs ([status + WAVs](03_engine_synth/README.md)) |
 
 All images are real renders and captures from the committed assets. None are mock-ups.
 Blender = Cycles. Godot = the game's own `CARS.make()` car nodes, `car_lamps.gd` and
@@ -128,8 +128,12 @@ Kept for the record only. This is what the v2 rebuild replaced:
 
 ## 3 · Live Engine Synth 2.0 + engine startup
 
-Baseline "before" WAVs only. Synth 2.0, the startup sequence and "after" WAVs come in the next
-checkpoint. The v0.1.67 APK keeps the current, stable sound.
+Synth 2.0 checkpoint, separate from the v0.1.67 APK (which keeps the old sound):
+- **Low-rpm voicing:** idle and low revs no longer "flap". Through a phone-speaker model, KITSUNE idle goes
+  from −39 to −31 dBFS and its continuity from 0.09 to 0.31. Above 3600 rpm the sound is bit-identical.
+- **Engine start-up:** OFF → CRANKING → CATCH → RUNNING, 0.95 s.
+- **Limiter:** tested through the real control path.
+- Before / after WAVs for KITSUNE, KAIJU, N20, RYU-32, 13B and E30, plus start-up demos.
 Status and WAVs: [03_engine_synth/README.md](03_engine_synth/README.md).
 
 Videos: none were recorded. The evidence is the stills above plus the reproducible capture

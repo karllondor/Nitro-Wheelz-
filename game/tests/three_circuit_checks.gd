@@ -151,7 +151,10 @@ func _check_race(id: String, raw: Dictionary) -> void:
     _check(race.track.track_id == id and race.laps_total == 3,id+" race identity")
     var origin: Vector2 = race.model.position
     Input.action_press("throttle")
-    for tick in range(115):
+    # Issue #109: in the game (boot) a run starts with the engine off; the held throttle first cranks and
+    # starts it (NitroEngineStart, no torque before RUNNING), then drives.
+    var start_ticks: int = 0 if race.engine_start.running() else int(ceil((race.engine_start.CRANK_S+race.engine_start.CATCH_S)*120.0))
+    for tick in range(115+start_ticks):
         race._physics_process(1.0/120.0)
     Input.action_release("throttle")
     var distance: float = race.model.position.distance_to(origin)

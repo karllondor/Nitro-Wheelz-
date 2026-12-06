@@ -25,7 +25,10 @@ const GOLDEN: Array = [
 # every car); was [18.488243210,250355.707250950,132487] from v0.1.19 to
 # v0.1.20. It still proves that the Lada JSON profile and the synth defaults
 # give the identical sound, and that nothing else changes it.
-const AUDIO_GOLDEN: Array = [15.5482024286764,304260.430897637,132487]
+# Issue #109 Synth 2.0: the low-rpm voicing changes this drive-from-standstill fingerprint on purpose
+# (was [15.5482024286764,304260.430897637,132487]; high revs are locked bit-exact in audio_synth_golden_test).
+# The check still proves the synth defaults == lada_baseline.json's engine block.
+const AUDIO_GOLDEN: Array = [-82.6319278030209,332496.145669015,132487]
 
 func _initialize() -> void:
     call_deferred("_run")
