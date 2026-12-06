@@ -30,6 +30,11 @@ const START = preload("res://scripts/driving/engine_start.gd")
 ## Start-up demos (synths with set_engine_phase only), driven by the game's NitroEngineStart at 120 Hz:
 ## [seconds, gas] segments. 13: the driver taps the throttle (released while cranking): it starts and idles, then
 ## two blips. 14: the throttle is held through the start: it catches and goes straight on to the held revs.
+const REVS_LOAD_HEAD: Array = [[1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [0.3, 0.0, 0.0, 0.7, 0.7, -1.0, -1.0],
+    [1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [0.45, 0.0, 0.0, 1.0, 1.0, -1.0, -1.0], [1.3, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0]]
+## "16_full_cycle": the real start-up (13_startup_tap: crank, catch, idle, two blips), then 15_revs_load on the same
+## synth (one continuous run: start -> idle -> throttle -> load -> high revs -> lift-off).
+const FULL_CYCLE_START: Array = [[0.5, 0.0], [0.25, 1.0], [2.25, 0.0], [0.35, 0.7], [0.9, 0.0], [0.35, 1.0], [1.4, 0.0]]
 const START_TRACES: Dictionary = {
     "13_startup_tap": [[0.5, 0.0], [0.25, 1.0], [2.25, 0.0], [0.35, 0.7], [0.9, 0.0], [0.35, 1.0], [1.4, 0.0]],
     "14_startup_held": [[0.5, 0.0], [3.0, 1.0], [2.0, 0.0]],
@@ -55,6 +60,12 @@ func _traces(idle: float, limit: float, first_gear_top: float) -> Dictionary:
         # control path: full throttle through two gears, then a long lift (overrun, afterfire, blow-off) to a stop
         "12_lift_off_control_path": [[0.5, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0], [6.0, 0.0, first_gear_top * 1.8, 1.0, 1.0, -1.0, -1.0],
             [5.0, first_gear_top * 1.8, 8.0, 0.0, 0.0, -1.0, -1.0], [1.5, 8.0, 0.0, 0.0, 0.0, -1.0, -1.0]],
+        # Synth 2.0 part 8 (owner's listening list): the whole drive in one run. Idle, two free-revving blips (the
+        # real throttle path at a standstill), a smooth climb to high revs under load (pinned, as 05), lift-off,
+        # then a full-throttle pull through the gears and a lift-off coast (real control path).
+        "15_revs_load": REVS_LOAD_HEAD + [[5.0, 0.0, 0.0, 1.0, 1.0, idle + 200.0, limit - 300.0],
+            [2.0, 0.0, 0.0, 0.0, 0.0, limit - 300.0, idle + 600.0], [1.0, 0.0, 0.0, 0.0, 0.0, -1.0, -1.0],
+            [9.0, 0.0, first_gear_top * 1.55, 1.0, 1.0, -1.0, -1.0], [4.0, first_gear_top * 1.55, first_gear_top * 1.1, 0.0, 0.0, -1.0, -1.0]],
     }
 
 func _run() -> void:
@@ -97,6 +108,7 @@ func _run() -> void:
         var traces: Dictionary = _traces(idle, limit, float(gear_top[0]))
         for k in START_TRACES.keys():
             traces[k] = START_TRACES[k]
+        traces["16_full_cycle"] = []
         var only := OS.get_environment("TRACES")
         for name in traces.keys():
             if only != "" and not (only.split(",") as Array).has(name):
@@ -107,12 +119,19 @@ func _run() -> void:
                 s.reset_state()
             var sr: float = float(s.SAMPLE_RATE)
             metrics["sample_rate"] = int(sr)
-            if START_TRACES.has(name) and not s.has_method("set_engine_phase"):
+            if (START_TRACES.has(name) or name == "16_full_cycle") and not s.has_method("set_engine_phase"):
                 continue   # the v0.1.66 synth has no start-up
-            var pcm: PackedVector2Array = _play_start(s, traces[name], sr) if START_TRACES.has(name) else _play(s, traces[name], sr)
+            var pcm: PackedVector2Array
+            if name == "16_full_cycle":
+                pcm = _play_start(s, FULL_CYCLE_START, sr)
+                pcm.append_array(_play(s, traces["15_revs_load"], sr))
+            else:
+                pcm = _play_start(s, traces[name], sr) if START_TRACES.has(name) else _play(s, traces[name], sr)
             var path: String = out_dir.path_join("%s_%s.wav" % [id, name])
             var m: Dictionary = _write_wav(path, pcm, int(sr))
             m["mode"] = "control_path" if CONTROL_PATH.has(name) else "dsp_rpm_pinned"
+            if name == "15_revs_load" or name == "16_full_cycle":
+                m["mode"] = "mixed: control path, one pinned climb under load"
             for counter in ["limiter_hits", "shifts", "misfires"]:
                 if counter in s:
                     m[counter] = int(s.get(counter))

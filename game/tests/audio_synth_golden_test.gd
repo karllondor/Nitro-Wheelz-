@@ -126,7 +126,7 @@ func _run() -> void:
     if not bad.is_empty():
         _fail("The synth no longer renders the approved sound: "+"; ".join(bad))
         return
-    print("PASS: engine synth renders the approved samples (Synth 2.0 v7; above 3600 rpm: v0.1.66 plus the v7 glide and turbo: I4, V8, turbo)")
+    print("PASS: engine synth renders the approved samples (Synth 2.0 v8; above 3600 rpm: v0.1.66 plus the v7 glide and turbo: I4, V8, turbo)")
     print("NOT RUN: listening test (identical samples do not replace an owner listening approval)")
     quit(0)
 
@@ -156,11 +156,17 @@ func _expected() -> Dictionary:
         # 1609907287, i4 full + squeal + scrape 378491507 -> 1811856716, v8 full 1456579553 -> 58617687, v8 idle
         # 1213992329 -> 364454837, i4 turbo full 255636126 -> 513810540. With the glide disabled, i4 full + squeal,
         # i4 full + squeal + scrape and v8 full give their v6 digests again.
-        "i4 idle": 1862874449,
-        "i4 cruise": 1331702709,
+        # Synth 2.0 v8 (owner, 2026-12-06: idle better but still an artificial tone, the start not acceptable): a
+        # shorter, rounder low-voice pulse with more pipe body and tail ring (the v7 pulse put 69-78 % of the idle
+        # under 100 Hz, real idles 1-38 %), the muffler and tail-pipe lengths drift with the gas temperature (their
+        # narrow modes stood 14-17 dB over the floor, real idles 7-12 dB), starter v6 (cranking breath through the
+        # exhaust). Only the low-rpm cases change: i4 idle 1862874449 -> 804899668, i4 cruise 1331702709 ->
+        # 862125749, v8 idle 364454837 -> 757078466. The 4500 rpm cases and every PINNED_HIGH case are unchanged.
+        "i4 idle": 804899668,
+        "i4 cruise": 862125749,
         "i4 full + squeal": 1609907287,
         "i4 full + squeal + scrape": 1811856716,
         "v8 full": 58617687,
-        "v8 idle": 364454837,
+        "v8 idle": 757078466,
         "i4 turbo full": 513810540,
     }

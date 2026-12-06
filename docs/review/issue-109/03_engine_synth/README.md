@@ -18,7 +18,267 @@ Status: **CHECKPOINT READY FOR OWNER LISTENING** (not in any APK yet).
 - Part 6 is **done**: owner feedback on parts 4 and 5 (idle and low revs better; the start sounds like an Atari;
   the new samples are too noisy to judge the engine). The noise was traced to its sources in the synth and removed
   there; the starter's six tones now ride on a broadband whirr. Listening files: [listen_v6/](listen_v6/).
+- Parts 7 + 8 are **ready for owner listening** (no owner pass): owner feedback on part 6 (still "an engine from an
+  8/16-bit game", "plastic"; the start not acceptable; refine the revs and the load; an F40 sound). The diagnosis
+  is measured against real recordings. Changes: starter v6 (the cranking breath through the car's own exhaust), a
+  rounder low-voice pulse, drifting muffler / tail-pipe modes, no zipper in revs, a breathing turbo, valve-tick
+  clusters, and a reusable F40-style profile. Listening files: [listen_v8/](listen_v8/).
 - The v0.1.67 QA APK keeps the old sound.
+
+## Parts 7 + 8 · Owner feedback on part 6 → starter v6, idle v8, revs, F40-style profile
+
+Owner (2026-12-06, summarised from Polish):
+- The idle is better but still needs work. The start is **not acceptable**. Revs and load need refinement and
+  consistency. No acceptance.
+- "8-bit / plastic" describes what is heard, not a bitrate, codec or sample-rate diagnosis.
+- Wanted: a believable mechanical presence and the character of the specific engine; a response to throttle and
+  load; exciting high revs; natural transitions.
+- Find the causes first, then change the method where the method limits the result. Do not mask with bass, volume,
+  distortion, reverb or another hiss layer. Every layer must have a function.
+- Find references (Japanese where possible). Make an F40-style sound as a reusable profile (no vehicle).
+- Deliver four files: KAIJU start, idle, revs + load, and an F40 full cycle.
+
+Claude cannot hear: everything here is **measured**, on renders of the real generator
+(`game/tests/engine_wav_demo.gd`) and on reference recordings. Full numbers:
+[analysis/v8_starter_idle_f40.json](analysis/v8_starter_idle_f40.json).
+
+### References (analysis only)
+Wikimedia Commons, CC BY 3.0 (uploader-stated). They were downloaded to a scratch folder for analysis. They are not
+committed, not shipped and not played in the game (A86_WORKSHOP_MASTER §3). The windows used:
+- Lexus GS F (2UR V8): start 60.3–61.5 s, idle 44–48 s.
+- Nissan 200SX S13 (SR20, **modified exhaust**): start 4.5–5.9 s, idle 7–12 s.
+- BMW 330i (B48 turbo four): start 4.42–5.2 s, idle 6–9 s.
+- Lexus LS400 (**1UZ-FE**, KAIJU's base engine): idle 1.0–4.5 s.
+- Mitsubishi Lancer Evo VI (4G63T): idle 0–1.5 s.
+- BMW X4 30i (**aftermarket exhaust**): idle 1.5–4 s.
+- Ferrari F40 ("engine and exhaust sound", YouTube yfF5gtwxBzY):
+  - a compilation with cuts at about 36, 46, 68 and 80 s;
+  - idle 12–16 and 46–53 s;
+  - an on-board pull 80–88 s, with steady windows at 82.0, 84.6 and 85.6 s;
+  - its microphone cuts everything under about 90 Hz.
+
+Engine vs. recording: the band shares are compared above 100 Hz where a microphone cuts the lows. The modified
+exhausts (S13, X4) are taken as one end of a range, never as the target. Steady windows only (no wind, no
+Doppler passes). Fetched for later profiles but not used: M3 GTR, M5 E39, Silvia, RX-8, M Coupé, IS300, Skyline
+GT-R, 240Z, RC F. The E30 clip failed to download.
+
+### What made it sound synthetic (measured causes)
+1. **The start was a starter whine with a quiet engine under it.**
+   - v3–v5 were tuned on the owner's one reference: an older carburetted V8 with a direct starter (centroid
+     2.0 kHz, 81 % at 1–4.5 kHz).
+   - Three modern starts measure differently. Most of the crank is **breath**: the pistons pump air through
+     intake and exhaust on every compression stroke, a broad low-mid puff.
+     - GS F: 56 % under 250 Hz.
+     - S13: 44 % at 250 Hz–1 kHz.
+     - Centroid 0.36–0.85 kHz.
+     - The whine sits 8–10 dB under the breath on the V8; it leads only on the 330i.
+   - Ours (v6): 77–89 % at 1–4.5 kHz, centroid 1.86–2.19 kHz, for every car.
+   - The catch: ours jumped +22…+26 dB under 250 Hz; real starts +2.4…+15 dB.
+2. **The idle was a pulse train with its weight in the sub-bass.**
+   - v6/v7 put 69–78 % of the idle under 100 Hz.
+   - The real idles: 1–38 %. Exceptions: the X4 with an aftermarket exhaust (60 %) and the quad-pipe GS F (91 %).
+    The real 1UZ-FE has 53 % at 100–200 Hz.
+   - The waveform was one-sided humps: crest 3.5–3.7 and "duty" 0.08–0.09 on the four-cylinders and the rotary,
+     against 2.3–2.7 and 0.16–0.19 on real fours.
+3. **Fixed resonances rang as tones.**
+   - The muffler is four fixed delay chambers. Their narrow modes stood 14–17 dB over the floor:
+     KAIJU 1.3 kHz, RYU-32 1.66 kHz, 13B 0.73 kHz. Real idles: 7–12.5 dB.
+   - Muting the chambers removes these peaks. Changing the valvetrain, the pipe body or the tail ring does not.
+   - Muting the flow noise makes them 4–6 dB more prominent. So the part-6 noise removal had exposed them.
+4. **The revs stepped once per audio block (part 7).**
+   - In a fast rev every harmonic wobbled by the step: a zipper like old console music.
+   - At 12,000 rpm/s it sat 16 dB under a V8's 3.4 kHz harmonic and 11 dB under its 6 kHz harmonic.
+   - The turbo whistle was a pure, steady sine.
+
+Ruled out earlier or here:
+- the sample rate;
+- the spectral envelope at high revs (part 5);
+- stereo / room (a reverb network was tried and rejected);
+- the noise at high revs;
+- the timing grid of the firings (a sub-sample firing onset was tried, measured no difference, and was removed);
+- the ringing modes of the pulse;
+- the export (Vorbis at compression level 0.0: the error is 22–51 dB under the signal, part 6).
+
+### What changed and why (`game/scripts/audio/engine_synth.gd`)
+**Part 7 (commit 00f14a3)**
+- **Glide:** the crank speed and the output level glide sample by sample from the last block's value. The zipper
+  sidebands are now more than 70 dB down. This is the only change that reaches above 3,600 rpm without a turbo.
+- **Turbo:** the exhaust pulses drive the shaft. Its pitch and level wobble with each firing, the inlet air
+  flutters, and a whoosh band sits under the whistle. The slow parts update every 4th sample to keep the CPU cost
+  down.
+- **Valve ticks** land as short clusters: one or two smaller hits 6–8 and 13–15 ms later, as measured on real
+  idles. 2–9 kHz kurtosis 20–56 → 8–22 (real 3–23).
+- **Starter v5:** one ring-gear mesh wavetable instead of six tones. Superseded in level by v6.
+
+**Part 8, starter v6: the method changes**
+- The cranking pistons push a puff of noise into **the car's own exhaust**: header, muffler, pipe and tail modes
+  colour it, as for the running engine.
+- Each stroke shapes the puff: it swells as the crank speeds up after top dead centre and fades while the next
+  piston compresses. A bigger stroke swing pumps a bigger puff. No two strokes are alike.
+- The breath's low cut follows the cylinder count (4 cyl 200 Hz, 6 cyl 130, 8 cyl 70).
+- Its level follows the pumped air (half the cylinders: −3 dB).
+- The starter itself (mesh, whirr, tooth hits) drops to 0.4×. The mesh line goes to 0.7× within that, so the
+  broadband whirr carries more than the tonal line.
+- Kept unchanged: the timing, the solenoid clack, the start-up state machine, and the tap / held behaviour.
+- New optional profile keys (`start`): `breath`, `breath_hz`, `breath_hp`, `whine`.
+- RYU-32 gets `start.breath 0.75`: at the default its crank came within 1.2–1.8 dB of its own quiet idle.
+
+**Part 8, idle v8**
+- **Pulse:** a shorter blow-down with a rounder top (`low_pulse` 0.3 → 0.22, `low_attack_s` 2 → 0.4 ms), more
+  pipe body (`body` 1 → 3) and tail ring (`ring` 1.5 → 2.06), less bass (`bass` 1 → 0.6). The level trim follows
+  lw² (`LV_NOTE`), so the hand-over level holds.
+- **Drifting modes:** the muffler chamber and tail-pipe lengths drift with a slow random walk (±6 %, a new target
+  every ~23 ms, glided), as the gas temperature and flow do. Each narrow mode smears over a band instead of
+  ringing one tone.
+  - A header drift was tried. It measured no change (the header mode is ~50 Hz wide) and was removed.
+  - Above the hand-over the pipe is fixed as before.
+  - New profile key: `low_voice.muffle_wobble`.
+- **Car JSONs:**
+  - KAIJU: `ring` 1.2 → 1.5, `body` 0.25 → 1.5.
+  - RYU-32: `body` 0.25 → 1.5, `ring` stays 1.2. At 1.8 the cross-plane pattern alone scattered the per-firing
+    energy as much as race cams do, and `engine_build_test` failed.
+  - The other cars use the new defaults.
+  - `car_sha256` of KAIJU and RYU-32 changes. Old replays and ghosts of these two cars are refused, as with any
+    profile change.
+
+**Harness:**
+- `15_revs_load`: idle, two free-revving blips, a smooth climb to high revs under load, lift-off, a full-throttle
+  pull through the gears, a lift-off coast.
+- `16_full_cycle`: the real start-up, then the same.
+- `engine_wav_demo.gd` is a developer tool and is not part of `run_godot_checks.sh`.
+
+### Results (measured)
+**Start (crank 0.55–1.10 s; KAIJU v6 → v8)**
+- Shares under 250 Hz / 250 Hz–1 kHz / 1–4.5 kHz: 13 / 7 / 77 % → **20 / 53 / 27 %**.
+- Centroid 1,975 → **741 Hz**. Tonal share 0.10 → 0.13.
+- Catch − crank +4.5 → +4.1 dB. The jump under 250 Hz +21.9 → **+12.9 dB**.
+- Every car (v8):
+  - centroid 741–1,031 Hz;
+  - 250 Hz–1 kHz 39–58 %;
+  - 1–4.5 kHz 22–28 %;
+  - catch − crank +4.0…+9.2 dB;
+  - jump under 250 Hz +12.9…+19.6 dB.
+- Real starts:
+  - S13: 21 / 44 / 35 %, centroid 854 Hz, catch − crank +6.9 dB, jump +15 dB.
+  - GS F: 56 / 40 / 5 %, 356 Hz, +2.5 dB, +2.4 dB.
+  - 330i: 7 / 41 / 41 %, 1,918 Hz, +5.4 dB, +15.2 dB.
+- Left over: the 13B's tonal share is 0.36 (real 0.09–0.34). A rotary start was not in the reference set.
+
+**Idle (v6 → v8)**
+- Shares under 100 / 100–200 / 200–400 Hz:
+  - KAIJU 76 / 21 / 1 → 32 / 59 / 3 % (real 1UZ-FE 6 / 53 / 29);
+  - KITSUNE 77 / 14 / 6 → 34 / 30 / 33 %;
+  - RYU-32 75 / 18 / 2 → 42 / 43 / 7 %;
+  - N20 77 / 16 / 4 → 22 / 58 / 17 %;
+  - 13B 77 / 16 / 4 → 19 / 57 / 21 %;
+  - E30 69 / 26 / 3 → 21 / 65 / 12 %.
+- The strongest peak in 0.3–3 kHz (v6 → v8), against real idles at 7–12.5 dB:
+  - KITSUNE 9.4 → 9.6 dB;
+  - RYU-32 11.0 → 11.1 dB;
+  - N20 9.5 → 9.7 dB;
+  - E30 9.5 → 9.2 dB;
+  - 13B 10.9 → 13.2 dB;
+  - KAIJU 12.4 → 13.7 dB.
+
+  The 13B and KAIJU peaks are each car's header mode, which the rounder pulse lifts. The chamber modes that the
+  pulse change exposed (14–17 dB) are back at 10–13 dB.
+- Level (K-weighted, v6 → v8):
+  - idle −1.1…+1.5 dB;
+  - 1,200–2,500 rpm −1.8…+1.1 dB;
+  - sweeps, gear changes, lift-off and starts −0.2…+0.7 dB.
+
+  Idle peaks are 0.27–0.33 (`audio_regression_test` needs < 0.5).
+
+**Revs and load (KAIJU `15_revs_load`, v6 → v8)**
+- Section levels within 0.9 dB (the blips are 0.9 dB louder).
+- Above ~3,600 rpm the bands are v6's within 1–2 points. The only changes there are the v7 glide and the
+  turbo.
+- The largest 50 ms level step is 7.8 → 7.7 dB (a shift or a lift-off, not the hand-over).
+- No limiter hit, no clipped sample in any render (peaks ≤ 0.978).
+
+### F40-style profile ([profiles/f40_style_flat_plane_v8_twin_turbo.json](profiles/f40_style_flat_plane_v8_twin_turbo.json))
+**Specification**
+- Verified (auto-data.net, ultimatespecs.com, supercars.net, Wikipedia):
+  - F120A, 2,936 cc, twin-turbo V8;
+  - bore × stroke 82 × 69.5 mm;
+  - two IHI turbos;
+  - 478 hp at 7,000 rpm;
+  - compression 7.7 : 1.
+- **Not verified:** the firing order (1-5-3-7-4-8-2-6 assumed, usual for Ferrari flat-plane V8s) and the ~1.1 bar
+  boost. In the synth only the alternating banks matter: each bank fires evenly, as on any flat-plane V8.
+
+**Recognisable traits measured on the reference**
+- At 5,400–6,000 rpm under load:
+  - 62–78 % of the energy sits in the firing harmonics;
+  - half orders −12…−15 dB: the clean flat-plane "scream" with almost no V8 burble;
+  - centroid 0.7–0.9 kHz.
+- The idle is lumpy: 100–200 Hz 55–58 %, 2–8 kHz 9 % (a loud dry-sump valvetrain and turbo hardware).
+
+**Tuning**
+- Symmetric banks (no bank lag), tight cylinder spread.
+- A short tail (1.3 m) with the pipe mode at 560 Hz: at 320 Hz it swallowed the fundamental at 4,500 rpm.
+- A free sport muffler, race-cam lope 0.15, a loud valvetrain.
+
+**Result**
+- 6,000 rpm full load: firing harmonics 78.6 %, half orders −12.9 dB, centroid 899 Hz (the first draft: 64 %,
+  −5.2 dB).
+- Idle: 100–200 Hz 47 %, 2–8 kHz 7.4 %. Its strongest peak (the 5th firing harmonic) is 14.7 dB: still cleaner
+  than the noisy reference.
+
+The profile is not a vehicle and no car uses it. It is meant to be reused, for example for the planned van.
+
+### Tests
+- Run here: see the handoff `docs/dev/handoffs/issue-109-20261206-claude-engine-synth-v8-starter-idle-f40.md`.
+- **Full `tools/run_godot_checks.sh`** (Godot 4.7.2, fresh profiles) on the final synth: **PASS**, exit 0, 123 PASS
+  lines (as in part 6), 0 FAIL. In that run `engine_audio_test` measured V8 burble 0.58 (even banks 0.11; gate 0.45).
+- **Golden digests:** above 3,600 rpm (every `PINNED_HIGH` case) and the 4,500 rpm cases are unchanged
+  (bit-identical to v7). Three low-rpm digests are re-recorded, with the reason in the test.
+- **Fingerprint:** the Lada fingerprint is re-recorded, with the reason in the test.
+- **Thresholds:** no test threshold changed.
+- **CPU:** desktop, per 368-frame block, two runs.
+  - Idle and low revs: v6 ×1.0–1.44.
+  - Cranking: ×1.2–1.5.
+  - Above 3,600 rpm: ×0.92–1.10.
+  - Absolute: 1.9–3.5 ms of the 16.7 ms block. The v6 numbers themselves vary ±15 % between runs.
+  - The phone cost is **NOT RUN** (no device connected). The drifting-mode reads are the cost; they now
+    update at half rate.
+
+### Listening files ([listen_v8/](listen_v8/), Vorbis at compression level 0.0)
+Each A/B file has the same trace before (v6, f6e2c46, the version the owner heard) and after (v8), with 1 s of
+silence between. The "after" half is matched to the "before" half in K-weighted loudness; the correction is given
+per file. Then the whole file is scaled so the decoded peak stays ≤ 0.97. The renders come from the real generator:
+no music, no effects, no compression.
+- `KAIJU_START_AB.ogg`
+  - 13_startup_tap: off, crank, catch, idle, two blips.
+  - After −0.29 dB. Peak 0.88.
+- `KAIJU_IDLE_AB.ogg`
+  - 900 rpm idle, 4.5 s each.
+  - After +0.52 dB. Peak 0.43.
+- `KAIJU_REVS_LOAD_AB.ogg`
+  - 15_revs_load, 25 s each. Within each half:
+    - blips at 1.0 and 2.3 s;
+    - climb under full load 4.05–9.05 s;
+    - lift-off;
+    - full-throttle pull 12.05–21.05 s;
+    - coast.
+  - After −0.09 dB, file −0.59 dB. Peak 0.96.
+- `F40_FULL_CYCLE.ogg`
+  - One continuous run, 30.7 s:
+    - crank 0.2–0.8 s;
+    - blips at 2.7, 4.0, 6.7 and 8.0 s;
+    - climb 9.75–14.75 s;
+    - lift-off;
+    - pull 17.75–26.75 s;
+    - coast.
+  - File −0.18 dB. Peak 0.97.
+
+### What needs the owner's ears / what would help
+- **Listening:** all four files. Green tests are not acceptance.
+- **Recordings (clean, licensed):** cold and warm starts of the real 1UZ-FE, 3S-GE and 13B, and an F40 cold
+  start. Also on-board pulls under load without wind, with the microphone at a known place. The current
+  reference set has no Japanese start of these engines and no rotary start.
+- **CPU:** a decision on the budget for phones. More physical detail costs CPU in GDScript; native code needs the
+  owner's authorisation.
 
 ## Part 6 · Owner feedback on v4 / v5 → noise removed at its source, starter v4
 

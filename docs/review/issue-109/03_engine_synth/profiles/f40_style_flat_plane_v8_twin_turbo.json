@@ -1,0 +1,117 @@
+{
+  "_what": "Reusable NitroEngineSynth engine profile (issue #109 part 8): an F40-STYLE 2.9-litre twin-turbo flat-plane V8. A sound profile only: no vehicle uses it, no car JSON references it. To hear it: ENGINE_OVERRIDE=\"$(jq -c .engine THIS_FILE)\" CARS=a86_kaiju TRACES=16_full_cycle godot --headless --path game --script res://tests/engine_wav_demo.gd (every key of the engine block is set here, so the base car does not matter). Not Ferrari's sound, not a recording: the synth's own physics with the published layout (90-degree flat-plane V8, 2,936 cc, 82 x 69.5 mm, two IHI turbos, 478 hp at 7,000 rpm, compression 7.7:1; firing order and boost assumed, see turbo._why) and levels measured on a reference recording (README part 8).",
+  "engine": {
+    "low_voice": {
+      "level": 2.6,
+      "jet": 24,
+      "muffle_size": 1.0,
+      "pipe": 3.0,
+      "ring": 1.3,
+      "bass": 0.3,
+      "body": 0.3,
+      "ticks": 2.1,
+      "lope": 0.15,
+      "_why": "F40-style: a free sport muffler on a short tail (muffle_size 1.0), lumpy race-cam idle (lope 0.15); loud dry-sump valvetrain (ticks 2.1). Tuned against a Wikimedia Commons F40 recording (part 8 README): idle 100-200 Hz 45-50 % (recording 54-58 %), 2-8 kHz 10 % (9 %); at 6,000 rpm full load firing harmonics 78 % (75 %), half orders -13 dB (-15 dB), centroid ~0.9 kHz (0.86 kHz)."
+    },
+    "layout": "F40-style demo: 2.9 twin-turbo flat-plane V8",
+    "cylinders": 8,
+    "firing_order": [
+      1,
+      5,
+      3,
+      7,
+      4,
+      8,
+      2,
+      6
+    ],
+    "displacement_cc": 2936,
+    "bore_stroke_mm": [
+      82.0,
+      69.5
+    ],
+    "idle_rpm": 1000,
+    "limit_rpm": 7800,
+    "shift_floor_rpm": 4300,
+    "gear_end_rpm": 7600,
+    "cylinder_gain": [
+      1.0,
+      0.97,
+      0.99,
+      0.97,
+      1.0,
+      0.98,
+      0.98,
+      0.97
+    ],
+    "cylinder_timing": [
+      0.0,
+      0.002,
+      -0.0015,
+      0.001,
+      0.0025,
+      -0.001,
+      0.0015,
+      -0.002
+    ],
+    "boom_hz": 130,
+    "boom_bw": 90,
+    "pipe_hz": 560,
+    "pipe_bw": 180,
+    "rasp_hz": 1400,
+    "rasp_bw": 450,
+    "intake_hz": 650,
+    "intake_bw": 260,
+    "boom_gain": 0.9,
+    "intake_gain": 1.2,
+    "uneven_idle": 0.18,
+    "uneven_high": 0.03,
+    "loudness": 1.3,
+    "bank": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "header_m": [
+      0.42,
+      0.46
+    ],
+    "bank_lag_m": 0.0,
+    "tail_m": 1.3,
+    "header_reflect": -0.25,
+    "tail_reflect": 0.36,
+    "pipe_damp_hz": 1300,
+    "jet": 0.9,
+    "jitter_idle": 0.02,
+    "jitter_high": 0.003,
+    "wander": 0.007,
+    "misfire": 0.15,
+    "mech": 1.2,
+    "mech_hz": 3800,
+    "room": 0.2,
+    "afterfire": 1.0,
+    "turbo": {
+      "level": 1.0,
+      "boost_bar": 1.1,
+      "whistle_hz": [
+        2400,
+        6000
+      ],
+      "spool_seconds": 0.95,
+      "flutter": 1.5,
+      "_why": "Two IHI turbos (published). The ~1.1 bar boost and the firing order 1-5-3-7-4-8-2-6 (usual for Ferrari flat-plane V8s) are assumptions: the specification search did not confirm them. In the synth only the alternating banks matter (each bank fires evenly, as on any flat-plane V8)."
+    },
+    "gear_top_kmh": [
+      85,
+      135,
+      185,
+      245,
+      324
+    ]
+  }
+}
