@@ -21,17 +21,18 @@ NEXT SAFE ACTION FOR THE NEXT AGENT:
 
 Do not reuse a prior handoff filename; each agent writes a new evidence snapshot in its isolated PR. Do not overwrite or delete earlier handoffs. The GitHub issue tracks task status and phone acceptance; `WORK_STATE.json` is only a snapshot.
 
-## Content delivery
+## Dev Log content handoff — every normal task
+
+Read the current published `main:docs/content-lab/MEDIA_WORKFLOW.md` (v2.1 or later) and `drive-config.json` at task start/resume and final handoff, including when this branch contains older copies. Use a connector/read-only fetch without disturbing the working checkout. No separate content trigger is required for future tasks.
 
 ```text
-WORKFLOW REVISION / CONTENT PLAN:
-CONTENT STATUS: READY_FOR_EDIT / CAPTURE_PENDING / WAITING_FOR_UPLOADER / NO_MEDIA_NEEDED (reason)
-GIT STORY.md / manifest.json PATHS / DRIVE PACKAGE ID:
-SOURCE SHA(S) / CAPTURE DATE / ACTUAL DEVICE OR RENDER METHOD:
-DRIVE ACCOUNT LABEL / FOLDER ID / VERIFIED FILE IDS:
-BEFORE / ATTEMPT (if any) / AFTER / CLEAN CLIP / AUDIO:
-FEATURE STATUS / PUBLICATION-USE STATUS / UNVERIFIED CLAIMS:
-UPLOAD ENVIRONMENT / VERIFIED AT / CHECKSUM OR TRANSFER CHECK:
-MISSING MATERIAL / EXACT BLOCKER / NEXT SHOT OR TRANSFER ACTION:
-RETROACTIVE: yes/no; original source date; reconstruction date; unknown steps:
+WORKFLOW_REF: canonical workflow URL + exact commit actually read
+CONTENT_PLAN: goal, before/attempt/after, intended capture and source version; write before changes
+CONTENT_STATUS: READY_FOR_EDIT / CAPTURE_PENDING / WAITING_FOR_UPLOADER / VERIFYING / BLOCKED / NO_MEDIA_NEEDED
+STORY: unique Git path/link to public-safe STORY.md
+MANIFEST: unique Git path/link to manifest.json
+DRIVE: verified private package/file IDs and links, or staged package + accessible transfer route
+BRAKI: exact missing shot/access/verification, next action; concrete reason for NO_MEDIA_NEEDED
 ```
+
+Preserve meaningful process evidence. Full images, video, audio and masters stay at their highest available original quality on private Drive; Git keeps stories, manifests/indexes and permitted small previews. Verify actual upload before `READY_FOR_EDIT`; preserve staging until receipt. Record content status separately from code readiness, physical-device tests and release. The manual seven-task pilot uses `main:docs/content-lab/BACKFILL_TRIGGER.md`; it is not a recurring task-start requirement.
