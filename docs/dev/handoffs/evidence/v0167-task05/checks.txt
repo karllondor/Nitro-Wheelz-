@@ -1,0 +1,20 @@
+PASS: frozen pl_tatry / 1 / 11 e16ca20b56cf64af2760bd0b290aaa81117cbb30bb943f1dab771632ef0a0537
+TATRA_UNAVAILABLE Terrain3D runtime unavailable
+PASS: selector, explicit availability and return; Terrain3D installed = false
+PASS: selector, explicit availability and return; Terrain3D installed = true
+PASS: original game drove saved Tatry 21.3543567657471 m; save SHA-256 e16ca20b56cf64af2760bd0b290aaa81117cbb30bb943f1dab771632ef0a0537
+Detached addons/terrain_3d from the staged native project; reran stock game in the same seeded profile.
+PASS: original game drove saved Tatry 21.3543567657471 m; save SHA-256 e16ca20b56cf64af2760bd0b290aaa81117cbb30bb943f1dab771632ef0a0537
+Ran 9 tests in 0.013s
+OK
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+First complete-suite attempt with local socket permission stopped at audio_lifecycle_test:
+FAIL: A refill over its budget must stop once the urgent minimum is queued (fill 848, over 2)
+FAIL: audio_lifecycle_test exited with code 1
+Same test replayed in isolation:
+PASS: audio is created silent and unfed, activate() is explicit + idempotent + fades in, LOADING hold via the legacy hook, auto_activate=false honoured, pause/resume/silence/restart/deactivate/re-activate/free, fixed 368-frame blocks, budgeted refill, adaptive fill (never below legacy), perf counters + overlay lines, one tyre-slip rule
+Continued the repository test list from audio_synth_golden_test through all remaining specs and two-process LAN checks:
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: Godot import, real scenes, input and driving regressions

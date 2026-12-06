@@ -3,13 +3,13 @@ class_name NitroRaceResults
 ## Full-screen finish screen + local-only history (no network leaderboard,
 ## no fabricated ranks). Redesigned v0.1.16 for owner feedback ("hard to
 ## read, you don't know where to look"): one clear hierarchy, top to bottom
-##   1. track + FINISHED / NEW BEST + stars
+##   1. RUN END / YOUR BEST SCORE above the track, car and stars
 ##   2. hero card: DRIFT POINTS (biggest number) and the change vs your best,
 ##      then TIME / RANK / BEST CHAIN
 ##   3. LAPS: time + points per lap with bars, best lap marked
 ##   4. drift stat chips
 ##   5. YOUR TOP RUNS on this track (by points), this run highlighted
-##   6. RESTART / GARAGE buttons
+##   6. RESTART / GARAGE and WATCH REPLAY when the current run can be played back
 ## Everything is drawn with the HUD style (glass panels, accent neon).
 const STORAGE: String = "user://nitro_local_runs.json"
 const STYLE = preload("res://scripts/ui/hud_style.gd")
@@ -27,8 +27,12 @@ const GOOD := Color(0.36,0.95,0.58)
 const BAD := Color(1.0,0.45,0.45)
 const SILVER := Color(0.80,0.83,0.90)
 const BRONZE := Color(0.86,0.55,0.30)
+const ANNOUNCEMENT_HEIGHT := 86.0
+const ANNOUNCEMENT_GAP := 12.0
+const REPLAY_ROW_HEIGHT := 162.0
 
-var replay: Callable
+var retry: Callable
+var watch_replay: Callable
 var garage: Callable
 var data: Dictionary = {}
 var canvas: Control
@@ -201,8 +205,10 @@ static func summarize(track_id: String,track_name: String,seconds: float,score: 
         "laps":laps,"best_lap":best_lap,"stats":stats
     }
 
+## Supply a replay callback only when the just-finished run is available for playback.
 func show_race(track_id: String,track_name: String,seconds: float,score: int,
-        target: float,on_replay: Callable,on_garage: Callable,stats: Dictionary = {}) -> void:
+        target: float, on_retry: Callable, on_garage: Callable, stats: Dictionary = {},
+        on_watch_replay: Callable = Callable()) -> void:
     var length_m: float = float(stats.get("length_m",0.0))
     if length_m <= 0.0:
         length_m = maxf(target*14.0/3.0,100.0)  # legacy callers: time target
@@ -223,23 +229,23 @@ func show_race(track_id: String,track_name: String,seconds: float,score: int,
     data["stored"] = stored
     data["diagnostic"] = not record_allowed()
     data["multiplayer"] = NET_SESSION.race_active()
-    _show_board(on_replay,on_garage)
+    _show_board(on_retry, on_garage, on_watch_replay)
 
 ## Event runs use the race board and keep their existing session-only scoring.
-func show_event(track_name: String, seconds: float, score: int, on_replay: Callable,
-        on_menu: Callable, stats: Dictionary, event: Dictionary) -> void:
+func show_event(track_name: String, seconds: float, score: int, on_retry: Callable,
+        on_menu: Callable, stats: Dictionary, event: Dictionary, on_watch_replay: Callable = Callable()) -> void:
     data = summarize("",track_name,seconds,score,0,[],[],"",stats)
     data["event"] = event
-    _show_board(on_replay,on_menu)
+    _show_board(on_retry, on_menu, on_watch_replay)
 
-func _show_board(on_replay: Callable, on_menu: Callable) -> void:
-    replay = on_replay
+func _show_board(on_retry: Callable, on_menu: Callable, on_watch_replay: Callable) -> void:
+    retry = on_retry
+    watch_replay = on_watch_replay
     garage = on_menu
     STYLE.ensure_settings()
     mouse_filter = Control.MOUSE_FILTER_STOP
     set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     var s: Vector2 = get_viewport_rect().size
-    var sc: float = clampf(s.x/720.0,0.85,1.85)
     var lay0: Dictionary = layout(s)
     theme = THEME_V2.build(float(lay0["u"])*0.72,s.y > s.x)
     if not data.has("event"):
@@ -267,21 +273,23 @@ func _place_actions() -> void:
     var stats: Dictionary = data["stats"]
     var on_edit: Callable = stats.get("on_edit",Callable())
     var event_run := data.has("event")
-    var replay_label := "DRIVE AGAIN" if event_run else "RESTART"
+    var retry_label := "DRIVE AGAIN" if event_run else "RESTART"
     var scale: float = float(lay["u"])
     var rr: Rect2 = lay["restart"]
     if on_edit.is_valid():
         var gap: float = rr.size.x*0.035
         var w1: float = rr.size.x*0.56
-        _action(replay_label,Rect2(rr.position,Vector2(w1,rr.size.y)),replay,scale,true)
+        _action(retry_label,Rect2(rr.position,Vector2(w1,rr.size.y)),retry,scale,true)
         _action("EDIT ROAD" if event_run else "EDIT TRACK",
             Rect2(rr.position+Vector2(w1+gap,0.0),Vector2(rr.size.x-w1-gap,rr.size.y)),
             on_edit,scale,false,0.85 if event_run else 0.68)
     else:
-        _action(replay_label,rr,replay,scale,true)
+        _action(retry_label,rr,retry,scale,true)
     _action("MENU" if event_run else "GARAGE / MENU",Rect2(lay["menu"]),garage,scale,false)
+    if lay.has("watch_replay"):
+        _action("WATCH REPLAY", lay["watch_replay"], watch_replay, scale, false)
     if BACKDROP.plate() != null:
-        _place_banner_art(Rect2(lay["title"]))
+        _place_banner_art(lay["title"])
     canvas.queue_redraw()
 
 func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool,font_scale: float = 1.0) -> void:
@@ -292,9 +300,10 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
     button.size = rect.size
     button.add_theme_font_size_override("font_size",int(26.0*u*font_scale))
     button.focus_mode = Control.FOCUS_ALL
-    # owner polish: icon-led actions like the reference (RETRY / GARAGE); same captions, same callbacks
     var icon_name: String = "restart" if primary else ("edit" if label.begins_with("EDIT") else "garage")
-    button.icon = load("res://scripts/ui/ui_icons.gd").texture(icon_name,30.0*u,1.0)
+    if label == "WATCH REPLAY":
+        icon_name = "play"
+    button.icon = NitroUiIcons.texture(icon_name, 30.0 * u)
     button.expand_icon = true
     button.add_theme_constant_override("icon_max_width",roundi(34.0*u))
     button.add_theme_constant_override("h_separation",roundi(14.0*u))
@@ -305,46 +314,44 @@ func _action(label: String,rect: Rect2,callback: Callable,u: float,primary: bool
 
 # --------------------------------------------------------------- layout
 
-## Section rectangles (owner polish 2026-12-01, closer to references/pc-results.png and mobile-results-portrait.png):
-## "title" is now the cinematic banner (approved garage plate + the run's car rendered from its in-game model, track and
-## headline over it, three-star strip with its point tiers), "hero" the score card (DRIFT POINTS dominant, change vs the
-## personal best, TIME / RANK / BEST CHAIN). Portrait: one column, scaled down uniformly when the screen is short.
-## Landscape: banner + laps + chips left, score + top runs + actions right.
+## Fit the original board beneath a single heading spanning the whole composition.
 func layout(s: Vector2) -> Dictionary:
-    var portrait: bool = s.y >= s.x
-    var lay: Dictionary = {}
+    var portrait := s.y >= s.x
+    var safe: Vector4 = T.layout(get_viewport()).safe if is_inside_tree() else Vector4.ZERO
+    var usable := Rect2(Vector2(safe.x, safe.y), s - Vector2(safe.x + safe.z, safe.y + safe.w))
+    var has_replay := watch_replay.is_valid()
+    var header := ANNOUNCEMENT_HEIGHT + ANNOUNCEMENT_GAP
+    var height := header + (2182.0 if portrait else 1122.0)
+    if has_replay:
+        height += REPLAY_ROW_HEIGHT
+    var max_col := minf(s.x * 0.94, usable.size.x) if portrait else usable.size.x * 0.46
+    var k := minf(max_col / 1000.0, usable.size.y * 0.98 / height)
+    var col := 1000.0 * k
+    var gap := 0.0 if portrait else usable.size.x * 0.03
+    var width := col if portrait else 2.0 * col + gap
+    var top := usable.get_center().y - height * k * 0.5
+    var origin := Vector2(usable.get_center().x - width * 0.5, top + header * k)
+    var L := func(x: float, y: float, w: float, h: float) -> Rect2:
+        return Rect2(origin + Vector2(x, y) * k, Vector2(w, h) * k)
+    var lay: Dictionary
     if portrait:
-        # Designed on a 1000-unit wide column, 2160 units tall.
-        # v0.1.65: never under the status bar / cutout or the gesture bar (NWTokens safe area): the column is scaled
-        # to fit between the insets
-        var ins: Vector4 = (T.layout(get_viewport()).safe as Vector4) if is_inside_tree() else Vector4.ZERO
-        var k: float = minf(s.x*0.94/1000.0,maxf(s.y*0.5,s.y-ins.y-ins.w-16.0-s.y*0.02)/2160.0)
-        var x0: float = (s.x-1000.0*k)*0.5
-        var y0: float = maxf((s.y-2160.0*k)*0.5,maxf(s.y*0.02,ins.y+8.0))
-        # and the actions never under the gesture bar
-        y0 = minf(y0,maxf(s.y*0.02,s.y-ins.w-8.0-2160.0*k))
-        var R := func(x: float,y: float,w: float,h: float) -> Rect2:
-            return Rect2(x0+x*k,y0+y*k,w*k,h*k)
-        # the score card keeps its full 470-unit composition (number, delta, divider, three facts)
-        lay = {"title":R.call(0,0,1000,420),"hero":R.call(0,445,1000,470),
-            "chips":R.call(0,940,1000,130),"laps":R.call(0,1095,1000,340),
-            "top":R.call(0,1460,1000,470),"restart":R.call(0,1990,580,150),
-            "menu":R.call(610,1990,390,150),"u":k*1000.0/700.0,"k":k}
+        lay = {"title":L.call(0,0,1000,420),"hero":L.call(0,445,1000,470),
+            "chips":L.call(0,940,1000,130),"laps":L.call(0,1095,1000,340),
+            "top":L.call(0,1460,1000,470),"restart":L.call(0,1990,580,150),"menu":L.call(610,1990,390,150)}
     else:
-        var k2: float = minf(s.x*0.46/1000.0,s.y*0.93/1080.0)
-        var col: float = 1000.0*k2
-        var gap: float = s.x*0.03
-        var xl: float = (s.x-2.0*col-gap)*0.5
-        var xr: float = xl+col+gap
-        var yt: float = (s.y-1080.0*k2)*0.5
-        var L := func(x: float,y: float,w: float,h: float) -> Rect2:
-            return Rect2(xl+x*k2,yt+y*k2,w*k2,h*k2)
-        var Rr := func(x: float,y: float,w: float,h: float) -> Rect2:
-            return Rect2(xr+x*k2,yt+y*k2,w*k2,h*k2)
+        var right := origin + Vector2(col + gap, 0.0)
+        var R := func(x: float, y: float, w: float, h: float) -> Rect2:
+            return Rect2(right + Vector2(x, y) * k, Vector2(w, h) * k)
         lay = {"title":L.call(0,0,1000,470),"laps":L.call(0,500,1000,400),"chips":L.call(0,930,1000,150),
-            "hero":Rr.call(0,0,1000,470),"top":Rr.call(0,500,1000,400),
-            "restart":Rr.call(0,930,580,150),"menu":Rr.call(610,930,390,150),
-            "u":k2*1000.0/700.0,"k":k2}
+            "hero":R.call(0,0,1000,470),"top":R.call(0,500,1000,400),
+            "restart":R.call(0,930,580,150),"menu":R.call(610,930,390,150)}
+    lay["announcement"] = Rect2(usable.get_center().x - col * 0.5, top, col, ANNOUNCEMENT_HEIGHT * k)
+    lay["u"] = col / 700.0
+    lay["k"] = k
+    if has_replay:
+        var actions := Rect2(lay["restart"]).merge(lay["menu"])
+        lay["watch_replay"] = Rect2(Vector2(actions.position.x, actions.end.y + 18.0 * k),
+            Vector2(actions.size.x, (REPLAY_ROW_HEIGHT - 18.0) * k))
     return lay
 
 # ---------------------------------------------------------------- drawing
@@ -356,6 +363,7 @@ func _draw_board() -> void:
     var lay: Dictionary = layout(s)
     var k: float = float(lay["k"])
     var u: float = float(lay["u"])
+    _draw_announcement(lay["announcement"], k)
     _title(Rect2(lay["title"]),k)
     _hero(Rect2(lay["hero"]),k,u)
     _laps(Rect2(lay["laps"]),k,u)
@@ -375,14 +383,26 @@ func _draw_board() -> void:
         foot = "DIAGNOSTIC PHYSICS (REAL_POWER_TEST)  •  THIS RUN IS NOT SAVED"
     elif not bool(data.get("stored",true)):
         foot = "WARNING: THIS RUN COULD NOT BE SAVED ON THIS DEVICE"
-    var menu: Rect2 = lay["menu"]
-    STYLE.text(canvas,Vector2(Rect2(lay["restart"]).position.x,menu.end.y+34.0*k),foot,22.0*k,
-        STYLE.DIM if (bool(data.get("stored",true)) or diagnostic) else BAD,HORIZONTAL_ALIGNMENT_CENTER,
-        menu.end.x-Rect2(lay["restart"]).position.x,false)
+    var actions := Rect2(lay["restart"]).merge(lay.get("watch_replay", lay["menu"]))
+    STYLE.text(canvas, Vector2(actions.position.x, actions.end.y + 32.0 * k), foot, 22.0 * k,
+        STYLE.DIM if (bool(data.get("stored",true)) or diagnostic) else BAD,
+        HORIZONTAL_ALIGNMENT_CENTER, actions.size.x, false)
 
-## Cinematic banner: the approved empty garage plate, the run's car (in-game model render with its own contact shadow
-## and restrained reflection) standing on its floor, shades for legibility, then track / laps, the headline and the
-## three-star strip (current three-star rules and tiers; nothing invented).
+func _draw_announcement(area: Rect2, k: float) -> void:
+    var personal_best := not data.has("event") and not bool(data.get("multiplayer", false)) \
+        and bool(data["new_best"]) and not bool(data["first_run"])
+    var headline := "YOUR BEST SCORE" if personal_best else "RUN END"
+    if data.has("event"):
+        headline = str(data["event"].label).to_upper() + " RESULTS"
+    var font_size := STYLE.fit_size(headline, 66.0 * k, area.size.x - 116.0 * k)
+    var width := STYLE.text_width(headline, font_size) + 104.0 * k
+    var ribbon := Rect2(area.get_center().x - width * 0.5, area.position.y, width, area.size.y)
+    canvas.draw_style_box(THEME_V2.face(k * 1.4, "primary", "normal", T.LEAN_NAV, ribbon.size.y), ribbon)
+    var baseline := ribbon.get_center().y + STYLE.ascent(font_size) * 0.38
+    STYLE.text(canvas, Vector2(ribbon.position.x, baseline), headline, font_size,
+        STYLE.GOLD if personal_best else STYLE.WHITE, HORIZONTAL_ALIGNMENT_CENTER, ribbon.size.x)
+
+## The original garage banner composition with its track information and star strip.
 func _title(r: Rect2, k: float) -> void:
     var c: Control = canvas
     var event_run := data.has("event")
@@ -390,13 +410,12 @@ func _title(r: Rect2, k: float) -> void:
         # the plate and the car are TextureRects in a clipping holder under this canvas (_place_banner_art)
         c.draw_texture_rect(BACKDROP.fade(0.92,0.0,true),Rect2(r.position,Vector2(r.size.x*0.62,r.size.y)),false)
         c.draw_texture_rect(BACKDROP.fade(0.0,0.85,false),Rect2(r.position+Vector2(0,r.size.y*0.55),Vector2(r.size.x,r.size.y*0.45)),false)
-    var frame := _box(false,0.0)
+    var frame := THEME_V2.card_box(k * 1.4, false, 0.0)
     frame.draw_face = false
     c.draw_style_box(frame,r)
     var lap_count: int = int((data["stats"] as Dictionary).get("lap_limit",3))
     var subtitle := "%d LAPS" % lap_count if lap_count > 1 else "1 RUN"
     var x0: float = r.position.x+44.0*k
-    var wide: float = r.size.x*0.60
     # kicker: RESULTS / track
     c.draw_rect(Rect2(x0,r.position.y+40.0*k,8.0*k,30.0*k),T.ACTION)
     STYLE.text(c,Vector2(x0+22.0*k,r.position.y+66.0*k),"RESULTS",26.0*k,T.ACTION_HOT)
@@ -405,20 +424,6 @@ func _title(r: Rect2, k: float) -> void:
         HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9)
     STYLE.text(c,Vector2(x0,r.position.y+166.0*k),subtitle+("  •  LOCAL RECORDS" if not event_run and not bool(data.get("multiplayer",false)) else ""),
         24.0*k,STYLE.MUTED,HORIZONTAL_ALIGNMENT_LEFT,r.size.x*0.9,false)
-    var headline: String = "NEW BEST!" if bool(data["new_best"]) and not bool(data["first_run"]) else (
-        "FIRST RUN" if bool(data["first_run"]) else "FINISHED")
-    if event_run:
-        headline = str(data["event"].label).to_upper()+" RESULTS"
-    elif bool(data.get("multiplayer",false)):
-        headline = "FINISHED"
-    # headline on an angled orange plate (the reference "EVENT COMPLETE!" ribbon), Ice White on the approved gradient
-    var hs: float = STYLE.fit_size(headline,72.0*k,wide)
-    var hw: float = STYLE.text_width(headline,hs)+90.0*k
-    var plate_r := Rect2(x0-14.0*k,r.position.y+200.0*k,minf(hw,r.size.x-60.0*k),104.0*k)
-    var ribbon := _box(true,T.LEAN_NAV)
-    c.draw_style_box(ribbon,plate_r)
-    STYLE.text(c,Vector2(plate_r.position.x+44.0*k,plate_r.position.y+76.0*k),headline,hs,
-        STYLE.GOLD if headline == "NEW BEST!" else STYLE.WHITE)
     if event_run or bool(data.get("multiplayer",false)):
         return
     var stars: int = int(data["stars"])
@@ -468,15 +473,6 @@ func _place_banner_art(r: Rect2) -> void:
     var cr: Rect2 = BACKDROP.hero_rect(nw_data.car_box(car_id),ground,full.size.x*0.50,stage)
     car.position = cr.position
     car.size = cr.size
-
-## Angled face of the board (same recipes as the menu buttons / cards, drawn inside its rect).
-func _box(hot: bool, lean: float) -> StyleBox:
-    var k: float = float(layout(get_viewport_rect().size)["k"])
-    if hot and lean > 0.0:
-        var f: StyleBox = THEME_V2.face(k*1.4,"primary","normal",lean,104.0*k)
-        return f
-    var b: StyleBox = THEME_V2.card_box(k*1.4,hot,0.0)
-    return b
 
 func _hero(r: Rect2, k: float, u: float) -> void:
     var c: Control = canvas

@@ -171,6 +171,77 @@ class CameraFramesTests(unittest.TestCase):
                 qa.RuntimeChecks(Driver(), Path(directory), "pc").cycle_cameras()
 
 
+class BrakeObservationTests(unittest.TestCase):
+    class Driver:
+        def __init__(self, light):
+            self.light = light
+            self.keys = set()
+            self.pending = None
+
+        def key(self, name, down):
+            if down:
+                self.keys.add(name)
+            else:
+                self.keys.remove(name)
+
+        def image(self):
+            # One old frame remains on screen after a key state change.
+            current = frozenset(self.keys)
+            observed = self.pending if self.pending is not None else current
+            self.pending = current
+            red_left, red_right = self.light(observed)
+            image = Image.new("RGB", (2, 1))
+            image.putdata([(red_left, 0, 0), (red_right, 0, 0)])
+            return image
+
+    def check(self, light, failure=None):
+        driver = self.Driver(light)
+        with tempfile.TemporaryDirectory() as output, \
+                patch.object(qa, "rear_lens_signal", side_effect=lambda im: [im.getpixel((x, 0))[0] for x in range(2)]), \
+                patch.object(qa, "red_pixels", return_value=0):
+            runtime = qa.RuntimeChecks(driver, Path(output), "linux")
+            if failure:
+                with self.assertRaisesRegex(AssertionError, failure):
+                    runtime.check_brake_lenses(timeout=.2)
+            else:
+                runtime.check_brake_lenses(timeout=.4)
+        self.assertFalse(driver.keys)
+        return runtime.verdict
+
+    def test_waits_for_fresh_brake_and_release_frames_for_each_key_state(self):
+        def light(keys):
+            value = {frozenset(): 48, frozenset({"Space"}): 114,
+                     frozenset({"Space", "s"}): 125, frozenset({"s"}): 120}[keys]
+            return value, value
+
+        result = self.check(light)
+        self.assertEqual(result["rear_lens_red_excess"], [[48, 48], [114, 114], [125, 125], [120, 120]])
+        self.assertTrue(all(x["polls"] == 2 for x in result["rear_lens_observations"].values()))
+
+    def test_one_dark_cluster_fails_even_when_other_input_cases_work(self):
+        def light(keys):
+            if not keys:
+                return 48, 48
+            if keys == {"s"}:
+                return 96, 48
+            return 96, 96
+
+        self.check(light, "Both brake lamp clusters must stand out")
+
+    def test_permanently_stale_frames_fail(self):
+        self.check(lambda _keys: (48, 48), "Both brake lamp clusters must stand out")
+
+    def test_stuck_bright_after_release_cannot_qualify_another_input(self):
+        seen_press = False
+
+        def light(keys):
+            nonlocal seen_press
+            seen_press = seen_press or bool(keys)
+            return (96, 96) if seen_press else (48, 48)
+
+        self.check(light, "Both brake lamp clusters must clear")
+
+
 class PauseObservationTests(unittest.TestCase):
     def test_slow_modal_is_observed_after_one_toggle(self):
         with tempfile.TemporaryDirectory() as directory:

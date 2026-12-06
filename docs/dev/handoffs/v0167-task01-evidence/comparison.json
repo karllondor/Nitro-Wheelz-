@@ -1,0 +1,15 @@
+{
+  "shadow_iou": 0.9822894863951055,
+  "mask_before_px": 93163,
+  "mask_after_px": 91517,
+  "new_mask_px": 2,
+  "lost_mask_px": 1648,
+  "before_peak_rss_kib": 1158476,
+  "before_lower_vehicle_delta4_px": 0,
+  "before_lower_barriers_delta4_px": 1298,
+  "before_60s_mean_abs_channel_delta": 0.0,
+  "after_peak_rss_kib": 806596,
+  "after_lower_vehicle_delta4_px": 0,
+  "after_lower_barriers_delta4_px": 1289,
+  "after_60s_mean_abs_channel_delta": 11.553
+}
