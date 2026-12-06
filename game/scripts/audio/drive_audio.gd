@@ -26,6 +26,7 @@ class_name NitroDriveAudio
 ## (the hook below), so the unchanged race.gd also stops playing during
 ## LOADING TRACK. See docs/dev/handoffs/v0163-task04-audio.md.
 const SYNTH = preload("res://scripts/audio/engine_synth.gd")
+const ASTRA = preload("res://scripts/audio/astra_engine_synth.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
 const PERF = preload("res://scripts/audio/audio_perf.gd")
 
@@ -91,9 +92,31 @@ var _underruns_handled: int = 0
 var _clean_since_us: int = 0
 var _log_perf: bool = false
 
+## The experiment branch uses Astra in races and the garage. The comparison
+## flag also selects the voice measured by the Developer audio benchmark.
+static func create_synth() -> NitroEngineSynth:
+    if OS.get_cmdline_user_args().has("--baseline-engine"):
+        return SYNTH.new()
+    return ASTRA.new()
+
+static func benchmark_voice(profile: Dictionary, at_rpm: float, at_load: float) -> float:
+    var voice := create_synth()
+    voice.apply_profile(profile)
+    voice.rpm = at_rpm if at_rpm > 0.0 else voice.idle_rpm
+    voice.target_rpm = voice.rpm
+    voice.load = at_load
+    voice.squeal = 0.5 if at_load > 0.5 else 0.0
+    var frames_left := int(SYNTH.SAMPLE_RATE)
+    var started := Time.get_ticks_usec()
+    while frames_left > 0:
+        var count := mini(BLOCK_FRAMES, frames_left)
+        voice.render(count)
+        frames_left -= count
+    return (Time.get_ticks_usec() - started) / 1000.0
+
 func _ready() -> void:
     _created_us = Time.get_ticks_usec()
-    synth = SYNTH.new()
+    synth = create_synth()
     perf = PERF.new(SYNTH.SAMPLE_RATE)
     synth_player = AudioStreamPlayer.new()
     synth_player.name = "Synth engine"

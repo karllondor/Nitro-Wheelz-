@@ -6,7 +6,7 @@ const RESULTS = preload("res://scripts/ui/race_results.gd")
 const DNA = preload("res://scripts/world/track_dna.gd")
 const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
-const SYNTH = preload("res://scripts/audio/engine_synth.gd")
+const DRIVE_SOUND = preload("res://scripts/audio/drive_audio.gd")
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
 const TERRAIN_TRACK = preload("res://scripts/world/terrain/terrain_track.gd")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
@@ -1189,10 +1189,10 @@ func _developer_back(destination: String) -> void:
 ## CPU cost of the engine synth for each car profile on THIS device.
 func audio_benchmark() -> String:
     var lines: PackedStringArray = []
-    for v in ["red","blue"]:
-        var ms: float = SYNTH.benchmark(CARS.engine(v),1.0)
-        var ms_idle: float = SYNTH.benchmark(CARS.engine(v),1.0,0.0,0.0)
-        var ms_low: float = SYNTH.benchmark(CARS.engine(v),1.0,2500.0,0.6)
+    for v in ["red","blue","a86_kitsune","a86_kaiju"]:
+        var ms: float = DRIVE_SOUND.benchmark_voice(CARS.engine(v),4500.0,1.0)
+        var ms_idle: float = DRIVE_SOUND.benchmark_voice(CARS.engine(v),0.0,0.0)
+        var ms_low: float = DRIVE_SOUND.benchmark_voice(CARS.engine(v),2500.0,0.6)
         lines.append("%s: %.1f ms per second of audio (%.1f%% of one core); idle %.1f ms, 2500 rpm %.1f ms" % [
             str(CARS.engine(v).get("layout","?")),ms,ms/10.0,ms_idle,ms_low])
     return "\n".join(lines)
