@@ -77,6 +77,22 @@ TESTS: PASS / FAIL / NOT RUN
     (as in part 6), 0 FAIL: every Godot test, the creative tools, the LAN race rounds, Park LAN in all four roles
     and --damage. engine_audio in that run: V8 burble 0.58 (even 0.11). The 34 WARNING lines are ObjectDB leak
     notices at exit and one UI focus notice, not failures for the runner.
+  GitHub CI on d8884a1 (the PR merge ref with qa-channel 7bf780e): foundation, desktop and android PASS; godot
+    FAIL in replay/recording_test ("Independent live pose / wheel / RPM / lamp at 0.05"). Reproduced on a scratch
+    copy of the merge tree: at t = 0.05 s the recording interpolates 1,761 rpm, the live synth reads 1,823
+    (tolerance 2); pose and wheel are within tolerance. Cause: qa-channel's test (from #124) witnesses at
+    tick % 120 == 119. After this branch's 0.95 s engine start-up (parts 1-3) that is 0.05 s into the run clock,
+    mid rpm rise, between two 30 Hz samples. The part-3 synth (the one #125 joined) fails the same way, so parts
+    4-8 did not cause it. #125 (e7ee41f) already witnesses at whole run-clock seconds; with that test this branch
+    passes. Not changed here: the test lives on qa-channel and its adaptation belongs to #125's join.
+    Plain merge with qa-channel (scratch copy, the replay test swapped for #125's): 90 PASS, then
+    audio_lifecycle_test failed in its budget section (c) ("fill 848, over 4"). Repeated alone: on that merge 3 of 4
+    PASS (the fourth failed another section-(c) check), on this branch 3 of 3 PASS. Same drive_audio.gd and test as
+    on this branch: a race with the mixer thread during the measurement; #125 (8a71505) holds AudioServer.lock()
+    for those reads.
+    This branch joined into #125 (read-only merge-tree of d8884a1 with 8a71505: clean; scratch copy,
+    pre-imported): full tools/run_godot_checks.sh PASS, exit 0, 133 PASS lines, 0 FAIL, on v0.1.68 with #125's two
+    adapted tests.
   CPU (desktop, per 368-frame block, two runs each, v6 -> v8): idle / low revs x1.0-1.44, cranking x1.2-1.5,
     above 3,600 rpm x0.92-1.10; 1.9-3.5 ms of the 16.7 ms block. v6 alone varies +-15 % between runs.
 ANDROID / WEB / DESKTOP DEVICE PROOF:
@@ -103,6 +119,7 @@ NEXT SAFE ACTION FOR THE NEXT AGENT:
   2. Revert paths if needed: START_BREATH = 0, START_WHINE = 1 and the mesh / whirr factors 0.7 / 1.3 back to 1
      give the v5 starter; muffle_wobble = 0 gives fixed modes; the old low-voice defaults are given in the v8
      comments (low_pulse 0.3, low_attack_s 0.002, low_ring 1.5, lv_bass 1, lv_body 1, no LV_NOTE).
-  3. Do not merge #127 on top of this. Re-join #125 after this lands and rerun its tests.
+  3. Do not merge #127 on top of this. Re-join #125 after this lands and rerun its tests; its e7ee41f replay-test
+     adaptation is what the qa-channel merge needs (godot CI on #123 fails without it, see TESTS).
   4. No APK / version bump without the owner. Never add recordings to the game (A86_WORKSHOP_MASTER section 3).
 ```

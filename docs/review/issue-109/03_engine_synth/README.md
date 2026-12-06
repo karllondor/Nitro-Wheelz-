@@ -231,6 +231,19 @@ The profile is not a vehicle and no car uses it. It is meant to be reused, for e
 - Run here: see the handoff `docs/dev/handoffs/issue-109-20261206-claude-engine-synth-v8-starter-idle-f40.md`.
 - **Full `tools/run_godot_checks.sh`** (Godot 4.7.2, fresh profiles) on the final synth: **PASS**, exit 0, 123 PASS
   lines (as in part 6), 0 FAIL. In that run `engine_audio_test` measured V8 burble 0.58 (even banks 0.11; gate 0.45).
+- **GitHub CI on the merge with qa-channel (v0.1.68):** foundation, desktop and android PASS. godot FAIL in
+  `replay/recording_test` (from #124), at 0.05 s of the run clock: the recording interpolates 1,761 rpm, the live
+  synth reads 1,823 (tolerance 2).
+  - Cause: the test checks at `tick % 120 == 119`. After this branch's 0.95 s engine start-up (parts 1–3), that
+    point falls mid rpm rise, between two 30 Hz samples.
+  - The part-3 synth (the one #125 joined) fails the same way, so this is not caused by parts 4–8.
+  - #125 (e7ee41f) already checks at whole run-clock seconds; with that test this branch passes.
+  - The test is not changed here: its adaptation belongs to #125's join (see the handoff).
+  - On a plain merge `audio_lifecycle_test` also failed once. Its budget section (c) races the mixer thread while it
+    measures: repeated alone, 3 of 4 PASS there and 3 of 3 on this branch. #125 (8a71505) locks the mixer for those
+    reads.
+  - This branch joined into #125 (a clean merge, scratch copy): the full `run_godot_checks.sh` **PASS**, exit 0,
+    133 PASS lines, 0 FAIL.
 - **Golden digests:** above 3,600 rpm (every `PINNED_HIGH` case) and the 4,500 rpm cases are unchanged
   (bit-identical to v7). Three low-rpm digests are re-recorded, with the reason in the test.
 - **Fingerprint:** the Lada fingerprint is re-recorded, with the reason in the test.
