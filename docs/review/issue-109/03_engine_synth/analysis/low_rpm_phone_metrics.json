@@ -1,0 +1,589 @@
+{
+ "method": "phone = 2nd-order high-pass 300 Hz + low-pass 8 kHz (small phone speaker model); continuity = median over 100 ms windows of p10/p90 of the 2 ms-smoothed Hilbert envelope of that signal (0 = isolated clicks, 1 = steady); band shares from the full-band power spectrum; first second skipped",
+ "cars": {
+  "a86_kitsune": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -22.6,
+     "phone_rms_dbfs": -39.3,
+     "phone_continuity": 0.09,
+     "band_pct": {
+      "<150": 93.4,
+      "150-400": 6.3,
+      "400-1k": 0.2,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -18.6,
+     "phone_rms_dbfs": -30.6,
+     "phone_continuity": 0.31,
+     "band_pct": {
+      "<150": 69.5,
+      "150-400": 28.6,
+      "400-1k": 1.8,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -18.1,
+     "phone_rms_dbfs": -32.1,
+     "phone_continuity": 0.12,
+     "band_pct": {
+      "<150": 86.3,
+      "150-400": 12.9,
+      "400-1k": 0.6,
+      "1-2.5k": 0.2,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -13.8,
+     "phone_rms_dbfs": -24.4,
+     "phone_continuity": 0.3,
+     "band_pct": {
+      "<150": 54.5,
+      "150-400": 41.8,
+      "400-1k": 3.0,
+      "1-2.5k": 0.5,
+      ">2.5k": 0.2
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -15.9,
+     "phone_rms_dbfs": -29.2,
+     "phone_continuity": 0.19,
+     "band_pct": {
+      "<150": 85.8,
+      "150-400": 12.8,
+      "400-1k": 0.9,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -15.5,
+     "phone_rms_dbfs": -24.9,
+     "phone_continuity": 0.34,
+     "band_pct": {
+      "<150": 65.6,
+      "150-400": 23.9,
+      "400-1k": 8.6,
+      "1-2.5k": 1.2,
+      ">2.5k": 0.6
+     }
+    }
+   },
+   "04_steady_2500_load": {
+    "before": {
+     "full_rms_dbfs": -15.2,
+     "phone_rms_dbfs": -26.2,
+     "phone_continuity": 0.26,
+     "band_pct": {
+      "<150": 72.7,
+      "150-400": 24.7,
+      "400-1k": 1.7,
+      "1-2.5k": 0.6,
+      ">2.5k": 0.4
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -12.2,
+     "phone_rms_dbfs": -19.7,
+     "phone_continuity": 0.46,
+     "band_pct": {
+      "<150": 42.5,
+      "150-400": 53.6,
+      "400-1k": 3.0,
+      "1-2.5k": 0.6,
+      ">2.5k": 0.3
+     }
+    }
+   }
+  },
+  "a86_kaiju": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -17.3,
+     "phone_rms_dbfs": -37.4,
+     "phone_continuity": 0.16,
+     "band_pct": {
+      "<150": 96.4,
+      "150-400": 3.5,
+      "400-1k": 0.1,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -17.1,
+     "phone_rms_dbfs": -30.9,
+     "phone_continuity": 0.25,
+     "band_pct": {
+      "<150": 76.0,
+      "150-400": 22.9,
+      "400-1k": 1.1,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -12.5,
+     "phone_rms_dbfs": -30.1,
+     "phone_continuity": 0.14,
+     "band_pct": {
+      "<150": 90.2,
+      "150-400": 9.2,
+      "400-1k": 0.5,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -10.9,
+     "phone_rms_dbfs": -23.9,
+     "phone_continuity": 0.25,
+     "band_pct": {
+      "<150": 56.2,
+      "150-400": 41.9,
+      "400-1k": 1.7,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.1
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -13.4,
+     "phone_rms_dbfs": -26.9,
+     "phone_continuity": 0.22,
+     "band_pct": {
+      "<150": 81.5,
+      "150-400": 16.9,
+      "400-1k": 1.5,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -11.0,
+     "phone_rms_dbfs": -21.2,
+     "phone_continuity": 0.43,
+     "band_pct": {
+      "<150": 45.5,
+      "150-400": 51.5,
+      "400-1k": 2.7,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    }
+   },
+   "04_steady_2500_load": {
+    "before": {
+     "full_rms_dbfs": -14.3,
+     "phone_rms_dbfs": -24.9,
+     "phone_continuity": 0.32,
+     "band_pct": {
+      "<150": 34.3,
+      "150-400": 61.4,
+      "400-1k": 3.7,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.3
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -10.9,
+     "phone_rms_dbfs": -20.7,
+     "phone_continuity": 0.39,
+     "band_pct": {
+      "<150": 19.4,
+      "150-400": 76.4,
+      "400-1k": 3.6,
+      "1-2.5k": 0.4,
+      ">2.5k": 0.2
+     }
+    }
+   }
+  },
+  "white": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -23.9,
+     "phone_rms_dbfs": -41.4,
+     "phone_continuity": 0.06,
+     "band_pct": {
+      "<150": 93.7,
+      "150-400": 6.1,
+      "400-1k": 0.2,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -19.8,
+     "phone_rms_dbfs": -33.0,
+     "phone_continuity": 0.24,
+     "band_pct": {
+      "<150": 74.4,
+      "150-400": 24.2,
+      "400-1k": 1.3,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -18.7,
+     "phone_rms_dbfs": -33.4,
+     "phone_continuity": 0.09,
+     "band_pct": {
+      "<150": 87.0,
+      "150-400": 12.2,
+      "400-1k": 0.6,
+      "1-2.5k": 0.2,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -13.5,
+     "phone_rms_dbfs": -24.7,
+     "phone_continuity": 0.34,
+     "band_pct": {
+      "<150": 50.4,
+      "150-400": 46.8,
+      "400-1k": 2.1,
+      "1-2.5k": 0.5,
+      ">2.5k": 0.2
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -17.0,
+     "phone_rms_dbfs": -29.7,
+     "phone_continuity": 0.13,
+     "band_pct": {
+      "<150": 80.4,
+      "150-400": 18.1,
+      "400-1k": 1.0,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.2
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -15.3,
+     "phone_rms_dbfs": -25.5,
+     "phone_continuity": 0.39,
+     "band_pct": {
+      "<150": 64.8,
+      "150-400": 28.4,
+      "400-1k": 5.4,
+      "1-2.5k": 1.0,
+      ">2.5k": 0.5
+     }
+    }
+   },
+   "04_steady_2500_load": {
+    "before": {
+     "full_rms_dbfs": -14.9,
+     "phone_rms_dbfs": -29.0,
+     "phone_continuity": 0.19,
+     "band_pct": {
+      "<150": 85.5,
+      "150-400": 12.7,
+      "400-1k": 1.1,
+      "1-2.5k": 0.4,
+      ">2.5k": 0.3
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -13.2,
+     "phone_rms_dbfs": -24.4,
+     "phone_continuity": 0.26,
+     "band_pct": {
+      "<150": 76.2,
+      "150-400": 19.1,
+      "400-1k": 3.8,
+      "1-2.5k": 0.6,
+      ">2.5k": 0.3
+     }
+    }
+   }
+  },
+  "blue": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -18.8,
+     "phone_rms_dbfs": -38.1,
+     "phone_continuity": 0.16,
+     "band_pct": {
+      "<150": 92.8,
+      "150-400": 7.1,
+      "400-1k": 0.1,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -18.4,
+     "phone_rms_dbfs": -32.3,
+     "phone_continuity": 0.24,
+     "band_pct": {
+      "<150": 66.2,
+      "150-400": 32.6,
+      "400-1k": 1.1,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -13.9,
+     "phone_rms_dbfs": -30.6,
+     "phone_continuity": 0.15,
+     "band_pct": {
+      "<150": 88.9,
+      "150-400": 10.4,
+      "400-1k": 0.7,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -12.4,
+     "phone_rms_dbfs": -24.6,
+     "phone_continuity": 0.29,
+     "band_pct": {
+      "<150": 56.5,
+      "150-400": 41.0,
+      "400-1k": 2.1,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -11.7,
+     "phone_rms_dbfs": -26.2,
+     "phone_continuity": 0.24,
+     "band_pct": {
+      "<150": 87.9,
+      "150-400": 11.0,
+      "400-1k": 1.0,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -10.4,
+     "phone_rms_dbfs": -21.8,
+     "phone_continuity": 0.39,
+     "band_pct": {
+      "<150": 56.2,
+      "150-400": 41.2,
+      "400-1k": 2.3,
+      "1-2.5k": 0.2,
+      ">2.5k": 0.1
+     }
+    }
+   },
+   "04_steady_2500_load": {
+    "before": {
+     "full_rms_dbfs": -14.6,
+     "phone_rms_dbfs": -25.3,
+     "phone_continuity": 0.34,
+     "band_pct": {
+      "<150": 46.3,
+      "150-400": 49.6,
+      "400-1k": 3.6,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.2
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -12.0,
+     "phone_rms_dbfs": -21.1,
+     "phone_continuity": 0.44,
+     "band_pct": {
+      "<150": 23.6,
+      "150-400": 70.8,
+      "400-1k": 4.5,
+      "1-2.5k": 0.7,
+      ">2.5k": 0.3
+     }
+    }
+   }
+  },
+  "red": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -21.8,
+     "phone_rms_dbfs": -37.9,
+     "phone_continuity": 0.09,
+     "band_pct": {
+      "<150": 85.1,
+      "150-400": 14.5,
+      "400-1k": 0.4,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -18.7,
+     "phone_rms_dbfs": -29.3,
+     "phone_continuity": 0.28,
+     "band_pct": {
+      "<150": 47.0,
+      "150-400": 50.8,
+      "400-1k": 2.0,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -17.9,
+     "phone_rms_dbfs": -32.6,
+     "phone_continuity": 0.09,
+     "band_pct": {
+      "<150": 84.0,
+      "150-400": 15.1,
+      "400-1k": 0.7,
+      "1-2.5k": 0.2,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -13.6,
+     "phone_rms_dbfs": -24.2,
+     "phone_continuity": 0.38,
+     "band_pct": {
+      "<150": 51.1,
+      "150-400": 45.6,
+      "400-1k": 2.4,
+      "1-2.5k": 0.6,
+      ">2.5k": 0.2
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -15.8,
+     "phone_rms_dbfs": -28.9,
+     "phone_continuity": 0.17,
+     "band_pct": {
+      "<150": 79.3,
+      "150-400": 19.3,
+      "400-1k": 1.0,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -14.0,
+     "phone_rms_dbfs": -23.2,
+     "phone_continuity": 0.4,
+     "band_pct": {
+      "<150": 45.2,
+      "150-400": 48.5,
+      "400-1k": 4.7,
+      "1-2.5k": 1.1,
+      ">2.5k": 0.5
+     }
+    }
+   }
+  },
+  "e30": {
+   "01_idle": {
+    "before": {
+     "full_rms_dbfs": -20.5,
+     "phone_rms_dbfs": -38.4,
+     "phone_continuity": 0.17,
+     "band_pct": {
+      "<150": 95.5,
+      "150-400": 4.3,
+      "400-1k": 0.2,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -18.3,
+     "phone_rms_dbfs": -29.9,
+     "phone_continuity": 0.44,
+     "band_pct": {
+      "<150": 58.1,
+      "150-400": 38.5,
+      "400-1k": 3.3,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.0
+     }
+    }
+   },
+   "02_steady_1200_load": {
+    "before": {
+     "full_rms_dbfs": -14.8,
+     "phone_rms_dbfs": -33.0,
+     "phone_continuity": 0.16,
+     "band_pct": {
+      "<150": 96.0,
+      "150-400": 3.5,
+      "400-1k": 0.5,
+      "1-2.5k": 0.0,
+      ">2.5k": 0.0
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -12.9,
+     "phone_rms_dbfs": -25.9,
+     "phone_continuity": 0.43,
+     "band_pct": {
+      "<150": 83.0,
+      "150-400": 11.3,
+      "400-1k": 5.3,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    }
+   },
+   "03_steady_1800_load": {
+    "before": {
+     "full_rms_dbfs": -14.0,
+     "phone_rms_dbfs": -29.0,
+     "phone_continuity": 0.13,
+     "band_pct": {
+      "<150": 87.7,
+      "150-400": 11.2,
+      "400-1k": 1.0,
+      "1-2.5k": 0.1,
+      ">2.5k": 0.1
+     }
+    },
+    "after": {
+     "full_rms_dbfs": -12.4,
+     "phone_rms_dbfs": -21.5,
+     "phone_continuity": 0.37,
+     "band_pct": {
+      "<150": 53.7,
+      "150-400": 40.8,
+      "400-1k": 5.1,
+      "1-2.5k": 0.3,
+      ">2.5k": 0.1
+     }
+    }
+   }
+  }
+ }
+}

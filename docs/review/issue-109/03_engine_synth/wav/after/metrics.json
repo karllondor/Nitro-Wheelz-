@@ -1,0 +1,840 @@
+{
+  "cars": {
+    "a86_kaiju": {
+      "idle_rpm": 900.0,
+      "layout": "1UZ-FE TURBO V8",
+      "limit_rpm": 7400.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00269,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.4559,
+          "rms_dbfs": -17.04,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.02162,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7765,
+          "rms_dbfs": -11.02,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00347,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7592,
+          "rms_dbfs": -11.18,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00115,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8744,
+          "rms_dbfs": -10.87,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00674,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9666,
+          "rms_dbfs": -9.04,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00309,
+          "limiter_hits": 0,
+          "misfires": 21,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9657,
+          "rms_dbfs": -11.31,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00007,
+          "limiter_hits": 0,
+          "misfires": 86,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9716,
+          "rms_dbfs": -12.6,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00072,
+          "limiter_hits": 0,
+          "misfires": 43,
+          "mode": "control_path",
+          "peak": 0.9424,
+          "rms_dbfs": -9.91,
+          "seconds": 16.997,
+          "shifts": 3
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": 0.00061,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9629,
+          "rms_dbfs": -9.77,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00068,
+          "limiter_hits": 0,
+          "misfires": 48,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9408,
+          "rms_dbfs": -10.81,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00421,
+          "limiter_hits": 8,
+          "misfires": 33,
+          "mode": "control_path",
+          "peak": 0.9726,
+          "rms_dbfs": -9.92,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00241,
+          "limiter_hits": 0,
+          "misfires": 34,
+          "mode": "control_path",
+          "peak": 0.9397,
+          "rms_dbfs": -11.41,
+          "seconds": 13.003,
+          "shifts": 3
+        }
+      }
+    },
+    "a86_kitsune": {
+      "idle_rpm": 1000.0,
+      "layout": "3S-GE TURBO I4",
+      "limit_rpm": 8500.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00014,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.3491,
+          "rms_dbfs": -18.51,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00113,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.646,
+          "rms_dbfs": -14.1,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": 0.00095,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.6303,
+          "rms_dbfs": -15.31,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00304,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.6693,
+          "rms_dbfs": -12.51,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00905,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8411,
+          "rms_dbfs": -11.29,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.005,
+          "limiter_hits": 0,
+          "misfires": 25,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9105,
+          "rms_dbfs": -13.47,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00162,
+          "limiter_hits": 0,
+          "misfires": 80,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7884,
+          "rms_dbfs": -15.71,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00888,
+          "limiter_hits": 0,
+          "misfires": 63,
+          "mode": "control_path",
+          "peak": 0.856,
+          "rms_dbfs": -11.99,
+          "seconds": 16.997,
+          "shifts": 4
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": -0.00888,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8382,
+          "rms_dbfs": -10.67,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00617,
+          "limiter_hits": 0,
+          "misfires": 33,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8645,
+          "rms_dbfs": -13.36,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00762,
+          "limiter_hits": 8,
+          "misfires": 31,
+          "mode": "control_path",
+          "peak": 0.9675,
+          "rms_dbfs": -11.82,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00568,
+          "limiter_hits": 0,
+          "misfires": 46,
+          "mode": "control_path",
+          "peak": 0.875,
+          "rms_dbfs": -13.38,
+          "seconds": 13.003,
+          "shifts": 3
+        }
+      }
+    },
+    "blue": {
+      "idle_rpm": 760.0,
+      "layout": "V8 4.0 ITB",
+      "limit_rpm": 7000.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00204,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.4026,
+          "rms_dbfs": -18.27,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.0134,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.6609,
+          "rms_dbfs": -12.54,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00745,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.751,
+          "rms_dbfs": -10.8,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00243,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7529,
+          "rms_dbfs": -12.03,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00809,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.959,
+          "rms_dbfs": -9.22,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00354,
+          "limiter_hits": 0,
+          "misfires": 21,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9082,
+          "rms_dbfs": -11.47,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00059,
+          "limiter_hits": 0,
+          "misfires": 60,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9645,
+          "rms_dbfs": -12.39,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00057,
+          "limiter_hits": 0,
+          "misfires": 22,
+          "mode": "control_path",
+          "peak": 0.933,
+          "rms_dbfs": -10.38,
+          "seconds": 16.997,
+          "shifts": 4
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": 0.00077,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9475,
+          "rms_dbfs": -9.61,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00185,
+          "limiter_hits": 0,
+          "misfires": 32,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9584,
+          "rms_dbfs": -10.86,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00489,
+          "limiter_hits": 8,
+          "misfires": 25,
+          "mode": "control_path",
+          "peak": 0.9691,
+          "rms_dbfs": -10.08,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00197,
+          "limiter_hits": 0,
+          "misfires": 11,
+          "mode": "control_path",
+          "peak": 0.9321,
+          "rms_dbfs": -11.88,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    },
+    "e30": {
+      "idle_rpm": 850.0,
+      "layout": "I6 M52B28 2.8 NA",
+      "limit_rpm": 6500.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": 0.00032,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.2846,
+          "rms_dbfs": -18.23,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": 0.00005,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.5309,
+          "rms_dbfs": -13.0,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00614,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8902,
+          "rms_dbfs": -12.25,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00253,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8418,
+          "rms_dbfs": -14.2,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00634,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.9399,
+          "rms_dbfs": -10.56,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00249,
+          "limiter_hits": 0,
+          "misfires": 4,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.907,
+          "rms_dbfs": -13.15,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00056,
+          "limiter_hits": 0,
+          "misfires": 28,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8344,
+          "rms_dbfs": -14.56,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00205,
+          "limiter_hits": 0,
+          "misfires": 9,
+          "mode": "control_path",
+          "peak": 0.8754,
+          "rms_dbfs": -12.51,
+          "seconds": 16.997,
+          "shifts": 4
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": 0.00245,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7974,
+          "rms_dbfs": -13.19,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00162,
+          "limiter_hits": 0,
+          "misfires": 8,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8726,
+          "rms_dbfs": -12.83,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00249,
+          "limiter_hits": 8,
+          "misfires": 7,
+          "mode": "control_path",
+          "peak": 0.9064,
+          "rms_dbfs": -12.59,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00255,
+          "limiter_hits": 0,
+          "misfires": 2,
+          "mode": "control_path",
+          "peak": 0.8958,
+          "rms_dbfs": -13.29,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    },
+    "red": {
+      "idle_rpm": 1150.0,
+      "layout": "13B ROTARY ITB",
+      "limit_rpm": 9200.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00087,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.3746,
+          "rms_dbfs": -18.57,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00354,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.6111,
+          "rms_dbfs": -13.91,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00246,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.5706,
+          "rms_dbfs": -14.16,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.0027,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.7356,
+          "rms_dbfs": -12.14,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.01203,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8849,
+          "rms_dbfs": -10.97,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00558,
+          "limiter_hits": 0,
+          "misfires": 41,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8962,
+          "rms_dbfs": -13.14,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00496,
+          "limiter_hits": 0,
+          "misfires": 107,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.899,
+          "rms_dbfs": -14.7,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.01166,
+          "limiter_hits": 0,
+          "misfires": 88,
+          "mode": "control_path",
+          "peak": 0.8672,
+          "rms_dbfs": -11.77,
+          "seconds": 16.997,
+          "shifts": 4
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": -0.00541,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8576,
+          "rms_dbfs": -10.67,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.01003,
+          "limiter_hits": 0,
+          "misfires": 47,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8797,
+          "rms_dbfs": -12.73,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.0078,
+          "limiter_hits": 7,
+          "misfires": 55,
+          "mode": "control_path",
+          "peak": 0.9618,
+          "rms_dbfs": -11.88,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00777,
+          "limiter_hits": 0,
+          "misfires": 60,
+          "mode": "control_path",
+          "peak": 0.8647,
+          "rms_dbfs": -13.26,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    },
+    "white": {
+      "idle_rpm": 820.0,
+      "layout": "N20 I4 TURBO",
+      "limit_rpm": 6900.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.0008,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.2902,
+          "rms_dbfs": -19.69,
+          "seconds": 5.991,
+          "shifts": 0
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00486,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.615,
+          "rms_dbfs": -13.9,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00137,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.5269,
+          "rms_dbfs": -15.29,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00442,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.6916,
+          "rms_dbfs": -13.45,
+          "seconds": 4.992,
+          "shifts": 0
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.01115,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8545,
+          "rms_dbfs": -11.85,
+          "seconds": 11.006,
+          "shifts": 0
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00559,
+          "limiter_hits": 0,
+          "misfires": 21,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8456,
+          "rms_dbfs": -14.05,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.003,
+          "limiter_hits": 0,
+          "misfires": 88,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.84,
+          "rms_dbfs": -15.76,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00772,
+          "limiter_hits": 0,
+          "misfires": 48,
+          "mode": "control_path",
+          "peak": 0.8566,
+          "rms_dbfs": -13.06,
+          "seconds": 16.997,
+          "shifts": 4
+        },
+        "09_dsp_high_rpm_pinned": {
+          "clipped_samples": 0,
+          "dc": -0.00912,
+          "limiter_hits": 0,
+          "misfires": 0,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8695,
+          "rms_dbfs": -11.87,
+          "seconds": 5.016,
+          "shifts": 0
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00757,
+          "limiter_hits": 0,
+          "misfires": 29,
+          "mode": "dsp_rpm_pinned",
+          "peak": 0.8231,
+          "rms_dbfs": -13.55,
+          "seconds": 6.989,
+          "shifts": 0
+        },
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.008,
+          "limiter_hits": 8,
+          "misfires": 31,
+          "mode": "control_path",
+          "peak": 0.9178,
+          "rms_dbfs": -13.01,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00547,
+          "limiter_hits": 0,
+          "misfires": 20,
+          "mode": "control_path",
+          "peak": 0.8373,
+          "rms_dbfs": -14.4,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    }
+  },
+  "sample_rate": 22050,
+  "synth": "res://scripts/audio/engine_synth.gd"
+}

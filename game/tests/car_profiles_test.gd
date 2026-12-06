@@ -25,7 +25,24 @@ const GOLDEN: Array = [
 # every car); was [18.488243210,250355.707250950,132487] from v0.1.19 to
 # v0.1.20. It still proves that the Lada JSON profile and the synth defaults
 # give the identical sound, and that nothing else changes it.
-const AUDIO_GOLDEN: Array = [15.5482024286764,304260.430897637,132487]
+# Issue #109 Synth 2.0: the low-rpm voicing changes this drive-from-standstill fingerprint on purpose
+# (was [15.5482024286764,304260.430897637,132487]; high revs are locked bit-exact in audio_synth_golden_test).
+# The check still proves the synth defaults == lada_baseline.json's engine block.
+# Synth 2.0 low voice v3 (owner feedback: idle / low revs / start; tuned against real idle recordings) changes it
+# again on purpose: was [-82.6319278030209,332496.145669015,132487].
+# Synth 2.0 low voice v4 (owner: start-up most synthetic, idle / low revs lack bass and engine mechanics) changes it
+# again on purpose: was [286.138839268285,328463.204687678,132487].
+# Synth 2.0 v6 (owner: the samples are too noisy; the start sounds like an Atari): low-rev flow noise stops at 650 Hz,
+# softer metallic tick mode, starter whine on a broadband whirr. Changes it on purpose: was
+# [1659.57558710842,352997.565134388,132487].
+# Synth 2.0 v7 (owner: still "an 8-bit game engine", the start unacceptable, the same principles for the revs): speed
+# and level glide within each block, a breathing turbo whistle, valve-tick clusters, starter v5. High revs change too
+# now (see audio_synth_golden_test PINNED_HIGH). Changes it on purpose: was [1659.74573420318,352776.809078417,132487].
+# Synth 2.0 v8 (owner: the idle still has an artificial tone, the start is not acceptable): a rounder low-voice pulse
+# with more pipe body and tail ring, drifting muffler / tail-pipe modes, starter v6 (cranking breath through the
+# exhaust, quieter whine). Above 3600 rpm nothing changes (PINNED_HIGH). Changes it on purpose: was
+# [1607.13213167488,351120.77056795,132487].
+const AUDIO_GOLDEN: Array = [880.847173078593,343978.053183784,132487]
 
 func _initialize() -> void:
     call_deferred("_run")

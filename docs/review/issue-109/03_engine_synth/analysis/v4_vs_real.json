@@ -1,0 +1,720 @@
+{
+ "method": {
+  "renders": "engine_wav_demo.gd (the game's own engine_synth.gd, headless, scripted rpm / load traces), 22 050 Hz. v3 = commit 583dfbc; v4 = this commit. Above 3,600 rpm both are v0.1.66 bit for bit (PINNED_HIGH golden cases).",
+  "idle": "01_idle, 1-6 s. phone = 2nd-order high-pass 300 Hz + low-pass 8 kHz (small phone speaker model); phone_cont = median over 100 ms windows of p10/p90 of the 2 ms-smoothed Hilbert envelope; bands = shares of the Welch power spectrum; r_cycle = autocorrelation peak near one engine cycle (25 Hz-2 kHz band, 8 kHz); cyc_harm = share of 25 Hz-1 kHz energy on engine-cycle harmonics; hi_kurt = kurtosis of the 2.5-6 kHz band (distinct ticks -> high).",
+  "firing_locked": "Share of each band's envelope modulation (2-200 Hz) that sits at the firing rate (+-5 %, 1st and 2nd harmonic): high = the band clicks with every firing.",
+  "crank": "13_startup_tap cranking window 0.58-1.08 s, running window 1.6-2.6 s (the owner's reference: 0.4-2.05 s and 2.3-3.3 s). centroid of the Welch spectrum; low = share below 250 Hz; whine prominence = strongest 1-4.5 kHz peak over the local spectral floor; pitch swing = std of the whine frequency track (30 ms frames) / its mean; am = p90-p10 of the 30 ms level; gap = running RMS minus cranking RMS.",
+  "idle_peak_game_path": "Peak of the stationary idle through drive_audio.gd (the audio_regression_test path, 3 s after 0.5 s settling); that test's limit is 0.5.",
+  "listening": "None. Claude cannot hear; every statement is a measurement. A YAMNet classifier run was refused by the environment's safety check and was not worked around."
+ },
+ "owner_reference": {
+  "what": "The owner's MP3 of a real carburetted V8 start (Plymouth Barracuda; Pixabay, uploaded by karlosdearma, id 243224), supplied with the feedback. Decoded and analysed locally as a measuring stick only: not committed, not shipped, nothing derived from it plays in the game.",
+  "starter": {
+   "partials_khz": [
+    1.12,
+    1.19,
+    1.44,
+    1.58,
+    1.95,
+    2.41,
+    2.81,
+    3.16,
+    4.34
+   ],
+   "strongest_khz": 2.41,
+   "strongest_over_floor_db": 26,
+   "hum_hz": [
+    43,
+    45
+   ],
+   "pitch_swing": "+-8 % per compression stroke, ~9.6 Hz at ~145 rpm; rise over ~30 % of the stroke cycle, fall over ~70 %",
+   "level_dip_at_slowest_db": [
+    8,
+    10
+   ],
+   "low_end_under_whine_db": 15,
+   "catch": "whine gone within ~40 ms, bass +15-20 dB at once"
+  },
+  "crank_metrics": {
+   "rms": -20.4,
+   "run_rms": -8.8,
+   "centroid": 2015,
+   "low_lt250_pct": 11.3,
+   "whine_prominence_db": 16.7,
+   "pitch_swing_pct": 6.0,
+   "am_p10_p90_db": 9.5
+  },
+  "idle": "a smeared, dominant 75-90 Hz band; 91 % of the energy below 150 Hz; slow 2-20 Hz envelope movement; a few loud, sparse mechanical ticks"
+ },
+ "real_idle_ranges": {
+  "_source": "Wikimedia Commons idles of part 3 (analysis/v3_idle_vs_real.json) and the owner's reference, same scripts",
+  "below_150hz_pct_v8": [
+   91,
+   96
+  ],
+  "firing_locked": {
+   "150-400": [
+    0.04,
+    0.22
+   ],
+   "400-1000": [
+    0.0,
+    0.12
+   ],
+   "1000-2500": [
+    0.01,
+    0.08
+   ],
+   "2500-6000": [
+    0.0,
+    0.07
+   ]
+  },
+  "r_cycle": [
+   0.06,
+   0.66
+  ],
+  "hi_kurt": [
+   8,
+   73
+  ]
+ },
+ "cars": {
+  "blue": {
+   "name": "RYU-32 V8 (ryu32_v8)",
+   "idle": {
+    "v3": {
+     "rms": -19.1,
+     "phone_rms": -24.1,
+     "phone_cont": 0.37,
+     "centroid": 327,
+     "bands": {
+      "<60": 7.7,
+      "60-150": 40.0,
+      "150-400": 24.1,
+      "400-1k": 22.2,
+      "1-2.5k": 5.3,
+      ">2.5k": 0.8
+     },
+     "r_fire": 0.26,
+     "r_cycle": 0.71,
+     "cyc_harm": 0.58,
+     "hi_kurt": 4.5,
+     "fire_vs_slow_mod": 17.8
+    },
+    "v4": {
+     "rms": -19.2,
+     "phone_rms": -28.2,
+     "phone_cont": 0.58,
+     "centroid": 275,
+     "bands": {
+      "<60": 62.1,
+      "60-150": 19.0,
+      "150-400": 7.5,
+      "400-1k": 4.9,
+      "1-2.5k": 4.1,
+      ">2.5k": 2.4
+     },
+     "r_fire": 0.69,
+     "r_cycle": 0.83,
+     "cyc_harm": 0.57,
+     "hi_kurt": 6.1,
+     "fire_vs_slow_mod": 0.72
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.25,
+     "150-400": 0.56,
+     "400-1000": 0.43,
+     "1000-2500": 0.74,
+     "2500-6000": 0.54
+    },
+    "v4": {
+     "60-150": 0.35,
+     "150-400": 0.33,
+     "400-1000": 0.11,
+     "1000-2500": 0.09,
+     "2500-6000": 0.13
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -34.3,
+     "run_rms": -19.2,
+     "centroid": 1120,
+     "low_lt250_pct": 46.6,
+     "whine_prominence_db": 10.4,
+     "pitch_swing_pct": 3.0,
+     "am_p10_p90_db": 8.0
+    },
+    "v4": {
+     "rms": -26.9,
+     "run_rms": -19.1,
+     "centroid": 1829,
+     "low_lt250_pct": 15.1,
+     "whine_prominence_db": 18.5,
+     "pitch_swing_pct": 5.3,
+     "am_p10_p90_db": 8.9
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.401,
+    "v4": 0.437
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": 0.2,
+    "02_steady_1200_load": -0.2,
+    "03_steady_1800_load": -0.3,
+    "04_steady_2500_load": -0.6,
+    "05_sweep_gradual": -0.2,
+    "06_sweep_fast": -0.0,
+    "07_throttle_off": -0.1,
+    "08_gear_changes": -0.1,
+    "12_lift_off_control_path": -0.1,
+    "13_startup_tap": -0.1,
+    "14_startup_held": -0.2
+   },
+   "max_peak_v4": 0.973
+  },
+  "a86_kaiju": {
+   "name": "KAIJU V8 (a86_kaiju)",
+   "idle": {
+    "v3": {
+     "rms": -17.3,
+     "phone_rms": -23.1,
+     "phone_cont": 0.42,
+     "centroid": 290,
+     "bands": {
+      "<60": 7.7,
+      "60-150": 52.9,
+      "150-400": 16.9,
+      "400-1k": 17.1,
+      "1-2.5k": 5.1,
+      ">2.5k": 0.4
+     },
+     "r_fire": 0.37,
+     "r_cycle": 0.78,
+     "cyc_harm": 0.56,
+     "hi_kurt": 5.0,
+     "fire_vs_slow_mod": 36.95
+    },
+    "v4": {
+     "rms": -17.8,
+     "phone_rms": -29.2,
+     "phone_cont": 0.57,
+     "centroid": 193,
+     "bands": {
+      "<60": 45.3,
+      "60-150": 44.6,
+      "150-400": 3.9,
+      "400-1k": 2.6,
+      "1-2.5k": 2.2,
+      ">2.5k": 1.4
+     },
+     "r_fire": 0.77,
+     "r_cycle": 0.87,
+     "cyc_harm": 0.52,
+     "hi_kurt": 9.4,
+     "fire_vs_slow_mod": 3.17
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.42,
+     "150-400": 0.55,
+     "400-1000": 0.39,
+     "1000-2500": 0.86,
+     "2500-6000": 0.62
+    },
+    "v4": {
+     "60-150": 0.64,
+     "150-400": 0.35,
+     "400-1000": 0.13,
+     "1000-2500": 0.17,
+     "2500-6000": 0.16
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -34.2,
+     "run_rms": -17.4,
+     "centroid": 1075,
+     "low_lt250_pct": 52.5,
+     "whine_prominence_db": 10.8,
+     "pitch_swing_pct": 2.7,
+     "am_p10_p90_db": 8.7
+    },
+    "v4": {
+     "rms": -27.5,
+     "run_rms": -17.6,
+     "centroid": 1881,
+     "low_lt250_pct": 13.4,
+     "whine_prominence_db": 18.2,
+     "pitch_swing_pct": 5.5,
+     "am_p10_p90_db": 9.0
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.433,
+    "v4": 0.435
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": -0.4,
+    "02_steady_1200_load": -0.9,
+    "03_steady_1800_load": -1.1,
+    "04_steady_2500_load": -1.7,
+    "05_sweep_gradual": -0.5,
+    "06_sweep_fast": -0.3,
+    "07_throttle_off": -0.4,
+    "08_gear_changes": -0.3,
+    "12_lift_off_control_path": -0.4,
+    "13_startup_tap": -1.0,
+    "14_startup_held": -0.6
+   },
+   "max_peak_v4": 0.973
+  },
+  "a86_kitsune": {
+   "name": "KITSUNE I4 (a86_kitsune)",
+   "idle": {
+    "v3": {
+     "rms": -22.0,
+     "phone_rms": -30.1,
+     "phone_cont": 0.23,
+     "centroid": 226,
+     "bands": {
+      "<60": 1.5,
+      "60-150": 63.0,
+      "150-400": 27.1,
+      "400-1k": 6.0,
+      "1-2.5k": 1.6,
+      ">2.5k": 0.7
+     },
+     "r_fire": 0.79,
+     "r_cycle": 0.75,
+     "cyc_harm": 0.18,
+     "hi_kurt": 7.7,
+     "fire_vs_slow_mod": 15.46
+    },
+    "v4": {
+     "rms": -21.7,
+     "phone_rms": -30.3,
+     "phone_cont": 0.57,
+     "centroid": 311,
+     "bands": {
+      "<60": 34.9,
+      "60-150": 44.3,
+      "150-400": 9.3,
+      "400-1k": 4.2,
+      "1-2.5k": 4.4,
+      ">2.5k": 2.9
+     },
+     "r_fire": 0.82,
+     "r_cycle": 0.72,
+     "cyc_harm": 0.36,
+     "hi_kurt": 7.7,
+     "fire_vs_slow_mod": 0.73
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.81,
+     "150-400": 0.71,
+     "400-1000": 0.69,
+     "1000-2500": 0.49,
+     "2500-6000": 0.32
+    },
+    "v4": {
+     "60-150": 0.89,
+     "150-400": 0.53,
+     "400-1000": 0.05,
+     "1000-2500": 0.06,
+     "2500-6000": 0.12
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -36.6,
+     "run_rms": -21.8,
+     "centroid": 1369,
+     "low_lt250_pct": 45.6,
+     "whine_prominence_db": 13.1,
+     "pitch_swing_pct": 2.0,
+     "am_p10_p90_db": 7.7
+    },
+    "v4": {
+     "rms": -32.6,
+     "run_rms": -22.2,
+     "centroid": 1964,
+     "low_lt250_pct": 8.1,
+     "whine_prominence_db": 14.8,
+     "pitch_swing_pct": 7.7,
+     "am_p10_p90_db": 8.8
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.324,
+    "v4": 0.397
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": 1.3,
+    "02_steady_1200_load": 0.0,
+    "03_steady_1800_load": 1.9,
+    "04_steady_2500_load": 0.7,
+    "05_sweep_gradual": 0.0,
+    "06_sweep_fast": 0.0,
+    "07_throttle_off": 0.3,
+    "08_gear_changes": 0.0,
+    "12_lift_off_control_path": 0.2,
+    "13_startup_tap": 1.1,
+    "14_startup_held": 0.1
+   },
+   "max_peak_v4": 0.891
+  },
+  "white": {
+   "name": "N20 I4 (lada_n20)",
+   "idle": {
+    "v3": {
+     "rms": -23.9,
+     "phone_rms": -31.3,
+     "phone_cont": 0.23,
+     "centroid": 256,
+     "bands": {
+      "<60": 4.0,
+      "60-150": 56.2,
+      "150-400": 27.8,
+      "400-1k": 8.8,
+      "1-2.5k": 2.3,
+      ">2.5k": 0.9
+     },
+     "r_fire": 0.62,
+     "r_cycle": 0.61,
+     "cyc_harm": 0.35,
+     "hi_kurt": 5.9,
+     "fire_vs_slow_mod": 10.62
+    },
+    "v4": {
+     "rms": -22.3,
+     "phone_rms": -30.4,
+     "phone_cont": 0.58,
+     "centroid": 331,
+     "bands": {
+      "<60": 50.0,
+      "60-150": 28.5,
+      "150-400": 7.7,
+      "400-1k": 5.2,
+      "1-2.5k": 5.6,
+      ">2.5k": 3.0
+     },
+     "r_fire": 0.69,
+     "r_cycle": 0.67,
+     "cyc_harm": 0.43,
+     "hi_kurt": 5.5,
+     "fire_vs_slow_mod": 0.66
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.83,
+     "150-400": 0.67,
+     "400-1000": 0.56,
+     "1000-2500": 0.48,
+     "2500-6000": 0.28
+    },
+    "v4": {
+     "60-150": 0.85,
+     "150-400": 0.46,
+     "400-1000": 0.03,
+     "1000-2500": 0.04,
+     "2500-6000": 0.11
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -37.2,
+     "run_rms": -23.9,
+     "centroid": 1423,
+     "low_lt250_pct": 43.6,
+     "whine_prominence_db": 13.6,
+     "pitch_swing_pct": 2.2,
+     "am_p10_p90_db": 7.4
+    },
+    "v4": {
+     "rms": -32.9,
+     "run_rms": -22.3,
+     "centroid": 1955,
+     "low_lt250_pct": 6.9,
+     "whine_prominence_db": 14.9,
+     "pitch_swing_pct": 7.6,
+     "am_p10_p90_db": 8.6
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.3,
+    "v4": 0.417
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": 2.7,
+    "02_steady_1200_load": 1.4,
+    "03_steady_1800_load": 3.5,
+    "04_steady_2500_load": 0.7,
+    "05_sweep_gradual": 0.2,
+    "06_sweep_fast": 0.4,
+    "07_throttle_off": 0.5,
+    "08_gear_changes": 0.1,
+    "12_lift_off_control_path": 0.7,
+    "13_startup_tap": 2.0,
+    "14_startup_held": 0.2
+   },
+   "max_peak_v4": 0.946
+  },
+  "red": {
+   "name": "13B rotary (lada_13b)",
+   "idle": {
+    "v3": {
+     "rms": -22.0,
+     "phone_rms": -28.2,
+     "phone_cont": 0.24,
+     "centroid": 282,
+     "bands": {
+      "<60": 1.5,
+      "60-150": 36.6,
+      "150-400": 46.1,
+      "400-1k": 12.9,
+      "1-2.5k": 2.4,
+      ">2.5k": 0.5
+     },
+     "r_fire": 0.54,
+     "r_cycle": 0.5,
+     "cyc_harm": 0.12,
+     "hi_kurt": 3.7,
+     "fire_vs_slow_mod": 6.62
+    },
+    "v4": {
+     "rms": -20.8,
+     "phone_rms": -29.5,
+     "phone_cont": 0.57,
+     "centroid": 271,
+     "bands": {
+      "<60": 31.6,
+      "60-150": 44.9,
+      "150-400": 12.3,
+      "400-1k": 4.7,
+      "1-2.5k": 4.6,
+      ">2.5k": 2.0
+     },
+     "r_fire": 0.74,
+     "r_cycle": 0.67,
+     "cyc_harm": 0.54,
+     "hi_kurt": 2.9,
+     "fire_vs_slow_mod": 0.39
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.64,
+     "150-400": 0.74,
+     "400-1000": 0.51,
+     "1000-2500": 0.52,
+     "2500-6000": 0.41
+    },
+    "v4": {
+     "60-150": 0.47,
+     "150-400": 0.62,
+     "400-1000": 0.06,
+     "1000-2500": 0.04,
+     "2500-6000": 0.1
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -36.7,
+     "run_rms": -22.0,
+     "centroid": 1462,
+     "low_lt250_pct": 41.5,
+     "whine_prominence_db": 12.2,
+     "pitch_swing_pct": 2.5,
+     "am_p10_p90_db": 7.6
+    },
+    "v4": {
+     "rms": -32.4,
+     "run_rms": -21.2,
+     "centroid": 1936,
+     "low_lt250_pct": 6.6,
+     "whine_prominence_db": 14.9,
+     "pitch_swing_pct": 7.5,
+     "am_p10_p90_db": 8.6
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.367,
+    "v4": 0.454
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": 2.0,
+    "02_steady_1200_load": 1.3,
+    "03_steady_1800_load": 1.8,
+    "04_steady_2500_load": 0.7,
+    "05_sweep_gradual": 0.0,
+    "06_sweep_fast": 0.2,
+    "07_throttle_off": 0.3,
+    "08_gear_changes": 0.1,
+    "12_lift_off_control_path": 0.3,
+    "13_startup_tap": 1.3,
+    "14_startup_held": 0.1
+   },
+   "max_peak_v4": 0.88
+  },
+  "e30": {
+   "name": "E30 I6 (e30_blessed)",
+   "idle": {
+    "v3": {
+     "rms": -20.9,
+     "phone_rms": -28.6,
+     "phone_cont": 0.33,
+     "centroid": 236,
+     "bands": {
+      "<60": 2.0,
+      "60-150": 67.1,
+      "150-400": 17.9,
+      "400-1k": 9.9,
+      "1-2.5k": 2.5,
+      ">2.5k": 0.6
+     },
+     "r_fire": 0.79,
+     "r_cycle": 0.79,
+     "cyc_harm": 0.49,
+     "hi_kurt": 8.0,
+     "fire_vs_slow_mod": 31.87
+    },
+    "v4": {
+     "rms": -20.4,
+     "phone_rms": -30.9,
+     "phone_cont": 0.56,
+     "centroid": 236,
+     "bands": {
+      "<60": 38.0,
+      "60-150": 47.7,
+      "150-400": 7.0,
+      "400-1k": 2.7,
+      "1-2.5k": 2.7,
+      ">2.5k": 2.0
+     },
+     "r_fire": 0.87,
+     "r_cycle": 0.87,
+     "cyc_harm": 0.52,
+     "hi_kurt": 16.1,
+     "fire_vs_slow_mod": 1.23
+    }
+   },
+   "firing_locked": {
+    "v3": {
+     "60-150": 0.84,
+     "150-400": 0.8,
+     "400-1000": 0.62,
+     "1000-2500": 0.64,
+     "2500-6000": 0.45
+    },
+    "v4": {
+     "60-150": 0.81,
+     "150-400": 0.71,
+     "400-1000": 0.1,
+     "1000-2500": 0.07,
+     "2500-6000": 0.16
+    }
+   },
+   "crank": {
+    "v3": {
+     "rms": -36.8,
+     "run_rms": -20.9,
+     "centroid": 1086,
+     "low_lt250_pct": 54.4,
+     "whine_prominence_db": 14.8,
+     "pitch_swing_pct": 2.2,
+     "am_p10_p90_db": 7.3
+    },
+    "v4": {
+     "rms": -32.7,
+     "run_rms": -20.5,
+     "centroid": 1908,
+     "low_lt250_pct": 12.5,
+     "whine_prominence_db": 16.9,
+     "pitch_swing_pct": 5.8,
+     "am_p10_p90_db": 8.2
+    }
+   },
+   "idle_peak_game_path": {
+    "v3": 0.337,
+    "v4": 0.362
+   },
+   "level_v4_minus_v3_db": {
+    "01_idle": 1.3,
+    "02_steady_1200_load": 2.9,
+    "03_steady_1800_load": 2.5,
+    "04_steady_2500_load": -0.0,
+    "05_sweep_gradual": 0.1,
+    "06_sweep_fast": 0.3,
+    "07_throttle_off": 0.4,
+    "08_gear_changes": 0.2,
+    "12_lift_off_control_path": 0.7,
+    "13_startup_tap": 1.1,
+    "14_startup_held": 0.3
+   },
+   "max_peak_v4": 0.984
+  }
+ },
+ "v8_burble": {
+  "method": "engine_audio_test: between-firing / firing cycle-harmonic power, 150-600 Hz, RYU-32 at idle",
+  "real_cts_v_warm_idle": 0.58,
+  "v3": 0.63,
+  "v3_even_bank_control": 0.24,
+  "v4": 0.52,
+  "v4_even_bank_control": 0.12,
+  "test_floor": 0.45,
+  "v4_six_seeds": "cross 0.50-0.66, x2.8-4.9 over the even-bank control",
+  "rejected_draft": "crank answer x10 (0.125) and +-1.2 % hunting: cross 4.75 vs even 3.26 (x1.46): the test failed; the harmonics were smeared far beyond the real V8"
+ },
+ "cpu": {
+  "method": "desktop Linux, GDScript, Godot 4.7.2 headless; microseconds per 368-frame block (16.7 ms of audio), best of 7. NOT a phone measurement.",
+  "v4_over_v3": {
+   "idle": [
+    1.08,
+    1.28
+   ],
+   "2500rpm_load0.6": [
+    1.14,
+    1.19
+   ],
+   "5000rpm_full": [
+    1.0,
+    1.06
+   ],
+   "cranking": [
+    1.36,
+    1.42
+   ]
+  },
+  "v4_over_v0166": {
+   "idle": [
+    1.55,
+    1.79
+   ],
+   "2500rpm_load0.6": [
+    1.8,
+    1.87
+   ],
+   "5000rpm_full": [
+    1.01,
+    1.24
+   ]
+  },
+  "v4_idle_us": [
+   1547,
+   1832
+  ],
+  "v4_cranking_us": [
+   2091,
+   2404
+  ]
+ }
+}

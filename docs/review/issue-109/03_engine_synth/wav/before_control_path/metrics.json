@@ -1,0 +1,122 @@
+{
+  "cars": {
+    "a86_kaiju": {
+      "idle_rpm": 900.0,
+      "layout": "1UZ-FE TURBO V8",
+      "limit_rpm": 7400.0,
+      "wavs": {
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00352,
+          "limiter_hits": 8,
+          "misfires": 33,
+          "mode": "control_path",
+          "peak": 0.9726,
+          "rms_dbfs": -10.4,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00147,
+          "limiter_hits": 0,
+          "misfires": 34,
+          "mode": "control_path",
+          "peak": 0.9204,
+          "rms_dbfs": -12.16,
+          "seconds": 13.003,
+          "shifts": 3
+        }
+      }
+    },
+    "a86_kitsune": {
+      "idle_rpm": 1000.0,
+      "layout": "3S-GE TURBO I4",
+      "limit_rpm": 8500.0,
+      "wavs": {
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00769,
+          "limiter_hits": 8,
+          "misfires": 31,
+          "mode": "control_path",
+          "peak": 0.9675,
+          "rms_dbfs": -12.19,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00577,
+          "limiter_hits": 0,
+          "misfires": 46,
+          "mode": "control_path",
+          "peak": 0.863,
+          "rms_dbfs": -14.02,
+          "seconds": 13.003,
+          "shifts": 3
+        }
+      }
+    },
+    "blue": {
+      "idle_rpm": 760.0,
+      "layout": "V8 4.0 ITB",
+      "limit_rpm": 7000.0,
+      "wavs": {
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00339,
+          "limiter_hits": 8,
+          "misfires": 25,
+          "mode": "control_path",
+          "peak": 0.9673,
+          "rms_dbfs": -10.61,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00042,
+          "limiter_hits": 0,
+          "misfires": 11,
+          "mode": "control_path",
+          "peak": 0.8666,
+          "rms_dbfs": -12.63,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    },
+    "white": {
+      "idle_rpm": 820.0,
+      "layout": "N20 I4 TURBO",
+      "limit_rpm": 6900.0,
+      "wavs": {
+        "11_limiter_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00714,
+          "limiter_hits": 8,
+          "misfires": 31,
+          "mode": "control_path",
+          "peak": 0.9178,
+          "rms_dbfs": -13.49,
+          "seconds": 7.5,
+          "shifts": 0
+        },
+        "12_lift_off_control_path": {
+          "clipped_samples": 0,
+          "dc": -0.00467,
+          "limiter_hits": 0,
+          "misfires": 20,
+          "mode": "control_path",
+          "peak": 0.7801,
+          "rms_dbfs": -15.35,
+          "seconds": 13.003,
+          "shifts": 2
+        }
+      }
+    }
+  },
+  "sample_rate": 22050,
+  "synth": "res://scripts/audio/engine_synth.gd"
+}

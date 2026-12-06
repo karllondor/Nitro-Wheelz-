@@ -23,6 +23,12 @@ const PAUSE_VIEW = preload("res://scripts/ui/race_pause.gd")
 const LADA = preload("res://scripts/vehicles/lada_lowpoly.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const AUDIO = preload("res://scripts/audio/drive_audio.gd")
+const ENGINE_START = preload("res://scripts/driving/engine_start.gd")
+## Issue #109: every run starts with the engine OFF; the first throttle press cranks and starts it
+## (NitroEngineStart, ~0.95 s, the same for every car) and drive torque comes only once it runs.
+## The game turns this on at boot (boot.gd). Scenes instantiated directly (most tests) keep a running engine,
+## exactly as before.
+static var engine_start_enabled: bool = false
 const SCORER = preload("res://scripts/race/drift_scorer.gd")
 const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
@@ -56,6 +62,7 @@ const CAMERA_SETTINGS_PATH := "user://nitro_camera.cfg"
 var camera_mode: int = 0
 var time_elapsed: float = 0.0
 var race_started: bool = false
+var engine_start = ENGINE_START.new()   # NitroEngineStart
 var lap: int = 1
 var last_progress: float = 0.0
 # Signed wraps relative to the start of this lap. Backing over the line puts us on the previous turn.
@@ -160,6 +167,7 @@ func _ready() -> void:
     add_child(sfx)
     # Engine sound follows the car's profile (Lada I4 / RYU-32 V8).
     sfx.configure_engine(CARS.engine(CARS.selected()))
+    _reset_engine_start()
     # DEVELOPER audio diagnostics overlay (off by default, not part of the HUD).
     if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
         var dbg_layer := CanvasLayer.new()
@@ -531,6 +539,14 @@ func _physics_process(delta: float) -> void:
         gas = maxf(gas,touch.throttle)
         braking = maxf(braking,touch.brake)
         handbrake = maxf(handbrake,touch.handbrake)
+
+    # Engine start-up: the first throttle press (only once the car may move, i.e. after the freezes above)
+    # cranks the engine; until it runs the drive model gets no throttle. Releasing the throttle while it
+    # cranks does not launch the car. The solo run clock starts with the first throttle once it runs.
+    engine_start.tick(gas,true,delta)
+    gas *= engine_start.torque_gate()
+    if sfx != null:
+        sfx.set_engine_start(engine_start.phase,engine_start.progress())
 
     var shared_park := park != null and net != null
     # Scored LAN rounds start at GO. Shared Park deliberately has no run clock.
@@ -1202,6 +1218,15 @@ func _restart() -> void:
         return
     _reset_run()
 
+## A fresh run: engine OFF (or running when the start-up is disabled), sound in step.
+func _reset_engine_start() -> void:
+    if engine_start_enabled:
+        engine_start.reset()
+    else:
+        engine_start.force_running()
+    if sfx != null:
+        sfx.set_engine_start(engine_start.phase,engine_start.progress())
+
 func _reset_run() -> void:
     if pause_layer != null:
         pause_layer.queue_free()
@@ -1230,6 +1255,7 @@ func _reset_run() -> void:
         car_y = road_y
     if sfx != null:
         sfx.reset()
+    _reset_engine_start()
     time_elapsed = 0.0
     race_started = false
     lap = 1

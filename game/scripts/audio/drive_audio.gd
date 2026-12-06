@@ -288,6 +288,12 @@ func drive_tick(speed_kmh: float,drift_angle_deg: float,gas: float,
     _tyre_slip = slip
     synth.set_state(speed_kmh,gas,slip,dt)
 
+## Engine start-up phase from the race (NitroEngineStart.Phase and its progress 0..1). Before RUNNING the
+## engine / exhaust / turbo follow the start sequence; tyres and impacts are unaffected.
+func set_engine_start(phase: int, progress: float) -> void:
+    if synth != null:
+        synth.set_engine_phase(phase,progress)
+
 func wall_event(impact_mps: float) -> void:
     if synth != null:
         synth.impact(clampf(impact_mps/14.0,0.15,1.0))

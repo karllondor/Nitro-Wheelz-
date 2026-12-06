@@ -7,7 +7,7 @@ Technical report: **[TECHNICAL_REPORT.md](TECHNICAL_REPORT.md)** · full suite: 
 |---|---|
 | 1 · Wheel Factory 2.0 | DONE (`e90024a`) |
 | 2 · KITSUNE & KAIJU | **QA APK candidate v0.1.67 (code 67)**: audit fixes (HQ garage bodies, glass v3, multiplayer reverse lamps); owner phone test pending |
-| 3 · Engine Synth 2.0 + startup | **IN PROGRESS**: baseline "before" WAVs recorded ([status + WAVs](03_engine_synth/README.md)); synth 2.0 and startup not done yet (next checkpoint, not in this APK) |
+| 3 · Engine Synth 2.0 + startup | **Checkpoint ready for owner listening** (branch `feat/a86-engine-synth-v2-audio`, not in the v0.1.67 APK, no owner pass). Parts 7 + 8 (latest): owner "still an 8/16-bit engine, the start not acceptable, refine revs and load, make an F40" → causes measured against real recordings; starter v6 (the cranking breath through the car's own exhaust, quieter whine), idle v8 (rounder pulse, drifting muffler / tail-pipe modes instead of fixed ringing tones), no zipper in revs, breathing turbo, valve-tick clusters, a reusable F40-style flat-plane twin-turbo profile; four files in `listen_v8/` (`KAIJU_START_AB.ogg`, `KAIJU_IDLE_AB.ogg`, `KAIJU_REVS_LOAD_AB.ogg`, `F40_FULL_CYCLE.ogg`). Part 6: the noise in the new samples traced to the synth's low-rev flow noise and bright valve ticks and removed at the source; the starter's six tones now ride on a broadband whirr (owner: "sounds like an Atari"); two A/B files in `listen_v6/` (`01_KAIJU_IDLE_current_vs_clean.ogg`, `02_KAIJU_START_current_vs_reworked.ogg`). Part 5: high revs measured against real clips; only the 13B rotary differed clearly (its odd shaft orders), fixed by an 8 cm rotor runner lag in its profile, before → new files in `listen_v5_high_revs/`. Part 4: starter v3 (the whine of a real starter, measured on the owner's reference start), low voice v4 (muffler boom, pipe body, longer blow-down, cam-synchronous valve ticks); v3 → new listening files ([status + listening files](03_engine_synth/README.md)). Part 3: low voice v3 tuned against real recordings, start-up v2 (no rev flare unless the throttle is held), each car its own exhaust colour, sound builds (exhaust / cams / intake) |
 
 All images are real renders and captures from the committed assets. None are mock-ups.
 Blender = Cycles. Godot = the game's own `CARS.make()` car nodes, `car_lamps.gd` and
@@ -128,9 +128,20 @@ Kept for the record only. This is what the v2 rebuild replaced:
 
 ## 3 · Live Engine Synth 2.0 + engine startup
 
-Baseline "before" WAVs only. Synth 2.0, the startup sequence and "after" WAVs come in the next
-checkpoint. The v0.1.67 APK keeps the current, stable sound.
-Status and WAVs: [03_engine_synth/README.md](03_engine_synth/README.md).
+Synth 2.0 checkpoint, separate from the v0.1.67 APK (which keeps the old sound):
+- **Low voice v3** (part 3, after the owner's feedback on part 1):
+  - muffler chambers, tail-pipe radiation, flow noise, valvetrain and slow-burn cycles;
+  - tuned against real idle recordings (reference analysis only). Its 1/3-octave distance to the real idle is
+    3.6–5.5 dB (v0.1.66: 13.8–18.0, part 1: 9.5–12.9; real cars among themselves: 3.7–5.4);
+  - above 3,600 rpm the sound is bit-identical to v0.1.66.
+- **Engine start-up v2:** OFF → CRANKING → CATCH → RUNNING in 0.95 s.
+  - No rev flare unless the throttle is held.
+  - A gritty starter that pulses with every compression stroke, then distinct first firings.
+- **Sound builds:** exhaust stock / sport / straight, cams stock / fast / race, intake airbox / pod / ITB.
+- **Limiter:** tested through the real control path.
+- **A/B listening files:** v0.1.66 → part 1 → new, for KITSUNE, KAIJU, N20, RYU-32, 13B and E30, plus start-up
+  and build demos.
+Status and listening files: [03_engine_synth/README.md](03_engine_synth/README.md).
 
 Videos: none were recorded. The evidence is the stills above plus the reproducible capture
 scripts (`game/tests/capture_a86.gd`, `tools/car_factory/blender/render_a86.py`).
