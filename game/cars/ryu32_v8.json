@@ -23,7 +23,7 @@
     "slide_drive_factor": 0.95, "engine_brake_decel": 1.4
   },
   "engine": {
-    "low_voice": {"mid": 4.0, "mid_band_hz": [320, 1600], "pipe": 3.5, "ring": 1.2, "_why": "Synth 2.0: a cross-plane V8 voices its body band higher (320-1600 Hz), where the later bank-1 pulses keep the idle burble; the default 140-900 Hz band would mask it"},
+    "low_voice": {"level": 2.95, "jet": 31, "muffle_size": 1.3, "pipe": 3.5, "ring": 1.2, "_why": "Synth 2.0 low voice: a big V8 muffler (larger chambers, lower colour); stronger pipe / tail ring keep the cross-plane burble (between-firing harmonics measured against a real warm cross-plane V8 idle)"},
     "layout": "V8 4.0 ITB", "cylinders": 8, "idle_rpm": 760, "limit_rpm": 7000,
     "shift_floor_rpm": 2500, "gear_end_rpm": 6600,
     "gear_top_kmh": [58, 98, 138, 176, 215],

@@ -127,11 +127,15 @@ func _expected() -> Dictionary:
         # Issue #109 Synth 2.0 (low-rpm voicing, intentional, owner listening pending): i4 idle 82074938 ->
         # 1797475808, i4 cruise 716808750 -> 322778523, v8 idle 1781152754 -> 1952802737. Every case that stays above
         # 3600 rpm and every PINNED_HIGH case keeps its v0.1.62 / v0.1.66 digest.
-        "i4 idle": 1797475808,
-        "i4 cruise": 322778523,
+        # Synth 2.0 low voice v3 (owner: idle / low revs / start still unnatural; tuned against real idle
+        # recordings: muffler chambers, tail-pipe radiation, flow noise, slow-burn cycles): i4 idle 1797475808 ->
+        # 960550718, i4 cruise 322778523 -> 156892668, v8 idle 1952802737 -> 96758984. The high-rpm cases and
+        # every PINNED_HIGH case are unchanged.
+        "i4 idle": 960550718,
+        "i4 cruise": 156892668,
         "i4 full + squeal": 1951997213,
         "i4 full + squeal + scrape": 378491507,
         "v8 full": 1456579553,
-        "v8 idle": 1952802737,
+        "v8 idle": 96758984,
         "i4 turbo full": 255636126,
     }

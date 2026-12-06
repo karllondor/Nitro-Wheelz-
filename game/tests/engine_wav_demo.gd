@@ -78,7 +78,18 @@ func _run() -> void:
         if prof.is_empty():
             print("SKIP ", id, " (no profile)")
             continue
-        var engine: Dictionary = prof.get("engine", {})
+        var engine: Dictionary = (prof.get("engine", {}) as Dictionary).duplicate(true)
+        # Tuning / part previews: ENGINE_OVERRIDE='{"low_voice": {"muffle": 0.3}}' merges into the profile's engine
+        # block (dictionaries one level deep), e.g. to render the same car with another exhaust.
+        var override_json := OS.get_environment("ENGINE_OVERRIDE")
+        if override_json != "":
+            var ov = JSON.parse_string(override_json)
+            if ov is Dictionary:
+                for k in ov.keys():
+                    if ov[k] is Dictionary and engine.get(k) is Dictionary:
+                        (engine[k] as Dictionary).merge(ov[k], true)
+                    else:
+                        engine[k] = ov[k]
         var idle: float = float(engine.get("idle_rpm", 950.0))
         var limit: float = float(engine.get("limit_rpm", 7400.0))
         metrics["cars"][id] = {"layout": engine.get("layout", ""), "idle_rpm": idle, "limit_rpm": limit, "wavs": {}}
