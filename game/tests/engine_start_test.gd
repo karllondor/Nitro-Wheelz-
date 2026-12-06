@@ -9,7 +9,8 @@ extends SceneTree
 ##    - the synth follows each phase, and pause during cranking freezes it;
 ##    - restart gives OFF; a released throttle does not launch.
 ## 3. The synth for every car in the catalog: OFF is silent, CRANKING is audible at cranking revs and clearly
-##    quieter than the running engine (real starts: the engine is 10-25 dB louder once it runs), RUNNING idles.
+##    quieter than the running engine (three real starts measured: about 7, 9 and 26 dB louder once it runs),
+##    RUNNING idles.
 ##    Owner rule: with the throttle released the engine settles at idle after it catches, no rev flare; with the
 ##    throttle held it goes straight to the revs the throttle asks for. No NaN and no sample at or over full scale.
 ## Headless: proves the control path and the signal, not the feel (owner listening: startup demo WAVs).
@@ -183,7 +184,7 @@ func _synth_all() -> void:
         check(tap[0] > 0.004, "%s: cranking is not audible (rms %.4f)" % [id, tap[0]])
         check(tap[1] > 150.0 and tap[1] < 400.0, "%s: cranking revs %.0f rpm" % [id, tap[1]])
         var gap_db: float = 20.0 * log(maxf(tap[4], 1e-9) / maxf(tap[0], 1e-9)) / log(10.0)
-        check(gap_db > 6.0 and gap_db < 28.0, "%s: running vs cranking level %.1f dB (real starts: 10-25 dB)" % [id, gap_db])
+        check(gap_db > 6.0 and gap_db < 28.0, "%s: running vs cranking level %.1f dB (real starts: about 7-26 dB)" % [id, gap_db])
         check(tap[2] < idle_rpm * 1.08, "%s: the revs flare after the start with the throttle released (%.0f rpm, idle %.0f)" % [id, tap[2], idle_rpm])
         check(held[3] > idle_rpm * 1.5, "%s: a held throttle does not rev it as it catches (%.0f rpm, idle %.0f)" % [id, held[3], idle_rpm])
         check(absf(float(tap[7]) - idle_rpm) < 60.0, "%s: not idling after the start (%.0f rpm)" % [id, tap[7]])

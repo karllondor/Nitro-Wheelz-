@@ -127,6 +127,34 @@ var radiate: float = 0.95             # tail-pipe radiation (0 = flow, 1 = pure 
 var radiate_hz: float = 800.0         # corner at idle: above it the radiation is flat again (tip size, muffler losses)
 var radiate_load_hz: float = 300.0    # corner under load (the pulses are already bright; real low-rev pulls sit at 400-800 Hz)
 var lope: float = 0.04                # chance of a weak combustion per firing at idle (cams with overlap: 0.1-0.25)
+var crackle: float = 1.0              # overrun crackle factor (exhaust builds: a freer exhaust pops more)
+var build: Dictionary = {}            # installed sound-relevant parts (see BUILD_PARTS); empty = the car as approved
+var _build_base: Dictionary = {}      # the car's own values the installed parts replaced (restored by apply_profile)
+
+## Synth 2.0: what installed parts do to the sound, as factors on the car's own values ("x") or replacements
+## ("="). Physically: a sport (straight-through) muffler has less chamber volume and absorption, so more of the
+## raw pulse and the flow noise gets out, louder and raspier, with more crackle; a straight pipe (no muffler, no
+## cat) has almost none; cams with more overlap idle higher with uneven, slow-burning cycles (the lumpy "lope");
+## an open pod filter / individual throttle bodies let the induction roar through. "stock" = no change.
+const BUILD_PARTS: Dictionary = {
+    "exhaust": {
+        "stock": {},
+        "sport": {"muffle": 0.6, "muffle_t60_ms": 0.7, "muffle_damp_hz": 1.5, "low_level": 1.5, "low_jet": 1.4,
+            "jet": 1.25, "master": 1.15, "low_rasp": 1.5, "crackle": 1.8, "low_pipe": 1.3},
+        "straight": {"muffle": 0.25, "muffle_t60_ms": 0.45, "muffle_damp_hz": 2.5, "low_level": 2.2, "low_jet": 2.0,
+            "jet": 1.6, "master": 1.3, "low_rasp": 2.2, "crackle": 2.8, "misfire": 1.5, "low_pipe": 1.5},
+    },
+    "cam": {
+        "stock": {},
+        "fast": {"=lope": 0.14, "uneven_idle": 1.5, "jitter_idle": 1.4, "wander": 1.3, "+idle_rpm": 100.0},
+        "race": {"=lope": 0.3, "uneven_idle": 2.3, "jitter_idle": 1.8, "wander": 1.8, "misfire": 1.4, "+idle_rpm": 250.0},
+    },
+    "intake": {
+        "airbox": {},
+        "pod": {"intake_gain": 1.6},
+        "itb": {"intake_gain": 2.3, "intake_hz": 1.2},
+    },
+}
 var low_mech: float = 2.4             # valvetrain / injector ticking at idle (heard at idle, masked later)
 var _lw: float = 0.0
 # Engine start-up (issue #109): the phase comes from NitroEngineStart (race.gd). RUNNING is the default, so a
@@ -321,6 +349,7 @@ static func gear_for(speed_kmh: float) -> int:
 
 ## Engine profile from a car profile's "engine" block (see game/cars/*.json).
 func apply_profile(engine: Dictionary) -> void:
+    _restore_build()
     layout = str(engine.get("layout",layout))
     cylinders = int(engine.get("cylinders",cylinders))
     idle_rpm = float(engine.get("idle_rpm",idle_rpm))
@@ -375,6 +404,9 @@ func apply_profile(engine: Dictionary) -> void:
         turbo_hz = Vector2(float(hz[0]),float(hz[1]))
         turbo_spool_s = float(turbo.get("spool_seconds",turbo_spool_s))
         turbo_flutter = float(turbo.get("flutter",turbo_flutter))
+    var b: Variant = engine.get("build",{})
+    build = b.duplicate() if b is Dictionary else {}
+    _apply_build()
     # Firing pattern arrays must match the cylinder count.
     while cyl_gain.size() < cylinders:
         cyl_gain.append(1.0)
@@ -390,15 +422,47 @@ func apply_profile(engine: Dictionary) -> void:
     _jit_prev = 0.0
     _next_fire = cyl_timing[0]/float(cylinders)
 
+## Installed parts (BUILD_PARTS) on top of the car's own profile values. Unknown parts / names are ignored.
+## The values they replace are remembered: applying a profile again (a garage re-using this synth) starts from the
+## car's own values, so parts never compound and never stay on a profile without them.
+func _apply_build() -> void:
+    for part in build.keys():
+        var choices: Dictionary = BUILD_PARTS.get(str(part),{})
+        var mods: Dictionary = choices.get(str(build[part]),{})
+        for key in mods.keys():
+            var k: String = str(key)
+            var v: float = float(mods[key])
+            var prop: String = k.trim_prefix("=").trim_prefix("+")
+            if not _build_base.has(prop):
+                _build_base[prop] = f_intake.x if prop == "intake_hz" else float(get(prop))
+            if k.begins_with("="):
+                set(prop,v)
+            elif k.begins_with("+"):
+                set(prop,float(get(prop))+v)
+            elif prop == "intake_hz":
+                f_intake = Vector2(f_intake.x*v,f_intake.y)
+            else:
+                set(prop,float(get(prop))*v)
+
+func _restore_build() -> void:
+    for prop in _build_base.keys():
+        if prop == "intake_hz":
+            f_intake = Vector2(float(_build_base[prop]),f_intake.y)
+        else:
+            set(prop,_build_base[prop])
+    _build_base.clear()
+
 ## Developer benchmark: CPU milliseconds needed to render one second of
-## audio for an engine profile (full load, mid revs, tyre squeal on). Shown
-## under DEVELOPER > AUDIO BENCHMARK so it can be read on Android and Web.
-static func benchmark(engine: Dictionary, seconds: float = 2.0) -> float:
+## audio for an engine profile (default: full load, mid revs, tyre squeal on). Shown
+## under DEVELOPER > AUDIO BENCHMARK so it can be read on Android and Web. rpm <= 0 = the car's idle (Synth 2.0:
+## the low voice costs most at idle and in the 1,500-3,600 rpm hand-over).
+static func benchmark(engine: Dictionary, seconds: float = 2.0, at_rpm: float = 4500.0, at_load: float = 1.0) -> float:
     var s = load("res://scripts/audio/engine_synth.gd").new()
     s.apply_profile(engine)
-    s.rpm = 4500.0
-    s.load = 1.0
-    s.squeal = 0.5
+    s.rpm = at_rpm if at_rpm > 0.0 else s.idle_rpm
+    s.target_rpm = s.rpm
+    s.load = at_load
+    s.squeal = 0.5 if at_load > 0.5 else 0.0
     var frames: int = int(SAMPLE_RATE*seconds)
     var t0: int = Time.get_ticks_usec()
     var done: int = 0
@@ -640,7 +704,7 @@ func _fire() -> float:
         if rpm > 5000.0 and _rng.randf() < 0.35:
             _pop = maxf(_pop,_rng.randf_range(0.4,0.8))
     elif afterfire > 0.0 and load < 0.25:
-        var p: float = 0.30*afterfire*clampf((rpm-2200.0)/3000.0,0.0,1.0)
+        var p: float = 0.30*afterfire*clampf((rpm-2200.0)/3000.0,0.0,1.0)*crackle
         if _rng.randf() < p:
             _pop = maxf(_pop,_rng.randf_range(0.5,1.0))
             strength += 0.9

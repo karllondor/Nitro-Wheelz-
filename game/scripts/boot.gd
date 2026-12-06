@@ -1191,8 +1191,10 @@ func audio_benchmark() -> String:
     var lines: PackedStringArray = []
     for v in ["red","blue"]:
         var ms: float = SYNTH.benchmark(CARS.engine(v),1.0)
-        lines.append("%s: %.1f ms per second of audio (%.1f%% of one core)" % [
-            str(CARS.engine(v).get("layout","?")),ms,ms/10.0])
+        var ms_idle: float = SYNTH.benchmark(CARS.engine(v),1.0,0.0,0.0)
+        var ms_low: float = SYNTH.benchmark(CARS.engine(v),1.0,2500.0,0.6)
+        lines.append("%s: %.1f ms per second of audio (%.1f%% of one core); idle %.1f ms, 2500 rpm %.1f ms" % [
+            str(CARS.engine(v).get("layout","?")),ms,ms/10.0,ms_idle,ms_low])
     return "\n".join(lines)
 
 # ------------------------------------------------- v0.1.35 profile + flow
