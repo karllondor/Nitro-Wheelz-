@@ -19,10 +19,12 @@ Save completed solo runs for standard, Practice, Club and Pro tracks, including 
 - Full images go to the configured private Drive without recompression. Unique public-safe STORY/manifest package goes to content-lab; no audio/reference masters are modified.
 
 WORKFLOW_REF: main@3582a3e3307eaa48db19a7dd3d1ab9b8fb166835, docs/content-lab/MEDIA_WORKFLOW.md v2.1 and drive-config.json (read at task start).
-CONTENT_STATUS: verified original before evidence; after capture pending.
-STORY / MANIFEST: unique package prepared at content-lab:docs/content-events/2026-12-06/issue-128/source-unknown/v001/ (publication pending).
+CONTENT_STATUS: CAPTURE_PENDING for after visuals; both owner before images and actual test logs delivered and verified.
+STORY / MANIFEST: [published story](https://github.com/karllondor/Nitro-Wheelz-/blob/9100f7408f03c6ea53840ff5a7420ed0294d0095/docs/content-events/2026-12-06/issue-128/source-unknown/v001/STORY.md) and [manifest](https://github.com/karllondor/Nitro-Wheelz-/blob/9100f7408f03c6ea53840ff5a7420ed0294d0095/docs/content-events/2026-12-06/issue-128/source-unknown/v001/manifest.json), two unique files only on content-lab.
 DRIVE: [owner's original screenshot](https://drive.google.com/file/d/1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL/view), file ID 1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL, parent 04_KARLL_TESTS / 1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc. Original 60,874 bytes, 691×1536, local and Drive SHA-256 1fbf02ef6f5d35437dc7a5c5f62b12d7ed96e5fb1ef663b84c0b515266472a66; no recompression. Uploaded 2026-12-06T22:19:53.340Z, not a capture timestamp.
 BRAKI: physical-phone after-test; exact original screenshot build identity; rendered after image. Local Xorg capture setup could not establish a listening socket, so no screenshot is claimed from that attempt.
+
+The owner's second report during validation confirms Practice on their self-built MY TOUGE CIRCUIT: 20,681 points / 3 laps / 3:04.47, sectors off and the same unsaved footer. [Original Practice screenshot](https://drive.google.com/file/d/1nhMkJ9MZM44YNTra61jXt--JGrza1Rkr/view), unchanged 55,394 bytes / 691×1536, SHA-256 c64b06ee93f5d499bdbaf11ec8e3a51f17ece1a4483a032ba66c54eeca449b2d. This is before evidence, not a new-candidate phone failure. The verified [12-log evidence bundle](https://drive.google.com/file/d/1vVabGWpWFlukFQfJIMITEOyKZbmBn3cM/view) preserves actual local attempts, PASS results, guard negative controls and the failed display setup.
 
 ## Implementation and verification
 
@@ -44,6 +46,12 @@ History writes stage a complete file, flush and verify its bytes, then rename it
 Candidate version 0.1.69 / code69 keeps the permanent QA package and signer. The previous APK is QA68 from run 47685121084 / artifact 16003065645 / source 7bf780e943a8c1af704bfe3e6259c77bb97f18d6. Its actual APK SHA-256 is 18ac5d18c7ec13fbce3ffd3e6ed7c497481e02ec39b5c9bdd1cda262a69dc86b (not the ZIP hash).
 
 QA68 Android export and API35 upgrade passed. Its post-merge API36 gesture job 146195381574 failed the Developer-page swipe (no scroll; option activated). Preserve this pre-existing result. The candidate retains both API35/buttons and API36/gesture gates, with an exact same-repository branch allowlist for PR preflight; no gate was disabled. Later audio integration must take the next available version after this fix, and retain this persistence work.
+
+### First combined CI and layout correction
+
+First remote candidate fa75cee7ed5f8522202d52092fe3da41f8f7eaea (tested tree 1bd091aed6465f309ba2926ea9c5e6a6a3f75710): foundation run 47710244954 PASS; desktop run 47710244934 PASS (Linux/Windows export plus shipped Linux runtime); Android run 47710244933 PASS, including both API35 and API36 QA68→69 upgrades, persistent signer, swipe/BACK and six byte-identical saved files. The earlier QA68 API36 swipe failure did not recur on this candidate. Windows runtime remains NOT RUN; Web preview is intentionally skipped for PRs under the existing workflow policy.
+
+Godot full-suite run 47710245037 stopped at ui_desktop_layout_test: at 800×600, the newly visible unavailable-track card gains a third line and stretched its adjacent RECORDS action to 121 UI units, above the unchanged 115.2-unit limit. This is a real layout regression, not a failure of result persistence. The narrow correction centers that action vertically while preserving its minimum touch size. The exact failure was reproduced with the existing qa_local_only history fixture; the unchanged layout suite then passed across six sizes × PC/Web, eight pages, pause and garage. No test threshold or status text was removed. The corrected head requires its own combined CI before promotion; PR #129 tracks the current exact-head status.
 
 ### Device acceptance
 

@@ -1510,6 +1510,7 @@ func _profile_page() -> void:
             records_mode = mode
             show_page("records"),L,"NWGhost","trophy","Records "+node_id)
         rb.custom_minimum_size = Vector2(0.0,b.custom_minimum_size.y)
+        rb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
         line.add_child(rb)
     _back_button(_leave_player_card).name = "Back"
 
