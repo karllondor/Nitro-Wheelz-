@@ -51,6 +51,12 @@ The original combined recording test failed at run time 0.05 s. Its witness was 
 
 Witnesses now follow integer seconds of the run clock. Recording, playback interpolation, comparisons and all tolerances are unchanged. Both production finish/persistence paths and their WATCH REPLAY/return/retry adapters are exercised with `REPLAY_TEST_TASK09=1`, which enters through boot and enables real start-up.
 
+### Audio refill test and the mixer thread
+
+The first combined push CI [47625764058](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47625764058) failed the existing refill-budget assertion with actual fill 848. The test paused the player and immediately measured the ring, but an in-flight mixer quantum could still consume 256 frames: the synth had correctly queued 3 blocks of 368 frames (1104), while the measurement saw 1104 - 256 = 848, below the unchanged urgent threshold of 1102.
+
+A diagnostic copy with a controlled 30 ms delay in its second render block reproduced that exact failure: paused=true, actual fill=848, producer snapshot=1104. The test now takes the AudioServer lock around pause/activation/measurement, and separately around refill/measurement, releasing it before every assertion or return. Under the same controlled delay the actual ring contains 1104 and the test passes. The measured value still comes from the real playback ring; neither thresholds nor production synthesis/refill code changed. A negative control that removes only the budget break still fails as expected (exit 1, fill=4048, over-budget count=0). The corrected production test also passes normally without the injected delay.
+
 ## Validation and evidence limits
 
 - PASS: pinned Godot import of the combined sources.
