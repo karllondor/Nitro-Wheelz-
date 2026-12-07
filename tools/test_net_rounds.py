@@ -26,9 +26,9 @@ def play(host_driver, directory, scenario="race"):
             with (profile / "game.log").open("w") as log:
                 peers[driver] = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                                  env={**os.environ, "XDG_DATA_HOME": str(profile)})
-        # The snow tour drives the full Park route more slowly. The per-stage
-        # snapshot, jump and synchronization assertions retain their own timeouts.
-        deadline = time.monotonic() + (95 if scenario == "park" else 55)
+        # A paired 802-second winter tour and its subsequent live stages took
+        # 103.5 s on one CPU core. Each in-game stage keeps its own deadline.
+        deadline = time.monotonic() + (180 if scenario == "park" else 55)
         while any(proc.poll() is None for proc in peers.values()):
             if any(proc.returncode not in (0, None) for proc in peers.values()) or time.monotonic() > deadline:
                 break

@@ -67,3 +67,5 @@ The guest now sends at most eight queued records per update. The host admits an 
 The next guest also sent nine new records during checkpoint transfer while the host added one. The new peer converged at sequence 1,211 and the host received its ACK.
 
 The accelerated Park fixture now advances the 120 Hz car and transport clocks together, polls ENet at send cadence and allows at most one virtual second between the two drivers. Both peers observed the recovery spawn and subsequent ramp setup after more than 800 simulated seconds, accepting over 16,000 partner snapshots apiece. The original positional tolerances and connectivity checks still apply.
+
+With both processes pinned to a single CPU core, the earlier 95-second outer watchdog killed a connected pair after the route and before the live ramp stage finished. Repeating the complete scenarios with a 180-second outer watchdog took 103.5 seconds wall time for the winter host and 33.7 seconds for the summer host. Both returned to competitive play and passed all original per-stage checks. Only the Park runner uses this longer total deadline.
