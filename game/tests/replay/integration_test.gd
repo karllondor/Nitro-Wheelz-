@@ -62,16 +62,36 @@ func _run() -> void:
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 0.75
     check(not take.validate(),"Reject visual timestamps that do not match poses")
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 1.0
-    check(Store.save(take,true)==Store.LAST,"Write version-3 take")
-    var disk := Store.read(Store.LAST)
-    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals,
-        "Version-3 exact pose and visual stream round trip")
     var original_edges := take.smoke_edges
+    take.smoke_edges = PackedFloat32Array([0,1.0/120,0.425,1.0])
+    check(Store.save(take,true)==Store.LAST,"Write optional 120 Hz smoke metadata")
+    var bytes := FileAccess.get_file_as_bytes(Store.DIR.path_join(Store.LAST))
+    check(bytes.decode_u32(4) == 2,"Summer files keep the QA and Winter v2 envelope")
+    var disk := Store.read(Store.LAST)
+    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals and disk.smoke_edges == take.smoke_edges,
+        "Exact pose, visuals and smoke transition round trip")
     take.smoke_edges = PackedFloat32Array([0.5,0.25])
     check(not take.validate(),"Reject out-of-order smoke transitions")
     take.smoke_edges = PackedFloat32Array([take.duration()+1])
     check(not take.validate(),"Reject smoke beyond the saved line")
     take.smoke_edges = original_edges
+    take.rear_spin = PackedFloat32Array([0,-8])
+    take.meta.conditions = {"revision":1,"season":"WINTER","surface":"COMPACTED_SNOW","weather":"SNOWFALL"}
+    var legacy_winter := Store.save(take)
+    check(not legacy_winter.is_empty() and Store.read(legacy_winter).rear_angle(0.5,0.0) == -4.0,
+        "Winter v3 keeps the separate recorded rear-axle rotation")
+    take.meta.conditions = {"revision":2,"season":"WINTER","surface":"FRESH_SNOW","weather":"SNOWFALL"}
+    take.dynamic_snow = true
+    var winter := Store.save(take)
+    var copy := Store.read(winter)
+    check(copy != null and copy.dynamic_snow and copy.rear_spin == take.rear_spin
+        and copy.snow_events == take.snow_events, "Winter v4 preserves the snow channel")
+    take.snow_events = PackedByteArray([1])
+    check(not take.validate(),"Truncated Winter contact block rejected")
+    take.snow_events.clear()
+    take.dynamic_snow = false
+    take.rear_spin.clear()
+    take.meta.erase("conditions")
     _legacy_file(take,2)
     var v2 := Store.read("take-2.nwr")
     check(v2 and v2.visuals == take.visuals and v2.smoke_edges.is_empty(),"Version-2 saved visual stream remains readable")
@@ -149,7 +169,7 @@ func _run() -> void:
     await process_frame
     await process_frame
     if failures == 0:
-        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2/v3")
+        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2/v3/v4")
     quit(1 if failures else 0)
 
 func _reverse_states(race) -> void:

@@ -84,6 +84,8 @@ func _ready() -> void:
     _layout()
     _slide(true)
     var entry_notes := PackedStringArray()
+    if current_take.meta.get("conditions",{}).get("season") == "WINTER" and not "winter" in stage.environment:
+        entry_notes.append("Winter LAB surface unavailable in this build. Recorded line and wheel motion are preserved.")
     if not Stage.recorded_model_matches(current_take):
         entry_notes.append("Recorded model has changed. Showing the current catalog model.")
     if current_take.meta.get("truncated",false):

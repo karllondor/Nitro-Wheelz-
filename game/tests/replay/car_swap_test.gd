@@ -30,6 +30,7 @@ func _run() -> void:
     root.add_child(studio)
     await create_timer(0.35).timeout
     studio.seek(5.0)
+    studio.rate = 0.5
     var stage = studio.stage
     stage.director.mode = stage.director.DRONE
     stage.director.frame(studio.seconds,stage.row)
@@ -45,7 +46,7 @@ func _run() -> void:
             studio.cycle_car()
             check(previous.get_ref() == null,"Outgoing model released")
             check(stage.car_pose().is_equal_approx(pose) and stage.camera.global_transform.is_equal_approx(eye)
-                and stage.director.mode == stage.director.DRONE and studio.seconds == 5.0, "Recorded line, clock and shot")
+                and stage.director.mode == stage.director.DRONE and studio.seconds == 5.0 and studio.rate == 0.5, "Recorded line, clock and shot")
             check(stage.audio.synth.layout == Cars.engine(stage.variant).layout, "Synth uses selected profile")
             if cycle == 0:
                 var clearance := _mesh_contact(stage)

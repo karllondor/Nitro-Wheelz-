@@ -43,7 +43,7 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
     take = data
     track = existing_track
     if not track:
-        track = Track.new()
+        track = NitroParkTrack.new() if take.meta.track_path == preload("res://scripts/park/park_layout.gd").TRACK_PATH else Track.new()
         track.track_data_path = take.meta.track_path
         add_child(track)
         environment.bind(track)
@@ -107,20 +107,22 @@ func cycle_car(seconds: float) -> void:
     audio.synth = NitroEngineSynth.new()
     audio.configure_engine(Cars.engine(variant))
     effects.smoke_at(seconds, ground, true)
-    _pose(take.sample(seconds))
+    _pose(take.sample(seconds),seconds)
     _lamps(seconds)
     audio.synth.rpm = row[Take.RPM]
     if active:
         audio.activate()
 
-func _pose(pose: PackedFloat32Array) -> void:
+func _pose(pose: PackedFloat32Array, seconds: float) -> void:
     row = pose
     car.position = Take.position_of(row)
     car.quaternion = Take.rotation_of(row)
     for wheel in car.front_wheels:
         wheel.rotation.y = row[Take.STEER]
+    var rear_spin := take.rear_angle(seconds,row[Take.SPIN])
     for i in ground.wheels.size():
-        ground.wheels[i].rotation.x = row[Take.SPIN] * recorded_spin_radius / _signed_radius(i)
+        var angle := rear_spin if ground.wheels[i] in ground.rear else row[Take.SPIN]
+        ground.wheels[i].rotation.x = angle * recorded_spin_radius / _signed_radius(i)
     ground.fit(track)
 
 func _lamps(seconds: float) -> void:
@@ -137,7 +139,7 @@ func _lamps(seconds: float) -> void:
 
 func display(seconds: float, seek := false, dt := 0.0) -> void:
     effects.display(seconds, seek, ground)
-    _pose(take.sample(seconds))
+    _pose(take.sample(seconds),seconds)
     _lamps(seconds)
     if seek:
         impact_cursor = Take.upper(take.impacts,2,seconds)
