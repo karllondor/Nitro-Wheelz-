@@ -24,7 +24,7 @@ func _check(test: bool, label: String) -> bool:
     if not test:
         printerr("FAIL: ",driver," ",label)
         if is_instance_valid(race) and is_instance_valid(race.net):
-            printerr("Park peer state: local=",race.model.position," remote=",race.net.remote_car.position,
+            printerr("Park peer state: state=",room.state," reason=",room.last_error," local=",race.model.position," remote=",race.net.remote_car.position,
                 " accepted=",room.accepted_snapshots," dropped jumps=",race.net.dropped_jumps," ",race.net.remote_view.stats_line())
         quit(1)
     return test
@@ -368,6 +368,27 @@ func _progress_unchanged() -> bool:
             return false
     return true
 
+# The tour accelerates both the simulation and its 120 Hz transport tick. Keep
+# two ENet processes within one second of each other, including the short time
+# one driver has completed its route while the other is still driving.
+func _tour_transport(tick: int, other_driver: String) -> bool:
+    race.net._physics_process(DT)
+    if tick % race.net.SEND_EVERY_TICKS == 0:
+        if not room.park_peer_loaded() or room.api == null:
+            return _check(false,"Park peer detached at simulated tick %d" % tick)
+        room.api.poll()
+    if tick % 120 != 119:
+        return true
+    var checkpoint := "tour_tick_%d_" % tick
+    _mark(checkpoint+driver)
+    var elapsed := Time.get_ticks_msec()
+    while not _marked(checkpoint+other_driver) and not _marked("tour_clock_closed"+other_driver):
+        if not room.park_peer_loaded() or Time.get_ticks_msec()-elapsed > 10000:
+            return _check(false,"Park transport at simulated tick %d" % tick)
+        await process_frame
+    await process_frame
+    return _check(room.park_peer_loaded(),"Park connection through accelerated tour")
+
 func _tour() -> bool:
     var checkpoints := [race.model.position,Vector2(-95,26),Vector2(-170,20),Vector2(-244,18),
         Vector2(-285,20),Vector2(-297,39),Vector2(-266,57),Vector2(-211,60),Vector2(-163,44),
@@ -393,6 +414,8 @@ func _tour() -> bool:
     route.append_array(SITE.road(SITE.EXIT_LANE))
     route.append_array(SITE.road([SITE.EXIT_LANE[-1],Vector2(80,-67),Vector2(29,-19),Vector2(0,18)]).slice(1))
     race.set_physics_process(false)
+    race.net.set_physics_process(false)
+    var other_driver := "KEVIN" if driver == "KARLL" else "KARLL"
     var cursor := 0
     var winter: bool = race.season == S.Season.Id.WINTER
     for tick in range(145000 if winter else 95000):
@@ -407,8 +430,16 @@ func _tour() -> bool:
             Input.action_release("throttle")
             Input.action_release("steer_left")
             Input.action_release("steer_right")
+            _mark("tour_arrived"+driver)
+            var sync_tick: int = tick
+            while not _marked("tour_arrived"+other_driver):
+                if not await _tour_transport(sync_tick,other_driver):
+                    return false
+                sync_tick += 1
+            _mark("tour_clock_closed"+driver)
+            race.net.set_physics_process(true)
             race.set_physics_process(true)
-            print("PARK_TOUR %s virtual_seconds=%.1f checkpoint=%d" % [driver,tick*DT,cursor])
+            print("PARK_TOUR %s virtual_seconds=%.1f checkpoint=%d accepted_snapshots=%d" % [driver,tick*DT,cursor,room.accepted_snapshots])
             return true
         if tick > 120 and nearest > 7.0*7.0:
             return _check(false,"tour strayed near %s targeting %s" % [model.position,route[cursor]])
@@ -419,6 +450,6 @@ func _tour() -> bool:
         Input.action_press("steer_right",maxf(steer,0.0))
         Input.action_press("throttle",clampf(0.40+(desired-model.speed_kmh())*0.11,0.0,0.65 if winter else 1.0))
         race._physics_process(DT)
-        if tick%150 == 0:
-            await process_frame
+        if not await _tour_transport(tick,other_driver):
+            return false
     return _check(false,"tour timed out at "+str(race.model.position))

@@ -11,6 +11,10 @@ const PART_BYTES := P.MAX_CONTROL_BYTES-HEADER
 const MAX_CHECKPOINT := 49*1024*1024
 const MAX_DELTA_QUEUE := 8192*Journal.ROW
 const PARTS_PER_FLUSH := 8
+const GUEST_ROWS_PER_FLUSH := 8   # up to 160/s at 20 Hz; normal driving produces 80/s
+const HOST_ROWS_PER_FLUSH := 16  # room to drain a legitimate guest backlog
+const INPUT_BURST := 512         # a little over six seconds of ordinary input
+const MAX_PENDING_INPUT := 2*INPUT_BURST*Journal.ROW
 var session
 var race
 var sequence := 0
@@ -21,13 +25,14 @@ var checkpoints_received := 0
 var _queue := PackedByteArray()
 var _outgoing := PackedByteArray()
 var _incoming := PackedByteArray()
+var _pending_input := PackedByteArray()
 var _join_offset := -1
 var _join_sequence := 0
 var _incoming_size := 0
 var _input_sent := 0
-var _input_received := 0
+var _input_received := 0          # accepted transport rows, including queued work
 var _last_resync_msec := -5000
-var _input_budget := 512 # about six seconds of network jitter at 4 wheels / 20 Hz
+var _input_budget := INPUT_BURST
 var _awaiting := false
 var _last_ack := 0
 var _ack_ticks := 0
@@ -47,7 +52,8 @@ func abandon_transfer() -> void:
     _queue.clear()
     _input_sent = 0
     _input_received = 0
-    _input_budget = 512
+    _input_budget = INPUT_BURST
+    _pending_input.clear()
     _incoming_size = 0
     _incoming.clear()
     _outgoing.clear()
@@ -64,8 +70,10 @@ func submit(wheel: int, stamp: PackedInt32Array, speed: float) -> void:
     if session.is_host:
         _author(row)
     elif _live():
-        if _queue.size() < MAX_DELTA_QUEUE:
-            _queue.append_array(row)
+        if _queue.size() >= MAX_DELTA_QUEUE:
+            session._lose("SNOW INPUT BACKLOG EXCEEDS THE ROOM LIMIT")
+            return
+        _queue.append_array(row)
     elif not session.connected():
         _apply(row,0,true)
 
@@ -111,7 +119,11 @@ func flush() -> void:
     if not _live():
         return
     if session.is_host:
-        _input_budget = mini(512,_input_budget+16)
+        _input_budget = mini(INPUT_BURST,_input_budget+HOST_ROWS_PER_FLUSH)
+        if not _pending_input.is_empty():
+            var n := mini(_input_budget,_pending_input.size()/Journal.ROW)
+            _apply_guest_rows(_pending_input,0,n)
+            _pending_input = _pending_input.slice(n*Journal.ROW)
     elif not _awaiting and sequence != _last_ack:
         _ack_ticks += 1
         if _ack_ticks >= 4:
@@ -134,9 +146,10 @@ func flush() -> void:
     var offset := 0
     # A guest catching up may need several batches. The live 20 Hz path
     # typically emits a single four- or eight-wheel packet per interval.
-    var budget := 4*ROWS*Journal.ROW
-    while offset < mini(_queue.size(),budget):
-        var n := mini(ROWS*Journal.ROW,_queue.size()-offset)
+    var budget := (4*ROWS if session.is_host else GUEST_ROWS_PER_FLUSH)*Journal.ROW
+    var limit := mini(_queue.size(),budget)
+    while offset < limit:
+        var n := mini(ROWS*Journal.ROW,limit-offset)
         var first := sequence-(_queue.size()-offset)/Journal.ROW if session.is_host else _input_sent
         _send(COMMIT if session.is_host else INPUT,first,_queue.slice(offset,offset+n))
         if not session.is_host:
@@ -168,12 +181,8 @@ func receive(bytes: PackedByteArray) -> void:
         INPUT, COMMIT:
             if (op == INPUT) != bool(session.is_host) or length == 0 or length % Journal.ROW or length > ROWS*Journal.ROW:
                 return
-            if op == INPUT:
-                if index != _input_received:
-                    return
-                if length/Journal.ROW > _input_budget:
-                    session._lose("SNOW CONTACT RATE EXCEEDS THE ROOM LIMIT")
-                    return
+            if op == INPUT and index != _input_received:
+                return
             if op == COMMIT and (index != sequence or _awaiting):
                 if not _awaiting and index > sequence:
                     _awaiting = true
@@ -182,15 +191,24 @@ func receive(bytes: PackedByteArray) -> void:
             for i in range(HEADER,bytes.size(),Journal.ROW):
                 if not Journal.valid_row(bytes,i) or (op == INPUT and int(bytes[i+27])/4 != 1):
                     return
-            for i in range(HEADER,bytes.size(),Journal.ROW):
-                if op == INPUT:
-                    _author(bytes.slice(i,i+Journal.ROW))
-                    _input_received += 1
-                    _input_budget -= 1
-                else:
+            if op == INPUT:
+                var rows := length/Journal.ROW
+                # ENet may deliver several seconds in one poll after a stall.
+                # Preserve their order while limiting work, including when the
+                # next packets arrive before the previous ones have been applied.
+                var immediate := mini(rows,_input_budget) if _pending_input.is_empty() else 0
+                if _pending_input.size()+(rows-immediate)*Journal.ROW > MAX_PENDING_INPUT:
+                    session._lose("SNOW INPUT BACKLOG EXCEEDS THE ROOM LIMIT")
+                    return
+                _input_received += rows
+                _apply_guest_rows(bytes,HEADER,immediate)
+                if immediate < rows:
+                    _pending_input.append_array(bytes.slice(HEADER+immediate*Journal.ROW))
+            else:
+                for i in range(HEADER,bytes.size(),Journal.ROW):
                     _apply(bytes,i,false)
                     sequence += 1
-                received += 1
+                    received += 1
         BEGIN:
             if session.is_host or length != 4:
                 return
@@ -229,6 +247,12 @@ func receive(bytes: PackedByteArray) -> void:
             if session.is_host and length == 0 and index <= sequence and _join_offset < 0 and Time.get_ticks_msec()-_last_resync_msec > 2000:
                 _last_resync_msec = Time.get_ticks_msec()
                 start_catchup()
+
+func _apply_guest_rows(data: PackedByteArray, offset: int, count: int) -> void:
+    for i in range(offset,offset+count*Journal.ROW,Journal.ROW):
+        _author(data.slice(i,i+Journal.ROW))
+    _input_budget -= count
+    received += count
 
 static func _encode_snapshot(snap: Dictionary) -> PackedByteArray:
     var out := PackedByteArray()

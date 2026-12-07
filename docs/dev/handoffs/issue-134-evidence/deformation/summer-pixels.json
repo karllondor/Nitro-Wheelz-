@@ -1,0 +1,93 @@
+{
+  "protocol": {
+    "baseline": "bbea55b",
+    "candidate": "5abdf17",
+    "native_size": [
+      450,
+      700
+    ],
+    "renderer": "Linux llvmpipe, OpenGL Compatibility",
+    "preset": "LOW",
+    "engine": "Godot 4.7.2",
+    "fixed_fps": 60,
+    "warmup_frames": 8,
+    "seed": 134,
+    "phase_seconds": 12,
+    "car": "Lada Red",
+    "camera": "standard chase"
+  },
+  "cases": {
+    "park-DAWN": {
+      "png_hash_before": "afc16d3cf6e432296c9656bb20c14a8098404f449118e471c7bf13cdfc8872c7",
+      "png_hash_after": "afc16d3cf6e432296c9656bb20c14a8098404f449118e471c7bf13cdfc8872c7",
+      "rgb_sha256_before": "824a887ffb1eae649721af3e796831299b86399634a235d424b6cb512e57104a",
+      "rgb_sha256_after": "824a887ffb1eae649721af3e796831299b86399634a235d424b6cb512e57104a",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "park-DAY": {
+      "png_hash_before": "12083aa43f2d8538752357107127214023a6667b5ad7567c12116696b06f6b00",
+      "png_hash_after": "12083aa43f2d8538752357107127214023a6667b5ad7567c12116696b06f6b00",
+      "rgb_sha256_before": "05f723d35d3def0e370900f4470ef1d0c3d0c0220476ed35396019162143cdaf",
+      "rgb_sha256_after": "05f723d35d3def0e370900f4470ef1d0c3d0c0220476ed35396019162143cdaf",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "park-GOLDEN_HOUR": {
+      "png_hash_before": "fe626fa577d4d81942805d6efca091b31a23984138f069bc8cd06f7d5801125d",
+      "png_hash_after": "fe626fa577d4d81942805d6efca091b31a23984138f069bc8cd06f7d5801125d",
+      "rgb_sha256_before": "fbb8c657f349ea9b0062248046c3fec23a053fa6f0f487e929997b8945bcb726",
+      "rgb_sha256_after": "fbb8c657f349ea9b0062248046c3fec23a053fa6f0f487e929997b8945bcb726",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "park-NIGHT": {
+      "png_hash_before": "6c1de0ed71f902cca7ab145eeff279c401292bd8fbf37c59342fc52b9501d93d",
+      "png_hash_after": "6c1de0ed71f902cca7ab145eeff279c401292bd8fbf37c59342fc52b9501d93d",
+      "rgb_sha256_before": "f6cd4ed801ec5041344e120bc45245314cc3e64764842ebf09c2e3a2fda168f8",
+      "rgb_sha256_after": "f6cd4ed801ec5041344e120bc45245314cc3e64764842ebf09c2e3a2fda168f8",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "touge-DAWN": {
+      "png_hash_before": "5ae36d74333d92dc77211be931c98fb7a4cedb0a72fcbb5c5c5ae2d864e03d2d",
+      "png_hash_after": "5ae36d74333d92dc77211be931c98fb7a4cedb0a72fcbb5c5c5ae2d864e03d2d",
+      "rgb_sha256_before": "002c1ba353654eec7c7e5497489d382713da76ae5592db439c6326fead74aad2",
+      "rgb_sha256_after": "002c1ba353654eec7c7e5497489d382713da76ae5592db439c6326fead74aad2",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "touge-DAY": {
+      "png_hash_before": "1448f7d41063746acceb7e8b664ed39f3639c8f63fc3e72daf1f3e302be845e3",
+      "png_hash_after": "1448f7d41063746acceb7e8b664ed39f3639c8f63fc3e72daf1f3e302be845e3",
+      "rgb_sha256_before": "800921c475634dddf1f806e000208bdd460afcf7fe8216ed3a7b25da81b6247c",
+      "rgb_sha256_after": "800921c475634dddf1f806e000208bdd460afcf7fe8216ed3a7b25da81b6247c",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "touge-GOLDEN_HOUR": {
+      "png_hash_before": "ac4e93defd8bee191934041636586fb807ad1aee086525054bf192ff858f99e3",
+      "png_hash_after": "ac4e93defd8bee191934041636586fb807ad1aee086525054bf192ff858f99e3",
+      "rgb_sha256_before": "8ac80b7a1df96b1c1b47ec17108757788473a3aa12743c2c4e79debd6c11390d",
+      "rgb_sha256_after": "8ac80b7a1df96b1c1b47ec17108757788473a3aa12743c2c4e79debd6c11390d",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    },
+    "touge-NIGHT": {
+      "png_hash_before": "84b1db23ca25de03c01dde741cf7094d12f1ad20ad9433fb308fd39685394a3b",
+      "png_hash_after": "84b1db23ca25de03c01dde741cf7094d12f1ad20ad9433fb308fd39685394a3b",
+      "rgb_sha256_before": "392526602843be85d29ea81101f5f775029c684266f3b13b41a4678d01025b43",
+      "rgb_sha256_after": "392526602843be85d29ea81101f5f775029c684266f3b13b41a4678d01025b43",
+      "pixels_changed": 0,
+      "max_channel_error_8bit": 0,
+      "mean_abs_channel_error_8bit": 0.0
+    }
+  }
+}

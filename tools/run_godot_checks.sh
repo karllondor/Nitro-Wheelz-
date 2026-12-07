@@ -146,7 +146,7 @@ mkdir -p "$LOG_DIR/winter-profile"
 XDG_DATA_HOME="$LOG_DIR/winter-profile" run_spec winter_lab_test 150
 check_log winter_lab_test
 
-for spec in snow_map_test snow_wheels_test snow_spray_test snow_crossover_test replay/snow_deformation_test; do
+for spec in snow_map_test snow_wheels_test snow_spray_test snow_crossover_test net_snow_pacing_test replay/snow_deformation_test; do
     echo "START TEST: $spec"
     XDG_DATA_HOME="$LOG_DIR/snow-dynamic/$spec" run_spec "$spec" 150
     check_log "$spec"
