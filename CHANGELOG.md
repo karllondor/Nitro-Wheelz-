@@ -1,3 +1,9 @@
+# Unreleased · Nitro Black Box 1.1 LAB (#130)
+
+- Routine diagnostic writes run in ordered batches. Marking an incident, backgrounding and recovery flush older records first.
+- Report a replay incident from the paused toolbar or during playback. The local ZIP records playhead, vehicle, camera and effects. Safe graphics, camera reset and scene reload support both Studio hosts.
+- [Coordinator review and acceptance evidence](docs/dev/handoffs/issue-130-black-box-1.1.md)
+
 # Unreleased · Nitro Black Box 1.0 LAB (#130)
 
 - QA and LAB builds record recent game events, rendering counters and scene context across pauses and scene changes. The race pause menu and both Track Builders can save a marked incident immediately.

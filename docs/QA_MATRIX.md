@@ -1,3 +1,15 @@
+## Unreleased LAB · Nitro Black Box 1.1 (#130)
+
+The previous 1.0 baselines follow this table. The 1.1 qualification keeps the production graphics settings and active recorder. Timing and functional verdicts are recorded separately. [Detailed handoff](dev/handoffs/issue-130-black-box-1.1.md)
+
+| Check | 1.1 evidence |
+| --- | --- |
+| Storage, privacy and recovery | Dedicated Linux suite passed FIFO barrier/retry, file-size limit, real process kill, truncated last row, partial ZIP handling, CRC/digests, privacy markers and byte-identical player saves. Release template checks produced one QA session and zero stable sessions. |
+| Replay Studio | Routed paused action and lower-left hold/F8 during playback produced local ZIPs. Clock/resume, recorded and displayed cars, resolved camera, time, effects, actual viewport, reversible LOW, manual camera reset and fresh Studio instances passed. Both library and results hosts retained their return path. Wire versions 1 and 2 were read from their actual files. |
+| Dependent features | The #135 Quick Panel test passed against its actual code. The #140 Studio compatibility test included a real Car Swap and the existing paused action. Sources and SHAs are in the handoff. |
+| Native Android export and restart | API 35 verified the Downloads bytes and Android Files sharing chooser. Confirmed Recovery relaunched a different PID/session with its pre-restart ZIP intact. The early short endurance tests timed out on the same runners. [First artifact](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47935136107) |
+| Physical Android | NOT RUN. Side-by-side LAB and handset acceptance steps are in the handoff. |
+
 ## Unreleased LAB · Nitro Black Box 1.0 (#130)
 
 Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)

@@ -1,0 +1,902 @@
+{
+  "accepted_limits": {
+    "median_fps_loss_pct": 2,
+    "p95_frame_change_pct": 5,
+    "excess_nodes": 0,
+    "excess_resources": 2,
+    "excess_heap_bytes": 1048576
+  },
+  "protocol": "OFF/ON, ON/OFF. Arithmetic mean of signed per-pair percentages. Additional individual results and growth guards preserved.",
+  "component_times": {
+    "units": "[calls, cumulative microseconds, worst microseconds]",
+    "baseline": {
+      "core": {
+        "_drain": [
+          314,
+          6437,
+          183
+        ],
+        "_process": [
+          570,
+          35599,
+          932
+        ],
+        "_row": [
+          330,
+          3712,
+          167
+        ],
+        "_sample": [
+          97,
+          18876,
+          606
+        ],
+        "game_context": [
+          97,
+          3545,
+          140
+        ]
+      },
+      "journal": {
+        "_append_bytes": [
+          44,
+          4679,
+          247
+        ],
+        "append": [
+          330,
+          31115,
+          1322
+        ],
+        "flush": [
+          44,
+          12971,
+          711
+        ],
+        "json": [
+          330,
+          29615,
+          1311
+        ]
+      },
+      "logger": {
+        "_log_message": [
+          26,
+          60,
+          4
+        ],
+        "mutex_wait": [
+          314,
+          437,
+          121
+        ],
+        "take": [
+          314,
+          4009,
+          175
+        ]
+      },
+      "panel_open": false,
+      "revision": "6f8de20"
+    },
+    "candidate": {
+      "core": {
+        "_drain": [
+          1,
+          19,
+          19
+        ],
+        "_row": [
+          407,
+          8076,
+          2502
+        ],
+        "_sample": [
+          159,
+          19359,
+          2606
+        ],
+        "game_context": [
+          159,
+          5774,
+          129
+        ]
+      },
+      "journal": {
+        "append": [
+          407,
+          1193,
+          46
+        ],
+        "batch_json": [
+          63,
+          12433,
+          657
+        ],
+        "batch_write": [
+          63,
+          6947,
+          283
+        ],
+        "flush": [
+          2,
+          894,
+          600
+        ],
+        "flush_background": [
+          61,
+          6666,
+          435
+        ]
+      },
+      "logger": {
+        "_log_message": [
+          26,
+          66,
+          4
+        ],
+        "mutex_wait": [
+          1,
+          1,
+          1
+        ],
+        "take": [
+          1,
+          10,
+          10
+        ]
+      },
+      "panel_open": false,
+      "revision": "00cb528"
+    }
+  },
+  "historical_1_0": {
+    "android_median_loss_pct": 1.73,
+    "android_p95_increase_pct": 8.43,
+    "linux_median_loss_pct": 7.17,
+    "linux_p95_increase_pct": 18.13
+  },
+  "linux_first_candidate": {
+    "summary": {
+      "order": [
+        "off/on",
+        "on/off"
+      ],
+      "pairs": [
+        {
+          "fps_loss_pct": -3.603118652744275,
+          "p95_change_pct": -6.637883302177516,
+          "within_limits": true,
+          "growth_ok": true
+        },
+        {
+          "fps_loss_pct": -0.12266886915943687,
+          "p95_change_pct": -1.6733157354380634,
+          "within_limits": true,
+          "growth_ok": true
+        }
+      ],
+      "balanced_change_pct": {
+        "fps_loss_pct": -1.8628937609518559,
+        "p95_change_pct": -4.15559951880779
+      },
+      "within_limits": true
+    },
+    "raw_legs": [
+      {
+        "order": [
+          "off",
+          "on"
+        ],
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.685,
+          "frames": 7661,
+          "median_fps": 14.6929185405728,
+          "p95_frame_ms": 90.5559997558594,
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 116725886.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 130971986.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 132479776.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132574230.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132578812.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132640584.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132592626.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132596290.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132649700.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132604554.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133262878.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133318752.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133265772.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133267938.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133328940.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133279970.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133277692.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133333336.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133280870.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133283586.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133335506.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133296710.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133294738.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133350680.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133299086.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133301454.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133353564.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133303390.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133301826.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133357768.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "024c678236d2e41bee118828db9faeb10b646844f4a9f2419717f4f8c0a4b69d",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 724578.0
+          }
+        },
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.812,
+          "frames": 8190,
+          "median_fps": 15.2223218291407,
+          "p95_frame_ms": 84.5449981689453,
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 131672376.0,
+              "nodes": 190.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 132833094.0,
+              "nodes": 190.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 133715084.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133709770.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133739310.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133837608.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133814468.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133855802.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133943974.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133928206.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133964532.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134051884.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134034714.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134053182.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134105132.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134055526.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134055416.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134111400.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134059586.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134075158.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134124434.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134078174.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134074776.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134132252.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134075572.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134077874.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134129688.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134083046.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134081800.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134152888.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 741480,
+          "history_seconds": 601.877,
+          "raw_json_sha256": "fe66928f001ecc98eadc76b8ea51d695087425d37244fb13970035243c5917be",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 343736.0
+          }
+        }
+      },
+      {
+        "order": [
+          "on",
+          "off"
+        ],
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.701,
+          "frames": 7959,
+          "median_fps": 14.9608765408087,
+          "p95_frame_ms": 90.9039993286133,
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 127732462.0,
+              "nodes": 190.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 129412870.0,
+              "nodes": 190.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 132400206.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132389630.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132427302.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132516204.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133818736.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133855086.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133942030.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133930930.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133969278.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134056716.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134035874.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134057730.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134108994.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134060594.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134058356.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134115152.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134060922.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134063330.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134127698.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134077130.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134078834.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134132000.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134079656.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134081922.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134133348.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134082854.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134084222.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134139864.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 740128,
+          "history_seconds": 601.761,
+          "raw_json_sha256": "7a75fb9963fa89eb9e89ae89688495072e8239f64a7d0d3e177b0b3fefaba9b4",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 1656920.0
+          }
+        },
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.59,
+          "frames": 7947,
+          "median_fps": 14.9425466877632,
+          "p95_frame_ms": 92.4509963989258,
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 130130489.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 131123155.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 131979035.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 131937891.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 131942349.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 131998517.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 131951839.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 131954279.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132665093.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132621391.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133279119.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133335385.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133282049.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133292263.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133344143.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133295231.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133293327.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133348637.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133295567.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133296799.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133361605.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133311751.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133309923.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133365565.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133310863.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133313823.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133365473.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133316047.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133315013.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133370657.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "e15601d028555341c5ca8c678fa067612f8830f08cef6cc424694805438edfb6",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 1373698.0
+          }
+        }
+      }
+    ]
+  }
+}

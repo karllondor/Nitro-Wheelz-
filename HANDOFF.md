@@ -1,3 +1,7 @@
+# Unreleased LAB · Issue #130 · Nitro Black Box 1.1
+
+Draft PR #131 continues on its isolated QA69-based feature branch. The ordinary local ZIP now includes Replay Studio context, and Recovery supports both Replay hosts. Release acceptance remains with the coordinator and the physical Android owner. The evidence includes individual crossover measurements, earlier failures, the production LAB APK identity and a versioned synthetic Dev Log. [1.1 handoff](docs/dev/handoffs/issue-130-black-box-1.1.md) · [QA Matrix](docs/QA_MATRIX.md) · [Draft PR](https://github.com/karllondor/Nitro-Wheelz-/pull/131)
+
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.0
 
 The isolated QA69-based candidate adds a reusable Godot recorder, manual ZIP export and previous-session recovery. The owner can install the side-by-side LAB and try **Pause → REPORT BUG → EXPORT ZIP → Downloads**. On API 35 the exported ZIP opened the system sharing chooser, and a separate 60-minute recording retained the whole session. The paired emulator comparison exceeded the p95 frame-time budget (+8.43%). Physical handset validation is pending. The coordinator owns integration. The original Oval, Shin-Kawa and Builder graphics reports remain open for independent investigation. [Draft PR #131](https://github.com/karllondor/Nitro-Wheelz-/pull/131) · [Test evidence and phone checklist](docs/dev/handoffs/issue-130-2026-12-07-codex.md)
