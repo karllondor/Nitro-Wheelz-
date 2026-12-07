@@ -156,6 +156,13 @@ func _run() -> void:
     studio = box._replay.studio
     check(studio.get_instance_id() != prior_id and studio.current_take == take and studio.state == studio.PAUSED,"Fresh Studio from same take")
     check(library.playing and not library.visible and studio.get_parent() == library,"Library remains held")
+    studio.begin_edit()
+    studio.stage.director.distance = 21.0
+    box.open_center()
+    await recovery("camera","RESET ACTIVE CAMERA")
+    check(studio.state == studio.EDITING and studio.stage.director.distance == 8.0,"Manual orbit reset around car")
+    box.panel.cancel()
+    await process_frame
     studio._close()
     await process_frame
     check(library.visible and not library.playing and box._replay == null,"Return callback restored")
