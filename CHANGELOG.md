@@ -1,3 +1,7 @@
+# Unreleased
+
+- Restore the cabin silhouette in directional shadows from Car Factory and A86 glass in OpenGL Compatibility.
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.

@@ -83,6 +83,23 @@ rows, lathe segments) for visible detail.
   (steer pivot -> camber -> rolling wheel), contact shadow, `set_motion()`.
 - The garage fits its lens to the real silhouette of whatever car it shows (v0.3 framing); no per-car zoom constants.
 
+### Cabin glass and directional shadows
+
+- Export the actual windshield, rear glass and side panes as triangle surfaces with a material named `NW_Glass`
+  (the prefix also accepts exporter suffixes). Use glTF `BLEND` for the glass and keep paint and the atlas opaque.
+  Match the pane edges to the seals. Keep variant tags consistent across each triangle. Apply the same convention
+  to the race body and any approved HQ showroom body.
+- Godot 4.7.2 OpenGL Compatibility uses the blended Nitro glass shader for reflections and cabin visibility.
+  `meshes/create_shadow_meshes` cannot put that shader into the shadow pass. Keep the glass alpha and depth behavior,
+  and keep the glazing source mesh enabled for casting. `NitroGlbCar` derives one opaque, double-sided, position-only
+  `SHADOWS_ONLY` surface per source mesh from the active panes. It inherits the source transform and visibility.
+  Let the actual window edges define the shadow and use the existing directional light.
+- Run `vehicle_glass_shadow_test.gd`. Compare identical before/after poses in DAY, DAWN and GOLDEN HOUR through
+  Top Down, Chase and Replay Studio. Inspect the cabin shadow outside the car, glass reflections and visible interior.
+  Switch cameras while driving and compare one stopped pose from multiple viewpoints. Record visible and shadow-pass
+  work separately and measure frame time on Android before owner acceptance. Capture settings are documented in
+  [the vehicle glass handoff](../dev/handoffs/vehicle-glass-shadow-20261207-codex.md).
+
 ## 7. Versioning and reports
 
 Every test build gets a new version (`VERSION`, `project.json`, `project.godot`, export presets, workflow artefact

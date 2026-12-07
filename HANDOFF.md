@@ -1,3 +1,7 @@
+# Vehicle glass shadows · agent candidate
+
+Car Factory and A86 now derive a depth caster from their glass panes. The [P1 task handoff](docs/dev/handoffs/vehicle-glass-shadow-20261207-codex.md) records the asset audit, paired evidence, render cost and Android acceptance.
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.
