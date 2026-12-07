@@ -36,7 +36,8 @@ def run(template):
         cfg.write_text(cfg.read_text().replace('AndroidBack="*res://scripts/ui/android_back.gd"',
             'AndroidBack="*res://scripts/ui/android_back.gd"\nGateProbe="*res://tests/gate_probe.gd"'))
         (project / "tests/gate_probe.gd").write_text(PROBE)
-        editor_env = dict(os.environ, XDG_CACHE_HOME=str(tmp / "cache"), XDG_CONFIG_HOME=str(tmp / "config"))
+        editor_env = dict(os.environ, XDG_CACHE_HOME=str(tmp / "cache"), XDG_CONFIG_HOME=str(tmp / "config"),
+                          XDG_DATA_HOME=str(tmp / "editor-data"))
         subprocess.run([command, "--headless", "--editor", "--path", project, "--import"],
                        env=editor_env, stdout=subprocess.DEVNULL, check=True)
         for channel in ("stable", "qa"):
