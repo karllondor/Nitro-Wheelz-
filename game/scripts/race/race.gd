@@ -48,6 +48,7 @@ var chase: Camera3D
 var touch: NitroRaceTouch
 var desktop_actions: NitroRaceDesktopActions
 var hud: NitroRaceHUD
+var quick_panel: CanvasLayer
 var pause_layer: CanvasLayer
 var results_layer: CanvasLayer
 var results_open: bool = false
@@ -201,6 +202,16 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    var variant := CARS.selected()
+    sfx.comparison = AUDIO.Comparison.new(sfx.synth, CARS.engine(variant),
+            str(CARS.info(variant).profile).get_file().get_basename())
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        sfx.comparison.audition_changed.connect(recorder.engine_audition)
+        recorder.engine_audition("STOCK", 0)
+    quick_panel = load("res://scripts/ui/dev_quick_panel.gd").new()
+    add_child(quick_panel)
+    touch.panel_hit = quick_panel.blocks_drive_press
     sfx.activate()
     if net == null and park == null:
         replay_recorder = ReplayRecorder.new()
@@ -625,6 +636,8 @@ func _show_results() -> void:
     if results_open:
         return
     results_open = true
+    if quick_panel != null:
+        quick_panel.close()
     if sfx != null:
         sfx.silence()
     if hud != null:
@@ -1087,6 +1100,8 @@ func _on_camera_requested() -> void:
 func _toggle_pause() -> void:
     if finished:
         return
+    if quick_panel != null:
+        quick_panel.close()
     paused = not paused
     if sfx != null:
         sfx.pause_audio(paused)
@@ -1205,6 +1220,8 @@ func _restart() -> void:
     _reset_run()
 
 func _reset_run() -> void:
+    if quick_panel != null:
+        quick_panel.close()
     if pause_layer != null:
         pause_layer.queue_free()
         pause_layer = null

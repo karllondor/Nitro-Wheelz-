@@ -1,4 +1,4 @@
-extends RefCounted
+extends "res://scripts/audio/engine_voice.gd"
 class_name NitroEngineSynth
 ## Procedural car sound: engine, tyre squeal, wall scrape and impacts.
 ## Engine = a small physical model of a piston engine and its exhaust,

@@ -6,7 +6,7 @@ const RESULTS = preload("res://scripts/ui/race_results.gd")
 const DNA = preload("res://scripts/world/track_dna.gd")
 const SETTINGS = preload("res://scripts/ui/settings_panel.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
-const SYNTH = preload("res://scripts/audio/engine_synth.gd")
+const AudioPerf = preload("res://scripts/audio/audio_perf.gd")
 const LAST_SAVED: String = "user://nitro_editor_last_path.txt"
 const TERRAIN_TRACK = preload("res://scripts/world/terrain/terrain_track.gd")
 const PROFILE = preload("res://scripts/player/driver_profile.gd")
@@ -1197,14 +1197,8 @@ func _developer_back(destination: String) -> void:
 
 # ------------------------------------------------------------------ helpers
 
-## CPU cost of the engine synth for each car profile on THIS device.
 func audio_benchmark() -> String:
-    var lines: PackedStringArray = []
-    for v in ["red","blue"]:
-        var ms: float = SYNTH.benchmark(CARS.engine(v),1.0)
-        lines.append("%s: %.1f ms per second of audio (%.1f%% of one core)" % [
-            str(CARS.engine(v).get("layout","?")),ms,ms/10.0])
-    return "\n".join(lines)
+    return AudioPerf.audio_benchmark()
 
 # ------------------------------------------------- v0.1.35 profile + flow
 

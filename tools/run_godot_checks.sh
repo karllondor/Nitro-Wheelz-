@@ -85,6 +85,11 @@ for spec in import smoke_test input_test driving_test mobile_visual_test track_d
     check_log "$spec"
 done
 
+mkdir -p "$LOG_DIR/quick-panel"
+echo "START TEST: dev_quick_panel_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/quick-panel" run_spec dev_quick_panel_test 90
+check_log dev_quick_panel_test
+
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/task02a" run_spec task02a_menus_editors_test 90

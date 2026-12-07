@@ -66,6 +66,8 @@ func game_context() -> Dictionary:
         state.track = stock if stock in TRACKS and track.track_data_path == "res://tracks/" + stock + ".json" else "custom"
         state.car = CARS.valid(str(ProjectSettings.get_setting("nitro/car_variant","red")))
         state.seed = track.terrain.field.terrain_seed if is_instance_valid(track.terrain) and track.terrain.field != null else null
+        if scene.sfx != null and scene.sfx.comparison != null:
+            state.engine_variant = scene.sfx.comparison.active_variant()
         state.race_started = scene.race_started
         state.race_paused = scene.paused
         state.camera_mode = scene.camera_mode
@@ -90,9 +92,17 @@ func game_context() -> Dictionary:
                 "generate_ms":scene.diag_generate_ms, "adapt_ms":scene.diag_adapt_ms})
     return ctx
 
-func open_center() -> void:
+func engine_audition(voice: String, mode: int) -> void:
+    if voice in ["STOCK","OPUS","ASTRA"] and mode >= 0 and mode <= 2:
+        _record("INFO", "engine", "audition", {"variant":voice, "source":["live","trace","startup"][mode]})
+
+func open_center(tab: String = "LIVE MONITOR") -> void:
     if active and not is_instance_valid(panel):
+        var scene = get_tree().current_scene
+        if scene_id(scene) == "race" and is_instance_valid(scene.quick_panel):
+            scene.quick_panel.close()
         panel = load("res://scripts/diagnostics/diagnostics_center.gd").new()
+        panel.initial_tab = tab
         add_child(panel)
 
 func report_bug() -> void:
