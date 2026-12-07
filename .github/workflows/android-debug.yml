@@ -202,8 +202,7 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
           script: |
-            python3 tools/android_black_box_picker.py --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$RUNNER_TEMP/black-box-proof"
-            adb uninstall com.karllondor.nitrowheelz.lab.blackbox.picker
+            python3 tools/android_black_box_picker.py --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$RUNNER_TEMP/black-box-proof" --remove-fixture
             python3 tools/android_black_box_endurance.py --serial "$(adb get-serialno)" --mode on --seconds 45 --cycles 2 --out "$RUNNER_TEMP/black-box-proof"
       - name: Preserve synthetic Black Box measurement summaries
         if: ${{ !cancelled() && env.BLACK_BOX_PREFLIGHT == 'true' }}

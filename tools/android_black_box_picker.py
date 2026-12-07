@@ -41,7 +41,7 @@ def verify(private, exported):
             "members":sorted(manifest["files"]), "verified_public_copy":True}
 
 
-def run(apk, serial, attach, out):
+def run(apk, serial, attach, out, remove_fixture):
     client = ["adb"] + (["-s", serial] if serial else [])
     def adb(*parts, check=True):
         result = subprocess.run(client + list(parts), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
@@ -107,6 +107,8 @@ def run(apk, serial, attach, out):
     (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
     print("PASS: Android DocumentsUI, SAVE to Downloads, CRCs, payload hashes and identical private copy")
     print(json.dumps(proof))
+    if remove_fixture:
+        adb("uninstall", PICKER)
 
 
 if __name__ == "__main__":
@@ -115,7 +117,9 @@ if __name__ == "__main__":
     parser.add_argument("--apk", type=Path)
     parser.add_argument("--attach", action="store_true", help="use an already launched instrumentation APK")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--remove-fixture", action="store_true",
+                        help="remove only the test APK after verifying and saving the proof")
     args = parser.parse_args()
     if not args.attach and args.apk is None:
         parser.error("--apk is required unless attaching")
-    run(args.apk, args.serial, args.attach, args.out)
+    run(args.apk, args.serial, args.attach, args.out, args.remove_fixture)
