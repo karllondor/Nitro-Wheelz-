@@ -25,6 +25,7 @@ var trial
 var wheel_count := PackedInt32Array([0, 0, 0, 0])
 var args := {}
 var hud_clock := 0.0
+var reported_drive := false
 
 func _ready() -> void:
     for arg in OS.get_cmdline_user_args():
@@ -68,11 +69,58 @@ func _ready() -> void:
     hud.setup()
     hud.reset_car.connect(reset_car)
     hud.change_camera.connect(func(): chase = not chase)
+    hud.new_run.connect(_new_run)
     reset_car()
+    print("SNOW_READY ", JSON.stringify({"arch":Engine.get_architecture_name(), "wheels":car.wheel_mounts.size(),
+            "renderer":RenderingServer.get_current_rendering_method(), "voxel":snow.pristine.get_class(),
+            "adapter":RenderingServer.get_video_adapter_name()}))
     if args.has("trial") or args.has("capture") or args.has("check"):
         trial = TRIAL.new()
         add_child(trial)
         trial.start(self)
+
+func _unhandled_key_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_B and trial == null:
+        hud.start_selected(true)
+        get_viewport().set_input_as_handled()
+
+func _new_run(spacing: float, method: String, with_collision: bool, measure: bool) -> void:
+    if trial != null:
+        return
+    var width := snow.tyre_width
+    snow.free()
+    snow = LAYER.new()
+    add_child(snow)
+    snow.setup(spacing, method, with_collision, width)
+    wheel_count.fill(0)
+    reported_drive = false
+    reset_car()
+    if measure:
+        args = {"menu_trial":true, "out":"user://snow-benchmark-%d.json" % int(Time.get_unix_time_from_system())}
+        trial = TRIAL.new()
+        add_child(trial)
+        trial.start(self)
+
+func finish_menu_trial(r: Dictionary) -> void:
+    var times := PackedInt64Array(r.frame_us)
+    times.sort()
+    var latency := PackedInt64Array(r.edit_to_post_draw_us)
+    latency.sort()
+    var p95 := times[ceili(0.95 * times.size()) - 1] / 1000.0
+    var p95_draw := latency[ceili(0.95 * latency.size()) - 1] / 1000.0 if not latency.is_empty() else 0.0
+    var fps: float = r.frames / r.wall_s
+    hud.result.text = "%.1f FPS  ·  p95 %.1f ms\nEdycja → koniec klatki p95 %.1f ms" % [fps, p95, p95_draw]
+    hud.result.show()
+    hud.show()
+    print("SNOW_ANDROID_RESULT ", JSON.stringify({"arch":Engine.get_architecture_name(), "cell":snow.cell,
+            "method":snow.method, "wheels":Array(wheel_count), "frames":r.frames, "rebuilds":r.rebuilds,
+            "deposits":r.deposits, "cuts":r.cuts, "fps":fps, "frame_p95_ms":p95, "draw_p95_ms":p95_draw,
+            "file":args.out}))
+    snow.record = false
+    var completed: Node = trial
+    trial = null
+    completed.queue_free()
+    reset_car()
 
 func reset_car() -> void:
     model.reset(SPAWN, 0.0)
@@ -126,6 +174,9 @@ func _process(dt: float) -> void:
         return
     snow.flush()
     _camera(dt)
+    if not reported_drive and Array(wheel_count).min() > 4 and snow.updates > 0:
+        reported_drive = true
+        print("SNOW_DRIVE ", JSON.stringify({"wheels":Array(wheel_count), "mesh_updates":snow.updates, "tiles":snow.volumes.size()}))
     hud_clock += dt
     if hud_clock >= 0.15:
         hud.status.text = "%d km/h    ·    %d mm    ·    %d FPS" % [model.speed_kmh(), snow.cell * 1000, Engine.get_frames_per_second()]

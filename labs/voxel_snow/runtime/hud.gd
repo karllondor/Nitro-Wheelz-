@@ -1,6 +1,12 @@
 extends CanvasLayer
 signal reset_car
 signal change_camera
+signal new_run(spacing: float, method: String, with_collision: bool, measure: bool)
+var result := Label.new()
+var settings := VBoxContainer.new()
+var sizes := OptionButton.new()
+var methods := OptionButton.new()
+var collider := CheckBox.new()
 var status := Label.new()
 
 func setup() -> void:
@@ -32,6 +38,35 @@ func setup() -> void:
             button.pressed.connect(func(): change_camera.emit())
         else:
             button.pressed.connect(func(): reset_car.emit())
+    var setup_button := Button.new()
+    setup_button.text = "Ustawienia LAB"
+    row.add_child(setup_button)
+    setup_button.pressed.connect(func(): settings.visible = not settings.visible)
+    stack.add_child(settings)
+    settings.hide()
+    for caption in ["160 mm", "80 mm", "40 mm"]:
+        sizes.add_item(caption)
+    sizes.select(1)
+    for caption in ["Raz na klatkę", "Po każdym kole"]:
+        methods.add_item(caption)
+    for pair in [["Woksel", sizes], ["Aktualizacja", methods]]:
+        var option_row := HBoxContainer.new()
+        var label := Label.new()
+        label.text = pair[0]
+        label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        settings.add_child(option_row)
+        option_row.add_child(label)
+        option_row.add_child(pair[1])
+    collider.text = "Przebudowuj kolizję śniegu"
+    settings.add_child(collider)
+    for measure: bool in [false, true]:
+        var run := Button.new()
+        run.text = "Pomiar · nowy śnieg" if measure else "Jazda · nowy śnieg"
+        settings.add_child(run)
+        run.pressed.connect(start_selected.bind(measure))
+    stack.add_child(result)
+    result.add_theme_font_size_override("font_size", 14)
+    result.hide()
     if DisplayServer.is_touchscreen_available() or OS.has_feature("mobile"):
         _touch("◀", "steer_left", 0.09)
         _touch("▶", "steer_right", 0.25)
@@ -43,6 +78,11 @@ func setup() -> void:
         help.text = "W/S · gaz/hamulec    A/D · skręt    Spacja · ręczny"
         help.add_theme_font_size_override("font_size", 15)
         stack.add_child(help)
+
+func start_selected(measure: bool) -> void:
+    settings.hide()
+    result.hide()
+    new_run.emit([0.16, 0.08, 0.04][sizes.selected], ["frame", "wheel"][methods.selected], collider.button_pressed, measure)
 
 func _touch(caption: String, action: String, fraction: float) -> void:
     var base := Control.new()
@@ -79,3 +119,11 @@ func _touch(caption: String, action: String, fraction: float) -> void:
     touch.position = Vector2(48, 48)
     touch.shape_centered = false
     base.add_child(touch)
+    if action == "throttle" and OS.has_feature("android"):
+        _report_gas_position(touch)
+
+func _report_gas_position(touch: TouchScreenButton) -> void:
+    await get_tree().process_frame
+    await get_tree().process_frame
+    var p := touch.get_screen_transform().origin
+    print("SNOW_GAS_PX ", JSON.stringify([roundi(p.x), roundi(p.y)]))

@@ -1,0 +1,47 @@
+name: Voxel Snow ARM64 LAB
+on:
+  pull_request:
+    branches: [qa-channel]
+    paths:
+      - 'labs/voxel_snow/runtime/**'
+      - 'labs/voxel_snow/stage.py'
+      - 'labs/voxel_snow/export_presets.cfg'
+      - 'labs/voxel_snow/android.sh'
+      - '.github/workflows/voxel-snow-lab.yml'
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Export the signed standalone laboratory
+        run: bash labs/voxel_snow/android.sh build
+      - name: Keep the exact playable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nitro-Voxel-Snow-LAB-arm64
+          path: ${{ runner.temp }}/voxel-snow/*.apk
+          if-no-files-found: error
+      - name: Enable the hosted emulator
+        run: sudo chmod 666 /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: bash labs/voxel_snow/android.sh run
+      - name: Keep emulator and package evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Voxel-Snow-Android-evidence
+          path: ${{ runner.temp }}/voxel-snow/evidence/

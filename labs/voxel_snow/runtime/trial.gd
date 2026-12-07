@@ -76,7 +76,10 @@ func _process(_delta: float) -> void:
             "objects":Performance.get_monitor(Performance.OBJECT_COUNT)}
         _save(result)
         print("SNOW_WINDOW_END")
-        get_tree().quit(0)
+        if lab.args.has("menu_trial"):
+            lab.finish_menu_trial(result)
+        else:
+            get_tree().quit(0)
         set_process(false)
         return
     if soak > 0 and frame % 900 == 0:
