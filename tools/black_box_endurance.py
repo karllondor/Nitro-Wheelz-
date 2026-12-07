@@ -87,8 +87,12 @@ if __name__ == "__main__":
                         help="set the graphics profile in the disposable game profile")
     parser.add_argument("--mode", choices=("on", "off", "both"), default="both")
     parser.add_argument("--display", action="store_true")
+    parser.add_argument("--compare-only", action="store_true", help="compare existing on.json and off.json")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    if args.compare_only:
+        on, off = (json.loads((args.out / (mode + ".json")).read_text()) for mode in ("on", "off"))
+        raise SystemExit(0 if compare(on, off) else 1)
     args.out.mkdir(parents=True, exist_ok=True)
     results = {mode: run(args, mode) for mode in (["off","on"] if args.mode == "both" else [args.mode])}
     if args.mode == "both":

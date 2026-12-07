@@ -15,17 +15,23 @@ on:
         type: choice
         options: [qa, stable]
         default: qa
+      black_box_hour:
+        description: Run the 60-minute Android Black Box qualification and matched ON/OFF sample
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: ${{ inputs.black_box_hour && 100 || 55 }}
     permissions:
       contents: read
       actions: read
     env:
-      BLACK_BOX_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && github.head_ref == 'agent/astra/issue-130-black-box' && github.event.pull_request.head.repo.full_name == github.repository }}
+      BLACK_BOX_PREFLIGHT: ${{ (github.event_name == 'workflow_dispatch' && inputs.black_box_hour) || (github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && github.head_ref == 'agent/astra/issue-130-black-box' && github.event.pull_request.head.repo.full_name == github.repository) }}
+      BLACK_BOX_SECONDS: ${{ inputs.black_box_hour && '3600' || '45' }}
+      BLACK_BOX_CYCLES: ${{ inputs.black_box_hour && '30' || '2' }}
       QA_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && (github.head_ref == 'integration/v0166-unified-qa' || github.head_ref == 'agent/nitro-v0168-merge-prep' || github.head_ref == 'agent/event-result-persistence-20261206') && github.event.pull_request.head.repo.full_name == github.repository }}
     outputs:
       channel: ${{ steps.channel.outputs.channel }}
@@ -192,7 +198,12 @@ jobs:
           echo "$RUNNER_TEMP/black-box-bin" >> "$GITHUB_PATH"
           export PATH="$RUNNER_TEMP/black-box-bin:$PATH"
           python3 tools/build_black_box_lab.py --picker --out "$RUNNER_TEMP/black-box-picker"
-          python3 tools/build_black_box_lab.py --endurance on --seconds 55 --cycles 2 --out "$RUNNER_TEMP/black-box-endurance"
+          python3 tools/build_black_box_lab.py --endurance on --seconds "$((BLACK_BOX_SECONDS + 10))" --cycles "$BLACK_BOX_CYCLES" --out "$RUNNER_TEMP/black-box-endurance"
+          if [[ "$BLACK_BOX_SECONDS" == 3600 ]]; then
+            for mode in off on; do
+              python3 tools/build_black_box_lab.py --endurance "$mode" --seconds 130 --cycles 12 --out "$RUNNER_TEMP/black-box-paired"
+            done
+          fi
           sudo chmod 666 /dev/kvm
       - name: Black Box native document export and Android lifecycle
         if: env.BLACK_BOX_PREFLIGHT == 'true'
@@ -202,15 +213,13 @@ jobs:
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
-          script: |
-            python3 tools/android_black_box_picker.py --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$RUNNER_TEMP/black-box-proof" --remove-fixture
-            python3 tools/android_black_box_endurance.py --serial "$(adb get-serialno)" --mode on --seconds 45 --cycles 2 --apk "$RUNNER_TEMP"/black-box-endurance/*.apk --out "$RUNNER_TEMP/black-box-proof"
+          script: bash tools/qa_black_box_android.sh
       - name: Preserve synthetic Black Box measurement summaries
         if: ${{ !cancelled() && env.BLACK_BOX_PREFLIGHT == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: black-box-api35-measurements
-          path: ${{ runner.temp }}/black-box-proof/*.json
+          path: ${{ runner.temp }}/black-box-proof/**/*.json
           if-no-files-found: warn
       - name: Read the signed upgrade baseline for the integration PR
         if: env.QA_PREFLIGHT == 'true'

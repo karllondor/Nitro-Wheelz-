@@ -42,8 +42,12 @@ def run(args, mode):
     active_since = None
     session = None
     backgrounded = False
+    next_progress = start + 300
     while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
         time.sleep(5)
+        if time.monotonic() >= next_progress:
+            print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds since launch", flush=True)
+            next_progress += 300
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
             if marker.returncode:
