@@ -2,11 +2,16 @@ extends SceneTree
 ## Synthetic Dev Log stills. Requires isolated profile and a real viewport.
 var out: String
 var box
+var movie := false
 
 func _initialize() -> void:
     call_deferred("_run")
 
 func _shot(id: String) -> void:
+    if movie:
+        for i in (36 if id == "incident-review" else 20):
+            await process_frame
+        return
     for i in 3:
         await process_frame
     await RenderingServer.frame_post_draw
@@ -16,9 +21,13 @@ func _shot(id: String) -> void:
 
 func _run() -> void:
     out = OS.get_environment("OUT_DIR")
-    if out.is_empty() or not FileAccess.file_exists("user://black-box-test-profile") or DisplayServer.get_name() == "headless":
+    movie = "--black-box-movie" in OS.get_cmdline_user_args()
+    if (out.is_empty() and not movie) or not FileAccess.file_exists("user://black-box-test-profile") or DisplayServer.get_name() == "headless":
         quit(2)
         return
+    if movie:
+        AudioServer.set_bus_mute(0, true)
+        Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
     box = root.get_node("BlackBox")
     change_scene_to_file("res://scenes/race.tscn")
     await scene_changed

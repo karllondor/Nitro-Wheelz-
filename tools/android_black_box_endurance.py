@@ -20,7 +20,7 @@ def run(args, mode):
     def adb(*parts, check=True):
         return subprocess.run(client + list(parts), check=check, text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
-    adb("install", "-r", str(apk))
+    adb("install", "--no-streaming", "-r", str(apk))
     adb("shell", "am", "force-stop", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")

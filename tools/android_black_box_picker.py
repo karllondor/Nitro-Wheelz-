@@ -49,7 +49,7 @@ def run(apk, serial, attach, out):
 
     own = ["exec-out", "run-as", PICKER]
     if not attach:
-        adb("install", "-r", str(apk))
+        adb("install", "--no-streaming", "-r", str(apk))
         adb("shell", "am", "force-stop", PICKER)
         adb(*own, "mkdir", "-p", "files")
         adb(*own, "touch", "files/black-box-test-profile")

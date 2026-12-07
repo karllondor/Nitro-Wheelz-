@@ -22,6 +22,8 @@ def run(args, mode):
             command += ["--headless"]
         command += ["--max-fps", str(args.max_fps), "--script", "res://tests/black_box_endurance.gd",
                     "--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
+        if args.quality:
+            command.append("--quality=" + args.quality)
         if mode == "off":
             command += ["--black-box-off"]
         env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
@@ -81,6 +83,8 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--cycles", type=int, default=30)
     parser.add_argument("--max-fps", type=int, default=60)
+    parser.add_argument("--quality", choices=("AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"),
+                        help="set the graphics profile in the disposable game profile")
     parser.add_argument("--mode", choices=("on", "off", "both"), default="both")
     parser.add_argument("--display", action="store_true")
     parser.add_argument("--out", type=Path, required=True)

@@ -2,6 +2,7 @@ extends Node
 ## Run in an isolated user-data directory via tools/black_box_endurance.py.
 ## Uses real scene transitions and engine time; no --fixed-fps acceleration.
 const TRACKS := ["res://tracks/benchmark_oval.json","res://tracks/shin_kawa_v2.json"]
+const DevSettings = preload("res://scripts/dev_settings.gd")
 var frames := PackedFloat32Array()
 var scene_counts := {"races":0,"garages":0,"builders":0,"camera_changes":0}
 var teardown := []
@@ -37,6 +38,11 @@ func _run() -> void:
     duration = int(ProjectSettings.get_setting("black_box_test/seconds", duration))
     cycles = int(ProjectSettings.get_setting("black_box_test/cycles", cycles))
     for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("--quality="):
+            var wanted := arg.get_slice("=", 1)
+            if wanted not in ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"] or DevSettings.set_render_quality(DevSettings.RENDER_QUALITY_NAMES.find(wanted)) != OK:
+                tree.quit(2)
+                return
         if arg.begins_with("--duration="):
             duration = maxi(1, arg.get_slice("=",1).to_int())
         if arg.begins_with("--cycles="):
@@ -92,6 +98,7 @@ func _run() -> void:
     var median := float(frames[frames.size()/2])
     var result := {"elapsed_s":(Time.get_ticks_msec() - start_ms)/1000.0,
         "seed":130, "device":DisplayServer.get_name(), "recorder":tree.root.get_node("BlackBox").active,
+        "requested_quality":DevSettings.RENDER_QUALITY_NAMES[DevSettings.render_quality()],
         "counts":scene_counts, "frames":frames.size(), "median_fps":1000.0/maxf(median,0.001),
         "p95_frame_ms":frames[mini(frames.size()-1,ceili(0.95*frames.size())-1)], "teardowns":teardown}
     var output := FileAccess.open("user://black-box-test-result.json",FileAccess.WRITE)
