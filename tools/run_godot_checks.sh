@@ -85,6 +85,11 @@ for spec in import smoke_test input_test driving_test mobile_visual_test track_d
     check_log "$spec"
 done
 
+echo "START TEST: vehicle_glass_shadow_test (fresh profile)"
+mkdir -p "$LOG_DIR/glass-shadow"
+XDG_DATA_HOME="$LOG_DIR/glass-shadow" run_spec vehicle_glass_shadow_test 45
+check_log vehicle_glass_shadow_test
+
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/task02a" run_spec task02a_menus_editors_test 90
