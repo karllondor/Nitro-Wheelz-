@@ -131,7 +131,7 @@ mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/repla
 echo "START TEST: replay/integration_test (fresh integration profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
 check_log replay/integration_test
-for spec in replay/recording_test replay/studio_test; do
+for spec in replay/recording_test replay/studio_test replay/black_box_test; do
     echo "START TEST: $spec (isolated replay profile)"
     XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
     check_log "$spec"

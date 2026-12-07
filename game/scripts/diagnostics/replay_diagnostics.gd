@@ -30,14 +30,21 @@ func _ready() -> void:
     report.tooltip_text = "During playback, hold the lower-left corner or press F8 / LB"
     report.accessibility_description = report.tooltip_text
     anchor.add_child(report)
-    var hint := UI.label("During playback: hold lower left", "NWSmall")
+    var hint := UI.label("While playing\nhold lower left", "NWSmall")
     anchor.add_child(hint)
     var place := func():
+        var unit: float = studio.layout_unit
+        studio.bar._style_shot(report)
+        report.custom_minimum_size = Vector2(104,44) * unit
+        hint.add_theme_font_override("font", Tokens.FONT_SEMI)
+        hint.add_theme_font_size_override("font_size", maxi(12, roundi(12 * unit)))
+        hint.add_theme_color_override("font_outline_color", Tokens.CARBON)
+        hint.add_theme_constant_override("outline_size", maxi(2,roundi(2 * unit)))
         report.reset_size()
         hint.reset_size()
         var gap: float = 5.0 * studio.layout_unit
         report.position = Vector2(0, -report.size.y - gap)
-        hint.position = Vector2(0, report.position.y - hint.size.y - gap)
+        hint.position = Vector2(report.size.x + gap,report.position.y + (report.size.y - hint.size.y) * 0.5)
     studio.bar.resized.connect(place)
     place.call()
     _hold_timer = Timer.new()
