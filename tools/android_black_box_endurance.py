@@ -41,6 +41,7 @@ def run(args, mode):
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
     adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started")
+
     def progress():
         # Read only the dedicated package and its Godot tag. Emit fixed phase
         # names and counts, never its raw log lines, paths or PID.
@@ -64,6 +65,7 @@ def run(args, mode):
                 labels.append(row.get("type","unknown"))
             phases["last_record_types"] = labels
         return phases
+
     adb(*LAUNCH)
     start = time.monotonic()
     active_since = None
@@ -79,8 +81,8 @@ def run(args, mode):
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
             if marker.returncode:
-                if time.monotonic() - start > 90 and not adb("shell","pidof",TEST_PACKAGE,check=False).stdout.strip():
-                    raise RuntimeError("Endurance fixture exited before its readiness marker")
+                if time.monotonic() - start > 120:
+                    break
                 continue
             session = marker.stdout.strip()
             if mode == "on":
@@ -118,6 +120,8 @@ def run(args, mode):
                     assert data["history_seconds"] >= 600
             (args.out / (mode + ".json")).write_text(json.dumps(data, indent=2) + "\n")
             return data
+        if time.monotonic() - active_since > args.seconds + max(180, 3 * args.cycles):
+            break
     final = progress()
     (args.out / (mode + "-timeout.json")).write_text(json.dumps(final, indent=2) + "\n")
     raise TimeoutError(f"The endurance APK did not produce its result: {final}")

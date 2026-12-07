@@ -69,7 +69,7 @@ def compare(on, off):
     p95_cost = changes["p95_change_pct"]
     print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
     performance_ok = fps_loss <= 2 and p95_cost <= 5
-    print("Within suggested thresholds" if performance_ok else "Outside suggested thresholds")
+    print("Within performance limits" if performance_ok else "Outside performance limits")
     # Ignore the first three car loads. Compare medians over a full car rotation
     # at either end so different garage models cannot create a spurious trend.
     def growth(result, metric):
@@ -86,8 +86,14 @@ def compare(on, off):
 
 def balanced(out):
     pairs = []
+    settings = None
     for directory in ("pair-1", "pair-2"):
         on, off = [json.loads((out / directory / (mode + ".json")).read_text()) for mode in ("on", "off")]
+        for mode, result in (("on", on), ("off", off)):
+            configuration = [result[key] for key in ("seed", "device", "requested_quality", "counts")]
+            if result["recorder"] != (mode == "on") or (settings is not None and configuration != settings):
+                raise ValueError("Unmatched recorder, device, quality, seed or scenario in " + directory + "/" + mode)
+            settings = configuration
         data = differences(on, off)
         try:
             data["within_limits"] = compare(on, off)
