@@ -64,7 +64,11 @@ assert 0 < u < 1 and 0 < v < 1, (u, v)
 print(round(u * int(sys.argv[2])), round(v * int(sys.argv[3])))
 PYCOORD
     )
-    adb shell input touchscreen swipe "$x" "$y" "$x" "$y" "$hold"
+    if (( hold > 0 )); then
+        adb shell input touchscreen swipe "$x" "$y" "$x" "$y" "$hold"
+    else
+        adb shell input touchscreen tap "$x" "$y"
+    fi
 }
 
 run() {
@@ -84,14 +88,16 @@ run() {
     await_event SNOW_READY 180
     touch_target SNOW_GAS_UV 4200
     await_event SNOW_DRIVE 120
-    touch_target SNOW_SETTINGS_UV 300
-    touch_target SNOW_TRIAL_UV 300
+    adb shell dumpsys meminfo "$pkg" > "$evidence/drive-meminfo.txt"
+    touch_target SNOW_QUICK_UV 0
     await_event SNOW_BENCH_START 120
     await_event SNOW_ANDROID_RESULT 1200
     adb shell dumpsys meminfo "$pkg" > "$evidence/meminfo.txt"
     grep -E "TOTAL PSS:|TOTAL RSS:" "$evidence/meminfo.txt" || true
     stat -c 'APK_BYTES %s' "$apk"
     cat "$evidence/apk.sha256"
+    touch_target SNOW_SETTINGS_UV 0
+    await_event SNOW_TRIAL_UV 120
     python3 - "$evidence" <<'PY'
 import json, sys
 from pathlib import Path

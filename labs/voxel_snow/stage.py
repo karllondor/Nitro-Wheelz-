@@ -92,6 +92,9 @@ def main():
             cfg = cfg.replace(old, new)
         cfg = re.sub(r"(?ms)^\[autoload\].*?(?=^\[)", "", cfg)
         config.write_text(cfg.replace("config/quit_on_go_back=false", "config/quit_on_go_back=true"))
+        # Parallel headless GLB texture imports failed intermittently on 4.7.2.
+        # Serialize this stage's editor import independently of game rendering.
+        (stage / "override.cfg").write_text("[editor]\nimport/use_multiple_threads=false\n")
         export_presets(stage)
         stage.rename(dest)
     print(dest)
