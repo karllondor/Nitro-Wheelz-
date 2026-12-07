@@ -69,7 +69,7 @@ python3 tools/android_black_box_picker.py --serial DEVICE --apk /tmp/nitro-bb-pi
 python3 tools/android_black_box_endurance.py --serial DEVICE --out /tmp/nitro-bb-device
 ```
 
-The Android picker verifier is intended for a disposable English-language emulator with Downloads selected. It confirms the synthetic filename, activates the native Save button, then independently reads Downloads and verifies the ZIP against the private copy. The release-policy test uses the pinned Linux release executable with `python3 tools/test_black_box_channels.py --template /path/to/linux_release.x86_64`.
+The Android picker verifier is intended for a disposable English-language emulator with Downloads selected. It confirms the synthetic filename, activates the native Save button, then independently reads Downloads and verifies the ZIP against the private copy. On this emulator it also selects the saved ZIP in Files, opens the Android Sharesheet and backs out before choosing a recipient. The release-policy test uses the pinned Linux release executable with `python3 tools/test_black_box_channels.py --template /path/to/linux_release.x86_64`.
 
 The Android endurance runner installs each test APK, backgrounds/resumes the target and retrieves its private structured result. Source, seed, renderer and device should match for a performance comparison. Native sharing, graphics endurance and handset acceptance should be recorded separately from headless functionality.
 

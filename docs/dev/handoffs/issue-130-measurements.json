@@ -480,5 +480,330 @@
     },
     "total_observed_ms": 70.888,
     "observed_wall_percent": 0.0576850465464488
+  },
+  "android_files_share": {
+    "workflow_run": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47831445917",
+    "artifact_id": 16065109107,
+    "artifact_digest": "sha256:fc1e30c8dade534ccffc1b697aeb55da27ae1243b03956fb6d6263b9e1f3b3b8",
+    "build": {
+      "channel": "lab",
+      "commit": "e22191d0084836ac301a83c7d5a61ffebf9622eb",
+      "system": {
+        "android_api": 35.0,
+        "driver": "opengl3",
+        "godot": "4.7.2-stable (official)",
+        "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+        "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+        "os": "Android",
+        "os_version": "35.12960925",
+        "renderer": "gl_compatibility"
+      },
+      "version": "0.1.69",
+      "version_code": 69.0
+    },
+    "native_export": {
+      "bytes": 3429,
+      "sha256": "6b5c05e9beffdacc8377d678451627553ef1ee05062bf4dc3665ed93e5406982",
+      "build": {
+        "channel": "lab",
+        "commit": "e22191d0084836ac301a83c7d5a61ffebf9622eb",
+        "system": {
+          "android_api": 35.0,
+          "driver": "opengl3",
+          "godot": "4.7.2-stable (official)",
+          "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+          "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+          "os": "Android",
+          "os_version": "35.12960925",
+          "renderer": "gl_compatibility"
+        },
+        "version": "0.1.69",
+        "version_code": 69.0
+      },
+      "termination": "active",
+      "members": [
+        "README.txt",
+        "context.json",
+        "events.jsonl",
+        "metrics.jsonl",
+        "user_note.txt"
+      ],
+      "verified_public_copy": true,
+      "files_share_chooser_opened": true
+    },
+    "on": {
+      "counts": {
+        "builders": 2,
+        "camera_changes": 8,
+        "garages": 2,
+        "races": 2
+      },
+      "device": "Android",
+      "elapsed_s": 56.902,
+      "frames": 87,
+      "median_fps": 3.56850999025978,
+      "p95_frame_ms": 1179.23205566406,
+      "recorder": true,
+      "requested_quality": "AUTO",
+      "seed": 130,
+      "lifecycle": [
+        "background",
+        "foreground"
+      ],
+      "history_bytes": 42498,
+      "history_seconds": 57.463,
+      "garage_samples": 2
+    }
+  },
+  "normal_lab_launch": {
+    "apk_sha256": "0ba4c24019f96a6c0294ea1cff2160bf434d822bb07feacf0c959a39085fe01b",
+    "apk_bytes": 152686603,
+    "build": {
+      "channel": "lab",
+      "commit": "63d8df4867c6207ce0983479bfa2ecf75ac00ef6",
+      "system": {
+        "android_api": 35,
+        "driver": "opengl3",
+        "godot": "4.7.2-stable (official)",
+        "gpu": "Android Emulator OpenGL ES Translator (Google SwiftShader)",
+        "graphics_api": "OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+        "os": "Android",
+        "os_version": "35.12368160",
+        "renderer": "gl_compatibility"
+      },
+      "version": "0.1.69",
+      "version_code": 69.0
+    },
+    "launch": "normal",
+    "lifecycle": [
+      "background",
+      "background",
+      "foreground"
+    ],
+    "events": 10,
+    "metrics": 17
+  },
+  "audio_refill_six_pinned_cpu_trials_per_configuration": {
+    "qa_base": [
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      }
+    ],
+    "recording_off": [
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      }
+    ],
+    "recording_on": [
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      },
+      {
+        "passed": true,
+        "exit_code": 0,
+        "message": "PASS"
+      }
+    ]
+  },
+  "android_ci": {
+    "workflow_run": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47824912573",
+    "artifact_id": 16066554007,
+    "artifact_digest": "sha256:a643044893315e8bc9bc508eacc4892a7c570a04e1b09ce667bb2bf691ae5403",
+    "build": {
+      "channel": "lab",
+      "commit": "a18dab1117ad371a88e4450d3666bb0aeeb432f5",
+      "system": {
+        "android_api": 35.0,
+        "driver": "opengl3",
+        "godot": "4.7.2-stable (official)",
+        "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+        "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+        "os": "Android",
+        "os_version": "35.12960925",
+        "renderer": "gl_compatibility"
+      },
+      "version": "0.1.69",
+      "version_code": 69.0
+    },
+    "native_export": {
+      "bytes": 3440,
+      "sha256": "5fd355fa3b36b3567b3ae54272524d8d3883a9b2569c893a17e0b109506a21ba",
+      "build": {
+        "channel": "lab",
+        "commit": "a18dab1117ad371a88e4450d3666bb0aeeb432f5",
+        "system": {
+          "android_api": 35.0,
+          "driver": "opengl3",
+          "godot": "4.7.2-stable (official)",
+          "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+          "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+          "os": "Android",
+          "os_version": "35.12960925",
+          "renderer": "gl_compatibility"
+        },
+        "version": "0.1.69",
+        "version_code": 69.0
+      },
+      "termination": "active",
+      "members": [
+        "README.txt",
+        "context.json",
+        "events.jsonl",
+        "metrics.jsonl",
+        "user_note.txt"
+      ],
+      "verified_public_copy": true
+    },
+    "on": {
+      "counts": {
+        "builders": 30,
+        "camera_changes": 120,
+        "garages": 30,
+        "races": 30
+      },
+      "device": "Android",
+      "elapsed_s": 3611.449,
+      "frames": 18080,
+      "median_fps": 5.74501348153112,
+      "p95_frame_ms": 234.813003540039,
+      "recorder": true,
+      "requested_quality": "AUTO",
+      "seed": 130,
+      "lifecycle": [
+        "background",
+        "foreground"
+      ],
+      "history_bytes": 3160087,
+      "history_seconds": 3611.86,
+      "garage_samples": 30
+    },
+    "paired_off": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "Android",
+      "elapsed_s": 131.336,
+      "frames": 286,
+      "median_fps": 4.88238354722568,
+      "p95_frame_ms": 915.421997070312,
+      "recorder": false,
+      "requested_quality": "AUTO",
+      "seed": 130,
+      "garage_samples": 12
+    },
+    "paired_on": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "Android",
+      "elapsed_s": 131.312,
+      "frames": 274,
+      "median_fps": 4.79770480894211,
+      "p95_frame_ms": 992.552978515625,
+      "recorder": true,
+      "requested_quality": "AUTO",
+      "seed": 130,
+      "lifecycle": [
+        "background",
+        "foreground"
+      ],
+      "history_bytes": 155152,
+      "history_seconds": 131.663,
+      "garage_samples": 12
+    },
+    "paired_comparison": {
+      "median_fps_loss_pct": 1.734,
+      "p95_frame_time_change_pct": 8.426,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 211304
+      },
+      "fps_gate_passed": true,
+      "p95_gate_passed": false,
+      "teardown_gate_passed": true
+    }
   }
 }

@@ -33,7 +33,7 @@
       "key": "NW-BLACK-BOX-130",
       "updated_utc": "2026-12-07",
       "priority": "P0",
-      "status": "DRAFT_PR_DEVICE_ACCEPTANCE_PENDING",
+      "status": "DRAFT_PR_P95_OVER_BUDGET_DEVICE_ACCEPTANCE_PENDING",
       "owner": "Codex, agent/astra/issue-130-black-box",
       "url": "https://github.com/karllondor/Nitro-Wheelz-/issues/130",
       "pr": 131,

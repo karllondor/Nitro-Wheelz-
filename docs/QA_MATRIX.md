@@ -6,7 +6,9 @@ Acceptance covers the pause and Builder entries, verified private and exported Z
 | --- | --- |
 | Persistent recording, report ZIPs, privacy, Recovery and save preservation | PASS in Godot 4.7.2 using synthetic player data. Includes OS process kill, corrupt/truncated storage, short write and release-channel negative controls. |
 | Full project regression | PASS on the clean Linux rerun, 112 entries plus two-peer LAN probes. One earlier audio refill failure and its three isolated passes are recorded in the handoff. |
-| Native Android document export | PASS in API 35 DocumentsUI. Public Downloads bytes matched the verified private report. |
+| Native Android document export | PASS in API 35 DocumentsUI. Public Downloads bytes matched the verified private report. Android Files selected the saved ZIP and opened the system Sharesheet. The normal owner APK also recorded a fresh session through background and foreground. |
+| Android API 35 endurance | PASS. 60 min 11 s, 30 races/Builder visits/garage returns each, 120 camera changes, a background/foreground cycle and 3,160,087 journal bytes retaining the full hour. [Extended run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47824912573) |
+| Android paired performance | Median FPS loss 1.73% (within 2%). FAIL for p95 frame time, +8.43% (limit 5%). Post-warmup excess was zero nodes/resources and +211,304 heap bytes. |
 | Headless paired hour | PASS for scene changes, retention (3,441,397 bytes), and the teardown guards. FAIL for the p95 budget (+6.42%), with median FPS essentially unchanged. |
 | Rendered desktop performance | FAIL for the suggested 2% median FPS and 5% p95 limits on Mesa llvmpipe. The paired 10-minute MEDIUM sessions measured 7.17% FPS loss and 18.13% longer p95. Teardown guards passed for this pair. |
 | Physical Android and owner-reported graphics symptoms | NOT RUN. The handoff contains the installable LAB identity and a four-step phone check. |
