@@ -1,12 +1,12 @@
-## v0.1.69 LAB · rendering investigation (#141)
-
-Linux Compatibility passed 60 race/Studio framebuffer cases and seven candidate Builder poses. QA failed the same Builder regression. Black Box exceeded its differential heap gate once and its performance gates in the repeat. Physical Android acceptance remains open. [Procedures and results](dev/handoffs/issue-141-rendering.md)
-
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.
 
 Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.
+
+## v0.1.69 LAB · rendering investigation (#141)
+
+Linux Compatibility passed 60 race/Studio framebuffer cases and seven candidate Builder poses. QA failed the same Builder regression. Black Box exceeded its differential heap gate once and its performance gates in the repeat. Physical Android acceptance remains open. [Procedures and results](dev/handoffs/issue-141-rendering.md)
 
 ## v0.1.68 · combined merge preparation (issue #113)
 
