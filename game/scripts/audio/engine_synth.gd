@@ -1180,6 +1180,10 @@ func render(frames: int) -> PackedVector2Array:
     if voicing:
         # Idle / light load only: under load the flow noise is already up (load squared above).
         g_jet *= lerpf(1.0,low_jet,lw*(1.0-load))
+        # Owner feedback: the continuous v4 flow bed masks the idle / low-rev engine note.
+        # Remove this noise layer at idle and fade it back with the existing low-voice blend.
+        # Keep combustion, cam ticks and bass intact; at >= low_voice_end_rpm this is bypassed.
+        g_jet *= 1.0-lw
     var jlp_hz: float = 2400.0
     var jhp_hz: float = 500.0
     if voicing:

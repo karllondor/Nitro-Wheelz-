@@ -1,3 +1,7 @@
+## 6 December 2026 — engine hiss proposal, not merge-ready
+
+Godot import and project check PASS; smoke, engine_build, engine_start, audio_regression PASS. engine_audio FAIL (RYU ratio 0.42 < 0.45), audio_synth_golden FAIL (three low digests), car_profiles FAIL (audio fingerprint). Historical expected values retained. Six fixed high and four dynamic high digests unchanged; all six profiles at 4500 RPM and actual 13B at 6000/7500 render identical samples. Listening/phone/Android/Web/two-device LAN/full integration suite NOT RUN for this proposal. [Evidence and blockers](dev/handoffs/issue-109-20261206-astra-engine-noise-review.md).
+
 ## v0.1.67 · A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 The headless Godot tests on Linux pass: `a86_cars_test` (fresh and MEDIUM profiles), the new `a86_drive_test` (real race scene and garage return) and `net_remote_view_test` (signed remote speed). The full `run_godot_checks.sh` runs in CI on the PR head. Garage memory and the loaded body were measured with desktop software GL only. The physical Android phone, phone memory and frame time, and Web device remain NOT RUN. [Handoff](dev/handoffs/issue-109-20261205-claude-v0167-apk.md)

@@ -1,3 +1,7 @@
+# 6 December 2026 — engine hiss proposal, HOLD
+
+The isolated `agent/nitro-audio-noise-review-20261206` proposal addresses masking hiss in PR #123 parts 4/5. Four focused Godot suites pass; the RYU burble gate and two audio snapshot suites fail. Six fixed high and four dynamic high digests remain unchanged. Owner listening and startup timbre are unresolved; no release/version/merge. [Full evidence, exact scope and next action](docs/dev/handoffs/issue-109-20261206-astra-engine-noise-review.md).
+
 # v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
 
 Two A86 cars with the audit fixes: HQ garage bodies, glass v3 and multiplayer reverse lamps. The engine sound is unchanged; Engine Synth 2.0 is the next checkpoint. [Handoff, tests and version notes](docs/dev/handoffs/issue-109-20261205-claude-v0167-apk.md) · [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)
