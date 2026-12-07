@@ -23,6 +23,9 @@ func _initialize() -> void:
 func _check(test: bool, label: String) -> bool:
     if not test:
         printerr("FAIL: ",driver," ",label)
+        if is_instance_valid(race) and is_instance_valid(race.net):
+            printerr("Park peer state: local=",race.model.position," remote=",race.net.remote_car.position,
+                " accepted=",room.accepted_snapshots," dropped jumps=",race.net.dropped_jumps," ",race.net.remote_view.stats_line())
         quit(1)
     return test
 
@@ -135,8 +138,12 @@ func _run() -> void:
     var received: Array[int] = []
     var sample := func(s: Dictionary): received.append(s.recv_ms)
     room.remote_snapshot.connect(sample)
+    if not await _sync("tandem_ready"):
+        return
     Input.action_press("throttle",0.38)
-    if not await _until(func(): return received.size() >= 62,"live 20 Hz tandem snapshots"):
+    if not await _until(func(): return received.size() >= 62 and race.model.position.distance_to(slot)>8.0,"live 20 Hz tandem drive"):
+        return
+    if not await _sync("tandem_observed"):
         return
     Input.action_release("throttle")
     room.remote_snapshot.disconnect(sample)
@@ -161,11 +168,9 @@ func _run() -> void:
             race.time_elapsed == 0.0 and room.standings().is_empty(),"independent recovery and no clock/standings"):
         return
 
-    if not await _jump_together():
+    if not await _jump_together() or not await _sync("stunt_end"):
         return
     race._restart()
-    if not await _sync("stunt_end"):
-        return
 
     var cone_home: Vector2 = race.park.cones.homes[0]
     if host:
@@ -296,7 +301,21 @@ func _jump_together() -> bool:
     var own := 0.0
     var other := 0.0
     race.park._reset_air()
+    # Both remote views must see the recovery spawn and the separate ramp setup.
+    var partner_slot := Vector2(5.0 if host else -5.0,30.0)
+    var at_spawn := func() -> bool:
+        var p := Vector2(race.net.remote_car.position.x,race.net.remote_car.position.z)
+        return minf(p.distance_to(partner_slot),p.distance_to(partner_slot+Vector2(0,15))) < 1.0
+    if not await _until(at_spawn,"partner at recovery spawn"):
+        return false
+    if not await _sync("recovery_seen"):
+        return false
     race.model.reset(ramp.start+Vector2(0,7),0.0)
+    race.net.mark_recovered()
+    var partner_ramp: Dictionary = SITE.RAMPS[2 if host else 1]
+    var partner_start: Vector2 = partner_ramp.start+Vector2(0,7)
+    if not await _until(func(): return Vector2(race.net.remote_car.position.x,race.net.remote_car.position.z).distance_to(partner_start)<1.0,"partner rendered at ramp"):
+        return false
     if not await _sync("stunt_start"):
         return false
     # The first peer to reach the barrier must stay at the staging point.

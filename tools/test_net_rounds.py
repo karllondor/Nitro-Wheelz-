@@ -26,7 +26,9 @@ def play(host_driver, directory, scenario="race"):
             with (profile / "game.log").open("w") as log:
                 peers[driver] = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                                  env={**os.environ, "XDG_DATA_HOME": str(profile)})
-        deadline = time.monotonic() + 55
+        # The snow tour drives the full Park route more slowly. The per-stage
+        # snapshot, jump and synchronization assertions retain their own timeouts.
+        deadline = time.monotonic() + (95 if scenario == "park" else 55)
         while any(proc.poll() is None for proc in peers.values()):
             if any(proc.returncode not in (0, None) for proc in peers.values()) or time.monotonic() > deadline:
                 break
@@ -37,12 +39,15 @@ def play(host_driver, directory, scenario="race"):
                 proc.kill()
             proc.wait()
     clocks = []
+    failures = []
     for driver, proc in peers.items():
         log = (directory / driver / "game.log").read_text()
         print(log, flush=True)
         if proc.returncode or "PASS:" not in log or "ERROR:" in log:
-            raise RuntimeError(f"{driver} failed with {proc.returncode}")
+            failures.append(f"{driver} exited with {proc.returncode}")
         clocks.append(dict(re.findall(r"GO_OBS (\d+) (\d+)", log)))
+    if failures:
+        raise RuntimeError(", ".join(failures))
     if scenario != "race":
         return
     if any(set(clock) != {"1","2","3"} for clock in clocks):

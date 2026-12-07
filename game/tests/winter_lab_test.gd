@@ -66,6 +66,21 @@ func run() -> void:
         quit(1)
         return
     check(Season.selected() == Season.Id.SUMMER,"Legacy settings default to summer")
+    # Two explicit recovery positions can be closer in time than the duplicate
+    # flag interval. An equally large unflagged jump must still be rejected.
+    var tandem := preload("res://scripts/net/net_race.gd").new()
+    tandem.session = preload("res://scripts/net/net_session.gd").new()
+    tandem.session.track_path = Pad.TRACK_PATH
+    var packet := {"flags":4,"ms":100,"recv_ms":100,"x":0.0,"z":0.0,"heading":0.0,"vx":0.0,"vz":0.0,"score":0}
+    tandem._on_snapshot(packet.duplicate())
+    packet.merge({"ms":150,"recv_ms":150,"x":90.0},true)
+    tandem._on_snapshot(packet.duplicate())
+    check(tandem.remote_view.buf.back().x == 90.0 and tandem.dropped_jumps == 0,"Park renders two distinct rapid recoveries")
+    packet.merge({"ms":200,"recv_ms":200,"x":220.0,"flags":0},true)
+    tandem._on_snapshot(packet)
+    check(tandem.remote_view.buf.back().x == 90.0 and tandem.dropped_jumps == 1,"Unflagged teleport is dropped")
+    tandem.session.free()
+    tandem.free()
     for car in ["red","e30","blue"]:
         var dry := bench(car,-1)
         for profile in 4:

@@ -360,7 +360,13 @@ func _on_snapshot(s: Dictionary) -> void:
             remote_view.reset()
         _park_last_reset_ms = at                      # a deliberate jump (restart): no gliding across the map
     if not remote_view.feed(s,float(s["recv_ms"])):
-        dropped_jumps += 1                       # impossible at drift speeds: this packet is ignored
+        # Redundant recovery flags normally describe one position. A second
+        # genuine relocation can arrive inside the same 210 ms interval.
+        if session.is_park() and (flags & 4) != 0:
+            remote_view.reset()
+            remote_view.feed(s,float(s["recv_ms"]))
+        else:
+            dropped_jumps += 1
 
 func _process(delta: float) -> void:
     if _park_toast_until != 0 and Time.get_ticks_msec() >= _park_toast_until:
