@@ -14,6 +14,7 @@ LAB = Path(__file__).resolve().parent
 ROOT = LAB.parents[1]
 ARCHIVE_URL = "https://github.com/Zylann/godot_voxel/releases/download/v1.7x/GodotVoxelExtension.zip"
 ARCHIVE_SHA = "600737572a5e25541ba6f503e842a3717ba19afafa5474510a6ceff995a1d2d8"
+LAB_CAR_FILES = ("assets/cars/lada_2106/*", "assets/cars/wheels/wheel_lada_5spoke*", "assets/cars/wheels/wheels.json")
 
 
 
@@ -31,8 +32,8 @@ def export_presets(stage):
             classes[name[1]] = script
     queue = [stage / p for p in ("lab/main.tscn", "lab/main.gd", "addons/zylann.voxel/voxel.gdextension",
              "scripts/vehicles/shadow_meshes/red.res")]
-    queue.extend(p for p in stage.glob("assets/cars/lada_2106/*") if p.suffix in {".png", ".glb"})
-    queue.extend(p for p in stage.glob("assets/cars/wheels/wheel_lada_5spoke*") if p.suffix in {".png", ".glb"})
+    for pattern in LAB_CAR_FILES:
+        queue.extend(p for p in stage.glob(pattern) if p.suffix in {".png", ".glb"})
     included = set()
     while queue:
         path = queue.pop()
@@ -75,7 +76,12 @@ def main():
         for raw in subprocess.check_output(["git", "ls-files", "-z", "game/"], cwd=ROOT).split(b"\0"):
             if raw:
                 source = ROOT / raw.decode()
-                out = stage / source.relative_to(ROOT / "game")
+                relative = source.relative_to(ROOT / "game")
+                # Only the red Lada and its factory wheel are used by this project.
+                # Other GLBs would still be imported by the editor before export.
+                if relative.parts[:2] == ("assets", "cars") and not any(relative.match(p) for p in LAB_CAR_FILES):
+                    continue
+                out = stage / relative
                 out.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, out)
         with ZipFile(archive) as package:
