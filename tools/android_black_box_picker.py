@@ -16,6 +16,55 @@ from build_black_box_lab import PACKAGE
 PICKER = PACKAGE + ".picker"
 ID = re.compile(r"[0-9]{13}-[0-9a-f]{16}\.zip")
 DOWNLOADS = "/sdcard/Download/"
+FILES_PACKAGES = {"com.android.documentsui", "com.google.android.documentsui"}
+
+
+def ui_nodes(adb):
+    xml_path = "/data/local/tmp/nw-black-box-picker.xml"
+    if adb("shell", "uiautomator", "dump", "--compressed", xml_path, check=False).returncode:
+        return []
+    tree = ET.fromstring(adb("exec-out", "cat", xml_path).stdout)
+    return [node.attrib for node in tree.iter("node")]
+
+
+def center(node):
+    left, top, right, bottom = map(int, re.findall(r"\d+", node["bounds"]))
+    return str((left + right) // 2), str((top + bottom) // 2)
+
+
+def wait_node(adb, matches, label):
+    deadline = time.monotonic() + 60
+    while time.monotonic() < deadline:
+        for node in ui_nodes(adb):
+            if matches(node):
+                return node
+        time.sleep(1)
+    raise TimeoutError("The synthetic Files test did not find " + label)
+
+
+def verify_share_chooser(adb, name, files_package):
+    # Use the same Files app that saved the report. No recipient is chosen.
+    target = "Nitro-" + name
+    uri = "content://com.android.providers.downloads.documents/root/downloads"
+    started = adb("shell", "am", "start", "-W", "-a", "android.provider.action.BROWSE",
+                  "-d", uri, "-p", files_package, check=False)
+    if started.returncode or b"Error" in started.stdout + started.stderr:
+        adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
+            "-c", "android.intent.category.LAUNCHER", "-p", files_package)
+    item = wait_node(adb, lambda n: n.get("package") == files_package and
+                     target in (n.get("text", "") + n.get("content-desc", "")), "the exported ZIP")
+    x, y = center(item)
+    adb("shell", "input", "swipe", x, y, x, y, "850")
+    share = wait_node(adb, lambda n: n.get("package") == files_package and
+                      (n.get("content-desc", "").casefold() == "share" or
+                       n.get("resource-id", "").endswith(":id/menu_share")), "Files' Share action")
+    adb("shell", "input", "tap", *center(share))
+    wait_node(adb, lambda n: n.get("package") in {"android", "com.android.intentresolver",
+              "com.google.android.intentresolver"} and
+              ("chooser" in n.get("resource-id", "").lower() or
+               target in n.get("text", "") or "sharing" in n.get("text", "").lower()),
+              "the Android Sharesheet")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
 
 
 def verify(private, exported):
@@ -80,21 +129,16 @@ def run(apk, serial, attach, out, remove_fixture):
     # A fresh emulator initially opens Downloads. Limit input to the Android
     # DocumentsUI save button, and validate the selected filename before tapping.
     deadline = time.monotonic() + 180
+    files_package = None
     while time.monotonic() < deadline:
         if marker("verified"):
             break
-        xml_path = "/data/local/tmp/nw-black-box-picker.xml"
-        if adb("shell","uiautomator","dump","--compressed",xml_path,check=False).returncode:
-            time.sleep(2)
-            continue
-        tree = ET.fromstring(adb("exec-out", "cat", xml_path).stdout)
-        nodes = [n.attrib for n in tree.iter("node")
-                 if n.get("package","") in ("com.android.documentsui","com.google.android.documentsui")]
+        nodes = [n for n in ui_nodes(adb) if n.get("package") in FILES_PACKAGES]
         if any("Nitro-" + name in n.get("text","") for n in nodes):
             buttons = [n for n in nodes if n.get("text","").casefold() == "save" and n.get("enabled") == "true"]
             if len(buttons) == 1:
-                left,top,right,bottom = map(int,re.findall(r"\d+", buttons[0]["bounds"]))
-                adb("shell","input","tap",str((left+right)//2),str((top+bottom)//2))
+                files_package = buttons[0]["package"]
+                adb("shell", "input", "tap", *center(buttons[0]))
                 break
         time.sleep(2)
     else:
@@ -106,6 +150,11 @@ def run(apk, serial, attach, out, remove_fixture):
     out.mkdir(exist_ok=True, parents=True)
     (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
     print("PASS: Android DocumentsUI, SAVE to Downloads, CRCs, payload hashes and identical private copy")
+    if files_package:
+        verify_share_chooser(adb, name, files_package)
+        proof["files_share_chooser_opened"] = True
+        (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
+        print("PASS: Files selected the exported ZIP and opened the Android Sharesheet")
     print(json.dumps(proof))
     if remove_fixture:
         adb("uninstall", PICKER)
