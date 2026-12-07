@@ -73,7 +73,8 @@ def run(args, mode):
     while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
         time.sleep(5)
         if time.monotonic() >= next_progress:
-            print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds: {progress()}", flush=True)
+            print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds, "
+                  f"ready={active_since is not None}, home_resume_sent={backgrounded}", flush=True)
             next_progress += 300
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
