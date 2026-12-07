@@ -1,0 +1,79 @@
+{
+  "baseline": "bbea55b",
+  "candidate_runtime": "8e09414",
+  "scope": "Summer local ENet fixture with 15 m/s remote trajectory",
+  "controlled_delay_ms": 62,
+  "unchanged_gate": "step_m <= speed_mps * measured_process_delta_s * 2.0 + 0.4",
+  "cases": {
+    "bbea-aligned": {
+      "outcome": "PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.98 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up",
+      "max_step_sample": {
+        "phase": 0.937,
+        "step": 0.97699069976807,
+        "wall_s": 0.00434,
+        "prior_process_delta": 0.05984278787879,
+        "next_process_delta": 0.00996866666667,
+        "render_clock_advance_s": 0.06513264751695,
+        "speed_mps": 15.0
+      },
+      "log": "bbea-aligned.log"
+    },
+    "bbea-clock": {
+      "outcome": "FAIL: the remote car jumped 1.10 m in one frame of 0.004 s (jitter / teleport)",
+      "max_step_sample": {
+        "phase": 0.938,
+        "step": 1.1015453338623,
+        "wall_s": 0.003986,
+        "prior_process_delta": 0.06724044444444,
+        "next_process_delta": 0.009985,
+        "render_clock_advance_s": 0.07343630275752,
+        "speed_mps": 15.0
+      },
+      "log": "bbea-clock.log"
+    },
+    "candidate-native": {
+      "outcome": "PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.15 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up",
+      "max_step_sample": null,
+      "log": "candidate-native.log"
+    },
+    "current-aligned": {
+      "outcome": "PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 1.14 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up",
+      "max_step_sample": {
+        "phase": 0.949,
+        "step": 1.14084148406982,
+        "wall_s": 0.006958,
+        "prior_process_delta": 0.06807311111111,
+        "next_process_delta": 0.018038,
+        "render_clock_advance_s": 0.07605603234084,
+        "speed_mps": 15.0
+      },
+      "log": "current-aligned.log"
+    },
+    "current-clock": {
+      "outcome": "FAIL: the remote car jumped 1.02 m in one frame of 0.007 s (jitter / teleport)",
+      "max_step_sample": {
+        "phase": 0.933,
+        "step": 1.01804065704346,
+        "wall_s": 0.007015,
+        "prior_process_delta": 0.062064,
+        "next_process_delta": 0.010702,
+        "render_clock_advance_s": 0.06786931300512,
+        "speed_mps": 15.0
+      },
+      "log": "current-clock.log"
+    },
+    "discontinuity-control": {
+      "outcome": "FAIL: the remote car jumped 3.10 m in one frame of 0.007 s (jitter / teleport)",
+      "max_step_sample": {
+        "phase": 1.051,
+        "step": 3.09864807128906,
+        "wall_s": 0.004983,
+        "prior_process_delta": 0.00666666666667,
+        "next_process_delta": 0.00648148148148,
+        "render_clock_advance_s": 0.00657649336728,
+        "speed_mps": 15.0
+      },
+      "log": "discontinuity-control.log"
+    }
+  }
+}

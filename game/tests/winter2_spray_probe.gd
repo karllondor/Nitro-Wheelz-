@@ -65,5 +65,6 @@ static func _changed_pixels(before: Image, plume: Image, after: Image) -> Dictio
         stable += 1
         if maxi(abs(a[idx]-b[idx]),maxi(abs(a[idx+1]-b[idx+1]),abs(a[idx+2]-b[idx+2]))) >= 3:
             affected += 1
-    return {"frame_pixels":before.get_width()*before.get_height(),"stable_pixels":stable,
+    return {"image_size_px":[before.get_width(),before.get_height()],
+        "frame_pixels":before.get_width()*before.get_height(),"stable_pixels":stable,
         "changed_stable_pixels":affected,"threshold_rgb_steps":3}

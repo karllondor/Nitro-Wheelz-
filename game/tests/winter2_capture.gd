@@ -81,6 +81,10 @@ func run() -> void:
     result.store_string(JSON.stringify(report,"  "))
     result.close()
     print("WINTER2_CAPTURE ",race.track.track_id," failed=",bad)
+    race.queue_free()
+    dynamic_map = null
+    await process_frame
+    await process_frame
     quit(int(bad))
 
 # This is a fixture reference line, in actual track metres.

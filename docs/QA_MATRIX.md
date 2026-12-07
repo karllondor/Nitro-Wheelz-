@@ -1,4 +1,14 @@
-## Winter LAB · issue 134
+## Winter LAB 2.0 · issue 134
+
+| Scenario | Execution and result |
+|---|---|
+| Cold start, route coverage and persistence | PASS on Linux, Godot 4.7.2. Two clean installations produced the same final map hash on each of nine packaged routes, a seeded random circuit and a saved Terrain Builder Touge. Changing camera and revisiting the line retained the rut. [Route results](dev/handoffs/issue-134-evidence/deformation/routes.json) |
+| Park and Touge driving, shelter and overlapping decks | Captured fresh snow and repeated passes in four lighting presets. The four wheel contact tests verified axle-specific grip, continuous strokes, tunnel entry and the cut at a jump or relocation. Crossover Pass exercised the upper deck and lower tunnel. [Test report](dev/handoffs/issue-134-snow-deformation.md) |
+| Replay and LAN | PASS on Linux. Revisiting 2.75 s reproduced identical 540 × 960 PNG bytes from a v4 Park recording. The archived v3 replay also reproduced its reference frame. Two ENet game processes compared state after both drivers' passes and after rejoin. [Replay](dev/handoffs/issue-134-evidence/deformation/replay.json) · [Network](dev/handoffs/issue-134-evidence/deformation/network.json) |
+| Summer physics and endurance | Seven summer state fields matched QA `634836da` for 201,600 fixed substeps. A headless 30-minute winter run processed 144,000 wheel sweeps across 160 tiles and checked 120 remote visits. Resident uncompressed pages peaked at 640 KiB when sampled once per simulated second. [Endurance](dev/handoffs/issue-134-evidence/deformation/endurance.json) |
+| Physical Android | NOT RUN on a handset. Frame pacing and transparency cost on a hardware GPU, thermal endurance, touch feel and two-phone Wi-Fi remain open. [Platform evidence](dev/handoffs/issue-134-snow-deformation.md) |
+
+### Winter LAB 1.0 · foundation checkpoint
 
 Linux Godot 4.7.2 verified dry-trace equality, four winter handling profiles, nine shipped routes, two-process host conditions, replay readback and a bounded 30-minute FX simulation. Native llvmpipe A/B includes positive and negative timing deltas. Physical Android heat soak and two-handset play remain open. [Measurements, methods and exact-head checks](dev/handoffs/issue-134-2026-12-07-codex.md).
 

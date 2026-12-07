@@ -1,4 +1,10 @@
-## Winter LAB · isolated draft 136
+## Winter LAB 2.0 · dynamic snow deformation · draft PR #136
+
+The owner accepted the 1.0 handling foundation for further development. In 2.0, start in WINTER in Drift Park or on Touge, drift a line through fresh powder, then return over the same line. The four tyre contacts compact or displace the local snow. Subsequent passes reveal a harder surface and throw less powder. The shared race and the bridge/tunnel Crossover Pass use the same session state.
+
+Review the four lighting comparisons, replay round trip, two-player synchronization and measured performance before integration. Physical Android handling, thermal performance and two-handset Wi-Fi still need a device session. Winter LAB records remain outside released progression pending the owner's decision. [Winter 2.0 handoff and Dev Log](docs/dev/handoffs/issue-134-snow-deformation.md) · [Draft PR #136](https://github.com/karllondor/Nitro-Wheelz-/pull/136)
+
+### Winter LAB 1.0 · foundation checkpoint
 
 The winter candidate covers the shared race, Park, replay and LAN on QA 0.1.69. Physical Android acceptance and record-category approval remain open. [Phase evidence and Dev Log](docs/dev/handoffs/issue-134-2026-12-07-codex.md).
 

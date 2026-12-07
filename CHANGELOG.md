@@ -1,4 +1,10 @@
-## Unreleased · Winter Surface Physics LAB (#134)
+## Unreleased · Winter LAB 2.0 · dynamic snow deformation (#134)
+
+- Start an exposed winter course with 55 mm of matte powder. Each wheel cuts a continuous path, packs the snow and pushes a ridge toward the side of the drift. Covered tunnels stay clear, and crossing roads keep their separate tracks.
+- Sample the snow under each axle for steering, rear-wheel traction and braking. Emit fine powder, larger clumps and a low drifting cloud from the actual tyre contacts as snow moves. Sparse compressed tiles retain the driven line across laps and camera changes.
+- Record the wheel passes in winter replay format 4 and reconstruct the track when seeking. Readers support earlier recordings. LAN peers follow the host's ordered wheel updates and receive a compressed map when rejoining. [Implementation and measured comparisons](docs/dev/handoffs/issue-134-snow-deformation.md)
+
+### Winter Surface Physics LAB 1.0 · foundation checkpoint (#134)
 
 Add Summer/Winter selection independent of daylight, procedural snow, four road contact profiles and bounded winter replay FX. The host sets LAN conditions. Winter runs preserve existing records while progression rules await review. [Implementation and measured comparisons](docs/dev/handoffs/issue-134-2026-12-07-codex.md).
 

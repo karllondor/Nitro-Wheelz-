@@ -95,7 +95,7 @@ func _measure_drift(race) -> Dictionary:
     result["map"] = race.race_environment.winter.snow_map.stats()
     result["engine_static_bytes"] = int(Performance.get_monitor(Performance.MEMORY_STATIC))
     result["device"] = RenderingServer.get_video_adapter_name()
-    result["window_px"] = str(cam.get_viewport().get_texture().get_size())
+    result["window_px"] = str(race.get_window().size)
     result["speed_mps"] = race.model.speed_mps()
     result["drift_degrees"] = race.model.drift_angle
     return result

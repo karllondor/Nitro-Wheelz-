@@ -1,0 +1,79 @@
+{
+  "engine": "Godot 4.7.2 stable, Linux OpenGL Compatibility, Mesa llvmpipe",
+  "v4": {
+    "fixture": "Drift Park, red Lada, 600 fixed ticks, five seconds",
+    "wheel_events": 400,
+    "disk_bytes": 30496,
+    "live_and_replay_final_cpu_sha256": "cc81bda3ef4e6b0ab54cfdf71d60a733d4a76851a4e2631a9aa144a438bb37e5",
+    "cpu_seek_sha256_at_2_75_seconds": "10c6bf338447bf33abab99918f62d7e14eb8d6aeb1634d34987f32cc83f6cb58",
+    "native_png_540x960": {
+      "replay-0_25.png": "d62ad87e6501e34490a7b91616ad9a181032d449c1ff7c74a575d8bb760ded07",
+      "replay-2_75-return.png": "c9bec656a51e26dbebc695324ec468dcff650c22c7b6c7eb34b2b0511e85e41d",
+      "replay-2_75.png": "c9bec656a51e26dbebc695324ec468dcff650c22c7b6c7eb34b2b0511e85e41d"
+    },
+    "fx_at_2_75_seconds": {
+      "slot": 27,
+      "active_fine": 33,
+      "active_clumps": 14,
+      "active_ground": 30,
+      "active": 77,
+      "active_by_source": {
+        "0": [
+          33,
+          14,
+          30
+        ]
+      },
+      "pool_instances": 384,
+      "submitted_instances": 192,
+      "quality": 1,
+      "sources": 1
+    },
+    "source": "graded/native.log"
+  },
+  "v3": {
+    "source": "archive from bbea55b",
+    "seek_seconds": [
+      2.75,
+      0.25,
+      2.75
+    ],
+    "native_png_450x700": {
+      "v3-0.png": "09d50d0c1ad1a2c6568c9fb2dba9a037c9fa6768b2d993e8caf6292ce870f8c7",
+      "v3-1.png": "eac0e1bdbb1bd40cda213d4dc482a56e6a3095ee8adc0b5659176a23d0d2d910",
+      "v3-2.png": "09d50d0c1ad1a2c6568c9fb2dba9a037c9fa6768b2d993e8caf6292ce870f8c7"
+    },
+    "matches_archived_winter1_2_75_pixel_sha256": true
+  },
+  "seek_cache": {
+    "controlled_repetition": 8,
+    "stamps": 3200,
+    "checkpoints": 1,
+    "compressed_bytes": 20432,
+    "reconstructed_sha256": "20736527a93ac555644db056364998192b368cab946ae7a3444446ecfbf81113",
+    "source": "camera-fixed.log"
+  },
+  "repeated_v4_studio": {
+    "opens_and_closes": 12,
+    "texture_bytes_displayed": [
+      45196285,
+      45196285
+    ],
+    "texture_bytes_after_close": [
+      42311554,
+      42311554
+    ],
+    "source": "studio-v4-memory.log"
+  },
+  "mixed_lifecycle_exit_diagnostics": {
+    "candidate_and_bbea_reference_sizes_and_counts": {
+      "87380": 4,
+      "349524": 2
+    },
+    "sources": [
+      "graded/native.log",
+      "baseline-mixed-readback.log"
+    ]
+  },
+  "android_physical": "NOT RUN"
+}
