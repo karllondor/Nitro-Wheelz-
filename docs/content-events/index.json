@@ -3,7 +3,7 @@
   "workflow_version": "2.1",
   "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
   "metadata_branch": "content-lab",
-  "updated_date": "2026-12-06",
+  "updated_date": "2026-12-07",
   "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
   "registry_complete": false,
   "past_usage_status": "unknown",
@@ -108,6 +108,21 @@
       "asset_count": 28,
       "publication_status": "draft",
       "past_usage_status": "unknown"
+    },
+    {
+      "story_id": "issue-128-event-results-persistence",
+      "manifest_revision": "v003",
+      "title": "Wyniki wydarzeń po ponownym uruchomieniu gry",
+      "material_status": "CAPTURE_PENDING",
+      "story_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/manifest.json",
+      "asset_count": 8,
+      "publication_status": "not_started",
+      "prior_manifest_paths": [
+        "docs/content-events/2026-12-06/issue-128/source-unknown/v001/manifest.json",
+        "docs/content-events/2026-12-06/issue-128/source-unknown/v002/manifest.json"
+      ],
+      "pending_reason": "Brak nagrania wyniku i Records po ponownym uruchomieniu na fizycznym Androidzie."
     }
   ],
   "series": "Dev Log",
