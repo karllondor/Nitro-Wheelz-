@@ -18,8 +18,11 @@ def run(args, mode):
     apk = build(args.out, mode, args.seconds + 10, args.cycles)
     client = ["adb", "-s", args.serial]
     def adb(*parts, check=True):
-        return subprocess.run(client + list(parts), check=check, text=True,
+        result = subprocess.run(client + list(parts), text=True,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+        if check and result.returncode:
+            raise RuntimeError(f"ADB {parts[0]} failed: {result.stdout.strip()}")
+        return result
     adb("install", "--no-streaming", "-r", str(apk))
     adb("shell", "am", "force-stop", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]

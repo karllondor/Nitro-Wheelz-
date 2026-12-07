@@ -44,8 +44,11 @@ def verify(private, exported):
 def run(apk, serial, attach, out):
     client = ["adb"] + (["-s", serial] if serial else [])
     def adb(*parts, check=True):
-        return subprocess.run(client + list(parts), check=check, stdout=subprocess.PIPE,
-                              stderr=subprocess.PIPE, timeout=600)
+        result = subprocess.run(client + list(parts), stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=600)
+        if check and result.returncode:
+            details = (result.stderr or result.stdout).decode(errors="replace").strip()
+            raise RuntimeError(f"ADB {parts[0]} failed: {details}")
+        return result
 
     own = ["exec-out", "run-as", PICKER]
     if not attach:
