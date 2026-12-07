@@ -8,6 +8,7 @@ uniform sampler2D snow_detail : filter_linear_mipmap, repeat_enable;
 uniform float shoulder = 0.0;
 uniform float snow_value = 1.0;
 uniform bool world_uv = false;
+uniform bool textured_substrate = true;
 uniform vec4 substrate : source_color = vec4(1.0);
 varying vec3 wp;
 varying float up;
@@ -19,7 +20,11 @@ void vertex() {
 
 void fragment() {
     vec2 uv = world_uv ? wp.xz * 0.05556 : UV;
-    vec3 dry = texture(pavement, uv).rgb * substrate.rgb * COLOR.rgb;
+    vec3 dry = substrate.rgb * COLOR.rgb;
+    // Crossover decks and Park ramps are vertex-coloured geometry without UVs.
+    if (textured_substrate) {
+        dry *= texture(pavement, uv).rgb;
+    }
     // Broad gentle variation and small wind ripples, without painted wheel
     // lanes. The underlying pavement texture only returns as snow is removed.
     float drift = texture(snow_detail, (wp.xz + wp.zx * vec2(0.12, 0.23)) / 18.0).r;

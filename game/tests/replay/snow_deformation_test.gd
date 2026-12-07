@@ -110,6 +110,18 @@ func run() -> void:
     check(picture == revisited,"Raw replay PNG is byte-identical after rewind")
     print("SNOW_REPLAY stamps=",take.snow_events.size()/Journal.TIMED_ROW," bytes=",bytes.size()," live_sha=",expected,
         " seek_sha=",first," FX=",cloud," png_sha=",picture)
+    stage.director.begin_edit(stage.car_pose())
+    var look_at: Vector3 = stage.car.position+Vector3(192,0,0)
+    stage.camera.look_at_from_position(look_at+Vector3(2,3,4),look_at)
+    stage.director.distance = stage.camera.position.distance_to(look_at)
+    stage.director.apply_edit(stage.car_pose(),false)
+    stage.refresh_snow_view()
+    var chunk := Vector2i(floori(look_at.x/16),floori(look_at.z/16))
+    var map_focus: Vector3i = stage.environment.winter.snow_map._last_focus
+    check(Vector2i(map_focus.x,map_focus.z) == chunk,"World-fixed camera streams the observed tiles while the car is away")
+    if DisplayServer.get_name() != "headless":
+        check(stage.environment.winter.atlas._focus == chunk,"GPU page table follows the fixed camera")
+    stage.director.mode = stage.director.CHASE
     if DisplayServer.get_name() == "headless":
         _exercise_checkpoints(stage,take)
     stage.free()
@@ -150,6 +162,7 @@ func _exercise_checkpoints(stage: Stage, take) -> void:
         take.snow_events.append_array(lap)
     var seconds := spacing*8.0/1000000.0
     var last: int = (take.count()-1)*take.WIDTH
+    var original_duration: float = take.duration()
     take.frames[last+take.T] = seconds
     take.visuals[(take.count()-1)*take.VISUAL_WIDTH+take.VT] = seconds
     stage.display(seconds,true)
@@ -162,3 +175,6 @@ func _exercise_checkpoints(stage: Stage, take) -> void:
     check(_hash_state(stage.environment.winter.snow_map) == expected,"Checkpoint and forward rebuild byte-equal")
     print("SNOW_CHECKPOINT synthetic_laps=8 stamps=",count*8," checkpoints=",stage.effects.snow_checkpoints.size(),
         " cached_bytes=",stage.effects.checkpoint_bytes," seek_sha=",expected)
+    take.snow_events = original
+    take.frames[last+take.T] = original_duration
+    take.visuals[(take.count()-1)*take.VISUAL_WIDTH+take.VT] = original_duration

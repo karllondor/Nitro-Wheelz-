@@ -138,7 +138,6 @@ func _dynamic(seconds: float, seek: bool) -> void:
         if born >= birth_start:
             Take.Journal.apply_fx(snow,born,events,offset+4,Take.Journal.stamp_at(events,offset+4))
     var position := Take.position_of(take.sample(seconds))
-    world.update_snow_view(position,lighting.snow_quality())
     snow.powder_clock(seconds)
     snow.weather(position,seconds+float(take.meta.get("snow_phase",0.0)),lighting.snow_quality())
 

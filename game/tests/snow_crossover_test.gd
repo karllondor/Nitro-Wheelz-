@@ -22,7 +22,25 @@ func capture(lab: Lab, tag: String, eye: Vector3, target: Vector3) -> void:
     lab._process(0)
     for i in 4:
         await RenderingServer.frame_post_draw
-    check(root.get_texture().get_image().save_png(folder.path_join(tag+".png")) == OK,"Write bridge/tunnel frame")
+    var image := root.get_texture().get_image()
+    check(image.save_png(folder.path_join(tag+".png")) == OK,"Write bridge/tunnel frame")
+    # Broad road-only patches in these fixed cameras catch unbound vertex-only
+    # materials. The contact grid can pass while the drawn pavement is black.
+    if tag == "bridge-fresh":
+        check(mean_red(image,Rect2(0.48,0.49,0.04,0.02)) > 0.70,"Exposed upper deck renders as snow")
+    elif tag == "tunnel-shelter":
+        var substrate := mean_red(image,Rect2(0.10,0.78,0.10,0.08))
+        check(substrate > 0.07 and substrate < 0.40,"Sheltered road renders as visible dry pavement")
+
+func mean_red(image: Image, area: Rect2) -> float:
+    var size := Vector2(image.get_size())
+    var lo := Vector2i(area.position*size)
+    var hi := Vector2i(area.end*size)
+    var total := 0.0
+    for y in range(lo.y,hi.y):
+        for x in range(lo.x,hi.x):
+            total += image.get_pixel(x,y).r
+    return total / ((hi.x-lo.x)*(hi.y-lo.y))
 
 func run() -> void:
     Season.select(Season.Id.WINTER)
@@ -43,6 +61,7 @@ func run() -> void:
     for tick in 200:
         lab.drive(1.0/120.0,0,0.25,0,0)
     var map = lab.winter.snow_map
+    check(is_zero_approx(lab.winter.depth_mm(bore.position)), "Effective tunnel cover is zero millimetres")
     var depth := 55.0
     for z in range(-20,21):
         depth = minf(depth,map.depth_mm(Vector3(0,upper.position.y,z*0.1)))

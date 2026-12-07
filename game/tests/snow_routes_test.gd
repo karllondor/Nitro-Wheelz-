@@ -66,6 +66,9 @@ func run() -> void:
         var first_depth: float = snow.depth_mm(rut)
         var distance: float = race.model.position.distance_to(start_pos)
         check(first_depth < 53.0 and distance > 1.0, "first moving contact "+path)
+        var prior_marks: int = snow.stats().applied_stamps
+        race.set_camera_mode((race.camera_mode+1)%3,false)
+        check(is_equal_approx(snow.depth_mm(rut),first_depth) and snow.stats().applied_stamps == prior_marks, "camera switch altered snow "+path)
         var id := str(race.track.track_id)
         # Use the final road segment on an open route, the opposite section
         # on a loop, or a second training pad in Park. Leave the start's CPU/GPU working set before coming back.
@@ -87,11 +90,15 @@ func run() -> void:
         check(other_depth < 53.0, "deformed near route end "+path)
         snow.focus(rut)
         check(snow.depth_mm(rut) <= first_depth+0.001, "history on revisit "+path)
-        print("SNOW_ROUTE ", JSON.stringify({"track":id,"drive_distance_m":distance,"start_rut_mm":first_depth,"end_rut_mm":other_depth,
+        var digest := HashingContext.new()
+        digest.start(HashingContext.HASH_SHA256)
+        digest.update(var_to_bytes(snow.snapshot()))
+        var hex := digest.finish().hex_encode()
+        print("SNOW_ROUTE ", JSON.stringify({"track":id,"drive_distance_m":distance,"session_sha256":hex,"start_rut_mm":first_depth,"end_rut_mm":other_depth,
             "revisited_mm":snow.depth_mm(rut),"state":snow.stats()}))
         race.free()
     if failures == 0:
-        print("PASS: ",paths.size()," Winter 2 routes with fresh start, driven snow, end segment and revisit")
+        print("PASS: ",paths.size()," Winter 2 routes with fresh start, driven snow, camera change, second location and revisit")
     quit(1 if failures else 0)
 
 func drive(race) -> Vector3:

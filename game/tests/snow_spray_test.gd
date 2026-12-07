@@ -29,6 +29,14 @@ func schedule(first: int, last: int, source := 0) -> void:
                 0.75,0.72,16.5,source)
 
 func run() -> void:
+    # The visual fixture owns no soundtrack. Release the looping decoder before
+    # the short rendered run, leaving the audio thread time to finish playback.
+    var music := root.get_node_or_null("Music")
+    if music != null:
+        var player: AudioStreamPlayer = music.get("player")
+        if player != null:
+            player.stop()
+            player.stream = null
     fx = FX.new()
     root.add_child(fx)
     var camera := Camera3D.new()

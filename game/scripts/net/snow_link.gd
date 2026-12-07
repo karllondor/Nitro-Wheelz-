@@ -27,8 +27,10 @@ var _incoming_size := 0
 var _input_sent := 0
 var _input_received := 0
 var _last_resync_msec := -5000
+var _input_budget := 512 # about six seconds of network jitter at 4 wheels / 20 Hz
 var _awaiting := false
 var _last_ack := 0
+var _ack_ticks := 0
 
 func setup(owner, room) -> void:
     race = owner
@@ -38,12 +40,14 @@ func reset() -> void:
     sequence = 0
     acknowledged = 0
     _last_ack = 0
+    _ack_ticks = 0
     abandon_transfer()
 
 func abandon_transfer() -> void:
     _queue.clear()
     _input_sent = 0
     _input_received = 0
+    _input_budget = 512
     _incoming_size = 0
     _incoming.clear()
     _outgoing.clear()
@@ -106,9 +110,16 @@ func start_catchup() -> void:
 func flush() -> void:
     if not _live():
         return
-    if _join_offset >= 0:
-        if not session.is_host:
-            return
+    if session.is_host:
+        _input_budget = mini(512,_input_budget+16)
+    elif not _awaiting and sequence != _last_ack:
+        _ack_ticks += 1
+        if _ack_ticks >= 4:
+            # Also acknowledge a final partial batch after both cars stop.
+            _last_ack = sequence
+            _ack_ticks = 0
+            _send(ACK,sequence)
+    if _join_offset >= 0 and session.is_host:
         for part in PARTS_PER_FLUSH:
             var n := mini(PART_BYTES,_outgoing.size()-_join_offset)
             _send(PART,_join_offset,_outgoing.slice(_join_offset,_join_offset+n))
@@ -157,8 +168,12 @@ func receive(bytes: PackedByteArray) -> void:
         INPUT, COMMIT:
             if (op == INPUT) != bool(session.is_host) or length == 0 or length % Journal.ROW or length > ROWS*Journal.ROW:
                 return
-            if op == INPUT and index != _input_received:
-                return
+            if op == INPUT:
+                if index != _input_received:
+                    return
+                if length/Journal.ROW > _input_budget:
+                    session._lose("SNOW CONTACT RATE EXCEEDS THE ROOM LIMIT")
+                    return
             if op == COMMIT and (index != sequence or _awaiting):
                 if not _awaiting and index > sequence:
                     _awaiting = true
@@ -171,13 +186,11 @@ func receive(bytes: PackedByteArray) -> void:
                 if op == INPUT:
                     _author(bytes.slice(i,i+Journal.ROW))
                     _input_received += 1
+                    _input_budget -= 1
                 else:
                     _apply(bytes,i,false)
                     sequence += 1
                 received += 1
-            if op == COMMIT and sequence-_last_ack >= 64:
-                _last_ack = sequence
-                _send(ACK,sequence)
         BEGIN:
             if session.is_host or length != 4:
                 return
@@ -204,6 +217,7 @@ func receive(bytes: PackedByteArray) -> void:
             sequence = index
             checkpoints_received += 1
             _last_ack = index
+            _ack_ticks = 0
             _awaiting = false
             _join_offset = -1
             _incoming.clear()

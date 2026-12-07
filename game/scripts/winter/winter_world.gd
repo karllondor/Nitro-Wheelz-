@@ -12,6 +12,7 @@ const PROTECTED := ["paint","kerb","edge left","edge right","paving edge","guide
 var snow_map := SnowMap.new()
 var atlas := SnowAtlas.new()
 var legacy_snow := false
+var snow_light_preset := 1
 var bounds := PackedVector4Array()
 var ceilings := PackedFloat32Array()
 var _park := false
@@ -89,6 +90,8 @@ func _material(node: Node, original: Material) -> Material:
             else:
                 texture = original.get_shader_parameter("pavement")
         coat.set_shader_parameter("pavement", texture)
+        if not legacy_snow:
+            coat.set_shader_parameter("textured_substrate", texture != null)
     elif original is ShaderMaterial:
         if not original.shader or original.shader.resource_path.get_file().get_basename() not in COVER_SHADERS:
             return original
@@ -137,6 +140,9 @@ func exposure(p: Vector2, y: float) -> float:
             result = minf(result,smoothstep(0.0,1.2,edge))
     return result
 
+func depth_mm(point: Vector3) -> float:
+    return snow_map.depth_mm(point) * exposure(Vector2(point.x, point.z), point.y)
+
 func at(p: Vector2, y: float, info: Dictionary) -> Vector4:
     var lane := Surface.park_lane(p) if _park else float(info.distance)/maxf(float(info.width),0.1)
     return Surface.weights(p,lane,exposure(p,y))
@@ -149,6 +155,7 @@ const GRADES := [
 ]
 
 func grade(env: Environment, sun: DirectionalLight3D, preset: int) -> void:
+    snow_light_preset = preset
     var g: Array = GRADES[preset]
     var sky: Material = env.sky.sky_material if env.sky else null
     if sky is ShaderMaterial:
@@ -164,6 +171,12 @@ func grade(env: Environment, sun: DirectionalLight3D, preset: int) -> void:
     env.ambient_light_energy = g[5]
     env.fog_light_color = Color(g[2]).lerp(Color(g[3]),0.45)
     sun.light_color = Color(g[4])
+    # Diffuse sky fill stays cool under the warm low sun. Retain the recorded
+    # v3 palette when viewing an original Winter LAB take.
+    if not legacy_snow and preset == 2:
+        sun.light_color = Color("#ffcf9e")
+        env.ambient_light_color = Color("#a5bee7")
+        env.ambient_light_energy = 0.76
     var snow_values := [1.13, 1.0, 1.06, 1.16]
     for material in _pavements:
         material.set_shader_parameter("snow_value", snow_values[preset])

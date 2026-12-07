@@ -12,6 +12,10 @@ const CONTACT_BANKS := [0,3,4,5,6]
 const KIND := [0,1,2,1,0,1]
 const LIFE := [1.15,0.65,1.48]
 const CONTACT_SHADER = preload("res://assets/shaders/winter/contact_spray.gdshader")
+# Volumetric ambient alone drives diffuse powder in daylight. A view-facing
+# quad normal lit as a solid rapidly changes colour when the chase cam rotates.
+const SKY_FILL := [Color("#e1dfe3"),Color("#e8e9e7"),Color("#eee3d3"),Color("#627187")]
+const LAMP_GAIN := [0.16,0.055,0.15,0.60]
 const MASK = preload("res://assets/shaders/winter/powder_masks.png")
 
 class ContactBatch:
@@ -23,6 +27,8 @@ class ContactBatch:
     var bounds_slot := -1
 
 var contact_batches: Dictionary[int,ContactBatch] = {}
+var _world
+var _light_preset := 1
 var _tier := 1
 var _contact_visible := true
 var _contact_time := 0.0
@@ -47,6 +53,7 @@ func _batch(shader: Shader, count: int) -> MultiMeshInstance3D:
     return node
 
 func setup(world, tier: int) -> void:
+    _world = world
     _tier = clampi(tier,1,4)
     flakes = _batch(preload("res://assets/shaders/winter/flakes.gdshader"),FLAKES.back())
     var random := RandomNumberGenerator.new()
@@ -69,6 +76,7 @@ func clear_spray() -> void:
         spray.multimesh.set_instance_custom_data(i,Color(-100,0,0,0))
 
 func weather(car: Vector3, seconds: float, tier: int) -> void:
+    _update_volume_light()
     var resolved := clampi(tier,1,4)
     if _tier != resolved:
         _tier = resolved
@@ -92,7 +100,7 @@ func powder_clock(seconds: float) -> void:
     _contact_time = seconds
     for batch: ContactBatch in contact_batches.values():
         batch.node.material_override.set_shader_parameter("seconds",seconds)
-        batch.node.visible = _contact_visible and seconds <= float(batch.newest_slot)/HZ + LIFE[2]
+        batch.node.visible = _contact_visible and batch.newest_slot >= 0 and seconds <= float(batch.newest_slot)/HZ + LIFE[2]
 
 func stamp(slot: int, pose: Transform3D, amount: float, drift: float) -> void:
     if slot == previous_slot:
@@ -141,6 +149,20 @@ func _sprite_mesh() -> ArrayMesh:
     _cutout_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
     return _cutout_mesh
 
+func _update_volume_light() -> void:
+    if _world == null or not ("snow_light_preset" in _world):
+        return
+    var preset := clampi(_world.snow_light_preset,0,3)
+    if _light_preset == preset:
+        return
+    _light_preset = preset
+    for batch: ContactBatch in contact_batches.values():
+        _set_fill(batch.node.material_override)
+
+func _set_fill(material: ShaderMaterial) -> void:
+    material.set_shader_parameter("sky_fill",SKY_FILL[_light_preset])
+    material.set_shader_parameter("lamp_gain",LAMP_GAIN[_light_preset])
+
 func _contact_batch(source: int) -> ContactBatch:
     if contact_batches.has(source):
         return contact_batches[source]
@@ -152,6 +174,8 @@ func _contact_batch(source: int) -> ContactBatch:
     batch.births.resize(count)
     batch.points.resize(BANK_SIZE)
     batch.node.multimesh.visible_instance_count = BANK_SIZE * CONTACT_BANKS[_tier]
+    _update_volume_light()
+    _set_fill(batch.node.material_override)
     batch.node.material_override.set_shader_parameter("powder_masks",MASK)
     batch.node.material_override.set_shader_parameter("source_seed",source)
     batch.node.material_override.set_shader_parameter("seconds",_contact_time)
@@ -162,7 +186,7 @@ func _contact_batch(source: int) -> ContactBatch:
 func set_contact_visible(enabled: bool) -> void:
     _contact_visible = enabled
     for batch: ContactBatch in contact_batches.values():
-        batch.node.visible = enabled and _contact_time <= float(batch.newest_slot)/HZ + LIFE[2]
+        batch.node.visible = enabled and batch.newest_slot >= 0 and _contact_time <= float(batch.newest_slot)/HZ + LIFE[2]
 
 func _contact_bounds(batch: ContactBatch, slot: int, point: Vector3) -> void:
     # Keep both sides of a recovery jump in view for the actual lifetime of the wake.

@@ -222,7 +222,12 @@ func motion() -> void:
     race._update_visuals()
     race._snap_cameras()
     var peak_angle := 0.0
-    for frame in 120:
+    var perf_only := OS.get_environment("PERF_ONLY") == "1"
+    var dynamic_frames := PackedFloat64Array()
+    var physics_cost := PackedFloat64Array()
+    var presentation_cost := PackedFloat64Array()
+    for frame in (72 if perf_only else 120):
+        var frame_begin := Time.get_ticks_usec()
         for tick in 5:
             var t := (5*frame+tick)*STEP
             for action in ["throttle","steer_right","steer_left","handbrake","brake"]:
@@ -236,6 +241,7 @@ func motion() -> void:
                 Input.action_press("steer_left",0.40)
             race._physics_process(STEP)
             peak_angle = maxf(peak_angle,absf(race.model.drift_angle))
+        var physics_end := Time.get_ticks_usec()
         race._process(1.0/24.0)
         var f: Vector2 = race.model.velocity.normalized()
         var side := Vector2(-f.y,f.x)
@@ -244,7 +250,15 @@ func motion() -> void:
         camera.position = c + Vector3(cam_offset.x,3.1,cam_offset.y)
         camera.look_at(c+Vector3(-f.x*1.0,0.42,-f.y*1.0))
         race.race_environment.restore_atmosphere_state({"phase_seconds":12+frame/24.0},true)
+        var presentation_end := Time.get_ticks_usec()
         await RenderingServer.frame_post_draw
+        if perf_only:
+            RenderingServer.force_sync()
+            if frame >= 16:
+                dynamic_frames.append(float(Time.get_ticks_usec()-frame_begin)/1000.0)
+                physics_cost.append(float(physics_end-frame_begin)/1000.0)
+                presentation_cost.append(float(presentation_end-physics_end)/1000.0)
+            continue
         if clip_enabled:
             save_frame("frames/%04d" % frame)
         if frame in [0,25,39,54,74,100]:
@@ -256,7 +270,13 @@ func motion() -> void:
                 report["spray_probe"] = await load("res://tests/winter2_spray_probe.gd").compare(race,camera)
         peaks()
     report["max_drift_angle_degrees"] = peak_angle
-    report["clip_duration_s"] = 5
+    if perf_only:
+        report["moving_ms"] = summarize(dynamic_frames)
+        report["physics_cpu_ms"] = summarize(physics_cost)
+        report["presentation_cpu_ms"] = summarize(presentation_cost)
+        report["warmup_frames"] = 16
+    else:
+        report["clip_duration_s"] = 5
 
 func still(label: String) -> void:
     for n in 4:
@@ -270,7 +290,6 @@ func save_frame(label: String) -> void:
 
 static func frame_times(n: int) -> Dictionary:
     var raw := PackedFloat64Array()
-    var sum := 0.0
     for i in 5:
         await RenderingServer.frame_post_draw
     RenderingServer.force_sync()
@@ -280,12 +299,19 @@ static func frame_times(n: int) -> Dictionary:
         RenderingServer.force_sync()
         var ms := float(Time.get_ticks_usec()-then)*0.001
         raw.append(ms)
-        sum += ms
+    var result := summarize(raw)
+    result["draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+    return result
+
+static func summarize(raw: PackedFloat64Array) -> Dictionary:
     var ordered := raw.duplicate()
     ordered.sort()
+    var total := 0.0
+    for value in ordered:
+        total += value
+    var n := ordered.size()
     return {"samples_ms":Array(raw),"median_ms":(ordered[(n-1)/2]+ordered[n/2])*0.5,
-        "p95_ms":ordered[ceili(0.95*n)-1],"fps_over_interval":1000*n/maxf(sum,0.001),
-        "draw_calls":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)}
+        "p95_ms":ordered[ceili(0.95*n)-1],"fps_over_interval":1000*n/maxf(total,0.001)}
 
 func peaks() -> void:
     var mem := int(Performance.get_monitor(Performance.MEMORY_STATIC))

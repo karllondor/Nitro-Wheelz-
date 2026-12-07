@@ -113,6 +113,7 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     environment.restore_atmosphere_state(visual,true)
     director.frame(seconds,row)
     effects.display(seconds,seek)
+    refresh_snow_view()
     if seek:
         impact_cursor = Take.upper(take.impacts,2,seconds)
         audio.deactivate()
@@ -128,6 +129,18 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     var view := get_viewport().get_visible_rect().size
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
     environment.fit_shadows(camera,view.aspect(),96.0 if ortho else 83.5,81.0 if ortho else 0.0)
+
+## A world-fixed photo camera can still be watching an old corner while
+## the car is elsewhere. Stream tiles at its actual target in that case.
+func refresh_snow_view(editing := false) -> void:
+    if not take.dynamic_snow:
+        return
+    var focus := car.position
+    if editing:
+        focus = director.pivot
+    elif director.mode == Director.CUSTOM and not director.relative:
+        focus = camera.global_position-camera.global_basis.z*director.distance
+    environment.winter.update_snow_view(focus,environment.snow_quality())
 
 func car_pose() -> Transform3D:
     return Transform3D(Basis(car.quaternion),car.position)

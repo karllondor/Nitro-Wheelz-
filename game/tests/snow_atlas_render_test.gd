@@ -11,15 +11,28 @@ var top: MeshInstance3D
 func _initialize() -> void:
     run.call_deferred()
 
-func pavement(height: float) -> MeshInstance3D:
+func pavement(height: float, textured: bool) -> MeshInstance3D:
     var plane := MeshInstance3D.new()
     plane.set_meta("snow_pavement", true)
-    var m := PlaneMesh.new()
-    m.size = Vector2(16,16)
-    plane.mesh = m
-    plane.position.y = height
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color("#35383b")
+    if textured:
+        var m := PlaneMesh.new()
+        m.size = Vector2(16,16)
+        plane.mesh = m
+        material.albedo_texture = preload("res://assets/surfaces/asphalt.webp")
+    else:
+        # Same representation as the Crossover deck: vertex colours and no UV
+        # array. A test made from two UV-bearing PlaneMeshes missed black roads.
+        var surface := SurfaceTool.new()
+        surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+        surface.set_normal(Vector3.UP)
+        surface.set_color(Color("#454b50"))
+        for pt: Vector2 in [Vector2(-8,-8),Vector2(8,-8),Vector2(-8,8),
+                Vector2(8,-8),Vector2(8,8),Vector2(-8,8)]:
+            surface.add_vertex(Vector3(pt.x, 0, pt.y))
+        plane.mesh = surface.commit()
+        material.vertex_color_use_as_albedo = true
+    plane.position.y = height
     plane.material_override = material
     world.add_child(plane)
     return plane
@@ -39,6 +52,9 @@ func capture(label: String, focus: Vector3) -> String:
     var image := root.get_texture().get_image()
     if not folder.is_empty() and image.save_png(folder.path_join(label+".png")) != OK:
         failed = true
+    if label in ["upper-fresh", "lower-fresh"]:
+        check(image.get_pixel(image.get_width()/2,image.get_height()/2).get_luminance() > 0.30,
+            "Fresh snow must render on both textured and vertex-only road meshes.")
     var sha := HashingContext.new()
     sha.start(HashingContext.HASH_SHA256)
     sha.update(image.get_data())
@@ -60,8 +76,8 @@ func run() -> void:
     if not folder.is_empty():
         DirAccess.make_dir_recursive_absolute(folder)
     root.add_child(world)
-    pavement(0.0)
-    top = pavement(4.5)
+    var lower := pavement(0.0, true)
+    top = pavement(4.5, false)
     var sun := DirectionalLight3D.new()
     sun.rotation_degrees = Vector3(-43,-42,0)
     world.add_child(sun)
@@ -75,6 +91,10 @@ func run() -> void:
     winter = Winter.new()
     var states: Array[Dictionary] = []
     winter.bind(world, states)
+    check(lower.material_override.get_shader_parameter("textured_substrate") == true,
+        "Textured routes must retain their pavement sampler.")
+    check(top.material_override.get_shader_parameter("textured_substrate") == false,
+        "Vertex-only decks must use their authored substrate without a UV fetch.")
     var upper_clean := await capture("upper-fresh", Vector3.UP*4.5)
     top.hide()
     var lower_clean := await capture("lower-fresh", Vector3.ZERO)

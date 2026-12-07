@@ -189,6 +189,7 @@ func begin_edit() -> void:
 
 func _edit_frame() -> void:
     stage.director.frame(seconds,stage.row,true)
+    stage.refresh_snow_view(true)
 
 func _reset_camera() -> void:
     var origin := stage.car_pose().origin
@@ -211,6 +212,7 @@ func _finish_edit(apply: bool) -> void:
     bar.edit.hide()
     bar.normal.show()
     stage.director.frame(seconds,stage.row)
+    stage.refresh_snow_view()
     _sync()
 
 func _photo() -> void:
@@ -235,6 +237,7 @@ func _tap(at: Vector2) -> void:
         PLAYING:
             if hot_zone().has_point(at):
                 stage.director.cycle(seconds,stage.row)
+                stage.refresh_snow_view()
             else:
                 pause()
         PAUSED:
@@ -321,6 +324,7 @@ func _input(event: InputEvent) -> void:
                     _close()
     elif state == PLAYING and event.is_action_pressed("camera_toggle"):
         stage.director.cycle(seconds,stage.row)
+        stage.refresh_snow_view()
         get_viewport().set_input_as_handled()
     elif event is InputEventKey and event.pressed and event.keycode == KEY_SPACE and state in [PLAYING,PAUSED]:
         if state == PAUSED:
