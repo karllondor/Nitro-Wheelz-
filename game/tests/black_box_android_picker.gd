@@ -18,6 +18,9 @@ func _run() -> void:
         tree.quit(2)
         return
     var box = tree.root.get_node("BlackBox")
+    if FileAccess.file_exists("user://picker-kill-trigger"):
+        _abrupt_recovery_probe(box)
+        return
     if FileAccess.file_exists("user://picker-restart-trigger"):
         _restart_probe(box)
         return
@@ -81,3 +84,26 @@ func _restart_probe(box) -> void:
         _put("picker-failure","Previous incident or new process/session missing")
         return
     _put("picker-restart-verified", "new process and session; previous ZIP verified")
+
+
+func _abrupt_recovery_probe(box) -> void:
+    var marker := "user://picker-kill-ready"
+    if not FileAccess.file_exists(marker):
+        # Persist a normal sample. The host kills this process before any ZIP
+        # is marked, so the next process has to recover the old session itself.
+        box._sample()
+        if box.journal.flush() != OK:
+            _put("picker-failure","Could not persist the interrupted test session")
+            return
+        _put("picker-kill-ready", box.journal.session)
+        return
+    var prior := FileAccess.get_file_as_string(marker)
+    if prior == box.journal.session:
+        _put("picker-failure","Expected a new session after process kill")
+        return
+    var recovered: String = box.mark(prior)
+    var manifest: Dictionary = box.reports.read_manifest(recovered)
+    if recovered.is_empty() or manifest.get("session") != prior or manifest.get("termination_at_capture") != "interrupted/unknown" or not box.reports.verify(box.reports.path(recovered)):
+        _put("picker-failure","Interrupted Android session could not be recovered")
+        return
+    _put("picker-kill-verified","interrupted session recovered in a new process")

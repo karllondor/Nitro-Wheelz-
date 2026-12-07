@@ -117,7 +117,7 @@ def run(apk, serial, attach, out, remove_fixture):
         adb("shell", "am", "force-stop", PICKER)
         adb(*own, "mkdir", "-p", "files")
         adb(*own, "touch", "files/black-box-test-profile")
-        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified")))
+        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified", "kill-trigger", "kill-ready", "kill-verified")))
         adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
             "android.intent.category.LAUNCHER", "-p", PICKER)
     def marker(key):
@@ -179,6 +179,30 @@ def run(apk, serial, attach, out, remove_fixture):
     proof["pre_restart_zip_verified_after_launch"] = True
     (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
     print("PASS: confirmed Recovery restarted the app process and retained the prior incident")
+    # Kill only the debuggable synthetic picker process. Its next start uses
+    # Previous Session Recovery to create a new archive of the unmarked run.
+    adb("shell", "am", "force-stop", PICKER)
+    adb(*own, "touch", "files/picker-kill-trigger")
+    def launch():
+        adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
+            "android.intent.category.LAUNCHER", "-p", PICKER)
+    launch()
+    prior = wait_marker("kill-ready")
+    assert re.fullmatch(r"[0-9]{13}-[0-9a-f]{16}", prior)
+    pid = adb("shell", "pidof", PICKER).stdout.decode().strip()
+    assert pid.isdecimal(), "Expected exactly one synthetic app process"
+    adb("shell", "run-as", PICKER, "kill", "-9", pid)
+    for _ in range(25):
+        if not adb("shell", "pidof", PICKER, check=False).stdout.strip():
+            break
+        time.sleep(0.2)
+    else:
+        raise RuntimeError("The synthetic picker process did not terminate")
+    launch()
+    assert wait_marker("kill-verified") == "interrupted session recovered in a new process"
+    proof["abrupt_kill_recovered_unmarked_session"] = True
+    (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
+    print("PASS: new Android process recovered the interrupted unmarked session after SIGKILL")
     print(json.dumps(proof))
     if remove_fixture:
         adb("uninstall", PICKER)
