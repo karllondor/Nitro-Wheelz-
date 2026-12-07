@@ -1,0 +1,157 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "content-lab",
+  "record_kind": "content_event",
+  "story_id": "NW-133-CORNER-OWNER-REVIEW",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-07T22:28:08+00:00",
+  "recorded_at": "2026-12-07T22:30:11+00:00",
+  "timezone": "Etc/UTC",
+  "task_id": "133",
+  "topic": "Trzeci palec otwiera panel podczas jazdy",
+  "pillar": "Build",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/133",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135",
+    "observed_pr_head_sha": "ddb7e00bc4aaba4f97e0154a6d3d53928e19ef36",
+    "observed_at": "2026-12-07T22:28:08+00:00"
+  },
+  "feature_status": "draft PR stacked on Black Box #131",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": null,
+    "notes": "Brak odsłuchu właściciela i próby na fizycznym Androidzie.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+    "upload_route": "Karllondor authenticated Drive connector",
+    "uploader_handoff_location": null
+  },
+  "events": [
+    {
+      "event_id": "nw133-owner-corner-after",
+      "stage": "after",
+      "occurred_at": "2026-12-07T22:28:08+00:00",
+      "observation": "Touch Diagnostics shows the 27% × 14% safe corner and the two priority controls.",
+      "decision": "Retain the 800 ms hold with independently owned GAS and steering contacts.",
+      "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135",
+      "asset_ids": [
+        "nw133-corner-diagnostics-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "nw133-corner-diagnostics-v001",
+      "shot_id": "nw133-corner-diagnostics",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "touch-diagnostics-owner-review.png",
+      "capture_origin": "desktop_godot",
+      "capture_method": "Godot viewport PNG",
+      "captured_at": "2026-12-07T22:28:08+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/commit/6e64f00d52934134544ace24bc810d80ac4e0dee",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "6e64f00d52934134544ace24bc810d80ac4e0dee",
+        "depicted_code_state": "Captured from the working tree corresponding to the code commit",
+        "working_tree_dirty": true,
+        "panel_provenance": [],
+        "build_version": "0.1.69 LAB source / editor",
+        "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/133"
+      },
+      "media": {
+        "bytes": 1438868,
+        "sha256": "6e954683fdca5702c3c4ae3a1c2ffbe139c7fb0f7c73bf5cc16fa250a5be3562",
+        "width": 1080,
+        "height": 1920,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Original full-frame PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64",
+        "renderer": "OpenGL Compatibility, Mesa llvmpipe",
+        "track_seed": null,
+        "car": "a86_kaiju",
+        "camera": "Chase camera after priority test",
+        "time_of_day": null,
+        "quality": "LOW",
+        "comparison_group": "owner-corner-review",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1GjyVzFEV3SGYfcRdWac-eOxibizvJqWd",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1GjyVzFEV3SGYfcRdWac-eOxibizvJqWd/view",
+        "uploaded_at": "2026-12-07T22:28:40.624Z",
+        "upload_status": "VERIFIED",
+        "original_filename": "touch-diagnostics-owner-review.png",
+        "modified_at": "2026-12-07T22:28:40.624Z",
+        "detected_at": "2026-12-07T22:30:11+00:00",
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive metadata name, parent, size and SHA-256 matched local bytes.",
+        "checked_at": "2026-12-07T22:30:11+00:00",
+        "media_inspected": true,
+        "notes": "PNG dimensions and visual layout inspected."
+      },
+      "what_it_proves": "Safe corner and control priority in the portrait game viewport",
+      "what_it_does_not_prove": "Physical handset ergonomics or speaker performance",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Owner Dev Log workflow; synthetic game data only. Editorial approval remains separate.",
+      "unknowns": [],
+      "origin": "agent",
+      "source_kind": "render",
+      "producer": "agent"
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Physical Android speaker/headphone and touch capture",
+    "Owner listening verdict"
+  ],
+  "next_capture": "Owner handset check with GAS and steering held.",
+  "series": "Dev Log",
+  "producer": "agent",
+  "content_plan": "Pokaż granicę gestu i pierwszeństwo widocznych przycisków."
+}
