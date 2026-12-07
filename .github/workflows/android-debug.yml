@@ -25,6 +25,7 @@ jobs:
       contents: read
       actions: read
     env:
+      BLACK_BOX_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && github.head_ref == 'agent/astra/issue-130-black-box' && github.event.pull_request.head.repo.full_name == github.repository }}
       QA_PREFLIGHT: ${{ github.event_name == 'pull_request' && github.base_ref == 'qa-channel' && (github.head_ref == 'integration/v0166-unified-qa' || github.head_ref == 'agent/nitro-v0168-merge-prep' || github.head_ref == 'agent/event-result-persistence-20261206') && github.event.pull_request.head.repo.full_name == github.repository }}
     outputs:
       channel: ${{ steps.channel.outputs.channel }}
@@ -183,6 +184,33 @@ jobs:
           REASON: ${{ steps.channel.outputs.reason }}
         run: |
           echo "Build check only ($REASON) - the APK was exported and verified, NOT uploaded." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Build isolated Black Box picker fixture
+        if: env.BLACK_BOX_PREFLIGHT == 'true'
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-box-bin"
+          ln -s "$GODOT_BIN" "$RUNNER_TEMP/black-box-bin/godot"
+          echo "$RUNNER_TEMP/black-box-bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/black-box-bin:$PATH"
+          python3 tools/build_black_box_lab.py --picker --out "$RUNNER_TEMP/black-box-picker"
+          sudo chmod 666 /dev/kvm
+      - name: Black Box native document export and Android lifecycle
+        if: env.BLACK_BOX_PREFLIGHT == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: |
+            python3 tools/android_black_box_picker.py --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$RUNNER_TEMP/black-box-proof"
+            python3 tools/android_black_box_endurance.py --serial "$(adb get-serialno)" --mode on --seconds 45 --cycles 2 --out "$RUNNER_TEMP/black-box-proof"
+      - name: Preserve synthetic Black Box measurement summaries
+        if: ${{ !cancelled() && env.BLACK_BOX_PREFLIGHT == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: black-box-api35-measurements
+          path: ${{ runner.temp }}/black-box-proof/*.json
+          if-no-files-found: warn
       - name: Read the signed upgrade baseline for the integration PR
         if: env.QA_PREFLIGHT == 'true'
         id: qa-baseline
