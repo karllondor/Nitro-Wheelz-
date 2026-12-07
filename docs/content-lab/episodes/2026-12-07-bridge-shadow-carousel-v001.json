@@ -1,0 +1,28 @@
+{
+  "episode_id": "2026-12-07-bridge-shadow-carousel-v001",
+  "editorial_format": "instagram_carousel",
+  "status": "ready_unscheduled",
+  "post_id": null,
+  "post_url": null,
+  "scheduled_at": null,
+  "hook": "Does the bridge cast a shadow?",
+  "source": "pr119-crossover-pass/v001",
+  "source_assets": [
+    {
+      "asset_id": "pr119-bridge-v001",
+      "sha256": "4789f58999139117c611e6e7d7fab13282b1aefea063c40f308fa70b93cb5a66"
+    },
+    {
+      "asset_id": "pr119-bridge-shadow-v001",
+      "sha256": "2e19bbf9d9ffe075a32a02daae8bfd97d71d2948c0014636102a6860cf8d122d"
+    },
+    {
+      "asset_id": "pr119-bridge-shadow-control-v001",
+      "sha256": "c62a9225471c88251761478470bca70860c58971af2b1cf289aeb249408d6f17"
+    }
+  ],
+  "capture_scope": "Godot Linux desktop lab fixture, not Android or production validation.",
+  "blocked_at": "Instagram native editor before caption/scheduling; Something went wrong. Please try again.",
+  "requires_native_calendar_recheck": true,
+  "caption": "Does the bridge cast that dark band across the road? In this Godot desktop test, I kept the camera, light and road fixed and switched off only the bridge structure’s shadows. Same frame, different result. Slide 3 shows the check you can reuse. Which would you isolate next: trees or track barriers? Desktop test scene; not a phone benchmark. #NitroWheelz #GodotEngine #GameDev #DevLog #DriftGame"
+}
