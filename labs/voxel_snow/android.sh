@@ -97,7 +97,12 @@ run() {
     stat -c 'APK_BYTES %s' "$apk"
     cat "$evidence/apk.sha256"
     touch_target SNOW_SETTINGS_UV 0
-    await_event SNOW_TRIAL_UV 120
+    touch_target SNOW_CELL_UV 0
+    await_event SNOW_OPTION_SIZE 90
+    touch_target SNOW_METHOD_UV 0
+    await_event SNOW_OPTION_METHOD 90
+    touch_target SNOW_COLLISION_UV 0
+    await_event SNOW_OPTION_COLLISION 90
     python3 - "$evidence" <<'PY'
 import json, sys
 from pathlib import Path
@@ -107,6 +112,8 @@ ready, drive, bench = [json.loads((p / (s + ".json")).read_text()) for s in
 assert ready["arch"] == "arm64" and ready["voxel"] == "VoxelBuffer" and ready["renderer"] == "gl_compatibility", ready
 assert min(drive["wheels"]) > 4 and drive["mesh_updates"] > 0, drive
 assert bench["frames"] == 480 and min(bench["wheels"]) > 0 and bench["rebuilds"] and bench["draw_p95_ms"] > 0, bench
+choice = json.loads((p / "SNOW_OPTION_COLLISION.json").read_text())
+assert choice == {"cell":0.04, "method":"wheel", "collision":True}, choice
 print(json.dumps(bench))
 PY
 }
