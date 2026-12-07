@@ -98,9 +98,12 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
 func save_park_clip(race) -> String:
     if take == null or take.count() < 2:
         return "DRIVE FIRST"
-    if race.time_elapsed > take.duration() and race.time_elapsed <= Take.MAX_SECONDS:
+    # Samples are float32. The double clock can be fractionally above the last
+    # packed tick while still encoding exactly the same timestamp.
+    var packed_seconds := PackedFloat32Array([race.time_elapsed])[0]
+    if packed_seconds > take.duration() and packed_seconds <= Take.MAX_SECONDS:
         var last := take.sample(take.duration())
-        _frame(race,race.time_elapsed,last[Take.GAS],last[Take.BRAKE],last[Take.HANDBRAKE],0.0,0.0)
+        _frame(race,packed_seconds,last[Take.GAS],last[Take.BRAKE],last[Take.HANDBRAKE],0.0,0.0)
     if Store.save(take).is_empty():
         return Store.last_error
     return "REPLAY SAVED"

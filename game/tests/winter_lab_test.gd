@@ -144,10 +144,12 @@ func run() -> void:
     root.add_child(race)
     race.set_physics_process(false)
     Input.action_press("throttle",1.0)
-    for i in 90:
+    for i in 560:
         race._physics_process(1.0/120.0)
     Input.action_release("throttle")
     check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED","Free Drive pause save")
+    var first_count: int = race.replay_recorder.take.count()
+    check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED" and race.replay_recorder.take.count() == first_count,"Saving twice at a packed timestamp is stable")
     var park_take = Store.read(Store.saved()[0])
     var park_stage = Stage.new()
     root.add_child(park_stage)

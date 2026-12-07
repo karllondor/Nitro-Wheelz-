@@ -106,6 +106,7 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     lamps.set_replay_state(int(row[Take.LAMPS]),reversed,popup)
     environment.apply(int(visual.preset),(lamps.bits & Lamps.POSITION) != 0)
     environment.restore_atmosphere_state(visual,true)
+    director.frame(seconds,row)
     effects.display(seconds,seek)
     if seek:
         impact_cursor = Take.upper(take.impacts,2,seconds)
@@ -119,7 +120,6 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
             audio.wall_event(take.impacts[impact_cursor*2+1])
             impact_cursor += 1
     audio.synth.rpm = row[Take.RPM]
-    director.frame(seconds,row)
     var view := get_viewport().get_visible_rect().size
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
     environment.fit_shadows(camera,view.aspect(),96.0 if ortho else 83.5,81.0 if ortho else 0.0)
