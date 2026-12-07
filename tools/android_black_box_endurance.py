@@ -26,17 +26,17 @@ def run(args, mode):
     # The Godot Android exporter can stop its ADB server on exit. Wait for
     # this exact target to reconnect before asking it to install the fixture.
     adb("wait-for-device")
+    # Start every matched leg from the same first-install state. The ordinary
+    # short/hour fixture already launches successfully through this path.
+    if args.clean_fixture and adb("shell", "pm", "path", TEST_PACKAGE, check=False).stdout.startswith("package:"):
+        adb("uninstall", TEST_PACKAGE)
     install = adb("install", "--no-streaming", "-r", str(apk), check=False)
     if install.returncode:
         if "device offline" not in install.stdout:
             raise RuntimeError(install.stdout)
         adb("wait-for-device")
         adb("install", "--no-streaming", "-r", str(apk))
-    if args.clean_fixture:
-        # Opt-in for matched measurements on the dedicated instrumentation app.
-        adb("shell", "pm", "clear", TEST_PACKAGE)
-    else:
-        adb("shell", "am", "force-stop", TEST_PACKAGE)
+    adb("shell", "am", "force-stop", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
@@ -135,7 +135,7 @@ if __name__ == "__main__":
     parser.add_argument("--cycles", default=30, type=int)
     parser.add_argument("--mode", choices=("on","off","both"), default="both")
     parser.add_argument("--apk", type=Path, help="existing matching single-mode endurance APK")
-    parser.add_argument("--clean-fixture", action="store_true", help="clear only the synthetic endurance app before a matched leg")
+    parser.add_argument("--clean-fixture", action="store_true", help="freshly install only the synthetic endurance app before a matched leg")
     args = parser.parse_args()
     if args.apk and args.mode == "both":
         parser.error("a prebuilt APK requires --mode on or off")

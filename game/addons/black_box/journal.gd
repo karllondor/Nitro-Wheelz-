@@ -16,7 +16,7 @@ class Batch:
     var error := OK
 
 var pending: Array[Dictionary] = []
-var _writing: Batch
+var _batch: Batch
 var _task := -1
 var drop_count := 0
 var storage_error := OK
@@ -54,6 +54,7 @@ static func read_meta(id: String) -> Dictionary:
     return {"session":id, "termination":"interrupted/unknown", "build":{}, "context":{}, "metadata_missing":true}
 
 func start(build: Dictionary) -> Error:
+    _batch = Batch.new()
     session = new_id()
     directory = DIR + session + "/"
     metadata = {"schema":1, "session":session, "started_utc":utc(), "termination":"interrupted/unknown", "build":build, "context":{}}
@@ -87,18 +88,22 @@ func save_meta() -> Error:
     return DirAccess.rename_absolute(path, directory + "session.json")
 
 func append(row: Dictionary) -> void:
-    var reserved := _writing.rows.size() if _writing != null else 0
+    var reserved := _batch.rows.size() if _task >= 0 else 0
     if pending.size() + reserved >= 512:
         drop_count += 1
         return
     pending.append(row)
 
-func _begin_batch() -> Batch:
-    var batch := Batch.new()
-    batch.rows = pending
-    batch.segment = segment
-    pending = []
-    return batch
+func _begin_batch() -> void:
+    # Swap empty producer and writer buffers only after joining the old task.
+    # One Batch object lives for the entire active session.
+    var spare := _batch.rows
+    _batch.rows = pending
+    pending = spare
+    _batch.segment = segment
+    _batch.consumed = 0
+    _batch.dropped = 0
+    _batch.error = OK
 
 func _accept(batch: Batch) -> void:
     segment = batch.segment
@@ -108,13 +113,13 @@ func _accept(batch: Batch) -> void:
         var retry := batch.rows.slice(batch.consumed)
         retry.append_array(pending)
         pending = retry
+    batch.rows.clear()
 
 func _join() -> void:
     if _task >= 0:
         WorkerThreadPool.wait_for_task_completion(_task)
         _task = -1
-        _accept(_writing)
-        _writing = null
+        _accept(_batch)
 
 func flush_background() -> void:
     if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
@@ -125,17 +130,17 @@ func flush_background() -> void:
     if OS.has_feature("web") and not OS.has_feature("threads"):
         flush()
         return
-    _writing = _begin_batch()
-    _task = WorkerThreadPool.add_task(_write_batch.bind(_writing, directory, segment_bytes))
+    _begin_batch()
+    _task = WorkerThreadPool.add_task(_write_batch.bind(_batch, directory, segment_bytes))
 
 # At a mark, error, lifecycle edge or shutdown, wait for the older batch
 # before writing newer rows. A failed prefix is retried exactly once here.
 func flush() -> Error:
     _join()
     if not pending.is_empty():
-        var batch := _begin_batch()
-        _write_batch(batch, directory, segment_bytes)
-        _accept(batch)
+        _begin_batch()
+        _write_batch(_batch, directory, segment_bytes)
+        _accept(_batch)
     return storage_error
 
 static func _write_batch(batch: Batch, folder: String, limit: int) -> void:
