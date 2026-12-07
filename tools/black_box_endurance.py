@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Drive isolated ON/OFF endurance runs. The Godot runner uses wall time."""
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run(args, mode):
+    with tempfile.TemporaryDirectory(prefix="black-box-endurance-") as sandbox:
+        profile = Path(sandbox) / "data/godot/app_userdata/Nitro Wheelz"
+        profile.mkdir(parents=True)
+        (profile / "black-box-test-profile").touch()
+        command = ["godot", "--path", str(ROOT / "game"), "--audio-driver", "Dummy"]
+        if args.display:
+            command += ["--resolution", "540x960"]
+        else:
+            command += ["--headless"]
+        command += ["--max-fps", str(args.max_fps), "--script", "res://tests/black_box_endurance.gd",
+                    "--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
+        if mode == "off":
+            command += ["--black-box-off"]
+        env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
+                   XDG_CONFIG_HOME=str(Path(sandbox) / "config"))
+        log = args.out / (mode + ".log")
+        with log.open("w") as stream:
+            subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
+                           timeout=max(300, args.seconds * 2 + args.cycles * 60), check=True)
+        lines = log.read_text().splitlines()
+        assert not any("SCRIPT ERROR" in line for line in lines), log
+        result = json.loads(next(s.removeprefix("BLACK_BOX_ENDURANCE ") for s in lines
+                                 if s.startswith("BLACK_BOX_ENDURANCE ")))
+        assert result["recorder"] == (mode == "on")
+        assert result["elapsed_s"] >= args.seconds
+        assert result["counts"] == dict(races=args.cycles, garages=args.cycles,
+                                         builders=args.cycles, camera_changes=4 * args.cycles)
+        history = profile / "black_box/sessions"
+        segments = list(history.rglob("*.jsonl"))
+        result["history_bytes"] = sum(p.stat().st_size for p in history.rglob("*") if p.is_file())
+        assert result["history_bytes"] <= 5 * 1024**2
+        if mode == "on":
+            records = [json.loads(line) for p in sorted(segments) for line in p.read_text().splitlines()]
+            assert any(row.get("message") == "switch" for row in records)
+            assert any(row.get("message") == "teardown" for row in records)
+            result["history_seconds"] = (records[-1]["mono_ms"] - records[0]["mono_ms"]) / 1000
+            if args.seconds >= 600:
+                assert result["history_seconds"] >= 600
+        else:
+            assert not segments
+        (args.out / (mode + ".json")).write_text(json.dumps(result, indent=2) + "\n")
+        return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seconds", type=int, default=3600)
+    parser.add_argument("--cycles", type=int, default=30)
+    parser.add_argument("--max-fps", type=int, default=60)
+    parser.add_argument("--mode", choices=("on", "off", "both"), default="both")
+    parser.add_argument("--display", action="store_true")
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    results = {mode: run(args, mode) for mode in (["off","on"] if args.mode == "both" else [args.mode])}
+    if args.mode == "both":
+        on, off = results["on"], results["off"]
+        fps_loss = 100 * (1 - on["median_fps"] / off["median_fps"])
+        p95_cost = 100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)
+        print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
+        print("Within suggested thresholds" if fps_loss <= 2 and p95_cost <= 5 else "Outside suggested thresholds")

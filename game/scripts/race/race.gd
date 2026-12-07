@@ -53,6 +53,7 @@ var results_layer: CanvasLayer
 var results_open: bool = false
 const CAMERA_NAMES: Array[String] = ["TOP-DOWN", "CHASE", "CHASE CLOSE"]
 const CAMERA_SETTINGS_PATH := "user://nitro_camera.cfg"
+signal diagnostic_camera_changed(mode: int)
 var camera_mode: int = 0
 var time_elapsed: float = 0.0
 var race_started: bool = false
@@ -1058,6 +1059,7 @@ func set_camera_mode(mode: int, persist: bool = true) -> void:
             chase.make_current()
     if hud != null:
         hud.mode = CAMERA_NAMES[camera_mode]
+    diagnostic_camera_changed.emit(camera_mode)
     if persist:
         var err := _save_camera_preference(camera_mode)
         if err != OK:

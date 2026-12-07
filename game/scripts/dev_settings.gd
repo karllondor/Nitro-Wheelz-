@@ -19,6 +19,8 @@ const RENDER_LAB_BASE := 10
 const RENDER_SAVE_STAGE := PATH + ".render.tmp"
 
 static var _migrated: bool = false
+## Transient diagnostic override. The requested quality remains intact on disk.
+static var recovery_low := false
 static var _render_lab := -1
 
 static func _cfg() -> ConfigFile:
@@ -38,6 +40,8 @@ static func set_value(section: String, key: String, value: Variant) -> Error:
     return cfg.save(PATH)
 
 static func render_quality() -> int:
+    if recovery_low:
+        return RENDER_PROFILE_BASE + 1
     if _render_lab >= RENDER_LAB_BASE:
         return _render_lab
     var stored := int(get_value("developer", "shadow_quality", RENDER_PROFILE_BASE))

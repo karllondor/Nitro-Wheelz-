@@ -213,6 +213,9 @@ func _action(title: String, summary: String, caption: String, apply: Callable, k
     return button
 
 func _build_diagnostics() -> void:
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        _action("Diagnostics Center", "Inspect the session, report an incident or recover the current view.", "OPEN", recorder.open_center)
     _clear = UI.button("TURN ALL OFF", _disable_overlays, _layout, "", "", "Overlays off")
     if _mobile:
         UI.portrait_face(_clear, _layout, 48.0, 17.0, theme)
