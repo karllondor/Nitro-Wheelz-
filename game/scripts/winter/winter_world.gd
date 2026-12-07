@@ -104,7 +104,7 @@ func exposure(p: Vector2, y: float) -> float:
         if y < ceilings[i]:
             var b := bounds[i]
             var edge := maxf(maxf(b.x-p.x,p.x-b.z),maxf(b.y-p.y,p.y-b.w))
-            result = minf(result,smoothstep(-0.35,0.85,edge))
+            result = minf(result,smoothstep(0.0,1.2,edge))
     return result
 
 func at(p: Vector2, y: float, info: Dictionary) -> Vector4:

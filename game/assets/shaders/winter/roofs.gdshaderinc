@@ -8,7 +8,7 @@ float winter_exposure(vec3 p) {
         vec4 b = roof_bounds[i];
         vec2 edge = max(b.xy-p.xz,p.xz-b.zw);
         if (p.y < roof_y[i]) {
-            exposed = min(exposed, smoothstep(-0.35,0.85,max(edge.x,edge.y)));
+            exposed = min(exposed, smoothstep(0.0,1.2,max(edge.x,edge.y)));
         }
     }
     return exposed;

@@ -40,7 +40,8 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
     var winter: bool = take.meta.get("conditions",{}).get("season","SUMMER") == "WINTER"
     track = existing_track
     if not track:
-        track = Track.new()
+        var is_park: bool = take.meta.track_path == preload("res://scripts/park/park_layout.gd").TRACK_PATH
+        track = NitroParkTrack.new() if is_park else Track.new()
         track.winter_lanes = winter
         if winter:
             environment.winter = Lighting.WinterWorld.new()

@@ -4,7 +4,7 @@ uniform float seconds;
 varying float opacity;
 void vertex() {
     vec4 data = INSTANCE_CUSTOM;
-    float life = (seconds-data.x)/0.86;
+    float life = mod(seconds-data.x+8.0,8.0)/0.86;
     float t = clamp(life,0.0,1.0);
     vec3 start = MODEL_MATRIX[3].xyz;
     vec3 spread = MODEL_MATRIX[0].xyz*data.z + MODEL_MATRIX[2].xyz*(0.75+data.w);

@@ -49,7 +49,7 @@ func weather(car: Vector3, seconds: float, tier: int) -> void:
     flakes.material_override.set_shader_parameter("seconds",seconds)
 
 func powder_clock(seconds: float) -> void:
-    spray.material_override.set_shader_parameter("seconds",seconds)
+    spray.material_override.set_shader_parameter("seconds",fposmod(seconds,8.0))
 
 func stamp(slot: int, pose: Transform3D, amount: float, drift: float) -> void:
     if slot == previous_slot:
@@ -63,4 +63,4 @@ func stamp(slot: int, pose: Transform3D, amount: float, drift: float) -> void:
         var emitter := pose.translated_local(Vector3(0.94*side,0.17,1.45))
         var lateral := side*(0.7+0.32*(i/2))-clampf(drift/40.0,-1.0,1.0)
         spray.multimesh.set_instance_transform(first+i,emitter)
-        spray.multimesh.set_instance_custom_data(first+i, Color(float(slot)/HZ,amount,lateral,0.3+0.55*(i/2)))
+        spray.multimesh.set_instance_custom_data(first+i, Color(float(posmod(slot,8*HZ))/HZ,amount,lateral,0.3+0.55*(i/2)))

@@ -93,6 +93,18 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
     if race.finished:
         _complete()
 
+## Free Drive has no finish gate. Flush the last partial frame on an explicit
+## pause-menu save so the final recorded wheel mark remains inside the clip.
+func save_park_clip(race) -> String:
+    if take == null or take.count() < 2:
+        return "DRIVE FIRST"
+    if race.time_elapsed > take.duration() and race.time_elapsed <= Take.MAX_SECONDS:
+        var last := take.sample(take.duration())
+        _frame(race,race.time_elapsed,last[Take.GAS],last[Take.BRAKE],last[Take.HANDBRAKE],0.0,0.0)
+    if Store.save(take).is_empty():
+        return Store.last_error
+    return "REPLAY SAVED"
+
 func _complete() -> void:
     completed = true
     if Store.save(take, true).is_empty():

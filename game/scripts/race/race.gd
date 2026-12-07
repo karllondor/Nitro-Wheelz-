@@ -224,7 +224,7 @@ func _ready() -> void:
         add_child(winter_fx)
         winter_fx.setup(race_environment.winter,race_environment.snow_quality())
     sfx.activate()
-    if net == null and park == null:
+    if net == null and (park == null or (snow_drive != null and park.mode == "free")):
         replay_recorder = ReplayRecorder.new()
         replay_recorder.begin(self)
     if net != null:
@@ -1159,6 +1159,8 @@ func _toggle_pause() -> void:
         var park_options := {}
         if park != null and net == null:
             park_options["reset"] = Callable(self,"_reset_shared_training")
+            if replay_recorder != null and replay_recorder.take.count() >= 2:
+                park_options["save_replay"] = replay_recorder.save_park_clip.bind(self)
         if shared_park:
             park_options = {"restart":"RECOVER VEHICLE","leave":"RETURN TO LOBBY"}
             if net.session.is_host and net.session.state == net.session.State.PARK:

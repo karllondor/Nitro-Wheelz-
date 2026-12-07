@@ -19,6 +19,8 @@ func setup(road: NitroDriftTrack, data: Take, race_lighting = null) -> void:
     lighting = race_lighting
     if lighting != null and lighting.winter != null:
         ribbons.snow_tracks = true
+        if track is NitroParkTrack:
+            ribbons.cache_park_surface(track)
         snow = WinterFX.new()
         add_child(snow)
         snow.setup(lighting.winter,lighting.snow_quality())
@@ -57,7 +59,7 @@ func display(seconds: float, seek: bool) -> void:
         if take.marks[i+1] != 0:
             ribbons.break_stroke()
         var segment := clampi(int(take.marks[i+2]),0,track.centerline.size()-1)
-        ribbons.sample_pair(track,false,segment,Vector2(take.marks[i+3],take.marks[i+4]),
+        ribbons.sample_pair(track,track is NitroParkTrack,segment,Vector2(take.marks[i+3],take.marks[i+4]),
             Vector2(take.marks[i+5],take.marks[i+6]))
         mark_cursor += 1
     if snow != null:

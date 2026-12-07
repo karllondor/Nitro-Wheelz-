@@ -132,6 +132,18 @@ func run() -> void:
     race = Race.instantiate()
     root.add_child(race)
     race.set_physics_process(false)
+    Input.action_press("throttle",1.0)
+    for i in 90:
+        race._physics_process(1.0/120.0)
+    Input.action_release("throttle")
+    check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED","Free Drive pause save")
+    var park_take = Store.read(Store.saved()[0])
+    var park_stage = Stage.new()
+    root.add_child(park_stage)
+    park_stage.setup(park_take)
+    park_stage.display(0.4,true)
+    check(park_stage.track is NitroParkTrack and park_stage.effects.snow != null,"Stored Park clip restores the actual Park")
+    park_stage.free()
     var world = race.race_environment.winter
     check(world.exposure(Vector2(264.3,114),1.0) == 0,"Park roof excludes flakes and snow on the road")
     check(world.exposure(Vector2(264.3,95),1.0) == 1 and world.exposure(Vector2(264.3,114),20) == 1,"Portal and above roof exposed")
