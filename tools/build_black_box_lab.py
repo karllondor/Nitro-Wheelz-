@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.karllondor.nitrowheelz.lab.blackbox"
 
 
-def build(out, endurance=None, seconds=3600, cycles=30):
+def build(out, endurance=None, seconds=3600, cycles=30, picker=False):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="nitro-lab-") as tmp:
         tmp = Path(tmp)
@@ -29,7 +29,7 @@ def build(out, endurance=None, seconds=3600, cycles=30):
         cfg = project / "export_presets.cfg"
         text = cfg.read_text()
         code = int(re.search(r"^version/code=(\d+)$", text, re.M)[1])
-        package = PACKAGE + ".endurance" if endurance else PACKAGE
+        package = PACKAGE + (".endurance" if endurance else ".picker" if picker else "")
         text = re.sub(r'^package/unique_name=.*$', f'package/unique_name="{package}"', text, flags=re.M)
         text = re.sub(r'^package/name=.*$', 'package/name="Nitro Black Box LAB"', text, flags=re.M)
         if endurance:
@@ -37,10 +37,12 @@ def build(out, endurance=None, seconds=3600, cycles=30):
             if endurance == "off":
                 flags += " --black-box-off"
             text = text.replace("[preset.1.options]", '[preset.1.options]\ncommand_line/extra_args="' + flags + '"')
+        if picker:
+            text = text.replace("[preset.1.options]", '[preset.1.options]\ncommand_line/extra_args="--script res://tests/black_box_android_picker.gd"')
         cfg.write_text(text)
         (project / "black_box_build.json").write_text(json.dumps({
             "channel":"lab", "version_code":code, "commit":head}) + "\n")
-        variant = f"endurance-{endurance}" if endurance else "LAB"
+        variant = f"endurance-{endurance}" if endurance else "picker" if picker else "LAB"
         apk = out.resolve() / f"Nitro-Black-Box-{variant}-{head[:12]}.apk"
         apk.parent.mkdir(parents=True, exist_ok=True)
         subprocess.run(["godot","--headless","--editor","--path",project,"--import"], check=True)
@@ -56,8 +58,10 @@ def build(out, endurance=None, seconds=3600, cycles=30):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--endurance", choices=("on", "off"))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--endurance", choices=("on", "off"))
+    mode.add_argument("--picker", action="store_true")
     parser.add_argument("--seconds", type=int, default=3600)
     parser.add_argument("--cycles", type=int, default=30)
     args = parser.parse_args()
-    build(args.out, args.endurance, args.seconds, args.cycles)
+    build(args.out, args.endurance, args.seconds, args.cycles, args.picker)
