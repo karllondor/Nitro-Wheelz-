@@ -15,7 +15,7 @@ LAUNCH = ["shell","am","start","-a","android.intent.action.MAIN","-c","android.i
 
 def run(args, mode):
     # The test driver is registered only in a temporary copy of the project.
-    apk = build(args.out, mode, args.seconds + 10, args.cycles)
+    apk = args.apk or build(args.out, mode, args.seconds + 10, args.cycles)
     client = ["adb", "-s", args.serial]
     def adb(*parts, check=True):
         result = subprocess.run(client + list(parts), text=True,
@@ -23,7 +23,15 @@ def run(args, mode):
         if check and result.returncode:
             raise RuntimeError(f"ADB {parts[0]} failed: {result.stdout.strip()}")
         return result
-    adb("install", "--no-streaming", "-r", str(apk))
+    # The Godot Android exporter can stop its ADB server on exit. Wait for
+    # this exact target to reconnect before asking it to install the fixture.
+    adb("wait-for-device")
+    install = adb("install", "--no-streaming", "-r", str(apk), check=False)
+    if install.returncode:
+        if "device offline" not in install.stdout:
+            raise RuntimeError(install.stdout)
+        adb("wait-for-device")
+        adb("install", "--no-streaming", "-r", str(apk))
     adb("shell", "am", "force-stop", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
@@ -84,7 +92,10 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", default=3600, type=int)
     parser.add_argument("--cycles", default=30, type=int)
     parser.add_argument("--mode", choices=("on","off","both"), default="both")
+    parser.add_argument("--apk", type=Path, help="existing matching single-mode endurance APK")
     args = parser.parse_args()
+    if args.apk and args.mode == "both":
+        parser.error("a prebuilt APK requires --mode on or off")
     args.out.mkdir(parents=True, exist_ok=True)
     results = {mode: run(args, mode) for mode in (["off", "on"] if args.mode == "both" else [args.mode])}
     if args.mode == "both":
