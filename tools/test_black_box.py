@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SECRETS = [b"player@example.invalid", b"PRIVATE_PERSON", b"192.0.2.1", b"fAkE_T0kEn_130"]
-ENTRY = ["godot", "--headless", "--path", str(ROOT / "game"), "--script",
+ENTRY = [os.environ.get("GODOT_BIN", "godot"), "--headless", "--path", str(ROOT / "game"), "--script",
          "res://tests/black_box_contract.gd", "--"]
 
 
@@ -37,13 +37,22 @@ def main():
             p = profile / key
             p.parent.mkdir(exist_ok=True)
             p.write_bytes(sentinels[key])
-        def exercise(*args):
+        def exercise(*args, **options):
             result = subprocess.run(ENTRY + list(args), env=env, text=True, stdout=subprocess.PIPE,
-                                    stderr=subprocess.STDOUT, timeout=120)
+                                    stderr=subprocess.STDOUT, timeout=120, **options)
             if result.returncode or "SCRIPT ERROR" in result.stdout or "PASS:" not in result.stdout:
                 raise RuntimeError(result.stdout)
             print(next(line for line in result.stdout.splitlines() if line.startswith("PASS:")))
         exercise()
+        if os.name == "posix":
+            import resource
+            import signal
+
+            def cap_regular_files():
+                resource.setrlimit(resource.RLIMIT_FSIZE, (32768, 32768))
+                signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+
+            exercise("--short-write", preexec_fn=cap_regular_files)
         kill_log = Path(tmp) / "kill.log"
         with kill_log.open("w") as stream:
             proc = subprocess.Popen(ENTRY + ["--wait-for-kill"], env=env, stdout=stream,

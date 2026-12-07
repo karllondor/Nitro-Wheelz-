@@ -21,6 +21,17 @@ func _run() -> void:
         quit(2)
         return
     box = root.get_node("BlackBox")
+    if "--short-write" in OS.get_cmdline_user_args():
+        var path := "user://short-write.bin"
+        var prefix := "verified prefix".to_utf8_buffer()
+        var writer := Journal.new()
+        check(writer._append_bytes(path, prefix) == OK, "regular file writable below cap")
+        check(writer._append_bytes(path, "a".repeat(65536).to_utf8_buffer()) != OK, "OS short write propagated")
+        check(FileAccess.get_file_as_bytes(path) == prefix, "short write restored prior bytes")
+        if failures == 0:
+            print("PASS: operating-system file-size limit and rollback")
+        quit(int(failures > 0))
+        return
     if "--check-previous" in OS.get_cmdline_user_args():
         _check_previous()
         return
@@ -49,6 +60,8 @@ func _run() -> void:
     check(not "screenshot.png" in data, "default screenshot exclusion")
     var manifest := Reports.read_manifest(name_saved)
     check(manifest.session == box.journal.session, "snapshot source")
+    check(manifest.termination_at_capture == "active", "marked live session")
+    check("metrics.process_rss_bytes" in manifest.missing_fields, "unavailable counters declared")
     var original := FileAccess.get_file_as_bytes(Reports.path(name_saved))
     var catalog = box.reports
     catalog.limit_bytes = 1

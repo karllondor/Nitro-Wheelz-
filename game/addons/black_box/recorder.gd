@@ -175,6 +175,7 @@ func mark(previous_id: String = "", screenshot_status: String = "excluded by def
             var row: Dictionary = JSON.parse_string(line)
             snap["metrics" if row.type == "metric" else "events"].append(line)
         snap.metadata.context = journal.metadata.context.duplicate(true)
+        snap.metadata.termination = "active"
         snap.partial = snap.partial or err != OK or journal.drop_count > 0
     return reports.create(snap, screenshot_status if previous_id.is_empty() else "unavailable for previous session")
 

@@ -54,6 +54,16 @@ func create(snap: Dictionary, screenshot_status: String) -> String:
     for key in meta.build:
         if meta.build[key] == null:
             manifest.missing_fields.append("build." + key)
+    if meta.context.is_empty():
+        manifest.missing_fields.append("context")
+    if snap.metrics.is_empty():
+        manifest.missing_fields.append("metrics")
+    else:
+        var latest_sample: Dictionary = JSON.parse_string(snap.metrics[-1])
+        var values: Dictionary = latest_sample.get("values", {})
+        for key in values:
+            if values[key] == null:
+                manifest.missing_fields.append("metrics." + key)
     var payload := {"events.jsonl":lines(snap.events), "metrics.jsonl":lines(snap.metrics),
         "context.json":JSON.stringify(meta.context, "  ").to_utf8_buffer(),
         "README.txt":"Read manifest.json first. Order records by seq within session. UTC is wall time. mono_ms is time since process start. Null means unavailable. An interrupted session has unknown termination. Render allocation is Godot-tracked memory. Compare the last good scene/camera with the marked context. A missing frame is not evidence of a GPU failure.\n".to_utf8_buffer()}
