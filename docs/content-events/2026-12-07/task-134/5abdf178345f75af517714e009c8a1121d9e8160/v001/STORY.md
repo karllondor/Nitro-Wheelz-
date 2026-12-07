@@ -6,4 +6,4 @@ Każdym autem sterowała oddzielna instancja Godota połączona przez ENet na je
 
 Oddzielne pięć ujęć pokazuje tę samą jadącą Ładę w złotej godzinie. Klatka 39 wypada po 200 krokach fizyki. Pozycja samochodu i stan śniegu były zgodne na wszystkich ustawieniach. LOW wyświetlił 192 padające płatki, ULTRA 960, a AUTO w tej próbie wybrało LOW. Wszystkie dziewięć oryginałów ma 540 × 960 pikseli. Wygenerował je Godot 4.7.2 na Linuksie z programowym rendererem Mesa llvmpipe.
 
-Status materiału to WAITING_FOR_UPLOADER. Paczka QA uzupełnia główną historię Winter 2.0. Testy na dwóch fizycznych telefonach i odbiór właściciela pozostają otwarte. [PR gry](https://github.com/karllondor/Nitro-Wheelz-/pull/136)
+CONTENT_STATUS — READY_FOR_EDIT. Manifest wiąże wszystkie pozycje (9/9) z oryginałami w prywatnym folderze Winter LAB. Liczba unikalnych plików wynosi 9. Każdy wpis ma potwierdzony identyfikator, rozmiar i SHA-256. Paczka QA uzupełnia główną historię Winter 2.0. Testy na dwóch fizycznych telefonach i odbiór właściciela pozostają otwarte. [PR gry](https://github.com/karllondor/Nitro-Wheelz-/pull/136)

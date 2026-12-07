@@ -19,6 +19,6 @@ Ujęcia pochodzą z Godota na Linuksie, OpenGL Compatibility, Mesa llvmpipe. Kad
 
 ## Przekazanie
 
-CONTENT_STATUS — WAITING_FOR_UPLOADER. Dziesięć oryginałów ma potwierdzone identyfikatory, rozmiary i SHA-256 na prywatnym Drive. Cztery porównawcze kadry Summer Park są identyczne bajt w bajt z ich przesłanymi odpowiednikami. Pozostałych 18 różnych plików przygotowano w pakiecie lokalnym. Automatyczna kontrola uprawnień zatrzymała przesłanie kolejnych niepublicznych materiałów. Wznowienie wymaga zgody właściciela na ten zestaw i folder. Publikacja odcinka oraz decyzja o wydaniu gry pozostają po stronie właściciela.
+CONTENT_STATUS — READY_FOR_EDIT. Manifest wiąże wszystkie pozycje (32/32) z oryginałami w prywatnym folderze Winter LAB. Liczba unikalnych plików wynosi 28. Każdy wpis ma potwierdzony identyfikator, rozmiar i SHA-256. Cztery porównawcze kadry Summer Park korzystają z tych samych plików co ich odpowiedniki sprzed zmiany. Publikacja odcinka i decyzja o wydaniu gry pozostają po stronie właściciela.
 
 WORKFLOW_REF — main@3582a3e3307eaa48db19a7dd3d1ab9b8fb166835, Dev Log 2.1. CONTENT_PLAN zapisano przy przejęciu zadania. [Zadanie 134](https://github.com/karllondor/Nitro-Wheelz-/issues/134) · [Implementacja i wyniki](https://github.com/karllondor/Nitro-Wheelz-/pull/136) · [Prywatny folder](https://drive.google.com/drive/folders/1fvsW1rhy4_OFbYHQwDtypdi9Ed4daW39) · [Manifest](manifest.json)

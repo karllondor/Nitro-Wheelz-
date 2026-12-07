@@ -9,4 +9,4 @@ Do porównania nadają się kolejno czysty plac, pierwszy przejazd i dziesiąty 
 
 Źródłem jest natywny obraz Godota 4.7.2 na Linuksie. Dla Parku są sekwencje klatek 1080 × 1920. Projekt obsługuje również starsze powtórki. Odbiór aktualnej wersji przez właściciela i jazda na fizycznym Androidzie pozostają otwarte.
 
-Materiały przygotowano do prywatnego folderu Winter LAB. Status przekazania to WAITING_FOR_UPLOADER. [PR gry](https://github.com/karllondor/Nitro-Wheelz-/pull/136) · [Zadanie](https://github.com/karllondor/Nitro-Wheelz-/issues/134)
+CONTENT_STATUS — WAITING_FOR_UPLOADER. W prywatnym folderze Winter LAB potwierdzono 49 z 51 pozycji manifestu. Liczba unikalnych potwierdzonych plików wynosi 47. Pozostałe pozycje oczekują na zweryfikowane identyfikatory, rozmiary i SHA-256. Limit pojedynczego pliku w konektorze wynosi 104857600 B. Archiwa sekwencji Parku 1080 × 1920 (124834628 i 168411438 B) pozostały w oryginalnej paczce lokalnej. [PR gry](https://github.com/karllondor/Nitro-Wheelz-/pull/136) · [Zadanie](https://github.com/karllondor/Nitro-Wheelz-/issues/134)
