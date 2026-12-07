@@ -38,6 +38,13 @@ func _run() -> void:
             cycles = maxi(1, arg.get_slice("=",1).to_int())
     seed(130)
     start_ms = Time.get_ticks_msec()
+    var recorder = root.get_node("BlackBox")
+    var started := FileAccess.open("user://black-box-test-started", FileAccess.WRITE)
+    if started == null:
+        quit(1)
+        return
+    started.store_string(recorder.journal.session if recorder.active else "off")
+    started.close()
     process_frame.connect(_watch_frame)
     for i in cycles:
         ProjectSettings.set_setting("nitro/selected_track", TRACKS[i % 2])

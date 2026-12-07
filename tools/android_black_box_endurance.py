@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -25,13 +26,25 @@ def run(args, mode):
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
-    adb(*own, "rm", "-f", "files/black-box-test-result.json")
+    adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started")
     adb(*LAUNCH)
     start = time.monotonic()
+    active_since = None
+    session = None
     backgrounded = False
     while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
         time.sleep(5)
-        if not backgrounded and time.monotonic() - start > min(60, args.seconds / 2):
+        if active_since is None:
+            marker = adb(*own, "cat", "files/black-box-test-started", check=False)
+            if marker.returncode:
+                continue
+            session = marker.stdout.strip()
+            if mode == "on":
+                assert re.fullmatch(r"[0-9]{13}-[0-9a-f]{16}", session), session
+            else:
+                assert session == "off", session
+            active_since = time.monotonic()
+        if not backgrounded and time.monotonic() - active_since >= min(20, args.seconds / 4):
             adb("shell","input","keyevent","KEYCODE_HOME")
             time.sleep(3)
             adb(*LAUNCH)
@@ -47,10 +60,16 @@ def run(args, mode):
                                            builders=args.cycles,camera_changes=4*args.cycles)
             if mode == "on":
                 # Read only this test package's recorder rows.
-                read = adb(*own, "sh", "-c", "'cat files/black_box/sessions/*/*.jsonl'")
+                read = adb(*own, "sh", "-c", f"'cat files/black_box/sessions/{session}/*.jsonl'")
                 events = [json.loads(line) for line in read.stdout.splitlines() if line.strip()]
                 ends = [row["message"] for row in events if row.get("category") == "lifecycle"]
                 assert "background" in ends and "foreground" in ends, ends
+                data["lifecycle"] = ends
+                data["history_bytes"] = len(read.stdout.encode("utf-8"))
+                assert data["history_bytes"] <= 5 * 1024**2
+                data["history_seconds"] = (events[-1]["mono_ms"] - events[0]["mono_ms"]) / 1000
+                if args.seconds >= 600:
+                    assert data["history_seconds"] >= 600
             (args.out / (mode + ".json")).write_text(json.dumps(data, indent=2) + "\n")
             return data
     raise TimeoutError("The endurance APK did not produce its result")
