@@ -32,7 +32,7 @@ def run(args, mode):
             raise RuntimeError(install.stdout)
         adb("wait-for-device")
         adb("install", "--no-streaming", "-r", str(apk))
-    adb("shell", "am", "force-stop", TEST_PACKAGE)
+    adb("shell", "pm", "clear", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
@@ -51,6 +51,8 @@ def run(args, mode):
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
             if marker.returncode:
+                if time.monotonic() - start > 90 and not adb("shell","pidof",TEST_PACKAGE,check=False).stdout.strip():
+                    raise RuntimeError("Endurance fixture exited before its readiness marker")
                 continue
             session = marker.stdout.strip()
             if mode == "on":

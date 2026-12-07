@@ -18,6 +18,9 @@ func _run() -> void:
         tree.quit(2)
         return
     var box = tree.root.get_node("BlackBox")
+    if FileAccess.file_exists("user://picker-restart-trigger"):
+        _restart_probe(box)
+        return
     _put("picker-driver", "started")
     ProjectSettings.set_setting("nitro/selected_track","res://tracks/benchmark_oval.json")
     tree.change_scene_to_file("res://scenes/race.tscn")
@@ -53,3 +56,28 @@ func _run() -> void:
         await tree.process_frame
     _put("picker-verified",name_saved)
     tree.quit()
+
+func _restart_probe(box) -> void:
+    var old_path := "user://picker-restart-before"
+    if not FileAccess.file_exists(old_path):
+        _put("picker-restart-before", JSON.stringify({"session":box.journal.session, "pid":OS.get_process_id()}))
+        box.open_center()
+        box.panel._show("RECOVERY")
+        var button: Button = box.panel.body.find_child("RESTART GAME PROCESS", true, false)
+        if button == null:
+            _put("picker-failure", "Native restart action unavailable")
+            return
+        button.pressed.emit()
+        box.panel.confirmation.confirmed.emit()
+        return
+    var old: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(old_path))
+    var verified := false
+    for name_saved in box.reports.files():
+        var manifest: Dictionary = box.reports.read_manifest(name_saved)
+        if manifest.get("session") == old.session and box.reports.verify(box.reports.path(name_saved)):
+            verified = true
+    var changed: bool = old.pid != OS.get_process_id() and old.session != box.journal.session
+    if not verified or not changed:
+        _put("picker-failure","Previous incident or new process/session missing")
+        return
+    _put("picker-restart-verified", "new process and session; previous ZIP verified")

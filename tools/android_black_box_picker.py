@@ -117,7 +117,7 @@ def run(apk, serial, attach, out, remove_fixture):
         adb("shell", "am", "force-stop", PICKER)
         adb(*own, "mkdir", "-p", "files")
         adb(*own, "touch", "files/black-box-test-profile")
-        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("ready", "verified", "failure")))
+        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified")))
         adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
             "android.intent.category.LAUNCHER", "-p", PICKER)
     def marker(key):
@@ -167,6 +167,18 @@ def run(apk, serial, attach, out, remove_fixture):
         proof["files_share_chooser_opened"] = True
         (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
         print("PASS: Files selected the exported ZIP and opened the Android Sharesheet")
+    # Start the fixture's Recovery probe. Only the app triggers the second
+    # launch. A scene or activity reload cannot satisfy the process check.
+    adb("shell", "am", "force-stop", PICKER)
+    adb(*own, "rm", "-f", "files/picker-restart-before", "files/picker-restart-verified")
+    adb(*own, "touch", "files/picker-restart-trigger")
+    adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
+        "android.intent.category.LAUNCHER", "-p", PICKER)
+    assert wait_marker("restart-verified") == "new process and session; previous ZIP verified"
+    proof["native_restart_changed_process_and_session"] = True
+    proof["pre_restart_zip_verified_after_launch"] = True
+    (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
+    print("PASS: confirmed Recovery restarted the app process and retained the prior incident")
     print(json.dumps(proof))
     if remove_fixture:
         adb("uninstall", PICKER)

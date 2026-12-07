@@ -3,11 +3,14 @@
 set -euo pipefail
 serial=$(adb get-serialno)
 proof="$RUNNER_TEMP/black-box-proof"
-python3 tools/android_black_box_picker.py --serial "$serial" --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$proof" --remove-fixture
-python3 tools/android_black_box_endurance.py --serial "$serial" --mode on --seconds "$BLACK_BOX_SECONDS" --cycles "$BLACK_BOX_CYCLES" --apk "$RUNNER_TEMP"/black-box-endurance/*.apk --out "$proof"
+status=0
+python3 tools/android_black_box_endurance.py --serial "$serial" --mode on --seconds "$BLACK_BOX_SECONDS" --cycles "$BLACK_BOX_CYCLES" --apk "$RUNNER_TEMP"/black-box-endurance/*.apk --out "$proof" || status=1
 if [[ "$BLACK_BOX_SECONDS" == 3600 ]]; then
-    for mode in off on; do
-        python3 tools/android_black_box_endurance.py --serial "$serial" --mode "$mode" --seconds 120 --cycles 12 --apk "$RUNNER_TEMP"/black-box-paired/*-"$mode"-*.apk --out "$proof/paired"
+    for leg in pair-1/off pair-1/on pair-2/on pair-2/off; do
+        mode=${leg#*/}
+        python3 tools/android_black_box_endurance.py --serial "$serial" --mode "$mode" --seconds 120 --cycles 12 --apk "$RUNNER_TEMP"/black-box-paired/*-"$mode"-*.apk --out "$proof/${leg%/*}" || status=1
     done
-    python3 tools/black_box_endurance.py --compare-only --out "$proof/paired"
+    python3 tools/black_box_endurance.py --balanced-only --out "$proof" || status=1
 fi
+python3 tools/android_black_box_picker.py --serial "$serial" --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$proof" --remove-fixture || status=1
+exit "$status"

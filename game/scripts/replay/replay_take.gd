@@ -9,6 +9,9 @@ enum {T, X, Y, Z, QX, QY, QZ, QW, STEER, SPIN, RPM, GAS, BRAKE, HANDBRAKE,
 enum {REVERSE = 1, SMOKE = 2, CUT = 4, SKID = 8}
 const MARK_WIDTH := 7 # seconds, break, segment, left XZ, right XZ
 enum {VT, PHASE, POPUP, PRESET, CLOUDS, VISUAL_WIDTH}
+## New in-memory takes use the current writer format. Readers preserve the actual header.
+const CURRENT_FORMAT := 2
+var format_version := CURRENT_FORMAT
 var meta: Dictionary
 var frames := PackedFloat32Array()
 var impacts := PackedFloat32Array() # seconds, impact speed

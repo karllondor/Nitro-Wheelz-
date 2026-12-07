@@ -9,6 +9,7 @@ const TRACKS := ["benchmark_oval","benchmark_sweepers","driftwood_circuit","even
 var _scene_key := 0
 var _cached_scene_id := ""
 var _stock_paths := {}
+var _replay: Node
 var stamp := {}
 var panel: CanvasLayer
 var safe_profile := false
@@ -65,7 +66,33 @@ func _safe_viewport(enable: bool) -> void:
 func _camera_changed(mode: int) -> void:
     _record("INFO", "camera", "switch", {"mode":mode})
 
+func bind_replay(studio: Node) -> void:
+    if not active:
+        return
+    var bridge := preload("res://scripts/diagnostics/replay_diagnostics.gd").new()
+    _replay = bridge
+    studio.add_child(bridge)
+    bridge.tree_exiting.connect(func():
+        if _replay == bridge:
+            _replay = null, CONNECT_ONE_SHOT)
+
+# Replay Studio 2.1 may supply its effective catalog ID and seasonal enum
+# after applying Car Swap / season. Arbitrary replay metadata is never accepted.
+func set_replay_presentation(studio: Node, displayed_vehicle_id: String, season: String) -> void:
+    if is_instance_valid(_replay) and _replay.get_parent() == studio:
+        _replay.set_presentation(displayed_vehicle_id, season)
+
+func hold_replay() -> void:
+    if is_instance_valid(_replay):
+        _replay.hold()
+
+func release_replay() -> void:
+    if is_instance_valid(_replay):
+        _replay.release()
+
 func game_context() -> Dictionary:
+    if is_instance_valid(_replay):
+        return _replay.context()
     var scene = get_tree().current_scene
     var id := scene_id(scene)
     var state := {"scene":id}
@@ -109,6 +136,7 @@ func report_bug() -> void:
         return
     var headless := DisplayServer.get_name() == "headless"
     var saved := mark("", "no rendering viewport" if headless else "not included")
+    hold_replay()
     if saved.is_empty() or headless:
         open_center()
         panel.review(saved, null)
@@ -118,6 +146,8 @@ func report_bug() -> void:
     var scene = get_tree().current_scene
     if scene_id(scene) == "race" and is_instance_valid(scene.pause_layer) and scene.pause_layer.visible:
         layers.append(scene.pause_layer)
+    if is_instance_valid(_replay) and _replay.studio.layer.visible:
+        layers.append(_replay.studio.layer)
     if is_instance_valid(panel) and panel.visible:
         layers.append(panel)
     for overlay in layers:
@@ -148,16 +178,41 @@ func _show_review(saved: String, layers: Array[Node], frame: Image) -> void:
     open_center()
     panel.review(saved, frame)
 
+func can_restart_process() -> bool:
+    # Verified Android 15 stock Godot launcher. Other SDKs keep Close / Relaunch.
+    return OS.get_name() == "Android" and system.get("android_api") == 35 and Engine.has_singleton("AndroidRuntime")
+
+func _restart_process() -> Error:
+    if not can_restart_process():
+        return ERR_UNAVAILABLE
+    var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+    if activity == null:
+        return ERR_UNAVAILABLE
+    var instance = activity.getGodot()
+    if instance == null:
+        return ERR_UNAVAILABLE
+    _record("INFO", "lifecycle", "process restart requested")
+    if journal.flush() != OK:
+        return ERR_FILE_CANT_WRITE
+    # The pinned GodotActivity posts to the UI thread and hands off to
+    # ProcessPhoenix. The following session has a new OS process and journal.
+    activity.onGodotRestartRequested(instance)
+    return OK
+
 func recover(action: String) -> Error:
     var scene = get_tree().current_scene
     var id := scene_id(scene)
     match action:
         "reload":
+            if is_instance_valid(_replay):
+                return _replay.reload_studio()
             if scene == null:
                 return ERR_UNAVAILABLE
             return get_tree().reload_current_scene()
         "camera":
-            if id == "race":
+            if is_instance_valid(_replay):
+                _replay.reset_camera()
+            elif id == "race":
                 scene.set_camera_mode(0, false)
                 scene._snap_cameras()
             elif id == "terrain_builder":
@@ -170,7 +225,9 @@ func recover(action: String) -> Error:
         "profile":
             safe_profile = not safe_profile
             DEV.recovery_low = safe_profile
-            if scene != null and id == "race":
+            if is_instance_valid(_replay):
+                _replay.refresh_quality()
+            elif scene != null and id == "race":
                 scene.race_environment.bind(scene.track)
                 scene._apply_time_of_day(scene.time_of_day)
             else:
@@ -180,11 +237,15 @@ func recover(action: String) -> Error:
             safe_profile = false
             DEV.recovery_low = false
             _safe_viewport(false)
-            if scene != null and id == "race":
+            if is_instance_valid(_replay):
+                _replay.refresh_quality()
+            elif scene != null and id == "race":
                 scene.race_environment.bind(scene.track)
                 scene._apply_time_of_day(scene.time_of_day)
             if FileAccess.file_exists(DEV.PATH):
                 return ERR_FILE_CANT_WRITE
+        "restart":
+            return _restart_process()
         "close":
             get_tree().quit()
         _:

@@ -6,7 +6,7 @@ const Cars = preload("res://scripts/vehicles/car_catalog.gd")
 const DIR := "user://cinematic_replays"
 const LAST := "last.nwr"
 const CAPACITY := 8
-const VERSION := 2
+const VERSION := Take.CURRENT_FORMAT
 const SUPPORTED_VERSIONS := [1, VERSION]
 const MAX_BYTES := 6 * 1024 * 1024
 const MAGIC := "NWRP"
@@ -129,6 +129,7 @@ static func read(file: String) -> Take:
     if offset != payload.size() or not metadata is Dictionary or not _meta_ok(metadata):
         return null
     var take := Take.new()
+    take.format_version = version
     take.meta = metadata
     take.frames = blocks[1].to_float32_array()
     take.impacts = blocks[2].to_float32_array()

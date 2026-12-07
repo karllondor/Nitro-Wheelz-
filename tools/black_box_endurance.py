@@ -57,10 +57,16 @@ def run(args, mode):
         return result
 
 
+def differences(on, off):
+    return {"fps_loss_pct":100 * (1 - on["median_fps"] / off["median_fps"]),
+            "p95_change_pct":100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)}
+
+
 def compare(on, off):
     from statistics import median
-    fps_loss = 100 * (1 - on["median_fps"] / off["median_fps"])
-    p95_cost = 100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)
+    changes = differences(on, off)
+    fps_loss = changes["fps_loss_pct"]
+    p95_cost = changes["p95_change_pct"]
     print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
     performance_ok = fps_loss <= 2 and p95_cost <= 5
     print("Within suggested thresholds" if performance_ok else "Outside suggested thresholds")
@@ -78,6 +84,25 @@ def compare(on, off):
     return performance_ok
 
 
+def balanced(out):
+    pairs = []
+    for directory in ("pair-1", "pair-2"):
+        on, off = [json.loads((out / directory / (mode + ".json")).read_text()) for mode in ("on", "off")]
+        data = differences(on, off)
+        try:
+            data["within_limits"] = compare(on, off)
+            data["growth_ok"] = True
+        except AssertionError as error:
+            data.update(within_limits=False, growth_ok=False, growth_error=str(error))
+        pairs.append(data)
+    mean = {key:sum(pair[key] for pair in pairs) / len(pairs) for key in differences(on, off)}
+    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(p["growth_ok"] for p in pairs)
+    summary = {"order":["off/on", "on/off"], "pairs":pairs, "balanced_change_pct":mean, "within_limits":ok}
+    (out / "balanced.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary))
+    return ok
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=3600)
@@ -89,7 +114,10 @@ if __name__ == "__main__":
     parser.add_argument("--display", action="store_true")
     parser.add_argument("--compare-only", action="store_true", help="compare existing on.json and off.json")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--balanced-only", action="store_true", help="summarize both matched order pairs")
     args = parser.parse_args()
+    if args.balanced_only:
+        raise SystemExit(0 if balanced(args.out) else 1)
     if args.compare_only:
         on, off = (json.loads((args.out / (mode + ".json")).read_text()) for mode in ("on", "off"))
         raise SystemExit(0 if compare(on, off) else 1)
