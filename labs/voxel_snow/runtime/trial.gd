@@ -64,7 +64,7 @@ func _process(_delta: float) -> void:
         var result := {
             "renderer":RenderingServer.get_current_rendering_method(),
             "adapter":RenderingServer.get_video_adapter_name(),
-            "viewport":str(get_viewport().get_visible_rect().size),
+            "window_px":str(get_window().size), "logical_viewport":str(get_viewport().get_visible_rect().size),
             "cell_m":lab.snow.cell, "method":lab.snow.method, "collision":lab.snow.collision_trial,
             "wall_s":(now - elapsed_start) / 1e6, "frames":frame - WARMUP, "simulated_s":(frame - WARMUP) / 60.0,
             "frame_us":frame_us, "edits_and_eager_flush_us":edit_us, "mesh_us":lab.snow.rebuild_us,
@@ -102,8 +102,8 @@ func _save(result: Dictionary) -> void:
     out.store_string(JSON.stringify(result))
 
 func _fixed_camera() -> void:
-    var focus: Vector3 = Vector3(7.3, 0.1, lab.snow.CENTRE.y + 3.7)
-    lab.camera.position = focus + Vector3(5.5, 4.4, 5.6)
+    var focus: Vector3 = Vector3(7.5, 0.1, lab.snow.CENTRE.y + 2.8)
+    lab.camera.position = focus + Vector3(6.4, 4.9, 6.8)
     lab.camera.look_at(focus)
 
 func _capture_frame() -> void:

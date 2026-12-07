@@ -39,7 +39,7 @@ func _ready() -> void:
     add_child(park)
     var sun := park.get_node("Moonlight") as DirectionalLight3D
     sun.rotation_degrees = Vector3(-32, -48, 0)
-    sun.light_energy = 1.18
+    sun.light_energy = 0.88
     sun.shadow_enabled = true
     sun.directional_shadow_max_distance = 45
     var guide: Array[Dictionary] = []

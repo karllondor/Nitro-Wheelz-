@@ -29,8 +29,7 @@ def export_presets(stage):
         name = re.search(r"^class_name (\w+)", script.read_text(), re.M)
         if name:
             classes[name[1]] = script
-    queue = [stage / p for p in ("lab/main.tscn", "lab/main.gd", "scripts/audio/music_player.gd",
-             "scripts/ui/android_back.gd", "addons/zylann.voxel/voxel.gdextension",
+    queue = [stage / p for p in ("lab/main.tscn", "lab/main.gd", "addons/zylann.voxel/voxel.gdextension",
              "scripts/vehicles/shadow_meshes/red.res")]
     queue.extend(p for p in stage.glob("assets/cars/lada_2106/*") if p.suffix in {".png", ".glb"})
     queue.extend(p for p in stage.glob("assets/cars/wheels/wheel_lada_5spoke*") if p.suffix in {".png", ".glb"})
@@ -43,7 +42,7 @@ def export_presets(stage):
         if path.suffix not in {".gd", ".tscn", ".gdshader", ".gdshaderinc"}:
             continue
         code = path.read_text()
-        for name in set(re.findall(r"\bNitro\w+\b", code)).intersection(classes):
+        for name in set(re.findall(r"\b[A-Za-z_]\w*\b", code)).intersection(classes):
             queue.append(classes[name])
         for name in re.findall(r'(?:preload\(|extends |#include )"res://([^"]+)"', code):
             dependency = stage / name
@@ -91,7 +90,8 @@ def main():
             if cfg.count(old) != 1:
                 raise ValueError(f"unexpected project setting: {old}")
             cfg = cfg.replace(old, new)
-        config.write_text(cfg)
+        cfg = re.sub(r"(?ms)^\[autoload\].*?(?=^\[)", "", cfg)
+        config.write_text(cfg.replace("config/quit_on_go_back=false", "config/quit_on_go_back=true"))
         export_presets(stage)
         stage.rename(dest)
     print(dest)
