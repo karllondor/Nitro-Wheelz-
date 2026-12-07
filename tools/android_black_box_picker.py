@@ -43,23 +43,26 @@ def center(node):
 
 def wait_node(adb, matches, label):
     deadline = time.monotonic() + 60
+    observed_controls = set()
     while time.monotonic() < deadline:
         for node in ui_nodes(adb):
+            if node.get("package") in FILES_PACKAGES | {"android", "com.android.intentresolver", "com.google.android.intentresolver"}:
+                observed_controls.add(node.get("resource-id", "").split("/")[-1])
             if matches(node):
                 return node
         time.sleep(1)
-    raise TimeoutError("The synthetic Files test did not find " + label)
+    raise TimeoutError(f"The synthetic Files test did not find {label}. Controls: {sorted(observed_controls)}")
 
 
 def verify_share_chooser(adb, name, files_package):
     # Use the same Files app that saved the report. No recipient is chosen.
     target = "Nitro-" + name
-    uri = "content://com.android.providers.downloads.documents/root/downloads"
-    started = adb("shell", "am", "start", "-W", "-a", "android.provider.action.BROWSE",
-                  "-d", uri, "-p", files_package, check=False)
+    started = adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW_DOWNLOADS",
+                  "-p", files_package, check=False)
     if started.returncode or b"Error" in started.stdout + started.stderr:
-        adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
-            "-c", "android.intent.category.LAUNCHER", "-p", files_package)
+        adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW",
+            "-d", "content://com.android.externalstorage.documents/document/primary%3ADownload",
+            "-t", "vnd.android.document/directory", "-p", files_package)
     item = wait_node(adb, lambda n: n.get("package") == files_package and
                      target in (n.get("text", "") + n.get("content-desc", "")), "the exported ZIP")
     x, y = center(item)
