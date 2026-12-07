@@ -73,6 +73,15 @@ func _run() -> void:
     _check_timeline_edges(scrub)
     _click(scrub.position + scrub.size * Vector2(0.36, 0.5))
     check(studio.state == studio.PAUSED and absf(studio.seconds / take.duration() - 0.36) < 0.025, "Routed timeline click seeks")
+    var swap_pose: Transform3D = studio.stage.camera.transform
+    var swap_time: float = studio.seconds
+    var recorded: String = take.meta.car
+    _press("Swap car")
+    check(studio.stage.variant != recorded and studio.seconds == swap_time and studio.stage.camera.transform == swap_pose,
+        "Visible swap preserves camera and time")
+    for i in studio.stage.Cars.ORDER.size()-1:
+        _click(studio.hot_zone(true).get_center())
+    check(studio.stage.variant == recorded and take.meta.car == recorded, "Right corner wraps to the recorded car")
     await _snap("progress")
     studio.seek(0)
     var free: Vector2 = studio.surface.size*Vector2(0.54,0.26)
@@ -91,6 +100,11 @@ func _run() -> void:
         await get_tree().process_frame
     check(guarded and studio.state==studio.PLAYING and not studio.bar.visible,"Clock held until strip completely gone")
     await _snap("clean")
+    var playing_time: float = studio.seconds
+    var playing_mode: int = studio.stage.director.mode
+    _click(studio.hot_zone(true).get_center())
+    check(studio.state == studio.PLAYING and not studio.bar.visible and studio.seconds == playing_time and studio.stage.director.mode == playing_mode,
+        "Right corner swaps while the clock and clean camera keep playing")
     var order := PackedInt32Array()
     for i in 10:
         var before: float = studio.seconds
@@ -99,7 +113,7 @@ func _run() -> void:
         check(studio.state==studio.PLAYING and not studio.bar.is_visible_in_tree() and studio.seconds>=before,"Clean switch %d" % (i+1))
         await get_tree().process_frame
     print("CAMERA ORDER ",order)
-    check(order[8]==order[0] and order[9]==order[1] and order[0]!=order[1],"Stable camera wrap")
+    check(order[9]==order[0] and Director.DRONE in order and order[0]!=order[1],"Stable camera wrap")
     _click(free)
     var stopped: float = studio.seconds
     await _settle()
@@ -126,18 +140,17 @@ func _run() -> void:
             break
     if smoke_index >= 0:
         studio.seek(take.frames[smoke_index*Take.WIDTH]+0.15)
-        var puff_positions := []
-        for puff in studio.stage.effects.puffs:
-            if puff.visible:
-                puff_positions.append(puff.position)
+        var poses := []
+        for emitter in studio.stage.effects.emitters:
+            poses.append(emitter.global_transform)
         var smoke_t: float = studio.seconds
         studio.seek(0)
         studio.seek(smoke_t)
-        var actual := []
-        for puff in studio.stage.effects.puffs:
-            if puff.visible:
-                actual.append(puff.position)
-        check(not actual.is_empty() and actual==puff_positions,"Smoke restores to the same time and position")
+        var matched := true
+        for i in poses.size():
+            var emitter: CPUParticles3D = studio.stage.effects.emitters[i]
+            matched = matched and emitter.visible and emitter.global_transform.is_equal_approx(poses[i]) and emitter.amount == 36 and is_equal_approx(emitter.lifetime,1.15)
+        check(matched,"Seek reconstructs both native live smoke emitters at the same rear hubs")
     studio.seek(5.0)
     await _pick(Director.CHASE)
     check(studio.stage.director.mode==Director.CHASE and studio.bar.mode_label.text=="CHASE","Named CHASE picker and indicator")
@@ -155,6 +168,20 @@ func _run() -> void:
     check(studio.state==studio.EDITING and studio.seconds==5.0 and not studio.stage.camera.transform.is_equal_approx(original),"Orbit, pan, pinch and hot-zone editing lock")
     _check_panel_margins("manual")
     await _snap("manual")
+    if screenshots:
+        _press("Export PNG")
+        await RenderingServer.frame_post_draw
+        await get_tree().process_frame
+        var dialog := studio.surface.get_node_or_null("PhotoDestination") as FileDialog
+        check(dialog != null,"Native photo action opens Save As")
+        if dialog:
+            var photo := output.path_join("exported-photo.png")
+            dialog.current_path = photo
+            dialog.get_ok_button().pressed.emit()
+            await get_tree().process_frame
+            await get_tree().process_frame
+            var exported := Image.load_from_file(photo)
+            check(exported != null and exported.get_size() == DisplayServer.window_get_size(),"Exported PNG decodes at native viewport size")
     _press("Photo preview")
     check(studio.state==studio.PHOTO and not studio.bar.visible,"Photo hides controls")
     await _snap("photo")
@@ -280,7 +307,7 @@ func _check_player_controls() -> void:
     var controls = studio.bar
     var safe := NitroHudStyle.safe_play_rect(get_viewport())
     check(safe.encloses(controls.get_global_rect()), "Player fits the viewport safe area")
-    var names := ["Back", "Rewind 5 seconds", "Play", "Forward 5 seconds", "Select camera", "Manual camera and photo mode", "Save replay"]
+    var names := ["Back", "Rewind 5 seconds", "Play", "Forward 5 seconds", "Select camera", "Manual camera and photo mode", "Swap car", "Save replay"]
     var round_vectors := true
     var touch_ok := true
     var min_px := INF
@@ -293,7 +320,7 @@ func _check_player_controls() -> void:
         round_vectors = round_vectors and button.icon is DPITexture and button.text.is_empty() and is_equal_approx(button.size.x, button.size.y)
         min_px = minf(min_px, button.size.x * scale_x)
         touch_ok = touch_ok and button.size.x >= 44.0 * studio.layout_unit - 1.0
-    check(round_vectors and controls.play_button.size.x > controls.picker.size.x, "Seven circular SVG controls with larger Play")
+    check(round_vectors and controls.play_button.size.x > controls.picker.size.x, "Circular SVG controls with larger Play")
     check(touch_ok and controls.slider.size.y >= 44 * studio.layout_unit - 1.0, "Controls and timeline retain touch area")
     for button: Button in controls.find_children("*", "Button", true, false):
         var full: bool = button == controls.play_button or button.name in [&"Rewind 5 seconds", &"Forward 5 seconds"]

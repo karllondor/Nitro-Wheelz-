@@ -1,19 +1,20 @@
 extends RefCounted
 const Take = preload("replay_take.gd")
 const Sightlines = preload("replay_sightlines.gd")
-enum {DRONE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, BUMPER, AUTO, CUSTOM}
+enum {WIDE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, BUMPER, DRONE, AUTO, CUSTOM}
 const NAMES := ["Drone wide", "Trackside approach / follow", "Side / Orbit", "Low chase",
-    "Wheel detail", "TOP-DOWN", "CHASE", "CHASE CLOSE", "Bumper detail", "AUTO", "Manual"]
+    "Wheel detail", "TOP-DOWN", "CHASE", "CHASE CLOSE", "Bumper detail", "DRONE", "AUTO", "Manual"]
 var camera: Camera3D
 var track: NitroDriftTrack
 var take: Take
+var drone := preload("replay_drone.gd").new()
 var sight := Sightlines.new()
 var starts := PackedFloat32Array()
 var cuts := PackedInt32Array()
 var checked_slots := 0
 var anchors := PackedVector3Array()
 var mode := AUTO
-var active := DRONE
+var active := WIDE
 var used_fallback := false
 var custom_pose := Transform3D.IDENTITY
 var relative := true
@@ -29,6 +30,7 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
     track = road
     take = data
     sight.build(road)
+    drone.plan(data)
     var t := 0.0
     var recent := -1
     var previous := -1
@@ -47,7 +49,7 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
         var subject := Take.position_of(mid) + Vector3.UP
         if not sight.clear(subject,anchor):
             anchor = Vector3(centre.x-offset.x, float(at.y)+6.0, centre.y-offset.y)
-        var order := [DRONE, TRACKSIDE, ORBIT, LOW, WHEEL, CHASE, BUMPER]
+        var order := [DRONE, TRACKSIDE, ORBIT, LOW, WHEEL, CHASE, WIDE, BUMPER]
         var shot: int = order[starts.size() % order.size()]
         if absf(bend)>0.27 and TRACKSIDE not in [recent,previous]:
             shot = TRACKSIDE
@@ -81,8 +83,8 @@ func _check_through(last_slot: int) -> void:
         var end := starts[slot+1] if slot+1 < cuts.size() else take.duration()
         var prior := cuts[slot-1] if slot > 0 else -1
         var preferred := cuts[slot]
-        cuts[slot] = DRONE
-        for candidate in [preferred, ORBIT, LOW, CHASE, DRONE, BUMPER]:
+        cuts[slot] = WIDE
+        for candidate in [preferred, ORBIT, LOW, CHASE, WIDE, BUMPER]:
             if candidate == prior:
                 continue
             mode = candidate
@@ -134,6 +136,9 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
     var back := car.basis.z
     match active:
         DRONE:
+            used_fallback = drone.frame(take,seconds,subject,camera,sight)
+            return
+        WIDE:
             eye = focus + side*10 + back*17 + Vector3.UP*19
             camera.fov = 48
         TRACKSIDE:
@@ -168,7 +173,7 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
         used_fallback = true
         # Rise over a wall or hillside, then shorten inside a tunnel.
         focus = car * Vector3(0,0.95,0)
-        active = DRONE
+        active = WIDE
         camera.projection = Camera3D.PROJECTION_PERSPECTIVE
         for lift in [12.0,7.0,4.0,2.0,1.0]:
             eye = focus+Vector3.UP*lift+back*(lift*0.35)
@@ -178,12 +183,10 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
 
 func cycle(seconds: float, row: PackedFloat32Array) -> void:
     var start := active if mode == AUTO else mode
-    if start == BUMPER:
-        start = WHEEL
-    if start >= AUTO:
-        start = -1
-    for i in 8:
-        mode = posmod(start+1+i,8)
+    const CYCLE := [WIDE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, DRONE]
+    var index := CYCLE.find(start)
+    for i in CYCLE.size():
+        mode = CYCLE[(index+1+i) % CYCLE.size()]
         frame(seconds,row)
         if active == mode:
             return

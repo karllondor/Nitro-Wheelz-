@@ -16,6 +16,9 @@ var marks := PackedFloat32Array()
 ## Optional version-2 stream. Pose rows retain their version-1 layout.
 ## seconds, absolute cloud phase, pop-up fraction, time preset, cloud visibility.
 var visuals := PackedFloat32Array()
+## Version 3, exact run-clock timestamps of alternating smoke on/off edges.
+## An empty stream on a legacy file falls back to the pose flags.
+var smoke_edges := PackedFloat32Array()
 var error := ""
 
 func count() -> int:
@@ -106,6 +109,13 @@ func validate() -> bool:
             for k in stride:
                 if not is_finite(stream[i+k]):
                     return false
+    if smoke_edges.size() > MAX_SECONDS * 120 + 2:
+        return false
+    var previous := -1.0
+    for edge in smoke_edges:
+        if not is_finite(edge) or edge < 0 or edge <= previous or edge > duration():
+            return false
+        previous = edge
     if not visuals.is_empty():
         if visuals.size() != count()*VISUAL_WIDTH:
             return false

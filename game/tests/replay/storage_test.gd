@@ -102,7 +102,7 @@ func _run() -> void:
     director.sight.build(studio.stage.track)
     check(not director.sight.clear(focus,eye),"Uncollided rendered portal blocks line of sight")
     director.frame(studio.seconds,studio.stage.row)
-    check(director.active==director.DRONE and director.sight.clear(focus,studio.stage.camera.position),"Occluded detail falls back to clear view")
+    check(director.active==director.WIDE and director.sight.clear(focus,studio.stage.camera.position),"Occluded detail falls back to clear view")
     studio.stage.track.remove_child(blocker)
     blocker.free()
     director.sight.build(studio.stage.track)

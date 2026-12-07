@@ -11,6 +11,10 @@ const Track = preload("res://scripts/world/drift_track.gd")
 var take: Take
 var track: NitroDriftTrack
 var car: Node3D
+const Ground = preload("res://scripts/vehicles/wheel_ground_contact.gd")
+var ground: Ground
+var variant := ""
+var recorded_spin_radius := 1.0
 var camera := Camera3D.new()
 var director := Director.new()
 var effects := Effects.new()
@@ -28,11 +32,12 @@ static func availability(data: Take) -> String:
         return data.error if data else "Recording unavailable."
     if not Store.track_matches(data.meta):
         return "The recorded track is missing or its layout has changed."
-    var info := Cars.info(data.meta.car)
-    var profile: String = info.get("factory_model",info.profile) if data.meta.car_kind == "factory" else info.profile
-    if FileAccess.get_sha256(profile) != data.meta.car_sha256:
-        return "The recorded car model has changed."
     return ""
+
+static func recorded_model_matches(data: Take) -> bool:
+    var info := Cars.info(data.meta.car)
+    var path: String = info.get("factory_model",info.profile) if data.meta.car_kind == "factory" else info.profile
+    return FileAccess.get_sha256(path) == data.meta.car_sha256
 
 func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting = null) -> void:
     take = data
@@ -46,24 +51,8 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
         environment = existing_lighting
         _borrowed_environment = true
         _saved_atmosphere = environment.atmosphere_state()
-    var variant: String = take.meta.car
-    match take.meta.car_kind:
-        "factory":
-            var model := Cars.factory_model(variant)
-            var profile: Dictionary = {"model":model.model} if not model.is_empty() else Cars.profile(variant)
-            var cosmetic := Cars.COSMETICS.sanitize(take.meta.cosmetics, Cars.cosmetic_profile(variant))
-            if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
-                cosmetic = model.get("look",{})
-            car = Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
-        "coupe":
-            car = Cars.COUPE.new()
-        "lada":
-            car = Cars.LADA.new()
-            car.paint_variant = variant
-    add_child(car)
-    car.scale = Vector3.ONE*clampf(float(take.meta.get("scale",1.15)),0.5,2.0)
-    lamps.setup(car,variant)
-    lamps.set_reflection(Lighting.reflection(take.meta.preset))
+    _install_car(take.meta.car)
+    recorded_spin_radius = float(take.meta.get("spin_radius",_signed_radius(0)))
     add_child(effects)
     effects.setup(track,take)
     camera.far = 1100.0
@@ -76,14 +65,65 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
     audio.pause_audio(true)
     display(0.0,true)
 
-func display(seconds: float, seek := false, dt := 0.0) -> void:
-    row = take.sample(seconds)
+func _install_car(id: String) -> void:
+    if car:
+        car.free()
+    variant = id
+    car = _recorded_car() if id == take.meta.car else Cars.make(id)
+    add_child(car)
+    car.scale = Vector3.ONE * clampf(float(take.meta.scale), 0.5, 2.0)
+    ground = Ground.new()
+    ground.bind(car)
+    lamps = Lamps.new()
+    lamps.setup(car, variant)
+
+func _recorded_car() -> Node3D:
+    match take.meta.car_kind:
+        "factory":
+            var model := Cars.factory_model(variant)
+            var profile: Dictionary = {"model":model.model} if not model.is_empty() else Cars.profile(variant)
+            var cosmetic := Cars.COSMETICS.sanitize(take.meta.cosmetics, Cars.cosmetic_profile(variant))
+            if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
+                cosmetic = model.get("look",{})
+            return Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
+        "coupe":
+            return Cars.COUPE.new()
+        "lada":
+            var lada := Cars.LADA.new()
+            lada.paint_variant = variant
+            return lada
+    return null
+
+func _signed_radius(i: int) -> float:
+    # Procedural wheel meshes and the factory GLBs use opposite spin signs.
+    return ground.radii[i] if car is NitroGlbCar else -ground.radii[i]
+
+func cycle_car(seconds: float) -> void:
+    var active := audio.is_active()
+    audio.deactivate()
+    _install_car(Cars.ORDER[(Cars.ORDER.find(variant) + 1) % Cars.ORDER.size()])
+    # Profiles can omit optional synth fields. Start them at the same defaults
+    # as a fresh live car, and keep the existing player and mixer allocation.
+    audio.synth = NitroEngineSynth.new()
+    audio.configure_engine(Cars.engine(variant))
+    effects.smoke_at(seconds, ground, true)
+    _pose(take.sample(seconds))
+    _lamps(seconds)
+    audio.synth.rpm = row[Take.RPM]
+    if active:
+        audio.activate()
+
+func _pose(pose: PackedFloat32Array) -> void:
+    row = pose
     car.position = Take.position_of(row)
     car.quaternion = Take.rotation_of(row)
     for wheel in car.front_wheels:
         wheel.rotation.y = row[Take.STEER]
-    for wheel in car.rolling_wheels:
-        wheel.rotation.x = row[Take.SPIN]
+    for i in ground.wheels.size():
+        ground.wheels[i].rotation.x = row[Take.SPIN] * recorded_spin_radius / _signed_radius(i)
+    ground.fit(track)
+
+func _lamps(seconds: float) -> void:
     reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0
     var visual := take.visual_state(seconds)
     var popup := float(visual.popup_open)
@@ -94,7 +134,11 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     lamps.set_replay_state(int(row[Take.LAMPS]),reversed,popup)
     environment.apply(int(visual.preset),(lamps.bits & Lamps.POSITION) != 0)
     environment.restore_atmosphere_state(visual,true)
-    effects.display(seconds,seek)
+
+func display(seconds: float, seek := false, dt := 0.0) -> void:
+    effects.display(seconds, seek, ground)
+    _pose(take.sample(seconds))
+    _lamps(seconds)
     if seek:
         impact_cursor = Take.upper(take.impacts,2,seconds)
         audio.deactivate()

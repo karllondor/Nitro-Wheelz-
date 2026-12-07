@@ -14,11 +14,34 @@ func _run() -> void:
         push_error("A 61s recording, display and REPLAY_CAPTURE_DIR are required.")
         quit(1)
         return
+    var director_clip := OS.get_environment("REPLAY_DIRECTOR_CLIP") == "1"
+    if director_clip:
+        NitroDevSettings.set_render_quality(9) # explicit ULTRA; no AUTO quality transitions in a master
     Engine.max_physics_steps_per_frame = 20
     DirAccess.make_dir_recursive_absolute(target)
     var studio := Studio.instantiate()
     studio.current_take = take
     root.add_child(studio)
+    if director_clip:
+        await create_timer(0.4).timeout
+        studio.seek(2.0)
+        while studio.stage.variant != "a86_kitsune":
+            studio.cycle_car()
+        studio.stage.director.mode = studio.stage.director.DRONE
+        studio.stage.director.frame(studio.seconds,studio.stage.row)
+        studio.play()
+        var count := 0
+        while count < 180:
+            await RenderingServer.frame_post_draw
+            if studio.state == studio.PLAYING:
+                if count == 0:
+                    print("CLEAN START movie_frame=",Engine.get_frames_drawn()," replay_seconds=",studio.seconds)
+                count += 1
+        print("CLEAN END movie_frame=",Engine.get_frames_drawn()," replay_seconds=",studio.seconds)
+        studio._close()
+        await process_frame
+        quit()
+        return
     if OS.get_environment("REPLAY_CONTROL_CLIP")=="1":
         await _controls(studio)
         studio._close()

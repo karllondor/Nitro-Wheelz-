@@ -62,11 +62,20 @@ func _run() -> void:
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 0.75
     check(not take.validate(),"Reject visual timestamps that do not match poses")
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 1.0
-    check(Store.save(take,true)==Store.LAST,"Write version-2 take")
+    check(Store.save(take,true)==Store.LAST,"Write version-3 take")
     var disk := Store.read(Store.LAST)
     check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals,
-        "Version-2 exact pose and visual stream round trip")
-    _legacy_file(take)
+        "Version-3 exact pose and visual stream round trip")
+    var original_edges := take.smoke_edges
+    take.smoke_edges = PackedFloat32Array([0.5,0.25])
+    check(not take.validate(),"Reject out-of-order smoke transitions")
+    take.smoke_edges = PackedFloat32Array([take.duration()+1])
+    check(not take.validate(),"Reject smoke beyond the saved line")
+    take.smoke_edges = original_edges
+    _legacy_file(take,2)
+    var v2 := Store.read("take-2.nwr")
+    check(v2 and v2.visuals == take.visuals and v2.smoke_edges.is_empty(),"Version-2 saved visual stream remains readable")
+    _legacy_file(take,1)
     var legacy := Store.read("take-109117118.nwr")
     check(legacy != null and legacy.visuals.is_empty() and legacy.frames == take.frames,
         "Existing version-1 recordings remain readable")
@@ -135,7 +144,7 @@ func _run() -> void:
     await process_frame
     await process_frame
     if failures == 0:
-        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2")
+        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2/v3")
     quit(1 if failures else 0)
 
 func _reverse_states(race) -> void:
@@ -166,19 +175,22 @@ func _step(race) -> void:
     for i in 6:
         race._physics_process(1.0/120.0)
 
-func _legacy_file(take: Take) -> void:
+func _legacy_file(take: Take, version: int) -> void:
     var meta := take.meta.duplicate(true)
     meta.erase("atmosphere")
     var payload := PackedByteArray()
-    for block in [JSON.stringify(meta).to_utf8_buffer(),take.frames.to_byte_array(),
-            take.impacts.to_byte_array(),take.marks.to_byte_array()]:
+    var blocks := [JSON.stringify(meta).to_utf8_buffer(),take.frames.to_byte_array(),
+            take.impacts.to_byte_array(),take.marks.to_byte_array()]
+    if version == 2:
+        blocks.append(take.visuals.to_byte_array())
+    for block in blocks:
         var offset := payload.size()
         payload.resize(offset+4)
         payload.encode_u32(offset,block.size())
         payload.append_array(block)
-    var out := FileAccess.open(Store.DIR.path_join("take-109117118.nwr"),FileAccess.WRITE)
+    var out := FileAccess.open(Store.DIR.path_join("take-109117118.nwr" if version == 1 else "take-2.nwr"),FileAccess.WRITE)
     out.store_buffer(Store.MAGIC.to_ascii_buffer())
-    out.store_32(1)
+    out.store_32(version)
     out.store_buffer(Store._digest(payload))
     out.store_buffer(payload)
     out.close()

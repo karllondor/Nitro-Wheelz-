@@ -14,6 +14,8 @@ var stage: Stage
 var layer: CanvasLayer
 var surface: Control
 var bar: Controls
+var diagnostics: CanvasLayer
+var exporting := false
 var layout_unit := 1.0
 var progress := 0.0
 var tween: Tween
@@ -75,12 +77,15 @@ func _ready() -> void:
     surface.gui_input.connect(_gesture)
     surface.add_child(bar)
     bar.build(self)
+    diagnostics = NitroTouchDiag.attach(self)
     _sync()
     surface.resized.connect(_layout)
     bar.minimum_size_changed.connect(_place.call_deferred)
     _layout()
     _slide(true)
     var entry_notes := PackedStringArray()
+    if not Stage.recorded_model_matches(current_take):
+        entry_notes.append("Recorded model has changed. Showing the current catalog model.")
     if current_take.meta.get("truncated",false):
         entry_notes.append("First 10 minutes of this run.")
     if race and not race.replay_recorder.storage_notice.is_empty():
@@ -157,6 +162,8 @@ func pause() -> void:
         return
     Input.mouse_mode = previous_mouse
     stage.audio.pause_audio(true)
+    if stage.variant != current_take.meta.car:
+        _notice("%s · synthesized engine" % stage.Cars.info(stage.variant).short)
     _sync()
     _slide(true)
 
@@ -216,6 +223,8 @@ func _finish_edit(apply: bool) -> void:
 func _photo() -> void:
     if state == EDITING:
         state = PHOTO
+        if is_instance_valid(diagnostics):
+            diagnostics.hide()
         Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
         bar.hide()
 
@@ -224,19 +233,37 @@ func _save() -> void:
         saved_file = Store.save(current_take)
     _notice("Saved to replay library." if not saved_file.is_empty() else Store.last_error)
 
-func hot_zone() -> Rect2:
-    var safe := Style.safe_play_rect(get_viewport())
-    var mobile := safe.size.y > safe.size.x
-    var unit := safe.size.x/(390.0 if mobile else 1280.0)
-    return Rect2(safe.position+Vector2(24.0,12.0)*unit,Vector2.ONE*56.0*unit)
+func cycle_car() -> void:
+    if state not in [PAUSED, PLAYING]:
+        return
+    stage.cycle_car(seconds)
+    if state == PAUSED:
+        _notice("%s · synthesized engine" % stage.Cars.info(stage.variant).short)
+
+func hot_zone(right := false) -> Rect2:
+    return Style.corner_zone(get_viewport(), right)
+
+func diag_touch_zones() -> Dictionary:
+    if state in [PLAYING, PAUSED] and not bar.camera_list.visible:
+        return {"Camera":hot_zone(), "Swap car":hot_zone(true)}
+    return {}
 
 func _tap(at: Vector2) -> void:
+    if exporting:
+        return
+    # Only releases routed to the uncovered surface reach here. Children
+    # such as PHOTO and the timeline retain their native GUI hit priority.
+    if state in [PLAYING, PAUSED] and not bar.camera_list.visible:
+        if hot_zone().has_point(at):
+            stage.director.cycle(seconds,stage.row)
+            if state == PAUSED:
+                _sync()
+            return
+        if hot_zone(true).has_point(at):
+            cycle_car()
+            return
     match state:
-        PLAYING:
-            if hot_zone().has_point(at):
-                stage.director.cycle(seconds,stage.row)
-            else:
-                pause()
+        PLAYING: pause()
         PAUSED:
             if bar.camera_list.visible:
                 bar.close_picker()
@@ -246,6 +273,64 @@ func _tap(at: Vector2) -> void:
             Input.mouse_mode = previous_mouse
             state = EDITING
             bar.show()
+            if is_instance_valid(diagnostics):
+                diagnostics.show()
+
+## Capture only the paused viewport at native resolution. Keep the original
+## take and its storage directory independent of the user's PNG destination.
+func export_photo() -> void:
+    if state != EDITING or exporting:
+        return
+    if DisplayServer.get_name() == "headless":
+        _notice("Photo export requires a rendering viewport.")
+        return
+    exporting = true
+    _photo()
+    await RenderingServer.frame_post_draw
+    var frame := get_viewport().get_texture().get_image()
+    exporting = false
+    _tap(Vector2.ZERO)
+    if frame == null or frame.is_empty():
+        _notice("Could not capture the photo.")
+        return
+    var bytes := frame.save_png_to_buffer()
+    var filename := "Nitro-%s-%d.png" % [stage.variant,roundi(seconds*1000)]
+    if OS.has_feature("web"):
+        JavaScriptBridge.download_buffer(bytes,filename,"image/png")
+        return
+    exporting = true
+    var chosen := func(ok: bool, paths: PackedStringArray, _filter: int):
+        exporting = false
+        if ok and not paths.is_empty():
+            var file := FileAccess.open(paths[0], FileAccess.WRITE)
+            var saved := file != null and file.store_buffer(bytes)
+            if file:
+                file.flush()
+                saved = saved and file.get_error() == OK
+                file.close()
+            _notice("Photo exported." if saved else "Could not write the photo.")
+    if OS.get_name() == "Android":
+        var err := DisplayServer.file_dialog_show("Export photo","",filename,false,
+            DisplayServer.FILE_DIALOG_MODE_SAVE_FILE,["image/png"],chosen)
+        if err != OK:
+            exporting = false
+            _notice("Photo export unavailable · " + error_string(err))
+        return
+    var dialog := FileDialog.new()
+    dialog.name = "PhotoDestination"
+    dialog.title = "Export photo"
+    dialog.access = FileDialog.ACCESS_FILESYSTEM
+    dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+    dialog.filters = PackedStringArray(["*.png ; PNG image"])
+    dialog.current_file = filename
+    dialog.file_selected.connect(func(path):
+        chosen.call(true,PackedStringArray([path]),0)
+        dialog.queue_free())
+    dialog.canceled.connect(func():
+        exporting = false
+        dialog.queue_free())
+    surface.add_child(dialog)
+    dialog.popup_centered_ratio(0.8)
 
 func _gesture(event: InputEvent) -> void:
     if event.device == InputEvent.DEVICE_ID_EMULATION:
@@ -304,6 +389,11 @@ func _gesture(event: InputEvent) -> void:
         surface.accept_event()
 
 func _input(event: InputEvent) -> void:
+    if exporting:
+        return
+    var recorder = get_node_or_null("/root/BlackBox")
+    if recorder and (recorder.capture_pending or (is_instance_valid(recorder.panel) and recorder.panel.visible)):
+        return
     if not is_instance_valid(stage) or not stage.is_inside_tree() or (event is InputEventKey and event.echo):
         return
     if event.is_action_pressed("ui_cancel"):

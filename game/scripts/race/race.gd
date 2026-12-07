@@ -117,6 +117,9 @@ var long_accel: float = 0.0
 var telemetry_label: Label
 var route_mode: bool = false
 var laps_total: int = 3
+const TyreSmoke = preload("tyre_smoke.gd")
+var wheel_contact := preload("res://scripts/vehicles/wheel_ground_contact.gd").new()
+var last_smoking_time := -INF
 var tyre_smoke: Array[CPUParticles3D] = []
 
 var skid_node: SKID_RIBBONS
@@ -154,6 +157,9 @@ func _ready() -> void:
     CARS.configure_model(model,CARS.selected())
     model.reset(track.start_position(),track.start_heading())
     _make_car()
+    if not track is NitroParkTrack and not use_network:
+        for emitter in tyre_smoke:
+            emitter.speed_scale = 0
     sfx = AUDIO.new()
     sfx.name = "Car audio"
     sfx.auto_activate = false
@@ -341,72 +347,14 @@ func _apply_layer_isolation() -> void:
 ## depends on GL defaults for missing data.
 ## (Mechanism proven in the engine; on-phone confirmation still NOT RUN.)
 static func smoke_puff_texture() -> ImageTexture:
-    var img := Image.create(64,64,false,Image.FORMAT_RGBA8)
-    for y in range(64):
-        for x in range(64):
-            var d: float = Vector2(float(x)+0.5-32.0,float(y)+0.5-32.0).length()/32.0
-            img.set_pixel(x,y,Color(1.0,1.0,1.0,clampf(1.0-d,0.0,1.0)))
-    return ImageTexture.create_from_image(img)
+    return TyreSmoke.smoke_puff_texture()
 
 static func smoke_quad(mat: Material) -> ArrayMesh:
-    var arrays: Array = []
-    arrays.resize(Mesh.ARRAY_MAX)
-    arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5,-0.5,0.0),Vector3(0.5,-0.5,0.0),
-        Vector3(0.5,0.5,0.0),Vector3(-0.5,0.5,0.0)])
-    arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK])
-    arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0,1),Vector2(1,1),Vector2(1,0),Vector2(0,0)])
-    arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE,Color.WHITE,Color.WHITE,Color.WHITE])
-    # Godot's front faces are CLOCKWISE seen from +Z (the side the camera sees).
-    arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,2,1,0,3,2])
-    var mesh := ArrayMesh.new()
-    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-    mesh.surface_set_material(0,mat)
-    return mesh
+    return TyreSmoke.smoke_quad(mat)
 
 func _make_tyre_smoke() -> void:
-    # Restrained white tyre smoke from both rear wheels while sliding.
-    # CPU particles keep GL Compatibility / Android support predictable.
-    var puff: ImageTexture = smoke_puff_texture()
-    var mat := StandardMaterial3D.new()
-    mat.albedo_texture = puff
-    mat.vertex_color_use_as_albedo = true
-    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    # keep_scale = true is the fix for the black young particles (see
-    # smoke_puff_texture); plain billboarding needs no particle-only shader inputs.
-    mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-    mat.billboard_keep_scale = true
-    mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-    var quad: ArrayMesh = smoke_quad(mat)
-    var fade := Gradient.new()
-    fade.set_color(0,Color(0.92,0.92,0.98,0.42))
-    fade.set_color(1,Color(0.80,0.80,0.90,0.0))
-    var grow := Curve.new()
-    grow.add_point(Vector2(0.0,0.9))
-    grow.add_point(Vector2(1.0,3.4))
-    for side in [-1.0,1.0]:
-        var smoke := CPUParticles3D.new()
-        smoke.name = "Tyre smoke "+("left" if side < 0.0 else "right")
-        smoke.mesh = quad
-        smoke.amount = 36
-        smoke.lifetime = 1.15
-        smoke.local_coords = false
-        smoke.emitting = false
-        smoke.direction = Vector3(0.0,0.6,1.0)
-        smoke.spread = 35.0
-        smoke.initial_velocity_min = 0.6
-        smoke.initial_velocity_max = 1.8
-        smoke.gravity = Vector3(0.0,0.35,0.0)
-        smoke.damping_min = 0.8
-        smoke.damping_max = 1.4
-        smoke.scale_amount_min = 0.9
-        smoke.scale_amount_max = 1.4
-        smoke.scale_amount_curve = grow
-        smoke.color_ramp = fade
-        smoke.position = Vector3(side*0.80,0.30,1.25)
-        smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        car_root.add_child(smoke)
-        tyre_smoke.append(smoke)
+    wheel_contact.bind(car_root)
+    tyre_smoke = TyreSmoke.create_pair(car_root)
 
 func _make_cameras() -> void:
     overhead = Camera3D.new()
@@ -612,7 +560,7 @@ func _physics_process(delta: float) -> void:
     else:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
     _record_marks(delta,info,previous_position,bool(collision["hit"]))
-    _update_visuals()
+    _update_visuals(delta)
     if replay_recorder != null:
         replay_recorder.tick(self, gas, braking, handbrake, info, collision)
     if finished and not results_open:
@@ -794,7 +742,7 @@ func _record_marks(dt: float, info: Dictionary,
     if not had_skid:
         _break_skid_stroke()
 
-func _update_visuals() -> void:
+func _update_visuals(smoke_dt := 0.0) -> void:
     if car_root == null:
         return
     # Physics +heading turns toward +X; Godot +Y turns local -Z toward -X.
@@ -814,10 +762,23 @@ func _update_visuals() -> void:
     car_root.position = Vector3(model.position.x,car_y+heave,model.position.y)
     car_root.rotation = Vector3(body_pitch,-model.heading,body_roll)
     var smoking: bool = model.is_drifting() and model.speed_kmh() > 18.0 and not paused and not finished and (park == null or park.air.height < 0.05)
-    for smoke in tyre_smoke:
-        smoke.emitting = smoking
     if car_root.has_method("set_motion"):
         car_root.call("set_motion",model.steering_angle,model.signed_forward_speed_mps(),get_physics_process_delta_time())
+    if not track is NitroParkTrack:
+        wheel_contact.fit(track)
+    for i in tyre_smoke.size():
+        tyre_smoke[i].global_position = wheel_contact.rear[i].global_position
+        var emitter := tyre_smoke[i]
+        if emitter.speed_scale != 0:
+            emitter.emitting = smoking
+        elif smoke_dt > 0 and (smoking or time_elapsed-last_smoking_time <= emitter.lifetime+2*smoke_dt):
+            if smoking and time_elapsed-last_smoking_time >= emitter.lifetime:
+                emitter.restart(true)
+            TyreSmoke.advance(emitter, smoking, smoke_dt)
+        else:
+            emitter.emitting = false
+    if smoking and smoke_dt > 0:
+        last_smoking_time = time_elapsed
     # GLB motion also updates its legacy reverse visual. Resolve the live local
     # state last, so passive rollback cannot overwrite the drivetrain selection.
     _read_lamps()
@@ -854,6 +815,11 @@ func _update_visuals() -> void:
 ## Lines for DEVELOPER > TOUCH DIAGNOSTICS: the visual angle of every
 ## wheel relative to the body (a rear wheel must always read 0.0), the
 ## physics steering angle, drift angle and speed (v0.1.32 mobile QA).
+func diag_touch_zones() -> Dictionary:
+    if touch and touch.is_visible_in_tree() and touch.is_processing_input() and not paused and not finished:
+        return {"Camera":HUD_STYLE.corner_zone(get_viewport())}
+    return {}
+
 func diag_text() -> String:
     if car_root == null or model == null:
         return "RACE (loading)"
@@ -1231,6 +1197,11 @@ func _reset_run() -> void:
     if sfx != null:
         sfx.reset()
     time_elapsed = 0.0
+    last_smoking_time = -INF
+    for emitter in tyre_smoke:
+        if emitter.speed_scale == 0:
+            emitter.restart(true)
+            TyreSmoke.advance(emitter,false,1.0/120.0)
     race_started = false
     lap = 1
     last_progress = float(track.sample_info(model.position).progress)

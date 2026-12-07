@@ -72,3 +72,30 @@ func clear(focus: Vector3, eye: Vector3) -> bool:
                     return false
             prev = key
     return true
+
+## Sweep a narrow envelope from the subject towards the eye. All rays
+## end in the near-plane footprint so a tree or bridge edge can shorten
+## the shot before it fills the lens.
+func drone_eye(subject: Vector3, desired: Vector3) -> Vector3:
+    var side := (desired-subject).cross(Vector3.UP).normalized()*0.24
+    var up := Vector3.UP*0.20
+    if _drone_clear(subject, desired, side, up):
+        return desired
+    var lo := 0.0
+    var hi := 1.0
+    for step in 8:
+        var mid := (lo+hi)*0.5
+        if _drone_clear(subject,subject.lerp(desired,mid),side,up):
+            lo = mid
+        else:
+            hi = mid
+    if lo*(desired-subject).length() < 0.5:
+        for direction in [Vector3.UP, Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+            var near_eye: Vector3 = subject + direction*0.65
+            if clear(subject,near_eye):
+                return near_eye
+    return subject.lerp(desired,maxf(lo-0.01,0.01))
+
+func _drone_clear(subject: Vector3, eye: Vector3, side: Vector3, up: Vector3) -> bool:
+    return clear(subject,eye) and clear(subject,eye+side+up) and clear(subject,eye-side+up) \
+        and clear(subject,eye+side-up) and clear(subject,eye-side-up)
