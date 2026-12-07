@@ -12,6 +12,7 @@ const CANARY := "private-replay@example.invalid"
 var failures := 0
 var box
 var studio
+var expected_displayed := ""
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -47,7 +48,7 @@ func inspect_zip(expected: String) -> void:
     var take = studio.current_take
     check(replay.get("format_version") == take.format_version and is_equal_approx(float(replay.get("playback_s",-1)),studio.seconds),"Recorded format and pre-modal timestamp")
     check(replay.get("speed") == studio.rate and replay.get("original_vehicle_id") == take.meta.car,"Playback speed and original vehicle")
-    check(replay.get("displayed_vehicle_id") == Cars.ORDER[-1] and replay.get("season") == "winter","Effective presentation supplied by Studio")
+    check(replay.get("displayed_vehicle_id") == expected_displayed and replay.get("season") == "winter","Effective presentation supplied by Studio")
     check(replay.get("time_of_day") == take.visual_state(studio.seconds).preset,"Recorded time of day")
     check(replay.get("active_camera") == Director.NAMES[studio.stage.director.active],"Resolved camera")
     var effects: Dictionary = replay.get("effects",{})
@@ -87,6 +88,11 @@ func _run() -> void:
     box.set_replay_presentation(studio,CANARY,CANARY)
     check(CANARY not in JSON.stringify(box.game_context()),"Ignore unconstrained Studio presentation strings")
     box.set_replay_presentation(studio,Cars.ORDER[-1],"winter")
+    expected_displayed = Cars.ORDER[-1]
+    if studio.has_method("cycle_car"):
+        studio.cycle_car()
+        expected_displayed = studio.stage.variant
+        check(expected_displayed != take.meta.car,"Real Car Swap in connected Studio")
     studio.seek(5.5)
     studio.rate = 2.0
     var bridge = box._replay

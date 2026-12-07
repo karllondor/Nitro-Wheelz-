@@ -64,13 +64,15 @@ func _run() -> void:
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 1.0
     check(Store.save(take,true)==Store.LAST,"Write version-2 take")
     var disk := Store.read(Store.LAST)
-    check(disk != null and disk.format_version == 2 and disk.frames == take.frames and disk.visuals == take.visuals,
+    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals,
         "Version-2 exact pose and visual stream round trip")
     _legacy_file(take)
     var legacy := Store.read("take-109117118.nwr")
-    check(legacy != null and legacy.format_version == 1 and legacy.visuals.is_empty() and legacy.frames == take.frames,
+    check(legacy != null and legacy.visuals.is_empty() and legacy.frames == take.frames,
         "Existing version-1 recordings remain readable")
     check(not Store.summary("take-109117118.nwr").is_empty(),"Library can list version-1 recordings")
+    check(legacy != null and legacy.format_version == 1 and disk != null and disk.format_version == 2,
+        "Diagnostics preserve actual v1 and v2 wire versions")
     if disk == null:
         race.queue_free()
         quit(1)

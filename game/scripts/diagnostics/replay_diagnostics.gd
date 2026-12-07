@@ -6,6 +6,7 @@ const Take = preload("res://scripts/replay/replay_take.gd")
 const Director = preload("res://scripts/replay/replay_director.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const Tokens = preload("res://scripts/ui/v2/nw_tokens.gd")
+const PLAYBACK := ["entering","paused","hiding","playing","editing","photo","closed"]
 const SEASONS := ["spring","summer","autumn","winter"]
 var studio
 var box
@@ -16,17 +17,32 @@ var _hold_timer: Timer
 var _held := false
 var _previous_mode: ProcessMode
 var _mouse_mode: Input.MouseMode
+var _has_car_swap := false
 var _displayed: Variant = null
 var _season: Variant = null
 
 func _ready() -> void:
     studio = get_parent()
     box = get_node("/root/BlackBox")
+    _has_car_swap = "variant" in studio.stage
+    var conditions: Variant = studio.current_take.meta.get("conditions")
+    if conditions is Dictionary and conditions.get("season") is String:
+        var season: String = conditions.season.to_lower()
+        _season = season if season in SEASONS else null
     # Follow the toolbar's slide/visibility without changing its minimum size.
     var anchor := Node2D.new()
     studio.bar.add_child(anchor)
     var layout := Tokens.layout(get_viewport())
-    report = UI.button("REPORT BUG", box.report_bug, layout)
+    # Studio 2.1 already provides the paused action. Reuse its connected
+    # button, keeping a single action and the original transport panel height.
+    for child in studio.bar.rows.get_children():
+        if child is Button and child.text == "REPORT BUG":
+            report = child
+            studio.bar.rows.remove_child(report)
+            break
+    if report == null:
+        report = UI.button("REPORT BUG", box.report_bug, layout)
+    report.name = "REPORT BUG"
     report.tooltip_text = "During playback, hold the lower-left corner or press F8 / LB"
     report.accessibility_description = report.tooltip_text
     anchor.add_child(report)
@@ -119,17 +135,19 @@ func context() -> Dictionary:
     var original: Variant = take.meta.get("car")
     if original not in Cars.ORDER:
         original = null
-    var state_names := ["entering","paused","hiding","playing","editing","photo","closed"]
+    var displayed: Variant = _displayed if _displayed != null else original
+    if _has_car_swap:
+        displayed = stage.variant if stage.variant in Cars.ORDER else null
     var flags := int(stage.row[Take.FLAGS])
     var visual: Dictionary = take.visual_state(studio.seconds)
     var mode: int = stage.director.mode
     var active_cam: int = stage.director.active
     var manual: bool = studio.state in [studio.EDITING, studio.PHOTO]
-    return {"state":{"scene":"studio","playback":state_names[studio.state]},
+    return {"state":{"scene":"studio","playback":PLAYBACK[studio.state]},
         "replay":{"format_version":take.format_version, "playback_s":studio.seconds,"speed":studio.rate,
         "camera_mode":"Manual" if manual else Director.NAMES[mode],
         "active_camera":"Manual" if manual else Director.NAMES[active_cam],
-        "original_vehicle_id":original,"displayed_vehicle_id":_displayed if _displayed != null else original,
+        "original_vehicle_id":original,"displayed_vehicle_id":displayed,
         "season":_season,"time_of_day":int(visual.preset),
         "effects":{"visible":stage.effects.visible,"smoke":bool(flags & Take.SMOKE),"skid":bool(flags & Take.SKID),
         "clouds":bool(visual.clouds),"lamp_bits":int(stage.row[Take.LAMPS]),"reverse":stage.reversed}}}

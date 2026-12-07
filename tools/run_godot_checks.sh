@@ -131,7 +131,7 @@ mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/repla
 echo "START TEST: replay/integration_test (fresh integration profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
 check_log replay/integration_test
-for spec in replay/recording_test replay/studio_test replay/black_box_test; do
+for spec in replay/recording_test replay/studio_test; do
     echo "START TEST: $spec (isolated replay profile)"
     XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
     check_log "$spec"
@@ -143,6 +143,9 @@ check_log replay/storage_test
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage
+echo "START TEST: Replay Studio Black Box"
+XDG_DATA_HOME="$LOG_DIR/replay-profile" run_spec replay/black_box_test 150
+check_log replay/black_box_test
 echo "START TEST: Black Box storage, recovery, privacy and UI"
 GODOT_BIN="$GODOT_BIN" python3 tools/test_black_box.py
 echo "PASS: Godot import, real scenes, input and driving regressions"
