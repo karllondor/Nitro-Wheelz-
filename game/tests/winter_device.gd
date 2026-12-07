@@ -3,6 +3,7 @@ extends Node
 ## Samples wall-clock rendered frame intervals; the emulator is a software GPU.
 const Season = preload("res://scripts/winter/season.gd")
 const Race = preload("res://scenes/race.tscn")
+const Dev = preload("res://scripts/dev_settings.gd")
 const Park = preload("res://scripts/park/park_layout.gd")
 var report := {}
 var passed := true
@@ -12,14 +13,17 @@ func _ready() -> void:
 
 func run() -> void:
     var previous := Season.selected()
+    var previous_quality := Dev.render_quality()
+    Dev.set_render_quality(Dev.RENDER_QUALITY_NAMES.find("LOW"))
     var boot := get_tree().current_scene
     boot.hide()
-    for path in [Park.TRACK_PATH,"res://tracks/event_workshop_29.json"]:
+    for path: String in [Park.TRACK_PATH,"res://tracks/event_workshop_29.json"]:
         var hashes := []
         for id in [Season.Id.SUMMER,Season.Id.WINTER]:
             Season.select(id)
             ProjectSettings.set_setting("nitro/selected_track",path)
             ProjectSettings.set_setting("nitro/park_mode","free")
+            print("WINTER_DEVICE ",path," ",Season.LABELS[id])
             var race = Race.instantiate()
             get_tree().root.add_child(race)
             while not race.track.pending_terrain.is_empty() or (id == Season.Id.WINTER and race.winter_fx == null):
@@ -38,8 +42,8 @@ func run() -> void:
                 await RenderingServer.frame_post_draw
                 intervals.append((Time.get_ticks_usec()-start)*0.001)
             intervals.sort()
-            var key := path.get_file().get_basename()+"-"+Season.LABELS[id]
-            var file := "user://"+key+".png"
+            var key: String = path.get_file().get_basename()+"-"+Season.LABELS[id]
+            var file: String = "user://"+key+".png"
             var img := get_viewport().get_texture().get_image()
             passed = passed and img.save_png(file) == OK and race.season == id and img.get_height()>img.get_width()
             hashes.append(FileAccess.get_sha256(file))
@@ -50,9 +54,11 @@ func run() -> void:
             await get_tree().process_frame
         passed = passed and hashes[0] != hashes[1]
     Season.select(previous)
+    Dev.set_render_quality(previous_quality)
     report["pass"] = passed
-    var verdict := FileAccess.open("user://winter-device.json",FileAccess.WRITE)
+    var verdict := FileAccess.open("user://winter-device.tmp",FileAccess.WRITE)
     verdict.store_string(JSON.stringify(report,"  "))
     verdict.close()
+    DirAccess.rename_absolute("user://winter-device.tmp","user://winter-device.json")
     boot.show()
     queue_free()

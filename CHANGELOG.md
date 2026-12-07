@@ -1,3 +1,7 @@
+## Unreleased · Winter Surface Physics LAB (#134)
+
+Add Summer/Winter selection independent of daylight, procedural snow, four road contact profiles and bounded winter replay FX. The host sets LAN conditions. Winter runs preserve existing records while progression rules await review. [Implementation and measured comparisons](docs/dev/handoffs/issue-134-2026-12-07-codex.md).
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.

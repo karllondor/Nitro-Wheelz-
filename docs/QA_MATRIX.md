@@ -1,3 +1,7 @@
+## Winter LAB · issue 134
+
+Linux Godot 4.7.2 verified dry-trace equality, four winter handling profiles, nine shipped routes, two-process host conditions, replay readback and a bounded 30-minute FX simulation. Native llvmpipe A/B includes positive and negative timing deltas. Physical Android heat soak and two-handset play remain open. [Measurements, methods and exact-head checks](dev/handoffs/issue-134-2026-12-07-codex.md).
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

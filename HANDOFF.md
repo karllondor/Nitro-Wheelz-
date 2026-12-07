@@ -1,3 +1,7 @@
+## Winter LAB · isolated draft 136
+
+The winter candidate covers the shared race, Park, replay and LAN on QA 0.1.69. Physical Android acceptance and record-category approval remain open. [Phase evidence and Dev Log](docs/dev/handoffs/issue-134-2026-12-07-codex.md).
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

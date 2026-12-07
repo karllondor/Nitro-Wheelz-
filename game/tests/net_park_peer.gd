@@ -58,6 +58,8 @@ func _run() -> void:
     var args := OS.get_cmdline_user_args()
     host = args[0] == "host"
     driver = args[1]
+    # Opposite saved settings exercise host precedence through the actual game scene.
+    S.Season.select(S.Season.Id.WINTER if driver == "KARLL" else S.Season.Id.SUMMER)
     port = args[2]
     sync_dir = args[3]
     CARS.select("red" if driver == "KARLL" else "white")
@@ -91,6 +93,10 @@ func _run() -> void:
     if not await _until(_in_park,"both scenes loaded into free roam"):
         return
     race = current_scene
+    var winter_expected: bool = (driver == "KARLL") == host
+    if not _check((race.season == S.Season.Id.WINTER) == winter_expected and (race.snow_drive != null) == winter_expected,"Host season and RWD contact on both peers"):
+        return
+    print("SESSION_SEASON ",driver," ",S.Season.LABELS[race.season])
     var slot := Vector2(-5.0 if host else 5.0,30.0)
     if not _check(race.model.position.distance_to(slot)<0.05 and race.net.remote_car.visible and
             race.net.remote_car.has_node("Opponent marker") and room.round_start_usec == 0 and countdown[0] == 0,
@@ -295,14 +301,19 @@ func _jump_together() -> bool:
         return false
     # The first peer to reach the barrier must stay at the staging point.
     race.model.velocity = Vector2(0,-8.5)
-    var until_ms := Time.get_ticks_msec()+5500
-    while Time.get_ticks_msec() < until_ms:
-        Input.action_press("throttle",clampf(0.30+(8.5-race.model.speed_mps())*0.19,0.0,1.0))
+    var winter: bool = race.season == S.Season.Id.WINTER
+    # The landing stacks start BOX_REACH_M beyond the lip on the current Park layout.
+    # Observe both hits before ending the approach instead of releasing at a fixed distance.
+    var moved := func(id: int) -> bool: return world.visuals[id].position.distance_to(world.fixtures[id].at) > 0.18
+    var until_ms := Time.get_ticks_msec()+17000
+    while Time.get_ticks_msec() < until_ms and not (moved.call(3) and moved.call(13)):
+        var feedforward: float = 0.30/race.snow_drive.drive_grip if winter else 0.30
+        Input.action_press("throttle",clampf(feedforward+(8.5-race.model.speed_mps())*0.19,0.0,1.0))
         own = maxf(own,race.car_y)
         other = maxf(other,race.net.remote_car.position.y)
         await process_frame
     Input.action_release("throttle")
-    var moved := func(id: int) -> bool: return world.visuals[id].position.distance_to(world.fixtures[id].at) > 0.18
+    print("RAMP ",driver," pos=",race.model.position," speed=",race.model.speed_mps()," own_apex=",own," other_apex=",other," contacts=",moved.call(3),"/",moved.call(13))
     if not await _until(func(): return moved.call(3) and moved.call(13),"both simultaneous cardboard hits resolved on this peer"):
         return false
     print("STUNT_LAN %s own_apex=%.2f m remote_apex=%.2f m sent=%d payload_bytes=%d bodies_peak=%d" %
@@ -355,7 +366,8 @@ func _tour() -> bool:
     route.append_array(SITE.road([SITE.EXIT_LANE[-1],Vector2(80,-67),Vector2(29,-19),Vector2(0,18)]).slice(1))
     race.set_physics_process(false)
     var cursor := 0
-    for tick in range(95000):
+    var winter: bool = race.season == S.Season.Id.WINTER
+    for tick in range(145000 if winter else 95000):
         var model: NitroDriveModel = race.model
         var nearest := INF
         for j in range(maxi(cursor-4,0),mini(cursor+12,route.size())):
@@ -374,10 +386,10 @@ func _tour() -> bool:
             return _check(false,"tour strayed near %s targeting %s" % [model.position,route[cursor]])
         var aim := route[mini(cursor+6,route.size()-1)]-model.position
         var steer := clampf(wrapf(atan2(aim.x,-aim.y)-model.heading,-PI,PI)*1.8,-1.0,1.0)
-        var desired := lerpf(39.0,26.0,absf(steer))
+        var desired := lerpf(24.0,13.0,absf(steer)) if winter else lerpf(39.0,26.0,absf(steer))
         Input.action_press("steer_left",maxf(-steer,0.0))
         Input.action_press("steer_right",maxf(steer,0.0))
-        Input.action_press("throttle",clampf(0.40+(desired-model.speed_kmh())*0.11,0.0,1.0))
+        Input.action_press("throttle",clampf(0.40+(desired-model.speed_kmh())*0.11,0.0,0.65 if winter else 1.0))
         race._physics_process(DT)
         if tick%150 == 0:
             await process_frame
