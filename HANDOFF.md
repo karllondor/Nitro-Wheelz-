@@ -1,3 +1,7 @@
+## Developer Quick Panel and engine comparison · #133
+
+The review branch stacks on Black Box #131. The task handoff lists both pinned experimental voices, how to audition the same trace, and the remaining handset checks. [Handoff and Dev Log](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.0
 
 The isolated QA69-based candidate adds a reusable Godot recorder, manual ZIP export and previous-session recovery. The owner can install the side-by-side LAB and try **Pause → REPORT BUG → EXPORT ZIP → Downloads**. On API 35 the exported ZIP opened the system sharing chooser, and a separate 60-minute recording retained the whole session. The paired emulator comparison exceeded the p95 frame-time budget (+8.43%). Physical handset validation is pending. The coordinator owns integration. The original Oval, Shin-Kawa and Builder graphics reports remain open for independent investigation. [Draft PR #131](https://github.com/karllondor/Nitro-Wheelz-/pull/131) · [Test evidence and phone checklist](docs/dev/handoffs/issue-130-2026-12-07-codex.md)

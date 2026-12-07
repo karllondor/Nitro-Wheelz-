@@ -1,3 +1,7 @@
+## Developer Quick Panel · #133
+
+Godot 4.7.2 desktop checks passed for live switching, sample-clock ramps, repeatable trace and startup PCM, pause/resume, memory, multi-touch ownership, gameplay state, graphics routing and Black Box integration. Portrait evidence was captured at 1080 × 1920 under X11. Physical Android audio, input and background lifecycle await a handset run. [Evidence and reproduction](dev/handoffs/issue-133-2026-12-07-codex.md)
+
 ## Unreleased LAB · Nitro Black Box 1.0 (#130)
 
 Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)

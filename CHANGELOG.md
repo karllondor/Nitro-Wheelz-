@@ -1,3 +1,7 @@
+# Unreleased · Developer Quick Panel (#133)
+
+- Hold the upper-right corner during a drive to audition STOCK, OPUS or ASTRA, capture up to eight seconds of engine inputs and compare each startup. The panel includes manual level trims, graphics settings and Black Box actions. [Review handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+
 # Unreleased · Nitro Black Box 1.0 LAB (#130)
 
 - QA and LAB builds record recent game events, rendering counters and scene context across pauses and scene changes. The race pause menu and both Track Builders can save a marked incident immediately.
