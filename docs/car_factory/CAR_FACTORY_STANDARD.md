@@ -95,7 +95,7 @@ rows, lathe segments) for visible detail.
   `SHADOWS_ONLY` surface per source mesh from the active panes. It inherits the source transform and visibility.
   Let the actual window edges define the shadow and use the existing directional light.
 - Run `vehicle_glass_shadow_test.gd`. Compare identical before/after poses in DAY, DAWN and GOLDEN HOUR through
-  Top Down, Chase and Replay Studio. Inspect the cabin shadow outside the car, glass reflections and visible interior.
+  Top Down, Chase, Chase Close and Replay Studio. Inspect the cabin shadow outside the car, glass reflections and visible interior.
   Switch cameras while driving and compare one stopped pose from multiple viewpoints. Record visible and shadow-pass
   work separately and measure frame time on Android before owner acceptance. Capture settings are documented in
   [the vehicle glass handoff](../dev/handoffs/vehicle-glass-shadow-20261207-codex.md).
