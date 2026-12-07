@@ -21,9 +21,18 @@ FILES_PACKAGES = {"com.android.documentsui", "com.google.android.documentsui"}
 
 def ui_nodes(adb):
     xml_path = "/data/local/tmp/nw-black-box-picker.xml"
+    adb("shell", "rm", "-f", xml_path)
     if adb("shell", "uiautomator", "dump", "--compressed", xml_path, check=False).returncode:
         return []
-    tree = ET.fromstring(adb("exec-out", "cat", xml_path).stdout)
+    # A transition can leave UIAutomator without an accessibility root and
+    # a successful process status. Only a complete XML document is usable.
+    dump = adb("shell", "cat", xml_path, check=False)
+    if dump.returncode:
+        return []
+    try:
+        tree = ET.fromstring(dump.stdout)
+    except ET.ParseError:
+        return []
     return [node.attrib for node in tree.iter("node")]
 
 
