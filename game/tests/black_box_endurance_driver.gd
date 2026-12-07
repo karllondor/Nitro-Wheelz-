@@ -6,6 +6,7 @@ const DevSettings = preload("res://scripts/dev_settings.gd")
 var frames := PackedFloat32Array()
 var scene_counts := {"races":0,"garages":0,"builders":0,"camera_changes":0}
 var teardown := []
+var render_states: Array[Dictionary] = []
 var start_ms := 0
 var duration := 3600
 var cycles := 30
@@ -73,6 +74,13 @@ func _run() -> void:
         var until := start_ms + roundi((i + 1.0) * duration * 1000.0 / cycles)
         while Time.get_ticks_msec() < until:
             await tree.process_frame
+        # Sample the configured viewport at the same point in each race for both legs.
+        # This lets reviewers detect adaptive AUTO changes without touching game quality.
+        var config: Dictionary = tree.current_scene.race_environment._cfg
+        var viewport := tree.root
+        render_states.append({"profile":config.get("resolved_id"), "scale_3d":viewport.scaling_3d_scale,
+            "msaa_3d":viewport.msaa_3d, "atlas_px":config.get("atlas_submitted_px"),
+            "width":viewport.size.x, "height":viewport.size.y})
         Input.action_release("throttle")
         await _scene("terrain_builder")
         scene_counts.builders += 1
@@ -99,7 +107,7 @@ func _run() -> void:
     var result := {"elapsed_s":(Time.get_ticks_msec() - start_ms)/1000.0,
         "seed":130, "device":DisplayServer.get_name(), "recorder":tree.root.get_node("BlackBox").active,
         "requested_quality":DevSettings.RENDER_QUALITY_NAMES[DevSettings.render_quality()],
-        "counts":scene_counts, "frames":frames.size(), "median_fps":1000.0/maxf(median,0.001),
+        "counts":scene_counts, "frames":frames.size(), "race_render_states":render_states, "median_fps":1000.0/maxf(median,0.001),
         "p95_frame_ms":frames[mini(frames.size()-1,ceili(0.95*frames.size())-1)], "teardowns":teardown}
     var output := FileAccess.open("user://black-box-test-result.json",FileAccess.WRITE)
     if output == null or not output.store_string(JSON.stringify(result)):

@@ -95,14 +95,21 @@ def balanced(out):
                 raise ValueError("Unmatched recorder, device, quality, seed or scenario in " + directory + "/" + mode)
             settings = configuration
         data = differences(on, off)
+        if "race_render_states" in on or "race_render_states" in off:
+            on_states, off_states = (leg.get("race_render_states", []) for leg in (on, off))
+            data["matching_race_render_states"] = (
+                len(on_states) == on["counts"]["races"] and on_states == off_states
+                and all(state.get("profile") is not None and state.get("atlas_px") is not None
+                        for state in on_states))
         try:
-            data["within_limits"] = compare(on, off)
+            data["within_limits"] = compare(on, off) and data.get("matching_race_render_states", True)
             data["growth_ok"] = True
         except AssertionError as error:
             data.update(within_limits=False, growth_ok=False, growth_error=str(error))
         pairs.append(data)
     mean = {key:sum(pair[key] for pair in pairs) / len(pairs) for key in differences(on, off)}
-    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(p["growth_ok"] for p in pairs)
+    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(
+        p["growth_ok"] and p.get("matching_race_render_states", True) for p in pairs)
     summary = {"order":["off/on", "on/off"], "pairs":pairs, "balanced_change_pct":mean, "within_limits":ok}
     (out / "balanced.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary))

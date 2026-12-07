@@ -10,7 +10,7 @@ adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
 python3 tools/android_black_box_picker.py --serial "$serial" --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$proof" --remove-fixture || status=1
 python3 tools/android_black_box_endurance.py --serial "$serial" --mode on --seconds "$BLACK_BOX_SECONDS" --cycles "$BLACK_BOX_CYCLES" --apk "$RUNNER_TEMP"/black-box-endurance/*.apk --out "$proof" || status=1
-if [[ "$BLACK_BOX_SECONDS" == 3600 ]]; then
+if [[ "${BLACK_BOX_PAIRS:-false}" == true ]]; then
     for leg in pair-1/off pair-1/on pair-2/on pair-2/off; do
         mode=${leg#*/}
         python3 tools/android_black_box_endurance.py --serial "$serial" --mode "$mode" --clean-fixture --seconds 120 --cycles 12 --apk "$RUNNER_TEMP"/black-box-paired/*-"$mode"-*.apk --out "$proof/${leg%/*}" || status=1
