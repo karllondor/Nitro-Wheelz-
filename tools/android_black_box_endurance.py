@@ -32,21 +32,48 @@ def run(args, mode):
             raise RuntimeError(install.stdout)
         adb("wait-for-device")
         adb("install", "--no-streaming", "-r", str(apk))
-    adb("shell", "pm", "clear", TEST_PACKAGE)
+    if args.clean_fixture:
+        # Opt-in for matched measurements on the dedicated instrumentation app.
+        adb("shell", "pm", "clear", TEST_PACKAGE)
+    else:
+        adb("shell", "am", "force-stop", TEST_PACKAGE)
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
     adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started")
+    def progress():
+        # Read only the dedicated package and its Godot tag. Emit fixed phase
+        # names and counts, never its raw log lines, paths or PID.
+        pid = adb("shell", "pidof", TEST_PACKAGE, check=False).stdout.strip()
+        phases = {"process_alive":bool(pid), "ready":active_since is not None,
+                  "home_resume_sent":backgrounded}
+        if pid.isdigit():
+            log = adb("logcat", "-d", "--pid", pid, "-s", "godot", check=False).stdout
+            cycles = re.findall(r"BLACK_BOX_CYCLE (\d+)/", log)
+            phases["completed_cycles"] = int(cycles[-1]) if cycles else 0
+            phases["script_error_seen"] = "SCRIPT ERROR:" in log
+            phases["renderer_initialized"] = "NITRO_RENDER " in log
+        if mode == "on" and session and re.fullmatch(r"[0-9]{13}-[0-9a-f]{16}", session):
+            last = adb(*own,"sh","-c",f"'tail -n 4 files/black_box/sessions/{session}/*.jsonl'",check=False)
+            labels = []
+            for line in last.stdout.splitlines():
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                labels.append(row.get("type","unknown"))
+            phases["last_record_types"] = labels
+        return phases
     adb(*LAUNCH)
     start = time.monotonic()
     active_since = None
     session = None
     backgrounded = False
-    next_progress = start + 300
+    next_progress = start + 60
     while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
         time.sleep(5)
         if time.monotonic() >= next_progress:
-            print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds since launch", flush=True)
+            print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds: {progress()}", flush=True)
             next_progress += 300
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
@@ -60,11 +87,13 @@ def run(args, mode):
             else:
                 assert session == "off", session
             active_since = time.monotonic()
+            print("Synthetic game signalled readiness", flush=True)
         if not backgrounded and time.monotonic() - active_since >= min(20, args.seconds / 4):
             adb("shell","input","keyevent","KEYCODE_HOME")
             time.sleep(3)
             adb(*LAUNCH)
             backgrounded = True
+            print("Sent HOME and launcher intent", flush=True)
         result = adb(*own,"cat","files/black-box-test-result.json",check=False)
         if result.returncode == 0:
             try:
@@ -88,7 +117,9 @@ def run(args, mode):
                     assert data["history_seconds"] >= 600
             (args.out / (mode + ".json")).write_text(json.dumps(data, indent=2) + "\n")
             return data
-    raise TimeoutError("The endurance APK did not produce its result")
+    final = progress()
+    (args.out / (mode + "-timeout.json")).write_text(json.dumps(final, indent=2) + "\n")
+    raise TimeoutError(f"The endurance APK did not produce its result: {final}")
 
 
 if __name__ == "__main__":
@@ -99,6 +130,7 @@ if __name__ == "__main__":
     parser.add_argument("--cycles", default=30, type=int)
     parser.add_argument("--mode", choices=("on","off","both"), default="both")
     parser.add_argument("--apk", type=Path, help="existing matching single-mode endurance APK")
+    parser.add_argument("--clean-fixture", action="store_true", help="clear only the synthetic endurance app before a matched leg")
     args = parser.parse_args()
     if args.apk and args.mode == "both":
         parser.error("a prebuilt APK requires --mode on or off")
