@@ -6,6 +6,10 @@
 - Verify a staged history write before replacement and show the actual save status. Keep standard star rules, diagnostic/multiplayer exclusions and replay behavior.
 - [Implementation, cold-process regression and remaining phone acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md).
 
+# Unreleased
+
+- Restore the cabin silhouette in directional shadows from Car Factory and A86 glass in OpenGL Compatibility.
+
 # v0.1.68 (versionCode 68) — combined merge preparation, audio pending
 
 - Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.

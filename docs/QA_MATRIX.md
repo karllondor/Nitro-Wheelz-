@@ -4,6 +4,17 @@ Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exac
 
 Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.
 
+## Unreleased · vehicle glass shadows
+
+Required coverage includes the factory lineup, both A86 race and HQ bodies, and the split-bumper white Lada.
+PASS on Linux Compatibility for 72 matching before/after pairs in DAY, DAWN and GOLDEN HOUR across
+Top Down, Chase, Chase Close and Replay Studio. The 18 Chase Close pairs used the real OpenGL ES 3.2
+backend on Mesa llvmpipe. The A86 isolated shadow control passed at three poses per car.
+HIGH garage PNGs matched byte for byte for KITSUNE HQ, KAIJU HQ and E30. The full Godot suite and the protected
+asset gate passed. The KITSUNE Chase DAWN llvmpipe retest measured +0.47% median and +12.48% p95.
+Physical Android, mobile GPU performance, device/browser testing and owner acceptance are NOT RUN.
+[Results and evidence](dev/handoffs/vehicle-glass-shadow-20261207-codex.md)
+
 ## v0.1.68 · combined merge preparation (issue #113)
 
 PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.

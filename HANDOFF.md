@@ -4,6 +4,10 @@ Completed solo events now use the persistent results history. The player card an
 
 The corrected results/UI head passed full Godot, foundation and desktop CI. API35 upgrade passed; API36 was blocked by the visible Android SystemUI full-screen education overlay intercepting BACK. A setup-only guard now identifies and dismisses that exact overlay before measured inputs, preserving evidence and all existing assertions; the new head requires its own CI. Physical-phone acceptance remains NOT RUN.
 
+# Vehicle glass shadows · agent candidate
+
+Car Factory and A86 now derive a depth caster from their glass panes. The [P1 task handoff](docs/dev/handoffs/vehicle-glass-shadow-20261207-codex.md) records the asset audit, paired evidence, render cost and Android acceptance.
+
 # v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
