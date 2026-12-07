@@ -51,9 +51,15 @@ func create(snap: Dictionary, screenshot_status: String) -> String:
         "history_partial":snap.partial, "missing_fields":[], "screenshot_status":screenshot_status}
     if snap.partial:
         manifest.missing_fields.append("incomplete history")
+    if meta.build.is_empty():
+        manifest.missing_fields.append("build")
     for key in meta.build:
         if meta.build[key] == null:
             manifest.missing_fields.append("build." + key)
+    var system: Dictionary = meta.build.get("system", {})
+    for key in system:
+        if system[key] == null:
+            manifest.missing_fields.append("build.system." + key)
     if meta.context.is_empty():
         manifest.missing_fields.append("context")
     if snap.metrics.is_empty():

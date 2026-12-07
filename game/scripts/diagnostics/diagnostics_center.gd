@@ -326,13 +326,16 @@ func _saved(name_saved: String) -> void:
     _navigation(true)
     title.text = "SAVED REPORT"
     selected_report = name_saved
-    _summary(name_saved)
-    var manifest := Reports.read_manifest(name_saved)
-    _label("Screenshot  " + str(manifest.get("screenshot_status", "unavailable")), "NWSmall")
-    _label("Note  " + ("included" if manifest.get("files", {}).has("user_note.txt") else "none"), "NWSmall")
-    _button(body, "EXPORT ZIP", _export.bind(name_saved))
-    if OS.get_name() not in ["Android","Web","iOS"]:
-        _button(body, "OPEN LOCAL FOLDER", func(): OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Reports.path(name_saved))))
+    if Reports.verify(Reports.path(name_saved)):
+        _summary(name_saved)
+        var manifest := Reports.read_manifest(name_saved)
+        _label("Screenshot  " + str(manifest.get("screenshot_status", "unavailable")), "NWSmall")
+        _label("Note  " + ("included" if manifest.files.has("user_note.txt") else "none"), "NWSmall")
+        _button(body, "EXPORT ZIP", _export.bind(name_saved))
+        if OS.get_name() not in ["Android","Web","iOS"]:
+            _button(body, "OPEN LOCAL FOLDER", func(): OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Reports.path(name_saved))))
+    else:
+        _label("This local ZIP failed verification. You can keep it or delete it.", "NWError")
     _button(body, "DELETE REPORT", _ask.bind("Delete the local copy of this incident?", _delete.bind(name_saved)))
 
 func _delete(name_saved: String) -> void:

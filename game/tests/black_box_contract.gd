@@ -125,6 +125,7 @@ func _run() -> void:
         box.panel.cancel()
     _queue_test()
     _disk_tests()
+    _incident_storage_test()
     if failures == 0:
         print("PASS: Black Box runtime contract")
     quit(int(failures > 0))
@@ -174,6 +175,22 @@ func _disk_tests() -> void:
     bad_zip.store_string("synthetic failure")
     bad_zip.close()
     check(not Reports.verify("user://corrupt.zip"),"corrupt ZIP rejected")
+
+func _incident_storage_test() -> void:
+    var name_saved: String = box.mark()
+    var path := Reports.path(name_saved)
+    var original := FileAccess.get_file_as_bytes(path)
+    check(DirAccess.rename_absolute(path, path + ".tmp") == OK, "interrupt ZIP commit")
+    box.reports.recover_staging()
+    check(FileAccess.get_file_as_bytes(path) == original and Reports.verify(path), "verified staged incident recovered")
+    var corrupt := FileAccess.open(path, FileAccess.WRITE)
+    corrupt.store_string("synthetic corrupt saved report")
+    corrupt.close()
+    box.open_center()
+    box.panel._saved(name_saved)
+    check(box.panel.body.find_child("EXPORT ZIP", true, false) == null and box.panel.body.find_child("DELETE REPORT", true, false) != null, "corrupt report keeps explicit deletion and blocks export")
+    box.panel.cancel()
+    Reports.remove(name_saved)
 
 func _payload(name_saved: String) -> String:
     var reader := ZIPReader.new()
