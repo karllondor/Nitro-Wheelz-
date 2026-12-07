@@ -17,9 +17,8 @@ func bind(track: Node3D, states: Array[Dictionary]) -> void:
     bounds.clear()
     ceilings.clear()
     # Use the actual roof mesh (the camera may hide it from above).
-    for name_hint in ["Tunnel roof containers","Workshop roof","Canopy roof"]:
-        var roof := track.find_child(name_hint,true,false) as MeshInstance3D
-        if roof != null:
+    for roof: MeshInstance3D in track.find_children("*","MeshInstance3D",true,false):
+        if roof.has_meta("snow_shelter"):
             var box: AABB = roof.global_transform * roof.get_aabb()
             bounds.append(Vector4(box.position.x,box.position.z,box.end.x,box.end.z))
             ceilings.append(box.end.y-0.02)

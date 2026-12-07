@@ -610,7 +610,7 @@ func _physics_process(delta: float) -> void:
         var contact: Vector4 = race_environment.winter.at(model.position,car_y,info)
         if park != null and not skid_node.park_paved_at(model.position):
             contact = Vector4(0,0,1,0)
-        snow_drive.set_contact(contact)
+        snow_drive.set_contact(snow_drive.contact.lerp(contact,1.0-exp(-18.0*delta)))
         powder = Season.Surface.spray(snow_drive.contact,model.speed_mps(),model.drift_angle,snow_drive.wheel_spin,gas,braking)
         if park != null and park.air.height > 0.05:
             powder = 0.0

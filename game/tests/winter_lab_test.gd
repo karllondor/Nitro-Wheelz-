@@ -84,7 +84,18 @@ func run() -> void:
         var b := S.weights(next,S.park_lane(next))
         check(a[a.min_axis_index()] >= -0.00001 and is_equal_approx(a.dot(Vector4.ONE),1.0),"Convex profile mix")
         check((a-b).length()<0.09,"Continuous contact over five centimetres")
+    var gen = preload("res://scripts/world/track_generator.gd").generate(812345)
+    check(bool(gen.get("ok",false)),"Seeded random track")
     Season.select(Season.Id.WINTER)
+    for path in ["res://tracks/shin_kawa_full_circuit.json","res://tracks/driftwood_circuit.json",
+            "res://tracks/event_workshop_29.json",str(gen.path)]:
+        ProjectSettings.set_setting("nitro/selected_track",path)
+        var sample = Race.instantiate()
+        root.add_child(sample)
+        check(sample.model is SnowDrive and sample.track.winter_lanes and sample.replay_recorder != null,"Global race entry "+path)
+        var pavement: MeshInstance3D = sample.track.find_child("Single continuous driving surface",true,false)
+        check(pavement != null and pavement.get_active_material(0).shader == sample.race_environment.winter.ROAD,"Visible winter road "+path)
+        sample.free()
     check(Season.selected() == Season.Id.WINTER,"Winter preference readback")
     ProjectSettings.set_setting("nitro/selected_track","res://tracks/benchmark_oval.json")
     var race = Race.instantiate()

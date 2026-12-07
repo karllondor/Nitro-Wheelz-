@@ -26,6 +26,9 @@ func build() -> void:
     _service()
     _industrial()
     _landscape()
+    for roof in _roofs.values():
+        roof.set_meta("snow_shelter",true)
+
 
 func _zone(label: String) -> Node3D:
     var node := Node3D.new()

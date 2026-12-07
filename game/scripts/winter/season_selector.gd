@@ -16,7 +16,7 @@ static func add_to(parent: Node, unit: float, selected: int, choose: Callable) -
         button.add_theme_constant_override("icon_max_width",roundi(21*unit))
         button.expand_icon = true
 
-static func local(parent: Node, unit: float, include_time: bool) -> void:
+static func local(parent: Node, unit: float, include_time: bool, narrow := false) -> void:
     add_to(parent,unit,Season.selected(),Season.select)
     if include_time:
         parent.add_child(UI.label("TIME OF DAY","NWCaps"))
@@ -24,3 +24,11 @@ static func local(parent: Node, unit: float, include_time: bool) -> void:
         row.name = "Time of day"
         parent.add_child(row)
         row.configure(Selector.TIME.LABELS,Selector.TIME.selected(),Selector.TIME.select,unit,true)
+        if narrow:
+            var grid := GridContainer.new()
+            grid.columns = 2
+            grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            var choices := row.get_children()
+            row.add_child(grid)
+            for choice in choices:
+                choice.reparent(grid)

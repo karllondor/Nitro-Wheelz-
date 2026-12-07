@@ -43,9 +43,16 @@ func clear_spray() -> void:
 
 func weather(car: Vector3, seconds: float, tier: int) -> void:
     flakes.multimesh.visible_instance_count = FLAKES[clampi(tier,1,4)]
-    flakes.position = car
+    var focus := car+Vector3.UP*7.0
+    var camera := get_viewport().get_camera_3d()
+    if camera != null:
+        var look := -camera.global_basis.z
+        var reach := clampf((car.y-camera.global_position.y)/minf(-0.05,look.y),0.0,70.0)
+        focus = camera.global_position+look*reach
+        focus.y = maxf(car.y+7.0,camera.global_position.y-8.0) if camera.projection == Camera3D.PROJECTION_PERSPECTIVE else car.y+7.0
+    flakes.position = focus-Vector3.UP*7.0
     flakes.custom_aabb = AABB(Vector3(-40,-9,-40),Vector3(80,30,80))
-    flakes.material_override.set_shader_parameter("focus", car+Vector3.UP*7.0)
+    flakes.material_override.set_shader_parameter("focus",focus)
     flakes.material_override.set_shader_parameter("seconds",seconds)
 
 func powder_clock(seconds: float) -> void:

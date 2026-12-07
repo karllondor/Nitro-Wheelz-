@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source tools/channels.env
-# The PR export is a check-only build using the stable package ID. Install
-# only on the fresh CI emulator, never clear a player's files on a handset.
+# Extract the verified PR package identity. Both check-only channel IDs are supported.
 [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
-pkg="$STABLE_PACKAGE"
 apks=(builds/android/*.apk)
-adb install "${apks[0]}"
+pkg=$("$ANDROID_SDK_ROOT/build-tools/35.0.1/aapt" dump badging "${apks[0]}" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+[[ -n "$pkg" ]]
+adb install --no-incremental "${apks[0]}"
 adb shell wm size 540x960
 adb shell wm density 240
 adb shell settings put secure immersive_mode_confirmations confirmed
