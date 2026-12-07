@@ -1,6 +1,7 @@
 extends "res://tests/capture_rendering_quality.gd"
 ## Native Compatibility evidence. Set OUT_DIR to a unique directory.
 ## Optional CARS=a86_kitsune,a86_kaiju and BENCH=1 for paired frame timings.
+## CHASE_CLOSE_ONLY=1 captures just that camera in all three presets.
 ## Run the same script on the baseline with --script /absolute/path/to/this/file.
 
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
@@ -10,6 +11,8 @@ const QUALITY = preload("res://scripts/lighting/render_quality.gd")
 const TRACK := "res://tracks/fuji_speedway_short.json"
 const ARC := 822.019679314659
 const PRESETS := [TIME.Preset.DAY, TIME.Preset.DAWN, TIME.Preset.GOLDEN_HOUR]
+const RACE_CAMERAS := ["top", "chase", "chase-close"]
+var chase_close_only := OS.get_environment("CHASE_CLOSE_ONLY") == "1"
 var failures := 0
 
 func _run() -> void:
@@ -64,11 +67,13 @@ func _capture_car(id: String) -> Dictionary:
         race.road_y = race.track.road_height_at(section.centre)
         race.car_y = race.road_y
         race._update_visuals()
-        for mode in 2:
+        for mode in range(2 if chase_close_only else 0, RACE_CAMERAS.size()):
             race.set_camera_mode(mode, false)
             race._snap_cameras()
-            var key := "%s-%s" % [["top", "chase"][mode], TIME.LABELS[preset].to_lower().replace(" ", "-")]
+            var key := "%s-%s" % [RACE_CAMERAS[mode], TIME.LABELS[preset].to_lower().replace(" ", "-")]
             info.shots[key] = await _capture(id, key, race.car_root)
+        if chase_close_only:
+            continue
         var studio = STUDIO.instantiate()
         studio.current_take = _take(id, preset)
         studio.race = race
@@ -120,7 +125,7 @@ func _capture(id: String, key: String, car: Node3D) -> Dictionary:
         var pass_name: String = ["visible", "shadow"][type]
         info[pass_name + "_draws"] = RenderingServer.viewport_get_render_info(rid, type, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
         info[pass_name + "_triangles"] = RenderingServer.viewport_get_render_info(rid, type, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
-    if OS.get_environment("BENCH") == "1" and key in ["top-day", "chase-dawn", "replay-golden-hour"]:
+    if OS.get_environment("BENCH") == "1" and key in ["top-day", "chase-dawn", "chase-close-dawn", "replay-golden-hour"]:
         var caster := _glass_caster(car)
         if caster == null:
             push_error("Paired benchmark requires the glass caster")
