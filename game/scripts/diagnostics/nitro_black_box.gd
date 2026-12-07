@@ -6,6 +6,9 @@ const SCENES := ["race","terrain_builder","track_builder","track_editor","boot",
     "input_monitor","forest_lab_designer","crossover_pass","touge_markings_barriers_lab"]
 const TRACKS := ["benchmark_oval","benchmark_sweepers","driftwood_circuit","event_workshop_29","fuji_speedway_short",
     "nitro_wheelz_park","shin_kawa_full_circuit","shin_kawa_v2","testandori_raceway"]
+var _scene_key := 0
+var _cached_scene_id := ""
+var _stock_paths := {}
 var stamp := {}
 var panel: CanvasLayer
 var safe_profile := false
@@ -13,6 +16,8 @@ var capture_pending := false
 var _viewport_before_safe := {}
 
 func enabled_for_build() -> bool:
+    for id in TRACKS:
+        _stock_paths["res://tracks/" + id + ".json"] = id
     if FileAccess.file_exists(STAMP):
         var parsed := JSON.new()
         if parsed.parse(FileAccess.get_file_as_string(STAMP)) == OK and parsed.data is Dictionary:
@@ -26,8 +31,13 @@ func build_identity() -> Dictionary:
 func scene_id(scene: Node) -> String:
     if scene == null:
         return "loading"
-    var id := scene.scene_file_path.get_file().get_basename()
-    return id if id in SCENES and scene.scene_file_path.begins_with("res://scenes/") else "other"
+    var key := scene.get_instance_id()
+    if key != _scene_key:
+        var path := scene.scene_file_path
+        var id := path.get_file().get_basename()
+        _cached_scene_id = id if id in SCENES and path.begins_with("res://scenes/") else "other"
+        _scene_key = key
+    return _cached_scene_id
 
 func _scene_started() -> void:
     super()
@@ -62,8 +72,7 @@ func game_context() -> Dictionary:
     var ctx := {"state":state}
     if id == "race" and is_instance_valid(scene.track):
         var track = scene.track
-        var stock: String = track.track_data_path.get_file().get_basename()
-        state.track = stock if stock in TRACKS and track.track_data_path == "res://tracks/" + stock + ".json" else "custom"
+        state.track = _stock_paths.get(track.track_data_path, "custom")
         state.car = CARS.valid(str(ProjectSettings.get_setting("nitro/car_variant","red")))
         state.seed = track.terrain.field.terrain_seed if is_instance_valid(track.terrain) and track.terrain.field != null else null
         state.race_started = scene.race_started

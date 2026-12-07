@@ -14,11 +14,10 @@ var sample_interval_ms := 1000
 var recent: Array[Dictionary] = []
 var latest_metrics := {}
 var system := {}
-var _next_sample := 0
-var _next_flush := 0
-var _next_drain := 0
+var _deferred_drain := false
 var _drained_frame := -1
-var _frame_count := 0
+var _last_frame := 0
+var _headless := true
 var _last_sample := 0
 var _scene_instance := 0
 var _prior_state := {}
@@ -34,7 +33,6 @@ func game_context() -> Dictionary:
 
 func _ready() -> void:
     active = enabled_for_build() and not "--black-box-off" in OS.get_cmdline_user_args()
-    set_process(active)
     if not active:
         return
     sample_interval_ms = clampi(int(ProjectSettings.get_setting("black_box/sample_interval_ms",1000)),250,10000)
@@ -44,7 +42,8 @@ func _ready() -> void:
     system = {"godot":Engine.get_version_info().string, "os":OS.get_name(), "os_version":OS.get_version(),
         "android_api":null, "renderer":RenderingServer.get_current_rendering_method(),
         "driver":RenderingServer.get_current_rendering_driver_name(), "gpu":null, "graphics_api":null}
-    if DisplayServer.get_name() != "headless":
+    _headless = DisplayServer.get_name() == "headless"
+    if not _headless:
         system.gpu = RenderingServer.get_video_adapter_name()
         system.graphics_api = RenderingServer.get_video_adapter_api_version()
     if OS.get_name() == "Android" and Engine.has_singleton("JavaClassWrapper"):
@@ -63,6 +62,18 @@ func _ready() -> void:
     _scene_started.call_deferred()
     _record("INFO", "session", "started")
     journal.flush()
+    var clock := Timer.new()
+    clock.wait_time = sample_interval_ms / 1000.0
+    clock.ignore_time_scale = true
+    add_child(clock)
+    clock.timeout.connect(_sample)
+    clock.start()
+    var writer_clock := Timer.new()
+    writer_clock.wait_time = 2.0
+    writer_clock.ignore_time_scale = true
+    add_child(writer_clock)
+    writer_clock.timeout.connect(journal.flush_background)
+    writer_clock.start()
 
 func _scene_entered(node: Node) -> void:
     if not node.scene_file_path.is_empty():
@@ -103,8 +114,17 @@ func _record(level: String, category: String, message: String, fields: Dictionar
 func _drain_on_wakeup() -> void:
     # A failing disk operation can itself emit an engine error. Defer that
     # batch to the next frame instead of recursively scheduling more writes.
+    if engine_log == null or not is_inside_tree():
+        return
     if Engine.get_process_frames() != _drained_frame:
         _drain()
+    elif not _deferred_drain:
+        _deferred_drain = true
+        get_tree().process_frame.connect(_drain_next_frame, CONNECT_ONE_SHOT)
+
+func _drain_next_frame() -> void:
+    _deferred_drain = false
+    _drain()
 
 func _drain() -> void:
     if engine_log == null:
@@ -118,32 +138,23 @@ func _drain() -> void:
     if not faults.is_empty():
         journal.flush()
 
-func _process(_delta: float) -> void:
-    var now := Time.get_ticks_msec()
-    _frame_count += 1
-    if now >= _next_drain:
-        _next_drain = now + 100
-        _drain()
-    if now >= _next_sample:
-        _sample()
-    if now >= _next_flush:
-        _next_flush = now + 2000
-        journal.flush()
-
 func _sample() -> void:
     var now := Time.get_ticks_msec()
     var context := game_context()
     var cam := get_viewport().get_camera_3d()
     if is_instance_valid(cam):
-        context.camera = {"position":[cam.global_position.x, cam.global_position.y, cam.global_position.z],
-            "rotation_rad":[cam.global_rotation.x, cam.global_rotation.y, cam.global_rotation.z],
+        var pos := cam.global_position
+        var rot := cam.global_rotation
+        context.camera = {"position":[pos.x, pos.y, pos.z],
+            "rotation_rad":[rot.x, rot.y, rot.z],
             "projection":cam.projection, "near":cam.near, "far":cam.far, "fov":cam.fov, "size":cam.size}
-    var headless := DisplayServer.get_name() == "headless"
+    var frame := Engine.get_process_frames()
+    var frame_count := frame - _last_frame
     var memory := int(Performance.get_monitor(Performance.MEMORY_STATIC))
-    var vmem := int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) if not headless else 0
-    latest_metrics = {"fps":Engine.get_frames_per_second(), "frame_mean_ms":(float(now - _last_sample) / _frame_count) if _last_sample > 0 and _frame_count > 0 else null,
+    var vmem := int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) if not _headless else 0
+    latest_metrics = {"fps":Engine.get_frames_per_second(), "frame_mean_ms":(float(now - _last_sample) / frame_count) if _last_sample > 0 and frame_count > 0 else null,
         "physics_ms":Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,
-        "draw_calls":null if headless else int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
+        "draw_calls":null if _headless else int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
         "objects":int(Performance.get_monitor(Performance.OBJECT_COUNT)), "nodes":int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
         "resources":int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)), "godot_heap_bytes":memory if memory > 0 else null,
         "godot_render_alloc_bytes":vmem if vmem > 0 else null, "process_rss_bytes":null, "queue_drops":journal.drop_count}
@@ -156,9 +167,8 @@ func _sample() -> void:
     if state != _prior_state:
         _record("INFO", "game", "state changed", state)
         _prior_state = state
-    _frame_count = 0
+    _last_frame = frame
     _last_sample = now
-    _next_sample = now + sample_interval_ms
 
 func mark(previous_id: String = "", screenshot_status: String = "excluded by default") -> String:
     _drain()
@@ -171,9 +181,8 @@ func mark(previous_id: String = "", screenshot_status: String = "excluded by def
         if snap.is_empty():
             snap = {"metadata":journal.metadata.duplicate(true), "events":PackedStringArray(),
                 "metrics":PackedStringArray(), "partial":true}
-        for line in journal.pending:
-            var row: Dictionary = JSON.parse_string(line)
-            snap["metrics" if row.type == "metric" else "events"].append(line)
+        for row in journal.pending:
+            snap["metrics" if row.type == "metric" else "events"].append(JSON.stringify(row, "", false))
         snap.metadata.context = journal.metadata.context.duplicate(true)
         snap.metadata.termination = "active"
         snap.partial = snap.partial or err != OK or journal.drop_count > 0
