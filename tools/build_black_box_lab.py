@@ -32,14 +32,25 @@ def build(out, endurance=None, seconds=3600, cycles=30, picker=False):
         package = PACKAGE + (".endurance" if endurance else ".picker" if picker else "")
         text = re.sub(r'^package/unique_name=.*$', f'package/unique_name="{package}"', text, flags=re.M)
         text = re.sub(r'^package/name=.*$', 'package/name="Nitro Black Box LAB"', text, flags=re.M)
-        if endurance:
-            flags = f"--script res://tests/black_box_endurance.gd -- --duration={seconds} --cycles={cycles}"
-            if endurance == "off":
-                flags += " --black-box-off"
-            text = text.replace("[preset.1.options]", '[preset.1.options]\ncommand_line/extra_args="' + flags + '"')
-        if picker:
-            text = text.replace("[preset.1.options]", '[preset.1.options]\ncommand_line/extra_args="--script res://tests/black_box_android_picker.gd"')
         cfg.write_text(text)
+        if picker or endurance:
+            # Android launchers may discard script arguments. An autoload in
+            # the disposable test project follows the normal app entry point.
+            cfg = project / "project.godot"
+            settings = cfg.read_text()
+            driver = "black_box_android_picker" if picker else "black_box_endurance_driver"
+            settings = settings.replace('AndroidBack="*res://scripts/ui/android_back.gd"',
+                'AndroidBack="*res://scripts/ui/android_back.gd"\n'
+                f'BlackBoxTest="*res://tests/{driver}.gd"')
+            settings += f"\n[black_box_test]\nseconds={seconds}\ncycles={cycles}\n"
+            if endurance == "off":
+                # Keep the ordinary game autoload, UI and scene graph present.
+                # Disable recording through its normal build-policy hook.
+                adapter = "res://scripts/diagnostics/nitro_black_box.gd"
+                (project / "tests/black_box_off.gd").write_text(
+                    f'extends "{adapter}"\nfunc enabled_for_build() -> bool:\n    return false\n')
+                settings = settings.replace(f'BlackBox="*{adapter}"', 'BlackBox="*res://tests/black_box_off.gd"')
+            cfg.write_text(settings)
         (project / "black_box_build.json").write_text(json.dumps({
             "channel":"lab", "version_code":code, "commit":head}) + "\n")
         variant = f"endurance-{endurance}" if endurance else "picker" if picker else "LAB"

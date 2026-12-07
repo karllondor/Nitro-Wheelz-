@@ -57,7 +57,9 @@ def run(apk, serial, attach, out):
         adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
             "android.intent.category.LAUNCHER", "-p", PICKER)
     def marker(key):
-        result = adb(*own, "cat", "files/picker-" + key, check=False)
+        # Android's binary exec-out service does not propagate remote exit
+        # codes. The shell protocol distinguishes an absent marker from data.
+        result = adb("shell", "run-as", PICKER, "cat", "files/picker-" + key, check=False)
         return result.stdout.decode().strip() if result.returncode == 0 else ""
     def wait_marker(key):
         deadline = time.monotonic() + 600

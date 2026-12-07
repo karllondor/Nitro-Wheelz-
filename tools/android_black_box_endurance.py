@@ -14,8 +14,7 @@ LAUNCH = ["shell","am","start","-a","android.intent.action.MAIN","-c","android.i
 
 
 def run(args, mode):
-    # command_line/extra_args is compiled into this separate APK, not accepted
-    # from intents or player input in the normal game.
+    # The test driver is registered only in a temporary copy of the project.
     apk = build(args.out, mode, args.seconds + 10, args.cycles)
     client = ["adb", "-s", args.serial]
     def adb(*parts, check=True):
