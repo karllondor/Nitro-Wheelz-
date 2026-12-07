@@ -183,6 +183,24 @@ jobs:
           REASON: ${{ steps.channel.outputs.reason }}
         run: |
           echo "Build check only ($REASON) - the APK was exported and verified, NOT uploaded." | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Enable acceleration for Winter LAB
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/winter-surface-physics-lab'
+        run: sudo chmod 666 /dev/kvm
+      - name: Winter LAB portrait comparison on Android API 35
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/winter-surface-physics-lab'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: bash tools/android_winter_smoke.sh
+      - name: Preserve Winter LAB Android timings
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/winter-surface-physics-lab'
+        uses: actions/upload-artifact@v4
+        with:
+          name: winter-lab-android-timings
+          path: builds/winter-device.json
       - name: Read the signed upgrade baseline for the integration PR
         if: env.QA_PREFLIGHT == 'true'
         id: qa-baseline

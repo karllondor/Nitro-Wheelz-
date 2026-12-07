@@ -5,14 +5,24 @@ const PUFF_LIFE := 0.9
 const PUFF_INTERVAL := 0.09
 var ribbons := Ribbons.new()
 var puffs: Array[MeshInstance3D] = []
+const WinterFX = preload("res://scripts/winter/winter_fx.gd")
+var snow: WinterFX
+var lighting
 var mark_cursor := 0
 var track: NitroDriftTrack
 var take: Take
 
-func setup(road: NitroDriftTrack, data: Take) -> void:
+func setup(road: NitroDriftTrack, data: Take, race_lighting = null) -> void:
     track = road
     take = data
     add_child(ribbons)
+    lighting = race_lighting
+    if lighting != null and lighting.winter != null:
+        ribbons.snow_tracks = true
+        snow = WinterFX.new()
+        add_child(snow)
+        snow.setup(lighting.winter,lighting.snow_quality())
+        return
     var ramp := Gradient.new()
     ramp.colors = PackedColorArray([Color(1,1,1,0.40),Color(1,1,1,0)])
     var texture := GradientTexture2D.new()
@@ -50,6 +60,20 @@ func display(seconds: float, seek: bool) -> void:
         ribbons.sample_pair(track,false,segment,Vector2(take.marks[i+3],take.marks[i+4]),
             Vector2(take.marks[i+5],take.marks[i+6]))
         mark_cursor += 1
+    if snow != null:
+        var slot := floori((seconds+0.000001)*WinterFX.HZ)
+        var first := snow.previous_slot+1
+        if seek or slot < snow.previous_slot or slot-first >= WinterFX.HISTORY:
+            snow.clear_spray()
+            first = maxi(0,slot-WinterFX.HISTORY+1)
+        for i in range(first,slot+1):
+            var row := take.sample(float(i)/WinterFX.HZ)
+            var intensity := float((int(row[Take.FLAGS]) >> Take.POWDER_SHIFT) & 255)/255.0
+            var pose := Transform3D(Basis(Take.rotation_of(row)),Take.position_of(row))
+            snow.stamp(i,pose,intensity,row[Take.DRIFT])
+        snow.powder_clock(seconds)
+        snow.weather(Take.position_of(take.sample(seconds)),seconds+float(take.meta.get("snow_phase",0.0)),lighting.snow_quality())
+        return
     var newest := floori(seconds/PUFF_INTERVAL)
     for pair in puffs.size()/2:
         var born := (newest-pair)*PUFF_INTERVAL

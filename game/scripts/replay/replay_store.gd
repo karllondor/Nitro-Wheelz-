@@ -6,8 +6,8 @@ const Cars = preload("res://scripts/vehicles/car_catalog.gd")
 const DIR := "user://cinematic_replays"
 const LAST := "last.nwr"
 const CAPACITY := 8
-const VERSION := 2
-const SUPPORTED_VERSIONS := [1, VERSION]
+const VERSION := 3
+const SUPPORTED_VERSIONS := [1, 2, VERSION]
 const MAX_BYTES := 6 * 1024 * 1024
 const MAGIC := "NWRP"
 static var last_error := ""
@@ -43,6 +43,10 @@ static func _meta_ok(meta: Dictionary) -> bool:
     for key in meta.cosmetics:
         if key not in Cars.COSMETICS.SAVE_FIELDS or not meta.cosmetics[key] is String:
             return false
+    if meta.has("conditions") and not preload("res://scripts/winter/season.gd").valid_snapshot(meta.conditions):
+        return false
+    if meta.has("snow_phase") and (typeof(meta.snow_phase) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(meta.snow_phase)) or meta.snow_phase < 0):
+        return false
     if meta.has("atmosphere"):
         if not meta.atmosphere is Dictionary:
             return false
@@ -75,12 +79,17 @@ static func save(take: Take, last := false) -> String:
         return ""
     var header := JSON.stringify(take.meta).to_utf8_buffer()
     var payload := PackedByteArray()
-    for block in [header, take.frames.to_byte_array(), take.impacts.to_byte_array(), take.marks.to_byte_array(), take.visuals.to_byte_array()]:
+    var blocks := [header, take.frames.to_byte_array(), take.impacts.to_byte_array(), take.marks.to_byte_array(), take.visuals.to_byte_array()]
+    var version := 2
+    if not take.rear_spin.is_empty():
+        version = VERSION
+        blocks.append(take.rear_spin.to_byte_array())
+    for block in blocks:
         var offset := payload.size()
         payload.resize(offset+4)
         payload.encode_u32(offset, block.size())
         payload.append_array(block)
-    var ok := out.store_buffer(MAGIC.to_ascii_buffer()) and out.store_32(VERSION) and out.store_buffer(_digest(payload)) and out.store_buffer(payload)
+    var ok := out.store_buffer(MAGIC.to_ascii_buffer()) and out.store_32(version) and out.store_buffer(_digest(payload)) and out.store_buffer(payload)
     out.flush()
     ok = ok and out.get_error() == OK
     out.close()
@@ -116,6 +125,8 @@ static func read(file: String) -> Take:
     var limits := [16384, Take.MAX_FRAMES*Take.WIDTH*4, Take.MAX_SECONDS*120*8, (Take.MAX_SECONDS*120+2)*Take.MARK_WIDTH*4]
     if version >= 2:
         limits.append(Take.MAX_FRAMES*Take.VISUAL_WIDTH*4)
+    if version >= 3:
+        limits.append(Take.MAX_FRAMES*4)
     for limit in limits:
         if offset+4 > payload.size():
             return null
@@ -135,6 +146,10 @@ static func read(file: String) -> Take:
     take.marks = blocks[3].to_float32_array()
     if version >= 2:
         take.visuals = blocks[4].to_float32_array()
+    if version >= 3:
+        take.rear_spin = blocks[5].to_float32_array()
+        if take.rear_spin.size() != take.count():
+            return null
     if not take.validate():
         return null
     last_error = ""

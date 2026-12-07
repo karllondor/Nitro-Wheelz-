@@ -29,6 +29,8 @@ const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const ATMOSPHERE = preload("res://scripts/lighting/race_atmosphere.gd")
 const LOOKS := ATMOSPHERE.LOOKS
 
+const WinterWorld = preload("res://scripts/winter/winter_world.gd")
+var winter: WinterWorld
 var _world: WorldEnvironment
 var _sun: DirectionalLight3D
 var _day: Environment
@@ -151,6 +153,8 @@ func bind(track: Node3D) -> void:
         if plane.visible:
             _legacy_cloud_shadows.append(plane)
             plane.hide()
+    if winter != null:
+        winter.bind(track,_surface_states)
     _atmosphere = ATMOSPHERE.new()
     _atmosphere.setup(track, animated_clouds_enabled())
     _apply_shadow_quality(_bound_option, _viewport, _cfg)
@@ -192,6 +196,9 @@ static func _settings_for_option(option: int, viewport: Viewport) -> Dictionary:
     return {} if option < PROFILE_BASE else RQ.settings(option - PROFILE_BASE, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
+func snow_quality() -> int:
+    return int(_cfg.get("resolved_id",RQ.Profile.LOW))
+
 func describe() -> Dictionary:
     var d := RQ.describe(_viewport, _sun, _cfg)
     if _cfg.is_empty():
@@ -500,6 +507,8 @@ func apply(preset: int, headlights: bool) -> void:
                 ambient = Color("#c8c0bc")
         var basis := _sun.global_basis if _sun.is_inside_tree() else _sun.basis
         _atmosphere.apply(_world.environment, preset, basis.z.normalized(), ambient)
+        if winter != null:
+            winter.grade(_world.environment,_sun,preset)
         for shader in _tinted_shaders:
             shader.set_shader_parameter("time_of_day_tint", art)
         for entry in _labels:

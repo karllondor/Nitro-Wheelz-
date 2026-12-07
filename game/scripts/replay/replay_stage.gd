@@ -10,6 +10,7 @@ const Audio = preload("res://scripts/audio/drive_audio.gd")
 const Track = preload("res://scripts/world/drift_track.gd")
 var take: Take
 var track: NitroDriftTrack
+var rear_wheels: Array[Node3D] = []
 var car: Node3D
 var camera := Camera3D.new()
 var director := Director.new()
@@ -36,9 +37,13 @@ static func availability(data: Take) -> String:
 
 func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting = null) -> void:
     take = data
+    var winter: bool = take.meta.get("conditions",{}).get("season","SUMMER") == "WINTER"
     track = existing_track
     if not track:
         track = Track.new()
+        track.winter_lanes = winter
+        if winter:
+            environment.winter = Lighting.WinterWorld.new()
         track.track_data_path = take.meta.track_path
         add_child(track)
         environment.bind(track)
@@ -62,10 +67,12 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
             car.paint_variant = variant
     add_child(car)
     car.scale = Vector3.ONE*clampf(float(take.meta.get("scale",1.15)),0.5,2.0)
+    if winter:
+        rear_wheels = preload("res://scripts/winter/surface.gd").rear_wheels(car)
     lamps.setup(car,variant)
     lamps.set_reflection(Lighting.reflection(take.meta.preset))
     add_child(effects)
-    effects.setup(track,take)
+    effects.setup(track,take,environment)
     camera.far = 1100.0
     add_child(camera)
     camera.make_current()
@@ -84,6 +91,10 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
         wheel.rotation.y = row[Take.STEER]
     for wheel in car.rolling_wheels:
         wheel.rotation.x = row[Take.SPIN]
+    if not rear_wheels.is_empty():
+        var rear := take.rear_angle(seconds,row[Take.SPIN])
+        for wheel in rear_wheels:
+            wheel.rotation.x = rear
     reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0
     var visual := take.visual_state(seconds)
     var popup := float(visual.popup_open)

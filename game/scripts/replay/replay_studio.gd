@@ -60,7 +60,7 @@ func _ready() -> void:
         previous_mode = race.process_mode
         race.process_mode = Node.PROCESS_MODE_DISABLED
         for child in race.get_children():
-            if child is CanvasLayer or child == race.car_root or child == race.skid_node:
+            if child is CanvasLayer or child == race.car_root or child == race.skid_node or child == race.winter_fx:
                 if child.visible:
                     hidden.append(child)
                     child.hide()

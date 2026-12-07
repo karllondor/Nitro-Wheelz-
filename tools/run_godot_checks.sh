@@ -140,6 +140,10 @@ echo "START TEST: replay/storage_test (fresh storage profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-storage" run_spec replay/storage_test 150
 check_log replay/storage_test
 
+mkdir -p "$LOG_DIR/winter-profile"
+XDG_DATA_HOME="$LOG_DIR/winter-profile" run_spec winter_lab_test 150
+check_log winter_lab_test
+
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage

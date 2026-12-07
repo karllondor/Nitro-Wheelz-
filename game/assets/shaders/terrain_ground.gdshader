@@ -14,6 +14,7 @@
 // GL Compatibility friendly (one texture).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://assets/shaders/winter/cover.gdshaderinc"
 
 global uniform bool nitro_surface_polish;
 
@@ -159,4 +160,9 @@ void fragment() {
 	ALBEDO = col * (1.0 - detail_strength * 0.5 + detail_strength * d);
 	ROUGHNESS = mix(0.94, 0.82, rocky);
 	SPECULAR = 0.18;
+	if (winter_cover) {
+		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
+		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
+		ALBEDO = accumulated_snow(ALBEDO,pos,up,0.96);
+	}
 }

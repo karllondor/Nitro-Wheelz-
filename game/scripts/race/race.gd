@@ -30,6 +30,17 @@ const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 const ReplayRecorder = preload("res://scripts/replay/replay_recorder.gd")
 var replay_recorder: ReplayRecorder
 
+const Season = preload("res://scripts/winter/season.gd")
+const SnowDrive = preload("res://scripts/winter/surface_drive.gd")
+const WinterFX = preload("res://scripts/winter/winter_fx.gd")
+var season := Season.Id.SUMMER
+var snow_drive: SnowDrive
+var winter_fx: WinterFX
+var powder := 0.0
+var powder_clock := 0.0
+var snow_phase := 0.0
+var rear_wheels: Array[Node3D] = []
+
 var model: NitroDriveModel
 var sfx: NitroDriveAudio
 var track: NitroDriftTrack
@@ -135,6 +146,8 @@ func _ready() -> void:
     # The road, terrain and track fingerprint are identical on both peers.
     # The Park is a special "track" (open pad, no walls); every circuit keeps the DNA class.
     track = (PARK_TRACK if wanted_track == PARK_LAYOUT.TRACK_PATH else TRACK).new()
+    season = NitroNetSession.current.season if use_network else Season.selected()
+    track.winter_lanes = season == Season.Id.WINTER
     track.track_data_path = wanted_track
     track.with_event_judging = not use_network
     track.name = "Nitro Track DNA"
@@ -148,7 +161,12 @@ func _ready() -> void:
     dev = PHYS_DEV.load_settings()
     route_mode = not track.closed_loop
     laps_total = 1 if route_mode else 3
-    model = DRIVE.new()
+    if season == Season.Id.WINTER:
+        snow_drive = SnowDrive.new()
+        model = snow_drive
+        race_environment.winter = ENVIRONMENT.WinterWorld.new()
+    else:
+        model = DRIVE.new()
     # Per-car handling from its profile in the current physics mode (ARCADE_PLUS
     # default; DEVELOPER > PHYSICS MODE can switch a race to REAL_POWER_TEST).
     CARS.configure_model(model,CARS.selected())
@@ -200,6 +218,11 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    if snow_drive != null:
+        snow_drive.set_contact(race_environment.winter.at(model.position,car_y,track.sample_info(model.position)))
+        winter_fx = WinterFX.new()
+        add_child(winter_fx)
+        winter_fx.setup(race_environment.winter,race_environment.snow_quality())
     sfx.activate()
     if net == null and park == null:
         replay_recorder = ReplayRecorder.new()
@@ -292,11 +315,14 @@ func _make_car() -> void:
     car_root.scale = Vector3.ONE*RACE_CAR_SCALE
     add_child(car_root)
     lamps.setup(car_root,variant)
+    if snow_drive != null:
+        rear_wheels = Season.Surface.rear_wheels(car_root)
     # Wall footprint follows the chosen car's size at race scale.
     var info: Dictionary = CARS.info(variant)
     track.body_half_length = float(info["length"])*RACE_CAR_SCALE*0.5-0.095
     track.body_half_width = float(info["width"])*RACE_CAR_SCALE*0.5-0.048
-    _make_tyre_smoke()
+    if snow_drive == null:
+        _make_tyre_smoke()
 
 ## DEVELOPER > DRIFT LAYER ISOLATION (issue #16): hides ONE visual layer of the
 ## car so a phone test can tell which one draws a black shape during the first
@@ -434,12 +460,15 @@ func _make_cameras() -> void:
 
 func _make_tyre_marks() -> void:
     skid_node = SKID_RIBBONS.new()
+    skid_node.snow_tracks = snow_drive != null
     skid_node.name = "Persistent skid marks"
     add_child(skid_node)
     if track.has_method("is_park") and track.is_park():
         skid_node.cache_park_surface(track)
 
 func _local_best_score(id: String, mode: String = "standard") -> int:
+    if season == Season.Id.WINTER:
+        return -1
     var best: int = -1
     for run in RESULTS.track_runs(id, mode):
         best = maxi(best,int((run as Dictionary).get("score",0)))
@@ -575,6 +604,19 @@ func _physics_process(delta: float) -> void:
     if park != null:
         park.after_step(delta,steer,gas,braking,handbrake)   # cones, soft edge, lessons
     var info: Dictionary = track.sample_info(model.position)
+    if winter_fx != null:
+        snow_phase += delta
+        powder_clock = powder_clock+delta if shared_park else time_elapsed
+        var contact: Vector4 = race_environment.winter.at(model.position,car_y,info)
+        if park != null and not skid_node.park_paved_at(model.position):
+            contact = Vector4(0,0,1,0)
+        snow_drive.set_contact(contact)
+        powder = Season.Surface.spray(snow_drive.contact,model.speed_mps(),model.drift_angle,snow_drive.wheel_spin,gas,braking)
+        if park != null and park.air.height > 0.05:
+            powder = 0.0
+        var pose := Transform3D(Basis(Vector3.UP,-model.heading),Vector3(model.position.x,car_y,model.position.y))
+        winter_fx.stamp(floori((powder_clock+0.000001)*WinterFX.HZ),pose,powder,model.drift_angle)
+        winter_fx.powder_clock(powder_clock)
     offroad = false
     if sfx != null:
         var slide: float = 0.0
@@ -651,7 +693,7 @@ func _show_results() -> void:
     if target <= 0.0:
         # Uncalibrated courses use provisional local practice tiers.
         target = track.length_metres*3.0/14.0
-    var stats := {"best_chain":scorer.best_chain,"transitions":scorer.transitions,
+    var stats := {"winter_lab":season == Season.Id.WINTER,"best_chain":scorer.best_chain,"transitions":scorer.transitions,
         "kerb_clips":scorer.kerb_clips,"chains_lost":scorer.chains_lost,
         "laps":lap_splits.duplicate(true),"length_m":track.length_metres/(3.0 if route_mode else 1.0),
         "lap_limit":laps_total,"route":route_mode,"track_length_m":track.length_metres}
@@ -764,7 +806,7 @@ func _clear_tyre_marks() -> void:
 func _record_marks(dt: float, info: Dictionary,
         previous_position: Vector2, collided: bool) -> void:
     # Check eligibility every physics tick, not just when emitting geometry.
-    if collided or offroad or model.speed_mps() < 0.25 or not sfx.is_tyre_slipping():
+    if collided or offroad or model.speed_mps() < 0.25 or not (sfx.is_tyre_slipping() if snow_drive == null else (snow_drive.contact.y+snow_drive.contact.z > 0.20)):
         _break_skid_stroke()
         return
     if park != null and (park.air.airborne or park.air.height > 0.04 or park.air.deck >= 0):
@@ -817,7 +859,13 @@ func _update_visuals() -> void:
     for smoke in tyre_smoke:
         smoke.emitting = smoking
     if car_root.has_method("set_motion"):
-        car_root.call("set_motion",model.steering_angle,model.signed_forward_speed_mps(),get_physics_process_delta_time())
+        var wheel_speed := model.signed_forward_speed_mps()
+        car_root.call("set_motion",model.steering_angle,wheel_speed,dt)
+        if snow_drive != null and wheel_speed >= 0.0:
+            var spin_distance := snow_drive.wheel_spin*8.0*dt
+            for wheel in rear_wheels:
+                var radius: float = float(wheel.get_meta("radius",0.30))
+                wheel.rotation.x += spin_distance/radius*(-1.0 if car_root is NitroGlbCar else 1.0)
     # GLB motion also updates its legacy reverse visual. Resolve the live local
     # state last, so passive rollback cannot overwrite the drivetrain selection.
     _read_lamps()
@@ -893,6 +941,9 @@ func telemetry_text() -> String:
         "contact %s  y %.1f m" % ["ROAD" if not offroad else "OFF",road_y]
 
 func _process(delta: float) -> void:
+    if winter_fx != null:
+        var phase: float = net.session.weather_seconds() if net != null else snow_phase
+        winter_fx.weather(car_root.position,phase,race_environment.snow_quality())
     camera_shake_strength = move_toward(camera_shake_strength,0.0,delta*1.6)
     camera_shake_phase += delta*36.0
     _update_camera(delta)
@@ -1248,6 +1299,13 @@ func _reset_run() -> void:
     finished = false
     offroad = false
     _clear_tyre_marks()
+    if winter_fx != null:
+        snow_phase = 0.0
+        powder_clock = 0.0
+        powder = 0.0
+        snow_drive.wheel_spin = 0.0
+        snow_drive.set_contact(race_environment.winter.at(model.position,car_y,track.sample_info(model.position)))
+        winter_fx.clear_spray()
     collision_cooldown = 0.0
     camera_shake_strength = 0.0
     camera_velocity_lead = Vector3.ZERO
