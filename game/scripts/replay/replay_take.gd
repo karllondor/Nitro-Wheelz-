@@ -11,6 +11,9 @@ const POWDER_SHIFT := 4
 const SURFACE_SHIFT := 12
 const MARK_WIDTH := 7 # seconds, break, segment, left XZ, right XZ
 enum {VT, PHASE, POPUP, PRESET, CLOUDS, VISUAL_WIDTH}
+const Journal = preload("res://scripts/winter/snow_journal.gd")
+var dynamic_snow := false
+var snow_events := PackedByteArray() # microsecond timestamp + one packed wheel contact
 var meta: Dictionary
 var frames := PackedFloat32Array()
 var impacts := PackedFloat32Array() # seconds, impact speed
@@ -119,6 +122,11 @@ func validate() -> bool:
             for k in stride:
                 if not is_finite(stream[i+k]):
                     return false
+    if dynamic_snow:
+        if meta.get("conditions",{}).get("season","") != "WINTER" or rear_spin.size() != count() or not Journal.valid_timeline(snow_events,duration()):
+            return false
+    elif not snow_events.is_empty():
+        return false
     if not rear_spin.is_empty():
         if rear_spin.size() != count():
             return false

@@ -149,6 +149,11 @@ func _run() -> void:
     room.remote_snapshot.disconnect(sample)
     if not _check(race.model.position.distance_to(slot)>8.0 and race.net.remote_view.has_data(), "live driving and remote interpolation"):
         return
+    if winter_expected:
+        if not _check(race.net.snow_link.received > 8 and race.race_environment.winter.snow_map.stats().chunks > 0,
+                "Both real cars exchanged applied wheel contacts during tandem"):
+            return
+        print("PARK_SNOW ",driver," sequence=",race.net.snow_link.sequence," received=",race.net.snow_link.received," bytes=",race.net.snow_link.bytes_sent)
     var gaps: Array[int] = []
     for i in range(1,received.size()):
         gaps.append(received[i]-received[i-1])
@@ -226,6 +231,10 @@ func _run() -> void:
         if not _check(room.round_id == 2 and not race.net.freezes() and race.model.position.distance_to(Vector2(5,45)) < 0.5,
                 "reconnect avoids the occupied nominal spawn without a countdown"):
             return
+        if winter_expected:
+            if not await _until(func(): return race.net.snow_link.checkpoints_received > 0 and race.race_environment.winter.snow_map.stats().chunks > 0,
+                    "Late join restored the host's previously ploughed Park"):
+                return
         _mark("guest-back")
     else:
         if not await _until(func(): return room.other_id == 0 and not race.net.remote_car.visible,"guest disconnected and remote car removed"):

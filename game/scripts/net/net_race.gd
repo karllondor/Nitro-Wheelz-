@@ -25,6 +25,8 @@ const EXTRAPOLATE_MAX_S: float = VIEW.EXTRAPOLATE_MAX_S
 const SLOT_LATERAL_M: float = 2.6
 const CAR_SCALE: float = 1.15                 # = race.gd RACE_CAR_SCALE
 
+const SnowLink = preload("snow_link.gd")
+var snow_link: SnowLink
 var race: Node3D = null
 var session: NitroNetSession = null
 var remote_car: Node3D = null
@@ -64,6 +66,10 @@ func setup(race_node: Node3D) -> void:
     name = "Local multiplayer"
     session = SESSION.current
     session.in_race = true
+    if session.season == SESSION.Season.Id.WINTER:
+        snow_link = SnowLink.new()
+        snow_link.setup(self.race,session)
+        session.snow_packet.connect(snow_link.receive)
     var h: float = race.track.start_heading()
     race.model.reset(_spawn(session.local_index),h)
     _last_sent_pos = race.model.position
@@ -146,7 +152,15 @@ func _make_remote_car() -> void:
     remote_car.add_child(ring)
     if session.is_park():
         race.park.damage.bind_car(1-session.local_index,remote_car)
+## The parent sends real wheel contact segments here instead of modifying its
+## local physics map independently on each phone.
+func submit_snow(wheel: int, stamp: PackedInt32Array, speed_mps: float) -> void:
+    if snow_link != null:
+        snow_link.submit(wheel,stamp,speed_mps)
+
 func _on_park_partner() -> void:
+    if snow_link != null and session.is_host:
+        snow_link.start_catchup()
     lost_reason = ""
     _park_toast_until = 0
     _toast.hide()
@@ -235,6 +249,8 @@ func _on_state(st: int) -> void:
         _go_until_msec = Time.get_ticks_msec()+900
 
 func _on_lost(reason: String) -> void:
+    if snow_link != null:
+        snow_link.abandon_transfer()
     if remote_lamps != null and remote_lamps.set_remote(0):
         race.refresh_road_lighting()
     lost_reason = reason
@@ -312,6 +328,8 @@ func _physics_process(_delta: float) -> void:
     _tick += 1
     if _tick%SEND_EVERY_TICKS != 0 or not session.connected():
         return
+    if snow_link != null:
+        snow_link.flush()
     var m: NitroDriveModel = race.model
     var flags: int = 0
     if m.is_drifting():
@@ -416,6 +434,8 @@ func _on_round_restarted() -> void:
 func on_restart() -> void:
     if race == null or session == null:
         return
+    if snow_link != null:
+        snow_link.reset()
     var h: float = race.track.start_heading()
     race.model.reset(spawn_position(race.track.start_position(),h,session.local_index),h)
     _last_sent_pos = race.model.position
@@ -429,6 +449,8 @@ func on_restart() -> void:
 func _exit_tree() -> void:
     # leaving the race scene (pause > GARAGE / MENU, back, app exit) always leaves the session: no network state remains
     if session != null and is_instance_valid(session):
+        if snow_link != null and session.snow_packet.is_connected(snow_link.receive):
+            session.snow_packet.disconnect(snow_link.receive)
         if session.remote_snapshot.is_connected(_on_snapshot):
             session.remote_snapshot.disconnect(_on_snapshot)
         if session.peer_lost.is_connected(_on_lost):

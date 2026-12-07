@@ -50,6 +50,10 @@ func run() -> void:
             report[key] = {"median_ms":intervals[20],"p95_ms":intervals[37],"sha256":hashes.back(),
                 "size":str(img.get_size()),"renderer":RenderingServer.get_video_adapter_name(),
                 "quality":race.race_environment.describe().resolved}
+            if path == Park.TRACK_PATH and id == Season.Id.WINTER:
+                var cost: Dictionary = await _measure_drift(race)
+                report["park_drift_spray_low"] = cost
+                passed = passed and int(cost.pixel_ab.changed_stable_pixels) > 0 and bool(cost.get("overdraw",{}).get("valid",false))
             race.queue_free()
             await get_tree().process_frame
         passed = passed and hashes[0] != hashes[1]
@@ -62,3 +66,36 @@ func run() -> void:
     DirAccess.rename_absolute("user://winter-device.tmp","user://winter-device.json")
     boot.show()
     queue_free()
+
+## Follow a prescribed body trajectory through previously untouched Park snow to
+## compare identical rendered wheels, car, and real contact emissions on the APK.
+func _measure_drift(race) -> Dictionary:
+    race.set_process(false)
+    for child in race.get_children():
+        if child is CanvasLayer:
+            child.hide()
+    Input.action_press("throttle",0.89)
+    var delta := 1.0/120.0
+    for tick in 192:
+        race.model.position = Vector2(25.0,48.0-float(tick)*delta*14.0)
+        race.model.heading = deg_to_rad(27.0)
+        race.model.velocity = Vector2(0,-14.0)
+        race.model.slide_hold = 0.5
+        race._physics_process(delta)
+        if tick%5 == 0:
+            race._process(5.0*delta)
+    Input.action_release("throttle")
+    var car: Vector3 = race.car_root.position
+    var cam: Camera3D = race.chase
+    cam.position = car+Vector3(2.5,3.5,8)
+    cam.look_at(car+Vector3(0,0.45,1))
+    cam.make_current()
+    race.race_environment.restore_atmosphere_state({"phase_seconds":12.0},true)
+    var result: Dictionary = await preload("res://tests/winter2_spray_probe.gd").compare(race,cam)
+    result["map"] = race.race_environment.winter.snow_map.stats()
+    result["engine_static_bytes"] = int(Performance.get_monitor(Performance.MEMORY_STATIC))
+    result["device"] = RenderingServer.get_video_adapter_name()
+    result["window_px"] = str(cam.get_viewport().get_texture().get_size())
+    result["speed_mps"] = race.model.speed_mps()
+    result["drift_degrees"] = race.model.drift_angle
+    return result

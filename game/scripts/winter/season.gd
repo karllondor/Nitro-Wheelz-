@@ -22,12 +22,14 @@ static func select(value: int) -> void:
         push_warning("Season preference: "+error_string(error))
 
 static func snapshot(value: int) -> Dictionary:
-    var winter := value == Id.WINTER
-    return {"revision":1,"season":LABELS[value],"surface":Surface.NAMES[1 if winter else 0],
-        "weather":"SNOWFALL" if winter else "CLEAR"}
+    if value == Id.WINTER:
+        return {"revision":2,"season":"WINTER","surface":"FRESH_SNOW","weather":"SNOWFALL"}
+    return {"revision":1,"season":"SUMMER","surface":"DRY_ASPHALT","weather":"CLEAR"}
 
 static func valid_snapshot(data: Variant) -> bool:
     if not data is Dictionary or data.get("season") not in LABELS:
         return false
+    if data.season == "WINTER" and data.get("revision") == 1:
+        return data.get("weather") == "SNOWFALL" and data.get("surface") == "COMPACTED_SNOW"
     var expected := snapshot(LABELS.find(data.season))
-    return data.get("revision") == 1 and data.get("weather") == expected.weather and data.get("surface") == expected.surface
+    return data.get("revision") == expected.revision and data.get("weather") == expected.weather and data.get("surface") == expected.surface

@@ -146,9 +146,22 @@ mkdir -p "$LOG_DIR/winter-profile"
 XDG_DATA_HOME="$LOG_DIR/winter-profile" run_spec winter_lab_test 150
 check_log winter_lab_test
 
+for spec in snow_map_test snow_wheels_test snow_spray_test snow_crossover_test replay/snow_deformation_test; do
+    echo "START TEST: $spec"
+    XDG_DATA_HOME="$LOG_DIR/snow-dynamic/$spec" run_spec "$spec" 150
+    check_log "$spec"
+done
+mkdir -p "$LOG_DIR/snow-routes"
+for state in write read; do
+    echo "START TEST: snow_routes_test (cold $state)"
+    XDG_DATA_HOME="$LOG_DIR/snow-routes" SNOW_COLD="$state" run_spec snow_routes_test 150
+    check_log snow_routes_test
+done
+
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage
+GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --snow
 echo "PASS: Godot import, real scenes, input and driving regressions"
 echo "NOT RUN: Xbox real controller, Android, Windows export and physical device performance"
 

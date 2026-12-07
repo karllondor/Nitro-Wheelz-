@@ -30,6 +30,7 @@ signal countdown_started(seconds: float)
 signal round_restarted
 signal standings_changed
 signal remote_snapshot(snap: Dictionary)
+signal snow_packet(bytes: PackedByteArray)
 signal peer_lost(reason: String)
 signal park_peer_ready
 signal park_lobby_returned
@@ -384,6 +385,11 @@ func send_snapshot(s: Dictionary) -> void:
         transfer = MultiplayerPeer.TRANSFER_MODE_RELIABLE
     api.send_bytes(P.pack_snapshot(s,is_park()),_peer_target(),transfer,0)
 
+func send_snow(bytes: PackedByteArray) -> void:
+    if season != Season.Id.WINTER or api == null or _peer_target() == 0:
+        return
+    api.send_bytes(bytes,_peer_target(),MultiplayerPeer.TRANSFER_MODE_RELIABLE,0)
+
 func _send_start() -> void:
     _send({"round":round_id,"t":P.Msg.START,"track":track_path,"fp":track_fp,"season":season,"tod":time_of_day},other_id)
 
@@ -550,6 +556,10 @@ func _on_packet(id: int, bytes: PackedByteArray) -> void:
         _on_park_world(bytes)
         return
     _last_rx_msec = now_ms()
+    if bytes[0] == P.KIND_SNOW:
+        if season == Season.Id.WINTER and in_race:
+            snow_packet.emit(bytes)
+        return
     if bytes[0] == P.KIND_SNAPSHOT:
         _on_snapshot(bytes)
         return

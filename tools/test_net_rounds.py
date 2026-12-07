@@ -20,7 +20,7 @@ def play(host_driver, directory, scenario="race"):
             role = "host" if driver == host_driver else "guest"
             profile = directory / driver
             profile.mkdir()
-            script = {"park": "net_park_peer", "race": "net_round_peer"}.get(scenario, "net_damage_peer")
+            script = {"park": "net_park_peer", "race": "net_round_peer", "snow": "net_snow_peer"}.get(scenario, "net_damage_peer")
             command = [os.getenv("GODOT_BIN", "godot"), "--headless", "--path", str(ROOT / "game"),
                        "--script", f"res://tests/{script}.gd", "--", role, driver, port, str(directory), scenario]
             with (profile / "game.log").open("w") as log:
@@ -58,7 +58,7 @@ def play(host_driver, directory, scenario="race"):
         raise RuntimeError("GO skew exceeded 150 ms on loopback")
 
 if __name__ == "__main__":
-    scenario = "park" if "--park" in sys.argv else "race"
+    scenario = "snow" if "--snow" in sys.argv else "park" if "--park" in sys.argv else "race"
     for mode in (("ghost", "damage") if "--damage" in sys.argv else (scenario,)):
         for host in ("KARLL", "KEVIN"):
             with tempfile.TemporaryDirectory() as temp:

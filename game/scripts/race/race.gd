@@ -35,6 +35,8 @@ const SnowDrive = preload("res://scripts/winter/surface_drive.gd")
 const WinterFX = preload("res://scripts/winter/winter_fx.gd")
 var season := Season.Id.SUMMER
 var snow_drive: SnowDrive
+const SnowPass = preload("res://scripts/winter/snow_pass.gd")
+var snow_pass: SnowPass
 var winter_fx: WinterFX
 var powder := 0.0
 var powder_clock := 0.0
@@ -219,10 +221,11 @@ func _ready() -> void:
     if not track.pending_terrain.is_empty():
         await _load_terrain()
     if snow_drive != null:
-        snow_drive.set_contact(race_environment.winter.at(model.position,car_y,track.sample_info(model.position)))
         winter_fx = WinterFX.new()
         add_child(winter_fx)
         winter_fx.setup(race_environment.winter,race_environment.snow_quality())
+        snow_pass = SnowPass.new(car_root,track,race_environment.winter,snow_drive,winter_fx,net)
+        snow_pass.place(_snow_pose(),track.sample_info(model.position))
     sfx.activate()
     if net == null and (park == null or (snow_drive != null and park.mode == "free")):
         replay_recorder = ReplayRecorder.new()
@@ -241,6 +244,8 @@ func _snap_cameras() -> void:
     chase_direction = drone_direction
     chase_is_blocked = false
     camera_velocity_lead = Vector3.ZERO
+    if snow_pass != null:
+        snow_pass.wheels.reset()
     _break_skid_stroke()
     if overhead != null and chase != null:
         _update_camera_view(10.0)
@@ -604,19 +609,6 @@ func _physics_process(delta: float) -> void:
     if park != null:
         park.after_step(delta,steer,gas,braking,handbrake)   # cones, soft edge, lessons
     var info: Dictionary = track.sample_info(model.position)
-    if winter_fx != null:
-        snow_phase += delta
-        powder_clock = powder_clock+delta if shared_park else time_elapsed
-        var contact: Vector4 = race_environment.winter.at(model.position,car_y,info)
-        if park != null and not skid_node.park_paved_at(model.position):
-            contact = Vector4(0,0,1,0)
-        snow_drive.set_contact(snow_drive.contact.lerp(contact,1.0-exp(-18.0*delta)))
-        powder = Season.Surface.spray(snow_drive.contact,model.speed_mps(),model.drift_angle,snow_drive.wheel_spin,gas,braking)
-        if park != null and park.air.height > 0.05:
-            powder = 0.0
-        var pose := Transform3D(Basis(Vector3.UP,-model.heading),Vector3(model.position.x,car_y,model.position.y))
-        winter_fx.stamp(floori((powder_clock+0.000001)*WinterFX.HZ),pose,powder,model.drift_angle)
-        winter_fx.powder_clock(powder_clock)
     offroad = false
     if sfx != null:
         var slide: float = 0.0
@@ -630,6 +622,12 @@ func _physics_process(delta: float) -> void:
     if park != null:
         car_y = park.air.height
         car_y_vel = 0.0
+    if winter_fx != null:
+        snow_phase += delta
+        powder_clock = powder_clock+delta if shared_park else time_elapsed
+        snow_pass.advance(_snow_pose(),info,delta,gas,braking,handbrake,park != null and park.air.airborne,
+            bool(collision["hit"]),powder_clock,replay_recorder)
+        powder = snow_pass.powder
     _update_chase_occlusion()
     if shared_park:
         _record_marks(delta,info,previous_position,bool(collision["hit"]))
@@ -659,6 +657,11 @@ func _physics_process(delta: float) -> void:
         replay_recorder.tick(self, gas, braking, handbrake, info, collision)
     if finished and not results_open:
         _show_results()
+
+func _snow_pose() -> Transform3D:
+    var floor_y: float = park.air.height if park != null else road_y
+    var orientation := Basis.from_euler(Vector3(body_pitch,-model.heading,body_roll))
+    return Transform3D(orientation,Vector3(model.position.x,floor_y,model.position.y))
 
 func _show_results() -> void:
     # Separate full-screen result presentation. Never stack the old pause
@@ -805,8 +808,11 @@ func _clear_tyre_marks() -> void:
 
 func _record_marks(dt: float, info: Dictionary,
         previous_position: Vector2, collided: bool) -> void:
+    # Live snow keeps its tyre relief in the road state. Ribbons still draw rubber in summer.
+    if snow_pass != null:
+        return
     # Check eligibility every physics tick, not just when emitting geometry.
-    if collided or offroad or model.speed_mps() < 0.25 or not (sfx.is_tyre_slipping() if snow_drive == null else (snow_drive.contact.y+snow_drive.contact.z > 0.20)):
+    if collided or offroad or model.speed_mps() < 0.25 or not sfx.is_tyre_slipping():
         _break_skid_stroke()
         return
     if park != null and (park.air.airborne or park.air.height > 0.04 or park.air.deck >= 0):
@@ -943,7 +949,9 @@ func telemetry_text() -> String:
 func _process(delta: float) -> void:
     if winter_fx != null:
         var phase: float = net.session.weather_seconds() if net != null else snow_phase
-        winter_fx.weather(car_root.position,phase,race_environment.snow_quality())
+        var tier := race_environment.snow_quality()
+        race_environment.winter.update_snow_view(car_root.position,tier)
+        winter_fx.weather(car_root.position,phase,tier)
     camera_shake_strength = move_toward(camera_shake_strength,0.0,delta*1.6)
     camera_shake_phase += delta*36.0
     _update_camera(delta)
@@ -1306,7 +1314,9 @@ func _reset_run() -> void:
         powder_clock = 0.0
         powder = 0.0
         snow_drive.wheel_spin = 0.0
-        snow_drive.set_contact(race_environment.winter.at(model.position,car_y,track.sample_info(model.position)))
+        race_environment.winter.snow_map.reset()
+        road_y = track.road_height_at(model.position)
+        snow_pass.place(_snow_pose(),track.sample_info(model.position))
         winter_fx.clear_spray()
     collision_cooldown = 0.0
     camera_shake_strength = 0.0

@@ -23,6 +23,7 @@ var impact_cursor := 0
 var reversed := false
 var _borrowed_environment := false
 var _saved_atmosphere: Dictionary = {}
+var _saved_snow: Dictionary = {}
 
 static func availability(data: Take) -> String:
     if not data or not data.error.is_empty():
@@ -45,6 +46,7 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
         track.winter_lanes = winter
         if winter:
             environment.winter = Lighting.WinterWorld.new()
+            environment.winter.legacy_snow = not data.dynamic_snow
         track.track_data_path = take.meta.track_path
         add_child(track)
         environment.bind(track)
@@ -52,6 +54,9 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
         environment = existing_lighting
         _borrowed_environment = true
         _saved_atmosphere = environment.atmosphere_state()
+        if data.dynamic_snow:
+            _saved_snow = environment.winter.snow_map.snapshot()
+            environment.winter.snow_map.reset()
     var variant: String = take.meta.car
     match take.meta.car_kind:
         "factory":
@@ -130,6 +135,10 @@ func car_pose() -> Transform3D:
 func release_environment() -> void:
     if _borrowed_environment:
         environment.restore_atmosphere_state(_saved_atmosphere)
+        if not _saved_snow.is_empty():
+            environment.winter.snow_map.restore(_saved_snow)
+            environment.winter.update_snow_view(car.position,environment.snow_quality())
+            _saved_snow.clear()
         _borrowed_environment = false
 
 func _exit_tree() -> void:

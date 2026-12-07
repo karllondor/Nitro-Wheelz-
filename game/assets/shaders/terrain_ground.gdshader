@@ -15,6 +15,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://assets/shaders/winter/cover.gdshaderinc"
+#include "res://assets/shaders/winter/snow_pages.gdshaderinc"
 
 global uniform bool nitro_surface_polish;
 
@@ -163,6 +164,12 @@ void fragment() {
 	if (winter_cover) {
 		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
 		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
-		ALBEDO = accumulated_snow(ALBEDO,pos,up,0.96);
+		vec3 ground = ALBEDO;
+		ALBEDO = accumulated_snow(ground,pos,up,0.96);
+		if (snow_has_tracks) {
+			vec3 deformation = snow_deformation(wpos);
+			ALBEDO = snow_tint(ALBEDO, ground, deformation);
+			NORMAL = snow_normal(wpos, NORMAL, mat3(VIEW_MATRIX), snow_relief(deformation));
+		}
 	}
 }

@@ -1,19 +1,28 @@
 extends RefCounted
 const Surface = preload("surface.gd")
+const SnowMap = preload("snow_map.gd")
+const SnowAtlas = preload("snow_atlas.gd")
+const LEGACY_ROAD = preload("res://assets/shaders/winter/pavement_legacy.gdshader")
 const ROAD = preload("res://assets/shaders/winter/pavement.gdshader")
 const DETAIL = preload("res://assets/surfaces/cloud_noise.png")
 const OBJECT = preload("res://assets/shaders/winter/scenery.gdshader")
 const COVER_SHADERS := ["terrain_ground","terrain_vegetation","forest_lab_tree","park_verge","city_facade"]
 const ROAD_NAMES := ["Single continuous driving surface","Site asphalt","Nitro Wheelz Park paving"]
 const PROTECTED := ["paint","kerb","edge left","edge right","paving edge","guide","logo","banner","sign","shadow","start line","chequer","clip","scoring","marker","advert","checkpoint","gate","lamp","decal","cone","stripe","finish line"]
+var snow_map := SnowMap.new()
+var atlas := SnowAtlas.new()
+var legacy_snow := false
 var bounds := PackedVector4Array()
 var ceilings := PackedFloat32Array()
 var _park := false
 var _cache := {}
+var _pavements: Array[ShaderMaterial] = []
 
 func bind(track: Node3D, states: Array[Dictionary]) -> void:
     _park = track is NitroParkTrack
     _cache.clear()
+    _pavements.clear()
+    atlas.clear_materials()
     bounds.clear()
     ceilings.clear()
     # Use the actual roof mesh (the camera may hide it from above).
@@ -50,21 +59,36 @@ func _material(node: Node, original: Material) -> Material:
     for word in PROTECTED:
         if label.contains(word):
             return original
-    var road := str(node.name) in ROAD_NAMES
-    var key := str(original.get_instance_id())+"/"+str(road)
+    var road := str(node.name) in ROAD_NAMES or node.has_meta("snow_pavement")
+    var verge := str(node.name) in ["Ground outside track", "Compacted shoulder"]
+    var deck := str(node.name) == "Modular ramp decks"
+    var receiver := road or (not legacy_snow and (verge or deck))
+    var key := "%s/%s/%s" % [original.get_instance_id(), receiver, verge]
     if _cache.has(key):
         return _cache[key]
     var coat := ShaderMaterial.new()
-    if road:
-        coat.shader = ROAD
-        coat.set_shader_parameter("pad",_park)
+    if receiver:
+        coat.shader = LEGACY_ROAD if legacy_snow else ROAD
+        if legacy_snow:
+            coat.set_shader_parameter("pad", _park)
+        else:
+            coat.set_shader_parameter("shoulder", 1.0 if verge else 0.0)
+            coat.set_shader_parameter("world_uv", str(node.name) == "Ground outside track")
+            atlas.bind_material(coat)
+            _pavements.append(coat)
         set_roofs(coat)
         var texture: Texture2D
         if original is BaseMaterial3D:
             texture = original.albedo_texture
+            if not legacy_snow:
+                coat.set_shader_parameter("substrate", original.albedo_color)
         elif original is ShaderMaterial:
-            texture = original.get_shader_parameter("pavement")
-        coat.set_shader_parameter("pavement",texture)
+            if original.shader.resource_path.ends_with("park_verge.gdshader"):
+                texture = original.get_shader_parameter("grass")
+                coat.set_shader_parameter("substrate", Color("#637351"))
+            else:
+                texture = original.get_shader_parameter("pavement")
+        coat.set_shader_parameter("pavement", texture)
     elif original is ShaderMaterial:
         if not original.shader or original.shader.resource_path.get_file().get_basename() not in COVER_SHADERS:
             return original
@@ -72,6 +96,8 @@ func _material(node: Node, original: Material) -> Material:
         # for time-of-day tint updates. Keep that binding across preset changes.
         coat = original if original.shader.resource_path.ends_with("park_verge.gdshader") else original.duplicate()
         coat.set_shader_parameter("winter_cover",true)
+        if not legacy_snow and original.shader.resource_path.ends_with("terrain_ground.gdshader"):
+            atlas.bind_material(coat)
     elif original is BaseMaterial3D:
         if original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or original.emission_enabled:
             return original
@@ -86,8 +112,13 @@ func _material(node: Node, original: Material) -> Material:
     _cache[key] = coat
     return coat
 
+func update_snow_view(world_pos: Vector3, quality: int) -> void:
+    if not legacy_snow:
+        snow_map.focus(world_pos)
+        atlas.update(snow_map, world_pos, quality)
+
 func set_roofs(mat: ShaderMaterial) -> void:
-    mat.set_shader_parameter("roof_count",bounds.size())
+    mat.set_shader_parameter("roof_count",mini(bounds.size(),8))
     if bounds.is_empty():
         return
     var rects := bounds.duplicate()
@@ -119,11 +150,20 @@ const GRADES := [
 
 func grade(env: Environment, sun: DirectionalLight3D, preset: int) -> void:
     var g: Array = GRADES[preset]
-    var sky := env.sky.sky_material as ShaderMaterial
-    sky.set_shader_parameter("zenith",Color(g[0]))
-    sky.set_shader_parameter("middle",Color(g[1]))
-    sky.set_shader_parameter("horizon",Color(g[2]))
+    var sky: Material = env.sky.sky_material if env.sky else null
+    if sky is ShaderMaterial:
+        sky.set_shader_parameter("zenith", Color(g[0]))
+        sky.set_shader_parameter("middle", Color(g[1]))
+        sky.set_shader_parameter("horizon", Color(g[2]))
+    elif sky is ProceduralSkyMaterial:
+        sky.sky_top_color = Color(g[0])
+        sky.sky_horizon_color = Color(g[2])
+        sky.ground_horizon_color = Color(g[2]).lerp(Color(g[1]), 0.30)
+        sky.ground_bottom_color = Color(g[3]).darkened(0.44)
     env.ambient_light_color = Color(g[3])
     env.ambient_light_energy = g[5]
     env.fog_light_color = Color(g[2]).lerp(Color(g[3]),0.45)
     sun.light_color = Color(g[4])
+    var snow_values := [1.13, 1.0, 1.06, 1.16]
+    for material in _pavements:
+        material.set_shader_parameter("snow_value", snow_values[preset])

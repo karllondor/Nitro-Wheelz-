@@ -37,6 +37,7 @@ func begin(race) -> void:
     if not atmosphere.is_empty():
         take.meta["atmosphere"] = atmosphere
     take.meta["conditions"] = race.Season.snapshot(race.season)
+    take.dynamic_snow = race.snow_drive != null
     next_frame = 1
     completed = false
     storage_notice = ""
@@ -50,6 +51,19 @@ func begin(race) -> void:
         rear_spin = last_rear
     cut_pending = false
     _frame(race, 0.0, 0.0, 0.0, 0.0, race.last_progress, 0.0)
+
+## Called for every actual applied segment, independent of pose sampling.
+func record_snow(seconds: float, wheel: int, stamp: PackedInt32Array, removed: float, speed: float) -> void:
+    if not take or not take.dynamic_snow or completed or seconds > Take.MAX_SECONDS:
+        return
+    var row := Take.Journal.encode(wheel,stamp,removed,speed)
+    if row.is_empty() or take.snow_events.size()/Take.Journal.TIMED_ROW >= Take.Journal.MAX_STAMPS:
+        take.error = "Snow contact timeline exceeds recording limits."
+        return
+    var offset := take.snow_events.size()
+    take.snow_events.resize(offset+4)
+    take.snow_events.encode_u32(offset,roundi(seconds*1000000.0))
+    take.snow_events.append_array(row)
 
 func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collision: Dictionary) -> void:
     if not take or completed or not take.error.is_empty():
