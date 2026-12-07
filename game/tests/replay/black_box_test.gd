@@ -43,7 +43,10 @@ func inspect_zip(expected: String) -> void:
         check(CANARY not in data and ".nwr" not in data and "layout_sha256" not in data,"No replay title, path or payload metadata in " + member)
     var context: Dictionary = JSON.parse_string(z.read_file("context.json").get_string_from_utf8())
     z.close()
-    check(context.get("state",{}) == {"scene":"studio","playback":expected},"Nested Studio overrides host context")
+    var state: Dictionary = context.get("state",{})
+    check(state.get("scene") == "studio" and state.get("playback") == expected,"Nested Studio overrides host context")
+    check(state.get("track") == "benchmark_oval" and state.get("profile_option") == studio.stage.environment._bound_option
+        and context.get("viewport_configured",{}).get("msaa") == root.msaa_3d,"Allowlisted track, active quality and actual viewport configuration")
     var replay: Dictionary = context.get("replay",{})
     var take = studio.current_take
     check(replay.get("format_version") == take.format_version and is_equal_approx(float(replay.get("playback_s",-1)),studio.seconds),"Recorded format and pre-modal timestamp")
@@ -141,10 +144,12 @@ func _run() -> void:
     await recovery("camera","RESET ACTIVE CAMERA")
     check(studio.stage.director.mode == Director.AUTO and root.get_camera_3d() == studio.stage.camera,"Active replay camera reset")
     var requested := Dev.render_quality()
+    var viewport_before := [root.scaling_3d_scale, root.msaa_3d]
     await recovery("profile","USE SAFE GRAPHICS PROFILE")
     check(studio.stage.environment._bound_option == Dev.RENDER_PROFILE_BASE + 1 and Dev.recovery_low,"LOW applied to replay lighting")
     await recovery("profile","RESTORE REQUESTED PROFILE")
     check(studio.stage.environment._bound_option == requested and Dev.render_quality() == requested,"Requested quality restored")
+    check(viewport_before == [root.scaling_3d_scale, root.msaa_3d],"Actual replay viewport settings restored")
     var prior_id: int = studio.get_instance_id()
     await recovery("reload","RELOAD CURRENT SCENE")
     await settle()

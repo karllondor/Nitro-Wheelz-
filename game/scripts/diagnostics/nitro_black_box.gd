@@ -226,6 +226,8 @@ func recover(action: String) -> Error:
             safe_profile = not safe_profile
             DEV.recovery_low = safe_profile
             if is_instance_valid(_replay):
+                if not safe_profile:
+                    _safe_viewport(false)
                 _replay.refresh_quality()
             elif scene != null and id == "race":
                 scene.race_environment.bind(scene.track)

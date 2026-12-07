@@ -43,6 +43,7 @@ func _ready() -> void:
     if report == null:
         report = UI.button("REPORT BUG", box.report_bug, layout)
     report.name = "REPORT BUG"
+    report.accessibility_name = report.text
     report.tooltip_text = "During playback, hold the lower-left corner or press F8 / LB"
     report.accessibility_description = report.tooltip_text
     anchor.add_child(report)
@@ -143,7 +144,14 @@ func context() -> Dictionary:
     var mode: int = stage.director.mode
     var active_cam: int = stage.director.active
     var manual: bool = studio.state in [studio.EDITING, studio.PHOTO]
-    return {"state":{"scene":"studio","playback":PLAYBACK[studio.state]},
+    var vp := get_viewport()
+    var env = stage.environment
+    return {"state":{"scene":"studio","playback":PLAYBACK[studio.state],
+        "track":box._stock_paths.get(stage.track.track_data_path, "custom"),
+        "profile_option":env._bound_option, "resolved_profile":env._cfg.get("resolved_id"),
+        "atlas_requested_px":env._cfg.get("atlas_requested_px"),"atlas_submitted_px":env._cfg.get("atlas_submitted_px"),
+        "shadow_enabled":env._sun.shadow_enabled if is_instance_valid(env._sun) else null},
+        "viewport_configured":{"scale_3d":vp.scaling_3d_scale,"msaa":vp.msaa_3d},
         "replay":{"format_version":take.format_version, "playback_s":studio.seconds,"speed":studio.rate,
         "camera_mode":"Manual" if manual else Director.NAMES[mode],
         "active_camera":"Manual" if manual else Director.NAMES[active_cam],
