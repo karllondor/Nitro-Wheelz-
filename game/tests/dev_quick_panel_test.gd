@@ -96,8 +96,14 @@ func _audio(race) -> void:
     var playback: WeakRef = weakref(sfx.synth_playback)
     var peak := 0.0
     for id: String in ["ASTRA","OPUS","STOCK"]:
+        if id == "STOCK":
+            # The control witness saw an impact while the previous voice was
+            # audible. Returning to STOCK must not replay the stale thump.
+            sfx.wall_event(14.0)
         a.select(id)
         var block := a.render(C.RAMP * 2)
+        if id == "STOCK":
+            check(a._voice._imp_t >= 1.0 and sfx.synth._imp_t < 0.1, "No stale impact on live return")
         check(block[C.RAMP-1].length() < 0.00001 and block[C.RAMP].length() < 0.005, "Mute seam " + id)
         check(a.active_variant() == id and _witness(race) == baseline, "Preserve live race and raw throttle " + id)
         check(a._voice.gear == sfx.synth.gear and a._voice.rpm == sfx.synth.rpm and a._voice.load == sfx.synth.load, "Live voice operating point " + id)
@@ -162,6 +168,11 @@ func _audio(race) -> void:
 
 func _run() -> void:
     out = OS.get_environment("OUT_DIR")
+    # Isolate engine audio from the unrelated always-playing Ogg autoload.
+    var music = root.get_node("Music").player
+    if music != null:
+        music.stop()
+        music.stream = null
     Style.profile_override = "mobile"
     if not out.is_empty():
         preload("res://scripts/dev_settings.gd").set_value("developer", "shadow_quality", 6)
@@ -279,7 +290,9 @@ func _run() -> void:
     check(p.sheet == null, "Results host cannot intercept the Replay Studio corner")
     var ref: WeakRef = weakref(race.sfx.comparison)
     unload_current_scene()
-    for i in 5:
+    # Let the asynchronous mixer release its playback before sampling teardown.
+    var drain_until := Time.get_ticks_msec() + 350
+    while Time.get_ticks_msec() < drain_until:
         await process_frame
     check(ref.get_ref() == null, "Race teardown releases comparison and capture")
     if failures == 0:

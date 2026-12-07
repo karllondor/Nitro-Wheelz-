@@ -86,7 +86,12 @@ func listen(mode: Source) -> void:
     _request()
 
 func _prepare() -> void:
-    _next_voice = stock if source == Source.LIVE and selected == "STOCK" else _new_voice(selected)
+    # An inactive renderer can still contain an old wall impact or exhaust tail.
+    # Only reuse a live voice that is currently advancing on the sample clock.
+    if source == Source.LIVE and _source == Source.LIVE and selected == _playing:
+        _next_voice = _voice
+    else:
+        _next_voice = _new_voice(selected)
 
 func _request() -> void:
     _prepare()
@@ -133,7 +138,7 @@ func reset() -> void:
     record(false)
     trace.clear()
     source = Source.LIVE
-    _prepare()
+    _next_voice = stock if selected == "STOCK" else _new_voice(selected)
     _commit_source()
     _gain = 0.0
     changed.emit()
