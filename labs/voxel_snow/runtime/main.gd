@@ -96,6 +96,7 @@ func _new_run(spacing: float, method: String, with_collision: bool, measure: boo
     reported_drive = false
     reset_car()
     if measure:
+        print("SNOW_BENCH_START ", JSON.stringify({"cell":spacing, "method":method}))
         args = {"menu_trial":true, "out":"user://snow-benchmark-%d.json" % int(Time.get_unix_time_from_system())}
         trial = TRIAL.new()
         add_child(trial)

@@ -50,6 +50,8 @@ func _process(_delta: float) -> void:
     if capture_dir != "":
         _capture_frame()
         return
+    if OS.has_feature("android") and lab.args.has("menu_trial") and frame % 120 == 0:
+        print("SNOW_BENCH_FRAME ", frame)
     if frame == WARMUP:
         elapsed_start = now
         lab.snow.record = soak <= 0

@@ -41,6 +41,8 @@ func setup() -> void:
     var setup_button := Button.new()
     setup_button.text = "Ustawienia LAB"
     row.add_child(setup_button)
+    if OS.has_feature("android"):
+        _report_touch_target("SNOW_SETTINGS_UV", setup_button)
     setup_button.pressed.connect(func(): settings.visible = not settings.visible)
     stack.add_child(settings)
     settings.hide()
@@ -64,6 +66,8 @@ func setup() -> void:
         run.text = "Pomiar · nowy śnieg" if measure else "Jazda · nowy śnieg"
         settings.add_child(run)
         run.pressed.connect(start_selected.bind(measure))
+        if measure and OS.has_feature("android"):
+            settings.visibility_changed.connect(_report_touch_target.bind("SNOW_TRIAL_UV", run))
     stack.add_child(result)
     result.add_theme_font_size_override("font_size", 14)
     result.hide()
@@ -120,11 +124,17 @@ func _touch(caption: String, action: String, fraction: float) -> void:
     touch.shape_centered = false
     base.add_child(touch)
     if action == "throttle" and OS.has_feature("android"):
-        _report_gas_position(touch)
+        _report_touch_target("SNOW_GAS_UV", touch)
 
-func _report_gas_position(touch: TouchScreenButton) -> void:
+func _report_touch_target(marker: String, item: CanvasItem) -> void:
+    if not item.is_visible_in_tree():
+        return
     await get_tree().process_frame
     await get_tree().process_frame
     var rect := get_viewport().get_visible_rect()
-    var unit := (touch.get_global_transform_with_canvas().origin - rect.position) / rect.size
-    print("SNOW_GAS_UV ", JSON.stringify([unit.x, unit.y]))
+    var local := Vector2.ZERO
+    if item is Control:
+        local = (item as Control).size * 0.5
+    var point := item.get_global_transform_with_canvas() * local
+    var unit := (point - rect.position) / rect.size
+    print(marker, " ", JSON.stringify([unit.x, unit.y]))

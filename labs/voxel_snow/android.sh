@@ -43,12 +43,28 @@ await_event() {
     local marker=$1 deadline=$((SECONDS + $2))
     until adb logcat -d -v raw -s godot > "$root/logcat.txt" && grep -q "^$marker " "$root/logcat.txt"; do
         if (( SECONDS >= deadline )); then
-            adb logcat -d -s godot AndroidRuntime DEBUG | tail -100
+            adb logcat -d -s godot AndroidRuntime DEBUG | tail -120
+            adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+            adb exec-out screencap -p > "$evidence/timeout-screen.png" || true
             return 1
         fi
         sleep 2
     done
     sed -n "s/^$marker //p" "$root/logcat.txt" | tail -1 | tr -d '\r' > "$evidence/$marker.json"
+    echo "$marker $(cat "$evidence/$marker.json")"
+}
+
+touch_target() {
+    local marker=$1 hold=$2 x y
+    await_event "$marker" 120
+    read -r x y < <(python3 - "$evidence/$marker.json" "$width" "$height" <<'PYCOORD'
+import json, sys
+u, v = json.load(open(sys.argv[1]))
+assert 0 < u < 1 and 0 < v < 1, (u, v)
+print(round(u * int(sys.argv[2])), round(v * int(sys.argv[3])))
+PYCOORD
+    )
+    adb shell input touchscreen swipe "$x" "$y" "$x" "$y" "$hold"
 }
 
 run() {
@@ -59,23 +75,23 @@ run() {
     local width=480 height=854
     adb shell wm size "${width}x${height}"
     adb shell wm density 240
+    adb shell svc power stayon true
+    adb shell settings put system screen_off_timeout 1800000
+    adb shell settings put secure immersive_mode_confirmations confirmed
     adb install --abi arm64-v8a "$apk" | tee "$evidence/install.txt"
     adb logcat -c
     adb shell monkey -p "$pkg" 1 >/dev/null
     await_event SNOW_READY 180
-    await_event SNOW_GAS_UV 90
-    read -r x y < <(python3 - "$evidence/SNOW_GAS_UV.json" "$width" "$height" <<'PYCOORD'
-import json, sys
-u, v = json.load(open(sys.argv[1]))
-assert 0 < u < 1 and 0 < v < 1, (u, v)
-print(round(u * int(sys.argv[2])), round(v * int(sys.argv[3])))
-PYCOORD
-    )
-    adb shell input touchscreen swipe "$x" "$y" "$x" "$y" 4200
+    touch_target SNOW_GAS_UV 4200
     await_event SNOW_DRIVE 120
-    adb shell input keyevent KEYCODE_B
-    await_event SNOW_ANDROID_RESULT 600
+    touch_target SNOW_SETTINGS_UV 300
+    touch_target SNOW_TRIAL_UV 300
+    await_event SNOW_BENCH_START 120
+    await_event SNOW_ANDROID_RESULT 1200
     adb shell dumpsys meminfo "$pkg" > "$evidence/meminfo.txt"
+    grep -E "TOTAL PSS:|TOTAL RSS:" "$evidence/meminfo.txt" || true
+    stat -c 'APK_BYTES %s' "$apk"
+    cat "$evidence/apk.sha256"
     python3 - "$evidence" <<'PY'
 import json, sys
 from pathlib import Path
