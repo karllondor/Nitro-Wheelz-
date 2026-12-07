@@ -97,6 +97,11 @@ func _add(line: String) -> void:
 ## Name of the top-most visible control that stops a touch at p, or SCENE
 ## (tree order = draw order inside a canvas layer; higher layers win).
 func who_takes(p: Vector2) -> String:
+    if source and source.has_method("diag_developer_corner"):
+        var zones: Dictionary = source.diag_developer_corner()
+        for key in ["PAUSE", "CAMERA", "DEV HOLD"]:
+            if zones.has(key) and Rect2(zones[key]).has_point(p):
+                return key
     var best: Array = [null,-1000]
     _who(get_tree().root,0,p,best)
     var c: Control = best[0]
@@ -138,6 +143,16 @@ func _draw_view() -> void:
     var s: Vector2 = _view.size
     var u: float = clampf(minf(s.x,s.y)/700.0,0.8,1.8)
     var font: Font = ThemeDB.fallback_font
+    if source and source.has_method("diag_developer_corner"):
+        var zones: Dictionary = source.diag_developer_corner()
+        for label: String in zones:
+            var area: Rect2 = zones[label]
+            if not area.has_area():
+                continue
+            var tint := Color.AQUAMARINE if label == "DEV HOLD" else Color.ORANGE
+            _view.draw_rect(area, Color(tint, 0.16 if label == "DEV HOLD" else 0.65))
+            _view.draw_rect(area, tint, false, 2*u)
+            _view.draw_string(font, area.position+Vector2(4,18)*u, label, HORIZONTAL_ALIGNMENT_LEFT, area.size.x, int(15*u))
     for r in _hitboxes:
         _view.draw_rect(r,Color(1.0,0.2,0.25,0.55),false,1.5)
     if source != null and source.get("map_rect") is Rect2:

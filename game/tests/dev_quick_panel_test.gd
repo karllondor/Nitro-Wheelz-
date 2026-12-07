@@ -166,6 +166,28 @@ func _audio(race) -> void:
     check(player.get_ref() == sfx.synth_player and playback.get_ref() == sfx.synth_playback and sfx.get_child_count() == 1, "Original single player and playback")
     check(a._voice.start_phase == a._voice.PH_RUN, "Live change never cranks")
 
+func _hold_while_driving(race) -> void:
+    var p = race.quick_panel
+    var geo: Dictionary = race.touch._layout()
+    var gas: Vector2 = Rect2(geo.gas).get_center()
+    var stick: Vector2 = geo.joystick_center
+    var corner: Vector2 = p.corner.position + Vector2(2, 2)
+    _touch(4, gas, true)
+    _touch(5, stick, true)
+    _drag(5, stick + Vector2(geo.joystick_radius * 0.6, 0))
+    var steer: float = race.touch.steer
+    var start := Time.get_ticks_msec()
+    _touch(2, corner, true)
+    _touch(3, corner, false)
+    while p.sheet == null and Time.get_ticks_msec() - start < 20000:
+        await process_frame
+    check(p.sheet != null and Time.get_ticks_msec()-start >= 790, "Third finger holds new left edge for 800 ms")
+    _touch(2, corner, false)
+    check(race.touch.throttle > 0 and steer > 0 and race.touch.steer == steer, "Gas and joystick keep independent contacts")
+    _touch(5, stick, false)
+    _touch(4, gas, false)
+    check(race.touch.contacts.is_empty(), "Release clears all three contacts")
+
 func _run() -> void:
     out = OS.get_environment("OUT_DIR")
     # Isolate engine audio from the unrelated always-playing Ogg autoload.
@@ -174,6 +196,8 @@ func _run() -> void:
         music.stop()
         music.stream = null
     Style.profile_override = "mobile"
+    preload("res://scripts/ui/touch_diagnostics.gd").set_enabled(true)
+    NWTokens.simulated_insets = Vector4(8, 32, 12, 24)
     if not out.is_empty():
         preload("res://scripts/dev_settings.gd").set_value("developer", "shadow_quality", 6)
     ProjectSettings.set_setting("nitro/selected_track", "res://tracks/benchmark_oval.json")
@@ -204,8 +228,30 @@ func _run() -> void:
     if p == null:
         quit(1)
         return
-    var corner: Vector2 = p.corner.position + p.corner.size * Vector2(0.90,0.10)
-    var gas: Vector2 = Rect2(race.touch._layout().gas).get_center()
+    var corner: Vector2 = p.corner.position + Vector2(2, 2)
+    var safe := Style.safe_play_rect(root)
+    check(p.corner.size.is_equal_approx(safe.size * Vector2(0.27, 0.14)) and is_equal_approx(p.corner.end.x, safe.end.x) and is_equal_approx(p.corner.position.y, safe.position.y), "Safe-area corner extent and edge anchoring")
+    var diag = race.get_node("Touch diagnostics")
+    check(diag.who_takes(p.corner.position + Vector2(2,2)) == "DEV HOLD", "Diagnostic ownership at expanded edge")
+    var geo: Dictionary = race.touch._layout()
+    for action: String in ["camera", "pause"]:
+        var area: Rect2 = geo[action]
+        var overlap: Rect2 = area.intersection(p.corner)
+        var pos := overlap.get_center() if overlap.has_area() else area.get_center()
+        if overlap.has_area():
+            check(diag.who_takes(pos) == action.to_upper(), "Diagnostic priority " + action)
+        var camera_before: int = race.camera_mode
+        _touch(7, pos, true)
+        _touch(7, pos, false)
+        check(not p.is_processing() and p.sheet == null, "Visible action owns press")
+        if action == "camera":
+            check(race.camera_mode != camera_before, "Camera receives the routed touch")
+        else:
+            check(race.paused, "Pause receives the routed touch")
+            await process_frame
+            race._toggle_pause()
+            await process_frame
+    await _shot("touch-diagnostics-owner-review")
     _touch(2, corner, true)
     _touch(2, corner, false)
     check(p.sheet == null and not p.is_processing(), "Short tap")
@@ -216,16 +262,7 @@ func _run() -> void:
     _touch(2, corner, true)
     _touch(2, corner, false, true)
     check(not p.is_processing(), "System cancel")
-    _touch(4, gas, true)
-    _touch(2, corner, true)
-    _touch(3, corner, false)
-    var start := Time.get_ticks_msec()
-    while p.sheet == null and Time.get_ticks_msec() - start < 20000:
-        await process_frame
-    check(p.sheet != null and Time.get_ticks_msec()-start >= 790, "Actual 0.8 s timer and independent touch ID")
-    _touch(2, corner, false)
-    check(race.touch.throttle > 0.0, "Gas finger survives panel opening")
-    _touch(4, gas, false)
+    await _hold_while_driving(race)
     if p.sheet == null:
         quit(1)
         return
@@ -257,6 +294,11 @@ func _run() -> void:
     check(not box.reports.latest.is_empty(), "Immutable incident created")
     _press(p, "FULL DEVELOPER MODE")
     check(p.sheet.find_child("Developer categories",true,false) != null and current_scene == race, "Full Developer workspace in race")
+    var developer = p.sheet.find_child("Developer categories", true, false).get_parent().get_parent()
+    developer._set_touch_overlay(false)
+    check(not race.has_node("Touch diagnostics"), "In-run diagnostic switch off")
+    developer._set_touch_overlay(true)
+    check(race.has_node("Touch diagnostics"), "In-run diagnostic switch on")
     p.cancel()
     _press(p, "LIVE MONITOR")
     check(box.panel.page == "LIVE MONITOR", "Existing monitor")
@@ -295,6 +337,19 @@ func _run() -> void:
     while Time.get_ticks_msec() < drain_until:
         await process_frame
     check(ref.get_ref() == null, "Race teardown releases comparison and capture")
+    ProjectSettings.set_setting("nitro/selected_track", "res://tracks/nitro_wheelz_park.json")
+    ProjectSettings.set_setting("nitro/park_mode", "free")
+    change_scene_to_packed(Race)
+    await scene_changed
+    var park_race = current_scene
+    check(park_race.park != null and not park_race.park.freezes(), "Drift Park Free Drive")
+    await _hold_while_driving(park_race)
+    if park_race.quick_panel.sheet:
+        _press(park_race.quick_panel, "ASTRA")
+        park_race.sfx.comparison.render(2*C.RAMP)
+        check(park_race.sfx.comparison.active_variant() == "ASTRA", "Park live selection")
+    unload_current_scene()
+    await create_timer(0.4).timeout
     if failures == 0:
         print("PASS: quick panel touch, routing, graphics, Black Box, recorded and startup DSP, switching, pause, memory and gameplay")
     quit(1 if failures else 0)

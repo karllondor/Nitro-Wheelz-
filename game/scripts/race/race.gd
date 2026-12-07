@@ -130,7 +130,6 @@ var skid_last_sample: Vector2 = Vector2.INF
 
 func _ready() -> void:
     (load("res://scripts/ui/hud_style.gd")).ensure_settings()
-    TOUCH_DIAG.attach(self)
     var wanted_track: String = str(ProjectSettings.get_setting("nitro/selected_track",TRACK.TRACK_DATA))
     var use_network := NET_RACE.should_attach()
     # LAN retains its existing race scoring on a circuit with a solo event.
@@ -212,6 +211,7 @@ func _ready() -> void:
     quick_panel = load("res://scripts/ui/dev_quick_panel.gd").new()
     add_child(quick_panel)
     touch.panel_hit = quick_panel.blocks_drive_press
+    TOUCH_DIAG.attach(self)
     sfx.activate()
     if net == null and park == null:
         replay_recorder = ReplayRecorder.new()
@@ -864,6 +864,17 @@ func _update_visuals() -> void:
         telemetry_label.text = telemetry_text()
     if touch != null:
         touch.overlay_visible = false
+
+func set_touch_diagnostics(enabled: bool) -> void:
+    var overlay := get_node_or_null("Touch diagnostics")
+    if overlay == null and enabled:
+        TOUCH_DIAG.attach(self)
+    elif overlay != null and not enabled:
+        remove_child(overlay)
+        overlay.queue_free()
+
+func diag_developer_corner() -> Dictionary:
+    return quick_panel.diagnostic_zones() if quick_panel else {}
 
 ## Lines for DEVELOPER > TOUCH DIAGNOSTICS: the visual angle of every
 ## wheel relative to the body (a rear wheel must always read 0.0), the

@@ -231,6 +231,9 @@ func hot_zone() -> Rect2:
     return Rect2(safe.position+Vector2(24.0,12.0)*unit,Vector2.ONE*56.0*unit)
 
 func _tap(at: Vector2) -> void:
+    # Replay Studio 2.1 supplies the CAR SWAP action for this reserved surface.
+    if state in [PLAYING, PAUSED] and not bar.camera_list.visible and Style.corner_zone(get_viewport(), true).has_point(at):
+        return
     match state:
         PLAYING:
             if hot_zone().has_point(at):

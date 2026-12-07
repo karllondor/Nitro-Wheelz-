@@ -22,7 +22,8 @@ var body: VBoxContainer
 var status: Label
 var page := "AUDIO"
 var layout: Dictionary
-var corner: Rect2
+var corner: Rect2:
+    get: return Style.corner_zone(get_viewport(), true)
 var _finger := NONE
 var _origin := Vector2.ZERO
 var _deadline := 0
@@ -46,9 +47,6 @@ func _ready() -> void:
 
 func _resize() -> void:
     layout = Tokens.layout(get_viewport())
-    var safe := Style.safe_play_rect(get_viewport())
-    var side := maxf(float(layout.target), 0.14 * minf(safe.size.x, safe.size.y))
-    corner = Rect2(Vector2(safe.end.x - side, safe.position.y), Vector2.ONE * side)
     if sheet != null:
         _build()
 
@@ -91,13 +89,25 @@ func _press(index: int, pos: Vector2, down: bool, canceled: bool) -> void:
         _cancel_hold()
         get_viewport().set_input_as_handled()
     elif down and not canceled and sheet == null and _finger == NONE and corner.has_point(pos):
-        # Visible camera / pause controls retain their taps on wide mobile HUDs.
-        var targets := Style.live_metrics(get_viewport())
-        if Rect2(targets.camera).has_point(pos) or Rect2(targets.pause).has_point(pos):
+        if priority_action(pos) != "":
             return
         _origin = pos
         _begin_hold(index)
         get_viewport().set_input_as_handled()
+
+func priority_action(pos: Vector2) -> String:
+    var targets := Style.live_metrics(get_viewport())
+    for action: String in ["camera", "pause"]:
+        if Rect2(targets[action]).has_point(pos):
+            return action.to_upper()
+    return ""
+
+func diagnostic_zones() -> Dictionary:
+    if sheet != null or not _available():
+        return {}
+    var targets := Style.live_metrics(get_viewport())
+    return {"DEV HOLD": corner, "CAMERA": corner.intersection(targets.camera),
+            "PAUSE": corner.intersection(targets.pause)}
 
 func _begin_hold(index: int) -> void:
     _finger = index
@@ -105,7 +115,7 @@ func _begin_hold(index: int) -> void:
     set_process(true)
 
 func _drag(index: int, pos: Vector2) -> void:
-    if index == _finger and (not corner.has_point(pos) or pos.distance_to(_origin) > 16.0 * float(layout.u)):
+    if index == _finger and (not corner.has_point(pos) or priority_action(pos) != "" or pos.distance_to(_origin) > 16.0 * float(layout.u)):
         _cancel_hold()
 
 func _process(_delta: float) -> void:
@@ -185,6 +195,7 @@ func _build() -> void:
     back.size_flags_horizontal = Control.SIZE_SHRINK_END
     if full:
         var developer: Control = load("res://scripts/ui/v2/nw_developer_panel.gd").new()
+        developer.touch_diagnostics_changed.connect(race.set_touch_diagnostics)
         developer.theme = sheet.theme
         stack.add_child(developer)
         if page == "ELEVATION":
