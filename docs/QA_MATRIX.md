@@ -1,3 +1,16 @@
+## Unreleased LAB · Nitro Black Box 1.0 (#130)
+
+Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)
+
+| Black Box gate | Observed result |
+| --- | --- |
+| Persistent recording, report ZIPs, privacy, Recovery and save preservation | PASS in Godot 4.7.2 using synthetic player data. Includes OS process kill, corrupt/truncated storage, short write and release-channel negative controls. |
+| Full project regression | PASS on the clean Linux rerun, 112 entries plus two-peer LAN probes. One earlier audio refill failure and its three isolated passes are recorded in the handoff. |
+| Native Android document export | PASS in API 35 DocumentsUI. Public Downloads bytes matched the verified private report. |
+| Headless paired hour | PASS for scene changes, retention (3,441,397 bytes), and the teardown guards. FAIL for the p95 budget (+6.42%), with median FPS essentially unchanged. |
+| Rendered desktop performance | FAIL for the suggested 2% median FPS and 5% p95 limits on Mesa llvmpipe. The paired 10-minute MEDIUM sessions measured 7.17% FPS loss and 18.13% longer p95. Teardown guards passed for this pair. |
+| Physical Android and owner-reported graphics symptoms | NOT RUN. The handoff contains the installable LAB identity and a four-step phone check. |
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

@@ -23,7 +23,7 @@ Recovery first saves another incident. Camera reset goes through the scene's cam
 
 | Entry | Contents |
 | --- | --- |
-| `manifest.json` | Schema `black-box/1`, incident and session IDs, UTC timestamp, build identity, termination at capture, partial-history flag, capture status, missing build fields and per-member size/checksum |
+| `manifest.json` | Schema `black-box/1`, incident and session IDs, UTC timestamp, build identity, termination at capture, partial-history flag, capture status, unavailable build fields and counters from the latest sample, and per-member size/checksum |
 | `events.jsonl` | One record per event. `seq`, `mono_ms`, UTC, session, severity, category, fixed message and typed fields. Engine records carry the safe site classification, line and occurrence count. Script and shader diagnostics use the types exposed by Godot Logger. |
 | `metrics.jsonl` | One sample per interval, with the same sequence and clocks, measured values and game context. A metric can be null. |
 | `context.json` | Context at marking, or the last readable context of a previous session |
@@ -54,7 +54,7 @@ Run from the repository root after importing the pinned project. Point XDG data/
 godot --headless --editor --path game --import
 python3 tools/test_black_box.py
 python3 tools/black_box_endurance.py --mode both --seconds 3600 --cycles 30 --out /tmp/nitro-bb-endurance
-python3 tools/black_box_endurance.py --display --max-fps 0 --mode both --seconds 120 --cycles 18 --out /tmp/nitro-bb-render
+python3 tools/black_box_endurance.py --display --quality MEDIUM --max-fps 0 --mode both --seconds 120 --cycles 18 --out /tmp/nitro-bb-render
 bash tools/run_godot_checks.sh
 ```
 
@@ -65,10 +65,19 @@ The LAB builder reads the committed Git tree and uses the installed pinned Andro
 ```sh
 python3 tools/build_black_box_lab.py --out /tmp/nitro-bb-apk
 python3 tools/build_black_box_lab.py --picker --out /tmp/nitro-bb-picker
+python3 tools/android_black_box_picker.py --serial DEVICE --apk /tmp/nitro-bb-picker/*.apk --out /tmp/nitro-bb-picker-proof
 python3 tools/android_black_box_endurance.py --serial DEVICE --out /tmp/nitro-bb-device
 ```
 
+The Android picker verifier is intended for a disposable English-language emulator with Downloads selected. It confirms the synthetic filename, activates the native Save button, then independently reads Downloads and verifies the ZIP against the private copy. The release-policy test uses the pinned Linux release executable with `python3 tools/test_black_box_channels.py --template /path/to/linux_release.x86_64`.
+
 The Android endurance runner installs each test APK, backgrounds/resumes the target and retrieves its private structured result. Source, seed, renderer and device should match for a performance comparison. Native sharing, graphics endurance and handset acceptance should be recorded separately from headless functionality.
+
+The Android Debug workflow also accepts the opt-in `black_box_hour` input on manual dispatch. The dry run prebuilds the isolated fixtures, exercises native Downloads, then runs a 60-minute recording and 120-second OFF/ON trials on the same API 35 emulator. It archives synthetic measurement JSON. Each runtime is checked against its actual wall clock, camera count, scene counts and lifecycle. The GitHub job preserves its measured result if the suggested performance gate fails.
+
+```sh
+gh workflow run android-debug.yml --ref agent/astra/issue-130-black-box -f channel=qa -f black_box_hour=true
+```
 
 ## Phone acceptance
 

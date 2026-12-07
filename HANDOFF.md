@@ -1,3 +1,7 @@
+# Unreleased LAB · Issue #130 · Nitro Black Box 1.0
+
+The isolated QA69-based candidate adds a reusable Godot recorder, manual ZIP export and previous-session recovery. The owner can install the side-by-side LAB and try **Pause → REPORT BUG → EXPORT ZIP → Downloads**. The coordinator owns integration. The original Oval, Shin-Kawa and Builder graphics reports remain open for independent investigation. [Draft PR #131](https://github.com/karllondor/Nitro-Wheelz-/pull/131) · [Test evidence and phone checklist](docs/dev/handoffs/issue-130-2026-12-07-codex.md)
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

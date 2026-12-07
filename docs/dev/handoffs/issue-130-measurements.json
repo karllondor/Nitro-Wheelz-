@@ -1,0 +1,484 @@
+{
+  "seed": 130,
+  "source": "Godot 4.7.2. Linux Debian 13. Desktop software rendering used Mesa llvmpipe. Each pair uses one setting, scene sequence, and seed.",
+  "on_off_thresholds": {
+    "median_fps_loss_pct": 2,
+    "p95_frame_time_increase_pct": 5,
+    "excess_nodes": 0,
+    "excess_resources": 2,
+    "excess_heap_bytes": 1048576
+  },
+  "paired": [
+    {
+      "run": "paired-headless",
+      "on": {
+        "elapsed_s": 121.58,
+        "frames": 5530,
+        "median_fps": 59.9988006831529,
+        "p95_frame_ms": 17.5090007781982,
+        "counts": {
+          "builders": 18,
+          "camera_changes": 72,
+          "garages": 18,
+          "races": 18
+        },
+        "history_bytes": 188549,
+        "history_seconds": 121.582,
+        "garage_samples": 18
+      },
+      "off": {
+        "elapsed_s": 121.396,
+        "frames": 5256,
+        "median_fps": 60.0096031297733,
+        "p95_frame_ms": 18.3320007324219,
+        "counts": {
+          "builders": 18,
+          "camera_changes": 72,
+          "garages": 18,
+          "races": 18
+        },
+        "history_bytes": 0,
+        "garage_samples": 18
+      },
+      "median_fps_loss_pct": 0.018,
+      "p95_frame_time_change_pct": -4.489,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 314828
+      },
+      "thresholds_met": true
+    },
+    {
+      "run": "paired-render-1",
+      "on": {
+        "elapsed_s": 121.977,
+        "frames": 423,
+        "median_fps": 4.07469722822228,
+        "p95_frame_ms": 867.361022949219,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 153345,
+        "history_seconds": 122.066,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 122.399,
+        "frames": 345,
+        "median_fps": 4.2477093279855,
+        "p95_frame_ms": 975.799011230469,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": 4.073,
+      "p95_frame_time_change_pct": -11.113,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 200830
+      },
+      "thresholds_met": false
+    },
+    {
+      "run": "paired-render-2",
+      "on": {
+        "elapsed_s": 121.919,
+        "frames": 446,
+        "median_fps": 4.1771444243733,
+        "p95_frame_ms": 819.013977050781,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 155081,
+        "history_seconds": 121.996,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 122.06,
+        "frames": 435,
+        "median_fps": 4.08381618963673,
+        "p95_frame_ms": 826.976013183594,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": -2.285,
+      "p95_frame_time_change_pct": -0.963,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 205604
+      },
+      "thresholds_met": true
+    },
+    {
+      "run": "paired-render-3",
+      "on": {
+        "elapsed_s": 122.805,
+        "frames": 254,
+        "median_fps": 2.65156345788215,
+        "p95_frame_ms": 1296.96997070312,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 143338,
+        "history_seconds": 122.928,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 122.585,
+        "frames": 398,
+        "median_fps": 3.87499269772952,
+        "p95_frame_ms": 878.960021972656,
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": 31.572,
+      "p95_frame_time_change_pct": 47.557,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 191272
+      },
+      "thresholds_met": false
+    },
+    {
+      "run": "fixed-render/rep1",
+      "on": {
+        "elapsed_s": 121.991,
+        "frames": 914,
+        "median_fps": 9.89883360637092,
+        "p95_frame_ms": 196.147994995117,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 154289,
+        "history_seconds": 122.081,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 121.926,
+        "frames": 599,
+        "median_fps": 8.00384168768506,
+        "p95_frame_ms": 737.788024902344,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": -23.676,
+      "p95_frame_time_change_pct": -73.414,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": -10506331
+      },
+      "thresholds_met": true
+    },
+    {
+      "run": "fixed-render/rep2",
+      "on": {
+        "elapsed_s": 125.353,
+        "frames": 790,
+        "median_fps": 9.67810652547839,
+        "p95_frame_ms": 376.334991455078,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 150888,
+        "history_seconds": 125.49,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 122.331,
+        "frames": 553,
+        "median_fps": 8.85872958145355,
+        "p95_frame_ms": 932.023010253906,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": -9.249,
+      "p95_frame_time_change_pct": -59.622,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": -9575043
+      },
+      "thresholds_met": true
+    },
+    {
+      "run": "fixed-render/rep3",
+      "on": {
+        "elapsed_s": 122.116,
+        "frames": 706,
+        "median_fps": 9.12800185468251,
+        "p95_frame_ms": 476.675994873047,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 150451,
+        "history_seconds": 122.205,
+        "garage_samples": 12
+      },
+      "off": {
+        "elapsed_s": 122.209,
+        "frames": 860,
+        "median_fps": 9.8424230118301,
+        "p95_frame_ms": 276.996002197266,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "history_bytes": 0,
+        "garage_samples": 12
+      },
+      "median_fps_loss_pct": 7.259,
+      "p95_frame_time_change_pct": 72.088,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 1111270
+      },
+      "thresholds_met": false
+    },
+    {
+      "run": "render600",
+      "on": {
+        "elapsed_s": 601.969,
+        "frames": 5429,
+        "median_fps": 10.7749333513091,
+        "p95_frame_ms": 135.794998168945,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "history_bytes": 641536,
+        "history_seconds": 602.036,
+        "garage_samples": 30
+      },
+      "off": {
+        "elapsed_s": 602.038,
+        "frames": 6074,
+        "median_fps": 11.6075261884891,
+        "p95_frame_ms": 114.953002929688,
+        "requested_quality": "MEDIUM",
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "history_bytes": 0,
+        "garage_samples": 30
+      },
+      "median_fps_loss_pct": 7.173,
+      "p95_frame_time_change_pct": 18.131,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 293162
+      },
+      "thresholds_met": false
+    },
+    {
+      "run": "c8e3ed5-endurance",
+      "on": {
+        "elapsed_s": 3601.677,
+        "frames": 209456,
+        "median_fps": 60.0312128231346,
+        "p95_frame_ms": 19.9130001068115,
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "history_bytes": 3441397,
+        "history_seconds": 3601.681,
+        "garage_samples": 30
+      },
+      "off": {
+        "elapsed_s": 3601.385,
+        "frames": 210767,
+        "median_fps": 60.0240101535977,
+        "p95_frame_ms": 18.7110004425049,
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "history_bytes": 0,
+        "garage_samples": 30
+      },
+      "median_fps_loss_pct": -0.012,
+      "p95_frame_time_change_pct": 6.424,
+      "post_warmup_excess": {
+        "nodes": 0,
+        "resources": 0,
+        "heap": 297764
+      },
+      "thresholds_met": false
+    }
+  ],
+  "wip_endurance": {
+    "elapsed_s": 3601.437,
+    "frames": 211458,
+    "median_fps": 60.0312128231346,
+    "p95_frame_ms": 19.5779991149902,
+    "counts": {
+      "builders": 30,
+      "camera_changes": 120,
+      "garages": 30,
+      "races": 30
+    },
+    "history_bytes": 3427346,
+    "history_seconds": 3601.442,
+    "garage_samples": 30
+  },
+  "owner_apk": {
+    "filename": "Nitro-Black-Box-LAB-63d8df4867c6.apk",
+    "bytes": 152686603,
+    "sha256": "0ba4c24019f96a6c0294ea1cff2160bf434d822bb07feacf0c959a39085fe01b",
+    "identity": {
+      "channel": "lab",
+      "version_code": 69,
+      "commit": "63d8df4867c6207ce0983479bfa2ecf75ac00ef6"
+    }
+  },
+  "native_export": {
+    "bytes": 3433,
+    "sha256": "4066cffa98f1ca8cf21a22de69652967481563fedee0d0423dbdddc5495f4f8f",
+    "build": {
+      "channel": "lab",
+      "commit": "037870ac5d15a3f9826c7943e4d5b692a4afd99d",
+      "system": {
+        "android_api": 35.0,
+        "driver": "opengl3",
+        "godot": "4.7.2-stable (official)",
+        "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+        "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+        "os": "Android",
+        "os_version": "35.12960925",
+        "renderer": "gl_compatibility"
+      },
+      "version": "0.1.69",
+      "version_code": 69.0
+    },
+    "termination": "active",
+    "members": [
+      "README.txt",
+      "context.json",
+      "events.jsonl",
+      "metrics.jsonl",
+      "user_note.txt"
+    ],
+    "verified_public_copy": true
+  },
+  "physical_handset": "NOT RUN",
+  "production_commit": "63d8df4867c6207ce0983479bfa2ecf75ac00ef6",
+  "long_headless_source": "c8e3ed52e1a6b09069a4f38ef6ed0b6533b72f6c",
+  "device_failure": {
+    "renderer": "local TCG SwiftShader, API 35",
+    "result": "GLThread SIGSEGV during race load before marking",
+    "recover": "Previous-session action on desktop produced a 2118 byte verified ZIP from the synthetic app-owned journal",
+    "sha256": "70ad5e8b2f628a111d7e62cdf0825fefa2690a08ce9362a6fcf21f6c225ec5c1"
+  },
+  "callback_probe": {
+    "production_commit": "63d8df4867c6207ce0983479bfa2ecf75ac00ef6",
+    "method": "Temporary derived adapter times entry to return for selected main-thread callbacks using Time.get_ticks_usec. Excludes engine, GPU and callback dispatch.",
+    "elapsed_s": 122.888,
+    "counts": {
+      "builders": 12,
+      "camera_changes": 48,
+      "garages": 12,
+      "races": 12
+    },
+    "callbacks": {
+      "_camera_changed": {
+        "calls": 48,
+        "max_us": 136,
+        "sum_us": 2357
+      },
+      "_process": {
+        "calls": 497,
+        "max_us": 2834,
+        "sum_us": 32436
+      },
+      "_scene_ended": {
+        "calls": 36,
+        "max_us": 334,
+        "sum_us": 4041
+      },
+      "_scene_entered": {
+        "calls": 37,
+        "max_us": 2014,
+        "sum_us": 22989
+      },
+      "_scene_started": {
+        "calls": 37,
+        "max_us": 440,
+        "sum_us": 9065
+      }
+    },
+    "total_observed_ms": 70.888,
+    "observed_wall_percent": 0.0576850465464488
+  }
+}
