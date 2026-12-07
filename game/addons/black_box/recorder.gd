@@ -17,6 +17,7 @@ var system := {}
 var _next_sample := 0
 var _next_flush := 0
 var _next_drain := 0
+var _drained_frame := -1
 var _frame_count := 0
 var _last_sample := 0
 var _scene_instance := 0
@@ -36,6 +37,9 @@ func _ready() -> void:
     set_process(active)
     if not active:
         return
+    sample_interval_ms = clampi(int(ProjectSettings.get_setting("black_box/sample_interval_ms",1000)),250,10000)
+    journal.segment_bytes = clampi(int(ProjectSettings.get_setting("black_box/segment_bytes",journal.segment_bytes)),16384,journal.segment_bytes)
+    reports.limit_bytes = clampi(int(ProjectSettings.get_setting("black_box/incident_bytes",reports.limit_bytes)),16384,reports.limit_bytes)
     process_mode = Node.PROCESS_MODE_ALWAYS
     system = {"godot":Engine.get_version_info().string, "os":OS.get_name(), "os_version":OS.get_version(),
         "android_api":null, "renderer":RenderingServer.get_current_rendering_method(),
@@ -52,11 +56,17 @@ func _ready() -> void:
     journal.start(identity)
     reports.recover_staging()
     engine_log = EngineLog.new()
+    engine_log.wake_main_thread = _drain_on_wakeup
     OS.add_logger(engine_log)
+    get_tree().root.child_entered_tree.connect(_scene_entered)
     get_tree().scene_changed.connect(_scene_started)
     _scene_started.call_deferred()
     _record("INFO", "session", "started")
     journal.flush()
+
+func _scene_entered(node: Node) -> void:
+    if not node.scene_file_path.is_empty():
+        _record("DEBUG", "scene", "entering tree", {"scene":scene_id(node)})
 
 func _scene_started() -> void:
     var scene := get_tree().current_scene
@@ -90,11 +100,21 @@ func _record(level: String, category: String, message: String, fields: Dictionar
         recent.pop_front()
     journal.append(row)
 
+func _drain_on_wakeup() -> void:
+    # A failing disk operation can itself emit an engine error. Defer that
+    # batch to the next frame instead of recursively scheduling more writes.
+    if Engine.get_process_frames() != _drained_frame:
+        _drain()
+
 func _drain() -> void:
+    if engine_log == null:
+        return
+    _drained_frame = Engine.get_process_frames()
     var faults: Array[Dictionary] = engine_log.take()
     for entry in faults:
         _record("WARN" if entry.kind in ["warning", "overflow"] else "ERROR", entry.kind, entry.fault,
-            {"site":entry.site, "line":entry.line, "count":entry.count})
+            {"site":entry.site, "line":entry.line, "count":entry.count,
+            "first_mono_ms":entry.get("first_ms"), "last_mono_ms":entry.get("last_ms")})
     if not faults.is_empty():
         journal.flush()
 

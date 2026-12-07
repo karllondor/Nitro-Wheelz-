@@ -38,8 +38,10 @@ static func read_meta(id: String) -> Dictionary:
     if FileAccess.file_exists(path):
         var parsed := JSON.new()
         if parsed.parse(FileAccess.get_file_as_string(path)) == OK and parsed.data is Dictionary:
-            return parsed.data
-    return {"session":id, "termination":"interrupted/unknown", "build":{}, "context":{}}
+            var m: Dictionary = parsed.data
+            if m.get("session") == id and m.get("build") is Dictionary and m.get("context") is Dictionary and m.get("termination") in ["clean","interrupted/unknown"]:
+                return m
+    return {"session":id, "termination":"interrupted/unknown", "build":{}, "context":{}, "metadata_missing":true}
 
 func start(build: Dictionary) -> Error:
     session = new_id()
@@ -135,7 +137,7 @@ static func snapshot(id: String) -> Dictionary:
     var meta := read_meta(id)
     if meta.is_empty() or not DirAccess.dir_exists_absolute(DIR + id):
         return {}
-    var result := {"metadata":meta, "events":PackedStringArray(), "metrics":PackedStringArray(), "partial":false}
+    var result := {"metadata":meta, "events":PackedStringArray(), "metrics":PackedStringArray(), "partial":bool(meta.get("metadata_missing",false))}
     var parser := JSON.new()
     for file in DirAccess.get_files_at(DIR + id):
         if not is_segment(file):

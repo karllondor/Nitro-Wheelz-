@@ -6,7 +6,7 @@ const DIR := "user://black_box/incidents/"
 const LIMIT := 50 * 1024 * 1024
 const REQUIRED := ["events.jsonl", "metrics.jsonl", "context.json", "README.txt"]
 const OPTIONAL := ["screenshot.png", "user_note.txt"]
-const NOTE_WORDS := "po przy zmianie kamery szary szara droga znika grafika kamera widok mapa ekran czarny drzewa niebo cienie wyścig zakręt pauza budowniczy na i w jak podczas a after again android artifacts at back before black blue broken builder camera car changed chase clouds crash dark disappears draw drift during editor empty flicker flickers fog frame freezes from garage gray grey green graphics ground had hud in invisible is it lights load loaded map menu missing mode move near night no normal object of on only opaque oval pan pause pink purple race reload render repeats restart road rotated same scene screen shader shadows shin-kawa sky slow startup stops suddenly switches switching texture textures the then to top track tree trees view visible when white with without world zoom"
+const NOTE_WORDS := "po przy zmianie kamery szary szara droga znika grafika kamera widok mapa ekran czarny drzewa niebo cienie wyścig zakręt pauza budowniczy na i w jak podczas a after again android artifacts at back before black blue broken builder camera car changed chase clouds crash dark disappears draw drift during editor empty flicker flickers fog frame freezes from garage gray grey green graphics ground had hud in invisible is it lights load loaded map menu missing mode move near night no normal object of on only opaque oval pan pause pink purple race reload render repeats restart road rotated same scene screen shader shadows shin-kawa sky slow startup stops suddenly switch switches switching texture textures the then to top track tree trees view visible when white with without world zoom"
 var limit_bytes := LIMIT
 var problem := ""
 var latest := ""
@@ -73,15 +73,20 @@ static func read_manifest(name: String) -> Dictionary:
     reader.close()
     return value.data if parsed == OK and value.data is Dictionary else {}
 
-static func verify(p: String) -> bool:
+static func verify(p: String, expected_manifest := PackedByteArray()) -> bool:
     var reader := ZIPReader.new()
     if reader.open(p) != OK:
         return false
+    var manifest_bytes := reader.read_file("manifest.json")
+    if not expected_manifest.is_empty() and expected_manifest != manifest_bytes:
+        return false
     var parser := JSON.new()
-    if parser.parse(reader.read_file("manifest.json").get_string_from_utf8()) != OK or not parser.data is Dictionary:
+    if parser.parse(manifest_bytes.get_string_from_utf8()) != OK or not parser.data is Dictionary:
         return false
     var m: Dictionary = parser.data
     if m.get("schema") != "black-box/1" or not m.get("files") is Dictionary:
+        return false
+    if not Journal.valid_id(str(m.get("session",""))) or not Journal.valid_id(str(m.get("incident",""))):
         return false
     var entries := reader.get_files()
     if entries.size() != m.files.size() + 1:
@@ -105,6 +110,8 @@ func attach(name: String, png: PackedByteArray, user_note: String, capture_statu
         problem = "The saved snapshot failed verification."
         return false
     var m := read_manifest(name)
+    if png.is_empty() and user_note.strip_edges().is_empty() and capture_status.is_empty() and not m.files.has("screenshot.png") and not m.files.has("user_note.txt"):
+        return true
     var reader := ZIPReader.new()
     if reader.open(p) != OK:
         return false
@@ -154,7 +161,7 @@ func _write(name: String, manifest: Dictionary, payload: Dictionary) -> bool:
         if pack.start_file(key) != OK or pack.write_file(payload[key]) != OK or pack.close_file() != OK:
             ok = false
             break
-    if pack.close() != OK or not ok or not verify(stage):
+    if pack.close() != OK or not ok or not verify(stage,payload["manifest.json"]):
         problem = "ZIP write or verification failed. Check free storage."
     elif used + FileAccess.get_size(stage) > limit_bytes:
         problem = "Incident storage is full. Export and delete a saved report, then retry."

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""Drive only the dedicated Black Box endurance package on an attached device."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import time
+
+from build_black_box_lab import PACKAGE, build
+
+TEST_PACKAGE = PACKAGE + ".endurance"
+LAUNCH = ["shell","am","start","-a","android.intent.action.MAIN","-c","android.intent.category.LAUNCHER","-p",TEST_PACKAGE]
+
+
+def run(args, mode):
+    # command_line/extra_args is compiled into this separate APK, not accepted
+    # from intents or player input in the normal game.
+    apk = build(args.out, mode, args.seconds + 10, args.cycles)
+    client = ["adb", "-s", args.serial]
+    def adb(*parts, check=True):
+        return subprocess.run(client + list(parts), check=check, text=True,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
+    adb("install", "-r", str(apk))
+    adb("shell", "am", "force-stop", TEST_PACKAGE)
+    own = ["shell", "run-as", TEST_PACKAGE]
+    adb(*own, "mkdir", "-p", "files")
+    adb(*own, "touch", "files/black-box-test-profile")
+    adb(*own, "rm", "-f", "files/black-box-test-result.json")
+    adb(*LAUNCH)
+    start = time.monotonic()
+    backgrounded = False
+    while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
+        time.sleep(5)
+        if not backgrounded and time.monotonic() - start > min(60, args.seconds / 2):
+            adb("shell","input","keyevent","KEYCODE_HOME")
+            time.sleep(3)
+            adb(*LAUNCH)
+            backgrounded = True
+        result = adb(*own,"cat","files/black-box-test-result.json",check=False)
+        if result.returncode == 0:
+            try:
+                data = json.loads(result.stdout)
+            except json.JSONDecodeError:
+                continue
+            assert data["elapsed_s"] >= args.seconds and data["recorder"] == (mode == "on")
+            assert data["counts"] == dict(races=args.cycles,garages=args.cycles,
+                                           builders=args.cycles,camera_changes=4*args.cycles)
+            if mode == "on":
+                # Read only this test package's recorder rows.
+                read = adb(*own, "sh", "-c", "'cat files/black_box/sessions/*/*.jsonl'")
+                events = [json.loads(line) for line in read.stdout.splitlines() if line.strip()]
+                ends = [row["message"] for row in events if row.get("category") == "lifecycle"]
+                assert "background" in ends and "foreground" in ends, ends
+            (args.out / (mode + ".json")).write_text(json.dumps(data, indent=2) + "\n")
+            return data
+    raise TimeoutError("The endurance APK did not produce its result")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial", required=True, help="ADB target; never written into reports")
+    parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--seconds", default=3600, type=int)
+    parser.add_argument("--cycles", default=30, type=int)
+    parser.add_argument("--mode", choices=("on","off","both"), default="both")
+    args = parser.parse_args()
+    args.out.mkdir(parents=True, exist_ok=True)
+    results = {mode: run(args, mode) for mode in (["off", "on"] if args.mode == "both" else [args.mode])}
+    if args.mode == "both":
+        from black_box_endurance import compare
+        if not compare(results["on"], results["off"]):
+            raise SystemExit(1)

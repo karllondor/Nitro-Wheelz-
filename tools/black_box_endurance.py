@@ -55,6 +55,27 @@ def run(args, mode):
         return result
 
 
+def compare(on, off):
+    from statistics import median
+    fps_loss = 100 * (1 - on["median_fps"] / off["median_fps"])
+    p95_cost = 100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)
+    print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
+    performance_ok = fps_loss <= 2 and p95_cost <= 5
+    print("Within suggested thresholds" if performance_ok else "Outside suggested thresholds")
+    # Ignore the first three car loads. Compare medians over a full car rotation
+    # at either end so different garage models cannot create a spurious trend.
+    def growth(result, metric):
+        samples = result["teardowns"]
+        return median(x[metric] for x in samples[-3:]) - median(x[metric] for x in samples[3:6])
+    if min(len(on["teardowns"]), len(off["teardowns"])) >= 12:
+        for metric, allowance in {"nodes": 0, "resources": 2, "heap": 1024**2}.items():
+            excess = growth(on, metric) - growth(off, metric)
+            print(f"Post-warmup differential growth ({metric}): {excess:+g}, allowance {allowance}")
+            if excess > allowance:
+                raise AssertionError("Investigate excess growth in " + metric)
+    return performance_ok
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=3600)
@@ -67,8 +88,5 @@ if __name__ == "__main__":
     args.out.mkdir(parents=True, exist_ok=True)
     results = {mode: run(args, mode) for mode in (["off","on"] if args.mode == "both" else [args.mode])}
     if args.mode == "both":
-        on, off = results["on"], results["off"]
-        fps_loss = 100 * (1 - on["median_fps"] / off["median_fps"])
-        p95_cost = 100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)
-        print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
-        print("Within suggested thresholds" if fps_loss <= 2 and p95_cost <= 5 else "Outside suggested thresholds")
+        if not compare(results["on"],results["off"]):
+            raise SystemExit(1)

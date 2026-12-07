@@ -82,5 +82,10 @@ func _run() -> void:
         "seed":130, "device":DisplayServer.get_name(), "recorder":root.get_node("BlackBox").active,
         "counts":scene_counts, "frames":frames.size(), "median_fps":1000.0/maxf(median,0.001),
         "p95_frame_ms":frames[mini(frames.size()-1,ceili(0.95*frames.size())-1)], "teardowns":teardown}
+    var output := FileAccess.open("user://black-box-test-result.json",FileAccess.WRITE)
+    if output == null or not output.store_string(JSON.stringify(result)):
+        quit(1)
+        return
+    output.close()
     print("BLACK_BOX_ENDURANCE ",JSON.stringify(result))
     quit()

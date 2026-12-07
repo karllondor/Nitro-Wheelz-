@@ -13,13 +13,17 @@ var surface: ColorRect
 var body: VBoxContainer
 var status: Label
 var title: Label
+var tabs: GridContainer
+var tab_buttons := {}
+var report_action: Button
+var center_action: Button
 var layout: Dictionary
 var page := ""
 var was_paused := false
 var previous_focus: WeakRef
 var selected_report := ""
 var candidate: Image
-var include_frame: CheckBox
+var include_frame: Button
 var note_field: LineEdit
 var preview_note: Label
 var confirmation: ConfirmationDialog
@@ -35,7 +39,7 @@ var report_page := 0
 
 func _ready() -> void:
     box = get_parent()
-    layer = 110
+    layer = 140
     process_mode = Node.PROCESS_MODE_ALWAYS
     add_to_group("nitro_modal")
     was_paused = get_tree().paused
@@ -62,11 +66,12 @@ func _ready() -> void:
     title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     header.add_child(title)
     var close_button := _button(header, "CLOSE", cancel)
-    var tabs := GridContainer.new()
+    close_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+    tabs = GridContainer.new()
     tabs.columns = 2 if layout.mobile else 4
     stack.add_child(tabs)
     for tab: String in TABS:
-        _button(tabs, tab, _show.bind(tab))
+        tab_buttons[tab] = _button(tabs, tab, _show.bind(tab))
     var scroll := Scroll.new()
     scroll.unit = layout.u
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -80,7 +85,8 @@ func _ready() -> void:
     stack.add_child(status)
     var footer := UI.hbox(10 * float(layout.u))
     stack.add_child(footer)
-    _button(footer, "REPORT BUG", func(): box.report_bug())
+    report_action = _button(footer, "REPORT BUG", func(): box.report_bug())
+    center_action = _button(footer, "DIAGNOSTICS CENTER", _show.bind("LIVE MONITOR"))
     _button(footer, "SAVED REPORTS", _show.bind("SAVED REPORTS"))
     _show(TABS[0])
     close_button.grab_focus()
@@ -104,13 +110,21 @@ func _clear() -> void:
     events = null
     status.text = ""
 
+func _navigation(inspecting_report: bool) -> void:
+    tabs.visible = not inspecting_report
+    report_action.visible = not inspecting_report
+    center_action.visible = inspecting_report
+
 func _show(tab: String) -> void:
     page = tab
+    for id in tab_buttons:
+        UI.set_selected(tab_buttons[id], id == tab, "NWTab")
+    _navigation(tab == "SAVED REPORTS")
     candidate = null
     selected_report = ""
     title.text = "DIAGNOSTICS CENTER"
     _clear()
-    _label(tab, "NWHeading")
+    _label(tab, "NWSection")
     match tab:
         "LIVE MONITOR":
             var ids := Journal.sessions()
@@ -127,13 +141,23 @@ func _show(tab: String) -> void:
             _label(_fields(box.system))
             _label("Channel  " + str(box.build_identity().channel))
             _label("Source commit  " + str(box.build_identity().get("commit") if box.build_identity().get("commit") != null else "unavailable"))
-            _label("Touch Diagnostics and System Back Log are in Developer › Diagnostics. Export developer preset is in Developer › Tools.", "NWSmall")
+            var touch_on: bool = preload("res://scripts/ui/touch_diagnostics.gd").enabled()
+            _label("Touch Diagnostics  " + ("ON" if touch_on else "OFF"))
+            var nav := get_node_or_null("/root/AndroidBack")
+            if nav != null:
+                _label("System Back Log", "NWSection")
+                _label("\n".join(nav.log_lines(3)), "NWSmall")
+            _button(body,"EXPORT DEVELOPER PRESET",_export_preset)
         "RECOVERY":
             for pair in [["RESET ACTIVE CAMERA","camera"], ["RESTORE REQUESTED PROFILE" if box.safe_profile else "USE SAFE GRAPHICS PROFILE","profile"],
                     ["RELOAD CURRENT SCENE","reload"], ["RESTORE DEVELOPER DEFAULTS","defaults"], ["CLOSE GAME TO RELAUNCH","close"]]:
                 _button(body, pair[0], _confirm_recovery.bind(pair[1]))
         "SAVED REPORTS":
             _browser()
+
+func _export_preset() -> void:
+    var dest := preload("res://scripts/dev_settings.gd").export_preset()
+    status.text = "Developer preset saved separately · " + dest if FileAccess.file_exists(dest) else "Preset export failed."
 
 static func _fields(fields: Dictionary) -> String:
     var lines := PackedStringArray()
@@ -188,6 +212,7 @@ func _log_controls() -> void:
     events.allow_reselect = true
     body.add_child(events)
     var pause_scroll := CheckButton.new()
+    pause_scroll.custom_minimum_size.y = layout.target
     pause_scroll.text = "Pause scrolling"
     pause_scroll.button_pressed = frozen
     pause_scroll.toggled.connect(func(value): frozen = value)
@@ -256,28 +281,33 @@ func _previous(id: String) -> void:
 func review(name_saved: String, frame: Image) -> void:
     _clear()
     page = "review"
+    _navigation(true)
     selected_report = name_saved
     candidate = frame
     title.text = "REPORT BUG"
     if name_saved.is_empty():
         _label(box.reports.problem if not box.reports.problem.is_empty() else "Session capture unavailable.", "NWError")
         return
+    _label("LOCAL REPORT SAVED", "NWSection")
     _summary(name_saved)
     if frame != null and not frame.is_empty():
         var preview := TextureRect.new()
         preview.texture = ImageTexture.create_from_image(frame)
         preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
         preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-        preview.custom_minimum_size.y = 190 * float(layout.u)
+        preview.custom_minimum_size.y = minf(layout.size.y * 0.3, 380 * float(layout.u))
         body.add_child(preview)
-        include_frame = CheckBox.new()
-        include_frame.text = "Include this game screenshot"
-        body.add_child(include_frame)
+        include_frame = _button(body,"INCLUDE SCREENSHOT · OFF",Callable())
+        include_frame.toggle_mode = true
+        include_frame.toggled.connect(func(on: bool):
+            include_frame.text = "INCLUDE SCREENSHOT · ON" if on else "INCLUDE SCREENSHOT · OFF"
+            UI.set_selected(include_frame,on))
     else:
         include_frame = null
         _label("Game viewport unavailable for this capture. The report contains the recorded history.", "NWSmall")
+    _label("Optional note · only diagnostic words are saved.", "NWSmall")
     note_field = LineEdit.new()
-    note_field.placeholder_text = "Optional note · e.g. gray road after camera switch"
+    note_field.placeholder_text = "e.g. gray road after camera switch"
     note_field.max_length = 240
     body.add_child(note_field)
     preview_note = _label("", "NWSmall")
@@ -293,6 +323,7 @@ func _summary(name_saved: String) -> void:
 func _saved(name_saved: String) -> void:
     _clear()
     page = "saved"
+    _navigation(true)
     title.text = "SAVED REPORT"
     selected_report = name_saved
     _summary(name_saved)

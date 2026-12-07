@@ -24,11 +24,19 @@ def main():
                    XDG_CONFIG_HOME=str(Path(tmp) / "config"))
         # Player content belongs to the host game. Use opaque bytes for files
         # the recorder must never open, change, or export.
-        sentinels = ["nitro_track_private.json", "replays/synthetic.nwr", "unused-player-record.cfg"]
+        sentinels = {
+            "nitro_track_private.json": b'{"id":"custom","name":"PRIVATE_PERSON"}',
+            "cinematic_replays/synthetic.nwr": SECRETS[0],
+            "nitro_settings.cfg": b'[player]\nvolume=0.375\n',
+            "nitro_driver.cfg": b'[player]\ndriver_name="PRIVATE_PERSON"\n',
+            "nitro_local_runs.json": b'{"synthetic":[]}',
+            "nitro_park.cfg": b'[stars]\nsynthetic=3\n',
+            "nitro_garage.cfg": b'[garage]\npaint="white"\n',
+        }
         for key in sentinels:
             p = profile / key
             p.parent.mkdir(exist_ok=True)
-            p.write_bytes(SECRETS[0])
+            p.write_bytes(sentinels[key])
         def exercise(*args):
             result = subprocess.run(ENTRY + list(args), env=env, text=True, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, timeout=120)
@@ -73,7 +81,7 @@ def main():
         for p in (profile / "logs").glob("*"):
             assert not any(s in p.read_bytes() for s in SECRETS)
         for key in sentinels:
-            assert (profile / key).read_bytes() == SECRETS[0]
+            assert (profile / key).read_bytes() == sentinels[key]
         print("PASS: independent ZIP CRC, session retention, privacy and player canaries")
 
 

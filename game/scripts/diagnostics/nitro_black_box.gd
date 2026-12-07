@@ -10,6 +10,7 @@ var stamp := {}
 var panel: CanvasLayer
 var safe_profile := false
 var capture_pending := false
+var _viewport_before_safe := {}
 
 func enabled_for_build() -> bool:
     if FileAccess.file_exists(STAMP):
@@ -31,8 +32,25 @@ func scene_id(scene: Node) -> String:
 func _scene_started() -> void:
     super()
     var scene := get_tree().current_scene
+    if safe_profile and scene_id(scene) != "race":
+        _safe_viewport(true)
     if scene != null and scene.has_signal("diagnostic_camera_changed") and not scene.is_connected("diagnostic_camera_changed", _camera_changed):
         scene.connect("diagnostic_camera_changed", _camera_changed)
+
+func _scene_ended(id: String) -> void:
+    _safe_viewport(false)
+    super(id)
+
+func _safe_viewport(enable: bool) -> void:
+    var vp := get_viewport()
+    if enable and _viewport_before_safe.is_empty():
+        _viewport_before_safe = {"scale":vp.scaling_3d_scale,"msaa":vp.msaa_3d}
+        vp.scaling_3d_scale = minf(vp.scaling_3d_scale,0.75)
+        vp.msaa_3d = Viewport.MSAA_DISABLED
+    elif not enable and not _viewport_before_safe.is_empty():
+        vp.scaling_3d_scale = _viewport_before_safe.scale
+        vp.msaa_3d = _viewport_before_safe.msaa
+        _viewport_before_safe.clear()
 
 func _camera_changed(mode: int) -> void:
     _record("INFO", "camera", "switch", {"mode":mode})
@@ -134,6 +152,7 @@ func recover(action: String) -> Error:
                 scene.set_camera_mode(0, false)
                 scene._snap_cameras()
             elif id == "terrain_builder":
+                scene._set_view("3D")
                 scene._fit()
             elif id == "track_builder":
                 scene._fit_camera(true)
@@ -145,10 +164,16 @@ func recover(action: String) -> Error:
             if scene != null and id == "race":
                 scene.race_environment.bind(scene.track)
                 scene._apply_time_of_day(scene.time_of_day)
+            else:
+                _safe_viewport(safe_profile)
         "defaults":
             DEV.reset_defaults()
             safe_profile = false
             DEV.recovery_low = false
+            _safe_viewport(false)
+            if scene != null and id == "race":
+                scene.race_environment.bind(scene.track)
+                scene._apply_time_of_day(scene.time_of_day)
             if FileAccess.file_exists(DEV.PATH):
                 return ERR_FILE_CANT_WRITE
         "close":
