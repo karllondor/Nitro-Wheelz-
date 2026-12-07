@@ -898,5 +898,1196 @@
         }
       }
     ]
+  },
+  "linux_final_candidate": {
+    "summary": {
+      "order": [
+        "off/on",
+        "on/off"
+      ],
+      "pairs": [
+        {
+          "fps_loss_pct": -0.36367569575768144,
+          "p95_change_pct": -0.2416009509311423,
+          "within_limits": true,
+          "growth_ok": true
+        },
+        {
+          "fps_loss_pct": -0.5233960039454866,
+          "p95_change_pct": 0.8479470593266258,
+          "within_limits": true,
+          "growth_ok": true
+        }
+      ],
+      "balanced_change_pct": {
+        "fps_loss_pct": -0.443535849851584,
+        "p95_change_pct": 0.30317305419774176
+      },
+      "within_limits": true
+    },
+    "raw_legs": [
+      {
+        "order": [
+          "off",
+          "on"
+        ],
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.585,
+          "frames": 8165,
+          "median_fps": 15.3541438335785,
+          "p95_frame_ms": 88.1640014648438,
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 130668781.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 131794423.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 133300373.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133257243.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133260321.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133318753.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133266931.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133269587.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133330055.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133281603.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133280939.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133336881.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133282905.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133292723.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133346839.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133295251.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133293939.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133349581.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133296289.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133309531.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133361645.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133311079.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133310591.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133366257.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133312507.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133315811.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133368011.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133317543.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133317099.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133387993.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "e4b1f43360815b5173006c85bca5c0c0da5b3d1bdd8674c2d21a5a846b363efa",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 57222.0
+          }
+        },
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.852,
+          "frames": 8210,
+          "median_fps": 15.4099831229929,
+          "p95_frame_ms": 87.9509963989258,
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 131681453.0,
+              "nodes": 190.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 132839909.0,
+              "nodes": 190.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 133064337.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133055095.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133098929.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133183489.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133164227.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133202475.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133287041.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133276467.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133311895.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133401333.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133381917.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133404575.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134116515.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134065791.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134064749.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134120089.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134067707.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134082427.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134134829.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134086003.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134082067.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134137709.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134084717.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134086187.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134139421.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134088219.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134087105.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134162225.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 740277,
+          "history_seconds": 601.917,
+          "raw_json_sha256": "6fd02d96085be635cf8a752e3e1af3699fdbfbcb3e6e170228b5ad19b8be2583",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 989290.0
+          }
+        }
+      },
+      {
+        "order": [
+          "on",
+          "off"
+        ],
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.708,
+          "frames": 8219,
+          "median_fps": 15.2592555338551,
+          "p95_frame_ms": 84.9169998168945,
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 131814965.0,
+              "nodes": 190.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 132180595.0,
+              "nodes": 190.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 132403687.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132394695.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132429767.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132522753.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132507073.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133204637.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133295633.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133279251.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133974527.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134063437.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134041803.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134063847.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134118603.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134067935.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134065973.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134122105.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134068067.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134081615.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134135415.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134084343.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134082005.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134139205.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134085741.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134087051.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134139931.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134089347.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134087777.0,
+              "nodes": 190.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 134159605.0,
+              "nodes": 194.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 741314,
+          "history_seconds": 601.76,
+          "raw_json_sha256": "49928df692b6aa04b3dabea81e5ee8e3ac3accc5865a0096b8387d3674612094",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 1659580.0
+          }
+        },
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 601.673,
+          "frames": 8195,
+          "median_fps": 15.1798050408645,
+          "p95_frame_ms": 84.2030029296875,
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 130798247.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 131795567.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 131983525.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132597523.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132601859.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132657501.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132611227.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132614179.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132670999.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132622827.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132622797.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132678737.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132624339.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132634723.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132687443.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132637251.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132635725.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132691365.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132637673.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132649695.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132703477.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 132652447.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133310493.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133366369.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133314483.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133316205.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133368231.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133318919.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133317555.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 133388849.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "c82849675acdabf574d9fcb45dff6656ae0d907aa446a12924a5a4a94bda280c",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 717060.0
+          }
+        }
+      }
+    ]
+  },
+  "android-smoke-01": {
+    "picker-verification.json": {
+      "raw_json_sha256": "0a1d8beb692e00353f7a39b28b947d90c7fa9da63a4553746bc05e5daf95abfc",
+      "result": {
+        "bytes": 3391,
+        "sha256": "94368edb41b28a2f8998f4fd60a8da4c321a878be3e7490429be38656997e4fa",
+        "build": {
+          "channel": "lab",
+          "commit": "42a996e8205ee77368ae9278a97f376ab72b7c67",
+          "system": {
+            "android_api": 35.0,
+            "driver": "opengl3",
+            "godot": "4.7.2-stable (official)",
+            "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+            "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+            "os": "Android",
+            "os_version": "35.12960925",
+            "renderer": "gl_compatibility"
+          },
+          "version": "0.1.69",
+          "version_code": 69.0
+        },
+        "termination": "active",
+        "members": [
+          "README.txt",
+          "context.json",
+          "events.jsonl",
+          "metrics.jsonl",
+          "user_note.txt"
+        ],
+        "verified_public_copy": true,
+        "files_share_chooser_opened": true,
+        "native_restart_changed_process_and_session": true,
+        "pre_restart_zip_verified_after_launch": true
+      }
+    }
+  },
+  "android-smoke-intermediate": {
+    "on.json": {
+      "raw_json_sha256": "4d2f9cac99a3825b8e8f7f2e9cece4561cf02c765cef860e3b097d2d6d56aab6",
+      "result": {
+        "counts": {
+          "builders": 2,
+          "camera_changes": 8,
+          "garages": 2,
+          "races": 2
+        },
+        "device": "Android",
+        "elapsed_s": 56.639,
+        "frames": 174,
+        "median_fps": 5.07931350833414,
+        "p95_frame_ms": 840.982971191406,
+        "recorder": true,
+        "requested_quality": "AUTO",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 114893530.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 130384363.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          }
+        ],
+        "lifecycle": [
+          "background",
+          "foreground"
+        ],
+        "history_bytes": 70105,
+        "history_seconds": 57.009
+      }
+    },
+    "picker-verification.json": {
+      "raw_json_sha256": "cdce957c526c21057758b520b0acbb8c75854b4bc6220a0f4d177f001c2050fe",
+      "result": {
+        "bytes": 3400,
+        "sha256": "c8d6be5fefe7fd23c74fd71c12c2f2a957e4ac6f1360bb69b0c95545d98ccd82",
+        "build": {
+          "channel": "lab",
+          "commit": "eb4db13c34aeeab4330fd9f74d24a68f1b402b4b",
+          "system": {
+            "android_api": 35.0,
+            "driver": "opengl3",
+            "godot": "4.7.2-stable (official)",
+            "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+            "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+            "os": "Android",
+            "os_version": "35.12960925",
+            "renderer": "gl_compatibility"
+          },
+          "version": "0.1.69",
+          "version_code": 69.0
+        },
+        "termination": "active",
+        "members": [
+          "README.txt",
+          "context.json",
+          "events.jsonl",
+          "metrics.jsonl",
+          "user_note.txt"
+        ],
+        "verified_public_copy": true,
+        "files_share_chooser_opened": true,
+        "native_restart_changed_process_and_session": true,
+        "pre_restart_zip_verified_after_launch": true
+      }
+    }
+  },
+  "android-smoke-kill": {
+    "on.json": {
+      "raw_json_sha256": "f5974d3b01812059795b63fb9f0ef0858b316ffaa9925eb1075de6e3781ad9c9",
+      "result": {
+        "counts": {
+          "builders": 2,
+          "camera_changes": 8,
+          "garages": 2,
+          "races": 2
+        },
+        "device": "Android",
+        "elapsed_s": 56.705,
+        "frames": 117,
+        "median_fps": 4.01222916871505,
+        "p95_frame_ms": 1065.40698242188,
+        "recorder": true,
+        "requested_quality": "AUTO",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 90581835.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 91482048.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          }
+        ],
+        "lifecycle": [
+          "background",
+          "foreground"
+        ],
+        "history_bytes": 70503,
+        "history_seconds": 57.169
+      }
+    },
+    "picker-verification.json": {
+      "raw_json_sha256": "3bdc1e1bc9ca9a417f691e6c92593f63b934573d1a4e1fd78c18d202a8a95b59",
+      "result": {
+        "bytes": 3495,
+        "sha256": "922a7b84f7d4467d6abef932327495faeb7abb4042aa421d11dcabadfb5bbfff",
+        "build": {
+          "channel": "lab",
+          "commit": "aab4331cebad7221c03a1cd1918c755785748083",
+          "system": {
+            "android_api": 35.0,
+            "driver": "opengl3",
+            "godot": "4.7.2-stable (official)",
+            "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+            "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+            "os": "Android",
+            "os_version": "35.12960925",
+            "renderer": "gl_compatibility"
+          },
+          "version": "0.1.69",
+          "version_code": 69.0
+        },
+        "termination": "active",
+        "members": [
+          "README.txt",
+          "context.json",
+          "events.jsonl",
+          "metrics.jsonl",
+          "user_note.txt"
+        ],
+        "verified_public_copy": true,
+        "files_share_chooser_opened": true,
+        "native_restart_changed_process_and_session": true,
+        "pre_restart_zip_verified_after_launch": true,
+        "abrupt_kill_recovered_unmarked_session": true
+      }
+    }
+  },
+  "android-smoke-final": {
+    "on.json": {
+      "raw_json_sha256": "36a46c7022a3bf73161550e7d1c914e0cdb5cf83ce9f354005957242a37bd6c7",
+      "result": {
+        "counts": {
+          "builders": 2,
+          "camera_changes": 8,
+          "garages": 2,
+          "races": 2
+        },
+        "device": "Android",
+        "elapsed_s": 56.186,
+        "frames": 250,
+        "median_fps": 7.13475427469065,
+        "p95_frame_ms": 265.428985595703,
+        "recorder": true,
+        "requested_quality": "AUTO",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 127160355.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 134745038.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          }
+        ],
+        "lifecycle": [
+          "background",
+          "foreground"
+        ],
+        "history_bytes": 69349,
+        "history_seconds": 56.4
+      }
+    },
+    "picker-verification.json": {
+      "raw_json_sha256": "0cd59a865db81aca4a4a5c2c352145c104dfd598a2ca0edc5dcc775607aa453c",
+      "result": {
+        "bytes": 3497,
+        "sha256": "81ca7cb25441d99d74311f816a731ce50b6448e4d7fc2e0cb0c250bcfe254bd4",
+        "build": {
+          "channel": "lab",
+          "commit": "ec24d77a74f46050b6e744b69c5dc0d7f65c5bee",
+          "system": {
+            "android_api": 35.0,
+            "driver": "opengl3",
+            "godot": "4.7.2-stable (official)",
+            "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+            "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+            "os": "Android",
+            "os_version": "35.12960925",
+            "renderer": "gl_compatibility"
+          },
+          "version": "0.1.69",
+          "version_code": 69.0
+        },
+        "termination": "active",
+        "members": [
+          "README.txt",
+          "context.json",
+          "events.jsonl",
+          "metrics.jsonl",
+          "user_note.txt"
+        ],
+        "verified_public_copy": true,
+        "files_share_chooser_opened": true,
+        "native_restart_changed_process_and_session": true,
+        "pre_restart_zip_verified_after_launch": true,
+        "abrupt_kill_recovered_unmarked_session": true
+      }
+    }
+  },
+  "studio_reload_20_real_time": {
+    "columns": [
+      "reload",
+      "objects",
+      "nodes",
+      "resources",
+      "heap_bytes"
+    ],
+    "real_time": true,
+    "post_reload_observations": [
+      [
+        1.0,
+        2955.0,
+        246.0,
+        288.0,
+        112096392.0
+      ],
+      [
+        2.0,
+        2955.0,
+        246.0,
+        288.0,
+        112098900.0
+      ],
+      [
+        3.0,
+        2955.0,
+        246.0,
+        288.0,
+        112102208.0
+      ],
+      [
+        4.0,
+        2955.0,
+        246.0,
+        288.0,
+        112117792.0
+      ],
+      [
+        5.0,
+        2955.0,
+        246.0,
+        288.0,
+        112118960.0
+      ],
+      [
+        6.0,
+        2955.0,
+        246.0,
+        288.0,
+        112122944.0
+      ],
+      [
+        7.0,
+        2955.0,
+        246.0,
+        288.0,
+        112125076.0
+      ],
+      [
+        8.0,
+        2955.0,
+        246.0,
+        288.0,
+        112127660.0
+      ],
+      [
+        9.0,
+        2955.0,
+        246.0,
+        288.0,
+        112131168.0
+      ],
+      [
+        10.0,
+        2955.0,
+        246.0,
+        288.0,
+        112133312.0
+      ],
+      [
+        11.0,
+        2955.0,
+        246.0,
+        288.0,
+        112135392.0
+      ],
+      [
+        12.0,
+        2955.0,
+        246.0,
+        288.0,
+        112138916.0
+      ],
+      [
+        13.0,
+        2955.0,
+        246.0,
+        288.0,
+        112171764.0
+      ],
+      [
+        14.0,
+        2955.0,
+        246.0,
+        288.0,
+        112174012.0
+      ],
+      [
+        15.0,
+        2955.0,
+        246.0,
+        288.0,
+        112177520.0
+      ],
+      [
+        16.0,
+        2955.0,
+        246.0,
+        288.0,
+        112180168.0
+      ],
+      [
+        17.0,
+        2955.0,
+        246.0,
+        288.0,
+        112182248.0
+      ],
+      [
+        18.0,
+        2955.0,
+        246.0,
+        288.0,
+        112185776.0
+      ],
+      [
+        19.0,
+        2955.0,
+        246.0,
+        288.0,
+        112187904.0
+      ],
+      [
+        20.0,
+        2955.0,
+        246.0,
+        288.0,
+        112190152.0
+      ]
+    ],
+    "objectdb_exit_warnings": []
+  },
+  "android_artifacts": {
+    "android-smoke-intermediate": {
+      "id": 47937799960,
+      "artifact_id": 16112479904,
+      "sha256": "3851336f44157eb6a8c9f41cedbeae216d062c616ec8d92b1a52e0d2ca62a96b",
+      "source": "b9a74e6561dd7aa1e792834459446a7ab9d61d27",
+      "job_conclusion": "success",
+      "job_id": 147042987237
+    },
+    "android-smoke-01": {
+      "id": 47935136107,
+      "artifact_id": 16111263024,
+      "sha256": "1b627e6b75a7e141cc6517a54eb3aa18a655914081bcb91c36f4ab4deedce3cb",
+      "source": "870ff7ecef834fa41d1fb05eaeaeb1da172a004a",
+      "job_conclusion": "failure",
+      "job_id": 147033653989
+    },
+    "android-smoke-kill": {
+      "id": 47940834260,
+      "artifact_id": 16115416809,
+      "sha256": "9dab574dfe76fe08c3a702a8d7c6445a9af6ca75192d0c7d7e6eb4cfa60ac5d8",
+      "source": "390eace19bc11d8a43e2325ab7a3ec40bbf05571",
+      "job_conclusion": "success",
+      "job_id": 147053600553
+    },
+    "android-smoke-final": {
+      "id": 47941409637,
+      "artifact_id": 16115258644,
+      "sha256": "fca7be863783c1cdda839ccfdb6cdd0e374482c28a8fbd5af8fe031acaf1d71c",
+      "source": "4530b0fa93482aa69853a3954d27a523f9b4359a",
+      "job_conclusion": "success",
+      "job_id": 147055589662
+    }
   }
 }
