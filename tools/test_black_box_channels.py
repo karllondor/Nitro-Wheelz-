@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
 import tempfile
@@ -35,19 +36,24 @@ def run(template):
         cfg.write_text(cfg.read_text().replace('AndroidBack="*res://scripts/ui/android_back.gd"',
             'AndroidBack="*res://scripts/ui/android_back.gd"\nGateProbe="*res://tests/gate_probe.gd"'))
         (project / "tests/gate_probe.gd").write_text(PROBE)
+        editor_env = dict(os.environ, XDG_CACHE_HOME=str(tmp / "cache"), XDG_CONFIG_HOME=str(tmp / "config"))
         subprocess.run([command, "--headless", "--editor", "--path", project, "--import"],
-                       stdout=subprocess.DEVNULL, check=True)
+                       env=editor_env, stdout=subprocess.DEVNULL, check=True)
         for channel in ("stable", "qa"):
             pack = tmp / (channel + ".pck")
             stamp = {"channel":channel, "version_code":69, "commit":"synthetic"}
             (project / "black_box_build.json").write_text(json.dumps(stamp))
             subprocess.run([command, "--headless", "--path", project, "--export-pack", "Linux x86_64", pack],
-                           stdout=subprocess.DEVNULL, check=True)
+                           env=editor_env, stdout=subprocess.DEVNULL, check=True)
             data = tmp / channel
             env = dict(os.environ, XDG_DATA_HOME=str(data), XDG_CONFIG_HOME=str(data / "cfg"))
-            logs = subprocess.run([template, "--headless", "--audio-driver", "Dummy", "--main-pack", pack],
+            binary = tmp / (channel + ".x86_64")
+            shutil.copy2(template, binary)
+            process = subprocess.run([binary, "--headless", "--audio-driver", "Dummy"],
                                   env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
-                                  timeout=120, check=True).stdout
+                                  cwd=tmp, timeout=120)
+            logs = process.stdout
+            assert process.returncode == 0, logs
             assert "SCRIPT ERROR" not in logs, logs
             gate = json.loads(next(line.removeprefix("BLACK_BOX_GATE ") for line in logs.splitlines()
                                    if line.startswith("BLACK_BOX_GATE ")))

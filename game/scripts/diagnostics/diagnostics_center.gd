@@ -327,6 +327,9 @@ func _saved(name_saved: String) -> void:
     title.text = "SAVED REPORT"
     selected_report = name_saved
     _summary(name_saved)
+    var manifest := Reports.read_manifest(name_saved)
+    _label("Screenshot  " + str(manifest.get("screenshot_status", "unavailable")), "NWSmall")
+    _label("Note  " + ("included" if manifest.get("files", {}).has("user_note.txt") else "none"), "NWSmall")
     _button(body, "EXPORT ZIP", _export.bind(name_saved))
     if OS.get_name() not in ["Android","Web","iOS"]:
         _button(body, "OPEN LOCAL FOLDER", func(): OS.shell_show_in_file_manager(ProjectSettings.globalize_path(Reports.path(name_saved))))
@@ -363,9 +366,12 @@ func _export(name_saved: String) -> void:
     if DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
         var err := DisplayServer.file_dialog_show("Export diagnostic ZIP","", "Nitro-" + name_saved, false,
             DisplayServer.FILE_DIALOG_MODE_SAVE_FILE, PackedStringArray(["application/zip" if OS.get_name() == "Android" else "*.zip"]),callback)
-        if err != OK:
+        if err == OK:
+            return
+        if OS.get_name() == "Android":
             status.text = "Document picker unavailable · " + error_string(err)
-    elif OS.get_name() != "Android":
+            return
+    if OS.get_name() != "Android":
         file_picker = FileDialog.new()
         file_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
         file_picker.access = FileDialog.ACCESS_FILESYSTEM
