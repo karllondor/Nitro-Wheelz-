@@ -85,6 +85,11 @@ func _run() -> void:
         quit(1)
         return
 
+    var previous_hash: String = disk.meta.car_sha256
+    disk.meta.car_sha256 = "a".repeat(64)
+    check(Stage.availability(disk).is_empty() and not Stage.recorded_model_matches(disk),
+        "Changed catalog asset permits viewing the saved line with disclosure")
+    disk.meta.car_sha256 = previous_hash
     var stage := Stage.new()
     root.add_child(stage)
     stage.setup(disk)

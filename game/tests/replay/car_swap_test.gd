@@ -79,6 +79,7 @@ func _run() -> void:
             check(usage.video <= warm.video + 1024*1024 and usage.heap <= warm.heap + 256*1024,"Warm render/heap budget")
     check(take.meta == original_meta and FileAccess.get_sha256(Store.DIR.path_join(Store.LAST)) == original_bytes,
         "Recorded metadata and saved file remain byte-identical")
+    _obstructions(studio)
     var ramp := NitroDriftTrack.new()
     ramp.with_environment = false
     ramp.build_from_samples([Vector2(0,-50),Vector2.ZERO,Vector2(0,50)],8,false,"contact-ramp",false, PackedFloat32Array([-6,0,6]))
@@ -99,6 +100,41 @@ func _run() -> void:
     if failures == 0:
         print("PASS: 35 replay swaps, measured tyre vertices, stable library and signed flight")
     quit(1 if failures else 0)
+
+func _obstructions(studio) -> void:
+    var stage = studio.stage
+    var director = stage.director
+    var focus: Vector3 = stage.car_pose() * Vector3(0,0.95,0)
+    var trailer: Vector3 = stage.camera.global_position
+    var halfway := focus.lerp(trailer,0.5)
+    for kind in ["Concrete barrier", "Bridge deck", "Trees"]:
+        var mesh := BoxMesh.new()
+        mesh.size = Vector3.ONE * 1.5
+        var obstacle: GeometryInstance3D
+        if kind == "Trees":
+            if DisplayServer.get_name() == "headless":
+                continue # Dummy does not retain readable MultiMesh transforms.
+            var batch := MultiMeshInstance3D.new()
+            batch.multimesh = MultiMesh.new()
+            batch.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+            batch.multimesh.mesh = mesh
+            batch.multimesh.instance_count = 1
+            batch.multimesh.set_instance_transform(0,Transform3D(Basis.IDENTITY,halfway))
+            obstacle = batch
+        else:
+            var solid := MeshInstance3D.new()
+            solid.mesh = mesh
+            solid.position = halfway
+            obstacle = solid
+        obstacle.name = kind
+        stage.track.add_child(obstacle)
+        director.sight.build(stage.track)
+        director.frame(studio.seconds,stage.row)
+        var new_eye: Vector3 = stage.camera.global_position
+        check(not director.sight.clear(focus,trailer) and director.sight.clear(focus,new_eye)
+            and new_eye.distance_to(focus) < halfway.distance_to(focus),kind+" shortens the FPV flight")
+        obstacle.free()
+    director.sight.build(stage.track)
 
 func _mesh_contact(stage, road := Plane(Vector3.UP,NitroDriftTrack.ASPHALT_HEIGHT)) -> float:
     # Read actual transformed LOD0 vertices, independent of the fitted envelope.

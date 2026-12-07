@@ -12,14 +12,14 @@ func build(source: NitroDriftTrack) -> void:
     track = source
     for node: MeshInstance3D in track.find_children("*", "MeshInstance3D", true, false):
         var label := str(node.name).to_lower()
-        if node.is_visible_in_tree() and node.mesh and _matches(label, ["wall","bridge","tunnel","portal","venue","gantry","city block","building","driving surface"]):
+        if node.is_visible_in_tree() and node.mesh and _matches(label, ["wall","barrier","bridge","deck","tunnel","portal","venue","gantry","city block","building","driving surface"]):
             var triangles := node.mesh.generate_triangle_mesh()
             if triangles:
                 solids.append({"bounds":node.global_transform * node.get_aabb(),
                     "inverse":node.global_transform.affine_inverse(), "mesh":triangles})
     for node: MultiMeshInstance3D in track.find_children("*", "MultiMeshInstance3D", true, false):
         var label := str(node.name).to_lower()
-        if "shadow" in label or not _matches(label, ["tree","pine","blossom","rock","post"]):
+        if "shadow" in label or not _matches(label, ["tree","pine","blossom","rock","stone","barrier","post"]):
             continue
         var multi := node.multimesh
         if not node.is_visible_in_tree() or not multi or not multi.mesh:

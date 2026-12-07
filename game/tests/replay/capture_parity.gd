@@ -56,7 +56,7 @@ func _run():
             race.race_environment.fit_shadows(camera,root.get_visible_rect().size.aspect(),83.5,0.0)
             await RenderingServer.frame_post_draw
             if ticks_smoking>=36 or tick>=1199:
-                print("PAIR t=",race.time_elapsed," ticks_emitting=",ticks_smoking," slip=",race.sfx.is_tyre_slipping()," angle=",race.model.drift_angle," rpm=",race.sfx.synth.rpm," gas=",Input.get_action_strength("throttle")," camera=",camera.transform)
+                print("PAIR t=",race.time_elapsed," ticks_emitting=",ticks_smoking," slip=",race.sfx.tyre_slip," angle=",race.model.drift_angle," rpm=",race.sfx.synth.rpm," gas=",Input.get_action_strength("throttle")," camera=",camera.transform)
                 break
     var live: Image = root.get_texture().get_image()
     var live_ok := live.save_png(target.path_join("live.png")) == OK
@@ -80,6 +80,7 @@ func _run():
     var replay_ok := replay.save_png(target.path_join("replay.png")) == OK
     var actual: PackedFloat32Array = data.sample(data.duration())
     print("REPLAY t=",data.duration()," rpm=",actual[stage.Take.RPM]," angle=",actual[stage.Take.DRIFT],
+        " slip=",stage.audio.tyre_slip_from(actual[stage.Take.SPEED],actual[stage.Take.DRIFT],actual[stage.Take.HANDBRAKE]),
         " gas=",actual[stage.Take.GAS]," smoking=",(int(actual[stage.Take.FLAGS]) & stage.Take.SMOKE) != 0)
     race.queue_free()
     await process_frame

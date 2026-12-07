@@ -51,6 +51,17 @@ func _run() -> void:
     await get_tree().process_frame
     await get_tree().process_frame
     _check_panel_margins("system insets")
+    var safe := NitroHudStyle.safe_play_rect(get_viewport())
+    var left: Rect2 = studio.hot_zone()
+    var right: Rect2 = studio.hot_zone(true)
+    check(left.position.is_equal_approx(safe.position) and is_equal_approx(right.end.x,safe.end.x)
+        and is_equal_approx(left.position.y,right.position.y) and left.size.is_equal_approx(right.size)
+        and left.size.is_equal_approx(safe.size*Vector2(0.27,0.14)), "Both corners follow asymmetric safe insets")
+    var start := right.get_center()
+    _touch(1,start,true)
+    _drag(1,start+Vector2(25,0),Vector2(25,0))
+    _touch(1,start,false)
+    check(studio.stage.variant == take.meta.car and studio.state == studio.PAUSED,"A drag over the swap corner is ignored")
     NWTokens.simulated_insets = original_insets
     studio._layout()
     await get_tree().process_frame
