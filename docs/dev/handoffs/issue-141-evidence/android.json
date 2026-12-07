@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-12-07",
+  "physical_owner_device": "NOT RUN",
+  "android_version": 15,
+  "api_level": 35,
+  "abi": "x86_64",
+  "runs": [
+    {
+      "system_image": "android-35/default/x86_64",
+      "gpu": "Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0",
+      "cpu": "TCG, two virtual processors, no host KVM",
+      "package": "com.karllondor.nitrowheelz.lab.renderprobe",
+      "game_source": "634836da509bf833c24d3d9f1f8c7696a07d659c",
+      "diagnostic_fixture": "Initial 48-case QA test, script in exported command line",
+      "install": "Success",
+      "launcher": "com.godot.game.GodotAppLauncher",
+      "log_observations": [
+        "Godot 4.7.2 initialized Compatibility",
+        "SceneShaderGLES3: Program linking failed",
+        "CanvasShaderGLES3: Program linking failed",
+        "Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)",
+        "Shader failed to compile, unable to bind shader",
+        "NITRO_BACK APP START v0.1.69"
+      ],
+      "observation_order": "Four SceneShader failures precede APP START, two CanvasShader failures follow it in the captured application log.",
+      "case_reports_recovered": 0,
+      "system_observations": [
+        "Quickstep and Android system nonresponsive dialogs",
+        "Package service returned Broken pipe (32) during subsequent install attempts",
+        "Emulator host reported Failed to find ColorBuffer and Failed to bind to texture"
+      ],
+      "conclusion": "Inconclusive. No matching asphalt/terrain/paint frame or valid visibility report. The log does not identify a Nitro material."
+    },
+    {
+      "system_image": "android-35/default/x86_64, persisted disposable userdata",
+      "gpu": "-gpu lavapipe, ANGLE GLES selected by emulator",
+      "cpu": "TCG, one virtual processor, no host KVM",
+      "boot_completed": true,
+      "emulator_boot_ms": 544469,
+      "transport": "ADB push transferred the playable APK and the custom-main-loop probe successfully.",
+      "playable_and_probe_install": "Android package service returned Broken pipe (32) during pm install. An independent 30 MiB engine-only control package encountered the same package-service error.",
+      "game_frames_recovered": 0,
+      "conclusion": "Infrastructure failure. This run gives no game verdict."
+    }
+  ],
+  "hosted_fixture": {
+    "production_sha": "6608874f29ff93ac92dd5d76078a4c1d28215180",
+    "probe_tool_sha": "78f231b",
+    "main_loop": "NitroLabOpaqueProbe, isolated from the playable package",
+    "abis": [
+      "arm64-v8a",
+      "x86_64"
+    ],
+    "package": "com.karllondor.nitrowheelz.lab.frameprobe",
+    "native_control": "Built by tools/android_rendering_probe.py. Desktop launch without --script produced OPAQUE_CASE records through the custom main loop.",
+    "hosted_execution": "See the Android Debug APK check on game PR 144 for the API35 result and measurement artifact."
+  }
+}
