@@ -97,6 +97,17 @@ func _matrix(scene: String, track: Node3D, car: NitroGlbCar, lighting, profile: 
         for i in mesh.mesh.get_surface_count():
             if mesh.get_active_material(i) == car.paint_material:
                 slots.append([mesh, i, mesh.get_surface_override_material(i)])
+    if "--inject-partial-paint" in OS.get_cmdline_user_args():
+        # Preserve the original paint shader and all other car materials.
+        var partial := Shader.new()
+        var fragment := "void fragment() {"
+        var source := car.paint_material.shader.code
+        if not source.contains(fragment):
+            printerr("Partial paint control could not find fragment entry.")
+            failed = true
+            return
+        partial.code = source.replace(fragment, fragment + " if (fract(FRAGCOORD.x / 24.0) > 0.1) { discard; }")
+        car.paint_material.shader = partial
     var weather = lighting._atmosphere
     weather.set_clouds_enabled(true)
     weather.set_replay_controlled(true)
@@ -140,13 +151,16 @@ func _matrix(scene: String, track: Node3D, car: NitroGlbCar, lighting, profile: 
             for slot in slots:
                 slot[0].set_surface_override_material(slot[1], slot[2])
             var noise := _changed(normal, await _frame(1))
-            var min_pixels := maxi(10, normal.get_width() * normal.get_height() / 20000)
-            if mini(road_px, mini(ground_px, body_px)) <= noise + min_pixels:
+            # The fixed portrait QA pose had >=18% asphalt, >=14% terrain and
+            # >=1.5% paint on the sample grid. Reject major partial loss too.
+            var samples := ceili(normal.get_width() / 2.0) * ceili(normal.get_height() / 2.0)
+            if road_px - noise < samples * 0.08 or ground_px - noise < samples * 0.06 \
+                    or body_px - noise < samples * 0.008:
                 failed = true
             rows.append({"scene": scene, "profile": profile, "preset": TIME.LABELS[preset],
                 "projection_requested": projection, "reads_depth": material.shader == Weather.CLOUD_SHADER,
                 "profile_cycle": teardown.size(), "road_px": road_px, "ground_px": ground_px, "body_paint_px": body_px,
-                "repeat_px": noise, "floor_px": min_pixels, "msaa": root.msaa_3d, "scale": root.scaling_3d_scale,
+                "repeat_px": noise, "sample_count": samples, "msaa": root.msaa_3d, "scale": root.scaling_3d_scale,
                 "atlas_submitted": quality.get("atlas_submitted_px"), "near": root.get_camera_3d().near,
                 "far": root.get_camera_3d().far, "frame_size": str(normal.get_size())})
             print("OPAQUE_CASE ", key, " road/ground/body/repeat ", [road_px, ground_px, body_px, noise])

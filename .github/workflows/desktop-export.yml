@@ -75,8 +75,8 @@ jobs:
             profile=$(mktemp -d)
             export XDG_DATA_HOME="$profile/data" XDG_CONFIG_HOME="$profile/config" OUT_DIR="$profile/frames"
             size=450x800
-            if [[ "$probe" == builder_road_visibility ]]; then size=540x960; fi
-            xvfb-run -a -s "-screen 0 1280x1024x24" timeout 300 "$GODOT_BIN" --path game --audio-driver Dummy \
+            if [[ "$probe" == builder_road_visibility ]]; then size=1080x1920; fi
+            xvfb-run -a -s "-screen 0 1200x2000x24" timeout 300 "$GODOT_BIN" --path game --audio-driver Dummy \
               --resolution "$size" --script "res://tests/rendering/$probe.gd" | tee "builds/qa-desktop/$probe.log"
           done
           grep -q '^OPAQUE_VISIBILITY cases=60 passed=true$' builds/qa-desktop/opaque_visibility.log

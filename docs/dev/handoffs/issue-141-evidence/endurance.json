@@ -1,0 +1,405 @@
+{
+  "black_box_sha": "6f8de20be4e5a06f362704fb36c5505c2380f5c6",
+  "runs": {
+    "endurance": {
+      "off": {
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "device": "X11",
+        "elapsed_s": 121.812,
+        "frames": 979,
+        "median_fps": 12.655664861248,
+        "p95_frame_ms": 172.054992675781,
+        "recorder": false,
+        "requested_quality": "LOW",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 121986296.0,
+            "nodes": 188.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 122321362.0,
+            "nodes": 188.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 133949601.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133899531.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133899491.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133958521.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133907615.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 136804191.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 136857005.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 136803519.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 136810031.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 136863707.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 0
+      },
+      "on": {
+        "counts": {
+          "builders": 12,
+          "camera_changes": 48,
+          "garages": 12,
+          "races": 12
+        },
+        "device": "X11",
+        "elapsed_s": 121.838,
+        "frames": 1132,
+        "median_fps": 12.4738051234419,
+        "p95_frame_ms": 122.541000366211,
+        "recorder": true,
+        "requested_quality": "LOW",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 122115752.0,
+            "nodes": 188.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 122467688.0,
+            "nodes": 188.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 134066741.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134050741.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134077057.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134171565.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134149379.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138514995.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138605005.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138586663.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138604597.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138688745.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 152052,
+        "history_seconds": 121.904
+      }
+    },
+    "endurance-repeat": {
+      "off": {
+        "counts": {
+          "builders": 18,
+          "camera_changes": 72,
+          "garages": 18,
+          "races": 18
+        },
+        "device": "X11",
+        "elapsed_s": 182.021,
+        "frames": 1338,
+        "median_fps": 10.5217747724331,
+        "p95_frame_ms": 213.901992797852,
+        "recorder": false,
+        "requested_quality": "LOW",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 122064032.0,
+            "nodes": 188.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 122385592.0,
+            "nodes": 188.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 133275709.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133218063.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133236437.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133284557.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133905739.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133910231.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133957829.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133905467.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133912839.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133958885.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133913485.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133905867.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133959833.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133910427.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133916113.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 133972679.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 0
+      },
+      "on": {
+        "counts": {
+          "builders": 18,
+          "camera_changes": 72,
+          "garages": 18,
+          "races": 18
+        },
+        "device": "X11",
+        "elapsed_s": 185.712,
+        "frames": 694,
+        "median_fps": 6.27616405097583,
+        "p95_frame_ms": 1195.31994628906,
+        "recorder": true,
+        "requested_quality": "LOW",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 133492941.0,
+            "nodes": 188.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 133841391.0,
+            "nodes": 188.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 134067743.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134040939.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134070567.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134159677.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134137115.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134174327.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134260489.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134243495.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134277283.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134364869.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134342267.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134374381.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134424541.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134374815.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134372607.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 134428785.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 211779,
+        "history_seconds": 185.938
+      }
+    }
+  },
+  "comparison": {
+    "12_cycles": {
+      "fps_loss_pct": 1.44,
+      "p95_cost_pct": -28.78,
+      "node_growth_delta": 0,
+      "resource_growth_delta": 0,
+      "heap_growth_delta_bytes": 1617040,
+      "failed_gate": "heap"
+    },
+    "18_cycles": {
+      "fps_loss_pct": 40.35,
+      "p95_cost_pct": 458.82,
+      "node_growth_delta": 0,
+      "resource_growth_delta": 0,
+      "heap_growth_delta_bytes": -375428,
+      "failed_gate": "performance"
+    }
+  }
+}
