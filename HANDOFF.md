@@ -1,3 +1,7 @@
+# Rendering LAB · issue #141
+
+The v0.1.69 candidate corrects a measured editor camera depth error. Android race and Replay Studio retain **ROOT CAUSE UNCONFIRMED** status. The task handoff includes framebuffer controls, the failed endurance gates and LAB identity. [Handoff](docs/dev/handoffs/issue-141-rendering.md)
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

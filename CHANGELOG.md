@@ -1,3 +1,7 @@
+# Unreleased LAB · rendering investigation (#141)
+
+Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. Android race and Replay Studio remain under investigation. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.

@@ -130,16 +130,15 @@ func _matrix(scene: String, track: Node3D, car: NitroGlbCar, lighting, profile: 
             # Both variants render the identical visible sky from the same noise,
             # seed and clock. Only the daylight receiver/depth path differs.
             material.shader = Weather.CLOUD_SHADER if projection and preset != TIME.Preset.NIGHT else Weather.SKY_ONLY_SHADER
+            var missing_road := "--inject-missing-asphalt" in OS.get_cmdline_user_args()
+            asphalt.visible = not missing_road
             var normal := await _frame(2)
-            if "--inject-missing-asphalt" in OS.get_cmdline_user_args():
-                asphalt.hide()
-                normal = await _frame(1)
             var key: String = "%s-%s-%s-%s" % [scene, profile, TIME.LABELS[preset].replace(" ", "-"), "on" if projection else "off"]
             if teardown.is_empty() and index < 4 and normal.save_png(out.path_join(key + ".png")) != OK:
                 failed = true
             asphalt.hide()
             var road_px := _changed(normal, await _frame(1))
-            asphalt.show()
+            asphalt.visible = not missing_road
             for chunk in ground:
                 chunk.hide()
             var ground_px := _changed(normal, await _frame(1))
@@ -151,6 +150,7 @@ func _matrix(scene: String, track: Node3D, car: NitroGlbCar, lighting, profile: 
             for slot in slots:
                 slot[0].set_surface_override_material(slot[1], slot[2])
             var noise := _changed(normal, await _frame(1))
+            asphalt.show()
             # The fixed portrait QA pose had >=18% asphalt, >=14% terrain and
             # >=1.5% paint on the sample grid. Reject major partial loss too.
             var samples := ceili(normal.get_width() / 2.0) * ceili(normal.get_height() / 2.0)
