@@ -118,7 +118,7 @@ XDG_DATA_HOME="$LOG_DIR/event-results" PERSIST_CHECK=read run_spec event_results
 check_log event_results_persistence_test
 
 # Exercise the combined feature contracts, not only their original isolated PRs.
-for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test; do
+for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test replay/wheel_contact_parity; do
     echo "START TEST: $spec (fresh integration profile)"
     mkdir -p "$LOG_DIR/feature-profiles/$spec"
     XDG_DATA_HOME="$LOG_DIR/feature-profiles/$spec" run_spec "$spec" 150

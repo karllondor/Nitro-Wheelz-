@@ -298,6 +298,7 @@ func _make_car() -> void:
     car_root.scale = Vector3.ONE*RACE_CAR_SCALE
     add_child(car_root)
     lamps.setup(car_root,variant)
+    wheel_contact.bind(car_root)
     # Wall footprint follows the chosen car's size at race scale.
     var info: Dictionary = CARS.info(variant)
     track.body_half_length = float(info["length"])*RACE_CAR_SCALE*0.5-0.095
@@ -353,7 +354,6 @@ static func smoke_quad(mat: Material) -> ArrayMesh:
     return TyreSmoke.smoke_quad(mat)
 
 func _make_tyre_smoke() -> void:
-    wheel_contact.bind(car_root)
     tyre_smoke = TyreSmoke.create_pair(car_root)
 
 func _make_cameras() -> void:

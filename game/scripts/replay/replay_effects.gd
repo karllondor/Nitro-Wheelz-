@@ -51,6 +51,8 @@ func display(seconds: float, seek: bool, ground: Ground) -> void:
 ## Native CPU particles share the live mesh, colour ramp, depth mode and
 ## dynamics. Advance them at the historical rear hubs, including on seek.
 func smoke_at(seconds: float, ground: Ground, rebuild := false) -> void:
+    if emitters.is_empty():
+        return
     var target := roundi(seconds * SMOKE_HZ)
     var idx := starts.bsearch(target, false) - 1
     var edge := Take.upper(edges, 1, seconds + 0.000001)

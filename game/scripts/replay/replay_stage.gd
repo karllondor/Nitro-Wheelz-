@@ -123,7 +123,8 @@ func _pose(pose: PackedFloat32Array, seconds: float) -> void:
     for i in ground.wheels.size():
         var angle := rear_spin if ground.wheels[i] in ground.rear else row[Take.SPIN]
         ground.wheels[i].rotation.x = angle * recorded_spin_radius / _signed_radius(i)
-    ground.fit(track)
+    if not track is NitroParkTrack:
+        ground.fit(track)
 
 func _lamps(seconds: float) -> void:
     reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0

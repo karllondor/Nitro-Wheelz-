@@ -38,7 +38,7 @@ func begin(race) -> void:
     if not atmosphere.is_empty():
         take.meta["atmosphere"] = atmosphere
     pending_smoke.clear()
-    smoke_on = race.tyre_smoke[0].emitting
+    smoke_on = not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting
     if smoke_on:
         pending_smoke.append(0.0)
     next_frame = 1
@@ -66,7 +66,7 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
         if race.finished:
             _complete()
         return
-    var emitting: bool = race.tyre_smoke[0].emitting
+    var emitting: bool = not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting
     if emitting != smoke_on:
         pending_smoke.append(t)
         smoke_on = emitting
