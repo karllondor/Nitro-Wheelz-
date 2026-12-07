@@ -1,0 +1,46 @@
+{
+  "car_guest": "(19.80029, 0.0, 28.82132)",
+  "car_local": "(14.89963, 0.0, 25.63292)",
+  "cpu_map_sha256": "581f11e6e25154cf9ad6ac58bb9be4980ca85852362f5fce11ef2f6a3508ee16",
+  "daypart": "GOLDEN_HOUR",
+  "frames": {
+    "chase": {
+      "camera": "[X: (0.995946, 0.0, 0.089956), Y: (0.040717, 0.891696, -0.4508), Z: (-0.080214, 0.452635, 0.888081), O: (15.94996, 7.9, 44.52711)]",
+      "file": "park-lan-chase.png",
+      "fov": 60.0,
+      "guest_screen": "(907.5769, 1116.227)",
+      "host_screen": "(373.1353, 998.4818)",
+      "sha256": "be5a8a0adea229c99efa1b3906ad802e6c81a1b889a696543a9de6b6efddd0e0"
+    },
+    "overhead": {
+      "camera": "[X: (0.965363, 0.0, -0.260909), Y: (-0.219877, 0.538331, -0.813544), Z: (0.140455, 0.842733, 0.519685), O: (20.34996, 18.0, 41.72712)]",
+      "file": "park-lan-overhead.png",
+      "fov": 60.0,
+      "guest_screen": "(894.5719, 1054.008)",
+      "host_screen": "(553.8552, 764.3743)",
+      "sha256": "7553fb1467bfccf8997574e6ca59b5097dec373ddf504532e57325c7293c9714"
+    }
+  },
+  "hidden_for_photo": [
+    "Remote player name (Label3D)",
+    "Opponent marker (torus)",
+    "Multiplayer layer (link status)",
+    "direct race HUD CanvasLayers"
+  ],
+  "map": {
+    "active_chunks": 4,
+    "applied_stamps": 228,
+    "cell_mm": 125.0,
+    "chunks": 4,
+    "compressed_bytes": 0,
+    "compressed_chunks": 0,
+    "initial_depth_mm": 55.0,
+    "resident_bytes": 262144
+  },
+  "received_guest_stamps": 112,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "season": "WINTER",
+  "seed": 134,
+  "sequence": 228,
+  "size": "(540, 960)"
+}

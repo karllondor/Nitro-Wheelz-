@@ -1,0 +1,189 @@
+{
+  "event_workshop_29-SUMMER": {
+    "median_ms": 430.878,
+    "p95_ms": 451.894,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "e29bfab5de3aec88e57326adebf4eae4c68fb082294a88e96742de036e10fcd4",
+    "size": "(540, 960)"
+  },
+  "event_workshop_29-WINTER": {
+    "median_ms": 441.129,
+    "p95_ms": 471.814,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "d18b2bceb74d35224baf893e275bc77ab153dc0460efe56d1b262c97e4eea104",
+    "size": "(540, 960)"
+  },
+  "nitro_wheelz_park-SUMMER": {
+    "median_ms": 415.938,
+    "p95_ms": 770.006,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "b8379133cf2482ac9c1f62347ada3697532605d457d1398f14cbe5eda0c84636",
+    "size": "(540, 960)"
+  },
+  "nitro_wheelz_park-WINTER": {
+    "median_ms": 408.406,
+    "p95_ms": 786.407,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "b3e7b8da7ab0a55b7a46c8e9ad7ca75d961e6495b1aee3499bde7eb287792377",
+    "size": "(540, 960)"
+  },
+  "park_drift_spray_low": {
+    "device": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "draw_calls": {
+      "off": 86,
+      "on": 87
+    },
+    "drift_degrees": -27.0189101627477,
+    "engine_static_bytes": 127324004,
+    "frame_intervals": {
+      "off": {
+        "fps_over_interval": 2.77097637777275,
+        "median_ms": 374.453,
+        "p95_ms": 457.922,
+        "samples_ms": [
+          425.251,
+          402.598,
+          375.258,
+          333.797,
+          404.564,
+          43.442,
+          354.923,
+          350.23,
+          363.308,
+          385.205,
+          357.136,
+          457.922,
+          386.038,
+          373.648,
+          392.179,
+          368.639
+        ]
+      },
+      "on": {
+        "fps_over_interval": 2.36117264097455,
+        "median_ms": 457.2285,
+        "p95_ms": 773.657,
+        "samples_ms": [
+          20.714,
+          769.058,
+          617.611,
+          490.228,
+          29.376,
+          747.023,
+          414.822,
+          146.719,
+          455.714,
+          418.443,
+          773.657,
+          534.77,
+          28.603,
+          466.779,
+          404.034,
+          458.743
+        ]
+      }
+    },
+    "map": {
+      "active_chunks": 3,
+      "applied_stamps": 128,
+      "cell_mm": 125,
+      "chunks": 3,
+      "compressed_bytes": 0,
+      "compressed_chunks": 0,
+      "initial_depth_mm": 55,
+      "resident_bytes": 196608
+    },
+    "order": "off/on/on/off",
+    "overdraw": {
+      "channel_levels": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22,
+        24,
+        25,
+        27,
+        28,
+        30,
+        31,
+        33,
+        34,
+        36,
+        37,
+        39,
+        40,
+        42,
+        43,
+        45,
+        46,
+        48
+      ],
+      "mask": {
+        "covered_pixels": 93918,
+        "fragment_sum": 133936,
+        "max_overlap": 4,
+        "mean_overlap": 1.42609510423987,
+        "p95_overlap": 3,
+        "saturated_pixels": 0
+      },
+      "quads": {
+        "covered_pixels": 139111,
+        "fragment_sum": 300923,
+        "max_overlap": 6,
+        "mean_overlap": 2.16318623257686,
+        "p95_overlap": 4,
+        "saturated_pixels": 0
+      },
+      "scope": "output-resolution isolated spray projection, before opaque-car and world depth rejection",
+      "size": [
+        540,
+        960
+      ],
+      "source_3d_scale": 1,
+      "valid": true
+    },
+    "pixel_ab": {
+      "changed_stable_pixels": 81220,
+      "frame_pixels": 518400,
+      "stable_pixels": 518400,
+      "threshold_rgb_steps": 3
+    },
+    "speed_mps": 13.9956932067871,
+    "stats": {
+      "active": 80,
+      "active_by_source": {
+        "0": [
+          36,
+          14,
+          30
+        ]
+      },
+      "active_clumps": 14,
+      "active_fine": 36,
+      "active_ground": 30,
+      "pool_instances": 384,
+      "quality": 1,
+      "slot": 16,
+      "sources": 1,
+      "submitted_instances": 192
+    },
+    "window_px": "(228.0, 406.0)"
+  },
+  "pass": true
+}

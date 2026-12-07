@@ -1,0 +1,161 @@
+{
+  "method": "Native 128 state from a 200mm tyre. Reconstruct R depth deficit and B bank with bilinear filtering at 201 cross sections, 5 mm transverse spacing. 64 uses box averages of the very same input grid. Three yaw angles × three subcell offsets; no independent 64-physics or GPU timing claim.",
+  "mean": {
+    "128": {
+      "mean_section_peak_cut_mm": 13.853,
+      "mean_section_peak_bank_mm": 4.539,
+      "mean_section_peak_offset_mm": 26.067
+    },
+    "64": {
+      "mean_section_peak_cut_mm": 9.385,
+      "mean_section_peak_bank_mm": 2.275,
+      "mean_section_peak_offset_mm": 42.078
+    }
+  },
+  "fixtures": [
+    {
+      "degrees": 0,
+      "subcell_mm": 0,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 12.429,
+          "mean_section_peak_bank_mm": 4.858,
+          "mean_section_peak_offset_mm": 50.9
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 6.214,
+          "mean_section_peak_bank_mm": 2.479,
+          "mean_section_peak_offset_mm": 75.5
+        }
+      }
+    },
+    {
+      "degrees": 0,
+      "subcell_mm": 125,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 12.973,
+          "mean_section_peak_bank_mm": 4.796,
+          "mean_section_peak_offset_mm": 60.0
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 12.429,
+          "mean_section_peak_bank_mm": 2.447,
+          "mean_section_peak_offset_mm": 0.0
+        }
+      }
+    },
+    {
+      "degrees": 0,
+      "subcell_mm": 62,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 15.006,
+          "mean_section_peak_bank_mm": 5.0,
+          "mean_section_peak_offset_mm": 0.0
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.789,
+          "mean_section_peak_bank_mm": 2.49,
+          "mean_section_peak_offset_mm": 65.0
+        }
+      }
+    },
+    {
+      "degrees": 23,
+      "subcell_mm": 0,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 14.167,
+          "mean_section_peak_bank_mm": 4.376,
+          "mean_section_peak_offset_mm": 23.3
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.538,
+          "mean_section_peak_bank_mm": 2.233,
+          "mean_section_peak_offset_mm": 46.8
+        }
+      }
+    },
+    {
+      "degrees": 23,
+      "subcell_mm": 125,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 14.187,
+          "mean_section_peak_bank_mm": 4.375,
+          "mean_section_peak_offset_mm": 23.3
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.474,
+          "mean_section_peak_bank_mm": 2.272,
+          "mean_section_peak_offset_mm": 47.2
+        }
+      }
+    },
+    {
+      "degrees": 23,
+      "subcell_mm": 62,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 14.155,
+          "mean_section_peak_bank_mm": 4.424,
+          "mean_section_peak_offset_mm": 24.1
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.495,
+          "mean_section_peak_bank_mm": 2.257,
+          "mean_section_peak_offset_mm": 46.1
+        }
+      }
+    },
+    {
+      "degrees": 57,
+      "subcell_mm": 0,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 13.934,
+          "mean_section_peak_bank_mm": 4.372,
+          "mean_section_peak_offset_mm": 17.0
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.172,
+          "mean_section_peak_bank_mm": 2.104,
+          "mean_section_peak_offset_mm": 33.2
+        }
+      }
+    },
+    {
+      "degrees": 57,
+      "subcell_mm": 125,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 13.921,
+          "mean_section_peak_bank_mm": 4.309,
+          "mean_section_peak_offset_mm": 18.2
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.196,
+          "mean_section_peak_bank_mm": 2.099,
+          "mean_section_peak_offset_mm": 32.5
+        }
+      }
+    },
+    {
+      "degrees": 57,
+      "subcell_mm": 62,
+      "resolution": {
+        "128": {
+          "mean_section_peak_cut_mm": 13.904,
+          "mean_section_peak_bank_mm": 4.337,
+          "mean_section_peak_offset_mm": 17.8
+        },
+        "64": {
+          "mean_section_peak_cut_mm": 9.161,
+          "mean_section_peak_bank_mm": 2.091,
+          "mean_section_peak_offset_mm": 32.4
+        }
+      }
+    }
+  ]
+}

@@ -11,7 +11,7 @@ class_name NitroNetProtocol
 ## Peers report their own driving pose. The Park host resolves optional contacts.
 ## Competitive races keep remote cars visual-only.
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
-const PROTOCOL_VERSION: int = 6
+const PROTOCOL_VERSION: int = 8
 const LAMP_POSITION_BIT := 16
 const LAMP_BRAKE_BIT := 32
 const DEFAULT_PORT: int = 47821
@@ -21,6 +21,7 @@ const KIND_CONTROL: int = 1
 const KIND_SNAPSHOT: int = 2
 const KIND_PARK_CONES: int = 3
 const KIND_PARK_OBJECTS: int = 4
+const KIND_SNOW: int = 5
 const PARK_OBJECT_BYTES := 13
 const PARK_CAR_BYTES := 52
 const PARK_CONE_HEADER := 11
@@ -116,6 +117,9 @@ static func validate_control(m: Dictionary) -> String:
             return "round"
     if m["t"] in [Msg.WELCOME, Msg.INFO, Msg.START, Msg.PARK_OPEN, Msg.PARK_TIME] and not TIME.valid(m.get("tod")):
         return "time of day"
+    if m["t"] in [Msg.WELCOME, Msg.INFO, Msg.START, Msg.PARK_OPEN]:
+        if not m.get("season") is int or m.season not in [0,1]:
+            return "season"
     match int(m["t"]):
         Msg.HELLO:
             if not (m.get("proto",null) is int) or not _is_str(m,"ver",24) or not _is_str(m,"name",MAX_NAME_CHARS+4) or not _is_str(m,"car",16):

@@ -1,0 +1,193 @@
+{
+  "event_workshop_29-SUMMER": {
+    "median_ms": 377.267,
+    "p95_ms": 472.12,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "75ea25a0378c70cded51fa08e39c868fd0b5979a24ed2fbf26ee64178d532d5c",
+    "size": "(540, 960)"
+  },
+  "event_workshop_29-WINTER": {
+    "median_ms": 399.496,
+    "p95_ms": 415.748,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "1a1d482b8af273dbf37cd1f8dc8afb2c0b5e49ffc15be9a5246705ff8bbd9c9d",
+    "size": "(540, 960)"
+  },
+  "nitro_wheelz_park-SUMMER": {
+    "median_ms": 399.6,
+    "p95_ms": 737.337,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "954af566d948090879ac3e00874768296da9d986da54d566d26a6fec26c7019c",
+    "size": "(540, 960)"
+  },
+  "nitro_wheelz_park-WINTER": {
+    "median_ms": 393.916,
+    "p95_ms": 756.844,
+    "quality": "LOW",
+    "renderer": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "sha256": "71ae30a95ba613510e150d04d9a63d42f4301531c529baa6795961b978828668",
+    "size": "(540, 960)"
+  },
+  "park_drift_spray_low": {
+    "device": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "draw_calls": {
+      "off": 86,
+      "on": 87
+    },
+    "drift_degrees": -27.0189101627477,
+    "engine_static_bytes": 127349708,
+    "frame_intervals": {
+      "off": {
+        "fps_over_interval": 2.39747964951844,
+        "median_ms": 429.833,
+        "p95_ms": 944.824,
+        "samples_ms": [
+          944.824,
+          451.04,
+          428.944,
+          22.713,
+          815.506,
+          433.802,
+          368.649,
+          47.191,
+          19.599,
+          361.571,
+          727.399,
+          382.834,
+          14.964,
+          430.722,
+          740.316,
+          483.601
+        ]
+      },
+      "on": {
+        "fps_over_interval": 2.09040723876671,
+        "median_ms": 454.5825,
+        "p95_ms": 987.714,
+        "samples_ms": [
+          430.239,
+          799.638,
+          435.026,
+          40.128,
+          384.041,
+          822.17,
+          442.949,
+          461.776,
+          773.972,
+          514.258,
+          502.751,
+          20.969,
+          447.389,
+          987.714,
+          47.257,
+          543.734
+        ]
+      }
+    },
+    "map": {
+      "active_chunks": 3,
+      "applied_stamps": 128,
+      "cell_mm": 125,
+      "chunks": 3,
+      "compressed_bytes": 0,
+      "compressed_chunks": 0,
+      "initial_depth_mm": 55,
+      "resident_bytes": 196608
+    },
+    "order": "off/on/on/off",
+    "overdraw": {
+      "channel_levels": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+        9,
+        10,
+        12,
+        13,
+        15,
+        16,
+        18,
+        19,
+        21,
+        22,
+        24,
+        25,
+        27,
+        28,
+        30,
+        31,
+        33,
+        34,
+        36,
+        37,
+        39,
+        40,
+        42,
+        43,
+        45,
+        46,
+        48
+      ],
+      "mask": {
+        "covered_pixels": 93918,
+        "fragment_sum": 133936,
+        "max_overlap": 4,
+        "mean_overlap": 1.42609510423987,
+        "p95_overlap": 3,
+        "saturated_pixels": 0
+      },
+      "quads": {
+        "covered_pixels": 139111,
+        "fragment_sum": 300923,
+        "max_overlap": 6,
+        "mean_overlap": 2.16318623257686,
+        "p95_overlap": 4,
+        "saturated_pixels": 0
+      },
+      "scope": "output-resolution isolated spray projection, before opaque-car and world depth rejection",
+      "size": [
+        540,
+        960
+      ],
+      "source_3d_scale": 1,
+      "valid": true
+    },
+    "pixel_ab": {
+      "changed_stable_pixels": 69934,
+      "frame_pixels": 518400,
+      "image_size_px": [
+        540,
+        960
+      ],
+      "stable_pixels": 518400,
+      "threshold_rgb_steps": 3
+    },
+    "speed_mps": 13.9956932067871,
+    "stats": {
+      "active": 80,
+      "active_by_source": {
+        "0": [
+          36,
+          14,
+          30
+        ]
+      },
+      "active_clumps": 14,
+      "active_fine": 36,
+      "active_ground": 30,
+      "pool_instances": 384,
+      "quality": 1,
+      "slot": 16,
+      "sources": 1,
+      "submitted_instances": 192
+    },
+    "window_px": "(540, 960)"
+  },
+  "pass": true
+}

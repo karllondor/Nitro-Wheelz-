@@ -1,0 +1,207 @@
+{
+  "version": "4.7.2.stable.official.ed1daf0bf",
+  "drive_seconds_each_location": 1.5,
+  "physics_ticks_hz": 120,
+  "test": "game/tests/snow_routes_test.gd",
+  "runs_identical": true,
+  "routes": [
+    {
+      "drive_distance_m": 5.95234489440918,
+      "end_rut_mm": 39.677350372076,
+      "revisited_mm": 39.4778898358345,
+      "session_sha256": "0afa8ea25a09c0ce686080a35eb275a8d1cad9ae3e1766585d22f5e475e73466",
+      "start_rut_mm": 39.4778898358345,
+      "state": {
+        "active_chunks": 4,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 6,
+        "compressed_bytes": 735,
+        "compressed_chunks": 2,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 262144
+      },
+      "track": "benchmark_oval"
+    },
+    {
+      "drive_distance_m": 5.96380805969238,
+      "end_rut_mm": 39.6381850540638,
+      "revisited_mm": 39.0417032400146,
+      "session_sha256": "02ad23929211c754bbdc6bfd472a437750f949b5c6ac7a2734c4493270e377e2",
+      "start_rut_mm": 39.0417032400146,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 4,
+        "compressed_bytes": 2567,
+        "compressed_chunks": 3,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "benchmark_sweepers"
+    },
+    {
+      "drive_distance_m": 5.96824741363525,
+      "end_rut_mm": 39.6001989003271,
+      "revisited_mm": 39.6056631207466,
+      "session_sha256": "b0f6edac5999225da24b5dc0e6e2f860f9c4876b6dbdde3ba2b13ad0cfc98d3d",
+      "start_rut_mm": 39.6056631207466,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 5,
+        "compressed_bytes": 2719,
+        "compressed_chunks": 4,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "driftwood_circuit"
+    },
+    {
+      "drive_distance_m": 5.96347808837891,
+      "end_rut_mm": 48.1841032579541,
+      "revisited_mm": 39.4427846372128,
+      "session_sha256": "cbb25f1309c9ab1428ef2214e8fe4a02835f0d25e13435572dbb067529ec8903",
+      "start_rut_mm": 39.4427846372128,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 148,
+        "cell_mm": 125.0,
+        "chunks": 3,
+        "compressed_bytes": 470,
+        "compressed_chunks": 2,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "event_workshop_29"
+    },
+    {
+      "drive_distance_m": 5.96561527252197,
+      "end_rut_mm": 39.4585005939007,
+      "revisited_mm": 39.2534375190735,
+      "session_sha256": "9d830e5775b02b253746612a4312bcb536547156f811cc9978aa8ac6535d7fba",
+      "start_rut_mm": 39.2534375190735,
+      "state": {
+        "active_chunks": 3,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 3,
+        "compressed_bytes": 0,
+        "compressed_chunks": 0,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 196608
+      },
+      "track": "fuji_speedway_short"
+    },
+    {
+      "drive_distance_m": 5.95247650146484,
+      "end_rut_mm": 39.4653882086277,
+      "revisited_mm": 39.489039182663,
+      "session_sha256": "21f32f0a64e03a03f7ca4b750fc7d17779fb8ee370de7e74d60305fa7b78ade7",
+      "start_rut_mm": 39.489039182663,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 4,
+        "compressed_bytes": 1776,
+        "compressed_chunks": 3,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "nitro_wheelz_park"
+    },
+    {
+      "drive_distance_m": 5.96895360946655,
+      "end_rut_mm": 39.4368214905262,
+      "revisited_mm": 39.5593643188477,
+      "session_sha256": "31e612b4394c827070a8400832395c5ac224a041ea8ea01eae893459db23bb8a",
+      "start_rut_mm": 39.5593643188477,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 3,
+        "compressed_bytes": 2364,
+        "compressed_chunks": 2,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "shin_kawa_full_circuit"
+    },
+    {
+      "drive_distance_m": 5.96613073348999,
+      "end_rut_mm": 39.3436174094677,
+      "revisited_mm": 39.4625344872475,
+      "session_sha256": "4a585781a6061e920265b2bf74b339376546b2b06a645a4015dddf306b948730",
+      "start_rut_mm": 39.4625344872475,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 4,
+        "compressed_bytes": 2384,
+        "compressed_chunks": 3,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "shin_kawa_v2"
+    },
+    {
+      "drive_distance_m": 5.96850442886353,
+      "end_rut_mm": 39.3120101094246,
+      "revisited_mm": 39.4811025261879,
+      "session_sha256": "48c82bcd0dd3b7f3d650a03df4efd7a54e510fa049a4bee5dc47300575dafb15",
+      "start_rut_mm": 39.4811025261879,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 2,
+        "compressed_bytes": 2055,
+        "compressed_chunks": 1,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "testandori_raceway"
+    },
+    {
+      "drive_distance_m": 5.96083116531372,
+      "end_rut_mm": 39.5026284903288,
+      "revisited_mm": 39.1417948901653,
+      "session_sha256": "aec21be6d9e2b875a28b8221c2419872d0a748cfc4efaeb6ab76f3a38b860bf3",
+      "start_rut_mm": 39.1417948901653,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 232,
+        "cell_mm": 125.0,
+        "chunks": 5,
+        "compressed_bytes": 3402,
+        "compressed_chunks": 4,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "generated_812345"
+    },
+    {
+      "drive_distance_m": 5.98479700088501,
+      "end_rut_mm": 39.3289270410314,
+      "revisited_mm": 39.4713431596756,
+      "session_sha256": "97a7aaa8ca4494db6ee2f4b329e06834431fd4d217b9e36d973b7176622b59d5",
+      "start_rut_mm": 39.4713431596756,
+      "state": {
+        "active_chunks": 1,
+        "applied_stamps": 228,
+        "cell_mm": 125.0,
+        "chunks": 3,
+        "compressed_bytes": 2843,
+        "compressed_chunks": 2,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 65536
+      },
+      "track": "player_terrain_track_5d1331e4"
+    }
+  ]
+}

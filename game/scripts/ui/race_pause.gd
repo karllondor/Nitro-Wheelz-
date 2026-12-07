@@ -145,6 +145,14 @@ func _build() -> void:
         var ex: Button = _menu_button(stack,extra_label,_on_extra,sc,0.0,0.0)
         ex.name = "Park tutorial toggle"
         _icon(ex,"cone")
+    var save_clip: Callable = _park_options.get("save_replay",Callable())
+    if save_clip.is_valid():
+        var clip := _menu_button(stack,"SAVE WINTER REPLAY",Callable(),sc,0.0,0.0)
+        clip.pressed.connect(func():
+            var notice: String = save_clip.call()
+            clip.text = notice
+            clip.disabled = notice == "REPLAY SAVED"
+        )
     var reset_action: Callable = _park_options.get("reset",Callable())
     if reset_action.is_valid():
         var reset: Button = _menu_button(stack,"RESET TRAINING OBJECTS",Callable(),sc,0.0,0.0)

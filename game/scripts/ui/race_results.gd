@@ -260,19 +260,21 @@ func show_race(track_id: String,track_name: String,seconds: float,score: int,
     if length_m <= 0.0:
         length_m = maxf(target*14.0/3.0,100.0)  # legacy callers: time target
     var stars: int = star_count(score,length_m)
-    var previous: Array = track_runs(track_id)
+    var winter := bool(stats.get("winter_lab",false))
+    var previous: Array = [] if winter else track_runs(track_id)
     var stamp: String = Time.get_datetime_string_from_system()
     # REAL_POWER_TEST (DEVELOPER physics diagnostic) never writes a record or a star: the run is
     # shown, nothing is saved (owner decision 2026-11-22, #25 c7080962400).
     var stored: bool = false
-    if record_allowed():
+    if not winter and record_allowed():
         stored = save_run(track_id,seconds,score,stars,stats.get("laps",[]),stamp,
             DRIVER.get_driver_name(),CARS.selected(),record_context(track_name,stats))
-    data = summarize(track_id,track_name,seconds,score,stars,previous,track_runs(track_id),stamp,stats)
+    data = summarize(track_id,track_name,seconds,score,stars,previous,[] if winter else track_runs(track_id),stamp,stats)
     data["tiers"] = star_tiers(length_m)
     # Older stored runs were starred by time: re-star every row by points.
     for run in data["top"]:
         run["stars"] = star_count(int(run["score"]),length_m)
+    data["winter_lab"] = winter
     data["stored"] = stored
     data["diagnostic"] = not record_allowed()
     data["multiplayer"] = NET_SESSION.race_active()
@@ -283,14 +285,16 @@ func show_race(track_id: String,track_name: String,seconds: float,score: int,
 func show_event(track_id: String, track_name: String, seconds: float, score: int, on_retry: Callable,
         on_menu: Callable, stats: Dictionary, event: Dictionary, on_watch_replay: Callable = Callable()) -> void:
     var mode := normalize_mode(str(event.get("mode", "practice")))
-    var previous := track_runs(track_id,mode)
+    var winter := bool(stats.get("winter_lab",false))
+    var previous: Array = [] if winter else track_runs(track_id,mode)
     var stamp := Time.get_datetime_string_from_system()
     var stored := false
-    if record_allowed():
+    if not winter and record_allowed():
         stored = save_run(track_id,seconds,score,0,stats.get("laps",[]),stamp,
             DRIVER.get_driver_name(),CARS.selected(),record_context(track_name,stats,mode,event))
-    data = summarize(track_id,track_name,seconds,score,0,previous,track_runs(track_id,mode),stamp,stats)
+    data = summarize(track_id,track_name,seconds,score,0,previous,[] if winter else track_runs(track_id,mode),stamp,stats)
     data["event"] = event
+    data["winter_lab"] = winter
     data["stored"] = stored
     data["diagnostic"] = CARS.real_power_active()
     data["multiplayer"] = NET_SESSION.race_active()
@@ -300,6 +304,8 @@ func show_event(track_id: String, track_name: String, seconds: float, score: int
 static func save_status_text(result: Dictionary) -> String:
     if bool(result.get("multiplayer",false)):
         return "LOCAL MULTIPLAYER  •  THIS RUN IS NOT SAVED  •  NO STARS, NO RECORDS"
+    if bool(result.get("winter_lab",false)):
+        return "WINTER LAB  •  UNRANKED SESSION"
     if bool(result.get("diagnostic",false)):
         return "DIAGNOSTIC PHYSICS (REAL_POWER_TEST)  •  THIS RUN IS NOT SAVED"
     if not bool(result.get("stored",false)):

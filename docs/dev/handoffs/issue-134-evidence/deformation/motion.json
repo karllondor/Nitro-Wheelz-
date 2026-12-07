@@ -1,0 +1,484 @@
+{
+  "before": {
+    "park": {
+      "track_id": "nitro_wheelz_park",
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "size": "(540, 960)",
+      "quality": "LOW",
+      "physics_hz": 120,
+      "max_drift_angle_degrees": 88.6655017522394,
+      "frame_intervals": {
+        "draw_calls": 37.0,
+        "fps_over_interval": 12.1831307295614,
+        "median_ms": 77.261,
+        "p95_ms": 106.365,
+        "samples_ms": [
+          76.155,
+          77.145,
+          80.093,
+          76.295,
+          106.365,
+          74.665,
+          71.897,
+          72.419,
+          70.083,
+          67.972,
+          80.135,
+          82.683,
+          81.402,
+          80.481,
+          69.999,
+          67.173,
+          77.377,
+          70.643,
+          75.364,
+          115.221,
+          92.665,
+          98.426,
+          106.032,
+          99.247
+        ]
+      },
+      "peaks_observed": {
+        "engine_static_bytes": 104489115
+      }
+    },
+    "touge": {
+      "track_id": "player_terrain_track_5d1331e4",
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "size": "(540, 960)",
+      "quality": "LOW",
+      "physics_hz": 120,
+      "max_drift_angle_degrees": 56.2198146753108,
+      "frame_intervals": {
+        "draw_calls": 67.0,
+        "fps_over_interval": 7.30040243468421,
+        "median_ms": 123.972,
+        "p95_ms": 191.281,
+        "samples_ms": [
+          114.438,
+          102.026,
+          121.114,
+          114.906,
+          123.843,
+          106.656,
+          124.101,
+          102.306,
+          122.382,
+          95.292,
+          147.368,
+          123.685,
+          192.212,
+          133.613,
+          158.193,
+          121.901,
+          179.557,
+          121.176,
+          167.835,
+          124.489,
+          188.768,
+          137.914,
+          191.281,
+          172.434
+        ]
+      },
+      "peaks_observed": {
+        "engine_static_bytes": 92041941
+      }
+    }
+  },
+  "final": {
+    "park": {
+      "track_id": "nitro_wheelz_park",
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "size": "(540, 960)",
+      "quality": "LOW",
+      "physics_hz": 120,
+      "max_drift_angle_degrees": 88.6703262329126,
+      "frame_intervals": {
+        "draw_calls": 35.0,
+        "fps_over_interval": 7.03297115485489,
+        "median_ms": 139.3695,
+        "p95_ms": 199.269,
+        "samples_ms": [
+          117.154,
+          146.132,
+          126.392,
+          105.745,
+          98.361,
+          106.686,
+          99.948,
+          107.413,
+          100.787,
+          110.821,
+          143.513,
+          155.302,
+          176.119,
+          168.341,
+          181.009,
+          142.694,
+          123.448,
+          156.241,
+          154.138,
+          250.331,
+          199.269,
+          175.282,
+          136.045,
+          131.327
+        ]
+      },
+      "spray_probe": {
+        "draw_calls": {
+          "off": 34,
+          "on": 35
+        },
+        "frame_intervals": {
+          "off": {
+            "fps_over_interval": 6.50181055105689,
+            "median_ms": 152.783,
+            "p95_ms": 216.134,
+            "samples_ms": [
+              196.492,
+              196.035,
+              156.226,
+              174.182,
+              149.34,
+              162.451,
+              136.084,
+              139.361,
+              93.812,
+              100.167,
+              129.866,
+              158.2,
+              216.134,
+              204.784,
+              123.039,
+              124.68
+            ]
+          },
+          "on": {
+            "fps_over_interval": 6.75657699985178,
+            "median_ms": 153.4255,
+            "p95_ms": 218.229,
+            "samples_ms": [
+              166.064,
+              147.822,
+              96.488,
+              95.762,
+              99.327,
+              95.817,
+              120.103,
+              176.773,
+              173.949,
+              128.276,
+              167.62,
+              141.706,
+              159.029,
+              214.784,
+              218.229,
+              166.314
+            ]
+          }
+        },
+        "order": "off/on/on/off",
+        "overdraw": {
+          "channel_levels": [
+            0,
+            1,
+            3,
+            4,
+            6,
+            7,
+            9,
+            10,
+            12,
+            13,
+            15,
+            16,
+            18,
+            19,
+            21,
+            22,
+            24,
+            25,
+            27,
+            28,
+            30,
+            31,
+            33,
+            34,
+            36,
+            37,
+            39,
+            40,
+            42,
+            43,
+            45,
+            46,
+            48
+          ],
+          "mask": {
+            "covered_pixels": 197310,
+            "fragment_sum": 381356,
+            "max_overlap": 5,
+            "mean_overlap": 1.93277583498049,
+            "p95_overlap": 3,
+            "saturated_pixels": 0
+          },
+          "quads": {
+            "covered_pixels": 247396,
+            "fragment_sum": 777718,
+            "max_overlap": 6,
+            "mean_overlap": 3.14361590324823,
+            "p95_overlap": 5,
+            "saturated_pixels": 0
+          },
+          "scope": "output-resolution isolated spray projection, before opaque-car and world depth rejection",
+          "size": [
+            540,
+            960
+          ],
+          "source_3d_scale": 1.0,
+          "valid": true
+        },
+        "pixel_ab": {
+          "changed_stable_pixels": 171862,
+          "frame_pixels": 518400,
+          "stable_pixels": 518400,
+          "threshold_rgb_steps": 3
+        },
+        "stats": {
+          "active": 75,
+          "active_by_source": {
+            "0": [
+              33,
+              12,
+              30
+            ]
+          },
+          "active_clumps": 12,
+          "active_fine": 33,
+          "active_ground": 30,
+          "pool_instances": 384,
+          "quality": 1,
+          "slot": 16,
+          "sources": 1,
+          "submitted_instances": 192
+        }
+      },
+      "peaks_observed": {
+        "active_chunks": 6.0,
+        "active_clumps": 14,
+        "active_fine": 36,
+        "active_ground": 30,
+        "applied_stamps": 400.0,
+        "cell_mm": 125.0,
+        "chunks": 6.0,
+        "compressed_bytes": 0.0,
+        "compressed_chunks": 0.0,
+        "engine_static_bytes": 118880697,
+        "initial_depth_mm": 55.0,
+        "pool_instances": 384,
+        "resident_bytes": 393216.0
+      }
+    },
+    "touge": {
+      "track_id": "player_terrain_track_5d1331e4",
+      "engine": "4.7.2-stable (official)",
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "size": "(540, 960)",
+      "quality": "LOW",
+      "physics_hz": 120,
+      "max_drift_angle_degrees": 63.0807220237835,
+      "frame_intervals": {
+        "draw_calls": 71.0,
+        "fps_over_interval": 5.81495927347899,
+        "median_ms": 172.7285,
+        "p95_ms": 241.992,
+        "samples_ms": [
+          160.014,
+          114.211,
+          98.413,
+          134.801,
+          129.624,
+          130.705,
+          174.466,
+          170.991,
+          196.798,
+          176.417,
+          175.135,
+          181.888,
+          183.22,
+          193.753,
+          199.78,
+          241.992,
+          223.595,
+          257.699,
+          175.753,
+          166.716,
+          165.76,
+          158.477,
+          147.8,
+          169.278
+        ]
+      },
+      "spray_probe": {
+        "draw_calls": {
+          "off": 70,
+          "on": 71
+        },
+        "frame_intervals": {
+          "off": {
+            "fps_over_interval": 6.71633395627331,
+            "median_ms": 153.85,
+            "p95_ms": 234.237,
+            "samples_ms": [
+              175.491,
+              191.589,
+              200.974,
+              193.592,
+              181.092,
+              191.194,
+              211.749,
+              124.371,
+              88.456,
+              89.477,
+              89.998,
+              94.923,
+              90.958,
+              91.942,
+              234.237,
+              132.209
+            ]
+          },
+          "on": {
+            "fps_over_interval": 8.3698730604127,
+            "median_ms": 120.667,
+            "p95_ms": 157.356,
+            "samples_ms": [
+              121.05,
+              120.284,
+              140.596,
+              157.356,
+              123.727,
+              117.943,
+              101.448,
+              109.409,
+              131.147,
+              117.511,
+              92.417,
+              101.479,
+              132.268,
+              124.88,
+              128.647,
+              91.456
+            ]
+          }
+        },
+        "order": "off/on/on/off",
+        "overdraw": {
+          "channel_levels": [
+            0,
+            1,
+            3,
+            4,
+            6,
+            7,
+            9,
+            10,
+            12,
+            13,
+            15,
+            16,
+            18,
+            19,
+            21,
+            22,
+            24,
+            25,
+            27,
+            28,
+            30,
+            31,
+            33,
+            34,
+            36,
+            37,
+            39,
+            40,
+            42,
+            43,
+            45,
+            46,
+            48
+          ],
+          "mask": {
+            "covered_pixels": 171670,
+            "fragment_sum": 319553,
+            "max_overlap": 4,
+            "mean_overlap": 1.86143764198753,
+            "p95_overlap": 3,
+            "saturated_pixels": 0
+          },
+          "quads": {
+            "covered_pixels": 221483,
+            "fragment_sum": 622591,
+            "max_overlap": 6,
+            "mean_overlap": 2.81101032584894,
+            "p95_overlap": 5,
+            "saturated_pixels": 0
+          },
+          "scope": "output-resolution isolated spray projection, before opaque-car and world depth rejection",
+          "size": [
+            540,
+            960
+          ],
+          "source_3d_scale": 1.0,
+          "valid": true
+        },
+        "pixel_ab": {
+          "changed_stable_pixels": 159178,
+          "frame_pixels": 518400,
+          "stable_pixels": 502441,
+          "threshold_rgb_steps": 3
+        },
+        "stats": {
+          "active": 75,
+          "active_by_source": {
+            "0": [
+              33,
+              12,
+              30
+            ]
+          },
+          "active_clumps": 12,
+          "active_fine": 33,
+          "active_ground": 30,
+          "pool_instances": 384,
+          "quality": 1,
+          "slot": 16,
+          "sources": 1,
+          "submitted_instances": 192
+        }
+      },
+      "peaks_observed": {
+        "active_chunks": 6.0,
+        "active_clumps": 14,
+        "active_fine": 36,
+        "active_ground": 30,
+        "applied_stamps": 272.0,
+        "cell_mm": 125.0,
+        "chunks": 6.0,
+        "compressed_bytes": 0.0,
+        "compressed_chunks": 0.0,
+        "engine_static_bytes": 106482642,
+        "initial_depth_mm": 55.0,
+        "pool_instances": 384,
+        "resident_bytes": 393216.0
+      }
+    }
+  }
+}

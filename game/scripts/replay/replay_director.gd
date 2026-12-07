@@ -45,6 +45,13 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
         var centre := Vector2(at.centre)
         var anchor := Vector3(centre.x+offset.x, float(at.y)+4.2, centre.y+offset.y)
         var subject := Take.position_of(mid) + Vector3.UP
+        if road is NitroParkTrack:
+            # The pad has no racing line. Place the trackside camera relative
+            # to the recorded car instead of the synthetic centreline stub.
+            centre = Vector2(subject.x,subject.z)
+            var side := Take.rotation_of(mid)*Vector3.RIGHT
+            offset = Vector2(side.x,side.z)*13.0
+            anchor = subject+Vector3(offset.x,3.2,offset.y)
         if not sight.clear(subject,anchor):
             anchor = Vector3(centre.x-offset.x, float(at.y)+6.0, centre.y-offset.y)
         var order := [DRONE, TRACKSIDE, ORBIT, LOW, WHEEL, CHASE, BUMPER]

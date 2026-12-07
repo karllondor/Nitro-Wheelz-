@@ -1,0 +1,43 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_burley;
+#include "res://assets/shaders/winter/roofs.gdshaderinc"
+#include "res://assets/shaders/winter/snow_pages.gdshaderinc"
+
+uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
+uniform sampler2D snow_detail : filter_linear_mipmap, repeat_enable;
+uniform float shoulder = 0.0;
+uniform float snow_value = 1.0;
+uniform bool world_uv = false;
+uniform bool textured_substrate = true;
+uniform vec4 substrate : source_color = vec4(1.0);
+varying vec3 wp;
+varying float up;
+
+void vertex() {
+    wp = (MODEL_MATRIX * vec4(VERTEX,1.0)).xyz;
+    up = normalize(MODEL_NORMAL_MATRIX * NORMAL).y;
+}
+
+void fragment() {
+    vec2 uv = world_uv ? wp.xz * 0.05556 : UV;
+    vec3 dry = substrate.rgb * COLOR.rgb;
+    // Crossover decks and Park ramps are vertex-coloured geometry without UVs.
+    if (textured_substrate) {
+        dry *= texture(pavement, uv).rgb;
+    }
+    // Broad gentle variation and small wind ripples, without painted wheel
+    // lanes. The underlying pavement texture only returns as snow is removed.
+    float drift = texture(snow_detail, (wp.xz + wp.zx * vec2(0.12, 0.23)) / 18.0).r;
+    float grain = texture(snow_detail, wp.xz / 0.83).r;
+    float medium = texture(snow_detail, wp.xz / vec2(3.9, 2.6)).r;
+    vec3 fresh = mix(vec3(0.543,0.550,0.548), vec3(0.626,0.637,0.629), drift);
+    fresh *= snow_value * (0.946 + 0.052 * medium + 0.073 * grain);
+    fresh = mix(fresh, fresh * vec3(0.89,0.92,0.94), shoulder);
+    float cover = winter_exposure(wp) * smoothstep(0.15, 0.68, up);
+    vec3 state = snow_deformation(wp);
+    ALBEDO = mix(dry, snow_tint(fresh, dry, state), cover);
+    float relief = (snow_relief(state) + 0.0016*medium + 0.0007*grain) * cover;
+    NORMAL = snow_normal(wp, NORMAL, mat3(VIEW_MATRIX), relief);
+    ROUGHNESS = mix(0.90, 0.99, cover);
+    SPECULAR = mix(0.12, 0.065, cover);
+}

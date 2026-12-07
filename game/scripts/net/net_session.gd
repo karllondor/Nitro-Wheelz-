@@ -9,6 +9,7 @@ class_name NitroNetSession
 ## LOADED) -> COUNTDOWN (host announces seconds, the joiner subtracts half its measured round trip) -> RACING.
 ## Everything that can go wrong ends in a readable message (error_raised / peer_lost), never a crash.
 const P = preload("res://scripts/net/net_protocol.gd")
+const Season = preload("res://scripts/winter/season.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 
@@ -29,6 +30,7 @@ signal countdown_started(seconds: float)
 signal round_restarted
 signal standings_changed
 signal remote_snapshot(snap: Dictionary)
+signal snow_packet(bytes: PackedByteArray)
 signal peer_lost(reason: String)
 signal park_peer_ready
 signal park_lobby_returned
@@ -70,6 +72,7 @@ var countdown_announced_usec: int = 0
 
 var round_id: int = 0
 signal time_of_day_changed(preset: int)
+var season := Season.Id.SUMMER
 var time_of_day := TIME.Preset.DAY
 var vehicle_collisions := false
 var bumper_mounts := PackedByteArray([3,3,3,3]) # front/rear for host, then guest
@@ -115,6 +118,7 @@ func host(port: int, p_name: String, car: String, track: String) -> int:
     if err != OK:
         return _fail("COULD NOT OPEN PORT %d (%s). Is another game already hosting?" % [port,error_string(err)])
     _make_api()
+    season = Season.selected()
     is_host = true
     local_index = 0
     host_address = ""
@@ -192,7 +196,7 @@ func _info_message() -> Dictionary:
     for field in CARS.COSMETICS.SAVE_FIELDS:
         if saved.has(field):
             look[field] = saved[field]
-    return {"tod":time_of_day,"collisions":vehicle_collisions,"look":look,"t":P.Msg.INFO,"name":me["name"],"car":me["car"],"ready":bool(me["ready"]),"fp":track_fp}
+    return {"season":season,"tod":time_of_day,"collisions":vehicle_collisions,"look":look,"t":P.Msg.INFO,"name":me["name"],"car":me["car"],"ready":bool(me["ready"]),"fp":track_fp}
 
 # --------------------------------------------------------------------- lobby API
 
@@ -220,6 +224,17 @@ func set_park_collisions(enabled: bool) -> void:
     roster_changed.emit()
 
 ## Track selection is fixed at START. The Park host can also change it live.
+func set_season(value: int) -> void:
+    if not is_host or state not in [State.HOSTING,State.LOBBY] or value not in [Season.Id.SUMMER,Season.Id.WINTER]:
+        return
+    season = value
+    Season.select(value)
+    _send(_info_message(),_peer_target())
+    roster_changed.emit()
+
+func weather_seconds() -> float:
+    return (float(now_ms())+(0.0 if is_host else _host_offset_ms))*0.001
+
 func set_time_of_day(value: int) -> void:
     if not is_host or not TIME.valid(value) or time_of_day == value:
         return
@@ -334,7 +349,7 @@ func _maybe_open_drive() -> void:
         return
     if is_park():
         if state in [State.STARTING,State.PARK] and other_id != 0:
-            _send({"t":P.Msg.PARK_OPEN,"round":round_id,"revision":park_revision,"tod":time_of_day,"host_at":park_host_position,"mounts":bumper_mounts,"collisions":vehicle_collisions},other_id)
+            _send({"t":P.Msg.PARK_OPEN,"round":round_id,"revision":park_revision,"season":season,"tod":time_of_day,"host_at":park_host_position,"mounts":bumper_mounts,"collisions":vehicle_collisions},other_id)
             _set_state(State.PARK)
             park_peer_ready.emit()
             park_cones_sync_requested.emit()
@@ -370,8 +385,13 @@ func send_snapshot(s: Dictionary) -> void:
         transfer = MultiplayerPeer.TRANSFER_MODE_RELIABLE
     api.send_bytes(P.pack_snapshot(s,is_park()),_peer_target(),transfer,0)
 
+func send_snow(bytes: PackedByteArray) -> void:
+    if season != Season.Id.WINTER or api == null or _peer_target() == 0:
+        return
+    api.send_bytes(bytes,_peer_target(),MultiplayerPeer.TRANSFER_MODE_RELIABLE,0)
+
 func _send_start() -> void:
-    _send({"round":round_id,"t":P.Msg.START,"track":track_path,"fp":track_fp,"tod":time_of_day},other_id)
+    _send({"round":round_id,"t":P.Msg.START,"track":track_path,"fp":track_fp,"season":season,"tod":time_of_day},other_id)
 
 ## Shared Park state can only be committed by the host. Events are ephemeral.
 func host_park_event(kind: int, payload: Dictionary = {}) -> bool:
@@ -536,6 +556,10 @@ func _on_packet(id: int, bytes: PackedByteArray) -> void:
         _on_park_world(bytes)
         return
     _last_rx_msec = now_ms()
+    if bytes[0] == P.KIND_SNOW:
+        if season == Season.Id.WINTER and in_race:
+            snow_packet.emit(bytes)
+        return
     if bytes[0] == P.KIND_SNAPSHOT:
         _on_snapshot(bytes)
         return
@@ -605,6 +629,7 @@ func _on_control(m: Dictionary) -> void:
         P.Msg.START:
             if not is_host and state == State.LOBBY and m.round > round_id and str(m.track) == track_path:
                 if _track_matches(str(m["track"]),str(m["fp"])):
+                    season = m.season
                     _apply_time_of_day(m.tod)
                     _prepare_round(m.round)
                     me["ready"] = true
@@ -682,7 +707,7 @@ func _on_hello(m: Dictionary) -> void:
         return
     other = {"name":P.clean_name(str(m["name"])),"car":str(m["car"]) if CARS.CARS.has(str(m["car"])) else "red","ready":false,"fp_ok":false}
     _hello_deadline = 0
-    _send({"t":P.Msg.WELCOME,"tod":time_of_day,"collisions":vehicle_collisions,"idx":1,"name":me["name"],"car":me["car"],"track":track_path,"fp":(fingerprint_override if fingerprint_override != "" else track_fp)},other_id)
+    _send({"t":P.Msg.WELCOME,"season":season,"tod":time_of_day,"collisions":vehicle_collisions,"idx":1,"name":me["name"],"car":me["car"],"track":track_path,"fp":(fingerprint_override if fingerprint_override != "" else track_fp)},other_id)
     if state == State.PARK:
         round_id += 1
         _loaded_other = false
@@ -710,6 +735,7 @@ func _on_welcome(m: Dictionary) -> void:
     track_path = str(m["track"])
     track_fp = str(m["fp"])
     vehicle_collisions = m.collisions
+    season = m.season
     _apply_time_of_day(m.tod)
     other = {"name":P.clean_name(str(m["name"])),"car":str(m["car"]) if CARS.CARS.has(str(m["car"])) else "red","ready":false,"fp_ok":true}
     _hello_deadline = 0
@@ -723,6 +749,7 @@ func _on_info(m: Dictionary) -> void:
         return
     if not is_host:
         vehicle_collisions = m.collisions
+        season = m.season
         _apply_time_of_day(m.tod)
     other["look"] = m.look
     other["name"] = P.clean_name(str(m["name"]))

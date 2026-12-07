@@ -7,14 +7,21 @@ const MAX_FRAMES := MAX_SECONDS * HZ + 2
 enum {T, X, Y, Z, QX, QY, QZ, QW, STEER, SPIN, RPM, GAS, BRAKE, HANDBRAKE,
     SPEED, DRIFT, FLAGS, LAMPS, ARC, SCRAPE, WIDTH}
 enum {REVERSE = 1, SMOKE = 2, CUT = 4, SKID = 8}
+const POWDER_SHIFT := 4
+const SURFACE_SHIFT := 12
 const MARK_WIDTH := 7 # seconds, break, segment, left XZ, right XZ
 enum {VT, PHASE, POPUP, PRESET, CLOUDS, VISUAL_WIDTH}
+const Journal = preload("res://scripts/winter/snow_journal.gd")
+var dynamic_snow := false
+var snow_events := PackedByteArray() # microsecond timestamp + one packed wheel contact
 var meta: Dictionary
 var frames := PackedFloat32Array()
 var impacts := PackedFloat32Array() # seconds, impact speed
 var marks := PackedFloat32Array()
 ## Optional version-2 stream. Pose rows retain their version-1 layout.
 ## seconds, absolute cloud phase, pop-up fraction, time preset, cloud visibility.
+## Version 3 winter samples. Rear axle rotation is unwrapped for seeking.
+var rear_spin := PackedFloat32Array()
 var visuals := PackedFloat32Array()
 var error := ""
 
@@ -50,6 +57,15 @@ func sample(seconds: float) -> PackedFloat32Array:
     row[QZ] = rot.z
     row[QW] = rot.w
     return row
+
+func rear_angle(seconds: float, fallback: float) -> float:
+    if rear_spin.is_empty():
+        return fallback
+    var i := maxi(0,upper(frames,WIDTH,seconds)-1)
+    if i+1 >= count() or int(frames[(i+1)*WIDTH+FLAGS]) & CUT:
+        return rear_spin[i]
+    var t := inverse_lerp(frames[i*WIDTH],frames[(i+1)*WIDTH],seconds)
+    return lerpf(rear_spin[i],rear_spin[i+1],clampf(t,0,1))
 
 func visual_state(seconds: float) -> Dictionary:
     var atmosphere: Dictionary = meta.get("atmosphere", {})
@@ -106,6 +122,17 @@ func validate() -> bool:
             for k in stride:
                 if not is_finite(stream[i+k]):
                     return false
+    if dynamic_snow:
+        if meta.get("conditions",{}).get("season","") != "WINTER" or rear_spin.size() != count() or not Journal.valid_timeline(snow_events,duration()):
+            return false
+    elif not snow_events.is_empty():
+        return false
+    if not rear_spin.is_empty():
+        if rear_spin.size() != count():
+            return false
+        for angle in rear_spin:
+            if not is_finite(angle):
+                return false
     if not visuals.is_empty():
         if visuals.size() != count()*VISUAL_WIDTH:
             return false
