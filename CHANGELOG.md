@@ -1,3 +1,11 @@
+# Unreleased · Replay Studio 2.1
+
+- Cycle all seven garage cars during playback or pause. The selected model, wheels, finish, lights and synthesized engine follow the recorded run.
+- Select DRONE for a drift-responsive FPV shot or let AUTO cut to it. Tap the upper left to change camera and the upper right to swap car. The player toolbar also has a swap icon.
+- Replay and solo racing now share tyre smoke and individual wheel contact with the rendered road. New recordings retain exact emission changes. Existing NWR v1/v2 recordings still open.
+- Export a clean PNG from the photo controls. REPORT BUG opens the existing Black Box review when the service is installed and active.
+- [Measurements, device coverage and media](docs/dev/handoffs/replay-studio-2-1.md).
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.

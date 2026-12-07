@@ -1,3 +1,7 @@
+# Unreleased · Replay Studio 2.1
+
+The isolated director branch adds runtime car swaps, a drift-responsive drone, shared wheel contact and matched smoke. A legacy Oval take, a new-format take and lossless portrait footage accompany the [task handoff](docs/dev/handoffs/replay-studio-2-1.md). The desktop run covers all seven cars, photo export, touch routing, seeking and optional Black Box integration. Phone acceptance and content transfer remain pending.
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

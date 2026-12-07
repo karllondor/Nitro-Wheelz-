@@ -1,3 +1,16 @@
+## Replay Studio 2.1 · director branch
+
+| Check | Observed result |
+| --- | --- |
+| Preservation and car library | Seven variants on one saved line. After 35 swaps the original file hash, resource counts and tracked render memory were stable. |
+| Wheel contact and smoke | Maximum measured tyre contact error of 1.19 mm on the Oval. The 5.000 s smoke-region RGB difference between live and replay fell from 59.69 to 0.12 intensity units. |
+| Camera and inputs | 1,800 samples in portrait AUTO. Zero offscreen subjects, blocked samples or unplanned cuts on this take. The native player passed 106 assertions, including corner priority, pause, seek and PNG save. |
+| Black Box | With draft #131 installed, REPORT BUG opened its review at the paused playhead. The base project runs without the addon. |
+| Full project suite | 112 Godot script stages and the two-process LAN scenarios passed locally. All nine Python tests and the protected-art gate passed. |
+| Pending acceptance | Physical Android cutouts, GPU performance, sound and system photo picker. Web download and the Windows photo picker were not exercised. |
+
+[Test conditions, capture provenance and logs](dev/handoffs/replay-studio-2-1.md).
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.
