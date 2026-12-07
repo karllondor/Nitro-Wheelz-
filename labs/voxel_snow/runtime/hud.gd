@@ -125,5 +125,6 @@ func _touch(caption: String, action: String, fraction: float) -> void:
 func _report_gas_position(touch: TouchScreenButton) -> void:
     await get_tree().process_frame
     await get_tree().process_frame
-    var p := touch.get_screen_transform().origin
-    print("SNOW_GAS_PX ", JSON.stringify([roundi(p.x), roundi(p.y)]))
+    var rect := get_viewport().get_visible_rect()
+    var unit := (touch.get_global_transform_with_canvas().origin - rect.position) / rect.size
+    print("SNOW_GAS_UV ", JSON.stringify([unit.x, unit.y]))

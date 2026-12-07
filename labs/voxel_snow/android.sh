@@ -56,15 +56,22 @@ run() {
     for prop in ro.build.version.sdk ro.product.cpu.abilist ro.dalvik.vm.native.bridge; do
         echo "$prop=$(adb shell getprop "$prop")"
     done | tee "$evidence/guest.txt"
-    adb shell wm size 720x1280
+    local width=480 height=854
+    adb shell wm size "${width}x${height}"
     adb shell wm density 240
     adb install --abi arm64-v8a "$apk" | tee "$evidence/install.txt"
     adb logcat -c
     adb shell monkey -p "$pkg" 1 >/dev/null
     await_event SNOW_READY 180
-    await_event SNOW_GAS_PX 60
-    read -r x y < <(python3 -c 'import json,sys; print(*json.load(open(sys.argv[1])))' "$evidence/SNOW_GAS_PX.json")
-    adb shell input touchscreen swipe "$x" "$y" "$x" "$y" 2800
+    await_event SNOW_GAS_UV 90
+    read -r x y < <(python3 - "$evidence/SNOW_GAS_UV.json" "$width" "$height" <<'PYCOORD'
+import json, sys
+u, v = json.load(open(sys.argv[1]))
+assert 0 < u < 1 and 0 < v < 1, (u, v)
+print(round(u * int(sys.argv[2])), round(v * int(sys.argv[3])))
+PYCOORD
+    )
+    adb shell input touchscreen swipe "$x" "$y" "$x" "$y" 4200
     await_event SNOW_DRIVE 120
     adb shell input keyevent KEYCODE_B
     await_event SNOW_ANDROID_RESULT 600
