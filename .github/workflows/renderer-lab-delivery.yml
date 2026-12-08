@@ -1,0 +1,48 @@
+name: Preserve verified renderer LAB packages in the owner draft
+on:
+  push:
+    branches: [agent/renderer-migration-lab]
+    paths: [.github/workflows/renderer-lab-delivery.yml]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      LAB_RUN: '48092513178'
+      LAB_SHA: a91b0ae14f48b370a1980c226a96910a937167a5
+      LAB_DRAFT: '473934043'
+      LAB_TAG: lab-renderer-89-20261208
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check the source commit and the unpublished destination
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/actions/runs/$LAB_RUN" | jq -e --arg sha "$LAB_SHA" '.head_sha == $sha and .head_branch == "agent/renderer-migration-lab"'
+          gh api "repos/$GH_REPO/releases/$LAB_DRAFT" | jq -e --arg sha "$LAB_SHA" --arg tag "$LAB_TAG" '.draft and .target_commitish == $sha and .tag_name == $tag'
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.LAB_RUN }}
+          pattern: Nitro-Wheelz-Renderer-LAB-*
+          merge-multiple: true
+          path: packages
+      - name: Verify three packages and attach missing files to this draft
+        working-directory: packages
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          for file in Nitro-Wheelz-Renderer-LAB.apk Nitro-Wheelz-Renderer-LAB-GL.apk Nitro-Wheelz-Renderer-LAB-linux.zip SHA256SUMS; do
+            test -s "$file"
+            digest="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            current="$(gh api "repos/$GH_REPO/releases/$LAB_DRAFT" | jq -er --arg tag "$LAB_TAG" --arg name "$file" 'select(.draft and .tag_name == $tag) | ([.assets[] | select(.name == $name) | .digest][0] // "missing")')"
+            if [[ "$current" == missing ]]; then
+              gh release upload "$LAB_TAG" "$file" --repo "$GH_REPO"
+            else
+              test "$current" = "$digest"
+            fi
+            gh api "repos/$GH_REPO/releases/$LAB_DRAFT" | jq -e --arg name "$file" --arg digest "$digest" '.draft and any(.assets[]; .name == $name and .state == "uploaded" and .digest == $digest)'
+          done
