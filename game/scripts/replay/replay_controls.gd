@@ -105,7 +105,9 @@ func build(studio) -> void:
     slider.max_value = studio.current_take.duration()
     slider.step = 0.001
     slider.accessibility_name = "Replay timeline"
-    slider.value_changed.connect(studio.seek)
+    slider.value_changed.connect(studio.scrub_to)
+    slider.drag_started.connect(studio.begin_scrub)
+    slider.drag_ended.connect(studio.finish_scrub)
 
     transport = _row(button_padding)
     transport.size_flags_vertical = Control.SIZE_SHRINK_END

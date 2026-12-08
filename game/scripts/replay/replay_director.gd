@@ -46,8 +46,6 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
     track = road
     take = data
     sight.build(road)
-    drone.plan(data)
-    front_drone.plan(data, true)
     var t := 0.0
     var shot_count := maxi(1,roundi(take.duration()/4.4))
     for slot in shot_count:
@@ -62,8 +60,11 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
         var centre := Vector2(at.centre)
         var anchor := Vector3(centre.x+offset.x, float(at.y)+4.2, centre.y+offset.y)
         var subject := Take.position_of(mid) + Vector3.UP
+        if road is NitroParkTrack:
+            var side := Basis(Take.rotation_of(mid)).x
+            anchor = subject + side*14.0 + Vector3.UP*5.0
         if not sight.clear(subject,anchor):
-            anchor = Vector3(centre.x-offset.x, float(at.y)+6.0, centre.y-offset.y)
+            anchor = subject*2.0-anchor + Vector3.UP*10.0 if road is NitroParkTrack                 else Vector3(centre.x-offset.x, float(at.y)+6.0, centre.y-offset.y)
         starts.append(t)
         anchors.append(anchor)
         cuts.append(AUTO_LIBRARY[slot % AUTO_LIBRARY.size()])
@@ -122,6 +123,33 @@ func _check_through(last_slot: int) -> void:
         checked_slots += 1
     mode = AUTO
 
+## Keep the currently displayed frame while validating intervening AUTO cuts.
+## One slot per tick bounds the work after releasing the timeline thumb.
+func prepare_seek(seconds: float) -> bool:
+    if mode != AUTO or frame_locked:
+        return true
+    var slot := clampi(starts.bsearch(seconds,false)-1,0,cuts.size()-1)
+    var next := mini(slot+1,cuts.size()-1)
+    var through := next if seconds >= (starts[slot]+starts[next])*0.5 else slot
+    if checked_slots > through:
+        return true
+    var pose := camera.global_transform
+    var projection := camera.projection
+    var fov := camera.fov
+    var size := camera.size
+    var near := camera.near
+    var previous_active := active
+    var previous_fallback := used_fallback
+    _check_through(checked_slots)
+    camera.global_transform = pose
+    camera.projection = projection
+    camera.fov = fov
+    camera.size = size
+    camera.near = near
+    active = previous_active
+    used_fallback = previous_fallback
+    return checked_slots > through
+
 func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
     if frame_locked:
         camera.global_transform = locked_transform
@@ -167,6 +195,8 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
     match active:
         DRONE, FRONT_DRONE:
             var flight = drone if active == DRONE else front_drone
+            if flight.offsets.is_empty():
+                flight.plan(take,active == FRONT_DRONE)
             used_fallback = flight.frame(take,seconds,subject,camera,sight)
             return
         AERIAL:

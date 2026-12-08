@@ -9,6 +9,9 @@ enum {ENTERING, PAUSED, HIDING, PLAYING, EDITING, PHOTO, CLOSED}
 signal returned
 var state := ENTERING
 var seconds := 0.0
+var pending_seek := -1.0
+var scrubbing := false
+var scrub_updates := 0
 var rate := 1.0
 var stage: Stage
 var layer: CanvasLayer
@@ -40,9 +43,22 @@ var initial_lock := {}
 static func watch_finished(host) -> void:
     if not host.finished or not host.replay_recorder or not host.replay_recorder.completed:
         return
+    _watch_host(host,host.replay_recorder.take)
+
+static func watch_park(host) -> void:
+    if not host.paused or not host.park or host.net or not host.replay_recorder:
+        return
+    var snapshot: Take = host.replay_recorder.snapshot()
+    if snapshot:
+        _watch_host(host,snapshot)
+
+static func _watch_host(host, data: Take) -> void:
+    if host.has_node("ReplayStudio"):
+        return
     var studio = load("res://scenes/replay/studio.tscn").instantiate()
+    studio.name = "ReplayStudio"
     studio.race = host
-    studio.current_take = host.replay_recorder.take
+    studio.current_take = data
     host.add_child(studio)
 
 func _ready() -> void:
@@ -65,10 +81,15 @@ func _ready() -> void:
         previous_mode = race.process_mode
         race.process_mode = Node.PROCESS_MODE_DISABLED
         for child in race.get_children():
-            if child is CanvasLayer or child == race.car_root or child == race.skid_node:
+            if child is CanvasLayer or child == race.car_root or child == race.skid_node                     or (child is CPUParticles3D and child in race.tyre_smoke) or (race.park != null and child in [race.park.ghost,race.park.beacon]):
                 if child.visible:
                     hidden.append(child)
                     child.hide()
+    var loading: NitroBusy
+    if get_tree().get_script() == null and DisplayServer.get_name() != "headless":
+        loading = NitroBusy.open(self,"LOADING REPLAY",false,true)
+        await get_tree().process_frame
+        await RenderingServer.frame_post_draw
     stage = Stage.new()
     add_child(stage)
     stage.setup(current_take, race.track if race else null, race.race_environment if race else null)
@@ -99,6 +120,8 @@ func _ready() -> void:
     if race and not race.replay_recorder.storage_notice.is_empty():
         entry_notes.append(race.replay_recorder.storage_notice)
     _notice(" ".join(entry_notes))
+    if loading:
+        loading.close()
 
 func _layout() -> void:
     var safe := Style.safe_play_rect(get_viewport())
@@ -160,6 +183,8 @@ static func _clock(t: float) -> String:
 func play() -> void:
     if state != PAUSED:
         return
+    if pending_seek >= 0.0:
+        seek(pending_seek)
     if seconds >= current_take.duration():
         seek(0.0)
     _notice("")
@@ -175,14 +200,37 @@ func pause() -> void:
     _sync()
     _slide(true)
 
+func begin_scrub() -> void:
+    scrubbing = true
+    scrub_updates = 0
+
+func scrub_to(t: float) -> void:
+    if scrubbing and state == PAUSED:
+        scrub_updates += 1
+        bar.elapsed.text = _clock(t)
+    else:
+        seek(t)
+
+func finish_scrub(changed: bool) -> void:
+    scrubbing = false
+    if changed and state == PAUSED:
+        if scrub_updates <= 1:
+            seek(bar.slider.value)
+        else:
+            pending_seek = bar.slider.value
+
 func seek(t: float) -> void:
     if state != PAUSED:
         return
+    pending_seek = -1.0
     seconds = clampf(t,0,current_take.duration())
     stage.display(seconds,true)
     _sync()
 
 func _process(delta: float) -> void:
+    if state == PAUSED and not scrubbing and pending_seek >= 0.0:
+        if stage.director.prepare_seek(pending_seek):
+            seek(pending_seek)
     if state == PLAYING:
         var before := seconds
         seconds = minf(seconds+delta*rate,current_take.duration())
@@ -193,6 +241,8 @@ func _process(delta: float) -> void:
 func begin_edit() -> void:
     if state != PAUSED:
         return
+    if pending_seek >= 0.0:
+        seek(pending_seek)
     _notice("")
     bar.close_picker()
     state = EDITING

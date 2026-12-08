@@ -1,5 +1,7 @@
 # Unreleased · Replay Studio 2.1
 
+- Drift Park pause now opens Replay Studio on the current solo session. A loading card covers venue preparation and timeline dragging commits one seek.
+
 - Cycle all seven garage cars during playback or pause. The selected model, wheels, finish, lights and synthesized engine follow the recorded run.
 - AUTO starts Trackside and uses nine cinematic cameras, including distinct Front and Rear Drone flights. Tap the upper left to change camera and the upper right to swap car. The replay toolbar also has a swap icon.
 - Replay and solo racing now share tyre smoke and individual wheel contact with the rendered road. New recordings retain exact emission changes. Legacy NWR recordings and the Winter LAB v3/v4 streams remain readable.

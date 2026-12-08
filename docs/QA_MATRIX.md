@@ -1,3 +1,7 @@
+## Drift Park Replay UX
+
+Targeted Linux checks cover live-session replay and return, explicit save, deterministic seek, native loading, legacy playback and Photo Pro. [Measurements and Winter scope](dev/handoffs/drift-park-replay-ux.md).
+
 ## Replay Studio 2.1 · Cinematic Director 3.0
 
 | Check | Observed result |

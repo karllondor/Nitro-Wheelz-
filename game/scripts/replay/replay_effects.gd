@@ -18,6 +18,8 @@ func setup(road: NitroDriftTrack, data: Take) -> void:
     track = road
     take = data
     add_child(ribbons)
+    if track is NitroParkTrack:
+        ribbons.cache_park_surface(track)
     emitters = Smoke.create_pair(self)
     for emitter in emitters:
         emitter.speed_scale = 0 # Pause and transport own every simulation step.
@@ -44,7 +46,7 @@ func display(seconds: float, seek: bool, ground: Ground) -> void:
         if take.marks[i+1] != 0:
             ribbons.break_stroke()
         var segment := clampi(int(take.marks[i+2]),0,track.centerline.size()-1)
-        ribbons.sample_pair(track,false,segment,Vector2(take.marks[i+3],take.marks[i+4]),
+        ribbons.sample_pair(track,track is NitroParkTrack,segment,Vector2(take.marks[i+3],take.marks[i+4]),
             Vector2(take.marks[i+5],take.marks[i+6]))
         mark_cursor += 1
 
@@ -85,7 +87,8 @@ func smoke_at(seconds: float, ground: Ground, rebuild := false) -> void:
             var row := take.sample(t)
             ground.car.position = Take.position_of(row)
             ground.car.quaternion = Take.rotation_of(row)
-            ground.fit(track)
+            if not track is NitroParkTrack:
+                ground.fit(track)
         for i in emitters.size():
             var emitter := emitters[i]
             if on:

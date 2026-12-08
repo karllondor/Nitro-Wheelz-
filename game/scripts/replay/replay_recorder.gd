@@ -94,6 +94,26 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
     if race.finished:
         _complete()
 
+func snapshot() -> Take:
+    if not take or take.count() < 2 or not take.error.is_empty():
+        return null
+    var copy := Take.new()
+    copy.meta = take.meta.duplicate(true)
+    # Give the viewer its own arrays so resuming the recorder cannot extend the clip.
+    copy.frames = take.frames.duplicate()
+    copy.visuals = take.visuals.duplicate()
+    copy.smoke_edges = take.smoke_edges.duplicate()
+    copy.rear_spin = take.rear_spin.duplicate()
+    copy.dynamic_snow = take.dynamic_snow
+    var end := copy.duration()
+    if copy.dynamic_snow:
+        var journal = load("res://scripts/winter/snow_journal.gd")
+        var count: int = journal.upper(take.snow_events,roundi(end*1000000.0)+32)
+        copy.snow_events = take.snow_events.slice(0,count*journal.TIMED_ROW)
+    copy.marks = take.marks.slice(0,Take.upper(take.marks,Take.MARK_WIDTH,end)*Take.MARK_WIDTH)
+    copy.impacts = take.impacts.slice(0,Take.upper(take.impacts,2,end)*2)
+    return copy if copy.validate() else null
+
 func _complete() -> void:
     completed = true
     if Store.save(take, true).is_empty():

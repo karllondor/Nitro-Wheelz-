@@ -29,6 +29,7 @@ const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 
 const ReplayRecorder = preload("res://scripts/replay/replay_recorder.gd")
 var replay_recorder: ReplayRecorder
+var venue_ready := false
 
 var model: NitroDriveModel
 var sfx: NitroDriveAudio
@@ -134,6 +135,12 @@ func _ready() -> void:
     TOUCH_DIAG.attach(self)
     var wanted_track: String = str(ProjectSettings.get_setting("nitro/selected_track",TRACK.TRACK_DATA))
     var use_network := NET_RACE.should_attach()
+    var park_loading: NitroBusy
+    var preparing_park := wanted_track == PARK_LAYOUT.TRACK_PATH and get_tree().get_script() == null
+    if preparing_park:
+        park_loading = NitroBusy.open(self,"LOADING DRIFT PARK",false,true)
+        await get_tree().process_frame
+        await get_tree().process_frame
     # LAN retains its existing race scoring on a circuit with a solo event.
     # The road, terrain and track fingerprint are identical on both peers.
     # The Park is a special "track" (open pad, no walls); every circuit keeps the DNA class.
@@ -146,6 +153,8 @@ func _ready() -> void:
     track.defer_terrain = get_tree().get_script() == null
     add_child(track)
     if not track.track_valid:
+        if park_loading:
+            park_loading.close()
         push_error("Selected benchmark track invalid: "+track.track_data_path)
         return
     dev = PHYS_DEV.load_settings()
@@ -206,12 +215,28 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    if park != null:
+        _prepare_park_snow()
+    if park_loading and DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+    venue_ready = true
+    if park_loading:
+        park_loading.close()
     sfx.activate()
-    if net == null and park == null:
+    if net == null:
         replay_recorder = ReplayRecorder.new()
         replay_recorder.begin(self)
     if net != null:
         net.report_scene_ready()
+
+## #150 owns the Winter renderer and atlas. Prime its spawn tiles once,
+## after binding the real venue and before releasing the loading card.
+func _prepare_park_snow() -> void:
+    if not "winter" in race_environment:
+        return
+    var winter = race_environment.get("winter")
+    if winter != null and race_environment.has_method("snow_quality"):
+        winter.update_snow_view(car_root.global_position,race_environment.call("snow_quality"))
 
 ## v0.1.32: both cameras start behind / above the car's start heading (the
 ## top-down view used to begin facing -Z and swing round in the first
@@ -458,7 +483,7 @@ func _make_ui() -> void:
 
 func _physics_process(delta: float) -> void:
     _read_lamps()
-    if paused or finished:
+    if not venue_ready or paused or finished:
         _break_skid_stroke()
         return
     if park != null and park.freezes():
@@ -859,6 +884,8 @@ func telemetry_text() -> String:
         "contact %s  y %.1f m" % ["ROAD" if not offroad else "OFF",road_y]
 
 func _process(delta: float) -> void:
+    if not venue_ready:
+        return
     camera_shake_strength = move_toward(camera_shake_strength,0.0,delta*1.6)
     camera_shake_phase += delta*36.0
     _update_camera(delta)
@@ -1049,7 +1076,7 @@ func _on_camera_requested() -> void:
     _toggle_camera(true)
 
 func _toggle_pause() -> void:
-    if finished:
+    if not venue_ready or finished:
         return
     paused = not paused
     if sfx != null:
@@ -1074,6 +1101,8 @@ func _toggle_pause() -> void:
         var park_options := {}
         if park != null and net == null:
             park_options["reset"] = Callable(self,"_reset_shared_training")
+            park_options["replay"] = _watch_park_replay
+            park_options["replay_available"] = replay_recorder != null and replay_recorder.take.count() >= 2
         if shared_park:
             park_options = {"restart":"RECOVER VEHICLE","leave":"RETURN TO LOBBY"}
             if net.session.is_host and net.session.state == net.session.State.PARK:
@@ -1100,6 +1129,10 @@ func _toggle_pause() -> void:
             desktop_actions.visible = HUD_STYLE.platform_profile() != "mobile"
     _read_lamps()
     _update_visuals()
+
+func _watch_park_replay() -> void:
+    if paused and park != null and net == null:
+        preload("res://scripts/replay/replay_studio.gd").watch_park(self)
 
 func _read_lamps() -> void:
     var brake_on := not paused and not finished and Input.get_action_strength("brake") > 0.1
@@ -1230,6 +1263,8 @@ func _reset_run() -> void:
         replay_recorder.begin(self)
 
 func _unhandled_input(event: InputEvent) -> void:
+    if not venue_ready:
+        return
     if event.is_action_pressed("camera_toggle"):
         get_viewport().set_input_as_handled()
         _on_camera_requested()
