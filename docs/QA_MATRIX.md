@@ -20,6 +20,19 @@ The previous 1.0 baselines follow this table. The 1.1 qualification keeps the pr
 | Unmarked session after Android process kill | PASS on API 35. A separate app process recovered the last session after a package-scoped SIGKILL, then verified its interrupted-session ZIP. The same run also verified the manual public copy and native process restart. [Android regression](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47941409637) |
 | Physical Android | NOT RUN. Side-by-side LAB and handset acceptance steps are in the handoff. |
 
+## Black Box 1.1 stabilization · Issue #130
+
+| Check | Evidence |
+| --- | --- |
+| Horizon generation | Eight terrain archetypes × two seeds preserved the full mesh surface bytes. Longest uninterrupted horizon operation 245.50 → 26.04 ms, working heap before mesh commit −829,596 B. |
+| Recorder | Latest 256 events retained in full. Resident live log reduced by 347,136 B. Privacy canaries, ZIP CRC and digests, actual process kill and rollback passed. |
+| Replay and Recovery | Revised Linux runtime passed playback hold, report privacy, camera reset, reversible LOW, scene reload and host return. API 35 passed native touch-to-export, Files chooser, process restart and recovery after SIGKILL. |
+| Linux llvmpipe, full scenario with terrain correction | Both timing pairs passed. One pair exceeded the 1 MiB heap budget. −2.53% median-FPS loss and −5.96% p95 time. |
+| Android API 35, post-hour with terrain correction | FAIL. +2.19% median-FPS loss and −12.05% p95 time. The first pair also exceeded p95 at +6.54%. Every heap guard passed. |
+| Physical Android | NOT RUN. Side-by-side five-voice APK and phone checklist in #135. |
+
+[Stabilization handoff and raw evidence](dev/handoffs/issue-130-stabilization.md)
+
 ## Unreleased LAB · Nitro Black Box 1.0 (#130)
 
 Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)
