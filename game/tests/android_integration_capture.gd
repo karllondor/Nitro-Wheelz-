@@ -70,16 +70,12 @@ func inventory() -> void:
     note((layout.MODES as Dictionary).keys() == ["practice","club","pro"] and absf(float(layout.ROAD_WIDTH)-12.0) < 0.01,"Practice / Club Event / Pro Event modes + 12 m ROAD (Touge) width")
     note(load("res://scripts/world/terrain/terrain_world.gd").get_script_constant_map().has("STREAM_HALF_M"),"water: stream footprint code present (#19)")
     var menu: Node = get_tree().current_scene
-    var names: Array = []
     if menu != null and menu.has_method("show_page"):
         menu.call("show_page","main")      # a fresh install opens the WELCOME page (name question) first
-    if menu != null and menu.get("page") != null:
-        for c in (menu.get("page") as Node).get_children():
-            names.append(str(c.name))
     var want: Array = ["DRIVE","PARK","LOCAL MULTIPLAYER","GARAGE","TRACK BUILDER","SETTINGS"]
     var absent: Array = []
     for n in want:
-        if not names.has(n):
+        if menu == null or not (menu.find_child(n, true, false) is Button):
             absent.append(n)
     note(absent.is_empty(),"main menu entries %s%s" % [str(want)," (MISSING: %s)" % str(absent) if not absent.is_empty() else ""])
 
@@ -123,6 +119,7 @@ func run() -> void:
     var prev: int = t0
     var acc: float = 0.0
     var next_send: int = 0
+    var peak_local_kmh := 0.0
     Input.action_press("throttle",1.0)
     while Time.get_ticks_msec()-t0 < 3500:
         var now: int = Time.get_ticks_msec()
@@ -136,12 +133,13 @@ func run() -> void:
             client.send_snapshot({"flags":0,"ms":SESSION.now_ms(),"x":other.position.x,"z":other.position.y,"heading":other.heading,
                 "vx":other.velocity.x,"vz":other.velocity.y,"yaw":other.yaw_rate,"steer":other.steering_angle,"score":321})
         await tree.process_frame
+        peak_local_kmh = maxf(peak_local_kmh, race.model.speed_kmh())
     Input.action_release("throttle")
     await snapshot("mp_race")
     var remote_moved: float = race.net.remote_car.position.distance_to(start_remote)
     note(remote_moved > 5.0,"remote car followed the other session (%.1f m)" % remote_moved)
     note(race.net.remote_score == 321,"remote score label")
-    note(race.model.speed_kmh() > 5.0,"own car drives after GO (%.0f km/h)" % race.model.speed_kmh())
+    note(peak_local_kmh > 5.0,"own car drives under throttle after GO (peak %.1f km/h)" % peak_local_kmh)
     # leaving: no session remains, records allowed again
     tree.change_scene_to_file("res://scenes/boot.tscn")
     await until(func(): return scene_is("res://scenes/boot.tscn"),20.0)

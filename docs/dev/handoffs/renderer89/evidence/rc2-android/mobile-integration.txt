@@ -1,0 +1,12 @@
+[integration] ok packed in the APK: 12 feature files
+[integration] ok Practice / Club Event / Pro Event modes + 12 m ROAD (Touge) width
+[integration] ok water: stream footprint code present (#19)
+[integration] ok main menu entries ["DRIVE", "PARK", "LOCAL MULTIPLAYER", "GARAGE", "TRACK BUILDER", "SETTINGS"]
+[integration] ok host on UDP 47821:
+[integration] ok join 127.0.0.1:
+[integration] FAIL lobby reached (host 1, joiner 9)
+[integration] FAIL START after both READY
+[integration] FAIL synchronised GO on both sessions
+[integration] FAIL race scene attached the multiplayer controller
+[integration] FAIL records blocked during the multiplayer race
+SCRIPT ERROR: Invalid call. Nonexistent function 'spawn_position' in base 'Nil'.

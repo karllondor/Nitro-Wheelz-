@@ -1,0 +1,50 @@
+{
+  "dawn": {
+    "mean_relative_luminance": {
+      "gl_compatibility": 0.17135,
+      "mobile": 0.16546,
+      "forward_plus": 0.16753
+    },
+    "rgb_mae_of_gl_on_255": {
+      "gl_compatibility": 0.0,
+      "mobile": 12.015,
+      "forward_plus": 11.676
+    }
+  },
+  "day": {
+    "mean_relative_luminance": {
+      "gl_compatibility": 0.24517,
+      "mobile": 0.21539,
+      "forward_plus": 0.21703
+    },
+    "rgb_mae_of_gl_on_255": {
+      "gl_compatibility": 0.0,
+      "mobile": 18.575,
+      "forward_plus": 18.121
+    }
+  },
+  "golden-hour": {
+    "mean_relative_luminance": {
+      "gl_compatibility": 0.17465,
+      "mobile": 0.16325,
+      "forward_plus": 0.16547
+    },
+    "rgb_mae_of_gl_on_255": {
+      "gl_compatibility": 0.0,
+      "mobile": 13.668,
+      "forward_plus": 13.045
+    }
+  },
+  "night": {
+    "mean_relative_luminance": {
+      "gl_compatibility": 0.02316,
+      "mobile": 0.03373,
+      "forward_plus": 0.03448
+    },
+    "rgb_mae_of_gl_on_255": {
+      "gl_compatibility": 0.0,
+      "mobile": 8.754,
+      "forward_plus": 8.689
+    }
+  }
+}

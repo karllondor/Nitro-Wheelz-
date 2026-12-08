@@ -1,0 +1,61 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "agent/renderer-migration-lab",
+  "record_kind": "task_handoff",
+  "story_id": "nw-renderer-migration-lab-89",
+  "manifest_revision": "v001",
+  "series": "Dev Log",
+  "producer": "Codex",
+  "event_at": "2026-12-08",
+  "timezone": "Europe/London",
+  "task_id": "89",
+  "content_plan": "Ten sam tor, Łada, pora dnia i kamera, następnie zdjęcia ostrości i ruch na trzech rendererach.",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/89",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/153"
+  },
+  "feature_status": "lab_candidate",
+  "owner_test": {
+    "status": "pending"
+  },
+  "material_status": "TECHNICAL_EVIDENCE_ON_GITHUB",
+  "story_path": "STORY.md",
+  "assets": [
+    {
+      "path": "docs/dev/handoffs/renderer89/harbor.jpg",
+      "sha256": "ea574c9fc65f5f0cd7312c5315867d9c0439017a545858323bf7d83e007a883f",
+      "bytes": 463467
+    },
+    {
+      "path": "docs/dev/handoffs/renderer89/dayparts.jpg",
+      "sha256": "85bd6ab1d3effbed583dc61deea681101d10389e1ed046d38dbdf1a4ec8ced54",
+      "bytes": 409616
+    },
+    {
+      "path": "docs/dev/handoffs/renderer89/focus.jpg",
+      "sha256": "3ffb7560b7da126953aa15052499569febfa10e3466017bdc88cfe25b47ad94f",
+      "bytes": 188953
+    },
+    {
+      "path": "docs/dev/handoffs/renderer89/approach.mp4",
+      "sha256": "8aa8f1dfb36a20ddab5576e4e338662bfb8318eb7456b90df7f1cad68908583c",
+      "bytes": 569243
+    },
+    {
+      "path": "docs/dev/handoffs/renderer89/lap.mp4",
+      "sha256": "7c6fda0d9b3307eaea523102b61b1445aa76b7247ac2827aa0ed8f22625610ff",
+      "bytes": 4799866
+    }
+  ],
+  "drive": null,
+  "missing_material": [
+    "Physical phone and desktop GPU footage",
+    "Separate editorial transfer and owner approval"
+  ],
+  "publication": {
+    "status": "draft"
+  }
+}

@@ -333,10 +333,14 @@ func _segment_count() -> int:
     return centerline.size() if closed_loop else centerline.size()-1
 
 func _build_visuals() -> void:
+    if track_id == "harbor_drift_lab":
+        kerb_a = Color("#a93b32")
     _build_road_normals()
     _build_clearance_grid()
     if with_environment:
         _build_environment()
+        if track_id == "harbor_drift_lab":
+            preload("res://scripts/world/harbor_drift_lab.gd").build(self)
     # Layering outward from the racing surface (brief: surface -> painted
     # line -> safety gap -> kerb -> outer gap -> barrier -> verge).
     # v0.1.36: street circuits get concrete SLABS (visible joints = a cheap sense
@@ -1006,6 +1010,8 @@ func _build_track_props() -> void:
                 var zone: float = sin(arc_lengths[i]*0.011+side*1.7)+rng.randf_range(-0.45,0.45)
                 var cherry: bool = zone > 0.05
                 var radius: float = rng.randf_range(2.3,3.3) if cherry else rng.randf_range(1.9,2.6)
+                if track_id == "harbor_drift_lab" and not preload("res://scripts/world/harbor_drift_lab.gd").can_plant(pos, radius):
+                    continue
                 if road_clearance(pos) < radius+3.2:
                     continue
                 var crowded: bool = false
@@ -1068,6 +1074,8 @@ func _build_verge_flowers(rng: RandomNumberGenerator) -> void:
             var out_dir: Vector2 = -inward if side < 0.0 else inward
             var dist: float = rng.randf_range(VERGE_WIDTH*0.55,VERGE_WIDTH+3.0)
             var pos: Vector2 = e+out_dir*dist
+            if track_id == "harbor_drift_lab" and not preload("res://scripts/world/harbor_drift_lab.gd").can_plant(pos, 1.0):
+                continue
             if road_clearance(pos) < 1.2:
                 continue
             var size: float = rng.randf_range(0.9,1.9)

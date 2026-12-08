@@ -1,0 +1,110 @@
+{
+  "fit_delta": 0,
+  "poses": [
+    {
+      "far": 9000.0,
+      "near": 0.4375,
+      "pose": [
+        315.379,
+        175.0,
+        58.0,
+        25.0
+      ],
+      "road_interior": 134405,
+      "scenery_over_road": 0,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 0.3125,
+      "pose": [
+        934.0,
+        125.0,
+        34.0,
+        145.0
+      ],
+      "road_interior": 87526,
+      "scenery_over_road": 7471,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 2.69152212142944,
+      "pose": [
+        760.0,
+        850.0,
+        72.0,
+        -30.0
+      ],
+      "road_interior": 43861,
+      "scenery_over_road": 0,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 12.0,
+      "pose": [
+        315.379,
+        1880.0,
+        76.0,
+        55.0
+      ],
+      "road_interior": 11114,
+      "scenery_over_road": 26,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 12.0,
+      "pose": [
+        420.0,
+        1900.0,
+        80.0,
+        75.0
+      ],
+      "road_interior": 11056,
+      "scenery_over_road": 19,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 12.0,
+      "pose": [
+        315.379,
+        1880.0,
+        39.0,
+        -115.0
+      ],
+      "road_interior": 6770,
+      "scenery_over_road": 126,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 0
+    },
+    {
+      "far": 9000.0,
+      "near": 12.0,
+      "pose": [
+        315.379,
+        1880.0,
+        19.0,
+        95.0
+      ],
+      "road_interior": 2397,
+      "scenery_over_road": 175,
+      "shoulder_over_road": 0,
+      "structures_over_road": 0,
+      "terrain_over_road": 22
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "run": 48092513178,
+  "artifact": 16182908836,
+  "case": "API 36 SwiftShader; default Swappy; GL default per-object limit 8",
+  "gl_shader_limit_reported": 278,
+  "debug_integration": "PASS | Android | ok packed in the APK: 12 feature files; ok Practice / Club Event / Pro Event modes + 12 m ROAD (Touge) width; ok water: stream footprint code present (#19); ok main menu entries [\"DRIVE\", \"PARK\", \"LOCAL MULTIPLAYER\", \"GARAGE\", \"TRACK BUILDER\", \"SETTINGS\"]; ok host on UDP 47821: ; ok join 127.0.0.1: ; ok lobby reached (host 3, joiner 3); ok START after both READY; ok synchronised GO on both sessions; ok race scene attached the multiplayer controller; ok records blocked during the multiplayer race; ok remote car followed the other session (64.9 m); ok remote score label; ok own car drives under throttle after GO (peak 99.1 km/h); ok leaving cleans the session up, records allowed again; ok solo race: no multiplayer object, records allowed; ok solo car drives (5.5 km/h; emulator physics runs slower than real time); ok terrain loop generated on the device; ok node editor opened the terrain circuit with its landscape: VALID \u2022 1213 m \u2022 CLUB EVENT \u2022 CIRCUIT \u2022 TERRAIN OK; ok SET START moved the start to the chosen node; ok SAVE AS with terrain heights; ok saved: node-shaped, world kept; ok race built the terrain of the shaped circuit; ok race judges it as a Club event (30 zones); ok race starts on the chosen node; ok Park loaded for Android HUD and lighting checks; ok mobile touch HUD chosen with no desktop action overlay; ok original pedal and drift hit boxes; ok touch CAM selects Chase; ok touch PAUSE opens the exclusive menu; ok Park time and vehicle light controls in Android pause; ok resume restores Android controls and keeps NIGHT / AUTO lights; ok Android emulator NIGHT 24-frame average: 50.28 ms (~19.9 FPS); ok touch hand brake lights STOP in OFF mode; ok release clears STOP without enabling headlights",
+  "system_ui": "PASS: no SystemUI immersive education present; no setup input sent",
+  "android_screenshots": [
+    {
+      "name": "platform_hud_chase.png",
+      "size": [
+        450,
+        800
+      ],
+      "colors": 1,
+      "sha256": "ba2462d36f278ada02161e4f96282a61a08ff2ef242215a6437efd90856b801c"
+    },
+    {
+      "name": "platform_hud_top_down.png",
+      "size": [
+        450,
+        800
+      ],
+      "colors": 1,
+      "sha256": "ba2462d36f278ada02161e4f96282a61a08ff2ef242215a6437efd90856b801c"
+    },
+    {
+      "name": "platform_night_auto.png",
+      "size": [
+        450,
+        800
+      ],
+      "colors": 1,
+      "sha256": "ba2462d36f278ada02161e4f96282a61a08ff2ef242215a6437efd90856b801c"
+    },
+    {
+      "name": "platform_night_pause.png",
+      "size": [
+        450,
+        800
+      ],
+      "colors": 1,
+      "sha256": "ba2462d36f278ada02161e4f96282a61a08ff2ef242215a6437efd90856b801c"
+    },
+    {
+      "name": "platform_night_touch_stop.png",
+      "size": [
+        450,
+        800
+      ],
+      "colors": 1,
+      "sha256": "ba2462d36f278ada02161e4f96282a61a08ff2ef242215a6437efd90856b801c"
+    }
+  ]
+}

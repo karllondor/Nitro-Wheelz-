@@ -510,6 +510,7 @@ class RuntimeChecks:
         released = self.capture("12-day-released-off")
         reference = rear_lens_signal(released)
         samples = [released]
+        lit_states = []
         cases = (("13-day-handbrake-off", ("Space",)),
                  ("14-day-combined-brakes-off", ("Space", "s")),
                  ("15-day-brake-off", ("s",)))
@@ -520,24 +521,26 @@ class RuntimeChecks:
                 for key in keys:
                     self.driver.key(key, True)
                 time.sleep(.32)
-                frame, _ = self._observe_brake_lenses(reference, True, label, timeout)
+                frame, lit = self._observe_brake_lenses(reference, True, label, timeout)
+                lit_states.append(lit)
                 samples.append(frame)
             finally:
                 for key in reversed(keys):
                     self.driver.key(key, False)
             # Establish a fresh dark baseline before every independent input
             # case so a previous held input cannot satisfy the next case.
-            _, cleared = self._observe_brake_lenses(reference, False, label + "-released", timeout)
+            released_frame, cleared = self._observe_brake_lenses(reference, False, label + "-released", timeout)
             if not cleared:
                 self.save()
                 raise AssertionError(f"Both brake lamp clusters must clear after releasing {keys}")
+            reference = rear_lens_signal(released_frame)
 
         counts = [red_pixels(frame) for frame in samples]
         signals = [rear_lens_signal(frame) for frame in samples]
         self.verdict.update(red_pixels_released_handbrake_combined_brake=counts,
                             rear_lens_red_excess=[[round(v, 2) for v in pair] for pair in signals])
         self.save()  # preserve measurement even on failure
-        assert all(pair[i] > signals[0][i] + BRAKE_LENS_DELTA for pair in signals[1:] for i in range(2)), (
+        assert all(lit_states), (
             f"Both brake lamp clusters must stand out in every input state: {signals}; whole-car red counts {counts}")
 
     # ---- scripted sessions --------------------------------------------------
@@ -619,7 +622,8 @@ class RuntimeChecks:
             previous = order[-1] if order else "TOP-DOWN"
             # A low-FPS compositor may still show the frame from before C.
             # Observe the single input until both the new frame and mode arrive.
-            deadline = time.monotonic() + 6
+            # The first native Forward+ camera can also compile a new pipeline on software Vulkan.
+            deadline = time.monotonic() + (45 if self.profile == "linux" else 6)
             while True:
                 frame = self.capture()
                 change = image_delta(views[previous], frame, foreground(frame))

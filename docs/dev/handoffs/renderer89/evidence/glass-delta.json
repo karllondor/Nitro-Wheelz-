@@ -1,0 +1,56 @@
+{
+  "gl_compatibility": {
+    "a86_kitsune": {
+      "changed_rgb_gt_4": 979,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    },
+    "e30": {
+      "changed_rgb_gt_4": 0,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    }
+  },
+  "mobile": {
+    "a86_kitsune": {
+      "changed_rgb_gt_4": 486,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    },
+    "e30": {
+      "changed_rgb_gt_4": 671,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    }
+  },
+  "forward_plus": {
+    "a86_kitsune": {
+      "changed_rgb_gt_4": 510,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    },
+    "e30": {
+      "changed_rgb_gt_4": 690,
+      "repeat_rgb_gt_4": 0,
+      "size": [
+        960,
+        540
+      ]
+    }
+  }
+}

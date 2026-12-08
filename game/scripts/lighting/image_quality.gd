@@ -44,9 +44,9 @@ const MAX_RENDER_SIDE := 8192
 
 ## Requested features this backend ignores, by the key an override may carry.
 const UNSUPPORTED := {
-    "fsr": "FSR1/FSR2 3D scaling is Forward+ only; gl_compatibility keeps bilinear",
-    "fxaa": "screen-space FXAA is Forward+/Mobile only; gl_compatibility has MSAA only",
-    "taa": "TAA is Forward+ only",
+    "fsr": "the portable LAB profiles select bilinear",
+    "fxaa": "the portable LAB profiles select native MSAA or OFF",
+    "taa": "temporal AA is outside the portable profile",
 }
 
 ## Per profile (values chosen from tests/task01d_capture.gd evidence, see the handoff).
@@ -94,9 +94,10 @@ static func msaa_samples(msaa: int) -> int:
 static func msaa_from_samples(samples: int) -> int:
     return 0 if samples < 2 else (1 if samples < 4 else (2 if samples < 8 else 3))
 
-## What this backend honours (see the header). "method" is the renderer actually running.
+## Features enabled by the shared quality profiles. Historical keys describe
+## the policy. The renderer can support additional, separately tested effects.
 static func capabilities() -> Dictionary:
-    return {"rendering_method": RenderingServer.get_current_rendering_method(), "msaa": true,
+    return {"rendering_method": RenderingServer.get_current_rendering_method(), "scope": "portable quality profiles", "msaa": true,
         "scaling_bilinear": true, "supersampling": true, "fsr": false, "fxaa": false, "taa": false}
 
 ## Effective settings of a profile on a platform; no viewport needed. Keys: profile, resolved, resolved_id,
@@ -249,7 +250,7 @@ static func describe(viewport: Viewport) -> Dictionary:
     d["msaa_samples_observed"] = null
     d["scaling_mode"] = int(viewport.scaling_3d_mode)
     d["video_mem_mb"] = RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0
-    d["video_mem_scope"] = "Godot-tracked allocations (excludes directional atlas)"
+    d["video_mem_scope"] = "Godot renderer allocation counter; coverage depends on backend"
     if not viewport.has_meta(META):
         return d
     var state: Dictionary = viewport.get_meta(META)

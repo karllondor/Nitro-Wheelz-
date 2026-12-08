@@ -1,0 +1,52 @@
+name: Verify single-player in the shipped Android LAB packages
+on:
+  push:
+    branches: [agent/renderer-migration-lab]
+    paths: [.github/workflows/renderer-lab-android-fallback.yml, tools/android_renderer_ui.py]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  single-player:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - backend: gl
+            driver: lavapipe
+            artifact: Nitro-Wheelz-Renderer-LAB-Android-Compatibility
+            suffix: .gl
+          - backend: mobile
+            driver: swiftshader
+            artifact: Nitro-Wheelz-Renderer-LAB-APK
+            suffix: ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: '48097528600'
+          name: ${{ matrix.artifact }}
+          path: builds/android
+      - name: Prepare framebuffer checks and KVM
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil tesseract-ocr
+          sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu ${{ matrix.driver }} -skin 450x800 -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb install builds/android/*.apk
+            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89${{ matrix.suffix }} /usr/bin/python3 tools/android_renderer_ui.py builds/event-android
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renderer-lab-android-single-player-${{ matrix.backend }}
+          path: builds/event-android/
+          retention-days: 30
