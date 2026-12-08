@@ -10,7 +10,7 @@ const VERTICAL_PADDING := 6.5
 const BUTTON_SIZE := 44.0
 const PLAY_SIZE := 54.0
 const SPEEDS := [0.5, 1.0, 2.0]
-const MODES := ["Wide", "Trackside", "Orbit", "Low chase", "Wheel", "Top-down", "Chase", "Close chase", "Bumper", "Drone", "Auto", "Manual"]
+const PhotoControls = preload("replay_photo_controls.gd")
 
 # Scale only the painted face. Native buttons keep their full touch and focus targets.
 class CompactFace extends StyleBox:
@@ -45,6 +45,7 @@ var scale_unit := 1.0
 signal camera_chosen(id: int)
 var slider := HSlider.new()
 var follow := Button.new()
+var photo_controls := PhotoControls.new()
 var play_button := Button.new()
 var status := Label.new()
 var hint := Label.new()
@@ -83,11 +84,12 @@ func build(studio) -> void:
     picker.toggle_mode = true
     picker.pressed.connect(_toggle_picker)
     _add_shot(Director.AUTO)
-    for id in Director.AUTO:
+    for id in Director.AUTO_LIBRARY + Director.LEGACY_MANUAL:
         _add_shot(id)
     camera_chosen.connect(func(id):
-        studio.stage.director.mode = id
+        studio.stage.director.select_mode(id)
         studio.stage.director.frame(studio.seconds, studio.stage.row)
+        studio.stage.fit_camera_shadows()
         set_mode(id))
     speed.text = "1×"
     speed.accessibility_name = "Playback speed, 1×"
@@ -130,6 +132,8 @@ func build(studio) -> void:
     follow.toggled.connect(_follow_changed)
     frame_options.add_child(follow)
     _follow_changed(true)
+    edit.add_child(photo_controls)
+    photo_controls.build(studio)
     var edit_actions := _row(edit)
     _action(edit_actions, "Cancel", NitroUiIcons.canonical("close"), func(): studio._finish_edit(false))
     _space(edit_actions)
@@ -186,7 +190,7 @@ func set_mode(id: int) -> void:
         _add_shot(id)
     for shot_id in shots:
         shots[shot_id].set_pressed_no_signal(shot_id == id)
-    mode_label.text = MODES[id].to_upper()
+    mode_label.text = ("Trackside" if id == Director.TRACKSIDE else Director.NAMES[id]).to_upper()
     picker.accessibility_name = "Select camera, " + Director.NAMES[id]
 
 func set_transport_icon(resuming: bool) -> void:

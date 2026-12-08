@@ -1,6 +1,6 @@
 # Unreleased · Replay Studio 2.1
 
-The isolated director branch adds runtime car swaps, a drift-responsive drone, shared wheel contact and matched smoke. A legacy Oval take, a new-format take and lossless portrait footage accompany the [task handoff](docs/dev/handoffs/replay-studio-2-1.md). The desktop run covers all seven cars, photo export, touch routing, seeking and optional Black Box integration. Phone acceptance and content transfer remain pending.
+Cinematic Director 3.0 brings the owner's v003 AUTO sequence, Front and Rear Drone, editable starter presets, Frame Lock and Photo Pro native depth of field. Runtime Car Swap, matched smoke, wheel contact and the optional Black Box entry are in the same draft. [Implementation, evidence and device coverage](docs/dev/handoffs/replay-studio-2-1.md).
 
 # v0.1.69 candidate · persistent event results (#128)
 

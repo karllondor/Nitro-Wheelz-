@@ -1,27 +1,43 @@
 extends RefCounted
 const Take = preload("replay_take.gd")
 const Sightlines = preload("replay_sightlines.gd")
-enum {WIDE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, BUMPER, DRONE, AUTO, CUSTOM}
+const Framing = preload("replay_framing.gd")
+enum {WIDE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, BUMPER, DRONE, AUTO, CUSTOM, AERIAL, FRONT_ATTACK, SIDE_PROFILE, HIGH_REAR, GRAPHIC, REAR_HERO, FRONT_DRONE}
 const NAMES := ["Drone wide", "Trackside approach / follow", "Side / Orbit", "Low chase",
-    "Wheel detail", "TOP-DOWN", "CHASE", "CHASE CLOSE", "Bumper detail", "DRONE", "AUTO", "Manual"]
+    "Wheel detail", "TOP-DOWN", "CHASE", "CHASE CLOSE", "Bumper detail", "Rear Drone",
+    "AUTO", "Manual", "Aerial Establishing", "Front Attack", "Side Profile",
+    "High Rear 3/4", "Graphic Overhead", "Rear Hero", "Front Drone"]
+const AUTO_LIBRARY := [TRACKSIDE, AERIAL, FRONT_ATTACK, SIDE_PROFILE, HIGH_REAR,
+    DRONE, GRAPHIC, REAR_HERO, FRONT_DRONE]
+const LEGACY_MANUAL := [WIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, BUMPER]
 var camera: Camera3D
 var track: NitroDriftTrack
 var take: Take
 var drone := preload("replay_drone.gd").new()
+var front_drone := preload("replay_drone.gd").new()
 var sight := Sightlines.new()
 var starts := PackedFloat32Array()
 var cuts := PackedInt32Array()
 var checked_slots := 0
 var anchors := PackedVector3Array()
 var mode := AUTO
-var active := WIDE
+var active := TRACKSIDE
 var used_fallback := false
 var custom_pose := Transform3D.IDENTITY
 var relative := true
+var custom_fov := 50.0
+var custom_size := 14.0
+var custom_projection := Camera3D.PROJECTION_PERSPECTIVE
+var frame_locked := false
+var locked_transform := Transform3D.IDENTITY
+var locked_fov := 50.0
+var locked_size := 14.0
+var locked_projection := Camera3D.PROJECTION_PERSPECTIVE
 var has_custom := false
 var pivot := Vector3.ZERO
 var yaw := 0.0
 var pitch := 0.0
+var roll := 0.0
 var distance := 12.0
 var saved_mode := AUTO
 
@@ -31,9 +47,8 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
     take = data
     sight.build(road)
     drone.plan(data)
+    front_drone.plan(data, true)
     var t := 0.0
-    var recent := -1
-    var previous := -1
     var shot_count := maxi(1,roundi(take.duration()/4.4))
     for slot in shot_count:
         var mid := take.sample(t+2.2)
@@ -49,29 +64,31 @@ func setup(cam: Camera3D, road: NitroDriftTrack, data: Take) -> void:
         var subject := Take.position_of(mid) + Vector3.UP
         if not sight.clear(subject,anchor):
             anchor = Vector3(centre.x-offset.x, float(at.y)+6.0, centre.y-offset.y)
-        var order := [DRONE, TRACKSIDE, ORBIT, LOW, WHEEL, CHASE, WIDE, BUMPER]
-        var shot: int = order[starts.size() % order.size()]
-        if absf(bend)>0.27 and TRACKSIDE not in [recent,previous]:
-            shot = TRACKSIDE
-        elif absf(mid[Take.DRIFT])>20.0 and ORBIT not in [recent,previous]:
-            shot = ORBIT
-        for step in order.size():
-            if shot != previous and (shot != TRACKSIDE or sight.clear(subject,anchor)):
-                break
-            shot = order[(order.find(shot)+1)%order.size()]
         starts.append(t)
         anchors.append(anchor)
-        cuts.append(shot)
-        recent = previous
-        previous = shot
-        # Hold a high-angle drift or a recorded impact through its peak.
+        cuts.append(AUTO_LIBRARY[slot % AUTO_LIBRARY.size()])
+        if slot + 1 == shot_count:
+            break
         var left := shot_count-slot
         var remaining := take.duration()-t
-        var dwell := remaining/left + 0.45*(minf(1.0,absf(bend)*2.0)-0.5)
-        var hit := Take.upper(take.impacts,2,t+dwell-0.35)*2
-        if hit < take.impacts.size() and take.impacts[hit] <= t+dwell+0.15:
-            dwell = minf(5.0,take.impacts[hit]-t+0.5)
-        t += clampf(dwell,maxf(3.0,remaining-5.0*(left-1)),minf(5.0,remaining-3.0*(left-1)))
+        var shortest := maxf(3.0,remaining-5.8*(left-1))
+        var longest := minf(5.8,remaining-3.0*(left-1))
+        var dwell := clampf(remaining/left, shortest, longest)
+        # Prefer rhythm near changes in drift and hold an impact through its peak.
+        var best := dwell
+        var best_score := -INF
+        for step in range(-3,4):
+            var candidate := clampf(dwell + step*0.2,shortest,longest)
+            var outgoing := take.sample(t+candidate-0.26)[Take.DRIFT]
+            var incoming := take.sample(t+candidate+0.26)[Take.DRIFT]
+            var score := absf(outgoing-incoming) - absf(outgoing)*0.30 - absf(step)*1.75
+            if score > best_score:
+                best = candidate
+                best_score = score
+        var hit := Take.upper(take.impacts,2,t+best-0.35)*2
+        if hit < take.impacts.size() and take.impacts[hit] <= t+best+0.15:
+            best = clampf(take.impacts[hit]-t+0.5,shortest,longest)
+        t += best
     _check_through(0)
 
 func _check_through(last_slot: int) -> void:
@@ -83,9 +100,10 @@ func _check_through(last_slot: int) -> void:
         var end := starts[slot+1] if slot+1 < cuts.size() else take.duration()
         var prior := cuts[slot-1] if slot > 0 else -1
         var preferred := cuts[slot]
-        cuts[slot] = WIDE
-        for candidate in [preferred, ORBIT, LOW, CHASE, WIDE, BUMPER]:
-            if candidate == prior:
+        cuts[slot] = preferred
+        var fallbacks := [AERIAL, HIGH_REAR, REAR_HERO, SIDE_PROFILE, GRAPHIC, TRACKSIDE, DRONE, FRONT_ATTACK, FRONT_DRONE]
+        for candidate in [preferred]+fallbacks:
+            if candidate == prior or (prior in [FRONT_ATTACK, FRONT_DRONE] and candidate in [FRONT_ATTACK, FRONT_DRONE]):
                 continue
             mode = candidate
             var clear_shot := true
@@ -93,8 +111,9 @@ func _check_through(last_slot: int) -> void:
             for step in range(steps+1):
                 # Stay on this side of the cut when checking its final pose.
                 var probe := lerpf(start, end-0.0001, float(step)/steps)
-                frame(probe, take.sample(probe))
-                if active != candidate or used_fallback:
+                var row := take.sample(probe)
+                frame(probe,row)
+                if active != candidate or used_fallback or not _fits_car(row):
                     clear_shot = false
                     break
             if clear_shot:
@@ -104,6 +123,12 @@ func _check_through(last_slot: int) -> void:
     mode = AUTO
 
 func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
+    if frame_locked:
+        camera.global_transform = locked_transform
+        camera.projection = locked_projection
+        camera.fov = locked_fov
+        camera.size = locked_size
+        return
     var slot := clampi(starts.bsearch(seconds, false)-1, 0, cuts.size()-1)
     if mode == AUTO and not editing:
         # Resolve in chronological order, including on a backward/forward seek.
@@ -116,13 +141,16 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
     var subject := car * Vector3(0,0.95,0)
     var focus := subject
     used_fallback = false
-    camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-    camera.near = 0.12
-    camera.fov = 50.0
     if editing:
         _edit_pose(car)
         return
+    camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+    camera.near = 0.12
+    camera.fov = 50.0
     if mode == CUSTOM:
+        camera.projection = custom_projection
+        camera.size = custom_size
+        camera.fov = custom_fov
         var authored := car * custom_pose if relative else custom_pose
         if relative and not sight.clear(focus,authored.origin):
             authored.origin = _safe_eye(focus,authored.origin,car.basis.z)
@@ -131,13 +159,46 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
         return
     active = cuts[slot] if mode == AUTO else mode
     var eye := Vector3.ZERO
+    var composition := Vector2.ZERO
+    var aspect := camera.get_viewport().get_visible_rect().size.aspect()
     var speed := clampf(row[Take.SPEED]/120.0,0.0,1.0)
     var side := car.basis.x
     var back := car.basis.z
     match active:
-        DRONE:
-            used_fallback = drone.frame(take,seconds,subject,camera,sight)
+        DRONE, FRONT_DRONE:
+            var flight = drone if active == DRONE else front_drone
+            used_fallback = flight.frame(take,seconds,subject,camera,sight)
             return
+        AERIAL:
+            eye = car * Vector3(13, 24, 29)
+            focus = car * Vector3(0, 0.6, -5.5)
+            composition = Vector2(0.02,0.14)
+            camera.fov = 47
+        FRONT_ATTACK:
+            eye = car * Vector3(1.4, 2.35, -12.7)
+            focus = car * Vector3(0, 0.86, -0.3)
+            composition = Vector2(0.12,-0.16)
+            camera.fov = 56
+        SIDE_PROFILE:
+            eye = car * Vector3(-12.9, 2.05, 0.18)
+            focus = car * Vector3(0, 0.92, -0.8)
+            composition = Vector2(-0.035,0.08)
+            camera.fov = 52
+        HIGH_REAR:
+            eye = car * Vector3(7.4, 7.2, 8.8)
+            focus = car * Vector3(0, 0.9, -1.8)
+            composition = Vector2(0.04,0.13)
+            camera.fov = 54
+        GRAPHIC:
+            eye = car.origin + Vector3.UP * 43 - back * 4.95
+            focus = car.origin - back * 5.0
+            camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+            camera.size = lerpf(23.0, 31.0, speed)
+        REAR_HERO:
+            eye = car * Vector3(0.22, 2.5, 7.0)
+            focus = car * Vector3(0, 0.83, -0.6)
+            composition = Vector2(0.0,0.12)
+            camera.fov = 52
         WIDE:
             eye = focus + side*10 + back*17 + Vector3.UP*19
             camera.fov = 48
@@ -179,14 +240,40 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
             eye = focus+Vector3.UP*lift+back*(lift*0.35)
             if sight.clear(focus,eye):
                 break
-    camera.look_at_from_position(eye,focus,Vector3.UP)
+    elif not composition.is_zero_approx():
+        focus = Framing.aim(eye,focus,camera.fov,aspect,composition)
+    var up := (-back).rotated(Vector3.UP,deg_to_rad(23.0)) if active == GRAPHIC else Vector3.UP
+    camera.look_at_from_position(eye,focus,up)
+
+func _fits_car(row: PackedFloat32Array) -> bool:
+    var viewport := camera.get_viewport().get_visible_rect().size
+    var margin := Rect2(viewport*0.04,viewport*0.92)
+    var car := Transform3D(Basis(Take.rotation_of(row)), Take.position_of(row))
+    var scale := clampf(float(take.meta.get("scale",1.0)),0.5,2.0)
+    for x in [-1.05,1.05]:
+        for z in [-2.25,2.25]:
+            for y in [0.15,1.35]:
+                var corner := car * (Vector3(x,y,z)*scale)
+                if camera.is_position_behind(corner) or not margin.has_point(camera.unproject_position(corner)):
+                    return false
+    return true
+
+func select_mode(id: int) -> void:
+    frame_locked = false
+    mode = id
+
+func freeze_frame() -> void:
+    locked_transform = camera.global_transform
+    locked_projection = camera.projection
+    locked_fov = camera.fov
+    locked_size = camera.size
+    frame_locked = true
 
 func cycle(seconds: float, row: PackedFloat32Array) -> void:
     var start := active if mode == AUTO else mode
-    const CYCLE := [WIDE, TRACKSIDE, ORBIT, LOW, WHEEL, TOP, CHASE, CLOSE, DRONE]
-    var index := CYCLE.find(start)
-    for i in CYCLE.size():
-        mode = CYCLE[(index+1+i) % CYCLE.size()]
+    var index := AUTO_LIBRARY.find(start)
+    for i in AUTO_LIBRARY.size():
+        select_mode(AUTO_LIBRARY[(index+1+i) % AUTO_LIBRARY.size()])
         frame(seconds,row)
         if active == mode:
             return
@@ -194,11 +281,14 @@ func cycle(seconds: float, row: PackedFloat32Array) -> void:
 func begin_edit(car: Transform3D) -> void:
     saved_mode = mode
     var direction := -camera.global_basis.z
-    distance = clampf((car.origin-camera.global_position).dot(direction),1.5,65.0)
+    distance = clampf((car.origin-camera.global_position).dot(direction),1.5,95.0)
     pivot = camera.global_position + direction*distance
     var off := -direction
-    pitch = clampf(asin(off.y),-0.1,1.51)
+    pitch = asin(clampf(off.y,-1.0,1.0))
     yaw = atan2(off.x,off.z)
+    var up := Vector3.FORWARD if absf(direction.y) > 0.995 else Vector3.UP
+    var base := Basis.looking_at(direction, up)
+    roll = atan2(camera.global_basis.x.dot(base.y),camera.global_basis.x.dot(base.x))
 
 func orbit(delta: Vector2) -> void:
     yaw -= delta.x*0.006
@@ -209,7 +299,10 @@ func pan(delta: Vector2, centre: Vector3, view_height: float) -> void:
     pivot = centre+(pivot-centre).limit_length(35.0)
 
 func dolly(ratio: float) -> void:
-    distance = clampf(distance*ratio,1.5,65.0)
+    if camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+        camera.size = clampf(camera.size*ratio,1.0,150.0)
+    else:
+        distance = clampf(distance*ratio,1.5,95.0)
 
 func _edit_pose(car: Transform3D) -> void:
     var target := pivot
@@ -218,7 +311,10 @@ func _edit_pose(car: Transform3D) -> void:
     if not sight.clear(car.origin+Vector3.UP,eye):
         eye = _safe_eye(car.origin+Vector3.UP,eye,car.basis.z)
     if eye.distance_squared_to(target)>0.001:
-        camera.look_at_from_position(eye,target,Vector3.UP)
+        var view := (target-eye).normalized()
+        var up := Vector3.FORWARD if absf(view.y) > 0.995 else Vector3.UP
+        camera.look_at_from_position(eye,target,up)
+        camera.rotate_object_local(Vector3.BACK,roll)
 
 func _safe_eye(focus: Vector3, desired: Vector3, back: Vector3) -> Vector3:
     for i in range(9,0,-1):
@@ -231,5 +327,8 @@ func _safe_eye(focus: Vector3, desired: Vector3, back: Vector3) -> Vector3:
 func apply_edit(car: Transform3D, follow: bool) -> void:
     relative = follow
     custom_pose = car.affine_inverse()*camera.global_transform if follow else camera.global_transform
+    custom_projection = camera.projection
+    custom_size = camera.size
+    custom_fov = camera.fov
     has_custom = true
     mode = CUSTOM

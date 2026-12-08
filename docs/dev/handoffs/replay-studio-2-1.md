@@ -58,3 +58,50 @@ Verbose shutdown of the isolated native movie process reports the two `night_dri
 4. For the FPV source, enable `REPLAY_DIRECTOR_CLIP=1` and invoke `res://tests/replay/capture_montage.gd` on the Oval recording via Godot Movie Writer at 30 fps. Set the capture copy's project viewport to the desired 1080 × 1920 and supply `REPLAY_CAPTURE_DIR`. The capture log records the clean frame range.
 
 **STORY** and **MANIFEST** are in the [Dev Log story](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/STORY.md) and [media manifest](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/manifest.json). **CONTENT_STATUS** is `WAITING_FOR_UPLOADER`. **DRIVE** targets the configured `01_STORIES` parent. **BRAKI** comprise the Drive file receipts, code review and phone acceptance. The local session handoff is `/workspace/replay-studio-2-1-dev-log.zip` for the original media and QA traces, plus `/workspace/replay-studio-2-1.bundle` for the branch. The uploader can transfer the complete package via this conversation.
+
+## Coordinator follow-up, 7 December
+
+**CONTENT_PLAN v002** Retain the original v001 captures. Add a real alternating drift, continuous FPV coverage, three cars on that recorded trajectory, and a matched wheel-contact comparison. Exercise the #135 race-only hold, #131 review, and #136 file format using their pinned implementations. Existing feature draft [#140](https://github.com/karllondor/Nitro-Wheelz-/pull/140) targets QA. Shared ownership and format allocation were posted on the draft before follow-up changes.
+
+## Owner corrections · Cinematic Director 3.0
+
+**CONTENT_PLAN** Preserve the earlier Shin Kawa transition and portrait originals. Render each of the nine AUTO perspectives and all six editable starter presets from repeatable replay timestamps. Record a continuous AUTO cut with HUD hidden. Verify native DOF per renderer and retain the Compatibility limitation in the evidence. Source starts at published draft #140 commit `48420c44e0726c89f92c3cb8fd69a63e05cb8975`. Private Drive delivery uses the existing story folder. Owner supplied v003 as the replacement. SHA-256 of the ZIP is `2120cc6ecce58d5de61ee8432a2f9dcfdda259ed97f47d53a9910dc9f43c8`. SHA-256 of `camera_selection.json` is `2a5bdd1fcdf7fbc6d8cf8748d5299d4941f9bd7c90cbe22bb3dad7a6f693aad0`. All thirteen reference images matched that manifest. The JPGs remain in the owner’s reference package.
+
+**WORKFLOW_REF** `main@3582a3e3307eaa48db19a7dd3d1ab9b8fb166835`, Media Workflow 2.1. Model in this session is GPT‑6.2‑Sol.
+
+### Camera and Photo Pro
+
+| AUTO order | Camera | Reference |
+| --- | --- | --- |
+| 01 | Trackside Approach / Follow | Existing first shot on a clear sightline |
+| 02 | Aerial Establishing | 05 |
+| 03 | Front Attack | 01 |
+| 04 | Side Profile | 15 |
+| 05 | High Rear 3/4 | 07 |
+| 06 | Rear Drone | 06 |
+| 07 | Graphic Overhead | 04 |
+| 08 | Rear Hero | 16 |
+| 09 | Front Drone | 02 |
+
+Trackside establishes the venue. AUTO looks for cut points near changes in signed drift and gives impacts room to finish. It checks all eight corners of the subject's framing box and the sightline at recording cadence, with a safe replacement when the preferred shot is obstructed. Front Attack maintains a shallower car-relative angle and leaves road in the foreground. Front Drone flies ahead of the nose with drift-dependent lateral movement, lead, altitude, hover, damping and banking. Rear Drone uses the REF 06 neutral offset and keeps continuous reverse-travel behavior.
+
+My Camera Presets seeds the six stable owner IDs from REF 03, 06, 08, 09, 12 and 14 into a versioned local collection. The user can apply, overwrite, rename, duplicate and remove entries. A persisted empty collection remains empty. Rear Cinematic — Static keeps a fixed car-relative pose and a tighter lens. The three asymmetric close-ups and the extreme wheel crop retain their authored composition as manual presets.
+
+Photo Pro provides a paused playhead, car swap, Time of Day, exposure and Frame Lock. An exposure adjustment changes the replay camera's environment copy. Focal distance and DOF strength use native `CameraAttributesPractical`. `CameraAttributesPhysical` changes Camera3D’s effective FOV, near/far and aspect behavior and couples aperture to the physical exposure model. The native probe compared both projections and confirmed Practical retains framing. Compatibility shows its DOF limitation and retains exposure. The global renderer still follows the repository settings. Migration is tracked in #89.
+
+Replay uses the recorded season and underlying format. Base QA has no Winter LAB renderer. The Winter v3/v4 round-trip and visual provider were exercised separately with #136. Cross-season look switching is pending the integrated Winter renderer. Recorded lighting and season metadata stay with the take.
+
+### Measurements
+
+| Probe | Observed result |
+| --- | --- |
+| AUTO in portrait | 1,800 samples on one Oval take. Zero offscreen subjects, blocked views or unscheduled cuts. A blocked first shot was replaced by Aerial Establishing. |
+| Flight and replay | 35 car swaps, bounded memory, signed slides, stop/reverse recovery, deterministic seek and unmodified replay bytes in the desktop checks. |
+| Presets and Frame Lock | 16 headless assertions. Includes delete persistence after reopening, all six defaults, car/time/lens changes with Frame Lock and cancel restoration. |
+| Native DOF | Desktop llvmpipe changed sampled red-channel intensity by 12.63/255 in Mobile and 14.77/255 in Forward+. Compatibility measured 0 for blur. Exposure changed the image on all three renderers. |
+| Foundation | Nine Python tests and protected-art validation passed. |
+| Device status | Physical Android / Vulkan, hardware desktop GPU, Web, Windows and Xbox remained NOT RUN during the owner correction. |
+
+The existing replay format, tyre and smoke comparison in this handoff precede the camera correction. The extended 2.1 profile passed 113 logged Godot stages and the separate two-peer LAN cases. Its Wheel Ground Contact baseline measured up to 54.30 mm intersection across seven live/replay pairs. After the fix the largest measured contact gap at the paired Oval sample was 1.48 mm.
+
+**DRIVE** [Cinematic Director 3.0 evidence folder](https://drive.google.com/drive/folders/1co4Uml38qk8Nb-R9p2TJMbGI8HNpNJ_N). Current film and Dev Log metadata verification are in progress.

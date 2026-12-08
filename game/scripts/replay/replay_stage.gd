@@ -21,6 +21,8 @@ var effects := Effects.new()
 var audio := Audio.new()
 var lamps := Lamps.new()
 var environment := Lighting.new()
+var photo_lens := preload("replay_photo_lens.gd").new()
+var _lighting_preset := -1
 var row := PackedFloat32Array()
 var impact_cursor := 0
 var reversed := false
@@ -129,13 +131,16 @@ func _pose(pose: PackedFloat32Array, seconds: float) -> void:
 func _lamps(seconds: float) -> void:
     reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0
     var visual := take.visual_state(seconds)
+    if photo_lens.time_override >= 0:
+        visual.preset = photo_lens.time_override
     var popup := float(visual.popup_open)
     if popup < 0.0:
         # Version-1 recordings predate A86 pop-up snapshots.
         popup = 1.0 if (int(row[Take.LAMPS]) & Lamps.POSITION) != 0 else 0.0
     lamps.set_reflection(Lighting.reflection(int(visual.preset)))
     lamps.set_replay_state(int(row[Take.LAMPS]),reversed,popup)
-    environment.apply(int(visual.preset),(lamps.bits & Lamps.POSITION) != 0)
+    _lighting_preset = int(visual.preset)
+    environment.apply(_lighting_preset,(lamps.bits & Lamps.POSITION) != 0)
     environment.restore_atmosphere_state(visual,true)
 
 func display(seconds: float, seek := false, dt := 0.0) -> void:
@@ -155,6 +160,15 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
             impact_cursor += 1
     audio.synth.rpm = row[Take.RPM]
     director.frame(seconds,row)
+    photo_lens.apply(camera,_lighting_preset)
+    fit_camera_shadows()
+
+func refresh_photo(seconds: float) -> void:
+    _lamps(seconds)
+    photo_lens.apply(camera,_lighting_preset)
+    fit_camera_shadows()
+
+func fit_camera_shadows() -> void:
     var view := get_viewport().get_visible_rect().size
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
     environment.fit_shadows(camera,view.aspect(),96.0 if ortho else 83.5,81.0 if ortho else 0.0)

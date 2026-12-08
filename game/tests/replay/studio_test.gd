@@ -36,6 +36,9 @@ func _run() -> void:
     screenshots = not output.is_empty() and DisplayServer.get_name() != "headless"
     if screenshots:
         DirAccess.make_dir_recursive_absolute(output)
+    # Photo Pro initializes its local collection once, before byte hashing.
+    var presets := preload("res://scripts/replay/replay_camera_presets.gd").new()
+    check(presets.open() == OK, "Camera collection persists separately from the replay")
     var fingerprint := _saves()
     studio = Studio.instantiate()
     studio.current_take = take
@@ -397,7 +400,7 @@ func _check_auto_framing(horizon: float) -> void:
 
 func _check_midshot_obstruction() -> void:
     var director = studio.stage.director
-    # A small mesh at the camera eye one quarter into the opening drone shot.
+    # A small mesh at the camera eye one quarter into the opening Trackside shot.
     # The initial, midpoint and final views are all clear of it.
     var probe: float = lerpf(director.starts[0], director.starts[1], 0.25)
     studio.seek(probe)
@@ -407,7 +410,8 @@ func _check_midshot_obstruction() -> void:
     box.size = Vector3.ONE * 0.8
     blocker.mesh = box
     studio.stage.track.add_child(blocker)
-    blocker.global_position = studio.stage.camera.global_position
+    var subject: Vector3 = studio.stage.car_pose() * Vector3(0,0.95,0)
+    blocker.global_position = subject.lerp(studio.stage.camera.global_position,0.72)
     var with_blocker := Director.new()
     with_blocker.setup(studio.stage.camera, studio.stage.track, studio.current_take)
     check(with_blocker.cuts[0] != director.cuts[0], "Mid-shot obstruction rejects the entire candidate cut")

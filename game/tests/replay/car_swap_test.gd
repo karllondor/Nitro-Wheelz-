@@ -177,7 +177,12 @@ func _flight() -> void:
     var flight := Drone.new()
     flight.plan(take)
     check(flight.offsets[115].x < -4 and flight.offsets[235].x > 4,"Outside of both signed slides")
-    check(absf(flight.offsets[175].x) < 1.0,"Centres after straightening")
+    check(absf(flight.offsets[175].x-flight.offsets[0].x) < 1.0,"Returns to the REF 06 neutral offset after straightening")
+    var front := Drone.new()
+    front.plan(take, true)
+    check(front.offsets[115].x < front.offsets[0].x-2.0 and front.offsets[235].x > front.offsets[0].x+3.0,
+        "Front Drone responds to both drift signs")
+    check(front.offsets[359].z < 0.0,"Front Drone keeps the car's nose in view while reversing")
     check(flight.offsets[359].z < 0,"Looks into reverse travel")
     for tick in range(1,361):
         check(flight.offsets[tick].is_finite() and flight.offsets[tick].distance_to(flight.offsets[tick-1]) < 1.0,

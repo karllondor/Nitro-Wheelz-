@@ -31,6 +31,9 @@ var previous_mouse := Input.MOUSE_MODE_VISIBLE
 var hidden: Array[Node] = []
 var saved_file := ""
 var current_take: Take
+var presets := preload("replay_camera_presets.gd").new()
+var initial_photo := {}
+var initial_lock := {}
 
 ## For results, borrow only the finished venue. The held results board is
 ## restored directly, so returning cannot call the scoring/persistence path.
@@ -76,6 +79,7 @@ func _ready() -> void:
     surface.mouse_filter = Control.MOUSE_FILTER_STOP
     surface.gui_input.connect(_gesture)
     surface.add_child(bar)
+    var preset_error := presets.open()
     bar.build(self)
     diagnostics = NitroTouchDiag.attach(self)
     _sync()
@@ -84,6 +88,8 @@ func _ready() -> void:
     _layout()
     _slide(true)
     var entry_notes := PackedStringArray()
+    if preset_error != OK:
+        entry_notes.append("Camera presets could not be opened · " + error_string(preset_error))
     if current_take.meta.get("conditions",{}).get("season") == "WINTER" and not "winter" in stage.environment:
         entry_notes.append("Winter LAB surface unavailable in this build. Recorded line and wheel motion are preserved.")
     if not Stage.recorded_model_matches(current_take):
@@ -190,16 +196,30 @@ func begin_edit() -> void:
     _notice("")
     bar.close_picker()
     state = EDITING
+    initial_photo = stage.photo_lens.snapshot()
+    initial_lock = {
+        "active":stage.director.frame_locked, "pose":stage.director.locked_transform,
+        "fov":stage.director.locked_fov, "size":stage.director.locked_size,
+        "projection":stage.director.locked_projection,
+    }
     stage.director.begin_edit(stage.car_pose())
+    bar.photo_controls.sync()
     bar.follow.button_pressed = stage.director.relative
     bar.normal.hide()
     bar.edit.show()
+    _layout()
     _edit_frame()
 
 func _edit_frame() -> void:
     stage.director.frame(seconds,stage.row,true)
+    stage.fit_camera_shadows()
 
 func _reset_camera() -> void:
+    if stage.director.frame_locked:
+        return
+    stage.camera.projection = Camera3D.PROJECTION_PERSPECTIVE
+    stage.camera.fov = 50.0
+    stage.director.roll = 0.0
     var origin := stage.car_pose().origin
     stage.director.pivot = origin + Vector3.UP
     stage.director.pitch = 0.28
@@ -214,12 +234,20 @@ func _finish_edit(apply: bool) -> void:
         stage.director.apply_edit(stage.car_pose(),bar.follow.button_pressed)
     else:
         stage.director.mode = stage.director.saved_mode
+        stage.director.frame_locked = initial_lock.active
+        stage.director.locked_transform = initial_lock.pose
+        stage.director.locked_fov = initial_lock.fov
+        stage.director.locked_size = initial_lock.size
+        stage.director.locked_projection = initial_lock.projection
+        stage.photo_lens.restore(initial_photo)
+        refresh_photo()
     state = PAUSED
     fingers.clear()
     mouse_down = false
     bar.edit.hide()
     bar.normal.show()
     stage.director.frame(seconds,stage.row)
+    stage.fit_camera_shadows()
     _sync()
 
 func _photo() -> void:
@@ -236,11 +264,66 @@ func _save() -> void:
     _notice("Saved to replay library." if not saved_file.is_empty() else Store.last_error)
 
 func cycle_car() -> void:
-    if state not in [PAUSED, PLAYING]:
+    if state not in [PAUSED, PLAYING, EDITING]:
         return
     stage.cycle_car(seconds)
     if state == PAUSED:
         _notice("%s · synthesized engine" % stage.Cars.info(stage.variant).short)
+
+func refresh_photo() -> void:
+    stage.refresh_photo(seconds)
+
+func toggle_frame_lock(enabled: bool) -> void:
+    if enabled:
+        stage.director.freeze_frame()
+    else:
+        stage.director.frame_locked = false
+        var previous_mode: int = stage.director.saved_mode
+        stage.director.begin_edit(stage.car_pose())
+        stage.director.saved_mode = previous_mode
+
+func seek_photo(t: float) -> void:
+    if state != EDITING:
+        return
+    seconds = clampf(t,0,current_take.duration())
+    var view: Transform3D = stage.camera.global_transform
+    var projection: int = stage.camera.projection
+    var fov: float = stage.camera.fov
+    var size: float = stage.camera.size
+    stage.display(seconds,true)
+    stage.camera.global_transform = view
+    stage.camera.projection = projection
+    stage.camera.fov = fov
+    stage.camera.size = size
+    _edit_frame()
+
+func photo_snapshot() -> Dictionary:
+    var follow: bool = bar.follow.button_pressed
+    var camera: Camera3D = stage.camera
+    return {
+        "pose":stage.car_pose().affine_inverse()*camera.global_transform if follow else camera.global_transform,
+        "relative":follow, "projection":camera.projection, "fov":camera.fov, "size":camera.size,
+        "photo":stage.photo_lens.snapshot(),
+    }
+
+func use_preset(entry: Dictionary) -> void:
+    var camera: Camera3D = stage.camera
+    var director: Director = stage.director
+    var pose: Transform3D = stage.car_pose()*entry.pose if entry.relative else entry.pose
+    director.frame_locked = false
+    camera.global_transform = pose
+    camera.projection = entry.projection
+    camera.fov = entry.fov
+    camera.size = entry.size
+    var previous_mode := director.saved_mode
+    director.begin_edit(stage.car_pose())
+    director.saved_mode = previous_mode
+    stage.photo_lens.restore(entry.photo)
+    bar.follow.set_pressed_no_signal(entry.relative)
+    bar._follow_changed(entry.relative)
+    bar.photo_controls.sync()
+    _edit_frame()
+    refresh_photo()
 
 func hot_zone(right := false) -> Rect2:
     return Style.corner_zone(get_viewport(), right)
@@ -259,6 +342,7 @@ func _tap(at: Vector2) -> void:
         if hot_zone().has_point(at):
             stage.director.cycle(seconds,stage.row)
             if state == PAUSED:
+                stage.fit_camera_shadows()
                 _sync()
             return
         if hot_zone(true).has_point(at):
@@ -355,7 +439,7 @@ func _gesture(event: InputEvent) -> void:
         var old: Vector2 = fingers[event.index]
         fingers[event.index] = event.position
         dragged = dragged or press_at.distance_to(event.position)>8.0
-        if state == EDITING:
+        if state == EDITING and not stage.director.frame_locked:
             if fingers.size() == 1:
                 stage.director.orbit(event.position-old)
             elif fingers.size() == 2:
@@ -375,14 +459,14 @@ func _gesture(event: InputEvent) -> void:
                 dragged = false
             elif had_press and state==press_state and event.button_index == MOUSE_BUTTON_LEFT and not dragged and not event.canceled and press_at.distance_to(event.position)<12.0:
                 _tap(event.position)
-        elif state == EDITING and event.pressed:
+        elif state == EDITING and event.pressed and not stage.director.frame_locked:
             if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
                 stage.director.dolly(0.9 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1)
                 _edit_frame()
         surface.accept_event()
     elif event is InputEventMouseMotion and mouse_down:
         dragged = dragged or press_at.distance_to(event.position)>8.0
-        if state == EDITING:
+        if state == EDITING and not stage.director.frame_locked:
             if event.button_mask & MOUSE_BUTTON_MASK_RIGHT or event.shift_pressed:
                 stage.director.pan(event.relative,stage.car.position,surface.size.y)
             else:
@@ -391,7 +475,7 @@ func _gesture(event: InputEvent) -> void:
         surface.accept_event()
 
 func _input(event: InputEvent) -> void:
-    if exporting:
+    if exporting or (is_instance_valid(bar) and bar.photo_controls.collection.visible):
         return
     var recorder = get_node_or_null("/root/BlackBox")
     if recorder and (recorder.capture_pending or (is_instance_valid(recorder.panel) and recorder.panel.visible)):
