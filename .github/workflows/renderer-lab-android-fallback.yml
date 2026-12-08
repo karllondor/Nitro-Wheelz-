@@ -19,7 +19,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: '48097528600'
           name: Nitro-Wheelz-Renderer-LAB-Android-Compatibility
-          path: playable
+          path: builds/android
       - name: Prepare framebuffer checks and KVM
         run: |
           sudo apt-get update -qq
@@ -32,13 +32,11 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu lavapipe -skin 450x800 -no-snapshot -noaudio -no-boot-anim
           script: |
-            adb install --no-streaming playable/Nitro-Wheelz-Renderer-LAB-GL.apk
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.karllondor.nitrowheelz.lab.renderer89.gl
-            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89.gl bash tools/android_integration_smoke.sh
-            if rg -i 'Program linking failed|Shader compilation failed' builds/integration-android/godot.log; then exit 1; fi
+            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89.gl bash tools/android_event_smoke.sh
+            if rg -i 'Program linking failed|Shader compilation failed' builds/event-android/godot.log; then exit 1; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: renderer-lab-android-gl-qa-driver
-          path: builds/integration-android/
+          path: builds/event-android/
           retention-days: 30
