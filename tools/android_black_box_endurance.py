@@ -42,24 +42,28 @@ def run(args, mode):
     adb(*own, "touch", "files/black-box-test-profile")
     adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started", "files/black-box-test-failed")
 
+    def log_evidence(pid):
+        # Scope the test-only diagnostic to a known game PID and its engine tag.
+        # Keep counts and checked-in project locations, never raw log lines.
+        log = adb("logcat", "-d", "--pid", pid, "-s", "godot", check=False).stdout
+        cycles = re.findall(r"BLACK_BOX_CYCLE (\d+)/", log)
+        locations = set(re.findall(r"(res://[A-Za-z0-9_/.-]+\.gd):([0-9]+)", log))
+        root = Path(__file__).resolve().parents[1] / "game"
+        return {
+            "completed_cycles": int(cycles[-1]) if cycles else 0,
+            "script_error_seen": "SCRIPT ERROR:" in log,
+            "renderer_initialized": "NITRO_RENDER " in log,
+            "script_locations": sorted(
+                f"{path}:{line}" for path, line in locations
+                if ".." not in path and (root / path.removeprefix("res://")).is_file())[:12],
+        }
+
     def progress():
-        # Read only the dedicated package and its Godot tag. Emit fixed phase
-        # names and counts, never its raw log lines, paths or PID.
         pid = adb("shell", "pidof", TEST_PACKAGE, check=False).stdout.strip()
         phases = {"process_alive":bool(pid), "ready":active_since is not None,
                   "home_resume_sent":backgrounded}
         if pid.isdigit():
-            log = adb("logcat", "-d", "--pid", pid, "-s", "godot", check=False).stdout
-            cycles = re.findall(r"BLACK_BOX_CYCLE (\d+)/", log)
-            phases["completed_cycles"] = int(cycles[-1]) if cycles else 0
-            phases["script_error_seen"] = "SCRIPT ERROR:" in log
-            # Accept only tracked project script locations. Do not retain raw log text.
-            locations = set(re.findall(r"(res://[A-Za-z0-9_/.-]+\.gd):([0-9]+)", log))
-            root = Path(__file__).resolve().parents[1] / "game"
-            phases["script_locations"] = sorted(
-                f"{path}:{line}" for path, line in locations
-                if ".." not in path and (root / path.removeprefix("res://")).is_file())[:12]
-            phases["renderer_initialized"] = "NITRO_RENDER " in log
+            phases.update(log_evidence(pid))
         if mode == "on" and session and re.fullmatch(r"[0-9]{13}-[0-9a-f]{16}", session):
             last = adb(*own,"sh","-c",f"'tail -n 4 files/black_box/sessions/{session}/*.jsonl'",check=False)
             labels = []
@@ -78,7 +82,11 @@ def run(args, mode):
     session = None
     backgrounded = False
     next_progress = start + 60
-    while time.monotonic() - start < 2 * args.seconds + 60 * args.cycles + 180:
+    checkpoint = 0
+    next_checkpoint = 0.0
+    initial_pid = ""
+    while time.monotonic() - start < max(2 * args.seconds + 60 * args.cycles,
+                                          args.seconds + 90 * args.cycles) + 180:
         time.sleep(5)
         if time.monotonic() >= next_progress:
             print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds, "
@@ -99,6 +107,10 @@ def run(args, mode):
             else:
                 assert session == "off", session
             active_since = time.monotonic()
+            next_checkpoint = active_since + args.seconds + max(180, 3 * args.cycles)
+            initial_pid = adb("shell", "pidof", TEST_PACKAGE).stdout.strip()
+            if not initial_pid.isdigit():
+                raise RuntimeError("No single game process at the initial race")
             print("Synthetic game signalled readiness", flush=True)
         if not backgrounded:
             adb("shell","input","keyevent","KEYCODE_HOME")
@@ -112,6 +124,7 @@ def run(args, mode):
                 data = json.loads(result.stdout)
             except json.JSONDecodeError:
                 continue
+            data["retained_engine_log"] = log_evidence(initial_pid)
             assert data["elapsed_s"] >= args.seconds and data["recorder"] == (mode == "on")
             assert data["counts"] == dict(races=args.cycles,garages=args.cycles,
                                            builders=args.cycles,camera_changes=4*args.cycles)
@@ -128,9 +141,19 @@ def run(args, mode):
                 if args.seconds >= 600:
                     assert data["history_seconds"] >= 600
             (args.out / (mode + ".json")).write_text(json.dumps(data, indent=2) + "\n")
+            if data["retained_engine_log"]["script_error_seen"]:
+                raise RuntimeError(f"Game script error during the fixture: {data['retained_engine_log']['script_locations']}")
             return data
-        if time.monotonic() - active_since > args.seconds + max(180, 3 * args.cycles):
-            break
+        if time.monotonic() >= next_checkpoint:
+            # Complete scene generation on slow software AVDs can exceed the
+            # driving target. Extend only while the measured game is advancing.
+            observed = progress()
+            finished = observed.get("completed_cycles", 0)
+            if observed.get("script_error_seen") or finished <= checkpoint:
+                break
+            checkpoint = finished
+            next_checkpoint = time.monotonic() + 180
+            print(f"Slow AVD completed {finished}/{args.cycles} scene cycles", flush=True)
     final = progress()
     marker = adb(*own, "cat", "files/black-box-test-failed", check=False)
     if marker.returncode == 0 and marker.stdout.strip() in {
