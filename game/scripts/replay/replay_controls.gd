@@ -128,6 +128,7 @@ func build(studio) -> void:
     follow.toggled.connect(_follow_changed)
     if studio.Lens.available():
         var dof := CheckButton.new()
+        dof.name = "PhotoLens"
         dof.text = "Depth of field"
         dof.toggled.connect(studio.set_photo_dof)
         frame_options.add_child(dof)

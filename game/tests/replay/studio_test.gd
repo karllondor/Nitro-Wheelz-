@@ -155,6 +155,14 @@ func _run() -> void:
     check(studio.state==studio.EDITING and studio.seconds==5.0 and not studio.stage.camera.transform.is_equal_approx(original),"Orbit, pan, pinch and hot-zone editing lock")
     _check_panel_margins("manual")
     await _snap("manual")
+    var dof := studio.bar.find_child("PhotoLens", true, false) as CheckButton
+    if studio.Lens.available():
+        check(dof != null, "Native photo lens is available in the editor")
+        if dof:
+            dof.button_pressed = true
+            check(studio.stage.camera.attributes is CameraAttributesPractical, "Photo lens attached")
+    else:
+        check(dof == null and studio.stage.camera.attributes == null, "Portable photo preview without native DOF")
     _press("Photo preview")
     check(studio.state==studio.PHOTO and not studio.bar.visible,"Photo hides controls")
     await _snap("photo")

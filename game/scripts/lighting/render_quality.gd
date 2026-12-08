@@ -1,9 +1,9 @@
 extends RefCounted
 ## v0.1.63 Task 01: rendering quality profiles for every platform plus the sun-shadow
 ## root-cause fixes. Used by race_environment.gd; static, no scene state of its own
-## except a texture cache. Everything here stays inside the GL Compatibility renderer
-## (Android, Web, Linux, Windows): no backend switch, only settings that renderer
-## implements (see docs/dev/handoffs/v0163-task01-rendering.md for the source audit).
+## except a texture cache. The LAB profiles use the common subset on Mobile,
+## Forward+ and Compatibility. The historical GLES3 audit is documented in
+## docs/dev/handoffs/v0163-task01-rendering.md.
 ##
 ## Root causes fixed (Godot 4.7.2 GLES3, measured in tests/capture_rendering_quality.gd):
 ## 1. PARALLEL_2_SPLITS gives each cascade a size x size/2 rectangle of the atlas

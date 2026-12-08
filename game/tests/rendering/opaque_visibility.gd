@@ -12,7 +12,7 @@ var invisible := ShaderMaterial.new()
 
 func _run() -> void:
     if DisplayServer.get_name() == "headless":
-        printerr("This test requires a real Compatibility framebuffer.")
+        printerr("This test requires a rendering framebuffer.")
         quit(1)
         return
     if out.is_empty() and OS.get_name() != "Android":
@@ -69,7 +69,8 @@ func _run() -> void:
         if root.msaa_3d != start_msaa or not is_equal_approx(root.scaling_3d_scale, start_scale):
             failed = true
     failed = failed or rows.size() != 60 or teardown.size() != 3
-    var report := {"api": RenderingServer.get_video_adapter_api_version(),
+    var report := {"method": RenderingServer.get_current_rendering_method(),
+        "driver": RenderingServer.get_current_rendering_driver_name(), "api": RenderingServer.get_video_adapter_api_version(),
         "adapter": RenderingServer.get_video_adapter_name(), "cases": rows, "after_scene_exit": teardown,
         "passed": not failed}
     var f := FileAccess.open(out.path_join("opaque-visibility.json"), FileAccess.WRITE)
