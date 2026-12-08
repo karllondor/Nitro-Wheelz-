@@ -1,4 +1,4 @@
-name: Renderer LAB Android crossover
+name: Renderer LAB builds and comparisons
 on:
   push:
     branches: [agent/renderer-migration-lab]
@@ -25,7 +25,7 @@ jobs:
           curl -fsSL --retry 3 "$base/Godot_v4.7.2-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.zip"
           dir="$HOME/.local/share/godot/export_templates/4.7.2.stable"
           mkdir -p "$dir" "$HOME/.config/godot"
-          unzip -jq "$RUNNER_TEMP/templates.zip" templates/android_debug.apk templates/version.txt -d "$dir"
+          unzip -jq "$RUNNER_TEMP/templates.zip" templates/android_debug.apk templates/linux_release.x86_64 templates/version.txt -d "$dir"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'build-tools;35.0.1'
           keytool -genkeypair -keystore "$RUNNER_TEMP/probe.jks" -storepass android -keypass android -alias androiddebugkey -dname 'CN=Renderer LAB' -keyalg RSA -validity 3650
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/probe.jks" >> "$GITHUB_ENV"
@@ -37,6 +37,27 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
           SETTINGS
+      - name: Export the playable LAB builds
+        run: |
+          python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/playable"
+          cd "$RUNNER_TEMP/playable"
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose Nitro-Wheelz-Renderer-LAB.apk
+          zip -q -9 Nitro-Wheelz-Renderer-LAB-linux.zip Nitro-Wheelz-Renderer-LAB.x86_64
+          sha256sum Nitro-Wheelz-Renderer-LAB.apk Nitro-Wheelz-Renderer-LAB-linux.zip | tee SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitro-Wheelz-Renderer-LAB-APK
+          path: ${{ runner.temp }}/playable/Nitro-Wheelz-Renderer-LAB.apk
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitro-Wheelz-Renderer-LAB-Linux
+          path: |
+            ${{ runner.temp }}/playable/Nitro-Wheelz-Renderer-LAB-linux.zip
+            ${{ runner.temp }}/playable/SHA256SUMS
+          retention-days: 30
+          if-no-files-found: error
       - name: Build the two matched Android probes
         run: |
           for method in gl_compatibility mobile; do
@@ -57,3 +78,28 @@ jobs:
           path: |
             ${{ runner.temp }}/probes/*.json
             ${{ runner.temp }}/probes/*.log
+
+  desktop-benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the pinned editor and software display drivers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+          curl -fsSL --retry 3 https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip -o "$RUNNER_TEMP/editor.zip"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          echo "GODOT_BIN=$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Compare desktop renderers serially on this runner
+        run: |
+          "$GODOT_BIN" --headless --path game --import
+          xvfb-run -a -s '-screen 0 1920x1080x24' python3 tools/renderer_lab_matrix.py bench "$RUNNER_TEMP/matrix"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Renderer-LAB-Linux-raw-benchmarks
+          path: |
+            ${{ runner.temp }}/matrix/bench.csv
+            ${{ runner.temp }}/matrix/*/bench-*/*
+          retention-days: 30

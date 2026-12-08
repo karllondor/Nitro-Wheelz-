@@ -55,7 +55,11 @@ class X11Input:
 
     def camera_mode(self):
         """Camera index the game last saved (every mouse or C change persists), read from the isolated profile."""
-        path = Path(self.profile) / "data" / "godot" / "app_userdata" / "Nitro Wheelz" / "nitro_camera.cfg"
+        # The binary under test may use a LAB-specific Godot user directory.
+        paths = list((Path(self.profile) / "data").rglob("nitro_camera.cfg"))
+        if len(paths) != 1:
+            return None
+        path = paths[0]
         match = re.search(r"^mode\s*=\s*(\d+)", path.read_text(), re.M) if path.exists() else None
         return int(match.group(1)) if match else None
 
