@@ -109,6 +109,8 @@ func build() -> void:
 ## loading with a moving loading animation.
 func build_steps() -> Array:
     var steps: Array = [_build_begin]
+    steps.append_array(_far_ring_steps())
+    steps.append(_build_water)
     var cc: Vector2i = chunk_counts()
     for cz in range(cc.y):
         for cx in range(cc.x):
@@ -152,8 +154,6 @@ func _build_begin() -> void:
         ground_mat.set_shader_parameter("city_walk",float(g["walk"]))
     if with_lighting:
         _build_lighting()
-    _build_far_ring()
-    _build_water()
 
 func _build_after_chunks() -> Array:
     if field.relief == "coast":
@@ -515,47 +515,71 @@ func _build_chunk(id: Vector2i) -> void:
     node.mesh = mesh
     chunk_hash[id] = _chunk_hash(id)
 
-func _build_far_ring() -> void:
-    var step: float = 64.0
-    var ext: float = 3200.0
-    var cells: int = int(ext*2.0/step)
-    var inner_x: float = FIELD.HALF_X-24.0
-    var inner_z: float = FIELD.HALF_Z-24.0
-    var g: Dictionary = field.info["ground"]
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var hcache: Dictionary = {}
-    for b in range(cells):
-        for a in range(cells):
-            var x0: float = -ext+float(a)*step
-            var z0: float = -ext+float(b)*step
-            var x1: float = x0+step
-            var z1: float = z0+step
-            if x0 >= -inner_x and x1 <= inner_x and z0 >= -inner_z and z1 <= inner_z:
+const FAR_RING_STEP := 64.0
+const FAR_RING_EXTENT := 3200.0
+const FAR_RING_CELLS := int(FAR_RING_EXTENT * 2.0 / FAR_RING_STEP)
+const FAR_RING_ROW_BAND := 4
+
+class FarRingBuild:
+    var surface := SurfaceTool.new()
+    var heights := PackedFloat64Array()
+
+func _far_ring_steps() -> Array:
+    var build := FarRingBuild.new()
+    build.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    build.heights.resize((FAR_RING_CELLS + 1) * (FAR_RING_CELLS + 1))
+    build.heights.fill(NAN)
+    var steps: Array = []
+    # Preserve a single mesh and its original triangle order while the slice
+    # runner gets a chance to yield between bands.
+    for row in range(0, FAR_RING_CELLS, FAR_RING_ROW_BAND):
+        steps.append(_add_far_ring_rows.bind(build, row, mini(row + FAR_RING_ROW_BAND, FAR_RING_CELLS)))
+    steps.append(_finish_far_ring.bind(build))
+    return steps
+
+func _add_far_ring_rows(build: FarRingBuild, first: int, end: int) -> void:
+    var inner_x: float = FIELD.HALF_X - 24.0
+    var inner_z: float = FIELD.HALF_Z - 24.0
+    for row in range(first, end):
+        var z := -FAR_RING_EXTENT + float(row) * FAR_RING_STEP
+        for column in FAR_RING_CELLS:
+            var x := -FAR_RING_EXTENT + float(column) * FAR_RING_STEP
+            if x >= -inner_x and x + FAR_RING_STEP <= inner_x and z >= -inner_z and z + FAR_RING_STEP <= inner_z:
                 continue
-            var quad: Array = [Vector2(x0,z0),Vector2(x1,z0),Vector2(x1,z1),Vector2(x0,z1)]
-            var p3: Array = []
-            for q in quad:
-                var key := Vector2i(int(q.x),int(q.y))
-                if not hcache.has(key):
-                    var hh: float = field.raw_height(q.x,q.y)
-                    if absf(q.x) < FIELD.HALF_X+8.0 and absf(q.y) < FIELD.HALF_Z+8.0:
-                        hh -= 1.5
-                    hcache[key] = hh
-                p3.append(Vector3(q.x,hcache[key],q.y))
-            for tri in [[0,1,2],[0,2,3]]:
-                var va: Vector3 = p3[tri[0]]
-                var vb: Vector3 = p3[tri[1]]
-                var vc: Vector3 = p3[tri[2]]
-                var nrm: Vector3 = (vc-va).cross(vb-va).normalized()
-                if nrm.y < 0.0:
-                    nrm = -nrm
-                for v in [va,vb,vc]:
-                    st.set_color(_far_colour(v,nrm))
-                    st.set_normal(nrm)
-                    st.add_vertex(v)
-    var mesh: ArrayMesh = st.commit()
-    mesh.surface_set_material(0,ground_mat)
+            var a := _far_ring_vertex(build, column, row)
+            var b := _far_ring_vertex(build, column + 1, row)
+            var c := _far_ring_vertex(build, column + 1, row + 1)
+            var d := _far_ring_vertex(build, column, row + 1)
+            _add_far_ring_triangle(build.surface, a, b, c)
+            _add_far_ring_triangle(build.surface, a, c, d)
+
+func _far_ring_vertex(build: FarRingBuild, column: int, row: int) -> Vector3:
+    var key := row * (FAR_RING_CELLS + 1) + column
+    var x := -FAR_RING_EXTENT + float(column) * FAR_RING_STEP
+    var z := -FAR_RING_EXTENT + float(row) * FAR_RING_STEP
+    var height := build.heights[key]
+    if is_nan(height):
+        height = field.raw_height(x, z)
+        if absf(x) < FIELD.HALF_X + 8.0 and absf(z) < FIELD.HALF_Z + 8.0:
+            height -= 1.5
+        build.heights[key] = height
+    return Vector3(x, height, z)
+
+func _add_far_ring_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+    var normal := (c - a).cross(b - a).normalized()
+    if normal.y < 0.0:
+        normal = -normal
+    surface.set_normal(normal)
+    surface.set_color(_far_colour(a, normal))
+    surface.add_vertex(a)
+    surface.set_color(_far_colour(b, normal))
+    surface.add_vertex(b)
+    surface.set_color(_far_colour(c, normal))
+    surface.add_vertex(c)
+
+func _finish_far_ring(build: FarRingBuild) -> void:
+    var mesh: ArrayMesh = build.surface.commit()
+    mesh.surface_set_material(0, ground_mat)
     var node := MeshInstance3D.new()
     node.name = "Horizon terrain ring"
     node.mesh = mesh
