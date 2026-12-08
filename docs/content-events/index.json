@@ -3,7 +3,7 @@
   "workflow_version": "2.1",
   "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
   "metadata_branch": "content-lab",
-  "updated_date": "2026-12-07",
+  "updated_date": "2026-12-08",
   "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
   "registry_complete": false,
   "past_usage_status": "unknown",
@@ -123,6 +123,16 @@
         "docs/content-events/2026-12-06/issue-128/source-unknown/v002/manifest.json"
       ],
       "pending_reason": "Brak nagrania wyniku i Records po ponownym uruchomieniu na fizycznym Androidzie."
+    },
+    {
+      "story_id": "2026-12-07-owner-replay-studio-pair",
+      "manifest_revision": "v001",
+      "title": "Karll: Replay Studio, Lada i KITSUNE",
+      "material_status": "READY_FOR_EDIT",
+      "manifest_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
+      "story_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/STORY.md",
+      "asset_count": 2,
+      "publication_status": "private_preview_only"
     }
   ],
   "series": "Dev Log",
