@@ -136,7 +136,7 @@ def run(apk, serial, attach, out, remove_fixture):
         adb("shell", "am", "force-stop", PICKER)
         adb(*own, "mkdir", "-p", "files")
         adb(*own, "touch", "files/black-box-test-profile")
-        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("driver", "ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified", "kill-trigger", "kill-ready", "kill-verified")))
+        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("driver", "ready", "touch", "verified", "failure", "restart-trigger", "restart-before", "restart-verified", "kill-trigger", "kill-ready", "kill-verified")))
         adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
             "android.intent.category.LAUNCHER", "-p", PICKER)
     def marker(key):
@@ -155,7 +155,8 @@ def run(apk, serial, attach, out, remove_fixture):
                 raise RuntimeError(error)
             time.sleep(2)
         phase = marker("driver")
-        if phase not in {"started", "race_ready", "opening_review", "opening_picker"}:
+        if phase not in {"started", "race_ready", "opening_review", "opening_picker",
+                         "positioning_export", "awaiting_export_touch", "export_touched"}:
             phase = "unknown"
         out.mkdir(exist_ok=True, parents=True)
         detail = {"missing_marker":key, "last_game_phase":phase}
@@ -163,12 +164,19 @@ def run(apk, serial, attach, out, remove_fixture):
         raise TimeoutError(f"No picker-{key} from the test APK; last phase: {phase}")
     name = wait_marker("ready")
     assert ID.fullmatch(name), name
+    # Older instrumentation APKs opened the picker themselves. A current APK
+    # exposes the installed game's focused, scrolled button center.
+    touch = marker("touch")
+    if touch and marker("driver") == "awaiting_export_touch":
+        if not re.fullmatch(r"[0-9]{1,5} [0-9]{1,5}", touch):
+            raise ValueError("Invalid coordinate from the synthetic export button")
+        adb("shell", "input", "tap", *touch.split())
     # A fresh emulator initially opens Downloads. Limit input to the Android
     # DocumentsUI save button, and validate the selected filename before tapping.
     deadline = time.monotonic() + 180
     files_package = None
     observed = {"files_window":False, "incident_name":False, "save_control":False,
-                "immersive_education_dismissed":False}
+                "immersive_education_dismissed":False, "app_window":False, "ui_tree_read":False}
     while time.monotonic() < deadline:
         if marker("verified"):
             break
@@ -185,6 +193,8 @@ def run(apk, serial, attach, out, remove_fixture):
                 observed["immersive_education_dismissed"] = True
                 continue
         nodes = [node.attrib for node in tree.iter("node")]
+        observed["ui_tree_read"] = True
+        observed["app_window"] |= any(node.get("package") == PICKER for node in nodes)
         button, titled, save = save_target(nodes, name)
         observed["files_window"] |= any(node.get("package") in FILES_PACKAGES for node in nodes)
         observed["incident_name"] |= titled
@@ -196,12 +206,16 @@ def run(apk, serial, attach, out, remove_fixture):
         time.sleep(2)
     else:
         out.mkdir(exist_ok=True, parents=True)
+        observed["export_button_received_touch"] = marker("driver") == "export_touched"
         (out / "picker-timeout.json").write_text(json.dumps(observed, indent=2) + "\n")
         raise TimeoutError(f"Native Save control and synthetic filename were not found: {observed}")
     assert wait_marker("verified") == name
     private = adb(*own, "cat", "files/black_box/incidents/" + name).stdout
     public = adb("exec-out", "cat", DOWNLOADS + "Nitro-" + name).stdout
     proof = verify(private, public)
+    if touch:
+        assert marker("driver") == "export_touched", "The visible export button did not receive the tap"
+        proof["game_export_button_received_touch"] = True
     out.mkdir(exist_ok=True, parents=True)
     (out / "picker-verification.json").write_text(json.dumps(proof, indent=2) + "\n")
     print("PASS: Android DocumentsUI, SAVE to Downloads, CRCs, payload hashes and identical private copy")

@@ -11,7 +11,7 @@ The ordinary Linux game exceeded the frame-time limit with the production record
 | Production recorder · fixed scenario | Median FPS loss | p95 frame-time increase | Evidence |
 | --- | ---: | ---: | --- |
 | Linux, ordinary SceneTree, first crossover | +4.12% | +30.69% | FAIL. Second pair also exceeded the differential heap budget. |
-| Linux, ordinary SceneTree, independent repeat | +1.10% | +16.25% | FAIL. Balanced qualification exceeded a limit. |
+| Linux, ordinary SceneTree, independent repeat | +1.10% | +16.25% | FAIL for p95. First pair exceeded the differential heap budget. |
 | Linux, script-runner crossover | −0.44% | +0.30% | Both orders met the limits. |
 | Android API 35, corrected cold crossover | −0.66% | +0.14% | Both orders met the limits. |
 | Android API 35, corrected post-hour crossover | +1.08% | +0.52% | Both orders met the limits. |
@@ -146,3 +146,5 @@ During cycles 6–29 of the repeat’s second pair the Godot workers accumulated
 ### Android comparison after the corrected hour
 
 The corrected Android run lasted 3,639.35 seconds and retained 3,639.65 seconds in 3,381,144 bytes. It completed 30 race/Builder/garage sequences, 120 camera switches, HOME and foreground. OFF/ON measured +0.59% / +4.60%. ON/OFF measured +1.58% / −3.57%. The balanced result was **+1.08% / +0.52%**. Both orders met the limits. All four legs finished 12 seeded sequences and 48 camera switches each in 457.98–466.83 seconds. Every observed render configuration matched, each retained log was clear of script errors and differential heap growth stayed at or below 219,160 bytes with zero excess nodes or resources. Artifact SHA-256 checksum `56ca261fbf653213ebfe0cde1d05cbf7b22c1e0b265d97a1feb149ef2e9c0cdd`. [Corrected post-hour API 35 run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958500632)
+
+A subsequent short API 35 job on the evidence-only head completed its endurance and lifecycle check in 104.42 seconds. The picker harness saw neither a Files window nor its Save control before timeout. Its four recorded booleans cannot identify the foreground window or establish whether the game received the synthetic export action. The fixture now locates the actual visible export button in the focused game window, brings it into view and accepts an Android input tap there. Failure evidence records whether the button received the tap and whether the app or Files was visible. [Earlier short-run timeout](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47972602792)

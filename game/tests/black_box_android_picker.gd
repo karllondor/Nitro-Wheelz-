@@ -58,15 +58,27 @@ func _run() -> void:
         _put("picker-failure","EXPORT ZIP missing from report review")
         tree.quit(1)
         return
-    # Save the host handshake first. Opening DocumentsUI can suspend the
-    # game before its next instruction. The host still verifies the native
-    # filename and Save control before sending any input.
-    _put("picker-driver","opening_picker")
+    # Drive the same visible review button a player touches. Keep both
+    # markers on disk before Android can suspend the game for DocumentsUI.
+    _put("picker-driver","positioning_export")
+    var scroll := box.panel.body.get_parent() as ScrollContainer
+    await tree.process_frame
+    scroll.ensure_control_visible(export_zip)
+    await RenderingServer.frame_post_draw
+    while not DisplayServer.window_is_focused():
+        await tree.process_frame
+    var center := export_zip.get_global_rect().get_center()
+    if not scroll.get_global_rect().has_point(center) or not export_zip.is_visible_in_tree():
+        _put("picker-failure","Export button outside the visible report")
+        return
+    var pixel := export_zip.get_viewport().get_screen_transform() * center
+    export_zip.button_down.connect(func(): _put("picker-driver","export_touched"), CONNECT_ONE_SHOT)
+    _put("picker-driver","awaiting_export_touch")
+    _put("picker-touch","%d %d" % [roundi(pixel.x), roundi(pixel.y)])
     _put("picker-ready",name_saved)
-    export_zip.pressed.emit()
     while not box.panel.status.text.begins_with("Export verified"):
-        if "failed" in box.panel.status.text or "unavailable" in box.panel.status.text:
-            _put("picker-failure",box.panel.status.text)
+        if "failed" in box.panel.status.text or "unavailable" in box.panel.status.text or "canceled" in box.panel.status.text:
+            _put("picker-failure","Game could not complete the document export")
             tree.quit(1)
             return
         await tree.process_frame

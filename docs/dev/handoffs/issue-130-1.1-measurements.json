@@ -10369,6 +10369,78 @@
       }
     }
   },
+  "android-documentation-smoke": {
+    "on.json": {
+      "raw_json_sha256": "3a0226e11d085385e3eaf7f948237adbb3d1e6f76ad8cb711eb573213c5a36e6",
+      "result": {
+        "counts": {
+          "builders": 2,
+          "camera_changes": 8,
+          "garages": 2,
+          "races": 2
+        },
+        "device": "Android",
+        "elapsed_s": 104.418,
+        "frames": 356,
+        "median_fps": 5.64687797940754,
+        "p95_frame_ms": 817.606018066406,
+        "race_render_states": [
+          {
+            "atlas_px": 2048,
+            "height": 640,
+            "msaa_3d": 0,
+            "profile": 1,
+            "scale_3d": 1.0,
+            "width": 320
+          },
+          {
+            "atlas_px": 2048,
+            "height": 640,
+            "msaa_3d": 0,
+            "profile": 1,
+            "scale_3d": 1.0,
+            "width": 320
+          }
+        ],
+        "recorder": true,
+        "requested_quality": "AUTO",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 127339764.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 127705938.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          }
+        ],
+        "retained_engine_log": {
+          "completed_cycles": 2,
+          "script_error_seen": false,
+          "renderer_initialized": true,
+          "script_locations": []
+        },
+        "lifecycle": [
+          "background",
+          "foreground"
+        ],
+        "history_bytes": 94692,
+        "history_seconds": 104.892
+      }
+    },
+    "picker-timeout.json": {
+      "raw_json_sha256": "3bf2c41ddb84a2877000124efedfbe3ba91f37767cb0cf97f88d4feca0d12025",
+      "result": {
+        "files_window": false,
+        "incident_name": false,
+        "save_control": false,
+        "immersive_education_dismissed": false
+      }
+    }
+  },
   "studio_reload_20_real_time": {
     "columns": [
       "reload",
@@ -12561,6 +12633,13 @@
       "source": "f57ee4d748fdd2ee985f9f4de2d9abbd5eb0c124",
       "job_conclusion": "success",
       "sha256": "56ca261fbf653213ebfe0cde1d05cbf7b22c1e0b265d97a1feb149ef2e9c0cdd"
+    },
+    "android-documentation-smoke": {
+      "id": 47972602792,
+      "artifact_id": 16128647874,
+      "source": "f8f8fd6531a1a192ccb0881fadfea952b686250a",
+      "job_conclusion": "failure",
+      "sha256": "b7fddbc71201f3227a0a23def2c10e1d7f2fdbe0a9602f39b9042dce4c4d3ca1"
     }
   }
 }
