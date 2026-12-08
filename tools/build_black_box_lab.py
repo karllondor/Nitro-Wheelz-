@@ -17,6 +17,14 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.karllondor.nitrowheelz.lab.blackbox"
 
 
+def register_test_driver(settings, driver):
+    """Add an autoload to the disposable game project after the normal game services."""
+    anchor = 'AndroidBack="*res://scripts/ui/android_back.gd"'
+    if settings.count(anchor) != 1:
+        raise ValueError("Expected the standard AndroidBack autoload in the test project")
+    return settings.replace(anchor, anchor + f'\nBlackBoxTest="*res://tests/{driver}.gd"')
+
+
 def build(out, endurance=None, seconds=3600, cycles=30, picker=False):
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     with tempfile.TemporaryDirectory(prefix="nitro-lab-") as tmp:
@@ -39,9 +47,7 @@ def build(out, endurance=None, seconds=3600, cycles=30, picker=False):
             cfg = project / "project.godot"
             settings = cfg.read_text()
             driver = "black_box_android_picker" if picker else "black_box_endurance_driver"
-            settings = settings.replace('AndroidBack="*res://scripts/ui/android_back.gd"',
-                'AndroidBack="*res://scripts/ui/android_back.gd"\n'
-                f'BlackBoxTest="*res://tests/{driver}.gd"')
+            settings = register_test_driver(settings, driver)
             settings += f"\n[black_box_test]\nseconds={seconds}\ncycles={cycles}\n"
             if endurance == "off":
                 # Keep the ordinary game autoload, UI and scene graph present.

@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,19 +16,36 @@ def run(args, mode):
         profile = Path(sandbox) / "data/godot/app_userdata/Nitro Wheelz"
         profile.mkdir(parents=True)
         (profile / "black-box-test-profile").touch()
-        command = ["godot", "--path", str(ROOT / "game"), "--audio-driver", "Dummy"]
+        env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
+                   XDG_CONFIG_HOME=str(Path(sandbox) / "config"))
+        project = ROOT / "game"
+        game_entry = getattr(args, "game_entry", False)
+        if game_entry:
+            from build_black_box_lab import register_test_driver
+            env.setdefault("XDG_CACHE_HOME", str(Path(sandbox) / "cache"))
+            project = Path(sandbox) / "game"
+            shutil.copytree(ROOT / "game", project, ignore=shutil.ignore_patterns(".godot"))
+            config = project / "project.godot"
+            config.write_text(register_test_driver(config.read_text(), "black_box_endurance_driver"))
+            import_log = args.out / (mode + "-import.log")
+            with import_log.open("w") as stream:
+                subprocess.run(["godot", "--headless", "--editor", "--path", str(project), "--import"],
+                               stdout=stream, stderr=subprocess.STDOUT, env=env, check=True, timeout=180)
+            if "ERROR:" in import_log.read_text():
+                raise RuntimeError(f"Game fixture import reported an error: {import_log}")
+        command = ["godot", "--path", str(project), "--audio-driver", "Dummy"]
         if args.display:
             command += ["--resolution", "540x960"]
         else:
             command += ["--headless"]
-        command += ["--max-fps", str(args.max_fps), "--script", "res://tests/black_box_endurance.gd",
-                    "--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
+        command += ["--max-fps", str(args.max_fps)]
+        if not game_entry:
+            command += ["--script", "res://tests/black_box_endurance.gd"]
+        command += ["--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
         if args.quality:
             command.append("--quality=" + args.quality)
         if mode == "off":
             command += ["--black-box-off"]
-        env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
-                   XDG_CONFIG_HOME=str(Path(sandbox) / "config"))
         log = args.out / (mode + ".log")
         with log.open("w") as stream:
             subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -129,6 +147,8 @@ if __name__ == "__main__":
                         help="set the graphics profile in the disposable game profile")
     parser.add_argument("--mode", choices=("on", "off", "both"), default="both")
     parser.add_argument("--display", action="store_true")
+    parser.add_argument("--game-entry", action="store_true",
+                        help="load the driver as an autoload in a disposable normal game with asynchronous scenes")
     parser.add_argument("--compare-only", action="store_true", help="compare existing on.json and off.json")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--balanced-only", action="store_true", help="summarize both matched order pairs")
