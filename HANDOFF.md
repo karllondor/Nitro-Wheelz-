@@ -1,6 +1,6 @@
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.1
 
-Draft PR #131 continues on its isolated QA69-based feature branch. The ordinary local ZIP now includes Replay Studio context, and Recovery supports both Replay hosts. Release acceptance remains with the coordinator and the physical Android owner. The evidence includes individual crossover measurements, earlier failures, the production LAB APK identity and a versioned synthetic Dev Log. [1.1 handoff](docs/dev/handoffs/issue-130-black-box-1.1.md) · [QA Matrix](docs/QA_MATRIX.md) · [Draft PR](https://github.com/karllondor/Nitro-Wheelz-/pull/131)
+**HOLD for performance and physical Android.** The first ordinary Linux game crossover measured +4.12% median-FPS loss and +30.69% p95 frame time. The repeat ordinary Linux crossover measured +1.10% / +16.25%. The corrected cold Android comparison met both limits in each order. Replay Studio reports and Recovery work in both hosts. The handoff has all measured comparisons and the normal side-by-side APK identity for the handset owner. [1.1 handoff](docs/dev/handoffs/issue-130-black-box-1.1.md) · [QA Matrix](docs/QA_MATRIX.md) · [Draft PR](https://github.com/karllondor/Nitro-Wheelz-/pull/131)
 
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.0
 

@@ -3356,6 +3356,1720 @@
       }
     ]
   },
+  "linux_default_tree_replication": {
+    "summary": {
+      "order": [
+        "off/on",
+        "on/off"
+      ],
+      "pairs": [
+        {
+          "fps_loss_pct": 2.2977922421853036,
+          "p95_change_pct": 34.533313028025624,
+          "matching_race_render_states": true,
+          "within_limits": false,
+          "growth_ok": false,
+          "growth_error": "Investigate excess growth in heap"
+        },
+        {
+          "fps_loss_pct": -0.105962879418664,
+          "p95_change_pct": -2.0318418056196275,
+          "matching_race_render_states": true,
+          "within_limits": true,
+          "growth_ok": true
+        }
+      ],
+      "balanced_change_pct": {
+        "fps_loss_pct": 1.0959146813833198,
+        "p95_change_pct": 16.250735611202998
+      },
+      "within_limits": false
+    },
+    "raw_legs": [
+      {
+        "order": [
+          "off",
+          "on"
+        ],
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 605.868,
+          "frames": 5506,
+          "median_fps": 14.7173535352605,
+          "p95_frame_ms": 197.085006713867,
+          "race_render_states": [
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 134190545.0,
+              "nodes": 188.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 134524595.0,
+              "nodes": 188.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 136799685.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 137418203.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138081309.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138137573.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138087683.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138095307.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138151181.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138104083.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138103047.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138161315.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138107971.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138119097.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138170885.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138122619.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138120861.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138177057.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138125069.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138135595.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138188357.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138139579.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138137281.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138193317.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138142795.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138144663.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138198183.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138148483.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138148401.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138215583.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "075180f03f267be7a221c4db19e66562691c1119663cfb44d89f02ea8d3e27e9",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 67174.0
+          }
+        },
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 606.501,
+          "frames": 5385,
+          "median_fps": 14.3791793274723,
+          "p95_frame_ms": 265.144989013672,
+          "race_render_states": [
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 136512501.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 136888987.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 137750921.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 137876283.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 137915763.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138003925.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 137988853.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138030843.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138121381.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138106127.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138140859.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138232605.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138208935.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138226981.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138277831.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138231487.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139548201.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139604861.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139552315.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139557791.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139617829.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139568423.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139567831.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139624257.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139571439.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139574105.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139626869.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139577713.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139575889.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139633777.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "history_bytes": 713504,
+          "history_seconds": 606.572,
+          "raw_json_sha256": "9f4d1e138be837e5f41d6da5b87588b2b24909cd9822b16ed319f96502f89493",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 1661950.0
+          }
+        }
+      },
+      {
+        "order": [
+          "on",
+          "off"
+        ],
+        "on": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 605.778,
+          "frames": 5484,
+          "median_fps": 14.7173535352605,
+          "p95_frame_ms": 196.626007080078,
+          "race_render_states": [
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 129685985.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 130060343.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 135116137.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 135110527.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138571529.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138662225.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138645343.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138677995.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138774753.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138765715.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138802537.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138892525.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138874777.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138887803.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138941043.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138892589.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138888663.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138948249.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138895649.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138899283.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138959883.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138907079.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139568577.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139624981.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139571283.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139575031.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139626791.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139579389.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139575831.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139646373.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "history_bytes": 714019,
+          "history_seconds": 605.852,
+          "raw_json_sha256": "57879a344fef4f574e1d36a27c19cc8fb9db12157598a2138c6d1c4bbfd4f7c1",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 1007860.0
+          }
+        },
+        "off": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "X11",
+          "elapsed_s": 606.312,
+          "frames": 5539,
+          "median_fps": 14.7017751110272,
+          "p95_frame_ms": 200.703994750977,
+          "race_render_states": [
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            },
+            {
+              "atlas_px": 4096,
+              "height": 960,
+              "msaa_3d": 0,
+              "profile": 2,
+              "scale_3d": 1.0,
+              "width": 540
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "MEDIUM",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 136165691.0,
+              "nodes": 188.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 136492151.0,
+              "nodes": 188.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 137458997.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 137415529.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138083977.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138142261.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138090173.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138097549.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138813785.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138764341.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138764575.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138821297.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138773251.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138777705.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138830995.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138781687.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138780857.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138837421.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138783437.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138794783.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138848385.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138798827.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138797889.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138855195.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138801737.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138804583.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138857547.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138809107.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138808473.0,
+              "nodes": 188.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 138875389.0,
+              "nodes": 192.0,
+              "resources": 337.0
+            }
+          ],
+          "history_bytes": 0,
+          "raw_json_sha256": "0f45675f1d8aeee14d466e45407e1de8981ef728bcdd819779ba8eccf52741aa",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 725130.0
+          }
+        }
+      }
+    ]
+  },
   "android_fixture_revision": {
     "observations": {
       "on.json": {
@@ -4987,6 +6701,525 @@
       }
     }
   },
+  "android_synchronized_hour_and_pairs": {
+    "observations": {
+      "on.json": {
+        "raw_json_sha256": "e70421e5553d8b2253b131978f7fc83fc7ddd2f6ff08e1db80885c8101e69ec2",
+        "result": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "Android",
+          "elapsed_s": 3655.339,
+          "frames": 12728,
+          "median_fps": 4.43720678049828,
+          "p95_frame_ms": 518.466003417969,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 133654754.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 138896054.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 139275518.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139265696.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139307550.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139431780.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139423248.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139465556.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139557166.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139554462.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139592818.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139741548.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139709834.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139711348.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140417590.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140370590.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140376594.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140424524.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140391114.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140400890.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140454448.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140398220.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 140935558.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141106940.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141057828.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141065426.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141104868.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141062144.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141087316.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 141144812.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 3285793,
+          "history_seconds": 3655.832
+        }
+      },
+      "pair-1/off-timeout.json": {
+        "raw_json_sha256": "eaf33869eb8d805a59ab0f918116ef6bca3fc1fba18321fe7c0d694c5b9ba4be",
+        "result": {
+          "process_alive": true,
+          "ready": true,
+          "home_resume_sent": true,
+          "completed_cycles": 5,
+          "script_error_seen": false,
+          "script_locations": [],
+          "renderer_initialized": true
+        }
+      },
+      "pair-1/on-timeout.json": {
+        "raw_json_sha256": "bd959ed93f8b38280a7bab04d5f9f817cb16f8daaba13a055e8ee31978f01d5f",
+        "result": {
+          "process_alive": true,
+          "ready": true,
+          "home_resume_sent": true,
+          "completed_cycles": 5,
+          "script_error_seen": false,
+          "script_locations": [],
+          "renderer_initialized": true,
+          "last_record_types": [
+            "metric",
+            "metric",
+            "metric",
+            "metric"
+          ]
+        }
+      },
+      "pair-2/off-timeout.json": {
+        "raw_json_sha256": "eaf33869eb8d805a59ab0f918116ef6bca3fc1fba18321fe7c0d694c5b9ba4be",
+        "result": {
+          "process_alive": true,
+          "ready": true,
+          "home_resume_sent": true,
+          "completed_cycles": 5,
+          "script_error_seen": false,
+          "script_locations": [],
+          "renderer_initialized": true
+        }
+      },
+      "pair-2/on-timeout.json": {
+        "raw_json_sha256": "bd959ed93f8b38280a7bab04d5f9f817cb16f8daaba13a055e8ee31978f01d5f",
+        "result": {
+          "process_alive": true,
+          "ready": true,
+          "home_resume_sent": true,
+          "completed_cycles": 5,
+          "script_error_seen": false,
+          "script_locations": [],
+          "renderer_initialized": true,
+          "last_record_types": [
+            "metric",
+            "metric",
+            "metric",
+            "metric"
+          ]
+        }
+      },
+      "picker-verification.json": {
+        "raw_json_sha256": "1beb2b6218dd4a30b39bcfa4ac3fe577243b31bed959353a4eac2e476d190de8",
+        "result": {
+          "bytes": 3498,
+          "sha256": "fb60af20fef93171285b355a5b2a4f1f2abd0d3d4fbd7f5c34daed8e163f935a",
+          "build": {
+            "channel": "lab",
+            "commit": "870411864b45191a374a1f735e2a7f3522e24211",
+            "system": {
+              "android_api": 35.0,
+              "driver": "opengl3",
+              "godot": "4.7.2-stable (official)",
+              "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+              "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+              "os": "Android",
+              "os_version": "35.12960925",
+              "renderer": "gl_compatibility"
+            },
+            "version": "0.1.69",
+            "version_code": 69.0
+          },
+          "termination": "active",
+          "members": [
+            "README.txt",
+            "context.json",
+            "events.jsonl",
+            "metrics.jsonl",
+            "user_note.txt"
+          ],
+          "verified_public_copy": true,
+          "files_share_chooser_opened": true,
+          "native_restart_changed_process_and_session": true,
+          "pre_restart_zip_verified_after_launch": true,
+          "abrupt_kill_recovered_unmarked_session": true
+        }
+      }
+    }
+  },
   "android_synchronized_short_and_pairs": {
     "observations": {
       "on.json": {
@@ -5112,6 +7345,2186 @@
           "build": {
             "channel": "lab",
             "commit": "870411864b45191a374a1f735e2a7f3522e24211",
+            "system": {
+              "android_api": 35.0,
+              "driver": "opengl3",
+              "godot": "4.7.2-stable (official)",
+              "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+              "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+              "os": "Android",
+              "os_version": "35.12960925",
+              "renderer": "gl_compatibility"
+            },
+            "version": "0.1.69",
+            "version_code": 69.0
+          },
+          "termination": "active",
+          "members": [
+            "README.txt",
+            "context.json",
+            "events.jsonl",
+            "metrics.jsonl",
+            "user_note.txt"
+          ],
+          "verified_public_copy": true,
+          "files_share_chooser_opened": true,
+          "native_restart_changed_process_and_session": true,
+          "pre_restart_zip_verified_after_launch": true,
+          "abrupt_kill_recovered_unmarked_session": true
+        }
+      }
+    }
+  },
+  "android_complete_hour_and_pairs": {
+    "summary": {
+      "order": [
+        "off/on",
+        "on/off"
+      ],
+      "pairs": [
+        {
+          "fps_loss_pct": 0.5862787002399839,
+          "p95_change_pct": 4.601231833809649,
+          "matching_race_render_states": true,
+          "engine_checks_clean": true,
+          "within_limits": true,
+          "growth_ok": true
+        },
+        {
+          "fps_loss_pct": 1.5806959656760822,
+          "p95_change_pct": -3.5669098402485,
+          "matching_race_render_states": true,
+          "engine_checks_clean": true,
+          "within_limits": true,
+          "growth_ok": true
+        }
+      ],
+      "balanced_change_pct": {
+        "fps_loss_pct": 1.083487332958033,
+        "p95_change_pct": 0.5171609967805746
+      },
+      "within_limits": true
+    },
+    "raw_legs": [
+      {
+        "order": [
+          "off",
+          "on"
+        ],
+        "off": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 457.983,
+          "frames": 1470,
+          "median_fps": 5.6111371345785,
+          "p95_frame_ms": 1206.9150390625,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90159619.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 90503187.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 90681569.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90634673.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90636333.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90719805.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90670353.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90673577.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90725529.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90677849.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90679461.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90792161.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "raw_json_sha256": "3085d170fef1a5fa620db6a166604332269dd86702a9ba6540761c3bd05ba88a",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 43128.0
+          }
+        },
+        "on": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 464.874,
+          "frames": 1458,
+          "median_fps": 5.57824023271721,
+          "p95_frame_ms": 1262.44799804688,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90478063.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 90855829.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 91065049.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91052169.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91094521.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91213129.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91194485.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91237273.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91324369.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91305809.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91356149.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91498001.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 404370,
+          "history_seconds": 465.068,
+          "raw_json_sha256": "57dc735b71d37c88ae6cd0a8eab00dea03c013220b4c84e9b0aa7699ce47430b",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 261628.0
+          }
+        }
+      },
+      {
+        "order": [
+          "on",
+          "off"
+        ],
+        "on": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 464.006,
+          "frames": 1484,
+          "median_fps": 5.52690779140005,
+          "p95_frame_ms": 1218.24304199219,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90518135.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 90894227.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 91101821.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91094489.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91132413.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91245013.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91243449.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91275825.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91361801.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91351769.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91394701.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91531005.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 405766,
+          "history_seconds": 464.307,
+          "raw_json_sha256": "50e0bcfd1ca6a465ba887048f97dbbf201d12b58546d46661455a1c5e5de4e7d",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 262288.0
+          }
+        },
+        "off": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 466.83,
+          "frames": 1477,
+          "median_fps": 5.61567453217565,
+          "p95_frame_ms": 1263.30395507812,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90129265.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 90472223.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 90652231.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90605335.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90606995.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90690467.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90641015.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90644239.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90696191.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90648511.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90650123.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90762823.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "raw_json_sha256": "eed7ba7a99e1c20cc72c53b1b84048efe252522f5923c353878cd1534730ae2b",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 43128.0
+          }
+        }
+      }
+    ],
+    "observations": {
+      "on.json": {
+        "raw_json_sha256": "c634d26bf967c546f34822c6d9347633a37e84d7188e9c3b104b3808814a1eea",
+        "result": {
+          "counts": {
+            "builders": 30,
+            "camera_changes": 120,
+            "garages": 30,
+            "races": 30
+          },
+          "device": "Android",
+          "elapsed_s": 3639.35,
+          "frames": 19851,
+          "median_fps": 7.37495791268525,
+          "p95_frame_ms": 257.473999023438,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 135234180.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 136540552.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 139267950.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139269400.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139322320.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139445954.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139430504.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139469876.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139569006.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139566436.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139604764.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139753892.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139733448.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139728504.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139777886.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139735034.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139738536.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139789132.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139760164.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139768920.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139823540.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139765664.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139778296.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139940832.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139896562.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139899648.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139951130.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139943396.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139936088.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 139997412.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 30,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 3381144,
+          "history_seconds": 3639.654
+        }
+      },
+      "picker-verification.json": {
+        "raw_json_sha256": "a3119f360307293595acfb6db6006b6886520dfd6f680388c493801d4c0f27a5",
+        "result": {
+          "bytes": 3504,
+          "sha256": "ba21d32fa2d05c1c111a109b3781d9cd51e98206223f7f99145cce39b173bb81",
+          "build": {
+            "channel": "lab",
+            "commit": "f57ee4d748fdd2ee985f9f4de2d9abbd5eb0c124",
+            "system": {
+              "android_api": 35.0,
+              "driver": "opengl3",
+              "godot": "4.7.2-stable (official)",
+              "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+              "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+              "os": "Android",
+              "os_version": "35.12960925",
+              "renderer": "gl_compatibility"
+            },
+            "version": "0.1.69",
+            "version_code": 69.0
+          },
+          "termination": "active",
+          "members": [
+            "README.txt",
+            "context.json",
+            "events.jsonl",
+            "metrics.jsonl",
+            "user_note.txt"
+          ],
+          "verified_public_copy": true,
+          "files_share_chooser_opened": true,
+          "native_restart_changed_process_and_session": true,
+          "pre_restart_zip_verified_after_launch": true,
+          "abrupt_kill_recovered_unmarked_session": true
+        }
+      }
+    }
+  },
+  "android_complete_short_and_pairs": {
+    "summary": {
+      "order": [
+        "off/on",
+        "on/off"
+      ],
+      "pairs": [
+        {
+          "fps_loss_pct": -1.3054734265624202,
+          "p95_change_pct": 0.021991310676994225,
+          "matching_race_render_states": true,
+          "engine_checks_clean": true,
+          "within_limits": true,
+          "growth_ok": true
+        },
+        {
+          "fps_loss_pct": -0.009307014310966366,
+          "p95_change_pct": 0.26630164799856804,
+          "matching_race_render_states": true,
+          "engine_checks_clean": true,
+          "within_limits": true,
+          "growth_ok": true
+        }
+      ],
+      "balanced_change_pct": {
+        "fps_loss_pct": -0.6573902204366933,
+        "p95_change_pct": 0.14414647933778113
+      },
+      "within_limits": true
+    },
+    "raw_legs": [
+      {
+        "order": [
+          "off",
+          "on"
+        ],
+        "off": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 668.171,
+          "frames": 1750,
+          "median_fps": 4.1812139237435,
+          "p95_frame_ms": 609.205017089844,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90166901.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 90503509.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 90680629.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90633733.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90636813.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90718865.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90670673.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90676029.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90725849.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90678169.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90682977.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90795709.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "raw_json_sha256": "6ed015ca2f2537c16127402bd410e96982ceb21e036a518d72cb530582cf7795",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 46164.0
+          }
+        },
+        "on": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 666.209,
+          "frames": 1759,
+          "median_fps": 4.2357985604257,
+          "p95_frame_ms": 609.338989257812,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90525457.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 90890427.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 91105349.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91094249.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91134253.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91250321.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91238345.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91279497.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91365121.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91359517.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91398341.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91546209.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 552753,
+          "history_seconds": 666.646,
+          "raw_json_sha256": "f6085eb61f63a1ef86f8f62308f3e7ade7316dbca1b45e2a0585833340ca659b",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 264088.0
+          }
+        }
+      },
+      {
+        "order": [
+          "on",
+          "off"
+        ],
+        "on": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 653.224,
+          "frames": 1761,
+          "median_fps": 4.23278618939832,
+          "p95_frame_ms": 621.625,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90524523.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 90890597.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            },
+            {
+              "heap": 91105515.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91092635.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91132639.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91255375.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91242279.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91276103.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91365495.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91348795.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91393167.0,
+              "nodes": 190.0,
+              "resources": 337.0
+            },
+            {
+              "heap": 91536147.0,
+              "nodes": 194.0,
+              "resources": 337.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 544721,
+          "history_seconds": 653.687,
+          "raw_json_sha256": "5c3924c312d6a5b33ccc09dbe693c5c9a9cf8d7fd38b4382396792123e963428",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 260528.0
+          }
+        },
+        "off": {
+          "counts": {
+            "builders": 12,
+            "camera_changes": 48,
+            "garages": 12,
+            "races": 12
+          },
+          "device": "Android",
+          "elapsed_s": 665.998,
+          "frames": 1758,
+          "median_fps": 4.23239228004312,
+          "p95_frame_ms": 619.973999023438,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": false,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90168113.0,
+              "nodes": 188.0,
+              "resources": 315.0
+            },
+            {
+              "heap": 90503499.0,
+              "nodes": 188.0,
+              "resources": 322.0
+            },
+            {
+              "heap": 90680619.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90634985.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90638065.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90720117.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90670665.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90676021.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90725841.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90678161.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90682969.0,
+              "nodes": 188.0,
+              "resources": 338.0
+            },
+            {
+              "heap": 90795701.0,
+              "nodes": 192.0,
+              "resources": 338.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 12,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "raw_json_sha256": "bb0ffa28983eba53ad6fdd5b61c663aeb10134c993f49bb2cd654fc5588e8dce",
+          "teardown_growth": {
+            "nodes": 0.0,
+            "resources": 0.0,
+            "heap": 44904.0
+          }
+        }
+      }
+    ],
+    "observations": {
+      "on.json": {
+        "raw_json_sha256": "cdb26aca4a19a3f09ae7f5e30523f21ed6417450b6aaf45417f0405498504ab4",
+        "result": {
+          "counts": {
+            "builders": 2,
+            "camera_changes": 8,
+            "garages": 2,
+            "races": 2
+          },
+          "device": "Android",
+          "elapsed_s": 130.587,
+          "frames": 308,
+          "median_fps": 4.41545930889734,
+          "p95_frame_ms": 1474.8330078125,
+          "race_render_states": [
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            },
+            {
+              "atlas_px": 2048,
+              "height": 640,
+              "msaa_3d": 0,
+              "profile": 1,
+              "scale_3d": 1.0,
+              "width": 320
+            }
+          ],
+          "recorder": true,
+          "requested_quality": "AUTO",
+          "seed": 130,
+          "teardowns": [
+            {
+              "heap": 90520753.0,
+              "nodes": 190.0,
+              "resources": 314.0
+            },
+            {
+              "heap": 90897263.0,
+              "nodes": 190.0,
+              "resources": 321.0
+            }
+          ],
+          "retained_engine_log": {
+            "completed_cycles": 2,
+            "script_error_seen": false,
+            "renderer_initialized": true,
+            "script_locations": []
+          },
+          "lifecycle": [
+            "background",
+            "foreground"
+          ],
+          "history_bytes": 112236,
+          "history_seconds": 130.866
+        }
+      },
+      "picker-verification.json": {
+        "raw_json_sha256": "1b0c925469b63be1f14e90da865470103ddb476189d9af60a5c73cb693c843cb",
+        "result": {
+          "bytes": 3504,
+          "sha256": "b2b9c985b940cd02dcb2b98ca957786700a2f4644216239fbda757fec3f51517",
+          "build": {
+            "channel": "lab",
+            "commit": "f57ee4d748fdd2ee985f9f4de2d9abbd5eb0c124",
             "system": {
               "android_api": 35.0,
               "driver": "opengl3",
@@ -6316,6 +10729,1697 @@
       "set_progress_nil": 0
     }
   },
+  "native_component_probe": {
+    "on": {
+      "test_result": {
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "device": "X11",
+        "elapsed_s": 606.342,
+        "frames": 5535,
+        "median_fps": 14.7675578818145,
+        "p95_frame_ms": 201.123001098633,
+        "race_render_states": [
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          }
+        ],
+        "recorder": true,
+        "requested_quality": "MEDIUM",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 133893229.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 134260881.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 137898331.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 137889837.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 137928317.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138019563.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138664681.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138708755.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138798885.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138783005.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138820021.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138910589.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138891331.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138900321.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138953729.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138904341.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138903607.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138960681.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138906807.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138917549.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138970277.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138922549.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138919887.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138977661.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138924225.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138927901.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138979331.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138930413.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138919487.0,
+            "nodes": 190.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138998055.0,
+            "nodes": 194.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 713165,
+        "history_seconds": 606.411
+      },
+      "cycle_observations": [
+        {
+          "cycle": 1,
+          "drops": 0,
+          "gpu_heap": 107173408.0,
+          "heap": 133893905.0,
+          "in_flight": 4,
+          "nodes": 190.0,
+          "objects": 2603.0,
+          "pending": 4,
+          "recent": 24,
+          "resources": 314.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 2,
+          "drops": 0,
+          "gpu_heap": 119787057.0,
+          "heap": 134261477.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2614.0,
+          "pending": 7,
+          "recent": 44,
+          "resources": 321.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 3,
+          "drops": 0,
+          "gpu_heap": 146792485.0,
+          "heap": 137898951.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2658.0,
+          "pending": 7,
+          "recent": 63,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 4,
+          "drops": 0,
+          "gpu_heap": 147138193.0,
+          "heap": 137890481.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2642.0,
+          "pending": 7,
+          "recent": 82,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 5,
+          "drops": 0,
+          "gpu_heap": 147016765.0,
+          "heap": 137928913.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2642.0,
+          "pending": 7,
+          "recent": 101,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 6,
+          "drops": 0,
+          "gpu_heap": 146792485.0,
+          "heap": 138020231.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2658.0,
+          "pending": 7,
+          "recent": 120,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 7,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138665277.0,
+          "in_flight": 3,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 140,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 8,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138709351.0,
+          "in_flight": 3,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 160,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 9,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138799577.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 179,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 10,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138783601.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 198,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 11,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138820617.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 218,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 12,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138911185.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 237,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 13,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138892071.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 14,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138900917.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 15,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138954325.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 16,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138904937.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 17,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138904203.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 18,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138961277.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 19,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138907619.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 20,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138918145.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 21,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138970873.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 22,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138923145.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 23,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138920483.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 24,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138978257.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 25,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138924821.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 26,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138928497.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 27,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138979927.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 28,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138931345.0,
+          "in_flight": 2,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 29,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138920083.0,
+          "in_flight": 3,
+          "nodes": 190.0,
+          "objects": 2645.0,
+          "pending": 4,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 30,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138998651.0,
+          "in_flight": 2,
+          "nodes": 194.0,
+          "objects": 2661.0,
+          "pending": 7,
+          "recent": 256,
+          "resources": 337.0,
+          "ui_open": false
+        }
+      ],
+      "thread_cpu_seconds": {
+        "main": 362.81,
+        "auxiliary": 17.38,
+        "Godot worker": 0.1,
+        "llvmpipe": 641.56
+      },
+      "thread_observation_wall_seconds": 601,
+      "after_result_probe": {
+        "flush_heap_delta_bytes": -15016.0,
+        "profile_us": 86333,
+        "recent_released_bytes": 454148.0,
+        "recent_rows": 256,
+        "sample_count": 698
+      }
+    },
+    "off": {
+      "test_result": {
+        "counts": {
+          "builders": 30,
+          "camera_changes": 120,
+          "garages": 30,
+          "races": 30
+        },
+        "device": "X11",
+        "elapsed_s": 605.893,
+        "frames": 5516,
+        "median_fps": 14.7167041193792,
+        "p95_frame_ms": 211.001007080078,
+        "race_render_states": [
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          },
+          {
+            "atlas_px": 4096,
+            "height": 960,
+            "msaa_3d": 0,
+            "profile": 2,
+            "scale_3d": 1.0,
+            "width": 540
+          }
+        ],
+        "recorder": false,
+        "requested_quality": "MEDIUM",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 132106813.0,
+            "nodes": 188.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 132440327.0,
+            "nodes": 188.0,
+            "resources": 321.0
+          },
+          {
+            "heap": 137468689.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 137428869.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138093385.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138150811.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138100517.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138107421.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138164987.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138117253.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138114809.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138172163.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138120003.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138127465.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138180259.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138132557.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138131991.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138189043.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138135717.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138147677.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138199639.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138151365.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138149939.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138206363.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138153589.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138157293.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138210233.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138162371.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138819899.0,
+            "nodes": 188.0,
+            "resources": 337.0
+          },
+          {
+            "heap": 138888523.0,
+            "nodes": 192.0,
+            "resources": 337.0
+          }
+        ],
+        "history_bytes": 0
+      },
+      "cycle_observations": [
+        {
+          "cycle": 1,
+          "drops": 0,
+          "gpu_heap": 107304480.0,
+          "heap": 132107489.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2600.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 314.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 2,
+          "drops": 0,
+          "gpu_heap": 119918129.0,
+          "heap": 132440923.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2611.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 321.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 3,
+          "drops": 0,
+          "gpu_heap": 146792485.0,
+          "heap": 137469309.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2653.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 4,
+          "drops": 0,
+          "gpu_heap": 147138193.0,
+          "heap": 137429513.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2637.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 5,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138093981.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 6,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138151479.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 7,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138101113.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 8,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138108017.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 9,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138165679.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 10,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138117849.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 11,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138115405.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 12,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138172759.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 13,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138120743.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 14,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138128061.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 15,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138180855.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 16,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138133153.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 17,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138132587.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 18,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138189639.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 19,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138136529.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 20,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138148273.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 21,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138200235.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 22,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138151961.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 23,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138150535.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 24,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138206959.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 25,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138154185.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 26,
+          "drops": 0,
+          "gpu_heap": 147147837.0,
+          "heap": 138157889.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 27,
+          "drops": 0,
+          "gpu_heap": 146923557.0,
+          "heap": 138210829.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2656.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 28,
+          "drops": 0,
+          "gpu_heap": 147269265.0,
+          "heap": 138163303.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2640.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 29,
+          "drops": 0,
+          "gpu_heap": 147278909.0,
+          "heap": 138820495.0,
+          "in_flight": -1,
+          "nodes": 188.0,
+          "objects": 2643.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        },
+        {
+          "cycle": 30,
+          "drops": 0,
+          "gpu_heap": 147054629.0,
+          "heap": 138889119.0,
+          "in_flight": -1,
+          "nodes": 192.0,
+          "objects": 2659.0,
+          "pending": 0,
+          "recent": 0,
+          "resources": 337.0,
+          "ui_open": false
+        }
+      ],
+      "thread_cpu_seconds": {
+        "main": 366.26,
+        "auxiliary": 17.03,
+        "Godot worker": 0.0,
+        "llvmpipe": 642.41
+      },
+      "thread_observation_wall_seconds": 610
+    }
+  },
+  "ordinary_game_scheduler_probe": {
+    "scope": "Synthetic game process only. Difference between first observation after cycles 6 and 29. Summed Linux schedstat CPU time and runnable wait for surviving threads. Shared host, no causal attribution.",
+    "on": {
+      "first_cycle": 6,
+      "last_cycle": 29,
+      "elapsed_s": 459.49,
+      "threads": {
+        "main": {
+          "cpu_s": 273.886,
+          "runnable_wait_s": 13.033,
+          "dispatches": 323928
+        },
+        "other": {
+          "cpu_s": 13.953,
+          "runnable_wait_s": 46.787,
+          "dispatches": 481334
+        },
+        "worker": {
+          "cpu_s": 0.106,
+          "runnable_wait_s": 0.091,
+          "dispatches": 258
+        },
+        "llvmpipe": {
+          "cpu_s": 497.519,
+          "runnable_wait_s": 54.526,
+          "dispatches": 677836
+        }
+      }
+    },
+    "off": {
+      "first_cycle": 6,
+      "last_cycle": 29,
+      "elapsed_s": 460.43,
+      "threads": {
+        "main": {
+          "cpu_s": 274.888,
+          "runnable_wait_s": 10.692,
+          "dispatches": 325074
+        },
+        "other": {
+          "cpu_s": 12.199,
+          "runnable_wait_s": 45.557,
+          "dispatches": 494668
+        },
+        "worker": {
+          "cpu_s": 0.0,
+          "runnable_wait_s": 0.0,
+          "dispatches": 0
+        },
+        "llvmpipe": {
+          "cpu_s": 505.092,
+          "runnable_wait_s": 52.604,
+          "dispatches": 673474
+        }
+      }
+    }
+  },
   "android_artifacts": {
     "android-smoke-intermediate": {
       "id": 47937799960,
@@ -6436,6 +12540,27 @@
       "source": "870411864b45191a374a1f735e2a7f3522e24211",
       "job_conclusion": "failure",
       "sha256": "31c9e7d6fed3d967e25d85387f2f28c2b69d141ecfb75e824dd0730260266175"
+    },
+    "android-verified-pairs": {
+      "id": 47958444699,
+      "artifact_id": 16124589699,
+      "source": "f57ee4d748fdd2ee985f9f4de2d9abbd5eb0c124",
+      "job_conclusion": "success",
+      "sha256": "68baba3151ba921d7b77629192f2ae0b6b656dde3c61b53a219bbf02662e86ed"
+    },
+    "android-ready-hour": {
+      "id": 47956088193,
+      "artifact_id": 16126763967,
+      "source": "870411864b45191a374a1f735e2a7f3522e24211",
+      "job_conclusion": "failure",
+      "sha256": "81d720b3a0643fd902c7e4f672fbe35ae8f508f0042d8c0fc5f1adfdb0920356"
+    },
+    "android-verified-hour": {
+      "id": 47958500632,
+      "artifact_id": 16128596828,
+      "source": "f57ee4d748fdd2ee985f9f4de2d9abbd5eb0c124",
+      "job_conclusion": "success",
+      "sha256": "56ca261fbf653213ebfe0cde1d05cbf7b22c1e0b265d97a1feb149ef2e9c0cdd"
     }
   }
 }

@@ -4,6 +4,21 @@ HOLD · performance repeatability and physical Android acceptance. Replay report
 
 CONTENT_PLAN · Capture the same disposable synthetic Replay Studio take before the change and after using REPORT BUG during playback. Preserve clean cinematic frames, the paused action and incident review. Compare measured collector hot paths on the old and candidate source; keep performance failures. Use the verified private #130 Dev Log destination.
 
+## Coordinator decision
+
+The ordinary Linux game exceeded the frame-time limit with the production recorder. The installable handset LAB is ready for physical Android acceptance. Issue #130 and draft #131 remain open.
+
+| Production recorder · fixed scenario | Median FPS loss | p95 frame-time increase | Evidence |
+| --- | ---: | ---: | --- |
+| Linux, ordinary SceneTree, first crossover | +4.12% | +30.69% | FAIL. Second pair also exceeded the differential heap budget. |
+| Linux, ordinary SceneTree, independent repeat | +1.10% | +16.25% | FAIL. Balanced qualification exceeded a limit. |
+| Linux, script-runner crossover | −0.44% | +0.30% | Both orders met the limits. |
+| Android API 35, corrected cold crossover | −0.66% | +0.14% | Both orders met the limits. |
+| Android API 35, corrected post-hour crossover | +1.08% | +0.52% | Both orders met the limits. |
+| Physical Android | — | — | NOT RUN. Normal side-by-side APK and phone checklist below. |
+
+Each table value is the arithmetic mean of the OFF/ON and ON/OFF percentage changes. Positive values mean lower FPS or longer frames with recording enabled. Each comparison used the same quality, viewport, camera sequence and seed in its four legs.
+
 ## Measurement plan
 
 Retain the original 60-minute stress scenario, matched seed 130, stock camera changes, quality, 1 Hz metrics, session budgets and Android lifecycle. Primary measurements are end-to-end median FPS loss (≤2%) and p95 frame-time increase (≤5%). On Linux software GL use 540 × 960 fixed MEDIUM, uncapped, 30 cycles/600 s per run. Android uses the existing API 35 emulator with the same AVD, AUTO, 12 cycles/120 s per leg. Use two order-balanced pairs per platform, OFF/ON then ON/OFF. Publish each raw leg and the arithmetic mean of the two signed percentage changes as the order-balanced estimate. Keep the prior single-pair gates visible. Bound optimization to two candidates within the recorder, journal, logger and Nitro adapter; do not change graphics fidelity or the scenario to obtain a pass. Evaluate privacy and retention separately.
@@ -111,3 +126,23 @@ After the generation fix, a short two-cycle native run completed in 133.14 secon
 An isolated archive of `8704118` loaded the corrected scenario as an autoload in the ordinary game. This targets the asynchronous production path that the earlier script-runner crossover handles synchronously. Four 600-second legs used three fixed CPUs, Mesa llvmpipe, 540 × 960 and fixed MEDIUM. Every race-exit observation resolved to the same profile, scale, MSAA and 4,096-pixel atlas. This environment's disk shader cache was unavailable throughout all four legs. An initial attempt could not open the X11 socket and yielded no frames. The timed legs all rendered via X11.
 
 The OFF/ON pair gave −1.85% median-FPS loss and +0.47% p95. ON/OFF gave +10.08% and +60.91%. The balanced changes were **+4.12% median-FPS loss and +30.69% p95**. The growth guards passed in the first pair. Pair 2 had zero excess nodes/resources but exceeded the 1,048,576-byte differential heap budget (+1,677,618 bytes). The second ON leg wrote the complete expected result and a clean terminal session journal, then the engine hung during shutdown. Its result file matched its logged measurements exactly. All counts, journal rows, retention and size checks were verified before stopping only that completed synthetic process. The final OFF leg then ran to normal exit. This failing crossover is retained irrespective of later profiling or Android results.
+
+### Corrected cold-AVD comparison
+
+All four legs finished the same 12 fully generated race/Builder/garage cycles and 48 camera changes per leg. Actual times were 653.22–668.17 seconds, with 1,750–1,761 frames per leg. The two pairs gave −1.31% / +0.02% and −0.01% / +0.27% median-FPS loss / p95 change. The balanced changes were **−0.66% and +0.14%**, within both targets in each order. All 48 actual race profiles, scale, MSAA, atlas and viewport observations matched. Each retained game log counted all 12 cycles with zero detected script errors. Growth checks passed for both host orders. The archive matched SHA-256 `68baba3151ba921d7b77629192f2ae0b6b656dde3c61b53a219bbf02662e86ed`. [Synthetic Android measurements](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958444699)
+
+The corrected hour with the older five-minute leg deadline completed 3,655.34 s and retained 3,655.83 s in 3,285,793 bytes. It exercised 30 complete seeded venue sequences, 120 camera changes and background/foreground. Each of its four subsequent processes completed five of twelve cycles before its deadline, with rendering active and zero detected script errors. There was no completed timing pair. [Results and timeout evidence](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47956088193)
+
+### Linux component measurements during an ordinary game
+
+A separate instrumented native desktop pair investigated the red Linux run. During 606.34 s of recording, 698 main-thread samples took 86,333 µs combined (124 µs/sample, 0.014% of wall time in the sampling function). No panel was open. No rows were dropped. The 30 teardown observations found at most seven queued and four in-flight rows. The recent-event cache reached its 256-entry bound. Clearing it only after writing the final result released 454,148 bytes; flushing at the same endpoint released another 15,016 bytes. The instrumented pair's differential heap growth was +275,918 bytes. CPU observations of the game process measured 0.10 s on Godot worker threads in the ON run. Median FPS was 14.77 ON and 14.72 OFF. The p95s were 201.12 and 211.00 ms respectively. This probe did not reproduce the slow leg. It measures particular components and cannot identify the historical outlier's cause. The full four-leg failing comparison stays in the gate.
+
+### Independent Linux ordinary-game crossover
+
+The public `--game-entry` command ran four independently imported and isolated MEDIUM legs through the normal game SceneTree, with identical CPU affinity and the Mesa disk shader cache disabled for all four. Each leg completed 30 seeded scenes of each type and 120 camera changes, with the same graphics configuration at every race exit. OFF/ON measured +2.30% / +34.53%. ON/OFF measured −0.11% / −2.03%. The signed means were **+1.10% / +16.25%**. Both runs exited normally in each order. Differential heap growth was +1,594,776 bytes in the first pair and +282,730 bytes in the second. Both pairs had zero excess nodes and resources. Across both independent four-leg series one order failed in each series. Which order failed changed.
+
+During cycles 6–29 of the repeat’s second pair the Godot workers accumulated 0.106 s CPU time ON and 0 s OFF over about 460 s. The main threads accumulated 273.89 s and 274.89 s, respectively. The llvmpipe threads accumulated 497.52 s and 505.09 s. Only the synthetic game process was observed. That pair passed the frame-time threshold.
+
+### Android comparison after the corrected hour
+
+The corrected Android run lasted 3,639.35 seconds and retained 3,639.65 seconds in 3,381,144 bytes. It completed 30 race/Builder/garage sequences, 120 camera switches, HOME and foreground. OFF/ON measured +0.59% / +4.60%. ON/OFF measured +1.58% / −3.57%. The balanced result was **+1.08% / +0.52%**. Both orders met the limits. All four legs finished 12 seeded sequences and 48 camera switches each in 457.98–466.83 seconds. Every observed render configuration matched, each retained log was clear of script errors and differential heap growth stayed at or below 219,160 bytes with zero excess nodes or resources. Artifact SHA-256 checksum `56ca261fbf653213ebfe0cde1d05cbf7b22c1e0b265d97a1feb149ef2e9c0cdd`. [Corrected post-hour API 35 run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958500632)
