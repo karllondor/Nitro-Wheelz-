@@ -6,18 +6,25 @@ const WATER = preload("res://assets/shaders/terrain_water.gdshader")
 const DETAIL = preload("res://assets/surfaces/cloud_noise.png")
 const STEEL := Color("#565b65")
 
+const WEST_BANK := 54.0
+const EAST_BANK := 95.0
+const FREIGHT_YARD := Rect2(-76, -39, 80, 22)
+
+static func can_plant(pos: Vector2, radius: float) -> bool:
+    return (pos.x < WEST_BANK - radius or pos.x > EAST_BANK + radius) and not FREIGHT_YARD.grow(radius).has_point(pos)
+
 static func build(track: Node3D) -> void:
     var ground := track.get_node("Ground outside track") as MeshInstance3D
     var east := ground.duplicate() as MeshInstance3D
     track.add_child(east)
     var bounds: Rect2 = track.ground_rect()
-    _land(ground, bounds.position.x, 54.0, bounds)
-    _land(east, 95.0, bounds.end.x, bounds)
+    _land(ground, bounds.position.x, WEST_BANK, bounds)
+    _land(east, EAST_BANK, bounds.end.x, bounds)
     var water := MeshInstance3D.new()
     var plane := PlaneMesh.new()
-    plane.size = Vector2(41, bounds.size.y)
+    plane.size = Vector2(EAST_BANK - WEST_BANK, bounds.size.y)
     water.mesh = plane
-    water.position = Vector3(74.5, -1.0, bounds.get_center().y)
+    water.position = Vector3((WEST_BANK + EAST_BANK) * 0.5, -1.0, bounds.get_center().y)
     var mat := ShaderMaterial.new()
     mat.shader = WATER
     mat.set_shader_parameter("detail", DETAIL)
@@ -26,6 +33,9 @@ static func build(track: Node3D) -> void:
     track.add_child(water)
 
     var yard := Batch.new()
+    var apron := Batch.new()
+    apron.rect(FREIGHT_YARD.grow(5.0), 0.02, Color("#777b81"))
+    apron.commit(track, "Freight yard paving", preload("res://assets/surfaces/asphalt.webp"))
     var colors := [Color("#a44237"), Color("#39606a"), Color("#b19351")]
     for row in 2:
         for col in 5:
@@ -45,11 +55,12 @@ static func build(track: Node3D) -> void:
         yard.box(Vector3(at.x, 11, at.y), Vector3(3.1, 0.66, 0.54), Color("#d5cbb7"))
     var rng := RandomNumberGenerator.new()
     rng.seed = 89
-    for bank in [54.0, 95.0]:
-        for i in 105:
-            var z := -206 + i * 4.0
+    for bank in [WEST_BANK, EAST_BANK]:
+        for i in 145:
+            var z := -206 + i * 2.9 + rng.randf_range(-0.9, 0.9)
             yard.round_shape(Vector3(bank + rng.randf_range(-1.4, 1.4), -0.4, z),
-                Vector3(2.1, 0.9, rng.randf_range(2.2, 3.8)), Color("#6e6e62"))
+                Vector3(rng.randf_range(1.0, 2.7), rng.randf_range(0.55, 1.5), rng.randf_range(1.7, 3.8)),
+                Color("#61625a").lightened(rng.randf_range(0, 0.13)), 0.63)
     var props := yard.commit(track, "Harbor quay and freight yard")
     props.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 

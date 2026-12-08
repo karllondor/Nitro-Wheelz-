@@ -77,6 +77,17 @@ func _run() -> void:
                     for frame in 24:
                         _move(12)
                         await _shot("lap-%02d" % frame)
+    if not bench:
+        race._apply_time_of_day(TIME.Preset.GOLDEN_HOUR)
+        weather.set_phase(12.0)
+        sun = race.race_environment._sun
+        var overview := Camera3D.new()
+        race.add_child(overview)
+        overview.make_current()
+        overview.look_at_from_position(Vector3(167, 102, 180), Vector3(-14, 0, -28))
+        for i in 4:
+            await RenderingServer.frame_post_draw
+        await _shot("harbor-overview")
     manifest["poses"] = poses
     var f := FileAccess.open(out.path_join("run.json"), FileAccess.WRITE)
     if f == null:
