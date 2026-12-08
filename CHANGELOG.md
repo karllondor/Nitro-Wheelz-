@@ -2,7 +2,7 @@
 
 - Cycle all seven garage cars during playback or pause. The selected model, wheels, finish, lights and synthesized engine follow the recorded run.
 - AUTO starts Trackside and uses nine cinematic cameras, including distinct Front and Rear Drone flights. Tap the upper left to change camera and the upper right to swap car. The replay toolbar also has a swap icon.
-- Replay and solo racing now share tyre smoke and individual wheel contact with the rendered road. New recordings retain exact emission changes. Existing NWR v1/v2 recordings still open.
+- Replay and solo racing now share tyre smoke and individual wheel contact with the rendered road. New recordings retain exact emission changes. Legacy NWR recordings and the Winter LAB v3/v4 streams remain readable.
 - Photo Pro includes Frame Lock, exposure, Time of Day, native Mobile and Forward+ depth of field, and six editable camera presets. Export a clean PNG from the photo controls. REPORT BUG opens the existing Black Box review when the service is installed and active.
 - [Measurements, device coverage and media](docs/dev/handoffs/replay-studio-2-1.md).
 

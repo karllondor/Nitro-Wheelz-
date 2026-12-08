@@ -4,11 +4,11 @@ Branch `agent/replay-studio-2-1`, based on QA 0.1.69 at `634836da509bf833c24d3d9
 
 **CONTENT_PLAN** Capture a native portrait frame from the original race and its saved line at the same time and camera. Preserve evidence of the old smoke and tyre intersection, then show the corrected contact, alternate cars and a clean FPV shot on that line. Use a disposable player profile. Record exact media provenance and device limitations.
 
-**WORKFLOW_REF** `main@3582a3e3307eaa48db19a7dd3d1ab9b8fb166835`, Media Workflow 2.1. Media staged locally while publication permission is pending.
+**WORKFLOW_REF** `main@3582a3e3307eaa48db19a7dd3d1ab9b8fb166835`, Media Workflow 2.1. The initial v001 captures were staged locally before Drive delivery.
 
-## Delivery and compatibility
+## Initial 2.1 checkpoint and compatibility
 
-The implementation and focused regressions are at `fc94214a277a7b2c8bf2cf236f6fcf0da6458793`. It follows `9d7b2447fdf847bf93293e473c5bc05b99d1712f`. Work used the current QA branch in a dedicated worktree. Model identity available to the session was Codex, GPT-6 family. The precise serving variant was unavailable. Coordination was checked against #114, its integrated #118 implementation, the audio work and the #130/#131 Black Box draft. This handoff is local and has no remote PR or issue-claim receipt.
+The implementation and focused regressions are at `fc94214a277a7b2c8bf2cf236f6fcf0da6458793`. It follows `9d7b2447fdf847bf93293e473c5bc05b99d1712f`. Work used the current QA branch in a dedicated worktree. Model identity available to the session was Codex, GPT-6 family. The precise serving variant was unavailable. Coordination was checked against #114, its integrated #118 implementation, the audio work and the #130/#131 Black Box draft. This checkpoint was first recorded locally and later incorporated into draft #140.
 
 - Swapping replaces the display car, fitted wheels, garage material and livery selections, event-driven lamps and engine profile. A new synthesizer uses the take's RPM, throttle and other driving inputs. The paused player labels the selected engine as synthesized. Wrapping back restores the recorded cosmetics.
 - The chassis uses the original pose stream and the director keeps its active shot. Wheel spin converts the recorded signed radius to each upright's radius. The original replay, results, records and skid ribbons remain independent of model choice.
@@ -57,7 +57,7 @@ Verbose shutdown of the isolated native movie process reports the two `night_dri
 3. Use `--resolution 1080x1920 --fixed-fps 30` and `--script res://tests/replay/capture_parity.gd` with a fresh profile and an empty `REPLAY_CAPTURE_DIR` to produce `live.png` and `replay.png`.
 4. For the FPV source, enable `REPLAY_DIRECTOR_CLIP=1` and invoke `res://tests/replay/capture_montage.gd` on the Oval recording via Godot Movie Writer at 30 fps. Set the capture copy's project viewport to the desired 1080 × 1920 and supply `REPLAY_CAPTURE_DIR`. The capture log records the clean frame range.
 
-**STORY** and **MANIFEST** are in the [Dev Log story](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/STORY.md) and [media manifest](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/manifest.json). **CONTENT_STATUS** is `WAITING_FOR_UPLOADER`. **DRIVE** targets the configured `01_STORIES` parent. **BRAKI** comprise the Drive file receipts, code review and phone acceptance. The local session handoff is `/workspace/replay-studio-2-1-dev-log.zip` for the original media and QA traces, plus `/workspace/replay-studio-2-1.bundle` for the branch. The uploader can transfer the complete package via this conversation.
+**STORY** and **MANIFEST** are in the [Dev Log story](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/STORY.md) and [media manifest](../../content-events/2026-12-07/task-replay-studio-2-1/fc94214a277a7b2c8bf2cf236f6fcf0da6458793/v001/manifest.json). The historical v001 **CONTENT_STATUS** was `WAITING_FOR_UPLOADER`. **DRIVE** targets the configured `01_STORIES` parent. **BRAKI** comprise the Drive file receipts, code review and phone acceptance. The local session handoff is `/workspace/replay-studio-2-1-dev-log.zip` for the original media and QA traces, plus `/workspace/replay-studio-2-1.bundle` for the branch. The uploader can transfer the complete package via this conversation.
 
 ## Coordinator follow-up, 7 December
 
@@ -89,7 +89,7 @@ My Camera Presets seeds the six stable owner IDs from REF 03, 06, 08, 09, 12 and
 
 Photo Pro provides a paused playhead, car swap, Time of Day, exposure and Frame Lock. An exposure adjustment changes the replay camera's environment copy. Focal distance and DOF strength use native `CameraAttributesPractical`. `CameraAttributesPhysical` changes Camera3D’s effective FOV, near/far and aspect behavior and couples aperture to the physical exposure model. The native probe compared both projections and confirmed Practical retains framing. Compatibility shows its DOF limitation and retains exposure. The global renderer still follows the repository settings. Migration is tracked in #89.
 
-Replay uses the recorded season and underlying format. Base QA has no Winter LAB renderer. The Winter v3/v4 round-trip and visual provider were exercised separately with #136. Cross-season look switching is pending the integrated Winter renderer. Recorded lighting and season metadata stay with the take.
+Replay uses the recorded season and underlying format. Base QA has no Winter LAB renderer. In an isolated source tree pinned to #136, the real v4 fixture retained its snow state and original bytes after Car Swap, backward seek, forward seek, Frame Lock and Time of Day. The original lab’s v3 and v4 checks also passed. Cross-season look switching is pending the integrated Winter renderer. Recorded lighting and season metadata stay with the take.
 
 ### Measurements
 
@@ -97,11 +97,23 @@ Replay uses the recorded season and underlying format. Base QA has no Winter LAB
 | --- | --- |
 | AUTO in portrait | 1,800 samples on one Oval take. Zero offscreen subjects, blocked views or unscheduled cuts. A blocked first shot was replaced by Aerial Establishing. |
 | Flight and replay | 35 car swaps, bounded memory, signed slides, stop/reverse recovery, deterministic seek and unmodified replay bytes in the desktop checks. |
-| Presets and Frame Lock | 16 headless assertions. Includes delete persistence after reopening, all six defaults, car/time/lens changes with Frame Lock and cancel restoration. |
+| Presets and Frame Lock | 18 native Compatibility assertions and 16 headless assertions. Includes delete persistence after reopening, all six defaults, car/time/lens changes with Frame Lock and cancel restoration. |
 | Native DOF | Desktop llvmpipe changed sampled red-channel intensity by 12.63/255 in Mobile and 14.77/255 in Forward+. Compatibility measured 0 for blur. Exposure changed the image on all three renderers. |
 | Foundation | Nine Python tests and protected-art validation passed. |
 | Device status | Physical Android / Vulkan, hardware desktop GPU, Web, Windows and Xbox remained NOT RUN during the owner correction. |
 
 The existing replay format, tyre and smoke comparison in this handoff precede the camera correction. The extended 2.1 profile passed 113 logged Godot stages and the separate two-peer LAN cases. Its Wheel Ground Contact baseline measured up to 54.30 mm intersection across seven live/replay pairs. After the fix the largest measured contact gap at the paired Oval sample was 1.48 mm.
 
-**DRIVE** [Cinematic Director 3.0 evidence folder](https://drive.google.com/drive/folders/1co4Uml38qk8Nb-R9p2TJMbGI8HNpNJ_N). Current film and Dev Log metadata verification are in progress.
+### Dev Log delivery
+
+**CONTENT_STATUS** `READY_FOR_EDIT`. The verified v003 manifest covers 62 files. The full-quality source includes 1,216 native Movie Writer PNGs and the original WAV. The 1080 × 1920 viewing copy is 40.033 s at 30 fps with 1,201 clean frames and stereo 48 kHz audio. The movie starts on Trackside and reaches Front Drone at 34.73 s. The actual Oval cut uses three safe replacements where the scheduled angles are obstructed.
+
+The final gallery contains nine native camera frames and six native preset frames. The capture worktree predates the final reverse-motion damping revision. The resulting eye positions for the captured Oval drone intervals were checked against the final code and differed by at most 0.001 mm.
+
+- [Continuous AUTO film](https://drive.google.com/file/d/1yPCTg38aFsU5ST0HsLnIQyUdkpgkjMZm/view?usp=drivesdk) · [Nine camera views](https://drive.google.com/file/d/1UoKhOX-OCMiki40RuYKAtkHy-iaDTtCI/view?usp=drivesdk) · [Six owner presets](https://drive.google.com/file/d/1hPiINRIsjXhuBwL0mAWGmlNtrnv5gFIf/view?usp=drivesdk)
+- [Three cars on one line](https://drive.google.com/file/d/1M7474D1FGsxbNYbX0wl99MaQcXUk_sY7/view?usp=drivesdk) · [Smoke comparison](https://drive.google.com/file/d/1AZrYuNdIvZpgzX80c2xauns533VnHeLc/view?usp=drivesdk) · [Wheel contact comparison](https://drive.google.com/file/d/1aWJsj2nEUKG86IalukiDCusZmRAVjGhc/view?usp=drivesdk)
+- **STORY** [Dev Log story](https://github.com/karllondor/Nitro-Wheelz-/blob/agent/dev-log-director-v003/docs/content-events/2026-12-08/task-replay-studio-2-1/d0121006ef4c89b2f165318014f630044ad642fa/v003/STORY.md) · **MANIFEST** [Verified source inventory](https://github.com/karllondor/Nitro-Wheelz-/blob/agent/dev-log-director-v003/docs/content-events/2026-12-08/task-replay-studio-2-1/d0121006ef4c89b2f165318014f630044ad642fa/v003/manifest.json) · [Dev Log draft #152](https://github.com/karllondor/Nitro-Wheelz-/pull/152)
+- **DRIVE** [Private evidence and editing originals](https://drive.google.com/drive/folders/1co4Uml38qk8Nb-R9p2TJMbGI8HNpNJ_N) · [QA logs](https://drive.google.com/file/d/1BoeBPxYF_hBLlUvmeD4Lqy_RxCBiBBfh/view?usp=drivesdk) · [Apply-checked integration diff against Winter #136](https://drive.google.com/file/d/1Y2s9C5TobOMBuN4SeJ_i_7LIhsw0olmX/view?usp=drivesdk)
+
+**BRAKI** Physical Android and owner device acceptance. The cross-season control depends on the coordinated Winter integration. The published implementation is `d0121006ef4c89b2f165318014f630044ad642fa` in [draft #140](https://github.com/karllondor/Nitro-Wheelz-/pull/140).
+

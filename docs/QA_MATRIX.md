@@ -3,12 +3,12 @@
 | Check | Observed result |
 | --- | --- |
 | Preservation and car library | Seven variants on one saved line. After 35 swaps the original file hash, resource counts and tracked render memory were stable. |
-| Wheel contact and smoke | Maximum measured tyre contact error of 1.19 mm on the Oval. The 5.000 s smoke-region RGB difference between live and replay fell from 59.69 to 0.12 intensity units. |
+| Wheel contact and smoke | Maximum 1.48 mm tyre gap across the seven matched live/replay pairs. Baseline intersection reached 54.30 mm. The 5.000 s smoke-region RGB difference between live and replay fell from 59.69 to 0.12 intensity units. |
 | Camera and inputs | 1,800 samples in portrait AUTO. Zero offscreen subjects, blocked samples or unplanned cuts on this take. The native player passed 106 assertions, including corner priority, pause, seek and PNG save. |
 | Photo Pro | Preset create, rename, duplicate, delete and empty-collection persistence. Frame Lock holds through seek, Car Swap, time and lens changes. |
 | Native DOF | Mobile and Forward+ rendered visible blur under Linux software Vulkan. Compatibility rendered exposure and disabled DOF. CameraAttributesPractical preserved projection. |
 | Black Box | With draft #131 installed, REPORT BUG opened its review at the paused playhead. The base project runs without the addon. |
-| Full project suite | 112 Godot script stages and the two-process LAN scenarios passed locally. All nine Python tests and the protected-art gate passed. |
+| Full project suite | 113 Godot stages and the two-process LAN scenarios passed at the extended 2.1 checkpoint. The current director, Photo Pro and car-swap checks passed separately. All nine Python tests and the protected-art gate passed. |
 | Pending acceptance | Physical Android cutouts, GPU performance, sound and system photo picker. Web download and the Windows photo picker were not exercised. |
 
 [Test conditions, capture provenance and logs](dev/handoffs/replay-studio-2-1.md).
