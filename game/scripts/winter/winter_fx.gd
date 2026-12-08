@@ -178,6 +178,7 @@ func _contact_batch(source: int) -> ContactBatch:
     _set_fill(batch.node.material_override)
     batch.node.material_override.set_shader_parameter("powder_masks",MASK)
     batch.node.material_override.set_shader_parameter("source_seed",source)
+    batch.node.material_override.set_shader_parameter("snow_clump_scale",sqrt(preload("snow_lab_options.gd").depth_mm()/95.0))
     batch.node.material_override.set_shader_parameter("seconds",_contact_time)
     _clear_batch(batch)
     contact_batches[source] = batch

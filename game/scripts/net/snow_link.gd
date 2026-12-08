@@ -102,7 +102,8 @@ func _author(row: PackedByteArray) -> void:
 func start_catchup() -> void:
     if not session.is_host or not _live() or race.race_environment.winter == null:
         return
-    var payload := _encode_snapshot(race.race_environment.winter.snow_map.snapshot())
+    var supports_profile: bool = "other" in session and session.other.get("snow_profile", false)
+    var payload := _encode_snapshot(race.race_environment.winter.snow_map.snapshot(supports_profile))
     if payload.is_empty():
         session._lose("SNOW CHECKPOINT EXCEEDS THE ROOM LIMIT")
         return
@@ -259,37 +260,55 @@ static func _encode_snapshot(snap: Dictionary) -> PackedByteArray:
     var chunks: Dictionary = snap.chunks
     if chunks.size() > 8192:
         return out
-    out.resize(4)
-    out.encode_u32(0,chunks.size())
+    if not _pack_tiles(out,chunks):
+        return PackedByteArray()
+    if snap.has("profiles") and not snap.profiles.is_empty():
+        if not _pack_tiles(out,snap.profiles):
+            return PackedByteArray()
+    return out
+
+static func _pack_tiles(out: PackedByteArray, chunks: Dictionary) -> bool:
+    var header := out.size()
+    out.resize(header+4)
+    out.encode_u32(header,chunks.size())
     for key: Vector3i in chunks:
         var data: PackedByteArray = chunks[key]
         var offset := out.size()
         if offset+16+data.size() > MAX_CHECKPOINT:
-            return PackedByteArray()
+            return false
         out.resize(offset+16)
         out.encode_s32(offset,key.x)
         out.encode_s32(offset+4,key.y)
         out.encode_s32(offset+8,key.z)
         out.encode_u32(offset+12,data.size())
         out.append_array(data)
-    return out
+    return true
 
 static func _decode_snapshot(bytes: PackedByteArray) -> Dictionary:
     if bytes.size() < 4 or bytes.size() > MAX_CHECKPOINT:
         return {}
-    var count := int(bytes.decode_u32(0))
-    if count > 8192:
-        return {}
-    var chunks := {}
-    var offset := 4
-    for i in count:
-        if offset+16 > bytes.size():
+    var result := {"v":1}
+    var offset := 0
+    for field in ["chunks","profiles"]:
+        if offset+4 > bytes.size():
             return {}
-        var key := Vector3i(bytes.decode_s32(offset),bytes.decode_s32(offset+4),bytes.decode_s32(offset+8))
-        var n := int(bytes.decode_u32(offset+12))
-        offset += 16
-        if n == 0 or n > 66000 or n > bytes.size()-offset or chunks.has(key):
+        var count := int(bytes.decode_u32(offset))
+        offset += 4
+        if count > 8192:
             return {}
-        chunks[key] = bytes.slice(offset,offset+n)
-        offset += n
-    return {"v":1,"chunks":chunks} if offset == bytes.size() else {}
+        var tiles := {}
+        for i in count:
+            if offset+16 > bytes.size():
+                return {}
+            var key := Vector3i(bytes.decode_s32(offset),bytes.decode_s32(offset+4),bytes.decode_s32(offset+8))
+            var n := int(bytes.decode_u32(offset+12))
+            offset += 16
+            var limit := 66000 if field == "chunks" else Journal.SnowMap.Profile.BYTES+1024
+            if n == 0 or n > limit or n > bytes.size()-offset or tiles.has(key):
+                return {}
+            tiles[key] = bytes.slice(offset,offset+n)
+            offset += n
+        result[field] = tiles
+        if offset == bytes.size():
+            return result
+    return {}

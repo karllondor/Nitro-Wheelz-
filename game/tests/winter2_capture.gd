@@ -41,7 +41,8 @@ func run() -> void:
     DirAccess.make_dir_recursive_absolute(folder)
     seed(134)
     Season.select(Season.Id.WINTER)
-    Dev.set_render_quality(Dev.RENDER_QUALITY_NAMES.find("LOW"))
+    var requested := OS.get_environment("SNOW_QUALITY")
+    Dev.set_render_quality(Dev.RENDER_QUALITY_NAMES.find(requested if requested in ["AUTO","LOW","MEDIUM","HIGH","ULTRA"] else "LOW"))
     ProjectSettings.set_setting("nitro/selected_track",source_path)
     ProjectSettings.set_setting("nitro/park_mode","free")
     ProjectSettings.set_setting("nitro/car_variant","red")
@@ -90,6 +91,10 @@ func run() -> void:
 # This is a fixture reference line, in actual track metres.
 func line_point(distance: float) -> Vector2:
     if is_park:
+        match OS.get_environment("SNOW_PATH"):
+            "straight": return Vector2(23.0,32.0)-Vector2(0.0,minf(distance,44.0))
+            "curve": return CIRCLE_CENTRE+20.0*Vector2(cos(distance/20.0),sin(distance/20.0))
+            "eight": return CIRCLE_CENTRE+Vector2(10.0*sin(distance/RADIUS),5.5*sin(2.0*distance/RADIUS))
         var angle := distance / RADIUS
         return CIRCLE_CENTRE + RADIUS * Vector2(cos(angle),sin(angle))
     var along := fposmod(float(race.track.length_metres)*0.18+distance,float(race.track.length_metres))
@@ -145,6 +150,8 @@ func repeated_line() -> void:
     var length_m := TAU*RADIUS if is_park else 28.0
     var ticks := ceili(length_m/(SPEED*STEP))
     var lap_count := 10 if is_park else 2
+    if OS.get_environment("SNOW_SHORT") == "1":
+        lap_count = 1
     for lap in range(1,lap_count+1):
         var powder_sum := 0.0
         for n in ticks:
@@ -152,6 +159,8 @@ func repeated_line() -> void:
             # Only the imposed body trajectory is the same on each repeat.
             var dist := length_m*float(n)/float(ticks)
             var yaw := deg_to_rad(26.0 if is_park else 18.0)
+            if OS.get_environment("SNOW_PATH") in ["straight","curve"]:
+                yaw = 0.0
             place(dist,yaw)
             Input.action_press("throttle",0.82)
             race._physics_process(STEP)
@@ -171,6 +180,8 @@ func repeated_line() -> void:
                 view_at(length_m-2.0,true)
             await still("pass_%02d" % lap)
             var label := "pass_%02d" % lap
+            if OS.get_environment("SNOW_VIEWS") == "1":
+                await gallery(label)
             evidence(label)
             stage_stats[label]["mean_wheel_powder"] = powder_sum/ticks
             if sample_origin.is_finite():
@@ -279,8 +290,42 @@ func motion() -> void:
         report["physics_cpu_ms"] = summarize(physics_cost)
         report["presentation_cpu_ms"] = summarize(presentation_cost)
         report["warmup_frames"] = 16
+        report["draw_calls"] = Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
+        report["snow_map"] = dynamic_map.stats()
+        var world = race.race_environment.winter
+        report["atlas"] = world.atlas.stats()
+        if "geometry" in world:
+            report["patch_count"] = world.geometry.active.size()
+            report["patches_built"] = world.geometry.built
+            report["mesh_build_us"] = world.geometry.build_us
+            report["mesh_update_us"] = world.geometry.update_us
+            report["cache_misses"] = world.geometry.rebuilt
+        report["final_digest"] = state_digest()
     else:
         report["clip_duration_s"] = 5
+
+func gallery(label: String) -> void:
+    var old := camera.global_transform
+    var dist := 0.50*TAU*RADIUS if is_park else 8.0
+    if OS.get_environment("SNOW_PATH") in ["curve","straight","eight"]:
+        dist = 18.0
+    var p := ground(line_point(dist))
+    var t := (ground(line_point(dist+0.15))-p).normalized()
+    var side := Vector3(-t.z,0,t.x)
+    var world = race.race_environment.winter
+    world.update_snow_view(p,race.race_environment.snow_quality())
+    camera.position=p+Vector3.UP*11.0
+    camera.look_at(p,Vector3.FORWARD)
+    await still(label+"_top")
+    camera.position=p-t*2.4+side*1.6+Vector3.UP*0.48
+    camera.look_at(p+Vector3.UP*0.06,Vector3.UP)
+    await still(label+"_macro")
+    camera.global_transform=race.chase.global_transform
+    camera.fov=race.chase.fov
+    await still(label+"_chase")
+    camera.fov=58
+    camera.global_transform=old
+    world.update_snow_view(race.car_root.position,race.race_environment.snow_quality())
 
 func still(label: String) -> void:
     for n in 4:
@@ -314,7 +359,7 @@ static func summarize(raw: PackedFloat64Array) -> Dictionary:
     for value in ordered:
         total += value
     var n := ordered.size()
-    return {"samples_ms":Array(raw),"median_ms":(ordered[(n-1)/2]+ordered[n/2])*0.5,
+    return {"p99_ms":ordered[ceili(0.99*n)-1],"samples_ms":Array(raw),"median_ms":(ordered[(n-1)/2]+ordered[n/2])*0.5,
         "p95_ms":ordered[ceili(0.95*n)-1],"fps_over_interval":1000*n/maxf(total,0.001)}
 
 func peaks() -> void:
@@ -344,4 +389,8 @@ func evidence(label: String) -> void:
         entry["map"] = dynamic_map.stats()
     if race.winter_fx.has_method("contact_stats"):
         entry["spray"] = race.winter_fx.contact_stats()
+    var world = race.race_environment.winter
+    if "geometry" in world:
+        entry["mesh_patches"] = world.geometry.active.size()
+        entry["geometry_faces"] = world.geometry.faces.size()
     stage_stats[label] = entry

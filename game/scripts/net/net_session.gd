@@ -342,7 +342,10 @@ func report_loaded() -> void:
         _loaded_me = true
         _maybe_open_drive()
     else:
-        _send({"t":P.Msg.LOADED,"round":round_id},1)
+        var ready_message := {"t":P.Msg.LOADED,"round":round_id}
+        if season == Season.Id.WINTER:
+            ready_message["snow_profile"] = 1
+        _send(ready_message,1)
 
 func _maybe_open_drive() -> void:
     if not is_host or not _loaded_me or not _loaded_other:
@@ -646,6 +649,8 @@ func _on_control(m: Dictionary) -> void:
                 _finish_slot(1-local_index,m.points,m.time_ms)
         P.Msg.LOADED:
             if is_host and state in [State.STARTING,State.PARK] and m.round == round_id and not _loaded_other and not other.is_empty():
+                # Old peers omit this optional field and receive the original checkpoint.
+                other["snow_profile"] = m.get("snow_profile") is int and m.get("snow_profile") == 1
                 _loaded_other = true
                 _maybe_open_drive()
         P.Msg.COUNTDOWN:

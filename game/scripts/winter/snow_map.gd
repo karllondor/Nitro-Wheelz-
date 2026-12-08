@@ -2,6 +2,7 @@ extends RefCounted
 ## Persistent, metre-addressed wheel contact field. Virgin cells allocate nothing.
 ## Texture channels are linear UNORM bytes: depth deficit, compaction, bank
 ## height, contact elevation. Both render and physics consume these same bytes.
+const Profile = preload("snow_profile.gd")
 const CHUNK_METRES := 16
 const CELLS := 128
 const CELL := float(CHUNK_METRES) / CELLS
@@ -19,6 +20,8 @@ const FRESH := Vector4(0.0, 0.0, 1.0, 0.0)
 class Tile:
     var data := PackedByteArray()
     var compressed := PackedByteArray()
+    var profile := PackedByteArray()
+    var packed_profile := PackedByteArray()
     var revision := 0
     var touched := 0
 
@@ -88,6 +91,9 @@ func _cool(key: Vector3i) -> void:
     if key == _edit_key:
         _edit_tile = null
     var tile: Tile = _hot[key]
+    if not tile.profile.is_empty():
+        tile.packed_profile = tile.profile.compress(CODEC)
+        tile.profile = PackedByteArray()
     tile.compressed = tile.data.compress(CODEC)
     tile.data = PackedByteArray()
     _hot.erase(key)
@@ -133,6 +139,26 @@ func chunk_bytes(key: Vector3i) -> PackedByteArray:
     if tile == null:
         return PackedByteArray()
     return tile.data if not tile.data.is_empty() else tile.compressed.decompress(TILE_BYTES, CODEC)
+
+func detail_page(key: Vector3i):
+    var tile: Tile = _tiles.get(key)
+    if tile == null:
+        return null
+    _activate(key,tile)
+    if tile.profile.is_empty():
+        if tile.packed_profile.is_empty():
+            tile.profile.resize(Profile.BYTES)
+        else:
+            tile.profile = tile.packed_profile.decompress(Profile.BYTES,CODEC)
+            tile.packed_profile = PackedByteArray()
+    tile.revision = _serial
+    return tile
+
+func profile_bytes(key: Vector3i) -> PackedByteArray:
+    var tile: Tile = _tiles.get(key)
+    if tile == null:
+        return PackedByteArray()
+    return tile.profile if tile.packed_profile.is_empty() else tile.packed_profile.decompress(Profile.BYTES,CODEC)
 
 func _height_matches(code: int, slab: int, ground_y: float) -> bool:
     return code != 0 and absf(slab * LAYER_HEIGHT + (code-1) * LAYER_HEIGHT / 254.0 - ground_y) <= HEIGHT_TOLERANCE
@@ -334,19 +360,32 @@ func apply_stamp(s: PackedInt32Array) -> float:
             var center := start + along * proj
             _deposit(center + bank_dir * shoulder, y, roundi(displaced*bank_bias))
             _deposit(center - bank_dir * shoulder, y, roundi(displaced*(1.0-bank_bias)))
+    var removed := clampf(moved / maxf(coverage*112.0,0.0001),0.0,1.0)
+    if removed > 0.001:
+        Profile.stamp(self,start,start+path,from.y,to.y,width,bank_dir,bank_bias,removed)
     _trim()
-    return clampf(moved / maxf(coverage*112.0, 0.0001), 0.0, 1.0)
+    return removed
 
 ## Sorted keys make a snapshot byte-comparable across cache residency and
 ## reconstruction. Imported bytes are size-limited and validated before swap.
-func snapshot() -> Dictionary:
+func snapshot(with_profile := false) -> Dictionary:
     var chunks := {}
     var keys := _tiles.keys()
     keys.sort()
     for key: Vector3i in keys:
         var tile: Tile = _tiles[key]
         chunks[key] = tile.data.compress(CODEC) if not tile.data.is_empty() else tile.compressed
-    return {"v":1, "chunks":chunks}
+    var result := {"v":1, "chunks":chunks}
+    if with_profile:
+        var profiles := {}
+        for key: Vector3i in keys:
+            var tile: Tile = _tiles[key]
+            if not tile.profile.is_empty():
+                profiles[key] = tile.profile.compress(CODEC)
+            elif not tile.packed_profile.is_empty():
+                profiles[key] = tile.packed_profile
+        result.profiles = profiles
+    return result
 
 func restore(payload: Dictionary) -> bool:
     if payload.get("v") != 1 or not payload.get("chunks") is Dictionary:
@@ -366,18 +405,34 @@ func restore(payload: Dictionary) -> bool:
             return false
         if bytes.decompress(TILE_BYTES, CODEC).size() != TILE_BYTES:
             return false
+    var profiles: Variant = payload.get("profiles",{})
+    if not profiles is Dictionary or profiles.size() > chunks.size():
+        return false
+    var profile_size := 0
+    for k: Variant in profiles:
+        if not chunks.has(k) or not profiles[k] is PackedByteArray:
+            return false
+        var encoded: PackedByteArray = profiles[k]
+        profile_size += encoded.size()
+        if encoded.is_empty() or encoded.size() > Profile.BYTES+1024 or profile_size > MAX_IMPORT_BYTES:
+            return false
+        if encoded.decompress(Profile.BYTES,CODEC).size() != Profile.BYTES:
+            return false
     reset()
     for key: Vector3i in chunks:
         var tile := Tile.new()
         tile.compressed = chunks[key].duplicate()
+        tile.packed_profile = profiles.get(key,PackedByteArray()).duplicate()
         tile.revision = _serial
         _register(key, tile)
     return true
 
 func stats() -> Dictionary:
     var cold_bytes := 0
+    var profile_bytes_used := 0
     for tile: Tile in _tiles.values():
         cold_bytes += tile.compressed.size()
-    return {"chunks":_tiles.size(), "active_chunks":_hot.size(), "compressed_chunks":_tiles.size()-_hot.size(),
+        profile_bytes_used += tile.profile.size() + tile.packed_profile.size()
+    return {"profile_bytes":profile_bytes_used, "chunks":_tiles.size(), "active_chunks":_hot.size(), "compressed_chunks":_tiles.size()-_hot.size(),
         "resident_bytes":_hot.size()*TILE_BYTES, "compressed_bytes":cold_bytes, "applied_stamps":_applied,
         "initial_depth_mm":INITIAL_DEPTH_MM, "cell_mm":1000*CELL}

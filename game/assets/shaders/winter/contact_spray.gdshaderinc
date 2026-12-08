@@ -1,3 +1,4 @@
+uniform float snow_clump_scale = 1.0;
 uniform float seconds = 0.0;
 uniform int source_seed = 0;
 uniform sampler2D powder_masks : filter_linear_mipmap, repeat_disable;
@@ -38,7 +39,7 @@ void vertex() {
         if (kind == 1) {
             centre += (right * throw_side - forward * back * 0.36) * t * (0.88+0.36*seed_b);
             centre.y += 0.04 + 4.0*t*(1.0-t)*(0.22+dose*(0.45+0.43*seed_a));
-            size = vec2(0.46+0.85*wake, 0.41+0.88*wake)*(0.65+0.55*dose);
+            size = vec2(0.46+0.85*wake, 0.41+0.88*wake)*(0.65+0.55*dose)*snow_clump_scale*0.73;
             opacity = dose * 0.98 * (1.0-smoothstep(0.64,1.0,t));
         } else if (kind == 2) {
             centre += (right * throw_side * 0.49 - forward * back * 0.83) * wake;
@@ -49,7 +50,7 @@ void vertex() {
             centre += (right * throw_side * 0.95 - forward * back * 0.64) * wake;
             centre.y += 0.14 + (0.55+0.55*seed_b+dose*0.60)*wake;
             size = vec2(0.54+2.31*wake, 0.49+1.92*wake)*(0.67+0.60*dose);
-            opacity = dose * (0.94+0.11*seed_b) * (1.0-smoothstep(0.24,1.0,t));
+            opacity = dose * (0.76+0.10*seed_b) * (1.0-smoothstep(0.24,1.0,t));
         }
         vec2 vertex = VERTEX.xy;
         float angle = (kind == 2 ? 0.10 : 0.50) * (2.0*seed_b-1.0) * (0.6+t);

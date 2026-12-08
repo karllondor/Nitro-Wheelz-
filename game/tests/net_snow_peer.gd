@@ -13,7 +13,7 @@ func _map() -> SNOW:
 func _fingerprint() -> String:
     var ctx := HashingContext.new()
     ctx.start(HashingContext.HASH_SHA256)
-    ctx.update(var_to_bytes(_map().snapshot()))
+    ctx.update(var_to_bytes(_map().snapshot(true)))
     return ctx.finish().hex_encode()
 
 func _write_number(path: String, number: int) -> void:
@@ -63,6 +63,19 @@ func _compare(label: String) -> bool:
     print("SNOW_PEERS ",JSON.stringify({"stage":label,"host":host,"driver":driver,"sequence":wanted,"digest":hex_digest,
         "chunks":_map().stats().chunks,"bytes_sent":_link().bytes_sent,"received_rows":_link().received,
         "rejoins":_link().checkpoints_received,"common_lane_mm":_mass_in_common_lane()}))
+    var folder := OS.get_environment("SNOW_LAN_CAPTURE")
+    if host and label in ["second","catchup"] and not folder.is_empty() and DisplayServer.get_name() != "headless":
+        DirAccess.make_dir_recursive_absolute(folder)
+        var camera := Camera3D.new()
+        race.add_child(camera)
+        camera.position = Vector3(25.0,7.5,37.5)
+        camera.look_at(Vector3(18,0,30),Vector3.UP)
+        camera.make_current()
+        for i in 3:
+            await RenderingServer.frame_post_draw
+        root.get_texture().get_image().save_png(folder.path_join(label+".png"))
+        camera.free()
+        race.chase.make_current()
     return await _sync(label+"-verified")
 
 func _drive_lane(label: String, start: Vector2) -> bool:

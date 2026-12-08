@@ -6,7 +6,9 @@ const Surface = preload("surface.gd")
 
 static func selected() -> int:
     var cfg := ConfigFile.new()
-    if cfg.load(PATH) == OK and cfg.get_value("conditions","season","SUMMER") == "WINTER":
+    if cfg.load(PATH) != OK and OS.has_feature("winter3_lab"):
+        return Id.WINTER
+    if cfg.get_value("conditions","season","SUMMER") == "WINTER":
         return Id.WINTER
     return Id.SUMMER
 

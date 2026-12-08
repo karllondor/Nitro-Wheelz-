@@ -55,7 +55,7 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
         _borrowed_environment = true
         _saved_atmosphere = environment.atmosphere_state()
         if data.dynamic_snow:
-            _saved_snow = environment.winter.snow_map.snapshot()
+            _saved_snow = environment.winter.snow_map.snapshot(true)
             environment.winter.snow_map.reset()
     var variant: String = take.meta.car
     match take.meta.car_kind:
