@@ -5,8 +5,8 @@ var studio
 var lock := Button.new()
 var time := OptionButton.new()
 var exposure := HSlider.new()
-var focus := HSlider.new()
-var depth := HSlider.new()
+var focus: HSlider
+var depth: HSlider
 var timeline := HSlider.new()
 var values := {}
 var collection := AcceptDialog.new()
@@ -37,6 +37,8 @@ func build(host) -> void:
         studio.stage.photo_lens.exposure_ev = value
         studio.refresh_photo())
     if Lens.native_depth() and not studio.get_viewport().transparent_bg:
+        focus = HSlider.new()
+        depth = HSlider.new()
         _slider("Focus", focus,0.5,60.0,0.1,func(value):
             studio.stage.photo_lens.focus_m = value
             studio.refresh_photo())

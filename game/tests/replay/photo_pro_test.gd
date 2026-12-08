@@ -82,6 +82,8 @@ func _run() -> void:
     await process_frame
     print("PHOTO_PRO ", RenderingServer.get_current_rendering_method(), " assertions=",trace.size(), " failed=",failures,
         " ",trace)
+    if failures == 0:
+        print("PASS: Photo Pro collection, Frame Lock, exposure and renderer capability")
     quit(int(failures > 0))
 
 func _collection() -> void:
