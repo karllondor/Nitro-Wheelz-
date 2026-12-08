@@ -69,7 +69,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
-          emulator-options: -no-window -gpu lavapipe -skin 450x800 -no-snapshot -noaudio -no-boot-anim
+          emulator-options: -no-window -gpu swiftshader -feature Vulkan -skin 450x800 -no-snapshot -noaudio -no-boot-anim
           script: python3 tools/android_renderer_lab.py --serial "$(adb get-serialno)" --out "$RUNNER_TEMP/probes"
       - uses: actions/upload-artifact@v4
         if: always()

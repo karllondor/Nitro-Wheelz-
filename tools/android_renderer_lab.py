@@ -16,13 +16,18 @@ def run(out, serial, method):
     subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", REPORT], check=True)
     subprocess.run(adb + ["shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
                           "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE], check=True)
-    deadline = time.monotonic() + 480
+    start = time.monotonic()
+    deadline = start + 720
+    pid = subprocess.check_output(adb + ["shell", "pidof", PACKAGE], text=True).strip().split()[0]
     try:
         while time.monotonic() < deadline:
             result = subprocess.run(adb + ["exec-out", "run-as", PACKAGE, "cat", REPORT], capture_output=True)
             try:
                 record = json.loads(result.stdout)
             except (ValueError, UnicodeError):
+                if time.monotonic() - start > 15 and subprocess.run(
+                        adb + ["shell", "pidof", PACKAGE], capture_output=True).returncode:
+                    raise RuntimeError(f"{method} stopped before writing the measurement")
                 time.sleep(3)
                 continue
             (out / f"android-{method}.json").write_text(json.dumps(record, indent=2))
@@ -30,11 +35,14 @@ def run(out, serial, method):
                     len(case["ms"]) != 60 for case in record["cases"].values()):
                 raise RuntimeError("Unexpected renderer or incomplete benchmark")
             print(method, record["quality"]["adapter"], record["quality"]["window_px"])
+            for name, case in record["cases"].items():
+                ms = sorted(case["ms"])
+                print(f"{name}: {1000 * len(ms) / sum(ms):.2f} fps, p95 {ms[56]:.2f} ms")
             return record
         raise TimeoutError(f"No complete {method} run")
     finally:
         with (out / f"android-{method}.log").open("w") as stream:
-            subprocess.run(adb + ["logcat", "-d", "-s", "godot", "AndroidRuntime"], stdout=stream)
+            subprocess.run(adb + ["logcat", "-d", "--pid", pid], stdout=stream)
 
 
 if __name__ == "__main__":
