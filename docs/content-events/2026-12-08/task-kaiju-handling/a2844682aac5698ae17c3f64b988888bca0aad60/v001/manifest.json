@@ -1,0 +1,181 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "agent/kaiju-handling-audit",
+  "record_kind": "producer_handoff",
+  "story_id": "kaiju-handling",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-08",
+  "recorded_at": "2026-12-08T12:26:26+00:00",
+  "timezone": "UTC",
+  "task_id": "kaiju-handling",
+  "topic": "KAIJU · Utrzymać ciasny donut",
+  "pillar": "Drift",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/109",
+    "pull_request_url": null,
+    "observed_pr_head_sha": null,
+    "observed_at": "2026-12-08T12:26:26+00:00"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": null,
+    "notes": "Fizyczny Android oczekuje.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1K4FRTw3akpp09WNVAJzMYEEbS1LKHZV3",
+    "upload_route": "direct",
+    "uploader_handoff_location": null
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "occurred_at": "2026-12-08",
+      "observation": "W ARCADE_PLUS KAIJU utrzymywał zbyt duże przyspieszenie wzdłużne podczas wyraźnego odciążenia tylnej przyczepności.",
+      "asset_ids": [
+        "kaiju-telemetry-compare-v001"
+      ]
+    },
+    {
+      "event_id": "traction-limit-attempt",
+      "stage": "attempt",
+      "occurred_at": "2026-12-08",
+      "observation": "Sam limit siły napędu pozostawiał nadrotację i zwalnianie w REAL_POWER_TEST.",
+      "decision": "Zachować kontrolowaną przyczepność po pierwszym impulsie DRIFT i dodać tłumienie rosnące z kątem.",
+      "asset_ids": []
+    },
+    {
+      "event_id": "lab-after",
+      "stage": "after",
+      "occurred_at": "2026-12-08",
+      "observation": "Trzy pełne kontrolowane okrążenia w każdą stronę w trzech trybach.",
+      "asset_ids": [
+        "kaiju-telemetry-compare-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "kaiju-telemetry-compare-v001",
+      "shot_id": "kaiju-telemetry-compare",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "kaiju__before-after__telemetry__v001.png",
+      "capture_origin": "new_capture",
+      "capture_method": "Godot 4.7.2 simulation telemetry plotted in Matplotlib",
+      "captured_at": "2026-12-08",
+      "provenance": {
+        "source_repository_path": null,
+        "source_url": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "panel_provenance": [
+          {
+            "panel": "BEFORE",
+            "depicted_code_sha": "634836da509bf833c24d3d9f1f8c7696a07d659c"
+          },
+          {
+            "panel": "AFTER",
+            "depicted_code_sha": "a2844682aac5698ae17c3f64b988888bca0aad60"
+          }
+        ],
+        "build_version": "0.1.69 and KAIJU LAB",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 386299,
+        "sha256": "113c65ef1d4e36ff1423d52e811967d698f32575f21210a78e242c78ed9bf196",
+        "width": 1624,
+        "height": 1856,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "matplotlib original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64",
+        "renderer": null,
+        "track_seed": null,
+        "car": "KAIJU",
+        "camera": null,
+        "time_of_day": null,
+        "quality": null,
+        "comparison_group": "A/B on dry flat asphalt, 240 Hz",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1RriDamersZ0LslHj--DoSSkS--rCgfWv",
+        "parent_folder_id": "1K4FRTw3akpp09WNVAJzMYEEbS1LKHZV3",
+        "web_view_link": "https://drive.google.com/file/d/1RriDamersZ0LslHj--DoSSkS--rCgfWv/view?usp=drivesdk",
+        "uploaded_at": "2026-12-08T12:26:26+00:00",
+        "upload_status": "VERIFIED",
+        "original_filename": "kaiju__before-after__telemetry__v001.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive file metadata and SHA-256 checksum",
+        "checked_at": "2026-12-08T12:26:26+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Matched A/B trajectories and telemetry on a dry flat model.",
+      "what_it_does_not_prove": "Physical handset controls, player feel or release acceptance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Dev Log workflow 2.1, aggregate game telemetry only",
+      "unknowns": [
+        "Phone footage pending."
+      ],
+      "origin": "agent",
+      "source_kind": "other"
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Fizyczny Android i ocena właściciela."
+  ],
+  "next_capture": "Ta sama próba trzech pełnych donutów w obu APK na telefonie właściciela.",
+  "series": "Dev Log",
+  "producer": "agent",
+  "content_plan": "Matched dry flat Godot driving traces for QA and the experimental KAIJU tune."
+}

@@ -1,0 +1,314 @@
+{
+  "ARCADE-0-100": 1.17083333333333,
+  "ARCADE-donuts-left": {
+    "heading_turns": 3.59727813777952,
+    "laps": 3.58719563484192,
+    "max_slip_deg": 15.6840364870785,
+    "max_speed_kmh": 20.3575286865234,
+    "min_slip_deg": 15.6511736484468,
+    "min_speed_kmh": 20.3300268173218,
+    "radial_error_m": 0.00812196731567383,
+    "radius_m": 4.50077676773071
+  },
+  "ARCADE-donuts-right": {
+    "heading_turns": 3.59727813777952,
+    "laps": 3.58719563484192,
+    "max_slip_deg": 15.6840364870785,
+    "max_speed_kmh": 20.3575286865234,
+    "min_slip_deg": 15.6511736484468,
+    "min_speed_kmh": 20.3300268173218,
+    "radial_error_m": 0.00812196731567383,
+    "radius_m": 4.50077676773071
+  },
+  "ARCADE-eight-left": {
+    "crossover_gap_m": 0.0853268653154373,
+    "first_crossing": [
+      -18.1740398406982,
+      0.77260035276413
+    ],
+    "first_lobe_turns": 0.780326376365796,
+    "first_slip_deg": 25.9859542791604,
+    "second_crossing": [
+      -18.2127132415771,
+      0.696540892124176
+    ],
+    "second_lobe_turns": 0.780325426437263,
+    "second_slip_deg": 26.2739279961017
+  },
+  "ARCADE-eight-right": {
+    "crossover_gap_m": 0.0853268653154373,
+    "first_crossing": [
+      18.1740398406982,
+      0.77260035276413
+    ],
+    "first_lobe_turns": 0.780326376365796,
+    "first_slip_deg": 25.9859542791604,
+    "second_crossing": [
+      18.2127132415771,
+      0.696540892124176
+    ],
+    "second_lobe_turns": 0.780325426437263,
+    "second_slip_deg": 26.2739279961017
+  },
+  "ARCADE-entry-left": {
+    "entry_s": 1.1,
+    "held_s": 15.1208333333328,
+    "peak_kmh": 72.3775382995606,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 35.2797865730771,
+    "step_peak_deg": 38.5871914695886
+  },
+  "ARCADE-entry-right": {
+    "entry_s": 1.1,
+    "held_s": 15.1208333333328,
+    "peak_kmh": 72.3775382995606,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 35.2797865730771,
+    "step_peak_deg": 38.5871914695886
+  },
+  "ARCADE-fast-steering": {
+    "final_kmh": 136.047477722168,
+    "peak_slip_deg": 7.40222418718753,
+    "peak_yaw_rad_s": 0.355000373496644
+  },
+  "ARCADE-reapply-left": {
+    "final_deg": 27.6517580489697,
+    "half_second_after_deg": 29.3815181075317,
+    "minimum_deg": 27.6517580489697,
+    "pre_gas_deg": 27.7962189055443
+  },
+  "ARCADE-reapply-right": {
+    "final_deg": 27.6517580489697,
+    "half_second_after_deg": 29.3815181075317,
+    "minimum_deg": 27.6517580489697,
+    "pre_gas_deg": 27.7962189055443
+  },
+  "ARCADE-standing-entry": {
+    "breakaway_s": 0.1,
+    "entry_s": 1.90416666666667
+  },
+  "ARCADE-throttle-left": {
+    "entry_s": 2.34583333333333,
+    "held_s": 13.9166666666662,
+    "peak_kmh": 84.3661560058594,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 13.7155536161379,
+    "step_peak_deg": 40.2253536788107
+  },
+  "ARCADE-throttle-right": {
+    "entry_s": 2.34583333333333,
+    "held_s": 13.9166666666662,
+    "peak_kmh": 84.3661560058594,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 13.7155536161379,
+    "step_peak_deg": 40.2253536788107
+  },
+  "ARCADE_PLUS-0-100": 1.17083333333333,
+  "ARCADE_PLUS-donuts-left": {
+    "heading_turns": 3.59727813777952,
+    "laps": 3.58719563484192,
+    "max_slip_deg": 15.6840364870785,
+    "max_speed_kmh": 20.3575286865234,
+    "min_slip_deg": 15.6511736484468,
+    "min_speed_kmh": 20.3300268173218,
+    "radial_error_m": 0.00812196731567383,
+    "radius_m": 4.50077676773071
+  },
+  "ARCADE_PLUS-donuts-right": {
+    "heading_turns": 3.59727813777952,
+    "laps": 3.58719563484192,
+    "max_slip_deg": 15.6840364870785,
+    "max_speed_kmh": 20.3575286865234,
+    "min_slip_deg": 15.6511736484468,
+    "min_speed_kmh": 20.3300268173218,
+    "radial_error_m": 0.00812196731567383,
+    "radius_m": 4.50077676773071
+  },
+  "ARCADE_PLUS-eight-left": {
+    "crossover_gap_m": 0.0853268653154373,
+    "first_crossing": [
+      -18.1740398406982,
+      0.77260035276413
+    ],
+    "first_lobe_turns": 0.780326376365796,
+    "first_slip_deg": 25.9859542791604,
+    "second_crossing": [
+      -18.2127132415771,
+      0.696540892124176
+    ],
+    "second_lobe_turns": 0.780325426437263,
+    "second_slip_deg": 26.2739279961017
+  },
+  "ARCADE_PLUS-eight-right": {
+    "crossover_gap_m": 0.0853268653154373,
+    "first_crossing": [
+      18.1740398406982,
+      0.77260035276413
+    ],
+    "first_lobe_turns": 0.780326376365796,
+    "first_slip_deg": 25.9859542791604,
+    "second_crossing": [
+      18.2127132415771,
+      0.696540892124176
+    ],
+    "second_lobe_turns": 0.780325426437263,
+    "second_slip_deg": 26.2739279961017
+  },
+  "ARCADE_PLUS-entry-left": {
+    "entry_s": 1.1,
+    "held_s": 15.1208333333328,
+    "peak_kmh": 72.3775382995606,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 35.2797865730771,
+    "step_peak_deg": 38.5871914695886
+  },
+  "ARCADE_PLUS-entry-right": {
+    "entry_s": 1.1,
+    "held_s": 15.1208333333328,
+    "peak_kmh": 72.3775382995606,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 35.2797865730771,
+    "step_peak_deg": 38.5871914695886
+  },
+  "ARCADE_PLUS-fast-steering": {
+    "final_kmh": 183.635609436035,
+    "peak_slip_deg": 8.061989809005,
+    "peak_yaw_rad_s": 0.33467158345812
+  },
+  "ARCADE_PLUS-reapply-left": {
+    "final_deg": 27.6517580489697,
+    "half_second_after_deg": 29.3815181075317,
+    "minimum_deg": 27.6517580489697,
+    "pre_gas_deg": 27.7962189055443
+  },
+  "ARCADE_PLUS-reapply-right": {
+    "final_deg": 27.6517580489697,
+    "half_second_after_deg": 29.3815181075317,
+    "minimum_deg": 27.6517580489697,
+    "pre_gas_deg": 27.7962189055443
+  },
+  "ARCADE_PLUS-standing-entry": {
+    "breakaway_s": 0.1,
+    "entry_s": 1.90416666666667
+  },
+  "ARCADE_PLUS-throttle-left": {
+    "entry_s": 2.34583333333333,
+    "held_s": 13.9166666666662,
+    "peak_kmh": 84.3661560058594,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 13.7155536161379,
+    "step_peak_deg": 40.2253536788107
+  },
+  "ARCADE_PLUS-throttle-right": {
+    "entry_s": 2.34583333333333,
+    "held_s": 13.9166666666662,
+    "peak_kmh": 84.3661560058594,
+    "recovery_s": 0.591666666666667,
+    "step_from_deg": 13.7155536161379,
+    "step_peak_deg": 40.2253536788107
+  },
+  "REAL_POWER_TEST-0-100": 6.09583333333333,
+  "REAL_POWER_TEST-donuts-left": {
+    "heading_turns": 3.25270594949297,
+    "laps": 3.23659229278564,
+    "max_slip_deg": 19.4676499371028,
+    "max_speed_kmh": 24.9879346847534,
+    "min_slip_deg": 19.343775786411,
+    "min_speed_kmh": 24.8060148239136,
+    "radial_error_m": 0.453271389007568,
+    "radius_m": 6.28804636001587
+  },
+  "REAL_POWER_TEST-donuts-right": {
+    "heading_turns": 3.25270594949297,
+    "laps": 3.23659229278564,
+    "max_slip_deg": 19.4676499371028,
+    "max_speed_kmh": 24.9879346847534,
+    "min_slip_deg": 19.343775786411,
+    "min_speed_kmh": 24.8060148239136,
+    "radial_error_m": 0.453271389007568,
+    "radius_m": 6.28804636001587
+  },
+  "REAL_POWER_TEST-eight-left": {
+    "crossover_gap_m": 0.586993515491486,
+    "first_crossing": [
+      -14.9708032608032,
+      -8.81967163085938
+    ],
+    "first_lobe_turns": 0.780370866352879,
+    "first_slip_deg": 31.8502311766713,
+    "second_crossing": [
+      -14.6542091369629,
+      -9.31396865844727
+    ],
+    "second_lobe_turns": 0.780301908345771,
+    "second_slip_deg": 32.5765525392498
+  },
+  "REAL_POWER_TEST-eight-right": {
+    "crossover_gap_m": 0.586993515491486,
+    "first_crossing": [
+      14.9708032608032,
+      -8.81967163085938
+    ],
+    "first_lobe_turns": 0.780370866352879,
+    "first_slip_deg": 31.8502311766713,
+    "second_crossing": [
+      14.6542091369629,
+      -9.31396865844727
+    ],
+    "second_lobe_turns": 0.780301908345771,
+    "second_slip_deg": 32.5765525392498
+  },
+  "REAL_POWER_TEST-entry-left": {
+    "entry_s": 1.02916666666667,
+    "held_s": 15.1499999999995,
+    "peak_kmh": 58.2150764465332,
+    "recovery_s": 0.779166666666667,
+    "step_from_deg": 36.5883316112818,
+    "step_peak_deg": 42.263491660793
+  },
+  "REAL_POWER_TEST-entry-right": {
+    "entry_s": 1.02916666666667,
+    "held_s": 15.1499999999995,
+    "peak_kmh": 58.2150764465332,
+    "recovery_s": 0.779166666666667,
+    "step_from_deg": 36.5883316112818,
+    "step_peak_deg": 42.263491660793
+  },
+  "REAL_POWER_TEST-fast-steering": {
+    "final_kmh": 164.735046386719,
+    "peak_slip_deg": 8.57649885301032,
+    "peak_yaw_rad_s": 0.381018164931351
+  },
+  "REAL_POWER_TEST-reapply-left": {
+    "final_deg": 36.8081562633496,
+    "half_second_after_deg": 31.4727716116283,
+    "minimum_deg": 27.4751596887254,
+    "pre_gas_deg": 27.4751596887254
+  },
+  "REAL_POWER_TEST-reapply-right": {
+    "final_deg": 36.8081562633496,
+    "half_second_after_deg": 31.4727716116283,
+    "minimum_deg": 27.4751596887254,
+    "pre_gas_deg": 27.4751596887254
+  },
+  "REAL_POWER_TEST-standing-entry": {
+    "breakaway_s": 0.508333333333333,
+    "entry_s": 2.1625
+  },
+  "REAL_POWER_TEST-throttle-left": {
+    "entry_s": 2.00416666666667,
+    "held_s": 15.0083333333328,
+    "peak_kmh": 63.0040100097656,
+    "recovery_s": 0.775,
+    "step_from_deg": 19.9662782409186,
+    "step_peak_deg": 41.8200508064237
+  },
+  "REAL_POWER_TEST-throttle-right": {
+    "entry_s": 2.00416666666667,
+    "held_s": 15.0083333333328,
+    "peak_kmh": 63.0040100097656,
+    "recovery_s": 0.775,
+    "step_from_deg": 19.9662782409186,
+    "step_peak_deg": 41.8200508064237
+  }
+}

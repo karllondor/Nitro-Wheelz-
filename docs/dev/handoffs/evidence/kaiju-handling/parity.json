@@ -1,0 +1,42 @@
+{
+  "v0166_vs_before": {
+    "ARCADE-reference-blue.csv": "cad631d77d001a86bbb5ace1089055672e6f2da02a3b22038c4cd3ca82ad4ffc",
+    "ARCADE-reference-e30.csv": "d74f63d6b8c64f0e25c47db9a3e958bc01d74237380e8d655388ea6b3bab2bea",
+    "ARCADE-reference-flame.csv": "cad631d77d001a86bbb5ace1089055672e6f2da02a3b22038c4cd3ca82ad4ffc",
+    "ARCADE-reference-red.csv": "6b317256333f941638bdf2e098dc308dc6120d0b455455001116382d56d9ab56",
+    "ARCADE-reference-white.csv": "8501291f9a0cb0d99def70746aaae10999d1d92e37ee8bc0c848fceb361a80b7",
+    "ARCADE_PLUS-reference-blue.csv": "8fb5c15cb3196fb4942ec8dfb7320d05e96a43638307b42ff896053b2aa45282",
+    "ARCADE_PLUS-reference-e30.csv": "e64e247967310ac717c6153f5b7285112df99a9aa7c197e644cbcbb12f83dee3",
+    "ARCADE_PLUS-reference-flame.csv": "8fb5c15cb3196fb4942ec8dfb7320d05e96a43638307b42ff896053b2aa45282",
+    "ARCADE_PLUS-reference-red.csv": "137483f4b4740e6c59de1c8caca8337dc1889981c59efb78e8cd6f78db019c77",
+    "ARCADE_PLUS-reference-white.csv": "7fe045a6383aa01a2eeb3f107ced2e3c49b138d3de0def189df0c5eb4ad131bf",
+    "REAL_POWER_TEST-reference-blue.csv": "9028938ebab91ad26c717b8a4961a342dd4069d91f04083b8a98be1bb1493808",
+    "REAL_POWER_TEST-reference-e30.csv": "230c4bd7a6af3cfc05e7c9a5c6ffa6a4cf9a4b985ae91204422438c8c3e04d98",
+    "REAL_POWER_TEST-reference-flame.csv": "9028938ebab91ad26c717b8a4961a342dd4069d91f04083b8a98be1bb1493808",
+    "REAL_POWER_TEST-reference-red.csv": "df17eb2d7963313effa982d70aca3b8a8f39c56e68031f4f02a2f8cdaef4e3a7",
+    "REAL_POWER_TEST-reference-white.csv": "61343f84cbe1c507b0ebfa33a40478f50387896a74ef161d0a9aa8c1bb733260"
+  },
+  "before_vs_after": {
+    "ARCADE-reference-a86_kaiju.csv": "1b486d29692f6631da3acedce6bce9254d742574d5e1a3ac596d4933e5cd2713",
+    "ARCADE-reference-a86_kitsune.csv": "c42077b6831d4200e7d81aed9cb72c5cba930c8655d7445f5a91e6cd9a6c7d98",
+    "ARCADE-reference-blue.csv": "cad631d77d001a86bbb5ace1089055672e6f2da02a3b22038c4cd3ca82ad4ffc",
+    "ARCADE-reference-e30.csv": "d74f63d6b8c64f0e25c47db9a3e958bc01d74237380e8d655388ea6b3bab2bea",
+    "ARCADE-reference-flame.csv": "cad631d77d001a86bbb5ace1089055672e6f2da02a3b22038c4cd3ca82ad4ffc",
+    "ARCADE-reference-red.csv": "6b317256333f941638bdf2e098dc308dc6120d0b455455001116382d56d9ab56",
+    "ARCADE-reference-white.csv": "8501291f9a0cb0d99def70746aaae10999d1d92e37ee8bc0c848fceb361a80b7",
+    "ARCADE_PLUS-reference-a86_kaiju.csv": "0daa3d81cfc310dbcd5b35435cd216e5ab67e378eff33a5855e2abbc420b76c4",
+    "ARCADE_PLUS-reference-a86_kitsune.csv": "bed2a1f7a1be7a7bbd19230dcb9c4c2497721fe425d7a4f46159467c453a12f4",
+    "ARCADE_PLUS-reference-blue.csv": "8fb5c15cb3196fb4942ec8dfb7320d05e96a43638307b42ff896053b2aa45282",
+    "ARCADE_PLUS-reference-e30.csv": "e64e247967310ac717c6153f5b7285112df99a9aa7c197e644cbcbb12f83dee3",
+    "ARCADE_PLUS-reference-flame.csv": "8fb5c15cb3196fb4942ec8dfb7320d05e96a43638307b42ff896053b2aa45282",
+    "ARCADE_PLUS-reference-red.csv": "137483f4b4740e6c59de1c8caca8337dc1889981c59efb78e8cd6f78db019c77",
+    "ARCADE_PLUS-reference-white.csv": "7fe045a6383aa01a2eeb3f107ced2e3c49b138d3de0def189df0c5eb4ad131bf",
+    "REAL_POWER_TEST-reference-a86_kaiju.csv": "d119750d32c2af7c764b96d297876cc6447d06cbe67f25653df2bc6a2c374ae2",
+    "REAL_POWER_TEST-reference-a86_kitsune.csv": "3cc9393a05a9d85eef9e940c1d89d4f2fe004915bc43af16ae32b1290e3c0ca3",
+    "REAL_POWER_TEST-reference-blue.csv": "9028938ebab91ad26c717b8a4961a342dd4069d91f04083b8a98be1bb1493808",
+    "REAL_POWER_TEST-reference-e30.csv": "230c4bd7a6af3cfc05e7c9a5c6ffa6a4cf9a4b985ae91204422438c8c3e04d98",
+    "REAL_POWER_TEST-reference-flame.csv": "9028938ebab91ad26c717b8a4961a342dd4069d91f04083b8a98be1bb1493808",
+    "REAL_POWER_TEST-reference-red.csv": "df17eb2d7963313effa982d70aca3b8a8f39c56e68031f4f02a2f8cdaef4e3a7",
+    "REAL_POWER_TEST-reference-white.csv": "61343f84cbe1c507b0ebfa33a40478f50387896a74ef161d0a9aa8c1bb733260"
+  }
+}
