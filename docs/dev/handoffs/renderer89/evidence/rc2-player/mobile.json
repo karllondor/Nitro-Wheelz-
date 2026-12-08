@@ -1,0 +1,9 @@
+{
+  "package": "com.karllondor.nitrowheelz.lab.renderer89",
+  "passed": true,
+  "stage": "complete",
+  "scene_colors": 876,
+  "throttle_mean_delta": 23.54,
+  "camera_mean_delta": 59.03,
+  "shader_errors": 0
+}

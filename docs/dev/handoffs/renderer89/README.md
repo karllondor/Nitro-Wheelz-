@@ -105,6 +105,23 @@ GL ustabilizował RSS w tym oknie. Na RD zmieniała się rezydentna pamięć pro
 
 ![Zrzuty końcowej próby RC2 na tym samym SwiftShaderze, ta sama trasa i pozycja](rc2-android.jpg)
 
+### Jazda w obu APK dokładnie z wydania RC2
+
+Test zainstalował podpisane pliki z GitHub i uruchomił je z normalnego menu na Androidzie 36. W obu pakietach potwierdzono DRIFT NOW → Harbor Drift → gaz dotykowy → kamera pościgowa, zapis nowej kamery przez grę i obraz asfaltu, samochodu oraz HUD. Wszystkie klatki mają 450×800. Poniżej liczba różnych kolorów centralnej próbki startowej oraz średnia zmiana intensywności tego obszaru po każdym wejściu, w skali 0–255.
+
+| Pakiet i sterownik podany przez Godota | Kolory | Po gazie | Po zmianie kamery | Błędy kompilacji / linkowania |
+|---|---:|---:|---:|---:|
+| Mobile · Vulkan 1.3 SwiftShader Subzero | 876 | 23,54 | 59,03 | 0 |
+| Compatibility · OpenGL ES 3.1 przez ANGLE 2.1 nad Vulkan SwiftShader 5.0.0 | 963 | 25,74 | 51,82 | 0 |
+
+Godot podał powyższy adapter ANGLE przy opcji emulatora `-gpu lavapipe`. Osobny przebieg z bezpośrednim GLES 3.0 SwiftShader 4.0.0.1 zwrócił jednolity obraz. Galeria pokazuje reakcję na wejścia w normalnej grze. Dokładne dopasowanie czasu i pozycji do porównania rendererów zapewnia osobny benchmark.
+
+![Harbor Drift w dwóch podpisanych APK z wydania, od linii startu do kamery pościgowej](rc2-player.jpg)
+
+[Zrzuty, logi i pomiary obu APK](evidence/rc2-player) · [Zakończona próba sterowania na Androidzie](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48103919041)
+
+Poprzednia automatyzacja warsztatu szukała przycisku `TRACK BUILDER` pod nieaktualną ścieżką w scenie menu. Pierwszy test zewnętrzny dotarł do jazdy, ale OCR nie odczytał małego napisu LAP. Końcowy test obu APK potwierdza start na podstawie większego licznika okrążeń 1/3, a zmianę kamery również przez odczyt ustawienia zapisanego przez grę. [Próba warsztatu](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48101481697) · [Pierwsza próba odczytu HUD](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48103387141)
+
 **Web.** Wyeksportowane HTML, WASM i PCK otwarto w Chromium z WebGL2. W normalnym menu wpisano kierowcę, wybrano tor, użyto gazu i pauzy. Próba 1280×720 zatrzymała się na potwierdzeniu restartu pod obciążeniem programowego GPU. Przebieg przy 960×540 objął restart, wszystkie trzy kamery i cztery pory dnia. Automatyczna kontrola w tym rozmiarze nie odczytała opcji AUTO w wierszu świateł. Końcowy pełny przebieg w Chromium 156.0.8078.79 przeszedł w 1280×720 i po zmianie rozmiaru do 800×600. Sprawdzono restart, trzy kamery, cztery pory dnia, światła AUTO/ON/OFF oraz obie lampy STOP przy wciskaniu i puszczaniu klawiszy. Kontrola obrazu uwzględnia ostatni potwierdzony kadr zwolnionego hamulca. [Wynik testu przeglądarki](evidence/web-qa.json). [Ujęcia z rzeczywistej przeglądarki](web-play.jpg)
 
 **Rozgrywka i dane.** Gra Linux uruchomiła Harbor z menu, reagowała na gaz i zapisała zmianę kamery do profilu LAB. Nie migrujemy rekordów do katalogu testowego. Modele pojazdów, sieć, format zapisu gracza i eksportowe presety kanałów pozostały bajtowo zgodne z bazą. Nowe buildy otrzymują oddzielne identyfikatory przy eksporcie. Pełny test gotowej gry na Linuksie (X11, Vulkan, klawiatura/mysz, zmiany kamery, światła i Park) zakończył się sukcesem po wydłużeniu oczekiwania na pierwszą narysowaną klatkę nowej kamery. [Test gotowego eksportu](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48090065809). Oficjalne testy Godota obejmują rekonstrukcję z DNA, progresję i wymianę danych między procesami multiplayer. Odtworzenie sesji na fizycznych klientach mieszanych Android–PC pozostaje zadaniem urządzeniowym. [Zielony pełny przebieg Godot na źródle artefaktów](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48085485076)
@@ -169,6 +186,15 @@ Na obu backendach RD proces z próbami efektów zgłosił przy zamknięciu 7 RID
 | [#144 Opaque visibility](https://github.com/karllondor/Nitro-Wheelz-/pull/144) `c53f11b` | W LAB jest korekta near Buildera i obydwa testy. `opaque_visibility.gd` w LAB dodatkowo zapisuje metodę i sterownik. Przy konflikcie add/add zachować ten wariant raportu. |
 
 #136 i aktualny #140 wchodzą sobie w siedem plików produkcyjnych, w tym `race.gd`, efekty i store/recorder/stage/studio/take. #140 rozróżnia wersje i zapisuje dodatkowe metadane dymu. Przed integracją trzeba odczytać prawdziwe stare nagranie, nagranie Winter i nagranie Studio, sprawdzić zdarzenia dymu oraz stan śniegu po seek/scrub. Dotychczasowy test macierzy nie zastępuje takiego łącznego przebiegu.
+
+## Poprawki do rozstrzygnięcia przed QA
+
+| Priorytet i zakres | Zadanie | Kryterium zamknięcia |
+|---|---|---|
+| P0 · awaryjny GLES na Androidzie | Wyizolować wariant shadera przekraczający limit uniformów na SwiftShaderze i sprawdzić go na najsłabszym wspieranym GPU. Zmniejszenie liczby świateł do czterech okazało się niewystarczające. | Brak błędów linkera, droga i auto widoczne w obu kamerach, przejazd i powrót do menu na urządzeniu GLES. |
+| P0 · multiplayer RC2 | Rozdzielić problem synchronizacji hosta i klienta od czasu uruchamiania scen, następnie powtórzyć próbę na dwóch urządzeniach. | Obaj gracze przechodzą przez READY i GO, kończą przejazd, rekord solo jest chroniony, kolejny wyścig solo znów zapisuje wynik. |
+| P1 · stabilność | Ustalić, ile wzrostu RSS pochodzi z cache sterownika, i wyjaśnić zasoby audio oraz tekstury raportowane przy wyjściu. | Pomiar PSS/RSS i alokacji GPU przed rozgrzaniem oraz po serii zmian trasy. Powtarzalne zamknięcie procesu i powrót z tła. |
+| P1 · integracja Winter i Studio | Uzgodnić zmiany schematu replay i jeden zestaw kontrolek Photo Pro z aktywnych PR. | Odczyt starych nagrań, poprawny dym oraz śnieg po przewijaniu i wznowieniu. Szczegóły konfliktów podano wyżej. |
 
 ## Plan przejścia i kryteria właściciela
 
