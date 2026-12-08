@@ -106,7 +106,7 @@ def audit(root=ROOT, cfg=None):
     lab_package = "com.karllondor.nitrowheelz.lab.renderer89"
     device_packages = {
         "tools/android_renderer_lab_ci.sh": {lab_package},
-        ".github/workflows/renderer-lab-android-fallback.yml": {lab_package + ".gl"},
+        ".github/workflows/renderer-lab-android-fallback.yml": {lab_package, lab_package + ".gl"},
     }
     for f in files:
         permitted = allowed | device_packages.get(f.relative_to(root).as_posix(), set())
