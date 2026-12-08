@@ -5,13 +5,15 @@ const Journal = preload("journal.gd")
 const Reports = preload("reports.gd")
 const EngineLog = preload("engine_log.gd")
 const LEVELS := ["DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
+const RECENT_LIMIT := 256
 var journal := Journal.new()
 var reports := Reports.new()
 var engine_log: Logger
 var active := false
 var sequence := 0
 var sample_interval_ms := 1000
-var recent: Array[Dictionary] = []
+var _recent: Array[PackedByteArray] = []
+var _recent_cursor := 0
 var latest_metrics := {}
 var system := {}
 var _deferred_drain := false
@@ -106,10 +108,22 @@ func _record(level: String, category: String, message: String, fields: Dictionar
         return
     var row := _row("event")
     row.merge({"level":level if level in LEVELS else "INFO", "category":category, "message":message, "fields":fields})
-    recent.append(row)
-    if recent.size() > 256:
-        recent.pop_front()
+    # The live log only reads these once opened. Compact data-only records
+    # avoid retaining the row and all its nested Dictionary allocations.
+    var packed := var_to_bytes(row)
+    if _recent.size() < RECENT_LIMIT:
+        _recent.append(packed)
+    else:
+        _recent[_recent_cursor] = packed
+        _recent_cursor = (_recent_cursor + 1) % RECENT_LIMIT
     journal.append(row)
+
+func recent_events() -> Array[Dictionary]:
+    var rows: Array[Dictionary] = []
+    rows.resize(_recent.size())
+    for index in _recent.size():
+        rows[index] = bytes_to_var(_recent[(_recent_cursor + index) % _recent.size()])
+    return rows
 
 func _drain_on_wakeup() -> void:
     # A failing disk operation can itself emit an engine error. Defer that

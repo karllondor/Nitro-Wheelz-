@@ -232,7 +232,8 @@ func _refresh_log() -> void:
     var selected := events.get_selected_items()
     var selected_seq: int = events.get_item_metadata(selected[0]).seq if not selected.is_empty() else -1
     events.clear()
-    var filtered: Array = box.recent.filter(func(row): return matches(row,severity,category,search))
+    var recent: Array[Dictionary] = box.recent_events()
+    var filtered: Array = recent.filter(func(row): return matches(row,severity,category,search))
     for row: Dictionary in filtered.slice(maxi(0, filtered.size()-80)):
         var idx := events.add_item("%d  %s  %s · %s" % [row.seq, row.level, row.category, row.message])
         events.set_item_metadata(idx, row)
@@ -241,7 +242,7 @@ func _refresh_log() -> void:
     if not frozen and events.item_count and selected_seq == -1:
         events.ensure_current_is_visible()
         events.get_v_scroll_bar().value = events.get_v_scroll_bar().max_value
-    status.text = "%d shown · %d matching · %d recent" % [events.item_count,filtered.size(),box.recent.size()]
+    status.text = "%d shown · %d matching · %d recent" % [events.item_count,filtered.size(),recent.size()]
 
 func _copy_event() -> void:
     var selected := events.get_selected_items()
