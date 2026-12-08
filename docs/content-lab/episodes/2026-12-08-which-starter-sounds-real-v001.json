@@ -1,0 +1,64 @@
+{
+  "episode_id": "2026-12-08-which-starter-sounds-real-v001",
+  "series": "Dev Log",
+  "editorial_format": "instagram_reel",
+  "status": "scheduled_verified",
+  "account": "@nitro.drift.wheelz",
+  "scheduled_at": "2026-12-08T18:00:00+00:00",
+  "verified_calendar": true,
+  "post_id": null,
+  "post_url": null,
+  "published_at": null,
+  "source": "PR #135 Quick Panel / #137 original LAB assets",
+  "duration_seconds": 20.9,
+  "source_assets": [
+    {
+      "asset_id": "nw133-panel-audio-v001",
+      "sha256": "552955ffc717f77686312886287479e39cb9a03352d58246468da0fc9dac303e",
+      "source_scope": "Offline still, no handset proof"
+    },
+    {
+      "asset_id": "nw133-start-stock-v001",
+      "sha256": "cd742a29440a7b8246bd06a89ef6143c5de29c61fa45e3fb516a8032139782a4",
+      "source_scope": "0.0s–2.0s, one hook also uses 0.00s–0.34s"
+    },
+    {
+      "asset_id": "nw133-start-opus-v001",
+      "sha256": "c5a30df63d89e78f28dc3352293c1e89570420fed22cded8c425349a060950bd",
+      "source_scope": "0.0s–2.0s, one hook also uses 0.00s–0.34s"
+    },
+    {
+      "asset_id": "nw133-start-astra-v001",
+      "sha256": "8c6f23a47b84299c1d8c8c22813bc17f17e1efcff6c14f391640043e075be8c9",
+      "source_scope": "0.0s–2.0s, one hook also uses 0.00s–0.34s"
+    },
+    {
+      "asset_id": "nw133-corner-diagnostics-v001",
+      "sha256": "6e954683fdca5702c3c4ae3a1c2ffbe139c7fb0f7c73bf5cc16fa250a5be3562",
+      "source_scope": "Offline still, no handset proof"
+    }
+  ],
+  "mix": "True LAB start and idle-fade audio; comparison level-matched. Approved karllai, no music or synthetic transition sounds.",
+  "caption": "One car. Three test starts. I matched the levels so louder doesn’t win by default. Listen for the moment the engine catches. Which would you keep for Nitro Wheelz: A, B or C? Godot test audio, not a released update. Voiceover uses my AI voice. #NitroWheelz #DriftGame #DevLog #GodotEngine #GameAudio",
+  "capture_scope": "Draft comparison, hardware listening and physical Android acceptance pending. Not a release.",
+  "archive": [
+    {
+      "role": "Master.mp4",
+      "drive_id": "19sZIWF1oJyVjUJRDbY4ndjm0_R9rcvHF",
+      "sha256": "56a134028d5625f994e804284618f8e42599a2d3a5f5f663de7c05c439d33ae4",
+      "bytes": 1215886
+    },
+    {
+      "role": "Preview.mp4",
+      "drive_id": "1CZeF7zP_w35S8KJoc3mT8UMdW64DJEyw",
+      "sha256": "5d738cfaee936c71077db67f77d073672048c887060ba83a12db8760497e56be",
+      "bytes": 834818
+    },
+    {
+      "role": "Project.zip",
+      "drive_id": "1RjBNri_HL-LjZxe_oT5c6Z8pInByAI-1",
+      "sha256": "c606ce326e3d91c2cebda7fbd7f8787b82a5aebc7948a331890af29676fed369",
+      "bytes": 4220800
+    }
+  ]
+}
