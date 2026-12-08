@@ -1,0 +1,86 @@
+{
+  "run_id": 47948237983,
+  "job_id": 147079216026,
+  "source_sha": "3f2955c7012245b4e1e71d84ed329610ab979ba1",
+  "conclusion": "success",
+  "system": "Android API 35, Google APIs x86_64 with libndk_translation.so, ANGLE SwiftShader",
+  "display_pixels": [
+    480,
+    854
+  ],
+  "display_density_dpi": 240,
+  "ready": {
+    "adapter": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+    "arch": "arm64",
+    "renderer": "gl_compatibility",
+    "voxel": "VoxelBuffer",
+    "wheels": 4
+  },
+  "touch_drive": {
+    "mesh_updates": 4,
+    "tiles": 4,
+    "wheels": [
+      7,
+      7,
+      7,
+      7
+    ]
+  },
+  "benchmark": {
+    "arch": "arm64",
+    "cell": 0.08,
+    "cuts": 17955,
+    "deposits": 9453,
+    "draw_p95_ms": 465.28,
+    "file": "user://snow-benchmark-1796687659.json",
+    "fps": 2.54209077390945,
+    "frame_p95_ms": 466.766,
+    "frames": 480,
+    "method": "frame",
+    "rebuilds": 1975,
+    "wheels": [
+      1045,
+      1046,
+      1034,
+      1046
+    ]
+  },
+  "post_benchmark_pss_kib": 435829,
+  "post_benchmark_rss_kib": 208844,
+  "apk_bytes": 40598520,
+  "apk_sha256": "a7b697f9fd6796b2d523969589fddad6fb4f34a55b580a5ba5184c1cfd8c88d9",
+  "artifacts": [
+    {
+      "id": 16117601769,
+      "name": "Nitro-Voxel-Snow-LAB-arm64",
+      "archive_size_bytes": 35874825,
+      "archive_digest": "sha256:db141f07bcb1821297d8b9315c6cab8fd28931f535d5783a45fdf734edd14f80",
+      "expires_at": "2027-03-07T23:50:43Z"
+    },
+    {
+      "id": 16117207690,
+      "name": "Voxel-Snow-Android-evidence",
+      "archive_size_bytes": 5828,
+      "archive_digest": "sha256:6b3ec584d806e3b8b76b0331a87f4d92ad829c0610440457cfd434b6a7940fb1",
+      "expires_at": "2027-03-07T23:50:43Z"
+    }
+  ],
+  "native_touch_selections": {
+    "size": {
+      "cell": 0.04,
+      "collision": false,
+      "method": "frame"
+    },
+    "method": {
+      "cell": 0.04,
+      "collision": false,
+      "method": "wheel"
+    },
+    "collision": {
+      "cell": 0.04,
+      "collision": true,
+      "method": "wheel"
+    }
+  },
+  "post_benchmark_swap_pss_kib": 315441
+}

@@ -1,3 +1,7 @@
+# Voxel Snow · independent technology LAB (#139)
+
+The factory Lada cuts persistent ruts and pushes snow into berms on a bounded layer over the asphalt Drift Park. The separate Android ARM64 and Linux builds use Godot 4.7.2 and Voxel Tools v1.7x. [Playable LAB, controls and qualification report](labs/voxel_snow/README.md)
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.
