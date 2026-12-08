@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 from build_black_box_lab import PACKAGE
+from android_system_ui_setup import immersive_dismiss_point
 
 PICKER = PACKAGE + ".picker"
 ID = re.compile(r"[0-9]{13}-[0-9a-f]{16}\.zip")
@@ -19,21 +20,39 @@ DOWNLOADS = "/sdcard/Download/"
 FILES_PACKAGES = {"com.android.documentsui", "com.google.android.documentsui"}
 
 
-def ui_nodes(adb):
+def ui_tree(adb):
     xml_path = "/data/local/tmp/nw-black-box-picker.xml"
     adb("shell", "rm", "-f", xml_path)
     if adb("shell", "uiautomator", "dump", "--compressed", xml_path, check=False).returncode:
-        return []
+        return None
     # A transition can leave UIAutomator without an accessibility root and
     # a successful process status. Only a complete XML document is usable.
     dump = adb("shell", "cat", xml_path, check=False)
     if dump.returncode:
-        return []
+        return None
     try:
-        tree = ET.fromstring(dump.stdout)
+        return ET.fromstring(dump.stdout)
     except ET.ParseError:
-        return []
-    return [node.attrib for node in tree.iter("node")]
+        return None
+
+
+def ui_nodes(adb):
+    tree = ui_tree(adb)
+    return [] if tree is None else [node.attrib for node in tree.iter("node")]
+
+
+def save_target(nodes, name):
+    # Android DocumentsUI can present the name without its fixed MIME suffix.
+    # Require the exact incident ID in this Files window before enabling a tap.
+    expected = "Nitro-" + name
+    owned = [node for node in nodes if node.get("package") in FILES_PACKAGES]
+    titled = any(expected in node.get("text", "") or
+                 (node.get("class") == "android.widget.EditText" and
+                  node.get("text") == expected.removesuffix(".zip")) for node in owned)
+    buttons = [node for node in owned if node.get("enabled") == "true" and
+               (node.get("text", "").casefold() == "save" or
+                node.get("resource-id", "").endswith(":id/button_save"))]
+    return (buttons[0] if titled and len(buttons) == 1 else None), titled, bool(buttons)
 
 
 def center(node):
@@ -142,19 +161,37 @@ def run(apk, serial, attach, out, remove_fixture):
     # DocumentsUI save button, and validate the selected filename before tapping.
     deadline = time.monotonic() + 180
     files_package = None
+    observed = {"files_window":False, "incident_name":False, "save_control":False,
+                "immersive_education_dismissed":False}
     while time.monotonic() < deadline:
         if marker("verified"):
             break
-        nodes = [n for n in ui_nodes(adb) if n.get("package") in FILES_PACKAGES]
-        if any("Nitro-" + name in n.get("text","") for n in nodes):
-            buttons = [n for n in nodes if n.get("text","").casefold() == "save" and n.get("enabled") == "true"]
-            if len(buttons) == 1:
-                files_package = buttons[0]["package"]
-                adb("shell", "input", "tap", *center(buttons[0]))
-                break
+        if marker("failure"):
+            raise RuntimeError("Game reported a native export failure before the Save action")
+        tree = ui_tree(adb)
+        if tree is None or not tree.findall("node"):
+            time.sleep(1)
+            continue
+        if not observed["immersive_education_dismissed"]:
+            point = immersive_dismiss_point(ET.tostring(tree))
+            if point is not None:
+                adb("shell", "input", "tap", *(str(value) for value in point))
+                observed["immersive_education_dismissed"] = True
+                continue
+        nodes = [node.attrib for node in tree.iter("node")]
+        button, titled, save = save_target(nodes, name)
+        observed["files_window"] |= any(node.get("package") in FILES_PACKAGES for node in nodes)
+        observed["incident_name"] |= titled
+        observed["save_control"] |= save
+        if button is not None:
+            files_package = button["package"]
+            adb("shell", "input", "tap", *center(button))
+            break
         time.sleep(2)
     else:
-        raise TimeoutError("The native DocumentsUI Save control and synthetic filename were not found")
+        out.mkdir(exist_ok=True, parents=True)
+        (out / "picker-timeout.json").write_text(json.dumps(observed, indent=2) + "\n")
+        raise TimeoutError(f"Native Save control and synthetic filename were not found: {observed}")
     assert wait_marker("verified") == name
     private = adb(*own, "cat", "files/black_box/incidents/" + name).stdout
     public = adb("exec-out", "cat", DOWNLOADS + "Nitro-" + name).stdout

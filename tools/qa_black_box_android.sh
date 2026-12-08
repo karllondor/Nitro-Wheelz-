@@ -6,6 +6,8 @@ proof="$RUNNER_TEMP/black-box-proof"
 status=0
 # Set up only the disposable AVD, before starting the measured app.
 adb -s "$serial" shell settings put secure immersive_mode_confirmations confirmed
+# The CI image is dedicated to this test. Keep its display awake through the hour.
+adb -s "$serial" shell svc power stayon true
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
 python3 tools/android_black_box_picker.py --serial "$serial" --apk "$RUNNER_TEMP"/black-box-picker/*.apk --out "$proof" --remove-fixture || status=1
