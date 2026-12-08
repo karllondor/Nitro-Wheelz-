@@ -62,7 +62,9 @@ def main():
         _, point = wait_label(out, "02-setup", "DRIFT", (0, .76, 1, 1))
         adb("shell", "input", "tap", *point)
         result["stage"] = "race"
-        parked, _ = wait_label(out, "03-race", "LAP", (0, 0, .6, .32))
+        # Portrait LAP is only a few pixels high. The larger 1/3 counter
+        # normalizes to "13" in the shared OCR reader, in this fixed HUD card.
+        parked, _ = wait_label(out, "03-race", "13", (0, 0, .225, .082))
         w, h = parked.size
         if h <= w:
             raise RuntimeError("Portrait pedal layout expected")

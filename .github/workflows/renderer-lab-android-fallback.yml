@@ -2,7 +2,7 @@ name: Verify single-player in the shipped Android LAB packages
 on:
   push:
     branches: [agent/renderer-migration-lab]
-    paths: [.github/workflows/renderer-lab-android-fallback.yml]
+    paths: [.github/workflows/renderer-lab-android-fallback.yml, tools/android_renderer_ui.py]
 permissions:
   contents: read
   actions: read
