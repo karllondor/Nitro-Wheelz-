@@ -1,0 +1,57 @@
+{
+  "episode_id": "2026-12-08-why-i-cut-three-lines-v001",
+  "series": "Dev Log",
+  "editorial_format": "instagram_reel",
+  "status": "private_preview_delivered",
+  "post_id": null,
+  "post_url": null,
+  "scheduled_at": null,
+  "duration_seconds": 22.867,
+  "reference": "https://www.instagram.com/reels/DfYRPOKSn2f/",
+  "source": "nw-pr120-touge/v001",
+  "capture_scope": "Matched Godot desktop LAB stills; no matching video or game audio, no phone/Owner PASS result.",
+  "source_assets": [
+    {
+      "asset_id": "nw-pr120-touge__before__hairpin-top__v001",
+      "sha256": "4965e28d5fdf8a2e1fc48aaa525ae92fe16351be2ab9208156854505ebbfa3a5"
+    },
+    {
+      "asset_id": "nw-pr120-touge__attempt__metric-hairpin-top__v001",
+      "sha256": "176bfb3c0741a227efb23d398e60385ae56f2367dabfba8e0f8042fb919b823b"
+    },
+    {
+      "asset_id": "nw-pr120-touge__after__hairpin-top__v001",
+      "sha256": "6f780608d1843124406893656153b4ad142c1ca3565552873469298f159d8a5d"
+    },
+    {
+      "asset_id": "nw-pr120-touge__after__chase-approach__v001",
+      "sha256": "c5edb5309721b98980927b973f21e60f5fe86f42d21d9d245c48dfc1e59adf81"
+    },
+    {
+      "asset_id": "nw-pr120-touge__after__sloped-road__v001",
+      "sha256": "b02e5b6d34e35dae7017c2cb52a1ec881132c3bbf74436299cad5c87fd1c7dd3"
+    },
+    {
+      "asset_id": "nw-pr120-touge__attempt__angled-three-blocks__v001",
+      "sha256": "e4b3317b6c09a246fbcabd31549c759e4518542ec726fa63d97304c1833e4680"
+    }
+  ],
+  "archive": [
+    {
+      "filename": "Nitro-Three-Lines-Master.mp4",
+      "drive_id": "1fIISSGc8GGcrxH8ND78f78M0S7VH-5p7",
+      "sha256": "4f41ea8810efb1295662c4cf6e8426ad40e297075bc1fde38cf56d2006d1485b"
+    },
+    {
+      "filename": "Nitro-Three-Lines-Preview.mp4",
+      "drive_id": "1VO2oL0HY7W6AnZBIPG4waWTuMGEnnzf0",
+      "sha256": "1f8ae4fcd3705c60a99325230f81eb3e099eb750406a065b0fda4ed85f17c4d3"
+    },
+    {
+      "filename": "Nitro-Three-Lines-Project.zip",
+      "drive_id": "1wnhC-KFghVPJjIUFAelLYZYlEHBqtXV1",
+      "sha256": "3ec20271b9151f345684171ea395f6acd4c927fc62f875805acf8992ddaf2598"
+    }
+  ],
+  "hold_reason": "Private review; archive not evidence of owner approval or native scheduling."
+}
