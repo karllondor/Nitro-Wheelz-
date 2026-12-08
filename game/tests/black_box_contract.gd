@@ -126,9 +126,25 @@ func _run() -> void:
     _queue_test()
     _disk_tests()
     _incident_storage_test()
+    _recent_events_test()
     if failures == 0:
         print("PASS: Black Box runtime contract")
     quit(int(failures > 0))
+
+func _recent_events_test() -> void:
+    for index in 270:
+        box._record("INFO", "game", "state changed", {"step":index, "view":[1.0, 2.0], "active":true})
+    var recent: Array[Dictionary] = box.recent_events()
+    check(recent.size() == 256, "compact live event history keeps the original bound")
+    if recent.size() != 256:
+        return
+    check(int(recent[0].fields.step) == 14 and int(recent[-1].fields.step) == 269 and
+            int(recent[-1].seq) - int(recent[0].seq) == 255,
+            "compact live history retains the correct rows in sequence after wrap")
+    check(recent[-1].fields.view == [1.0, 2.0] and recent[-1].fields.active == true,
+            "live history preserves typed nested fields")
+    var row: Dictionary = box.journal.pending[-1]
+    check(row == recent[-1], "the live view matches the next row written to the journal")
 
 func _scene(id: String) -> void:
     change_scene_to_file("res://scenes/" + id + ".tscn")
