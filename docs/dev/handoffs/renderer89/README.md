@@ -8,12 +8,12 @@
 |---|---|
 | [Android LAB](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48097528600/artifacts/16184646841) | APK debug, osobny pakiet `com.karllondor.nitrowheelz.lab.renderer89`, wersja 0.1.69 (69) |
 | [Android LAB GL · tryb awaryjny](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48097528600/artifacts/16182974051) | Grywalny APK z wymuszonym Compatibility, osobny pakiet `com.karllondor.nitrowheelz.lab.renderer89.gl`. Można go zainstalować równolegle z LAB Vulkan i QA. |
-| [Linux x86_64](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48097528600/artifacts/16184017328) | ZIP z wykonywalną grą i osadzonym PCK. Obok ZIP-a znajduje się SHA256SUMS dla obu plików do pobrania |
-| [Źródła pomiarów](evidence/linux-benchmark) | 24 serie, surowe odstępy czasu w ms, faktyczny backend, adapter, logi silnika i szczyt RSS. [CSV](evidence/bench.csv) |
+| [Linux x86_64](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48097528600/artifacts/16184017328) | ZIP z wykonywalną grą i osadzonym PCK. Obok ZIP-a znajduje się SHA256SUMS dla wszystkich trzech buildów |
+| [Źródła pomiarów RC2](evidence/rc2-linux-benchmark.zip) | 24 serie, surowe odstępy czasu w ms, faktyczny backend, adapter, logi silnika i szczyt RSS. [CSV](evidence/rc2-bench.csv) |
 
 Po rozpakowaniu archiwum z Actions rozpakuj wewnętrzny Linux ZIP. Uruchom `./Nitro-Wheelz-Renderer-LAB.x86_64`, w razie potrzeby po `chmod +x Nitro-Wheelz-Renderer-LAB.x86_64`. Na starszym GPU można wymusić `--rendering-method gl_compatibility`. Na Androidzie APK instaluje się obok zwykłej gry. GL recovery wykorzystuje to samo drzewo gry RC2, z nadpisaniem backendu i identyfikatora w tymczasowym eksporcie. CI podpisuje każdą kompilację tymczasowym kluczem LAB. Android może zażądać odinstalowania **wcześniejszego LAB** przed instalacją wyniku kolejnego przebiegu. Pobrane powyżej artefakty mają retencję 30 dni, do 7 stycznia 2027. Skrypt budowy działa z przypiętej rewizji.
 
-Godot 4.7.2 stable official `ed1daf0bf`. Baza QA `634836da509b`. Binaria RC2 pochodzą z `b61e1b6dbe66`. Referencyjne zdjęcia i tabela 1080p pochodzą z wcześniejszej rewizji `71d6fe828f04` (drzewo gry `9eeab23`). Od tego pomiaru zmieniły się ustawienia Androida i testy. Narzędzia i wyniki są na gałęzi `agent/renderer-migration-lab`. Codex, dokładny identyfikator modelu wykonawczego nieudostępniony. [Draft PR #153](https://github.com/karllondor/Nitro-Wheelz-/pull/153) · [Zakres właściciela #89](https://github.com/karllondor/Nitro-Wheelz-/issues/89)
+Godot 4.7.2 stable official `ed1daf0bf`. Baza QA `634836da509b`. Binaria RC2 pochodzą z `b61e1b6dbe66`. Referencyjne zdjęcia i pierwsza tabela 1080p pochodzą z wcześniejszej rewizji `71d6fe828f04` (drzewo gry `9eeab23`). Od tego pomiaru zmieniły się ustawienia Androida i testy. Narzędzia i wyniki są na gałęzi `agent/renderer-migration-lab`. Codex, dokładny identyfikator modelu wykonawczego nieudostępniony. [Draft PR #153](https://github.com/karllondor/Nitro-Wheelz-/pull/153) · [Zakres właściciela #89](https://github.com/karllondor/Nitro-Wheelz-/issues/89)
 
 ## Co zmienia się dla gracza
 
@@ -67,6 +67,18 @@ GitHub Actions Ubuntu 24.04, wirtualny X11, Mesa llvmpipe LLVM 20.1.2, OpenGL 4.
 Sterta Godota w pierwszej próbie pościgowej wyniosła kolejno 78,2, 90,0 i 94,7 MiB. Licznik alokacji renderera wskazał 87,4, 146,2 i 210,9 MiB. Zakres tego licznika zależy od backendu. Renderery programowe korzystały z RAM hosta. Nie zmierzono wydzielonej VRAM sprzętowego GPU. Ta sama geometria dała 114274 prymitywy i odpowiednio 46, 24 i 23 widoczne wywołania rysowania. Czas od utworzenia sceny do pierwszego rysowania wyniósł 7,6 / 1,2 s, 32,7 / 6,0 s i 29,2 / 5,3 s. Drugie uruchomienie mogło korzystać z cache. Pole pomiaru czasu GPU jest pojedynczą próbką backendu i może zwracać zero. Wnioski o sprzęcie oraz celach 60/30 FPS wymagają próby z fizycznym GPU. [Pełne wyniki kamer, postojów, stutterów i pamięci](evidence/bench.csv)
 
 
+### Powtórzenie na gotowym źródle RC2
+
+Oddzielny, dedykowany runner ponownie wykonał komplet 24 serii po 60 klatek na rewizji dystrybucyjnej `b61e1b6`. Poniżej jazda w pościgu, z dwoma pomiarami na renderer. Pozostałe czynniki obejmują tę samą geometrię, tryb LOW i 1920×1080.
+
+| Renderer | FPS 1 / 2 | p95 ms 1 / 2 | Szczyt RSS MiB 1 / 2 |
+|---|---:|---:|---:|
+| Compatibility | 10,2 / 10,5 | 102,0 / 100,0 | 933 / 631 |
+| Mobile | 5,7 / 5,6 | 190,3 / 198,7 | 2226 / 1929 |
+| Forward+ | 7,0 / 7,1 | 155,0 / 150,4 | 1834 / 1652 |
+
+[Kompletny CSV RC2](evidence/rc2-bench.csv) · [Logi i szeregi czasowe RC2](evidence/rc2-linux-benchmark.zip)
+
 ### Dziesięć kolejnych wyścigów w jednym procesie
 
 Każda iteracja załadowała Harbor Drift w 640×360, narysowała scenę, zwolniła ją i odczekała trzy kolejne rysowania. Zmierzono RSS procesu Linux z /proc, stertę Godota i licznik alokacji renderera. Po każdym demontażu pozostały 4 węzły i 280 zasobów.
@@ -81,13 +93,17 @@ GL ustabilizował RSS w tym oknie. Na RD zmieniała się rezydentna pamięć pro
 
 ## Android, Web i regresje funkcjonalne
 
-**Android API 35.** Ta sama rozdzielczość 450×800 i ten sam APK pomiarowy z wybieranym przy eksporcie backendem. Na emulatorze z ANGLE Compatibility ukończył cztery serie. W jeździe pościgowej dał 2,4 FPS, p95 849,0 ms, stertę 67,7 MiB. Drugi emulator z Google SwiftShader zwrócił 52,8 FPS, p95 28,7 ms i 67,6 MiB sterty w tej samej serii Compatibility, lecz log zawiera 97 błędów przekroczenia limitu uniformów shadera. **Te czasy nie kwalifikują poprawnego obrazu.** Obie próby Mobile zgłosiły rzeczywisty Vulkan 1.3, następnie wielokrotnie `Couldn't present to Vulkan queue (VkResult error 5)`. Brakuje kompletnego rozkładu czasów Mobile na Androidzie. Duża rozbieżność nawet między emulatorami GL pokazuje wagę pomiaru bezpośrednio na telefonie. Identyfikatory instrumentacji i gry są rozdzielone. [API 35 · lavapipe](evidence/android-api35-lavapipe) · [API 35 · SwiftShader](evidence/android-api35-swiftshader)
+**Android API 35.** Ta sama rozdzielczość 450×800 i ten sam APK pomiarowy z wybieranym przy eksporcie backendem. Na emulatorze z ANGLE Compatibility ukończył cztery serie. W jeździe pościgowej dał 2,4 FPS, p95 849,0 ms, stertę 67,7 MiB. Drugi emulator z Google SwiftShader zwrócił 52,8 FPS, p95 28,7 ms i 67,6 MiB sterty w tej samej serii Compatibility, lecz log zawiera 97 błędów przekroczenia limitu uniformów shadera. **Te czasy nie kwalifikują poprawnego obrazu.** Obie próby Mobile zgłosiły rzeczywisty Vulkan 1.3, następnie wielokrotnie `Couldn't present to Vulkan queue (VkResult error 5)`. Próba Mobile na API 35 z włączonym Swappy zakończyła się przed zebraniem rozkładu czasów. Duża rozbieżność nawet między emulatorami GL pokazuje wagę pomiaru bezpośrednio na telefonie. Identyfikatory instrumentacji i gry są rozdzielone. [API 35 · lavapipe](evidence/android-api35-lavapipe) · [API 35 · SwiftShader](evidence/android-api35-swiftshader)
 
 **Kontrola API 36 z początkowym APK.** Scenariusze ENet na loopbacku, blokady rekordów, Buildera, jazdy i dotykowych świateł doszły do pozytywnego werdyktu wewnątrz aplikacji GL. Osobna weryfikacja zrzutów z Androida wykazała ten sam jednolity obraz w obu kamerach, mimo braku nakładki SystemUI. GLES3 zgłosił `Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)`. W tej wersji komunikat PASS scenariusza potwierdza wyłącznie jego asercje logiczne. W kolejnym kandydacie limit OpenGL dla obiektu na Androidzie zmniejszono z 8 do 4 świateł i dodano kontrolę kompilacji i odczyt pikseli po pomiarze. Próba z bezpośrednią prezentacją Vulkan pozwala oddzielnie sprawdzić wpływ Swappy. [Werdykty i skróty klatek](evidence/android36-presentation-control.json)
 
 **Mobile/Vulkan z bezpośrednią prezentacją.** Na API 36 z tym samym SwiftShaderem standardowy Swappy zgłaszał błąd prezentacji. Po wyłączeniu `display/window/frame_pacing/android/enable_frame_pacing` Godot 4.7.2 ukończył wszystkie cztery serie zadanej trasy i narysował grę. Różne klatki z Androida potwierdzają widok pościgowy, widok z góry, wyścig ENet, edytor i przejazd po zapisaniu trasy. W tej samej pracy sprawdzono zdarzenia READY/GO, blokadę rekordów w sesji multiplayer, ponowne dopuszczenie zapisu w solo oraz sterowanie dotykowe i lampy. Zmianę ustawiono domyślnie na gałęzi LAB. Kamera pościgowa w ruchu dała 1,43 FPS i p95 733,0 ms, stertę 79,0 MiB i 101,6 MiB alokacji renderera w 450×800 na programowym GPU. Pozycje i ustawienia dopasowano do sąsiedniej próby GL. Płynność i pacing na fizycznym telefonie nadal wymagają decyzji. [Przetestowany opcjonalny APK .direct](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48093945338/artifacts/16180754935) · [Surowe dane i werdykt](evidence/android36-vulkan-direct)
 
 ![Mobilny Vulkan w działającym APK na Androidzie API 36](android-vulkan.jpg)
+
+**Pomiar z rewizji wydania RC2 na API 36 / SwiftShader.** W tej samej pozie pościgowej Mobile dał 1,09 FPS i p95 967,6 ms, a próbka 32×24 zawierała 456 kolorów. GL z limitem czterech świateł nadal zgłosił przekroczenie limitu uniformów i zwrócił dokładnie jeden kolor. Jego pozorne 60 FPS ma status FAIL. Problem pozostaje otwarty dla tego sterownika. Przed kwalifikacją starszych urządzeń należy przetestować limit shaderów na rzeczywistym GLES. W tym przebiegu standardowego APK host i klient ENet przekroczyli czas na READY/GO. Test sieciowy RC2 zakończył się niepowodzeniem. Wcześniejsza próba z pakietem .direct uzyskała READY/GO i zapisała obrazy obu kamer. [Surowe pomiary i obie klatki bezstratne](evidence/rc2-android) · [GitHub Actions, job Android](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48097528600/job/147587603684)
+
+![Zrzuty końcowej próby RC2 na tym samym SwiftShaderze, ta sama trasa i pozycja](rc2-android.jpg)
 
 **Web.** Wyeksportowane HTML, WASM i PCK otwarto w Chromium z WebGL2. W normalnym menu wpisano kierowcę, wybrano tor, użyto gazu i pauzy. Próba 1280×720 zatrzymała się na potwierdzeniu restartu pod obciążeniem programowego GPU. Przebieg przy 960×540 objął restart, wszystkie trzy kamery i cztery pory dnia. Automatyczna kontrola w tym rozmiarze nie odczytała opcji AUTO w wierszu świateł. Końcowy pełny przebieg w Chromium 156.0.8078.79 przeszedł w 1280×720 i po zmianie rozmiaru do 800×600. Sprawdzono restart, trzy kamery, cztery pory dnia, światła AUTO/ON/OFF oraz obie lampy STOP przy wciskaniu i puszczaniu klawiszy. Kontrola obrazu uwzględnia ostatni potwierdzony kadr zwolnionego hamulca. [Wynik testu przeglądarki](evidence/web-qa.json). [Ujęcia z rzeczywistej przeglądarki](web-play.jpg)
 
