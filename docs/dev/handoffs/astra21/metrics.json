@@ -1,0 +1,60 @@
+{
+  "a86_kitsune": [
+    {
+      "seed": 2106,
+      "clutched_delta_rpm": 2708.8141485569295,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 27.57265761034978,
+      "free_peak_rpm": 8561.23963689932,
+      "limiter_entries": 30,
+      "idle_endpoint_rpm": 994.624321216208
+    },
+    {
+      "seed": 4107,
+      "clutched_delta_rpm": 2735.403451458419,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 69.32921782644917,
+      "free_peak_rpm": 8554.48219141953,
+      "limiter_entries": 31,
+      "idle_endpoint_rpm": 999.042270526254
+    },
+    {
+      "seed": 8128,
+      "clutched_delta_rpm": 2720.9344462526096,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 26.66572826772972,
+      "free_peak_rpm": 8539.76351293938,
+      "limiter_entries": 31,
+      "idle_endpoint_rpm": 990.793029562743
+    }
+  ],
+  "a86_kaiju": [
+    {
+      "seed": 2106,
+      "clutched_delta_rpm": 2252.03054601814,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 15.481824469799903,
+      "free_peak_rpm": 7443.32283559893,
+      "limiter_entries": 42,
+      "idle_endpoint_rpm": 902.547820264344
+    },
+    {
+      "seed": 4107,
+      "clutched_delta_rpm": 2261.4357890362,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 154.5838557625002,
+      "free_peak_rpm": 7439.80252491781,
+      "limiter_entries": 42,
+      "idle_endpoint_rpm": 902.411966934936
+    },
+    {
+      "seed": 8128,
+      "clutched_delta_rpm": 2248.49190033396,
+      "open_delta_rpm": 0.0,
+      "rigid_delta_rpm": 33.809724461710175,
+      "free_peak_rpm": 7437.49507059165,
+      "limiter_entries": 42,
+      "idle_endpoint_rpm": 902.242360975612
+    }
+  ]
+}

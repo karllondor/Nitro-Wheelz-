@@ -79,7 +79,9 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     data, key_map = {}, {}
     rng = random.Random(64109)
-    traces = []
+    controls = {}
+    control_dir = out/"controls"
+    control_dir.mkdir(exist_ok=True)
     for car in CARS:
         fig, axes = plt.subplots(3,1,sharex=True,figsize=(8,6),layout="constrained")
         data[car] = []
@@ -90,7 +92,7 @@ def main():
             opened, open_fixed = get("open"), get("open_flat")
             mask = (loaded["time"] >= 2)&(loaded["time"] < 3)
             assert np.all(loaded["gear"][mask] == 2) and np.ptp(loaded["gas"]) == 0
-            assert np.array_equal(loaded["rpm"][~(loaded["time"] >= 2)], fixed["rpm"][fixed["time"] < 2])
+            assert np.array_equal(loaded["rpm"][loaded["time"] < 2], fixed["rpm"][fixed["time"] < 2])
             diff = np.max(abs(loaded["rpm"][mask]-fixed["rpm"][mask]))
             open_diff = np.max(abs(opened["rpm"]-open_fixed["rpm"]))
             assert diff > 80 and open_diff == 0 and max(abs(opened["shaft_Nm"])) == 0
@@ -130,6 +132,12 @@ def main():
                 rng.shuffle(paths)
                 name = f"{car}_{seed}_{scene}.wav"
                 key_map[name] = audition(paths,out/name)
+            for pair in [("regrip","rigid"),("open","open_flat"),("regrip","no_regrip")]:
+                paths = [wav(scene,"C") for scene in pair]
+                if seed != 4107:
+                    paths.reverse()
+                name = f"{car}_{seed}_{pair[0]}_{pair[1]}.wav"
+                controls[name] = audition(paths,control_dir/name)
             # Preserve every raw file and corresponding tick-by-tick telemetry.
             files_zip(out/f"raw_{car}_{seed}.zip",raw.glob(f"{car}_{seed}_*"))
         fig.savefig(out/f"{car}_regrip.png",dpi=180)
@@ -137,7 +145,10 @@ def main():
     files_zip(out/"raw_other_profiles.zip",[p for p in raw.iterdir() if not p.name.startswith("a86_")])
     (out/"listening_key.json").write_text(json.dumps(key_map,indent=2))
     (out/"raw_sha256.json").write_text(json.dumps({p.name:digest(p) for p in sorted(raw.glob("*.wav"))},indent=2))
-    files_zip(out/"phone_all_seeds.zip",[*out.glob("a86_*.wav"),out/"listening_key.json"])
+    for seed in SEEDS:
+        files_zip(out/f"phone_{seed}.zip",out.glob(f"a86_*_{seed}_*.wav"))
+    (control_dir/"order_and_gains.json").write_text(json.dumps(controls,indent=2))
+    files_zip(out/"clutch_torsion_controls.zip",control_dir.glob("*"))
     args.report.write_text(json.dumps(data,indent=2)+"\n")
     print("PASS",len(key_map),"matched auditions;",len(list(raw.glob("*.wav"))),"originals")
 

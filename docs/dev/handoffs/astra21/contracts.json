@@ -1,0 +1,213 @@
+{
+  "errors": [],
+  "events": {
+    "a86_kaiju": {
+      "banks_first_cycle": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "events_per_s": 118.897058823529,
+      "expected": 120.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -141.917520900396,
+          "peak_rpm": 7422.58199470326,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -141.917521006246,
+          "peak_rpm": 7428.13583912391,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -141.917521082998,
+          "peak_rpm": 7418.34601485341,
+          "seed": 8128
+        }
+      ]
+    },
+    "a86_kitsune": {
+      "banks_first_cycle": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "events_per_s": 59.4485294117647,
+      "expected": 60.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -142.584132962892,
+          "peak_rpm": 8509.83285123419,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -142.584132962892,
+          "peak_rpm": 8526.73547533162,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 6,
+          "minimum_signed_torque": -142.584132962892,
+          "peak_rpm": 8530.64766803251,
+          "seed": 8128
+        }
+      ]
+    },
+    "e30_blessed": {
+      "banks_first_cycle": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1
+      ],
+      "events_per_s": 89.7132352941176,
+      "expected": 90.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -50.7216930908952,
+          "peak_rpm": 6499.84136653608,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -50.7216930908952,
+          "peak_rpm": 6504.14243006618,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -50.7216930908952,
+          "peak_rpm": 6495.34791456581,
+          "seed": 8128
+        }
+      ]
+    },
+    "lada_13b": {
+      "banks_first_cycle": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "events_per_s": 59.4485294117647,
+      "expected": 60.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -92.1318467816536,
+          "peak_rpm": 9206.15029465433,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -92.1318467816536,
+          "peak_rpm": 9198.45810973703,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -92.1318467816536,
+          "peak_rpm": 9193.22360543639,
+          "seed": 8128
+        }
+      ]
+    },
+    "lada_n20": {
+      "banks_first_cycle": [
+        0,
+        1,
+        0,
+        1
+      ],
+      "events_per_s": 60.5294117647059,
+      "expected": 60.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -89.8175631290843,
+          "peak_rpm": 6916.14178788313,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -89.8175631290843,
+          "peak_rpm": 6929.66222200223,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -89.8175631290843,
+          "peak_rpm": 6938.41436277672,
+          "seed": 8128
+        }
+      ]
+    },
+    "ryu32_v8": {
+      "banks_first_cycle": [
+        0,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1
+      ],
+      "events_per_s": 118.897058823529,
+      "expected": 120.0,
+      "sweeps": [
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -53.5675291431259,
+          "peak_rpm": 7024.98969406609,
+          "seed": 2106
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -53.5675291431259,
+          "peak_rpm": 7003.5306019407,
+          "seed": 4107
+        },
+        {
+          "final_gear": 1,
+          "max_gear": 5,
+          "minimum_signed_torque": -53.5675291431259,
+          "peak_rpm": 7014.46376618349,
+          "seed": 8128
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "a86_kaiju": {
+    "block_p95_ms": 1.302,
+    "block_p99_ms": 1.816,
+    "cpu_ms_per_audio_second": 58.3241474184782,
+    "first_0.01fs_delta_ms": 14.875283446712,
+    "first_pcm16_delta_ms": 8.11791383219955
+  },
+  "a86_kitsune": {
+    "block_p95_ms": 1.547,
+    "block_p99_ms": 1.693,
+    "cpu_ms_per_audio_second": 58.5778023097826,
+    "first_0.01fs_delta_ms": 10.4761904761905,
+    "first_pcm16_delta_ms": 10.4761904761905
+  }
+}

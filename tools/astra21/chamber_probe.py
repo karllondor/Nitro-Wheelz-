@@ -1,6 +1,5 @@
 """Measure a translated spectral line by instrumenting the actual chamber loop."""
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
