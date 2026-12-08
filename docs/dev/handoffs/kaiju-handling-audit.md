@@ -15,7 +15,7 @@ Baza `634836da509bf833c24d3d9f1f8c7696a07d659c` (QA v0.1.69), Godot 4.7.2, płas
 | Wersja lub element | Ustalenie |
 |---|---|
 | v0.1.66 · `84637c852740b5c3f50bee6a7d788e3371ace203` | KAIJU i KITSUNE nie występują w katalogu. Do QA v0.1.69 zmiany w `drive_model.gd` obejmują stan świateł cofania. Ślady pięciu wcześniejszych aut w trzech trybach są identyczne dla sekwencji jazdy na wprost, wejścia hamulcem ręcznym, gazu i odpuszczenia (15 porównań). |
-| Wheel Factory 2.0 · `e90024a` | Nowe GLB, LOD, dobór fitmentu, skalowanie i zaciski. Zmiana kół w garażu zmienia wygląd i animację. Model dwukołowy otrzymuje `wheelbase` z sekcji `handling`, bez szerokości opon, promienia GLB, masy i bezwładności kół. |
+| Wheel Factory 2.0 · `e90024a` | Nowe GLB, LOD, dobór fitmentu, skalowanie i zaciski. Zmiana kół w garażu zmienia wygląd i animację. Model dwuosiowy otrzymuje `wheelbase` z sekcji `handling`, bez szerokości opon, promienia GLB, masy i bezwładności kół. |
 | Pierwszy KAIJU w QA · `1c4dfbd` | A86 wnosi własne liczby na wspólnym modelu. Napęd 27,23 m/s² i wysoki `slide_drive_factor` 0,92 pozwalają zachować 25,05 m/s² nawet wtedy, gdy model tylnej osi ogranicza już siłę boczną. Dotychczasowy A86 test akceptował dowolny pojedynczy krok z `is_drifting()` w 0,75 s próbie z ręcznym. |
 | ARCADE | Historyczny profil per auto z podstawowym oporem kwadratowym. Sprawdzony bez nadpisania drag knee przez katalog, poza aktualnym przełącznikiem w menu. Opcja Baseline Physics w menu stosuje profil Łady do wszystkich aut. |
 | ARCADE_PLUS | Domyślny tryb. Przy 100,8 km/h opór przechodzi w łagodniejszy wzrost z celem KAIJU 280 km/h. Napęd arcade w poślizgu dłużej przeważa nad rotacją. |
@@ -84,7 +84,7 @@ KAIJU_TRACE_DIR=/tmp/kaiju-before-data godot --headless --path /tmp/kaiju-before
 
 **Środowisko**
 
-Codex (rodzina GPT-6, dokładny wariant niedostępny), Debian GNU/Linux 13 x86_64, Godot 4.7.2.stable.official.ed1daf0bf. Import, testy jazdy i podpis oraz struktura obu APK sprawdzone lokalnie. Fizyczny telefon, emulator Androida, Xbox i Windows mają status **NOT RUN**. Gałąź `agent/kaiju-handling-audit`, baza `qa-channel` v0.1.69. Odbiór na telefonie przed ewentualną integracją.
+Codex (rodzina GPT-6, dokładny wariant niedostępny), Debian GNU/Linux 13 x86_64, Godot 4.7.2.stable.official.ed1daf0bf. Import, testy jazdy i podpis oraz struktura obu APK sprawdzone lokalnie. Fizyczny telefon, emulator Androida, Xbox i Windows mają status **NOT RUN**. Cloud nie wystawia CPU z VMX/SVM dla KVM, którego wymaga wspierana konfiguracja emulatora. Gałąź `agent/kaiju-handling-audit`, baza `qa-channel` v0.1.69. Odbiór na telefonie przed ewentualną integracją.
 
 **Dowody**
 

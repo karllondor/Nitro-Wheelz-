@@ -1,8 +1,3 @@
-# Unreleased · KAIJU handling experiment
-
-- KAIJU rear tyre drive is bounded during a slide. Combined GAS, DRIFT and steering retain partial rear grip after the entry flick, and large slip angles bring in progressive yaw damping.
-- Added three-mode tests for throttle entry, sustained drift, lift-off, linked figure-eights, three complete donuts each way, portrait three-contact input and wheel parity. [Before/after audit and Owner QA](docs/dev/handoffs/kaiju-handling-audit.md).
-
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.
@@ -10,6 +5,11 @@
 - Keep generated, temporary and older edited-layout history visible in Player Card and Leaderboards even when the original track can no longer be loaded.
 - Verify a staged history write before replacement and show the actual save status. Keep standard star rules, diagnostic/multiplayer exclusions and replay behavior.
 - [Implementation, cold-process regression and remaining phone acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md).
+
+# Unreleased · KAIJU handling experiment
+
+- KAIJU rear tyre drive is bounded during a slide. Combined GAS, DRIFT and steering retain partial rear grip after the entry flick, and large slip angles bring in progressive yaw damping.
+- Added three-mode tests for throttle entry, sustained drift, lift-off, linked figure-eights, three complete donuts each way, portrait three-contact input and wheel parity. [Before/after audit and Owner QA](docs/dev/handoffs/kaiju-handling-audit.md).
 
 # v0.1.68 (versionCode 68) — combined merge preparation, audio pending
 

@@ -16,8 +16,8 @@
   "source": {
     "repository": "karllondor/Nitro-Wheelz-",
     "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/109",
-    "pull_request_url": null,
-    "observed_pr_head_sha": null,
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/149",
+    "observed_pr_head_sha": "343f2fd58250bc607997e548fa2a0b2454804982",
     "observed_at": "2026-12-08T12:26:26+00:00"
   },
   "feature_status": "lab",
