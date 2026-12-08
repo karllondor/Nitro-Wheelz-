@@ -619,7 +619,8 @@ class RuntimeChecks:
             previous = order[-1] if order else "TOP-DOWN"
             # A low-FPS compositor may still show the frame from before C.
             # Observe the single input until both the new frame and mode arrive.
-            deadline = time.monotonic() + 6
+            # The first native Forward+ camera can also compile a new pipeline on software Vulkan.
+            deadline = time.monotonic() + (45 if self.profile == "linux" else 6)
             while True:
                 frame = self.capture()
                 change = image_delta(views[previous], frame, foreground(frame))
