@@ -160,6 +160,25 @@ func profile_bytes(key: Vector3i) -> PackedByteArray:
         return PackedByteArray()
     return tile.profile if tile.packed_profile.is_empty() else tile.packed_profile.decompress(Profile.BYTES,CODEC)
 
+## A streamed optical page is installed only on an existing physical tile.
+## Keep its physical cells, grip and wheel history intact.
+func install_profile(key: Vector3i, encoded: PackedByteArray) -> bool:
+    var tile: Tile = _tiles.get(key)
+    if tile == null or encoded.is_empty() or encoded.size() > Profile.BYTES+1024:
+        return false
+    var unpacked := encoded.decompress(Profile.BYTES,CODEC)
+    if unpacked.size() != Profile.BYTES:
+        return false
+    if tile.data.is_empty():
+        tile.packed_profile = encoded
+        tile.profile = PackedByteArray()
+    else:
+        tile.profile = unpacked
+        tile.packed_profile = PackedByteArray()
+    _serial += 1
+    tile.revision = _serial
+    return true
+
 func _height_matches(code: int, slab: int, ground_y: float) -> bool:
     return code != 0 and absf(slab * LAYER_HEIGHT + (code-1) * LAYER_HEIGHT / 254.0 - ground_y) <= HEIGHT_TOLERANCE
 

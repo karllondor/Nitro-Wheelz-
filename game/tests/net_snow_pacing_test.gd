@@ -10,6 +10,7 @@ class Room:
     var local_index := 1
     var round_id := 7
     var other_id := 2
+    var other := {}
     var reason := ""
     var packets: Array[PackedByteArray] = []
     func connected() -> bool:
