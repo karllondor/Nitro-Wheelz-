@@ -1,0 +1,59 @@
+{
+  "episode_id": "2026-12-08-bug-without-screenshot-v001",
+  "series": "Dev Log",
+  "editorial_format": "instagram_reel",
+  "status": "private_preview_delivered",
+  "post_id": null,
+  "post_url": null,
+  "scheduled_at": null,
+  "duration_seconds": 22.933,
+  "reference": "https://www.instagram.com/reels/DgND_hqBSWJ/",
+  "source": "NW-130-REPORT-BUG/v002",
+  "capture_scope": "Synthetic desktop Godot test, engine source master intentionally muted. No actual crash reproduction or owner validation.",
+  "source_assets": [
+    {
+      "asset_id": "issue-130__after__incident-review__v001",
+      "sha256": "19382121ec378e53b973802511f6d814989341c81b026ac81db8431a4230e9e9"
+    },
+    {
+      "asset_id": "issue-130__after__event-log__v001",
+      "sha256": "c9a278f0e611d9fa6142d81a23e58f963f71f7364a492f7245fd00ec127ba48c"
+    },
+    {
+      "asset_id": "issue-130__after__local-reports__v001",
+      "sha256": "386d1456a45f308c8785b1ad2afb456c0b027462cb48ac10bbec55ec26750a33"
+    },
+    {
+      "asset_id": "issue-130__after__report-bug-portrait__v002",
+      "sha256": "b64e641e7a279d69a5b5c53c30ffc1434f4db6a0526e17f2ce45bc6cfd03bbea",
+      "source_ranges_s": [
+        [
+          0.35,
+          3.73
+        ],
+        [
+          4.14,
+          5.23
+        ]
+      ]
+    }
+  ],
+  "archive": [
+    {
+      "filename": "Nitro-Bug-Without-Screenshot-Master.mp4",
+      "drive_id": "1TTnW5YxD127seyEr3RoPP4Z07zlJ6zgk",
+      "sha256": "b0324119869f66a2bbe08dc93dfa4dee4479f7349f187fd5e8f33369d767cede"
+    },
+    {
+      "filename": "Nitro-Bug-Without-Screenshot-Preview.mp4",
+      "drive_id": "1Sr58_23R-YztWRb9y7eR14N_VkuwFEHC",
+      "sha256": "396e6cbb33ba4366e12d0d47d9fe2b9364440a4602742086083f69e2f56438f6"
+    },
+    {
+      "filename": "Nitro-Bug-Without-Screenshot-Project.zip",
+      "drive_id": "1UU1QPmVkDqpeNBC1LxEMsXs5VWVyb9XH",
+      "sha256": "84b1b3e83b43b0523a701fe687e158a1732b2af135916f663d01a75edf534343"
+    }
+  ],
+  "hold_reason": "Underlying Black Box PR #131 has HOLD on integration. Do not schedule this private test preview without renewed clearance."
+}
