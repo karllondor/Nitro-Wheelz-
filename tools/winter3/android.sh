@@ -25,10 +25,13 @@ export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$stage/lab.jks"
 export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
 keytool -genkeypair -keystore "$GODOT_ANDROID_KEYSTORE_DEBUG_PATH" -storepass android -keypass android \
     -alias androiddebugkey -dname 'CN=Nitro Winter 3 LAB' -keyalg RSA -keysize 2048 -validity 3650 -noprompt
+# Use an isolated copy so the two protected release presets remain canonical.
+cp -a game "$stage/project"
+cat tools/winter3/arm64-preset.cfg >> "$stage/project/export_presets.cfg"
 engine="$stage/Godot_v4.7.2-stable_linux.x86_64"
-"$engine" --headless --path game --editor --import
+"$engine" --headless --path "$stage/project" --editor --import
 apk="$PWD/builds/android/Nitro-Winter-3-LAB-arm64.apk"
-"$engine" --headless --path game --export-debug 'Winter 3 Android ARM64 LAB' "$apk"
+"$engine" --headless --path "$stage/project" --export-debug 'Winter 3 Android ARM64 LAB' "$apk"
 signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
 "$signer" verify --verbose "$apk" > builds/signature.txt
 sha256sum "$apk" > builds/apk-sha256.txt

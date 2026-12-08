@@ -22,6 +22,7 @@ var acknowledged := 0
 var bytes_sent := 0
 var received := 0
 var checkpoints_received := 0
+var last_checkpoint_bytes := 0
 var _queue := PackedByteArray()
 var _outgoing := PackedByteArray()
 var _incoming := PackedByteArray()
@@ -107,6 +108,7 @@ func start_catchup() -> void:
     if payload.is_empty():
         session._lose("SNOW CHECKPOINT EXCEEDS THE ROOM LIMIT")
         return
+    last_checkpoint_bytes = payload.size()
     _outgoing = payload
     _queue.clear()
     _join_offset = 0

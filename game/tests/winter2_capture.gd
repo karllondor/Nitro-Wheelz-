@@ -148,6 +148,10 @@ func repeated_line() -> void:
     await fresh_scene()
     fixed_phase(1)
     var length_m := TAU*RADIUS if is_park else 28.0
+    if OS.get_environment("SNOW_PATH") == "straight":
+        length_m = 44.0
+    elif OS.get_environment("SNOW_PATH") == "curve":
+        length_m = 38.0
     var ticks := ceili(length_m/(SPEED*STEP))
     var lap_count := 10 if is_park else 2
     if OS.get_environment("SNOW_SHORT") == "1":
@@ -320,6 +324,14 @@ func gallery(label: String) -> void:
     camera.position=p-t*2.4+side*1.6+Vector3.UP*0.48
     camera.look_at(p+Vector3.UP*0.06,Vector3.UP)
     await still(label+"_macro")
+    if label=="pass_10" and is_park:
+        # This circle intersects the x=32 m streaming boundary twice.
+        var seam := ground(line_point(RADIUS*acos((32.0-CIRCLE_CENTRE.x)/RADIUS)))
+        world.update_snow_view(seam,race.race_environment.snow_quality())
+        camera.position=seam+Vector3(0.0,6.0,0.0)
+        camera.look_at(seam,Vector3.FORWARD)
+        await still("tile_seam_x32")
+        report["tile_seam_world_m"]=str(seam)
     camera.global_transform=race.chase.global_transform
     camera.fov=race.chase.fov
     await still(label+"_chase")

@@ -13,7 +13,7 @@ func _map() -> SNOW:
 func _fingerprint() -> String:
     var ctx := HashingContext.new()
     ctx.start(HashingContext.HASH_SHA256)
-    ctx.update(var_to_bytes(_map().snapshot(true)))
+    ctx.update(var_to_bytes(_map().snapshot(OS.get_environment("SNOW_MIXED_VERSION") != "1")))
     return ctx.finish().hex_encode()
 
 func _write_number(path: String, number: int) -> void:
@@ -84,12 +84,44 @@ func _drive_lane(label: String, start: Vector2) -> bool:
     await create_timer(0.12).timeout
     race.model.velocity = Vector2.UP*9.0
     Input.action_press("throttle",0.48)
+    var folder := OS.get_environment("SNOW_LAN_CAPTURE")
+    if label=="guest" and not folder.is_empty() and DisplayServer.get_name()!="headless":
+        if not await _until(func(): return race.model.position.y < start.y-5.0,"guest entered host tracks"):
+            return false
+        var near_car: Vector3 = race.car_root.global_position
+        var far_car: Vector3 = race.net.remote_car.global_position
+        var centre := near_car.lerp(far_car,0.5)
+        var camera := Camera3D.new()
+        race.add_child(camera)
+        camera.position=centre+Vector3(1.8,11.0,7.0)
+        camera.look_at(centre,Vector3.UP)
+        camera.make_current()
+        var visible_ui: Array[CanvasLayer] = []
+        for layer in race.find_children("*","CanvasLayer",true,false):
+            if layer.visible:
+                layer.hide()
+                visible_ui.append(layer)
+        await RenderingServer.frame_post_draw
+        DirAccess.make_dir_recursive_absolute(folder)
+        root.get_texture().get_image().save_png(folder.path_join("two-cars-"+driver+".png"))
+        print("WINTER3_TANDEM_METRES ",near_car.distance_to(far_car))
+        for layer in visible_ui:
+            layer.show()
+        camera.free()
+        race.chase.make_current()
     if not await _until(func(): return race.model.position.y < start.y-15.0,label+" drove through the common lane"):
         return false
     Input.action_release("throttle")
     race.model.reset(race.model.position,0.0)
     race.net.mark_recovered()
     return true
+
+func _until(test: Callable, label: String, milliseconds := 10000) -> bool:
+    # Software GL must load the native scene, textures and shaders. Keep the
+    # real network deadlines and ordinary headless regression timings intact.
+    if not OS.get_environment("SNOW_LAN_CAPTURE").is_empty():
+        milliseconds = maxi(milliseconds,28000)
+    return await super._until(test,label,milliseconds)
 
 func _start_park() -> bool:
     current_scene.ready_toggle()
@@ -108,6 +140,8 @@ func _run() -> void:
     driver = args[1]
     port = args[2]
     sync_dir = args[3]
+    if not OS.get_environment("SNOW_LAN_CAPTURE").is_empty():
+        preload("res://scripts/dev_settings.gd").set_render_quality(1)
     CARS.select("red")
     S.Season.select(S.Season.Id.WINTER if host else S.Season.Id.SUMMER)
     change_scene_to_file(LOBBY)
