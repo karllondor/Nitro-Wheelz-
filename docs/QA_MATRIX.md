@@ -1,3 +1,16 @@
+## Winter 3.0 · issue #134 · dedicated LAB
+
+| Scenario | Evidence |
+|---|---|
+| Four wheel contacts, overlap, tile halo and signed slip | Eight identical canonical digests across LOW modes, 873 true-profile transects and tyre width within one 40 mm sample. |
+| Shared and mixed-version Park | Both host roles, real ENet, recovery, mixed Winter 2/3 reconnect, large rejoin and bounded progressive detail with in-flight edits. |
+| Camera, replay, routes | V3, V4, borrowed venue, raw PNG identity after native rewind, 11 winter routes, bridge/tunnel, camera return and 157 gallery stills. |
+| Soak | 1,800.012 s elapsed, 144,000 wheel segments. Sampled RSS from 60 s through 1,800 s stayed at 78,856 KiB. |
+| ARM64 LAB | Separate ID passed installation and driving on API 35 emulator. Godot from the exported APK configuration recognized and persisted all experiment/depth choices. |
+| Physical Android | NOT RUN for battery, heat, sustained frame pacing and hardware GPU counters. |
+
+[Results and qualifications](../WINTER_3_0_TECHNICAL_REPORT.md) · [Final Android job](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48080704355)
+
 ## Winter LAB 2.0 · issue 134
 
 | Scenario | Execution and result |

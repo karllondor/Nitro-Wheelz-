@@ -1,3 +1,9 @@
+## Winter 3.0 · independent owner review
+
+Astra, issue #134, draft #150. The owner candidate is C at 95 mm. The LOW reference rendered at p95 119.31 ms and C at 107.97 ms on desktop llvmpipe. The first paired repetition exceeded the +10% target. Local geometry remains expensive in high detail. Physical handset qualification is open.
+
+The signed ARM64 application uses a separate package ID. Select WINTER in Drift Park setup, choose a method and depth, then start free drive. The fixed replay layout and the production release presets are preserved. [Verified APK](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48080704355/artifacts/16175509365) · [Task handoff](docs/dev/handoffs/issue-134-winter3.md) · [Technical report](WINTER_3_0_TECHNICAL_REPORT.md)
+
 ## Winter LAB 2.0 · dynamic snow deformation · draft PR #136
 
 The owner accepted the 1.0 handling foundation for further development. In 2.0, start in WINTER in Drift Park or on Touge, drift a line through fresh powder, then return over the same line. The four tyre contacts compact or displace the local snow. Subsequent passes reveal a harder surface and throw less powder. The shared race and the bridge/tunnel Crossover Pass use the same session state.

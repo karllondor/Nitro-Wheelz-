@@ -29,6 +29,21 @@
   ],
   "issues": [
     {
+      "number": 134,
+      "key": "NW-WINTER3-134",
+      "priority": "P1",
+      "status": "ISOLATED_LAB_OWNER_REVIEW",
+      "owner": "Astra",
+      "paths": [
+        "game/scripts/winter",
+        "game/scripts/net/snow_link.gd",
+        "tools/winter3",
+        "WINTER_3_0_TECHNICAL_REPORT.md"
+      ],
+      "url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+      "claim_required": false
+    },
+    {
       "number": 16,
       "key": "NW-WHEEL-16",
       "priority": "P0",
