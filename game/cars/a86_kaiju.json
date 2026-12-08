@@ -56,10 +56,13 @@
     "power_entry_kick": 0.34,
     "flick_yaw_impulse": 0.52,
     "slide_drive_factor": 0.92,
-    "engine_brake_decel": 1.6
+    "engine_brake_decel": 1.6,
+    "slide_drive_accel_limit": 4.6,
+    "powered_handbrake_grip": 0.45,
+    "slide_yaw_damping": 2.35
   },
   "handling_notes": {
-    "source": "The E30 / Lada chassis numbers with more power-on oversteer (power_loss_base 0.92, power_entry_kick 0.34, slide_drive_factor 0.92), less rear slide grip (0.56), a slower reattach (0.52 s), less countersteer help (0.56), less yaw damping and a longer stop (brake 16.4): violent, throttle-sensitive, harder to recover. drive_accel / drag_coeff solve the power-to-weight law for 565.2 PS/t (measured 1.171 s / 180.1 km/h).",
+    "source": "The E30 / Lada chassis numbers with more power-on oversteer (power_loss_base 0.92, power_entry_kick 0.34, slide_drive_factor 0.92), less rear slide grip (0.56), a slower reattach (0.52 s), less countersteer help (0.56), less yaw damping and a longer stop (brake 16.4): violent, throttle-sensitive, harder to recover. drive_accel / drag_coeff solve the power-to-weight law for 565.2 PS/t (measured 1.171 s / 180.1 km/h). Experimental slide-only tyre drive limit, partial rear grip after the handbrake flick under power, and progressive yaw damping at larger slip angles.",
     "status": "PROPOSED handling, not owner-approved."
   },
   "engine": {
