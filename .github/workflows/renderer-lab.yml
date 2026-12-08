@@ -73,36 +73,21 @@ jobs:
           for method in gl_compatibility mobile; do
             python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/probes" --probe "$method"
           done
-          python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/probes/direct" --direct-present --probe mobile
-          python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/playable" --direct-present
-          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify "$RUNNER_TEMP/playable/Nitro-Wheelz-Renderer-LAB-Vulkan-Direct.apk"
           sudo chmod a+rw /dev/kvm
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Nitro-Wheelz-Renderer-LAB-Android-Vulkan-Direct
-          path: ${{ runner.temp }}/playable/Nitro-Wheelz-Renderer-LAB-Vulkan-Direct.apk
-          if-no-files-found: error
-          retention-days: 30
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader -feature Vulkan -skin 450x800 -no-snapshot -noaudio -no-boot-anim
-          script: |
-            adb install --no-streaming "$RUNNER_TEMP/playable/Nitro-Wheelz-Renderer-LAB-GL.apk"
-            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.karllondor.nitrowheelz.lab.renderer89.gl
-            bash tools/android_renderer_lab_ci.sh
+          script: bash tools/android_renderer_lab_ci.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: renderer-lab-api36
           path: |
-            builds/integration-android/
-            builds/integration-android-direct/
-            ${{ runner.temp }}/probes/direct/*.json
-            ${{ runner.temp }}/probes/direct/*.log
-            ${{ runner.temp }}/probes/direct/*.png
+            builds/integration-android-mobile/
+            builds/integration-android-gl/
             ${{ runner.temp }}/probes/*.json
             ${{ runner.temp }}/probes/*.log
             ${{ runner.temp }}/probes/*.png

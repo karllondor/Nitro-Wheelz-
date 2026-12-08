@@ -30,6 +30,7 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+window/frame_pacing/android/enable_frame_pacing=false
 
 [physics]
 common/physics_ticks_per_second=120

@@ -36,9 +36,10 @@ def build(out, revision, probe=None, compatibility=False, direct_present=False):
                 title = "Nitro Wheelz Renderer LAB Vulkan Direct"
             settings = game / "project.godot"
             source = settings.read_text()
-            if source.count("[display]") != 1 or "frame_pacing/android/enable_frame_pacing=" in source:
+            if source.count("[display]") != 1 or "frame_pacing/android/enable_frame_pacing=true" in source:
                 raise ValueError("Unexpected Godot frame pacing configuration")
-            settings.write_text(source.replace("[display]", "[display]\nwindow/frame_pacing/android/enable_frame_pacing=false"))
+            if "frame_pacing/android/enable_frame_pacing=false" not in source:
+                settings.write_text(source.replace("[display]", "[display]\nwindow/frame_pacing/android/enable_frame_pacing=false"))
         text = presets.read_text()
         default = 'package/unique_name="com.karllondor.nitrowheelz"'
         if text.count(default) != 1:
