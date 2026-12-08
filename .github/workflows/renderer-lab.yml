@@ -18,6 +18,8 @@ jobs:
       - name: Prepare pinned editor, Android template and disposable LAB key
         run: |
           set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-pil
           base=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
           curl -fsSL --retry 3 "$base/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/editor.zip"
           unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
@@ -100,8 +102,10 @@ jobs:
             builds/integration-android-direct/
             ${{ runner.temp }}/probes/direct/*.json
             ${{ runner.temp }}/probes/direct/*.log
+            ${{ runner.temp }}/probes/direct/*.png
             ${{ runner.temp }}/probes/*.json
             ${{ runner.temp }}/probes/*.log
+            ${{ runner.temp }}/probes/*.png
 
   desktop-benchmark:
     runs-on: ubuntu-24.04

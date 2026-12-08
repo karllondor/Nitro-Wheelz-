@@ -13,7 +13,7 @@ def run(out, serial, method):
     adb = ["adb", "-s", serial]
     subprocess.run(adb + ["install", "--no-streaming", "-r", str(out / f"probe-{method}.apk")], check=True)
     subprocess.run(adb + ["shell", "am", "force-stop", PACKAGE], check=True)
-    subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", REPORT], check=True)
+    subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", REPORT, "files/renderer89/chase.png"], check=True)
     subprocess.run(adb + ["shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
                           "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE], check=True)
     start = time.monotonic()
@@ -36,6 +36,14 @@ def run(out, serial, method):
                 time.sleep(3)
                 continue
             (out / f"android-{method}.json").write_text(json.dumps(record, indent=2))
+            with (out / f"android-{method}.png").open("wb") as frame:
+                subprocess.run(adb + ["exec-out", "run-as", PACKAGE, "cat", "files/renderer89/chase.png"],
+                               stdout=frame, check=True)
+            diagnostics = subprocess.check_output(adb + ["logcat", "-d", "--pid", pid, "-s", "godot:E"], text=True)
+            if "Program linking failed" in diagnostics or "Shader compilation failed" in diagnostics:
+                raise RuntimeError(f"{method} produced a shader error")
+            if record.get("viewport_sample_colors", 0) < 32:
+                raise RuntimeError(f"{method} produced an empty or uniform viewport")
             if record["method"] != method or len(record["cases"]) != 4 or any(
                     len(case["ms"]) != 60 for case in record["cases"].values()):
                 raise RuntimeError("Unexpected renderer or incomplete benchmark")
@@ -59,6 +67,14 @@ if __name__ == "__main__":
     if args.method:
         run(args.out, args.serial, args.method)
         raise SystemExit(0)
-    runs = [run(args.out, args.serial, method) for method in ["gl_compatibility", "mobile"]]
+    runs = []
+    failures = []
+    for method in ("gl_compatibility", "mobile"):
+        try:
+            runs.append(run(args.out, args.serial, method))
+        except (RuntimeError, TimeoutError, subprocess.CalledProcessError) as error:
+            failures.append(f"{method}: {error}")
+    if failures:
+        raise SystemExit("\n".join(failures))
     if runs[0]["pose"] != runs[1]["pose"] or runs[0]["quality"]["window_px"] != runs[1]["quality"]["window_px"]:
         raise SystemExit("Unmatched Android poses or output dimensions")

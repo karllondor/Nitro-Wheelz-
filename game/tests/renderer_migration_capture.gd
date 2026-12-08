@@ -88,6 +88,18 @@ func _run() -> void:
         for i in 4:
             await RenderingServer.frame_post_draw
         await _shot("harbor-overview")
+    if device_probe:
+        var rendered := root.get_texture().get_image()
+        if rendered == null or rendered.is_empty() or rendered.save_png(out.path_join("chase.png")) != OK:
+            printerr("FAIL: Android viewport readback failed")
+            quit(1)
+            return
+        rendered.resize(32, 24, Image.INTERPOLATE_NEAREST)
+        var colors := {}
+        for y in rendered.get_height():
+            for x in rendered.get_width():
+                colors[rendered.get_pixel(x, y).to_rgba32()] = true
+        manifest["viewport_sample_colors"] = colors.size()
     manifest["poses"] = poses
     var f := FileAccess.open(out.path_join("run.json"), FileAccess.WRITE)
     if f == null:
