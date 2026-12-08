@@ -1,0 +1,81 @@
+--- a/game/scripts/audio/drive_audio.gd
++++ b/game/scripts/audio/drive_audio.gd
+@@ -80,6 +80,13 @@
+ var ring_frames: int = 0
+ var target_fill: int = 0
+ var base_fill: int = 0
++## EXPERIMENT (Engine System 2.1, opt-in, default OFF; Developer Quick Panel only). The fill target follows the
++## main loop measured on THIS device instead of the fixed legacy 4095 frames: once a second the floor is
++## p99 frame time + the driver's largest pull per frame + two blocks + 10 ms, never below four blocks and
++## never above the legacy fill. It is reached only after CALM_S underrun-free seconds; an underrun still
++## grows the target (x1.5) and restarts that wait.
++static var measured_fill_experiment: bool = false
++var _measured_at_us: int = 0
+ 
+ var _tyre_slip: float = 0.0
+ ## Read-only: 0..1 tyre slip of the last drive_tick(); 0 at rest.
+@@ -252,6 +259,18 @@
+ ## pre-0.1.63 fill, so latency never gets worse than it was).
+ func _adapt_target() -> void:
+     var now: int = Time.get_ticks_usec()
++    if measured_fill_experiment and now-_measured_at_us > 1000000 and perf.frames >= 120:
++        _measured_at_us = now
++        var hist: PackedFloat32Array = perf.frame_history(240)
++        hist.sort()
++        var p99_ms: float = hist[mini(hist.size()-1,int(float(hist.size())*0.99))]
++        var floor_ms: float = p99_ms+perf.driver_quantum_ms()+2.0*1000.0*float(BLOCK_FRAMES)/SYNTH.SAMPLE_RATE+10.0
++        var measured: int = clampi(int(floor_ms*SYNTH.SAMPLE_RATE/1000.0),4*BLOCK_FRAMES,mini(ring_frames,LEGACY_FILL_FRAMES))
++        base_fill = measured
++        target_fill = maxi(target_fill,base_fill)    # a slower device raises the floor at once
++    elif not measured_fill_experiment and base_fill != mini(ring_frames,LEGACY_FILL_FRAMES):
++        base_fill = mini(ring_frames,LEGACY_FILL_FRAMES)
++        target_fill = maxi(target_fill,base_fill)
+     if perf.underruns > _underruns_handled:
+         _underruns_handled = perf.underruns
+         _clean_since_us = now
+@@ -260,7 +279,8 @@
+             target_fill = grown
+             perf.note_growth()
+     elif target_fill > base_fill and float(now-_clean_since_us)/1000000.0 > CALM_S:
+-        target_fill = maxi(base_fill,int(float(target_fill)*0.9))
++        # EXPERIMENT: after CALM_S clean seconds go straight to the measured floor (no fixed buffer size).
++        target_fill = base_fill if measured_fill_experiment else maxi(base_fill,int(float(target_fill)*0.9))
+         _clean_since_us = now
+ 
+ # ------------------------------------------------------------- driving input
+--- a/game/scripts/ui/dev_quick_panel.gd
++++ b/game/scripts/ui/dev_quick_panel.gd
+@@ -9,6 +9,7 @@
+ const Dev = preload("res://scripts/dev_settings.gd")
+ const Env = preload("res://scripts/lighting/race_environment.gd")
+ const Comparison = preload("res://scripts/audio/engine_comparison.gd")
++const DriveAudio = preload("res://scripts/audio/drive_audio.gd")
+ const HOLD_MS := 800
+ const PAD := -4
+ const NONE := -3
+@@ -29,6 +30,7 @@
+ var _deadline := 0
+ var _voices := {}
+ var _modes: Array = []
++var _measured_fill: Button
+ var _record: Button
+ var _play: Button
+ var _level: OptionButton
+@@ -240,6 +242,9 @@
+     _button(source_row, "STARTUP", audio.listen.bind(Comparison.Source.STARTUP))
+     _play = _button(source_row, "PLAY TRACE", audio.listen.bind(Comparison.Source.TRACE))
+     _record = _button(body, "RECORD TRACE", func(): audio.record(not audio.recording))
++    _measured_fill = _button(body, "MEASURED BUFFER FILL · EXPERIMENT", func():
++        DriveAudio.measured_fill_experiment = not DriveAudio.measured_fill_experiment
++        _refresh_audio())
+     _level = OptionButton.new()
+     _level.name = "Comparison level"
+     _level.custom_minimum_size.y = layout.target
+@@ -267,6 +272,7 @@
+     _play.disabled = audio.recording or audio.trace.is_empty()
+     UI.set_selected(_live, audio.source == Comparison.Source.LIVE)
+     UI.set_selected(_play, audio.source == Comparison.Source.TRACE)
++    UI.set_selected(_measured_fill, DriveAudio.measured_fill_experiment)
+ 
+ func _graphics() -> void:
+     status.text = "Render quality, tree shadows and surface polish apply on the next scene load."
