@@ -1,0 +1,364 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "content-lab",
+  "record_kind": "story",
+  "series": "Dev Log",
+  "story_id": "nw-133-five-voice-audition",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "timezone": "Europe/London",
+  "task_id": 133,
+  "topic": "Five existing engine voices in one live panel",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/133",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135",
+    "observed_pr_head_sha": "c770549a315138e32054ac06124581fbeec10e87",
+    "observed_at": "2026-12-08T19:57:13Z"
+  },
+  "feature_status": "candidate",
+  "owner_test": {
+    "status": "not_run",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+    "upload_route": "authorized Drive connector"
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "observation": "The prior three-voice pack already contains verified originals.",
+      "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/137",
+      "asset_ids": []
+    },
+    {
+      "event_id": "attempt",
+      "stage": "attempt",
+      "observation": "The first integrated trace check caught an invalid conversion between packed telemetry arrays. The accepted candidate explicitly converts the trace columns.",
+      "asset_ids": []
+    },
+    {
+      "event_id": "after",
+      "stage": "after",
+      "observation": "The same synthetic trace rendered through all five generators with distinct, repeatable output.",
+      "asset_ids": [
+        "nw-133-trace-stock-c770549-v001",
+        "nw-133-trace-opus-c770549-v001",
+        "nw-133-trace-astra-c770549-v001",
+        "nw-133-trace-opus21-c770549-v001",
+        "nw-133-trace-astra21-c770549-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "nw-133-trace-stock-c770549-v001",
+      "shot_id": "trace-stock",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "nitro-133-five-voices__trace-stock__c770549.wav",
+      "producer": "agent",
+      "source_kind": "synthetic_capture",
+      "capture_origin": "synthetic_game_fixture",
+      "capture_method": "Pinned Godot dev_quick_panel_test, same deterministic five-second ACOUSTIC trace, original stereo PCM",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/c770549a315138e32054ac06124581fbeec10e87/game/tests/dev_quick_panel_test.gd",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "c770549a315138e32054ac06124581fbeec10e87",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 441044,
+        "sha256": "f8b420b2eb9af473e41edc95fccf4278c8e1195ac61dbec37c693da4cfb61633",
+        "duration_seconds": 5,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "source_quality": "original Godot PCM WAV",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux Cloud x86_64",
+        "renderer": "headless (audio)",
+        "car": "a86_kaiju",
+        "comparison_group": "five-voice-acoustic-trace",
+        "audio_gain_change_db": 0
+      },
+      "drive": {
+        "file_id": "1MiC0-4HGeCZ_VQ_lhjIkiBkJdXopllQ8",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1MiC0-4HGeCZ_VQ_lhjIkiBkJdXopllQ8/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "trace-stock.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "checked_at": "2026-12-08T19:57:13Z",
+        "method": "Drive metadata name, parent, byte size and sha256Checksum matched local source",
+        "media_inspected": true,
+        "notes": "Godot check compared output bytes with different mixer pulls."
+      },
+      "unknowns": [
+        "The original generation process did not record separate UTC timestamps for individual WAVs."
+      ]
+    },
+    {
+      "asset_id": "nw-133-trace-opus-c770549-v001",
+      "shot_id": "trace-opus",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "nitro-133-five-voices__trace-opus__c770549.wav",
+      "producer": "agent",
+      "source_kind": "synthetic_capture",
+      "capture_origin": "synthetic_game_fixture",
+      "capture_method": "Pinned Godot dev_quick_panel_test, same deterministic five-second ACOUSTIC trace, original stereo PCM",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/c770549a315138e32054ac06124581fbeec10e87/game/tests/dev_quick_panel_test.gd",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "c770549a315138e32054ac06124581fbeec10e87",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 441044,
+        "sha256": "d14df4319fe3d8560f7ec420cde447f143095d44384296364f05880546888954",
+        "duration_seconds": 5,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "source_quality": "original Godot PCM WAV",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux Cloud x86_64",
+        "renderer": "headless (audio)",
+        "car": "a86_kaiju",
+        "comparison_group": "five-voice-acoustic-trace",
+        "audio_gain_change_db": 0
+      },
+      "drive": {
+        "file_id": "1ytSr3gxDXsV6aIu3sTXV9kuM26T8sF3S",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1ytSr3gxDXsV6aIu3sTXV9kuM26T8sF3S/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "trace-opus.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "checked_at": "2026-12-08T19:57:13Z",
+        "method": "Drive metadata name, parent, byte size and sha256Checksum matched local source",
+        "media_inspected": true,
+        "notes": "Godot check compared output bytes with different mixer pulls."
+      },
+      "unknowns": [
+        "The original generation process did not record separate UTC timestamps for individual WAVs."
+      ]
+    },
+    {
+      "asset_id": "nw-133-trace-astra-c770549-v001",
+      "shot_id": "trace-astra",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "nitro-133-five-voices__trace-astra__c770549.wav",
+      "producer": "agent",
+      "source_kind": "synthetic_capture",
+      "capture_origin": "synthetic_game_fixture",
+      "capture_method": "Pinned Godot dev_quick_panel_test, same deterministic five-second ACOUSTIC trace, original stereo PCM",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/c770549a315138e32054ac06124581fbeec10e87/game/tests/dev_quick_panel_test.gd",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "c770549a315138e32054ac06124581fbeec10e87",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 441044,
+        "sha256": "d94f8998e487491c8977b671c3ecd247d4d67b27a1b877d64533c86a9395cb17",
+        "duration_seconds": 5,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "source_quality": "original Godot PCM WAV",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux Cloud x86_64",
+        "renderer": "headless (audio)",
+        "car": "a86_kaiju",
+        "comparison_group": "five-voice-acoustic-trace",
+        "audio_gain_change_db": 0
+      },
+      "drive": {
+        "file_id": "1E8xDfzePeJ8nvH6_GrJrFhcPzqOhJIQy",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1E8xDfzePeJ8nvH6_GrJrFhcPzqOhJIQy/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "trace-astra.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "checked_at": "2026-12-08T19:57:13Z",
+        "method": "Drive metadata name, parent, byte size and sha256Checksum matched local source",
+        "media_inspected": true,
+        "notes": "Godot check compared output bytes with different mixer pulls."
+      },
+      "unknowns": [
+        "The original generation process did not record separate UTC timestamps for individual WAVs."
+      ]
+    },
+    {
+      "asset_id": "nw-133-trace-opus21-c770549-v001",
+      "shot_id": "trace-opus21",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "nitro-133-five-voices__trace-opus21__c770549.wav",
+      "producer": "agent",
+      "source_kind": "synthetic_capture",
+      "capture_origin": "synthetic_game_fixture",
+      "capture_method": "Pinned Godot dev_quick_panel_test, same deterministic five-second ACOUSTIC trace, original stereo PCM",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/c770549a315138e32054ac06124581fbeec10e87/game/tests/dev_quick_panel_test.gd",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "c770549a315138e32054ac06124581fbeec10e87",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 441044,
+        "sha256": "6724d51d34c37305c104446b97eb640db448d2b6116ceb9c742326bc1a487158",
+        "duration_seconds": 5,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "source_quality": "original Godot PCM WAV",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux Cloud x86_64",
+        "renderer": "headless (audio)",
+        "car": "a86_kaiju",
+        "comparison_group": "five-voice-acoustic-trace",
+        "audio_gain_change_db": 0
+      },
+      "drive": {
+        "file_id": "1t1vrDyuAiolD6t8_sJyj4PrV-jlgZcEp",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1t1vrDyuAiolD6t8_sJyj4PrV-jlgZcEp/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "trace-opus21.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "checked_at": "2026-12-08T19:57:13Z",
+        "method": "Drive metadata name, parent, byte size and sha256Checksum matched local source",
+        "media_inspected": true,
+        "notes": "Godot check compared output bytes with different mixer pulls."
+      },
+      "unknowns": [
+        "The original generation process did not record separate UTC timestamps for individual WAVs."
+      ]
+    },
+    {
+      "asset_id": "nw-133-trace-astra21-c770549-v001",
+      "shot_id": "trace-astra21",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "nitro-133-five-voices__trace-astra21__c770549.wav",
+      "producer": "agent",
+      "source_kind": "synthetic_capture",
+      "capture_origin": "synthetic_game_fixture",
+      "capture_method": "Pinned Godot dev_quick_panel_test, same deterministic five-second ACOUSTIC trace, original stereo PCM",
+      "captured_at": null,
+      "provenance": {
+        "source_repository_path": "game/tests/dev_quick_panel_test.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/blob/c770549a315138e32054ac06124581fbeec10e87/game/tests/dev_quick_panel_test.gd",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "c770549a315138e32054ac06124581fbeec10e87",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 441044,
+        "sha256": "375f86578849b0adbc1a112e58c246f478b0d95eb0654ae4d04b8f8d98177ab7",
+        "duration_seconds": 5,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "bits_per_sample": 16,
+        "source_quality": "original Godot PCM WAV",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux Cloud x86_64",
+        "renderer": "headless (audio)",
+        "car": "a86_kaiju",
+        "comparison_group": "five-voice-acoustic-trace",
+        "audio_gain_change_db": 0
+      },
+      "drive": {
+        "file_id": "1tVobrYHKFD0Ex2idZdDVRUcEu9fdxzG7",
+        "parent_folder_id": "1eJ8MC4w7CPaOhNjtJM-ACjirPBvGX-8k",
+        "web_view_link": "https://drive.google.com/file/d/1tVobrYHKFD0Ex2idZdDVRUcEu9fdxzG7/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "trace-astra21.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "checked_at": "2026-12-08T19:57:13Z",
+        "method": "Drive metadata name, parent, byte size and sha256Checksum matched local source",
+        "media_inspected": true,
+        "notes": "Godot check compared output bytes with different mixer pulls."
+      },
+      "unknowns": [
+        "The original generation process did not record separate UTC timestamps for individual WAVs."
+      ]
+    }
+  ]
+}
