@@ -24,8 +24,6 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: b61e1b6dbe66b1dca52e7128f59714a0aa60cf57
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -35,7 +33,7 @@ jobs:
       - name: Prepare framebuffer checks and KVM
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y python3-pil
+          sudo apt-get install -y python3-pil tesseract-ocr
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -44,8 +42,8 @@ jobs:
           target: google_apis
           emulator-options: -no-window -gpu ${{ matrix.driver }} -skin 450x800 -no-snapshot -noaudio -no-boot-anim
           script: |
-            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89${{ matrix.suffix }} bash tools/android_event_smoke.sh
-            if rg -i 'Program linking failed|Shader compilation failed' builds/event-android/godot.log; then exit 1; fi
+            adb install builds/android/*.apk
+            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89${{ matrix.suffix }} /usr/bin/python3 tools/android_renderer_ui.py builds/event-android
       - uses: actions/upload-artifact@v4
         if: always()
         with:
