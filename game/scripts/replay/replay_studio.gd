@@ -4,6 +4,8 @@ const Store = preload("replay_store.gd")
 const Stage = preload("replay_stage.gd")
 const Director = preload("replay_director.gd")
 const Style = preload("res://scripts/ui/hud_style.gd")
+const Lens = preload("photo_lens.gd")
+var photo_dof := false
 const Controls = preload("replay_controls.gd")
 enum {ENTERING, PAUSED, HIDING, PLAYING, EDITING, PHOTO, CLOSED}
 signal returned
@@ -189,6 +191,14 @@ func begin_edit() -> void:
 
 func _edit_frame() -> void:
     stage.director.frame(seconds,stage.row,true)
+    if photo_dof:
+        Lens.focus(stage.camera, stage.car.global_position + Vector3.UP * 0.8)
+
+func set_photo_dof(enabled: bool) -> void:
+    photo_dof = enabled and Lens.available()
+    if not photo_dof:
+        stage.camera.attributes = null
+    _edit_frame()
 
 func _reset_camera() -> void:
     var origin := stage.car_pose().origin
@@ -205,6 +215,7 @@ func _finish_edit(apply: bool) -> void:
         stage.director.apply_edit(stage.car_pose(),bar.follow.button_pressed)
     else:
         stage.director.mode = stage.director.saved_mode
+    stage.camera.attributes = null
     state = PAUSED
     fingers.clear()
     mouse_down = false

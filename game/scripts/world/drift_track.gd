@@ -333,10 +333,14 @@ func _segment_count() -> int:
     return centerline.size() if closed_loop else centerline.size()-1
 
 func _build_visuals() -> void:
+    if track_id == "harbor_drift_lab":
+        kerb_a = Color("#a93b32")
     _build_road_normals()
     _build_clearance_grid()
     if with_environment:
         _build_environment()
+        if track_id == "harbor_drift_lab":
+            preload("res://scripts/world/harbor_drift_lab.gd").build(self)
     # Layering outward from the racing surface (brief: surface -> painted
     # line -> safety gap -> kerb -> outer gap -> barrier -> verge).
     # v0.1.36: street circuits get concrete SLABS (visible joints = a cheap sense

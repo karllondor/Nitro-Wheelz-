@@ -3,10 +3,12 @@ config_version=5
 
 [application]
 config/name="Nitro Wheelz"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Nitro Wheelz Renderer LAB"
 config/icon="res://assets/brand/app_icon.png"
 config/quit_on_go_back=false
 config/version="0.1.69"
-config/features=PackedStringArray("4.7", "GL Compatibility")
+config/features=PackedStringArray("4.7", "Forward Plus")
 run/main_scene="res://scenes/boot.tscn"
 boot_splash/bg_color=Color(0.039, 0.008, 0.075, 1)
 boot_splash/image="res://assets/brand/boot_splash.png"
@@ -92,8 +94,11 @@ game_pause={
 
 [rendering]
 textures/vram_compression/import_etc2_astc=true
-renderer/rendering_method="gl_compatibility"
-renderer/rendering_method.mobile="gl_compatibility"
+renderer/rendering_method="forward_plus"
+renderer/rendering_method.mobile="mobile"
+renderer/rendering_method.web="gl_compatibility"
+rendering_device/driver.android="vulkan"
+rendering_device/fallback_to_opengl3=true
 textures/default_filters/use_nearest_mipmap_filter=false
 
 [shader_globals]

@@ -49,7 +49,8 @@ const TRACKS: Array = [
     ["SWEEPERS","res://tracks/benchmark_sweepers.json","benchmark_sweepers"],
     ["DRIFTWOOD CIRCUIT","res://tracks/driftwood_circuit.json","driftwood_circuit"],
     ["TESTANDORI RACEWAY","res://tracks/testandori_raceway.json","testandori_raceway"],
-    ["FUJI SPEEDWAY SHORT","res://tracks/fuji_speedway_short.json","fuji_speedway_short"]]
+    ["FUJI SPEEDWAY SHORT","res://tracks/fuji_speedway_short.json","fuji_speedway_short"],
+    ["HARBOR DRIFT • RENDERER LAB","res://tracks/harbor_drift_lab.json","harbor_drift_lab"]]
 
 ## Design unit (NWTokens.layout "u"): 1.0 on every 16:9 desktop window, ~1.78 on a portrait phone.
 var ui_unit: float = 1.0

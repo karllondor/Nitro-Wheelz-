@@ -126,6 +126,11 @@ func build(studio) -> void:
     follow.accessibility_name = "Follow car"
     follow.tooltip_text = "Toggle car-relative framing"
     follow.toggled.connect(_follow_changed)
+    if studio.Lens.available():
+        var dof := CheckButton.new()
+        dof.text = "Depth of field"
+        dof.toggled.connect(studio.set_photo_dof)
+        frame_options.add_child(dof)
     frame_options.add_child(follow)
     _follow_changed(true)
     var edit_actions := _row(edit)

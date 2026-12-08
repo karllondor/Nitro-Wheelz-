@@ -157,6 +157,12 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     resolve_atlas(s, viewport, shadow_report)
     var cls := "web" if where.begins_with("web") else where
     s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
+    # LAB defaults bound fill rate independently of native HUD resolution.
+    # Explicit player profiles and historical quality IDs keep their settings.
+    if profile == Profile.AUTO and where in ["mobile", "desktop"]:
+        var native_budget := 1.35e6 if where == "mobile" else 2.1e6
+        var prior := float(s.pixel_budget)
+        s.pixel_budget = minf(prior, native_budget) if prior > 0 else native_budget
     if where == "web_mobile":
         s["pixel_budget"] = minf(float(s.pixel_budget) if s.pixel_budget > 0.0 else 1.2e6, 1.2e6)
     s.erase("budget")

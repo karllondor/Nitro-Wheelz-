@@ -44,9 +44,9 @@ const MAX_RENDER_SIDE := 8192
 
 ## Requested features this backend ignores, by the key an override may carry.
 const UNSUPPORTED := {
-    "fsr": "FSR1/FSR2 3D scaling is Forward+ only; gl_compatibility keeps bilinear",
-    "fxaa": "screen-space FXAA is Forward+/Mobile only; gl_compatibility has MSAA only",
-    "taa": "TAA is Forward+ only",
+    "fsr": "the portable LAB profiles select bilinear",
+    "fxaa": "the portable LAB profiles select native MSAA or OFF",
+    "taa": "temporal AA is outside the portable profile",
 }
 
 ## Per profile (values chosen from tests/task01d_capture.gd evidence, see the handoff).

@@ -908,7 +908,11 @@ func _apply_camera() -> void:
     if not ui_async:
         view_pitch = _pitch_goal
     camera.position = _cam_pos(view_pitch)
-    camera.near = clampf(cam_dist*0.0025,0.3,4.0)
+    # On a fixed-point depth buffer the depth step at the target grows with
+    # distance squared. Budget about half the 32 mm asphalt/shoulder gap
+    # at overview zoom. Keep the close-edit lens and the 12 m terrain clearance.
+    var overview_near := cam_dist * cam_dist / (16777216.0 * 0.016)
+    camera.near = clampf(maxf(cam_dist * 0.0025, overview_near), 0.3, 12.0)
     camera.look_at(cam_target,Vector3.UP)
     if world != null:
         # Overview without haze (it washed the whole map out); a little

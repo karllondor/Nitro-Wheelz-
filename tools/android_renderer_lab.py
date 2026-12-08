@@ -1,0 +1,47 @@
+"""Run both instrumented APKs serially on one connected handset or emulator."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import time
+
+PACKAGE = "com.karllondor.nitrowheelz.lab.renderer89.probe"
+REPORT = "files/renderer89/run.json"
+
+
+def run(out, serial, method):
+    adb = ["adb", "-s", serial]
+    subprocess.run(adb + ["install", "--no-streaming", "-r", str(out / f"probe-{method}.apk")], check=True)
+    subprocess.run(adb + ["shell", "am", "force-stop", PACKAGE], check=True)
+    subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", REPORT], check=True)
+    subprocess.run(adb + ["shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
+                          "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE], check=True)
+    deadline = time.monotonic() + 480
+    try:
+        while time.monotonic() < deadline:
+            result = subprocess.run(adb + ["exec-out", "run-as", PACKAGE, "cat", REPORT], capture_output=True)
+            try:
+                record = json.loads(result.stdout)
+            except (ValueError, UnicodeError):
+                time.sleep(3)
+                continue
+            (out / f"android-{method}.json").write_text(json.dumps(record, indent=2))
+            if record["method"] != method or len(record["cases"]) != 4 or any(
+                    len(case["ms"]) != 60 for case in record["cases"].values()):
+                raise RuntimeError("Unexpected renderer or incomplete benchmark")
+            print(method, record["quality"]["adapter"], record["quality"]["window_px"])
+            return record
+        raise TimeoutError(f"No complete {method} run")
+    finally:
+        with (out / f"android-{method}.log").open("w") as stream:
+            subprocess.run(adb + ["logcat", "-d", "-s", "godot", "AndroidRuntime"], stdout=stream)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--serial", required=True)
+    args = parser.parse_args()
+    runs = [run(args.out, args.serial, method) for method in ["gl_compatibility", "mobile"]]
+    if runs[0]["pose"] != runs[1]["pose"] or runs[0]["quality"]["window_px"] != runs[1]["quality"]["window_px"]:
+        raise SystemExit("Unmatched Android poses or output dimensions")
