@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.karllondor.nitrowheelz.lab.renderer89"
 
 
-def build(out, revision, probe=None, compatibility=False):
+def build(out, revision, probe=None, compatibility=False, direct_present=False):
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     godot = os.environ.get("GODOT_BIN", "godot")
@@ -28,6 +28,17 @@ def build(out, revision, probe=None, compatibility=False):
         presets = game / "export_presets.cfg"
         package = PACKAGE + (".probe" if probe else ".gl" if compatibility else "")
         title = "Nitro Wheelz Renderer LAB GL" if compatibility else "Nitro Wheelz Renderer LAB"
+        if direct_present:
+            if compatibility or probe == "gl_compatibility":
+                raise ValueError("Direct Vulkan presentation needs the Mobile renderer")
+            if not probe:
+                package = PACKAGE + ".direct"
+                title = "Nitro Wheelz Renderer LAB Vulkan Direct"
+            settings = game / "project.godot"
+            source = settings.read_text()
+            if source.count("[display]") != 1 or "frame_pacing/android/enable_frame_pacing=" in source:
+                raise ValueError("Unexpected Godot frame pacing configuration")
+            settings.write_text(source.replace("[display]", "[display]\nwindow/frame_pacing/android/enable_frame_pacing=false"))
         text = presets.read_text()
         default = 'package/unique_name="com.karllondor.nitrowheelz"'
         if text.count(default) != 1:
@@ -60,11 +71,13 @@ def build(out, revision, probe=None, compatibility=False):
         apk = out / "Nitro-Wheelz-Renderer-LAB.apk"
         if probe:
             apk = out / f"probe-{probe}.apk"
+        elif direct_present:
+            apk = out / "Nitro-Wheelz-Renderer-LAB-Vulkan-Direct.apk"
         elif compatibility:
             apk = out / "Nitro-Wheelz-Renderer-LAB-GL.apk"
         subprocess.run(command + ["--export-debug", "Android Debug", str(apk)], check=True)
         subprocess.run(["python3", ROOT / "tools/apk_identity.py", apk, "--expect-package", package], check=True)
-        if not probe and not compatibility:
+        if not probe and not compatibility and not direct_present:
             subprocess.run(command + ["--export-release", "Linux x86_64",
                            str(out / "Nitro-Wheelz-Renderer-LAB.x86_64")], check=True)
 
@@ -76,5 +89,6 @@ if __name__ == "__main__":
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--compatibility", action="store_true", help="Export the normal game with the Android OpenGL recovery package ID")
     mode.add_argument("--probe", choices=["gl_compatibility", "mobile"])
+    parser.add_argument("--direct-present", action="store_true", help="Test Vulkan presentation without Android Swappy")
     args = parser.parse_args()
-    build(args.out, args.revision, args.probe, args.compatibility)
+    build(args.out, args.revision, args.probe, args.compatibility, args.direct_present)

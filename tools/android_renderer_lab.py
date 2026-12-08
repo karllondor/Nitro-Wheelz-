@@ -28,6 +28,11 @@ def run(out, serial, method):
                 if time.monotonic() - start > 15 and subprocess.run(
                         adb + ["shell", "pidof", PACKAGE], capture_output=True).returncode:
                     raise RuntimeError(f"{method} stopped before writing the measurement")
+                if method == "mobile" and time.monotonic() - start > 45:
+                    errors = subprocess.run(adb + ["logcat", "-d", "--pid", pid, "-s", "godot:E"],
+                                            capture_output=True, text=True).stdout
+                    if errors.count("Couldn't present to Vulkan queue") >= 3:
+                        raise RuntimeError("Repeated Vulkan presentation errors without a completed measurement")
                 time.sleep(3)
                 continue
             (out / f"android-{method}.json").write_text(json.dumps(record, indent=2))
@@ -49,7 +54,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--serial", required=True)
+    parser.add_argument("--method", choices=["gl_compatibility", "mobile"])
     args = parser.parse_args()
+    if args.method:
+        run(args.out, args.serial, args.method)
+        raise SystemExit(0)
     runs = [run(args.out, args.serial, method) for method in ["gl_compatibility", "mobile"]]
     if runs[0]["pose"] != runs[1]["pose"] or runs[0]["quality"]["window_px"] != runs[1]["quality"]["window_px"]:
         raise SystemExit("Unmatched Android poses or output dimensions")
