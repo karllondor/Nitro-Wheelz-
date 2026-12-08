@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  api35:
+  android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -40,14 +40,22 @@ jobs:
       - name: Export the playable LAB builds
         run: |
           python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/playable"
+          python3 tools/build_renderer_lab.py --out "$RUNNER_TEMP/playable" --compatibility
           cd "$RUNNER_TEMP/playable"
           "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose Nitro-Wheelz-Renderer-LAB.apk
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --verbose Nitro-Wheelz-Renderer-LAB-GL.apk
           zip -q -9 Nitro-Wheelz-Renderer-LAB-linux.zip Nitro-Wheelz-Renderer-LAB.x86_64
-          sha256sum Nitro-Wheelz-Renderer-LAB.apk Nitro-Wheelz-Renderer-LAB-linux.zip | tee SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+          sha256sum Nitro-Wheelz-Renderer-LAB*.apk Nitro-Wheelz-Renderer-LAB-linux.zip | tee SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: Nitro-Wheelz-Renderer-LAB-APK
           path: ${{ runner.temp }}/playable/Nitro-Wheelz-Renderer-LAB.apk
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nitro-Wheelz-Renderer-LAB-Android-Compatibility
+          path: ${{ runner.temp }}/playable/Nitro-Wheelz-Renderer-LAB-GL.apk
           retention-days: 30
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
@@ -66,16 +74,21 @@ jobs:
           sudo chmod a+rw /dev/kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: 36
           arch: x86_64
           target: google_apis
           emulator-options: -no-window -gpu swiftshader -feature Vulkan -skin 450x800 -no-snapshot -noaudio -no-boot-anim
-          script: python3 tools/android_renderer_lab.py --serial "$(adb get-serialno)" --out "$RUNNER_TEMP/probes"
+          script: |
+            adb install --no-streaming "$RUNNER_TEMP/playable/Nitro-Wheelz-Renderer-LAB-GL.apk"
+            adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p com.karllondor.nitrowheelz.lab.renderer89.gl
+            NITRO_PKG=com.karllondor.nitrowheelz.lab.renderer89.gl bash tools/android_integration_smoke.sh
+            python3 tools/android_renderer_lab.py --serial "$(adb get-serialno)" --out "$RUNNER_TEMP/probes"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: renderer-lab-api35
+          name: renderer-lab-api36
           path: |
+            builds/integration-android/
             ${{ runner.temp }}/probes/*.json
             ${{ runner.temp }}/probes/*.log
 

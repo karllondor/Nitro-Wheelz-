@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "com.karllondor.nitrowheelz.lab.renderer89"
 
 
-def build(out, revision, probe=None):
+def build(out, revision, probe=None, compatibility=False):
     out = out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     godot = os.environ.get("GODOT_BIN", "godot")
@@ -26,13 +26,21 @@ def build(out, revision, probe=None):
                 archive.extractall(folder, filter="data")
         game = Path(folder) / "game"
         presets = game / "export_presets.cfg"
-        package = PACKAGE + (".probe" if probe else "")
+        package = PACKAGE + (".probe" if probe else ".gl" if compatibility else "")
+        title = "Nitro Wheelz Renderer LAB GL" if compatibility else "Nitro Wheelz Renderer LAB"
         text = presets.read_text()
         default = 'package/unique_name="com.karllondor.nitrowheelz"'
         if text.count(default) != 1:
             raise ValueError("Unexpected source Android package")
         presets.write_text(text.replace(default, f'package/unique_name="{package}"')
-                           .replace('package/name="Nitro Wheelz"', 'package/name="Nitro Wheelz Renderer LAB"'))
+                           .replace('package/name="Nitro Wheelz"', f'package/name="{title}"'))
+        if compatibility:
+            settings = game / "project.godot"
+            source = settings.read_text()
+            mobile_setting = 'renderer/rendering_method.mobile="mobile"'
+            if source.count(mobile_setting) != 1:
+                raise ValueError("Unexpected Android renderer setting")
+            settings.write_text(source.replace(mobile_setting, 'renderer/rendering_method.mobile="gl_compatibility"'))
         if probe:
             script = game / "tests/renderer_migration_capture.gd"
             script.write_text("class_name NitroRendererProbe\n" + script.read_text())
@@ -49,10 +57,14 @@ def build(out, revision, probe=None):
                 + f'\n[renderer_lab]\nbenchmark_method="{probe}"\n')
         command = [godot, "--headless", "--path", str(game)]
         subprocess.run(command + ["--import"], check=True)
-        apk = out / ("probe-" + probe + ".apk" if probe else "Nitro-Wheelz-Renderer-LAB.apk")
+        apk = out / "Nitro-Wheelz-Renderer-LAB.apk"
+        if probe:
+            apk = out / f"probe-{probe}.apk"
+        elif compatibility:
+            apk = out / "Nitro-Wheelz-Renderer-LAB-GL.apk"
         subprocess.run(command + ["--export-debug", "Android Debug", str(apk)], check=True)
         subprocess.run(["python3", ROOT / "tools/apk_identity.py", apk, "--expect-package", package], check=True)
-        if not probe:
+        if not probe and not compatibility:
             subprocess.run(command + ["--export-release", "Linux x86_64",
                            str(out / "Nitro-Wheelz-Renderer-LAB.x86_64")], check=True)
 
@@ -61,6 +73,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--revision", default="HEAD")
-    parser.add_argument("--probe", choices=["gl_compatibility", "mobile"])
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--compatibility", action="store_true", help="Export the normal game with the Android OpenGL recovery package ID")
+    mode.add_argument("--probe", choices=["gl_compatibility", "mobile"])
     args = parser.parse_args()
-    build(args.out, args.revision, args.probe)
+    build(args.out, args.revision, args.probe, args.compatibility)
