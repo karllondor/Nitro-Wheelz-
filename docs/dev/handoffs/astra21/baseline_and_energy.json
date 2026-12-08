@@ -1,0 +1,200 @@
+{
+  "a86_kaiju": {
+    "final_relative_rad_s": 0.000000000000227373675443232,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 3600.0,
+        "ratio_rpm": 5130.47945205479
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 3600.0,
+        "ratio_rpm": 5619.43127962085
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 3600.0,
+        "ratio_rpm": 5867.06586826347
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 3600.0,
+        "ratio_rpm": 6019.5652173913
+      },
+      {
+        "into": 6,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 3600.0,
+        "ratio_rpm": 6068.37606837607
+      }
+    ]
+  },
+  "a86_kitsune": {
+    "final_relative_rad_s": 0.00000000000028421709430404,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4600.0,
+        "ratio_rpm": 5925.34246575343
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4600.0,
+        "ratio_rpm": 6490.04739336493
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4600.0,
+        "ratio_rpm": 6776.04790419162
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4600.0,
+        "ratio_rpm": 6952.17391304348
+      },
+      {
+        "into": 6,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4600.0,
+        "ratio_rpm": 7008.54700854701
+      }
+    ]
+  },
+  "e30_blessed": {
+    "final_relative_rad_s": 0.000000000000227373675443232,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2400.0,
+        "ratio_rpm": 3706.52173913043
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2400.0,
+        "ratio_rpm": 4321.21212121212
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2400.0,
+        "ratio_rpm": 4814.11764705882
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2400.0,
+        "ratio_rpm": 5019.04761904762
+      }
+    ]
+  },
+  "lada_13b": {
+    "final_relative_rad_s": 0.000000000000113686837721616,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4300.0,
+        "ratio_rpm": 5151.21951219512
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4300.0,
+        "ratio_rpm": 6220.68965517241
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4300.0,
+        "ratio_rpm": 6805.33333333333
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 4300.0,
+        "ratio_rpm": 6769.23076923077
+      }
+    ]
+  },
+  "lada_n20": {
+    "final_relative_rad_s": 0.000000000000113686837721616,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2900.0,
+        "ratio_rpm": 3763.15789473684
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2900.0,
+        "ratio_rpm": 4490.90909090909
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2900.0,
+        "ratio_rpm": 4831.08108108108
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2900.0,
+        "ratio_rpm": 5063.15789473684
+      }
+    ]
+  },
+  "ryu32_v8": {
+    "final_relative_rad_s": 0.000000000000227373675443232,
+    "isolated_max_energy_ratio": 1.0,
+    "legacy_limiter_Hz": 3.33333333333333,
+    "legacy_shifts": [
+      {
+        "into": 2,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2500.0,
+        "ratio_rpm": 3906.12244897959
+      },
+      {
+        "into": 3,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2500.0,
+        "ratio_rpm": 4686.95652173913
+      },
+      {
+        "into": 4,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2500.0,
+        "ratio_rpm": 5175.0
+      },
+      {
+        "into": 5,
+        "legacy_step_t90_s": 0.558333333333333,
+        "legacy_target": 2500.0,
+        "ratio_rpm": 5402.79069767442
+      }
+    ]
+  }
+}
