@@ -1,0 +1,320 @@
+{
+  "rendered": {
+    "cell_m": 0.08,
+    "method": "frame",
+    "collision": false,
+    "frames": 8656,
+    "simulated_s": 144.266666666667,
+    "wall_s": 1800.081651,
+    "fps": 4.808670759568784,
+    "frame_p95_ms": null,
+    "tile_mesh_p95_ms": null,
+    "edit_to_mesh_p95_ms": null,
+    "edit_to_post_draw_p95_ms": null,
+    "shape_build_submit_p95_ms": null,
+    "rebuilds": 32961,
+    "updates_per_frame": 3.8078789279112755,
+    "owned_tiles": 84,
+    "cpu_pct_one_core": 99.25524602925756,
+    "rss_start_mib": 498.2109375,
+    "rss_end_mib": 614.62109375,
+    "rss_peak_sampled_mib": 614.74609375,
+    "samples": 7169,
+    "cuts": 181212,
+    "deposits": 130699,
+    "window_px": "(480, 270)",
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)"
+  },
+  "rendered_end": {
+    "wheel_contact_steps": [
+      13782,
+      14560,
+      15911,
+      16249
+    ],
+    "dirty_at_end": 0,
+    "objects": 2450.0,
+    "tile_limit": 144
+  },
+  "rendered_final_5m_rss_mib": {
+    "min": 614.62109375,
+    "max": 614.65234375
+  },
+  "accelerated": {
+    "minutes_simulated": 30,
+    "passed": true,
+    "samples": [
+      {
+        "cuts": 99583,
+        "deposits": 61110,
+        "minute": 1,
+        "rebuilds": 14343,
+        "rss_kib": 230256,
+        "tiles": 82,
+        "wall_s": 8.863
+      },
+      {
+        "cuts": 161676,
+        "deposits": 112368,
+        "minute": 2,
+        "rebuilds": 27761,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 18.686
+      },
+      {
+        "cuts": 208756,
+        "deposits": 156081,
+        "minute": 3,
+        "rebuilds": 40128,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 25.799
+      },
+      {
+        "cuts": 247132,
+        "deposits": 193997,
+        "minute": 4,
+        "rebuilds": 51501,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 32.069
+      },
+      {
+        "cuts": 276637,
+        "deposits": 225133,
+        "minute": 5,
+        "rebuilds": 61580,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 37.062
+      },
+      {
+        "cuts": 302920,
+        "deposits": 252752,
+        "minute": 6,
+        "rebuilds": 70875,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 41.011
+      },
+      {
+        "cuts": 327302,
+        "deposits": 278929,
+        "minute": 7,
+        "rebuilds": 79712,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 45.488
+      },
+      {
+        "cuts": 347029,
+        "deposits": 300565,
+        "minute": 8,
+        "rebuilds": 87500,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 49.3
+      },
+      {
+        "cuts": 364319,
+        "deposits": 319853,
+        "minute": 9,
+        "rebuilds": 94803,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 52.667
+      },
+      {
+        "cuts": 380593,
+        "deposits": 338032,
+        "minute": 10,
+        "rebuilds": 101775,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 55.764
+      },
+      {
+        "cuts": 395605,
+        "deposits": 354543,
+        "minute": 11,
+        "rebuilds": 108176,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 58.836
+      },
+      {
+        "cuts": 408236,
+        "deposits": 368590,
+        "minute": 12,
+        "rebuilds": 113924,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 61.491
+      },
+      {
+        "cuts": 419982,
+        "deposits": 381700,
+        "minute": 13,
+        "rebuilds": 119440,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 64.174
+      },
+      {
+        "cuts": 432315,
+        "deposits": 395013,
+        "minute": 14,
+        "rebuilds": 125127,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 66.439
+      },
+      {
+        "cuts": 442669,
+        "deposits": 406413,
+        "minute": 15,
+        "rebuilds": 130036,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 68.461
+      },
+      {
+        "cuts": 451789,
+        "deposits": 416301,
+        "minute": 16,
+        "rebuilds": 134447,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 70.319
+      },
+      {
+        "cuts": 460779,
+        "deposits": 426058,
+        "minute": 17,
+        "rebuilds": 139060,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 72.283
+      },
+      {
+        "cuts": 469734,
+        "deposits": 435689,
+        "minute": 18,
+        "rebuilds": 143512,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 74.566
+      },
+      {
+        "cuts": 477034,
+        "deposits": 443470,
+        "minute": 19,
+        "rebuilds": 147267,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 76.476
+      },
+      {
+        "cuts": 484635,
+        "deposits": 451446,
+        "minute": 20,
+        "rebuilds": 151363,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 78.144
+      },
+      {
+        "cuts": 492054,
+        "deposits": 459328,
+        "minute": 21,
+        "rebuilds": 155475,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 80.165
+      },
+      {
+        "cuts": 498686,
+        "deposits": 466009,
+        "minute": 22,
+        "rebuilds": 159213,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 82.22
+      },
+      {
+        "cuts": 504763,
+        "deposits": 472131,
+        "minute": 23,
+        "rebuilds": 162617,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 84.078
+      },
+      {
+        "cuts": 510795,
+        "deposits": 478195,
+        "minute": 24,
+        "rebuilds": 166235,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 86.078
+      },
+      {
+        "cuts": 516444,
+        "deposits": 483516,
+        "minute": 25,
+        "rebuilds": 169619,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 87.989
+      },
+      {
+        "cuts": 521686,
+        "deposits": 488572,
+        "minute": 26,
+        "rebuilds": 172689,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 89.642
+      },
+      {
+        "cuts": 526630,
+        "deposits": 493134,
+        "minute": 27,
+        "rebuilds": 175793,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 91.317
+      },
+      {
+        "cuts": 531171,
+        "deposits": 497310,
+        "minute": 28,
+        "rebuilds": 178776,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 92.704
+      },
+      {
+        "cuts": 535572,
+        "deposits": 501206,
+        "minute": 29,
+        "rebuilds": 181407,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 94.098
+      },
+      {
+        "cuts": 539617,
+        "deposits": 504701,
+        "minute": 30,
+        "rebuilds": 184071,
+        "rss_kib": 230264,
+        "tiles": 84,
+        "wall_s": 95.487
+      }
+    ],
+    "ticks": 216000
+  }
+}

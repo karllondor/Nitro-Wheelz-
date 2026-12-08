@@ -1,3 +1,7 @@
+## Voxel Snow · independent technology LAB (#139)
+
+Coverage includes four wheel contacts, exposed asphalt, deposition, persistent ruts, tile seams, tyre-width profiles at 160/80/40 mm, input/benchmark navigation, collision raycasts, signed ARM64 packaging and long sessions. Platform measurements and the distinction between translated Android and phone testing are in the [qualification report](../labs/voxel_snow/ASSESSMENT.md). [Task evidence](dev/handoffs/issue-139-2026-12-07-sol.md)
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

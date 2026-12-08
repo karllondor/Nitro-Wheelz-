@@ -1,3 +1,7 @@
+# Voxel Snow · independent technology LAB (#139)
+
+The standalone LAB compares three voxel sizes, two mesh update policies and optional collision rebuilding on the existing asphalt park. Both the engineering and editorial PRs are drafts for owner review. [Task handoff and builds](docs/dev/handoffs/issue-139-2026-12-07-sol.md) · [Benchmark, Android evidence and recommendation](labs/voxel_snow/ASSESSMENT.md)
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

@@ -1,0 +1,34 @@
+{
+  "file": "Nitro-Voxel-Snow-LAB-arm64.apk",
+  "bytes": 44641312,
+  "sha256": "ff5e82e5be5ddf16122840185df413fec2c2f9d6b9f229fc61a7fddce41945a2",
+  "extension_entry": "lib/arm64-v8a/libvoxel.android.template_release.arm64.so",
+  "extension_bytes": 7301800,
+  "extension_compressed_bytes": 7301800,
+  "extension_sha256": "09d696b76112fbd0445a07d0ccc08fede1dee606d827a98611e5f4c1e12e79ec",
+  "libraries": [
+    "lib/arm64-v8a/libc++_shared.so",
+    "lib/arm64-v8a/libgodot_android.so",
+    "lib/arm64-v8a/libvoxel.android.template_release.arm64.so"
+  ],
+  "license_files": [
+    "FastNoiseLite.txt",
+    "LZ4.txt",
+    "SQLite.txt",
+    "Transvoxel.txt",
+    "VoxelTools.txt",
+    "godot-cpp.txt",
+    "meshoptimizer.txt"
+  ],
+  "alignment": "zipalign -c -P 16 4 PASS",
+  "signature": "v2 + v3, LAB key",
+  "source": "3f2955c7012245b4e1e71d84ed329610ab979ba1",
+  "target_sdk": 36,
+  "min_sdk": 24,
+  "certificate_sha256": "ca9ba658fcabe5bc3a05f688e5af517434dd9aca4e5f04fc15a2b398a43a717e",
+  "linux_zip": {
+    "file": "Nitro-Voxel-Snow-LAB-linux-x86_64.zip",
+    "bytes": 38087161,
+    "sha256": "08dbf8bff9394e1c0feef0801fd8b28b28e12133759d96cd3821db98bb132230"
+  }
+}
