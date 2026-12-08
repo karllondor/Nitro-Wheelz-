@@ -116,4 +116,3 @@ The final gallery contains nine native camera frames and six native preset frame
 - **DRIVE** [Private evidence and editing originals](https://drive.google.com/drive/folders/1co4Uml38qk8Nb-R9p2TJMbGI8HNpNJ_N) · [QA logs](https://drive.google.com/file/d/1BoeBPxYF_hBLlUvmeD4Lqy_RxCBiBBfh/view?usp=drivesdk) · [Apply-checked integration diff against Winter #136](https://drive.google.com/file/d/1Y2s9C5TobOMBuN4SeJ_i_7LIhsw0olmX/view?usp=drivesdk)
 
 **BRAKI** Physical Android and owner device acceptance. The cross-season control depends on the coordinated Winter integration. The published implementation is `d0121006ef4c89b2f165318014f630044ad642fa` in [draft #140](https://github.com/karllondor/Nitro-Wheelz-/pull/140).
-
