@@ -7,7 +7,7 @@
   "folder_url": "https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
   "protocol": "main:docs/content-lab/OWNER_CAPTURE_INBOX.md",
   "processing_owner": "existing_dotek_process",
-  "last_scan_at": "2026-12-07T09:43:20.991Z",
+  "last_scan_at": "2026-12-08T09:53:16.682Z",
   "last_scan_status": "COMPLETE_REUSED_EXISTING_EVIDENCE",
   "cursor": null,
   "pending_file_ids": [],
@@ -43,7 +43,7 @@
       "manifest_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/manifest.json",
       "manifest_revision": "v003",
       "ingestion_status": "VERIFIED_EXISTING_MANIFEST_ASSET",
-      "last_checked_at": "2026-12-07T09:43:20.991Z"
+      "last_checked_at": "2026-12-08T09:53:16.682Z"
     },
     {
       "drive_file_id": "1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL",
@@ -76,7 +76,75 @@
       "manifest_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/manifest.json",
       "manifest_revision": "v003",
       "ingestion_status": "VERIFIED_EXISTING_MANIFEST_ASSET",
-      "last_checked_at": "2026-12-07T09:43:20.991Z"
+      "last_checked_at": "2026-12-08T09:53:16.682Z"
+    },
+    {
+      "car": "KITSUNE",
+      "track": "Fuji Speedway at night",
+      "asset_id": "owner-replay-kitsune-fuji-night",
+      "shot_id": "owner-replay-kitsune-fuji-night-source-v1",
+      "episode_id": "owner-replay-kitsune-roadside",
+      "episode_title": "I Went Back to Film It",
+      "drive_file_id": "1TsxBJS9dXRJKoXzLFu3hLjpfDrBIHCpb",
+      "original_filename": "ae86 Kitsune Fuji speedway Night -2026-12-07-15-52-13-12.mp4",
+      "folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+      "size_bytes": 588444147,
+      "sha256": "b96f0739b618cd59dc6b1ad3b7cb2bc07e37425f81e3928212fd11d77283086d",
+      "md5": "348ea83dcad2acde3db640f142519137",
+      "upload_mime_type": "video/mp4",
+      "modified_at": "2026-12-07T15:59:11.854Z",
+      "uploaded_at": "2026-12-07T15:59:08.618Z",
+      "detected_at": "2026-12-07T19:14:43Z",
+      "captured_at": null,
+      "origin": "karll",
+      "source_kind": "device_recording",
+      "capture_kind": "phone_screen_recording_of_replay_studio",
+      "build": "unknown",
+      "related_pr": null,
+      "owner_test": {
+        "status": "unknown"
+      },
+      "story_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
+      "manifest_revision": "v001",
+      "ingestion_status": "VERIFIED_REUSED_PRIOR_DOWNLOAD",
+      "last_checked_at": "2026-12-08T09:52:58.889Z",
+      "verification_method": "Original opened and used Dec 7; current Google Drive source size and SHA-256 verified; retained in place.",
+      "publication_status": "private_preview_only"
+    },
+    {
+      "car": "red Lada",
+      "track": "Terijaki at golden hour",
+      "asset_id": "owner-replay-lada-terijaki-golden",
+      "shot_id": "owner-replay-lada-terijaki-golden-source-v1",
+      "episode_id": "owner-replay-lada-little-car",
+      "episode_title": "Little Car, Big Circuit",
+      "drive_file_id": "10jPKZI8ckmEi7CKXtKqZ5Tziy5Ow6i9M",
+      "original_filename": "Red lada plus golden hour on terijaki Circuitin japanis mountai -2026-12-07-14-30-33-475.mp4",
+      "folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+      "size_bytes": 280453429,
+      "sha256": "fd73b813a5497252c7a2eda29f8f0055fbc2bc65474e6118954b3ac4dbda165a",
+      "md5": "50d8e4074fb069b505406cbcb756e24a",
+      "upload_mime_type": "video/mp4",
+      "modified_at": "2026-12-07T14:35:17.271Z",
+      "uploaded_at": "2026-12-07T14:35:16.002Z",
+      "detected_at": "2026-12-07T19:14:43Z",
+      "captured_at": null,
+      "origin": "karll",
+      "source_kind": "device_recording",
+      "capture_kind": "phone_screen_recording_of_replay_studio",
+      "build": "unknown",
+      "related_pr": null,
+      "owner_test": {
+        "status": "unknown"
+      },
+      "story_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/STORY.md",
+      "manifest_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
+      "manifest_revision": "v001",
+      "ingestion_status": "VERIFIED_REUSED_PRIOR_DOWNLOAD",
+      "last_checked_at": "2026-12-08T09:52:58.889Z",
+      "verification_method": "Original opened and used Dec 7; current Google Drive source size and SHA-256 verified; retained in place.",
+      "publication_status": "private_preview_only"
     }
   ],
   "notes": [
@@ -88,6 +156,7 @@
     "changed_media": 0,
     "ignored_administrative_files": 1,
     "pages": 1,
-    "reused_existing_manifest_assets": 2
+    "reused_existing_manifest_assets": 2,
+    "reused_previously_rendered_captures": 2
   }
 }
