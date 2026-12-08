@@ -1,3 +1,13 @@
+## Five-voice Developer Quick Panel (#133)
+
+| Check | Evidence |
+| --- | --- |
+| Live drive and audio | PASS. Natural KAIJU race drove through all five live selections, retaining one car, race and mixer. New races started in STOCK. Focused comparison and 120-switch panel tests passed on Linux. |
+| Android artifact | Signed side-by-side normal-launcher APK built and verified. Physical listening and Owner PASS outstanding. |
+| Black Box | Uses #131 and its independent performance gate. |
+
+[Exact inputs and handoff](dev/handoffs/issue-133-stabilization-audition.md)
+
 ## Developer Quick Panel · #133
 
 Owner review #133 passed three-contact driving on a circuit and in Drift Park, physical-control priority, recorded/live audio, privacy, pause/resume and memory. A separate Replay 2.1 rehearsal passed single CAR SWAP ownership. [Handoff](dev/handoffs/issue-133-2026-12-07-codex.md)

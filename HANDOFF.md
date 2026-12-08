@@ -1,3 +1,7 @@
+# Unreleased LAB · five-voice Developer Quick Panel (#133)
+
+The normal drive exposes STOCK, OPUS 2.0, ASTRA 2.0, OPUS 2.1 and ASTRA 2.1 in the existing Quick Panel. STOCK starts every new race. The physical Android listening and Black Box performance gates remain open. [Candidate identity, APK and evidence](docs/dev/handoffs/issue-133-stabilization-audition.md)
+
 ## Developer Quick Panel and engine comparison · #133
 
 Owner review #133 is ready for handset verification. The Black Box optimization is pending. See the updated test and integration handoff. [Handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
