@@ -26,15 +26,24 @@ func _run() -> void:
         return
     _put("picker-driver", "started")
     ProjectSettings.set_setting("nitro/selected_track","res://tracks/benchmark_oval.json")
-    tree.change_scene_to_file("res://scenes/race.tscn")
+    if tree.change_scene_to_file("res://scenes/race.tscn") != OK:
+        _put("picker-failure","Could not load the synthetic race")
+        return
     await tree.scene_changed
     await tree.process_frame
+    if not is_instance_valid(tree.current_scene) or tree.current_scene.scene_file_path != "res://scenes/race.tscn":
+        _put("picker-failure","Unexpected scene before race pause")
+        return
+    while not tree.current_scene.is_physics_processing():
+        await tree.process_frame
+    _put("picker-driver","race_ready")
     tree.current_scene._toggle_pause()
     var button: Button = tree.current_scene.pause_menu.find_child("REPORT BUG",true,false)
     if button == null:
         _put("picker-failure","REPORT BUG missing from race pause")
         tree.quit(1)
         return
+    _put("picker-driver","opening_review")
     button.pressed.emit()
     while not is_instance_valid(box.panel) or box.panel.page != "review":
         await tree.process_frame
@@ -49,8 +58,12 @@ func _run() -> void:
         _put("picker-failure","EXPORT ZIP missing from report review")
         tree.quit(1)
         return
-    export_zip.pressed.emit()
+    # Save the host handshake first. Opening DocumentsUI can suspend the
+    # game before its next instruction. The host still verifies the native
+    # filename and Save control before sending any input.
+    _put("picker-driver","opening_picker")
     _put("picker-ready",name_saved)
+    export_zip.pressed.emit()
     while not box.panel.status.text.begins_with("Export verified"):
         if "failed" in box.panel.status.text or "unavailable" in box.panel.status.text:
             _put("picker-failure",box.panel.status.text)

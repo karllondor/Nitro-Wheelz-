@@ -136,7 +136,7 @@ def run(apk, serial, attach, out, remove_fixture):
         adb("shell", "am", "force-stop", PICKER)
         adb(*own, "mkdir", "-p", "files")
         adb(*own, "touch", "files/black-box-test-profile")
-        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified", "kill-trigger", "kill-ready", "kill-verified")))
+        adb(*own, "rm", "-f", *(f"files/picker-{s}" for s in ("driver", "ready", "verified", "failure", "restart-trigger", "restart-before", "restart-verified", "kill-trigger", "kill-ready", "kill-verified")))
         adb("shell", "am", "start", "-a", "android.intent.action.MAIN", "-c",
             "android.intent.category.LAUNCHER", "-p", PICKER)
     def marker(key):
@@ -154,7 +154,13 @@ def run(apk, serial, attach, out, remove_fixture):
             if error:
                 raise RuntimeError(error)
             time.sleep(2)
-        raise TimeoutError("No picker-" + key + " from the test APK")
+        phase = marker("driver")
+        if phase not in {"started", "race_ready", "opening_review", "opening_picker"}:
+            phase = "unknown"
+        out.mkdir(exist_ok=True, parents=True)
+        detail = {"missing_marker":key, "last_game_phase":phase}
+        (out / "picker-marker-timeout.json").write_text(json.dumps(detail, indent=2) + "\n")
+        raise TimeoutError(f"No picker-{key} from the test APK; last phase: {phase}")
     name = wait_marker("ready")
     assert ID.fullmatch(name), name
     # A fresh emulator initially opens Downloads. Limit input to the Android
