@@ -126,6 +126,9 @@ func _audio(race) -> void:
         digests.clear()
         var duration := C.RATE * (5 if mode == C.Source.TRACE else 2)
         for id: String in C.VOICES:
+            check(C.available(id), "All comparison voices included")
+            if not C.available(id):
+                continue
             a.select(id)
             var bytes := _audition(a, mode, duration)
             _save(("trace-" if mode == C.Source.TRACE else "start-") + id.to_lower(), bytes)
@@ -153,7 +156,7 @@ func _audio(race) -> void:
     var refs := int(Performance.get_monitor(Performance.OBJECT_COUNT))
     var mem := OS.get_static_memory_usage()
     for i in 120:
-        a.select(C.VOICES[i%3])
+        a.select(C.VOICES[i % C.VOICES.size()])
         if i%4 == 0:
             a.render(43) # second request mid-ramp
         a.render(2 * C.RAMP)

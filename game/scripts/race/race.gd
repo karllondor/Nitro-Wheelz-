@@ -3,6 +3,7 @@ extends Node3D
 ## Authoritative vehicle state is planar; camera/visuals never modify the physics.
 
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
+const DRIVE_TELEMETRY = preload("res://scripts/audio/variants/opus21/opus21_telemetry.gd")
 const ENVIRONMENT = preload("res://scripts/lighting/race_environment.gd")
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TRACK = preload("res://scripts/world/drift_track.gd")
@@ -594,6 +595,14 @@ func _physics_process(delta: float) -> void:
             var n_wall: Vector2 = Vector2(collision["normal"])
             slide = (model.velocity-n_wall*model.velocity.dot(n_wall)).length()
         sfx.wall_contact(slide)
+        if sfx.comparison != null:
+            # Engine System 2.1: the drive model's state for the generators that run their own powertrain
+            # (read only; the pedal before any engine-start torque gate).
+            sfx.comparison.track_throttle(gas, delta)
+            if sfx.comparison.needs_telemetry():
+                sfx.comparison.telemetry(DRIVE_TELEMETRY.capture(model,gas,braking,handbrake,offroad),
+                    model.real.gear_number() if model.real != null else 0,
+                    model.real != null and model.real.shift_left > 0.0)
         sfx.drive_tick(model.speed_kmh(),model.drift_angle,gas,handbrake,offroad,delta)
 
     _elevation_tick(info,delta)

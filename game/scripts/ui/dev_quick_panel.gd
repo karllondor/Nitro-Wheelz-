@@ -28,6 +28,7 @@ var _finger := NONE
 var _origin := Vector2.ZERO
 var _deadline := 0
 var _voices := {}
+var _modes: Array = []
 var _record: Button
 var _play: Button
 var _level: OptionButton
@@ -225,8 +226,15 @@ func _build() -> void:
 
 func _audio() -> void:
     var row := _row(body)
+    var row2 := _row(body)
     for id: String in Comparison.VOICES:
-        _voices[id] = _button(row, id, audio.select.bind(id))
+        # 2.0 on the first row, 2.1 on the second (five generators; STOCK stays first).
+        _voices[id] = _button(row2 if id.ends_with("21") else row, Comparison.LABELS[id], audio.select.bind(id))
+        _voices[id].name = id
+        _voices[id].disabled = not Comparison.available(id)
+    var mode_row := _row(body)
+    _modes = [_button(mode_row, "ACOUSTIC", audio.set_mode.bind(Comparison.Mode.ACOUSTIC)),
+        _button(mode_row, "DYNAMICS", audio.set_mode.bind(Comparison.Mode.DYNAMICS))]
     var source_row := _row(body)
     _live = _button(source_row, "LIVE", audio.listen.bind(Comparison.Source.LIVE))
     _button(source_row, "STARTUP", audio.listen.bind(Comparison.Source.STARTUP))
@@ -246,11 +254,13 @@ func _refresh_audio() -> void:
         return
     for id in _voices:
         UI.set_selected(_voices[id], audio.selected == id, "NWSegment")
+    for i in _modes.size():
+        UI.set_selected(_modes[i], audio.mode == i, "NWSegment")
     for i in _level.item_count:
-        _level.set_item_text(i, "%s LEVEL    %d dB" % [audio.selected, -3*i])
+        _level.set_item_text(i, "%s LEVEL    %d dB" % [Comparison.LABELS[audio.selected], -3*i])
     _level.select(roundi(-audio.trim_db / 3))
     var mode := ["Live engine", "Recorded trace", "Startup audition"]
-    status.text = "%s   ·   %s" % [race.sfx.synth.layout, mode[audio.source]]
+    status.text = "%s   ·   %s   ·   %s" % [race.sfx.synth.layout, mode[audio.source], ["Acoustic comparison", "Dynamics comparison"][audio.mode]]
     if audio.source == Comparison.Source.STARTUP and audio.selected == "STOCK":
         status.text += "   ·   Stock idle fade"
     _record.text = "STOP RECORDING" if audio.recording else ("RECORD NEW TRACE" if not audio.trace.is_empty() else "RECORD TRACE  ·  8 s")

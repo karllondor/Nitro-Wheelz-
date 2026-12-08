@@ -129,7 +129,7 @@ func game_context() -> Dictionary:
     return ctx
 
 func engine_audition(voice: String, mode: int) -> void:
-    if voice in ["STOCK","OPUS","ASTRA"] and mode >= 0 and mode <= 2:
+    if voice in ["STOCK","OPUS","ASTRA","OPUS21","ASTRA21"] and mode >= 0 and mode <= 2:
         _record("INFO", "engine", "audition", {"variant":voice, "source":["live","trace","startup"][mode]})
 
 func open_center(tab: String = "LIVE MONITOR") -> void:
