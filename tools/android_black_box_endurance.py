@@ -40,7 +40,7 @@ def run(args, mode):
     own = ["shell", "run-as", TEST_PACKAGE]
     adb(*own, "mkdir", "-p", "files")
     adb(*own, "touch", "files/black-box-test-profile")
-    adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started")
+    adb(*own, "rm", "-f", "files/black-box-test-result.json", "files/black-box-test-started", "files/black-box-test-failed")
 
     def progress():
         # Read only the dedicated package and its Godot tag. Emit fixed phase
@@ -53,6 +53,12 @@ def run(args, mode):
             cycles = re.findall(r"BLACK_BOX_CYCLE (\d+)/", log)
             phases["completed_cycles"] = int(cycles[-1]) if cycles else 0
             phases["script_error_seen"] = "SCRIPT ERROR:" in log
+            # Accept only tracked project script locations. Do not retain raw log text.
+            locations = set(re.findall(r"(res://[A-Za-z0-9_/.-]+\.gd):([0-9]+)", log))
+            root = Path(__file__).resolve().parents[1] / "game"
+            phases["script_locations"] = sorted(
+                f"{path}:{line}" for path, line in locations
+                if ".." not in path and (root / path.removeprefix("res://")).is_file())[:12]
             phases["renderer_initialized"] = "NITRO_RENDER " in log
         if mode == "on" and session and re.fullmatch(r"[0-9]{13}-[0-9a-f]{16}", session):
             last = adb(*own,"sh","-c",f"'tail -n 4 files/black_box/sessions/{session}/*.jsonl'",check=False)
@@ -78,6 +84,9 @@ def run(args, mode):
             print(f"Android endurance {mode}, {int(time.monotonic() - start)} seconds, "
                   f"ready={active_since is not None}, home_resume_sent={backgrounded}", flush=True)
             next_progress += 300
+        failed = adb(*own, "cat", "files/black-box-test-failed", check=False)
+        if failed.returncode == 0:
+            break
         if active_since is None:
             marker = adb(*own, "cat", "files/black-box-test-started", check=False)
             if marker.returncode:
@@ -91,7 +100,7 @@ def run(args, mode):
                 assert session == "off", session
             active_since = time.monotonic()
             print("Synthetic game signalled readiness", flush=True)
-        if not backgrounded and time.monotonic() - active_since >= min(20, args.seconds / 4):
+        if not backgrounded:
             adb("shell","input","keyevent","KEYCODE_HOME")
             time.sleep(3)
             adb(*LAUNCH)
@@ -123,6 +132,12 @@ def run(args, mode):
         if time.monotonic() - active_since > args.seconds + max(180, 3 * args.cycles):
             break
     final = progress()
+    marker = adb(*own, "cat", "files/black-box-test-failed", check=False)
+    if marker.returncode == 0 and marker.stdout.strip() in {
+        "write_readiness", "builder_not_ready", "change_race", "unexpected_race",
+        "change_terrain_builder", "unexpected_terrain_builder", "change_garage", "unexpected_garage"
+    }:
+        final["failed_phase"] = marker.stdout.strip()
     (args.out / (mode + "-timeout.json")).write_text(json.dumps(final, indent=2) + "\n")
     raise TimeoutError(f"The endurance APK did not produce its result: {final}")
 
