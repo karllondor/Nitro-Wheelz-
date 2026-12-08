@@ -2,7 +2,9 @@
 
 **Decyzja na 8 grudnia 2026: LAB do gry i prób urządzeniowych. Wdrożenie do QA wymaga akceptacji właściciela.** Harbor Drift można wybrać z ekranu DRIFT NOW. To zamknięta pętla 872,25 m z szerokim zakrętem treningowym na północnym zachodzie, podjazdami, dwiema przeprawami przez rzekę, kontenerami i oświetleniem portu. Wzdłuż tej samej trasy pracują dotychczasowe auto, fizyka, kamery i HUD.
 
-| Do pobrania z GitHub Actions | Zawartość |
+**Trwała kopia dla właściciela.** [Szkic wydania #89](https://github.com/karllondor/Nitro-Wheelz-/releases/tag/untagged-c9f6884722c217d3b818) zawiera trzy osobne pliki (Android Vulkan, Android GL, Linux ZIP) i SHA256SUMS. GitHub sprawdził SHA-256 każdego przesłanego pliku. Ta kopia pochodzi z jednej kompilacji `a91b0ae`; od wersji pierwszych artefaktów zmieniły się testy i dostawa LAB. Szkic widzą osoby z uprawnieniami do zapisu repozytorium. Poniżej są również alternatywne linki do Actions. [Weryfikacja digestów i rozmiarów](evidence/github-release.json) · [Zakończona archiwizacja](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48093540734)
+
+| Alternatywne pobieranie z GitHub Actions | Zawartość |
 |---|---|
 | [Android LAB](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48085155784/artifacts/16177009653) | APK debug, osobny pakiet `com.karllondor.nitrowheelz.lab.renderer89`, wersja 0.1.69 (69) |
 | [Android LAB GL · tryb awaryjny](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48090594996/artifacts/16181900767) | Grywalny APK z wymuszonym Compatibility, osobny pakiet `com.karllondor.nitrowheelz.lab.renderer89.gl`. Można go zainstalować równolegle z LAB Vulkan i QA. |
@@ -31,6 +33,8 @@ Na RD pole **Depth of field** w ręcznej edycji Replay Studio tworzy `CameraAttr
 ![Ten sam Harbor Drift i auto na trzech rendererach](harbor.jpg)
 
 ![Świt, dzień, złota godzina i noc na tym samym odcinku](dayparts.jpg)
+
+W pełnym dziennym kadrze pościgowym średnia luminancja względna wyniosła 0,245 w GL, 0,215 w Mobile i 0,217 w Forward+. Nocny kadr dał odpowiednio 0,023, 0,034 i 0,034. Wartości policzono po dekodowaniu wyjściowego sRGB do liniowego RGB, dla identycznych pikselowych obszarów. Przed korektą ekspozycji warto ocenić osobno dzień i noc. [Pomiary czterech pór dnia](evidence/color-dayparts.json)
 
 ![Ostrość ręcznej kamery na Mobile i Forward+](focus.jpg)
 
@@ -63,13 +67,25 @@ GitHub Actions Ubuntu 24.04, wirtualny X11, Mesa llvmpipe LLVM 20.1.2, OpenGL 4.
 Sterta Godota w pierwszej próbie pościgowej wyniosła kolejno 78,2, 90,0 i 94,7 MiB. Licznik alokacji renderera wskazał 87,4, 146,2 i 210,9 MiB. Zakres tego licznika zależy od backendu. Renderery programowe korzystały z RAM hosta. Nie zmierzono wydzielonej VRAM sprzętowego GPU. Ta sama geometria dała 114274 prymitywy i odpowiednio 46, 24 i 23 widoczne wywołania rysowania. Czas od utworzenia sceny do pierwszego rysowania wyniósł 7,6 / 1,2 s, 32,7 / 6,0 s i 29,2 / 5,3 s. Drugie uruchomienie mogło korzystać z cache. Pole pomiaru czasu GPU jest pojedynczą próbką backendu i może zwracać zero. Wnioski o sprzęcie oraz celach 60/30 FPS wymagają próby z fizycznym GPU. [Pełne wyniki kamer, postojów, stutterów i pamięci](evidence/bench.csv)
 
 
+### Dziesięć kolejnych wyścigów w jednym procesie
+
+Każda iteracja załadowała Harbor Drift w 640×360, narysowała scenę, zwolniła ją i odczekała trzy kolejne rysowania. Zmierzono RSS procesu Linux z /proc, stertę Godota i licznik alokacji renderera. Po każdym demontażu pozostały 4 węzły i 280 zasobów.
+
+| Renderer | RSS po cyklu 1 / 5 / 10, MiB | Sterta po cyklu 10, MiB | Alokacje renderera po cyklu 10, MiB |
+|---|---:|---:|---:|
+| Compatibility | 550 / 564 / 564 | 83,5 | 57,1 |
+| Mobile | 1870 / 2041 / 2091 | 92,5 | 93,9 |
+| Forward+ | 1598 / 2000 / 2240 | 97,6 | 98,8 |
+
+GL ustabilizował RSS w tym oknie. Na RD zmieniała się rezydentna pamięć procesu mimo stałej liczby zasobów sceny. Po zapisaniu dziesiątej próbki Mobile na tym hoście pozostawał uruchomiony przez ponad trzy minuty. Proces pomiarowy zakończono sygnałem TERM. Wniosek o wycieku lub zachowaniu podczas normalnego wyjścia z gry wymaga dłuższej sesji i izolacji cache sterownika.
+
 ## Android, Web i regresje funkcjonalne
 
 **Android API 35.** Ta sama rozdzielczość 450×800 i ten sam APK pomiarowy z wybieranym przy eksporcie backendem. Na emulatorze z ANGLE Compatibility ukończył cztery serie. W jeździe pościgowej dał 2,4 FPS, p95 849,0 ms, stertę 67,7 MiB. Drugi emulator z Google SwiftShader ukończył tę samą serię w Compatibility przy 52,8 FPS, p95 28,7 ms i 67,6 MiB sterty. Obie próby Mobile zgłosiły rzeczywisty Vulkan 1.3, następnie wielokrotnie `Couldn't present to Vulkan queue (VkResult error 5)`. Brakuje kompletnego rozkładu czasów Mobile na Androidzie. Duża rozbieżność nawet między emulatorami GL pokazuje wagę pomiaru bezpośrednio na telefonie. Identyfikatory instrumentacji i gry są rozdzielone. [API 35 · lavapipe](evidence/android-api35-lavapipe) · [API 35 · SwiftShader](evidence/android-api35-swiftshader)
 
 **Web.** Wyeksportowane HTML, WASM i PCK otwarto w Chromium z WebGL2. W normalnym menu wpisano kierowcę, wybrano tor, użyto gazu i pauzy. Próba 1280×720 zatrzymała się na potwierdzeniu restartu pod obciążeniem programowego GPU. Przebieg przy 960×540 objął restart, wszystkie trzy kamery i cztery pory dnia. Automatyczna kontrola w tym rozmiarze nie odczytała opcji AUTO w wierszu świateł. [Ujęcia z rzeczywistej przeglądarki](web-play.jpg)
 
-**Rozgrywka i dane.** Gra Linux uruchomiła Harbor z menu, reagowała na gaz i zapisała zmianę kamery do profilu LAB. Nie migrujemy rekordów do katalogu testowego. Modele pojazdów, sieć, format zapisu gracza i eksportowe presety kanałów pozostały bajtowo zgodne z bazą. Nowe buildy otrzymują oddzielne identyfikatory przy eksporcie. Oficjalne testy Godota obejmują rekonstrukcję z DNA, progresję i wymianę danych między procesami multiplayer. Odtworzenie sesji na fizycznych klientach mieszanych Android–PC pozostaje zadaniem urządzeniowym. [Zielony pełny przebieg Godot na źródle artefaktów](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48085485076)
+**Rozgrywka i dane.** Gra Linux uruchomiła Harbor z menu, reagowała na gaz i zapisała zmianę kamery do profilu LAB. Nie migrujemy rekordów do katalogu testowego. Modele pojazdów, sieć, format zapisu gracza i eksportowe presety kanałów pozostały bajtowo zgodne z bazą. Nowe buildy otrzymują oddzielne identyfikatory przy eksporcie. Pełny test gotowej gry na Linuksie (X11, Vulkan, klawiatura/mysz, zmiany kamery, światła i Park) zakończył się sukcesem po wydłużeniu oczekiwania na pierwszą narysowaną klatkę nowej kamery. [Test gotowego eksportu](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48090065809). Oficjalne testy Godota obejmują rekonstrukcję z DNA, progresję i wymianę danych między procesami multiplayer. Odtworzenie sesji na fizycznych klientach mieszanych Android–PC pozostaje zadaniem urządzeniowym. [Zielony pełny przebieg Godot na źródle artefaktów](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48085485076)
 
 ## Macierz obrazu i stabilności
 
@@ -97,6 +113,28 @@ Sterta Godota w pierwszej próbie pościgowej wyniosła kolejno 78,2, 90,0 i 94,
 - Kolory materiałów i nieba używają `source_color`. Tekstury masek i dane szumu pozostają liniowe. Zachowano importy i tonemapping środowiska. Porównanie należy robić po kompozycji do jednego formatu wyjścia, bo bufory pośrednie HDR i precyzja ścieżek różnią się. [Atmosfera](../../../../game/scripts/lighting/race_atmosphere.gd) · [Materiał szkła](../../../../game/assets/shaders/nitro_car_glass.gdshader)
 - Szkło renderuje się w przejściu transparentnym. Dodatkowa geometria `SHADOWS_ONLY` korzysta z powierzchni szyby, więc można osobno sprawdzić widoczność szkła i jego cień. Zachowano istniejącą korektę głębokości cieni drzew. Odbicia na wodzie i lakierze wykorzystują obecne materiały. Dynamiczny tor i zmienna pora dnia ograniczają użyteczność jednego statycznego bake’u GI. [Caster pojazdu](../../../../game/scripts/vehicles/glb_car.gd)
 - Przy wdrażaniu jakości porównujemy pojedynczo MSAA, skalę, sondę odbić i funkcje dostępne dla danego backendu. W osobnych próbach Forward+ zarejestrowano także FXAA, TAA, SSAO, SSIL, SSR, SDFGI i mgłę wolumetryczną. Ocena migotania krawędzi i smużenia TAA w ruchu wymaga fizycznego GPU oraz docelowej gęstości pikseli. Dla Mobile i GL alternatywą pozostają refleksy materiałowe i zamglenie sceny. [Narzędzie porównawcze](../../../../tools/renderer_lab_effects.gd)
+
+### Pojedyncze efekty na tym samym kadrze
+
+Harbor w złotej godzinie, 640×360, ta sama kamera. Tabela pokazuje średnią bezwzględną zmianę kanału RGB w skali 0–255 względem bazowego kadru. Powtórzenie bazowe ujmuje niewielki ruch materiału. Kreska oznacza pominiętą próbę. Większa różnica mówi o zakresie zmiany obrazu. Pomiary czasu tych 24-klatkowych próbek wykonano przy równoległym obciążeniu hosta, więc do porównania wydajności służy dedykowany przebieg 1080p.
+
+| Zmiana pojedynczego ustawienia | Compatibility | Mobile | Forward+ |
+|---|---:|---:|---:|
+| Powtórzenie bazowe | 0,02 | 0,01 | 0,02 |
+| MSAA 2× | 1,25 | 2,28 | 1,87 |
+| Skala 0,75 | 3,18 | 2,67 | 2,59 |
+| Lokalna sonda odbić | 0,46 | 2,75 | 1,90 |
+| FXAA | — | 1,23 | 1,17 |
+| TAA | — | — | 1,79 |
+| SSAO | — | — | 0,25 |
+| SSIL | — | — | 0,67 |
+| SSR | — | — | 0,20 |
+| SDFGI | — | — | 5,83 |
+| Mgła wolumetryczna | — | — | 28,07 |
+
+Na obu backendach RD proces z próbami efektów zgłosił przy zamknięciu 7 RID tekstur. Pochodzenie tych alokacji wymaga izolacji na sprzęcie, w szczególności po utworzeniu i usunięciu sondy odbić. We wspólnym profilu pozostawiono dotychczasowe refleksy materiałowe.
+
+![Przykłady izolowanych zmian Forward+](effects.jpg)
 
 ## Aktywne PR i kolejność integracji
 

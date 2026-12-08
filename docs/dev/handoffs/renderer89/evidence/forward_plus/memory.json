@@ -1,0 +1,86 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "method": "forward_plus",
+  "samples": [
+    {
+      "cycle": 1,
+      "heap_bytes": 102290610,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 1636536
+    },
+    {
+      "cycle": 2,
+      "heap_bytes": 102304194,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 1875452
+    },
+    {
+      "cycle": 3,
+      "heap_bytes": 102312262,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2030048
+    },
+    {
+      "cycle": 4,
+      "heap_bytes": 102320690,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2046920
+    },
+    {
+      "cycle": 5,
+      "heap_bytes": 102328806,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2048496
+    },
+    {
+      "cycle": 6,
+      "heap_bytes": 102346018,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2084200
+    },
+    {
+      "cycle": 7,
+      "heap_bytes": 102354526,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2136568
+    },
+    {
+      "cycle": 8,
+      "heap_bytes": 102362770,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2248116
+    },
+    {
+      "cycle": 9,
+      "heap_bytes": 102371334,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2259212
+    },
+    {
+      "cycle": 10,
+      "heap_bytes": 102380058,
+      "nodes": 4,
+      "renderer_bytes": 103563328,
+      "resources": 280,
+      "rss_kib": 2294212
+    }
+  ]
+}

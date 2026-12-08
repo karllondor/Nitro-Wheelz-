@@ -527,10 +527,11 @@ class RuntimeChecks:
                     self.driver.key(key, False)
             # Establish a fresh dark baseline before every independent input
             # case so a previous held input cannot satisfy the next case.
-            _, cleared = self._observe_brake_lenses(reference, False, label + "-released", timeout)
+            released_frame, cleared = self._observe_brake_lenses(reference, False, label + "-released", timeout)
             if not cleared:
                 self.save()
                 raise AssertionError(f"Both brake lamp clusters must clear after releasing {keys}")
+            reference = rear_lens_signal(released_frame)
 
         counts = [red_pixels(frame) for frame in samples]
         signals = [rear_lens_signal(frame) for frame in samples]

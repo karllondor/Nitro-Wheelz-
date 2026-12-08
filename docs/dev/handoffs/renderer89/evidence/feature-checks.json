@@ -18,7 +18,17 @@
     "lap-final": [
       "LAP method=gl_compatibility completed=true distance=872.468608897305 frames=80 offset=0.07389221340418"
     ],
-    "live_saved_replay_rgb_mae": 0.5609925925925926
+    "effects": [
+      "EFFECTS method=gl_compatibility cases=5"
+    ],
+    "live_saved_replay_rgb_mae": 0.5609925925925926,
+    "effect_rgb_mae": {
+      "baseline-repeat": 0.01849247685185185,
+      "baseline": 0.0,
+      "msaa_2x": 1.2513961226851853,
+      "reflection_probe": 0.45708188657407406,
+      "scale_075": 3.180335648148148
+    }
   },
   "mobile": {
     "photo": [
@@ -38,9 +48,19 @@
     "lap-final": [
       "LAP method=mobile completed=true distance=872.468608897305 frames=80 offset=0.07389221340418"
     ],
-    "effects": [],
+    "effects": [
+      "EFFECTS method=mobile cases=6"
+    ],
     "studio_image_delta": 5.367486979166666,
-    "live_saved_replay_rgb_mae": 0.5951861111111111
+    "live_saved_replay_rgb_mae": 0.5951861111111111,
+    "effect_rgb_mae": {
+      "baseline-repeat": 0.006380208333333334,
+      "baseline": 0.0,
+      "fxaa": 1.2347757523148148,
+      "msaa_2x": 2.279273726851852,
+      "reflection_probe": 2.7531119791666665,
+      "scale_075": 2.6668995949074072
+    }
   },
   "forward_plus": {
     "photo": [
