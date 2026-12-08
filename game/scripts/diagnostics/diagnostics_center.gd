@@ -40,6 +40,7 @@ var report_page := 0
 
 func _ready() -> void:
     box = get_parent()
+    box.hold_replay()
     layer = 140
     process_mode = Node.PROCESS_MODE_ALWAYS
     add_to_group("nitro_modal")
@@ -150,6 +151,8 @@ func _show(tab: String) -> void:
                 _label("\n".join(nav.log_lines(3)), "NWSmall")
             _button(body,"EXPORT DEVELOPER PRESET",_export_preset)
         "RECOVERY":
+            if box.can_restart_process():
+                _button(body, "RESTART GAME PROCESS", _confirm_recovery.bind("restart"))
             for pair in [["RESET ACTIVE CAMERA","camera"], ["RESTORE REQUESTED PROFILE" if box.safe_profile else "USE SAFE GRAPHICS PROFILE","profile"],
                     ["RELOAD CURRENT SCENE","reload"], ["RESTORE DEVELOPER DEFAULTS","defaults"], ["CLOSE GAME TO RELAUNCH","close"]]:
                 _button(body, pair[0], _confirm_recovery.bind(pair[1]))
@@ -400,8 +403,10 @@ func _ask(prompt: String, action: Callable) -> void:
 
 func _confirm_recovery(action: String) -> void:
     var text := "Save an incident snapshot and apply this action?"
-    if action in ["reload","close"]:
-        text = "Save an incident first? Continuing will discard the current run or unsaved Builder edits."
+    if action in ["reload","close","restart"]:
+        text = "Save an incident first? Continuing discards current run progress, unsaved Builder edits or the current replay view."
+    if action == "restart":
+        text += " Android will start a new game process."
     if action == "close":
         text += " Reopen Nitro Wheelz from the launcher."
     if action == "defaults":
@@ -418,6 +423,8 @@ func _recover(action: String) -> void:
     var err: Error = box.recover(action)
     if err != OK:
         status.text = "Snapshot saved. Action unavailable here · " + error_string(err)
+    elif action == "restart":
+        status.text = "Restart requested. If the game closes, reopen it from the launcher."
     elif action == "reload":
         cancel()
     else:
@@ -438,6 +445,7 @@ func cancel() -> void:
         file_picker.hide()
         file_picker.queue_free()
         return
+    box.release_replay()
     get_tree().paused = was_paused
     box.panel = null
     queue_free()

@@ -72,7 +72,7 @@ func create(snap: Dictionary, screenshot_status: String) -> String:
                 manifest.missing_fields.append("metrics." + key)
     var payload := {"events.jsonl":lines(snap.events), "metrics.jsonl":lines(snap.metrics),
         "context.json":JSON.stringify(meta.context, "  ").to_utf8_buffer(),
-        "README.txt":"Read manifest.json first. Order records by seq within session. UTC is wall time. mono_ms is time since process start. Null means unavailable. An interrupted session has unknown termination. Render allocation is Godot-tracked memory. Compare the last good scene/camera with the marked context. A missing frame is not evidence of a GPU failure.\n".to_utf8_buffer()}
+        "README.txt":"Read manifest.json first. Order records by seq within session. UTC is wall time. mono_ms is time since process start. Null means unavailable. An interrupted session has unknown termination. Render allocation is Godot-tracked memory. Compare the last good scene/camera with the marked context. In Studio, replay.playback_s is the playhead in seconds. active_camera is the resolved shot, camera_mode is the selected mode and vehicle IDs identify catalog entries. A null season was unavailable. A missing frame is not evidence of a GPU failure.\n".to_utf8_buffer()}
     var name := id + ".zip"
     if not _write(name, manifest, payload):
         return ""

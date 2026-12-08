@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,19 +16,36 @@ def run(args, mode):
         profile = Path(sandbox) / "data/godot/app_userdata/Nitro Wheelz"
         profile.mkdir(parents=True)
         (profile / "black-box-test-profile").touch()
-        command = ["godot", "--path", str(ROOT / "game"), "--audio-driver", "Dummy"]
+        env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
+                   XDG_CONFIG_HOME=str(Path(sandbox) / "config"))
+        project = ROOT / "game"
+        game_entry = getattr(args, "game_entry", False)
+        if game_entry:
+            from build_black_box_lab import register_test_driver
+            env.setdefault("XDG_CACHE_HOME", str(Path(sandbox) / "cache"))
+            project = Path(sandbox) / "game"
+            shutil.copytree(ROOT / "game", project, ignore=shutil.ignore_patterns(".godot"))
+            config = project / "project.godot"
+            config.write_text(register_test_driver(config.read_text(), "black_box_endurance_driver"))
+            import_log = args.out / (mode + "-import.log")
+            with import_log.open("w") as stream:
+                subprocess.run(["godot", "--headless", "--editor", "--path", str(project), "--import"],
+                               stdout=stream, stderr=subprocess.STDOUT, env=env, check=True, timeout=180)
+            if "ERROR:" in import_log.read_text():
+                raise RuntimeError(f"Game fixture import reported an error: {import_log}")
+        command = ["godot", "--path", str(project), "--audio-driver", "Dummy"]
         if args.display:
             command += ["--resolution", "540x960"]
         else:
             command += ["--headless"]
-        command += ["--max-fps", str(args.max_fps), "--script", "res://tests/black_box_endurance.gd",
-                    "--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
+        command += ["--max-fps", str(args.max_fps)]
+        if not game_entry:
+            command += ["--script", "res://tests/black_box_endurance.gd"]
+        command += ["--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
         if args.quality:
             command.append("--quality=" + args.quality)
         if mode == "off":
             command += ["--black-box-off"]
-        env = dict(os.environ, XDG_DATA_HOME=str(Path(sandbox) / "data"),
-                   XDG_CONFIG_HOME=str(Path(sandbox) / "config"))
         log = args.out / (mode + ".log")
         with log.open("w") as stream:
             subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -57,13 +75,19 @@ def run(args, mode):
         return result
 
 
+def differences(on, off):
+    return {"fps_loss_pct":100 * (1 - on["median_fps"] / off["median_fps"]),
+            "p95_change_pct":100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)}
+
+
 def compare(on, off):
     from statistics import median
-    fps_loss = 100 * (1 - on["median_fps"] / off["median_fps"])
-    p95_cost = 100 * (on["p95_frame_ms"] / off["p95_frame_ms"] - 1)
+    changes = differences(on, off)
+    fps_loss = changes["fps_loss_pct"]
+    p95_cost = changes["p95_change_pct"]
     print(f"Median FPS loss {fps_loss:.2f}%, p95 frame-time change {p95_cost:+.2f}%")
     performance_ok = fps_loss <= 2 and p95_cost <= 5
-    print("Within suggested thresholds" if performance_ok else "Outside suggested thresholds")
+    print("Within performance limits" if performance_ok else "Outside performance limits")
     # Ignore the first three car loads. Compare medians over a full car rotation
     # at either end so different garage models cannot create a spurious trend.
     def growth(result, metric):
@@ -78,6 +102,42 @@ def compare(on, off):
     return performance_ok
 
 
+def balanced(out):
+    pairs = []
+    settings = None
+    for directory in ("pair-1", "pair-2"):
+        on, off = [json.loads((out / directory / (mode + ".json")).read_text()) for mode in ("on", "off")]
+        for mode, result in (("on", on), ("off", off)):
+            configuration = [result[key] for key in ("seed", "device", "requested_quality", "counts")]
+            if result["recorder"] != (mode == "on") or (settings is not None and configuration != settings):
+                raise ValueError("Unmatched recorder, device, quality, seed or scenario in " + directory + "/" + mode)
+            settings = configuration
+        data = differences(on, off)
+        if "race_render_states" in on or "race_render_states" in off:
+            on_states, off_states = (leg.get("race_render_states", []) for leg in (on, off))
+            data["matching_race_render_states"] = (
+                len(on_states) == on["counts"]["races"] and on_states == off_states
+                and all(state.get("profile") is not None and state.get("atlas_px") is not None
+                        for state in on_states))
+        if "retained_engine_log" in on or "retained_engine_log" in off:
+            data["engine_checks_clean"] = all(
+                leg.get("retained_engine_log", {}).get("script_error_seen") is False for leg in (on, off))
+        try:
+            data["within_limits"] = compare(on, off) and data.get("matching_race_render_states", True) and data.get("engine_checks_clean", True)
+            data["growth_ok"] = True
+        except AssertionError as error:
+            data.update(within_limits=False, growth_ok=False, growth_error=str(error))
+        pairs.append(data)
+    mean = {key:sum(pair[key] for pair in pairs) / len(pairs) for key in differences(on, off)}
+    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(
+        p["growth_ok"] and p.get("matching_race_render_states", True) and p.get("engine_checks_clean", True)
+        for p in pairs)
+    summary = {"order":["off/on", "on/off"], "pairs":pairs, "balanced_change_pct":mean, "within_limits":ok}
+    (out / "balanced.json").write_text(json.dumps(summary, indent=2) + "\n")
+    print(json.dumps(summary))
+    return ok
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seconds", type=int, default=3600)
@@ -87,9 +147,14 @@ if __name__ == "__main__":
                         help="set the graphics profile in the disposable game profile")
     parser.add_argument("--mode", choices=("on", "off", "both"), default="both")
     parser.add_argument("--display", action="store_true")
+    parser.add_argument("--game-entry", action="store_true",
+                        help="load the driver as an autoload in a disposable normal game with asynchronous scenes")
     parser.add_argument("--compare-only", action="store_true", help="compare existing on.json and off.json")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--balanced-only", action="store_true", help="summarize both matched order pairs")
     args = parser.parse_args()
+    if args.balanced_only:
+        raise SystemExit(0 if balanced(args.out) else 1)
     if args.compare_only:
         on, off = (json.loads((args.out / (mode + ".json")).read_text()) for mode in ("on", "off"))
         raise SystemExit(0 if compare(on, off) else 1)

@@ -6,6 +6,10 @@ const SCENES := ["race","terrain_builder","track_builder","track_editor","boot",
     "input_monitor","forest_lab_designer","crossover_pass","touge_markings_barriers_lab"]
 const TRACKS := ["benchmark_oval","benchmark_sweepers","driftwood_circuit","event_workshop_29","fuji_speedway_short",
     "nitro_wheelz_park","shin_kawa_full_circuit","shin_kawa_v2","testandori_raceway"]
+var _scene_key := 0
+var _cached_scene_id := ""
+var _stock_paths := {}
+var _replay: Node
 var stamp := {}
 var panel: CanvasLayer
 var safe_profile := false
@@ -13,6 +17,8 @@ var capture_pending := false
 var _viewport_before_safe := {}
 
 func enabled_for_build() -> bool:
+    for id in TRACKS:
+        _stock_paths["res://tracks/" + id + ".json"] = id
     if FileAccess.file_exists(STAMP):
         var parsed := JSON.new()
         if parsed.parse(FileAccess.get_file_as_string(STAMP)) == OK and parsed.data is Dictionary:
@@ -26,8 +32,13 @@ func build_identity() -> Dictionary:
 func scene_id(scene: Node) -> String:
     if scene == null:
         return "loading"
-    var id := scene.scene_file_path.get_file().get_basename()
-    return id if id in SCENES and scene.scene_file_path.begins_with("res://scenes/") else "other"
+    var key := scene.get_instance_id()
+    if key != _scene_key:
+        var path := scene.scene_file_path
+        var id := path.get_file().get_basename()
+        _cached_scene_id = id if id in SCENES and path.begins_with("res://scenes/") else "other"
+        _scene_key = key
+    return _cached_scene_id
 
 func _scene_started() -> void:
     super()
@@ -55,15 +66,40 @@ func _safe_viewport(enable: bool) -> void:
 func _camera_changed(mode: int) -> void:
     _record("INFO", "camera", "switch", {"mode":mode})
 
+func bind_replay(studio: Node) -> void:
+    if not active:
+        return
+    var bridge := preload("res://scripts/diagnostics/replay_diagnostics.gd").new()
+    _replay = bridge
+    studio.add_child(bridge)
+    bridge.tree_exiting.connect(func():
+        if _replay == bridge:
+            _replay = null, CONNECT_ONE_SHOT)
+
+# Replay Studio 2.1 may supply its effective catalog ID and seasonal enum
+# after applying Car Swap / season. Arbitrary replay metadata is never accepted.
+func set_replay_presentation(studio: Node, displayed_vehicle_id: String, season: String) -> void:
+    if is_instance_valid(_replay) and _replay.get_parent() == studio:
+        _replay.set_presentation(displayed_vehicle_id, season)
+
+func hold_replay() -> void:
+    if is_instance_valid(_replay):
+        _replay.hold()
+
+func release_replay() -> void:
+    if is_instance_valid(_replay):
+        _replay.release()
+
 func game_context() -> Dictionary:
+    if is_instance_valid(_replay):
+        return _replay.context()
     var scene = get_tree().current_scene
     var id := scene_id(scene)
     var state := {"scene":id}
     var ctx := {"state":state}
     if id == "race" and is_instance_valid(scene.track):
         var track = scene.track
-        var stock: String = track.track_data_path.get_file().get_basename()
-        state.track = stock if stock in TRACKS and track.track_data_path == "res://tracks/" + stock + ".json" else "custom"
+        state.track = _stock_paths.get(track.track_data_path, "custom")
         state.car = CARS.valid(str(ProjectSettings.get_setting("nitro/car_variant","red")))
         state.seed = track.terrain.field.terrain_seed if is_instance_valid(track.terrain) and track.terrain.field != null else null
         if scene.sfx != null and scene.sfx.comparison != null:
@@ -110,6 +146,7 @@ func report_bug() -> void:
         return
     var headless := DisplayServer.get_name() == "headless"
     var saved := mark("", "no rendering viewport" if headless else "not included")
+    hold_replay()
     if saved.is_empty() or headless:
         open_center()
         panel.review(saved, null)
@@ -119,6 +156,8 @@ func report_bug() -> void:
     var scene = get_tree().current_scene
     if scene_id(scene) == "race" and is_instance_valid(scene.pause_layer) and scene.pause_layer.visible:
         layers.append(scene.pause_layer)
+    if is_instance_valid(_replay) and _replay.studio.layer.visible:
+        layers.append(_replay.studio.layer)
     if is_instance_valid(panel) and panel.visible:
         layers.append(panel)
     for overlay in layers:
@@ -149,16 +188,41 @@ func _show_review(saved: String, layers: Array[Node], frame: Image) -> void:
     open_center()
     panel.review(saved, frame)
 
+func can_restart_process() -> bool:
+    # Verified Android 15 stock Godot launcher. Other SDKs keep Close / Relaunch.
+    return OS.get_name() == "Android" and system.get("android_api") == 35 and Engine.has_singleton("AndroidRuntime")
+
+func _restart_process() -> Error:
+    if not can_restart_process():
+        return ERR_UNAVAILABLE
+    var activity = Engine.get_singleton("AndroidRuntime").getActivity()
+    if activity == null:
+        return ERR_UNAVAILABLE
+    var instance = activity.getGodot()
+    if instance == null:
+        return ERR_UNAVAILABLE
+    _record("INFO", "lifecycle", "process restart requested")
+    if journal.flush() != OK:
+        return ERR_FILE_CANT_WRITE
+    # The pinned GodotActivity posts to the UI thread and hands off to
+    # ProcessPhoenix. The following session has a new OS process and journal.
+    activity.onGodotRestartRequested(instance)
+    return OK
+
 func recover(action: String) -> Error:
     var scene = get_tree().current_scene
     var id := scene_id(scene)
     match action:
         "reload":
+            if is_instance_valid(_replay):
+                return _replay.reload_studio()
             if scene == null:
                 return ERR_UNAVAILABLE
             return get_tree().reload_current_scene()
         "camera":
-            if id == "race":
+            if is_instance_valid(_replay):
+                _replay.reset_camera()
+            elif id == "race":
                 scene.set_camera_mode(0, false)
                 scene._snap_cameras()
             elif id == "terrain_builder":
@@ -171,7 +235,11 @@ func recover(action: String) -> Error:
         "profile":
             safe_profile = not safe_profile
             DEV.recovery_low = safe_profile
-            if scene != null and id == "race":
+            if is_instance_valid(_replay):
+                if not safe_profile:
+                    _safe_viewport(false)
+                _replay.refresh_quality()
+            elif scene != null and id == "race":
                 scene.race_environment.bind(scene.track)
                 scene._apply_time_of_day(scene.time_of_day)
             else:
@@ -181,11 +249,15 @@ func recover(action: String) -> Error:
             safe_profile = false
             DEV.recovery_low = false
             _safe_viewport(false)
-            if scene != null and id == "race":
+            if is_instance_valid(_replay):
+                _replay.refresh_quality()
+            elif scene != null and id == "race":
                 scene.race_environment.bind(scene.track)
                 scene._apply_time_of_day(scene.time_of_day)
             if FileAccess.file_exists(DEV.PATH):
                 return ERR_FILE_CANT_WRITE
+        "restart":
+            return _restart_process()
         "close":
             get_tree().quit()
         _:

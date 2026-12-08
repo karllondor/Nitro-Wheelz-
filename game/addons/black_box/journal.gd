@@ -1,5 +1,5 @@
 extends RefCounted
-## Single main-thread writer. Only generated names inside the recorder root
+## One ordered writer. Only generated names inside the recorder root
 ## are ever rotated. One active segment plus three older segments.
 const DIR := "user://black_box/sessions/"
 const KEEP := 3
@@ -7,7 +7,17 @@ var segment_bytes := 1260 * 1024
 var session := ""
 var directory := ""
 var segment := 0
-var pending := PackedStringArray()
+# The producer transfers immutable data-only rows to one writer at a time.
+class Batch:
+    var rows: Array[Dictionary]
+    var segment: int
+    var consumed := 0
+    var dropped := 0
+    var error := OK
+
+var pending: Array[Dictionary] = []
+var _batch: Batch
+var _task := -1
 var drop_count := 0
 var storage_error := OK
 var metadata := {}
@@ -44,6 +54,7 @@ static func read_meta(id: String) -> Dictionary:
     return {"session":id, "termination":"interrupted/unknown", "build":{}, "context":{}, "metadata_missing":true}
 
 func start(build: Dictionary) -> Error:
+    _batch = Batch.new()
     session = new_id()
     directory = DIR + session + "/"
     metadata = {"schema":1, "session":session, "started_utc":utc(), "termination":"interrupted/unknown", "build":build, "context":{}}
@@ -77,61 +88,107 @@ func save_meta() -> Error:
     return DirAccess.rename_absolute(path, directory + "session.json")
 
 func append(row: Dictionary) -> void:
-    if pending.size() >= 512:
+    var reserved := _batch.rows.size() if _task >= 0 else 0
+    if pending.size() + reserved >= 512:
         drop_count += 1
         return
-    pending.append(JSON.stringify(row))
+    pending.append(row)
 
-func flush() -> Error:
+func _begin_batch() -> void:
+    # Swap empty producer and writer buffers only after joining the old task.
+    # One Batch object lives for the entire active session.
+    var spare := _batch.rows
+    _batch.rows = pending
+    pending = spare
+    _batch.segment = segment
+    _batch.consumed = 0
+    _batch.dropped = 0
+    _batch.error = OK
+
+func _accept(batch: Batch) -> void:
+    segment = batch.segment
+    drop_count += batch.dropped
+    storage_error = batch.error
+    if batch.consumed < batch.rows.size():
+        var retry := batch.rows.slice(batch.consumed)
+        retry.append_array(pending)
+        pending = retry
+    batch.rows.clear()
+
+func _join() -> void:
+    if _task >= 0:
+        WorkerThreadPool.wait_for_task_completion(_task)
+        _task = -1
+        _accept(_batch)
+
+func flush_background() -> void:
+    if _task >= 0 and not WorkerThreadPool.is_task_completed(_task):
+        return
+    _join()
     if pending.is_empty():
-        return storage_error
-    while not pending.is_empty():
-        var path := directory + "%09d.jsonl" % segment
-        var available := segment_bytes - (FileAccess.get_size(path) if FileAccess.file_exists(path) else 0)
-        var count := 0
-        for line in pending:
-            var length := line.to_utf8_buffer().size() + 1
-            if length > available:
-                break
-            available -= length
-            count += 1
-        if count == 0:
-            if pending[0].to_utf8_buffer().size() + 1 > segment_bytes:
-                pending.remove_at(0)
-                drop_count += 1
-            else:
-                var obsolete := directory + "%09d.jsonl" % (segment + 1 - 4)
-                if segment >= 3 and FileAccess.file_exists(obsolete):
-                    storage_error = DirAccess.remove_absolute(obsolete)
-                    if storage_error != OK:
-                        return storage_error
-                segment += 1
-            continue
-        var data := ("\n".join(pending.slice(0,count)) + "\n").to_utf8_buffer()
-        storage_error = _append_bytes(path,data)
-        if storage_error != OK:
-            return storage_error
-        pending = pending.slice(count)
-    return OK
+        return
+    if OS.has_feature("web") and not OS.has_feature("threads"):
+        flush()
+        return
+    _begin_batch()
+    _task = WorkerThreadPool.add_task(_write_batch.bind(_batch, directory, segment_bytes))
 
-func _append_bytes(path: String, data: PackedByteArray) -> Error:
+# At a mark, error, lifecycle edge or shutdown, wait for the older batch
+# before writing newer rows. A failed prefix is retried exactly once here.
+func flush() -> Error:
+    _join()
+    if not pending.is_empty():
+        _begin_batch()
+        _write_batch(_batch, directory, segment_bytes)
+        _accept(_batch)
+    return storage_error
+
+static func _write_batch(batch: Batch, folder: String, limit: int) -> void:
+    var encoded := PackedByteArray()
+    var next := 0
+    while batch.consumed < batch.rows.size():
+        var path := folder + "%09d.jsonl" % batch.segment
+        var used := FileAccess.get_size(path) if FileAccess.file_exists(path) else 0
+        var bytes := PackedByteArray()
+        while next < batch.rows.size():
+            if encoded.is_empty():
+                encoded = (JSON.stringify(batch.rows[next], "", false) + "\n").to_utf8_buffer()
+            if used + bytes.size() + encoded.size() > limit:
+                break
+            bytes.append_array(encoded)
+            encoded = PackedByteArray()
+            next += 1
+        if not bytes.is_empty():
+            batch.error = _append_bytes(path, bytes)
+            if batch.error != OK:
+                return
+            batch.consumed = next
+        if encoded.size() > limit:
+            next += 1
+            batch.dropped += 1
+            batch.consumed = next
+            encoded = PackedByteArray()
+        elif not encoded.is_empty():
+            var obsolete := folder + "%09d.jsonl" % (batch.segment + 1 - 4)
+            if batch.segment >= 3 and FileAccess.file_exists(obsolete):
+                batch.error = DirAccess.remove_absolute(obsolete)
+                if batch.error != OK:
+                    return
+            batch.segment += 1
+
+static func _append_bytes(path: String, data: PackedByteArray) -> Error:
     var f := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
     if f == null:
-        storage_error = FileAccess.get_open_error()
-        return storage_error
+        return FileAccess.get_open_error()
     f.seek_end()
     var start_at := f.get_position()
-    if not f.store_buffer(data):
-        f.resize(start_at)
-        storage_error = ERR_FILE_CANT_WRITE
-        return storage_error
-    f.flush()
-    if f.get_error() != OK or f.get_length() != start_at + data.size():
-        f.resize(start_at)
-        storage_error = ERR_FILE_CANT_WRITE
-        return storage_error
-    f.close()
-    return OK
+    if f.store_buffer(data):
+        f.flush()
+        if f.get_error() == OK and f.get_length() == start_at + data.size():
+            f.close()
+            return OK
+    f.resize(start_at)
+    return ERR_FILE_CANT_WRITE
 
 static func snapshot(id: String) -> Dictionary:
     var meta := read_meta(id)

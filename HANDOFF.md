@@ -3,6 +3,9 @@
 Owner review #133 is ready for handset verification. The Black Box optimization is pending. See the updated test and integration handoff. [Handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
 
 The review branch stacks on Black Box #131. The task handoff lists both pinned experimental voices, how to audition the same trace, and the remaining handset checks. [Handoff and Dev Log](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+# Unreleased LAB · Issue #130 · Nitro Black Box 1.1
+
+**HOLD for performance and physical Android.** The first ordinary Linux game crossover measured +4.12% median-FPS loss and +30.69% p95 frame time. The repeat ordinary Linux crossover measured +1.10% / +16.25%. The corrected cold Android comparison met both limits in each order. Replay Studio reports and Recovery work in both hosts. The handoff has all measured comparisons and the normal side-by-side APK identity for the handset owner. [1.1 handoff](docs/dev/handoffs/issue-130-black-box-1.1.md) · [QA Matrix](docs/QA_MATRIX.md) · [Draft PR](https://github.com/karllondor/Nitro-Wheelz-/pull/131)
 
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.0
 

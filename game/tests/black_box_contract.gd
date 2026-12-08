@@ -171,6 +171,26 @@ func _disk_tests() -> void:
     check(writer.flush() != OK and writer.pending.size() == 512 and writer.drop_count == 88,"disk failure and bounded retry")
     writer.directory = old_dir
     check(writer.flush() == OK,"write retry")
+    # A mark/fault/exit barrier must drain the worker before reading back.
+    var queued := Journal.new()
+    check(queued.start({}) == OK, "worker journal start")
+    for seq in 24:
+        queued.append({"type":"event","session":queued.session,"seq":seq,"message":"synthetic"})
+        if seq == 8 or seq == 15:
+            queued.flush_background()
+    check(queued.flush() == OK, "barrier drains pending and in-flight writes")
+    var rows: PackedStringArray = Journal.snapshot(queued.session).events
+    check(rows.size() == 24, "one persisted row per queued event")
+    for i in rows.size():
+        check(JSON.parse_string(rows[i]).seq == i, "worker preserves event order")
+    var clean_dir := queued.directory
+    queued.directory += "absent/"
+    queued.append({"type":"event","session":queued.session,"seq":24})
+    queued.flush_background()
+    queued.append({"type":"event","session":queued.session,"seq":25})
+    check(queued.flush() != OK and queued.pending.size() == 2, "worker failure preserves pending order")
+    queued.directory = clean_dir
+    check(queued.flush() == OK and Journal.snapshot(queued.session).events.size() == 26, "retry preserves committed prefix")
     var bad_zip := FileAccess.open("user://corrupt.zip", FileAccess.WRITE)
     bad_zip.store_string("synthetic failure")
     bad_zip.close()

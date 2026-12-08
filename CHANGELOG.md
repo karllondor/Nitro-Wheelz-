@@ -3,6 +3,11 @@
 Owner review #133 expands the in-drive hold to 27% × 14% of the safe area. Touch Diagnostics shows its control exclusions. [Handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
 
 - Hold the upper-right corner during a drive to audition STOCK, OPUS or ASTRA, capture up to eight seconds of engine inputs and compare each startup. The panel includes manual level trims, graphics settings and Black Box actions. [Review handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+# Unreleased · Nitro Black Box 1.1 LAB (#130)
+
+- Routine diagnostic writes run in ordered batches. Marking an incident, backgrounding and recovery flush older records first.
+- Report a replay incident from the paused toolbar or during playback. The local ZIP records playhead, vehicle, camera and effects. Safe graphics, camera reset and scene reload support both Studio hosts.
+- [Coordinator review and acceptance evidence](docs/dev/handoffs/issue-130-black-box-1.1.md)
 
 # Unreleased · Nitro Black Box 1.0 LAB (#130)
 
