@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
-      LAB_RUN: '48092513178'
-      LAB_SHA: a91b0ae14f48b370a1980c226a96910a937167a5
-      LAB_DRAFT: '473934043'
-      LAB_TAG: lab-renderer-89-20261208
+      LAB_RUN: '48097528600'
+      LAB_SHA: b61e1b6dbe66b1dca52e7128f59714a0aa60cf57
+      LAB_DRAFT: '473962164'
+      LAB_TAG: lab-renderer-89-rc2-20261208
       GH_REPO: ${{ github.repository }}
       GH_TOKEN: ${{ github.token }}
     steps:
