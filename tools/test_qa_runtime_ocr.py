@@ -218,6 +218,20 @@ class BrakeObservationTests(unittest.TestCase):
         self.assertEqual(result["rear_lens_red_excess"], [[48, 48], [114, 114], [125, 125], [120, 120]])
         self.assertTrue(all(x["polls"] == 2 for x in result["rear_lens_observations"].values()))
 
+    def test_small_changes_in_the_released_view_use_the_last_confirmed_baseline(self):
+        prior = frozenset()
+        resting = 45
+
+        def light(keys):
+            nonlocal prior, resting
+            if not keys and prior:
+                resting += 4
+            prior = keys
+            return (125, 125) if keys else (resting, resting)
+
+        result = self.check(light)
+        self.assertEqual(result["rear_lens_observations"]["15-day-brake-off-released"]["red_excess"], [57, 57])
+
     def test_one_dark_cluster_fails_even_when_other_input_cases_work(self):
         def light(keys):
             if not keys:

@@ -510,6 +510,7 @@ class RuntimeChecks:
         released = self.capture("12-day-released-off")
         reference = rear_lens_signal(released)
         samples = [released]
+        lit_states = []
         cases = (("13-day-handbrake-off", ("Space",)),
                  ("14-day-combined-brakes-off", ("Space", "s")),
                  ("15-day-brake-off", ("s",)))
@@ -520,7 +521,8 @@ class RuntimeChecks:
                 for key in keys:
                     self.driver.key(key, True)
                 time.sleep(.32)
-                frame, _ = self._observe_brake_lenses(reference, True, label, timeout)
+                frame, lit = self._observe_brake_lenses(reference, True, label, timeout)
+                lit_states.append(lit)
                 samples.append(frame)
             finally:
                 for key in reversed(keys):
@@ -538,7 +540,7 @@ class RuntimeChecks:
         self.verdict.update(red_pixels_released_handbrake_combined_brake=counts,
                             rear_lens_red_excess=[[round(v, 2) for v in pair] for pair in signals])
         self.save()  # preserve measurement even on failure
-        assert all(pair[i] > signals[0][i] + BRAKE_LENS_DELTA for pair in signals[1:] for i in range(2)), (
+        assert all(lit_states), (
             f"Both brake lamp clusters must stand out in every input state: {signals}; whole-car red counts {counts}")
 
     # ---- scripted sessions --------------------------------------------------
