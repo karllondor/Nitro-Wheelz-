@@ -1,0 +1,12 @@
+LIMITER20 a86_kaiju | QA synth | limit 7400 rpm | 3.25 Hz (13 cuts in 4 s) | band 7175..7370 rpm | target 7400
+LIMITER20 a86_kaiju | OPUS 2.0 own | limit 7400 rpm | 3.25 Hz (13 cuts in 4 s) | band 7175..7370 rpm | target 7400
+LIMITER20 a86_kitsune | QA synth | limit 8500 rpm | 3.25 Hz (13 cuts in 4 s) | band 8275..8470 rpm | target 8500
+LIMITER20 a86_kitsune | OPUS 2.0 own | limit 8500 rpm | 3.25 Hz (13 cuts in 4 s) | band 8275..8470 rpm | target 8500
+LIMITER20 e30_blessed | QA synth | limit 6500 rpm | 3.25 Hz (13 cuts in 4 s) | band 6275..6470 rpm | target 6500
+LIMITER20 e30_blessed | OPUS 2.0 own | limit 6500 rpm | 3.25 Hz (13 cuts in 4 s) | band 6275..6470 rpm | target 6500
+LIMITER20 lada_13b | QA synth | limit 9200 rpm | 3.25 Hz (13 cuts in 4 s) | band 8975..9170 rpm | target 9200
+LIMITER20 lada_13b | OPUS 2.0 own | limit 9200 rpm | 3.25 Hz (13 cuts in 4 s) | band 8975..9170 rpm | target 9200
+LIMITER20 lada_n20 | QA synth | limit 6900 rpm | 3.25 Hz (13 cuts in 4 s) | band 6675..6870 rpm | target 6900
+LIMITER20 lada_n20 | OPUS 2.0 own | limit 6900 rpm | 3.25 Hz (13 cuts in 4 s) | band 6675..6870 rpm | target 6900
+LIMITER20 ryu32_v8 | QA synth | limit 7000 rpm | 3.25 Hz (13 cuts in 4 s) | band 6775..6970 rpm | target 7000
+LIMITER20 ryu32_v8 | OPUS 2.0 own | limit 7000 rpm | 3.25 Hz (13 cuts in 4 s) | band 6775..6970 rpm | target 7000

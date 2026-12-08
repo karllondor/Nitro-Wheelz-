@@ -1,0 +1,28 @@
+  a86_kaiju 1->2 upshift: revs after the clutch locks 6026 rpm (ratio step from 7100 rpm: 5130)
+  a86_kitsune 1->2 upshift: revs after the clutch locks 6815 rpm (ratio step from 8200 rpm: 5921)
+  a86_kaiju torsion step: first overshoot 0.4478 rad, 8 peaks, residual 0.01430 rad
+  a86_kitsune torsion step: first overshoot 0.2701 rad, 16 peaks, residual 0.00659 rad
+  a86_kaiju clutch-open control: crank identical while the rear tyre capacity differs by up to 23979 N, |T_clutch| max 0.0 Nm
+  a86_kitsune clutch-open control: crank identical while the rear tyre capacity differs by up to 16155 N, |T_clutch| max 0.0 Nm
+  a86_kaiju regrip @5.90 s: 7397 rpm, -1177 rpm, settles 3.3 % above the road revs, reload undershoot 96 rpm, 3 crossings/s; rigid: -1046 rpm, undershoot 4 rpm, 0 crossings
+  a86_kitsune regrip @5.71 s: 8502 rpm, -1210 rpm, settles 3.5 % above the road revs, reload undershoot 18 rpm, 1 crossings/s; rigid: -1112 rpm, undershoot 5 rpm, 0 crossings
+  a86_kaiju limiter (free rev, spark_hard): 21.3 bounces/s in the 120 Hz trace, 7225-7439 rpm
+  a86_kitsune limiter (free rev, fuel_hard): 18.9 bounces/s in the 120 Hz trace, 8292-8557 rpm
+  e30_blessed limiter (free rev, soft): 0.0 bounces/s in the 120 Hz trace, 6412-6463 rpm
+  lada_13b limiter (free rev, spark_hard): 24.5 bounces/s in the 120 Hz trace, 8958-9265 rpm
+  lada_n20 limiter (free rev, soft): 0.0 bounces/s in the 120 Hz trace, 6800-6873 rpm
+  ryu32_v8 limiter (free rev, fuel_hard): 31.4 bounces/s in the 120 Hz trace, 6831-7069 rpm
+  a86_kaiju start: flare 1496, settled at 2.34 s, held-gas start min 3249 / peak 7307 rpm
+  a86_kitsune start: flare 1478, settled at 2.38 s, held-gas start min 3577 / peak 8360 rpm
+  e30_blessed start: flare 1303, settled at 2.19 s, held-gas start min 4300 / peak 6312 rpm
+  lada_13b start: flare 1573, settled at 2.33 s, held-gas start min 4707 / peak 9002 rpm
+  lada_n20 start: flare 1430, settled at 2.42 s, held-gas start min 4922 / peak 6748 rpm
+  ryu32_v8 start: flare 1118, settled at 2.02 s, held-gas start min 4302 / peak 7067 rpm
+  a86_kaiju blips 0.12/0.3/0.6/1.8 s: peaks [2948, 5244, 7427, 7440] rpm
+  a86_kitsune blips 0.12/0.3/0.6/1.8 s: peaks [2730, 5297, 8568, 8565] rpm
+  powertrain step (8 substeps) 841.2 us per 120 Hz tick on this desktop
+PASS: opus21 powertrain (23 notes)
+  render A: 105137 us per second of sound (10.51 % of one core)
+  render B: 110138 us per second of sound (11.01 % of one core)
+  render C: 112886 us per second of sound (11.29 % of one core)
+PASS: opus21 voice

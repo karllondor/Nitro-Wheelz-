@@ -1,0 +1,61 @@
+# Held-gas and tap start in the REAL race scene of PR #123 (9bd0239a84ae660ff0610a4c9e389fc11332976d), scratch copy:
+# the race's own NitroEngineStart gates the drive torque until RUNNING; the OPUS 2.1 voice gets the telemetry with the raw pedal.
+# 'prod' = the race's own synth in the same run. held = throttle from t=0 to 3.5 s; tap = throttle for the first 6 ticks (50 ms). 120 Hz ticks.
+# race phase: 1 CRANK, 2 CATCH, 3 RUNNING. Columns: car mode voice | phase transitions (t s, phase, rpm) | max rpm | min rpm after 1.2 s | end state
+a86_kaiju held opus21 | (0.00, 1, 5) (0.60, 2, 288) (0.95, 3, 4542) | max 7293 @ 2.04 s | min after 1.2 s 853 @ 5.86 s | end 6.0 s: 874 rpm, 1.8 km/h, gear 1
+a86_kaiju held prod | (0.00, 1, 115) (0.60, 2, 208) (0.95, 3, 1059) | max 6550 @ 3.19 s | min after 1.2 s 901 @ 5.99 s | end 6.0 s: 901 rpm, 1.8 km/h, gear 1
+a86_kaiju tap opus21 | (0.00, 1, 5) (0.60, 2, 346) (0.95, 3, 1434) | max 1445 @ 1.01 s | min after 1.2 s 891 @ 3.62 s | end 6.0 s: 899 rpm, 0.0 km/h, gear 1
+a86_kaiju tap prod | (0.00, 1, 115) (0.60, 2, 208) (0.95, 3, 900) | max 900 @ 0.94 s | min after 1.2 s 900 @ 1.21 s | end 6.0 s: 900 rpm, 0.0 km/h, gear 1
+a86_kitsune held opus21 | (0.00, 1, 4) (0.60, 2, 288) (0.95, 3, 3846) | max 8354 @ 2.27 s | min after 1.2 s 1452 @ 5.97 s | end 6.0 s: 1452 rpm, 10.6 km/h, gear 1
+a86_kitsune held prod | (0.00, 1, 115) (0.60, 2, 208) (0.95, 3, 1159) | max 7724 @ 2.99 s | min after 1.2 s 1066 @ 5.99 s | end 6.0 s: 1066 rpm, 10.6 km/h, gear 1
+a86_kitsune tap opus21 | (0.00, 1, 4) (0.60, 2, 260) (0.95, 3, 1548) | max 1560 @ 1.02 s | min after 1.2 s 988 @ 5.96 s | end 6.0 s: 988 rpm, 0.0 km/h, gear 1
+a86_kitsune tap prod | (0.00, 1, 115) (0.60, 2, 208) (0.95, 3, 1000) | max 1000 @ 0.94 s | min after 1.2 s 1000 @ 1.21 s | end 6.0 s: 1000 rpm, 0.0 km/h, gear 1
+# a86_kaiju held, OPUS 2.1, every 0.125 s:
+t 0.00 phase 1 rpm 5 pedal 1.00 throttle 0.073 clutch 0.000 gear 1 km/h 0.00
+t 0.12 phase 1 rpm 152 pedal 1.00 throttle 0.296 clutch 0.000 gear 1 km/h 0.00
+t 0.25 phase 1 rpm 270 pedal 1.00 throttle 0.300 clutch 0.000 gear 1 km/h 0.00
+t 0.38 phase 1 rpm 286 pedal 1.00 throttle 0.300 clutch 0.000 gear 1 km/h 0.00
+t 0.50 phase 1 rpm 287 pedal 1.00 throttle 0.300 clutch 0.000 gear 1 km/h 0.00
+t 0.62 phase 2 rpm 288 pedal 1.00 throttle 0.770 clutch 0.000 gear 1 km/h 0.00
+t 0.75 phase 2 rpm 1624 pedal 1.00 throttle 0.996 clutch 0.000 gear 1 km/h 0.00
+t 0.88 phase 2 rpm 3467 pedal 1.00 throttle 1.000 clutch 0.000 gear 1 km/h 0.00
+t 1.00 phase 3 rpm 4674 pedal 1.00 throttle 1.000 clutch 0.486 gear 1 km/h 5.63
+t 1.12 phase 3 rpm 3226 pedal 1.00 throttle 1.000 clutch 0.389 gear 1 km/h 17.63
+t 1.25 phase 3 rpm 3239 pedal 1.00 throttle 1.000 clutch 0.404 gear 1 km/h 29.47
+t 1.38 phase 3 rpm 3250 pedal 1.00 throttle 1.000 clutch 0.416 gear 1 km/h 41.06
+t 1.50 phase 3 rpm 3765 pedal 1.00 throttle 1.000 clutch 1.000 gear 1 km/h 52.30
+t 1.62 phase 3 rpm 5062 pedal 1.00 throttle 1.000 clutch 1.000 gear 1 km/h 63.12
+t 1.75 phase 3 rpm 5805 pedal 1.00 throttle 1.000 clutch 1.000 gear 1 km/h 73.44
+t 1.88 phase 3 rpm 6367 pedal 1.00 throttle 1.000 clutch 1.000 gear 1 km/h 83.21
+t 2.00 phase 3 rpm 7161 pedal 1.00 throttle 0.757 clutch 1.000 gear 1 km/h 92.40
+t 2.12 phase 3 rpm 6967 pedal 1.00 throttle 0.438 clutch 0.139 gear 2 km/h 100.98
+t 2.25 phase 3 rpm 5926 pedal 1.00 throttle 0.991 clutch 1.000 gear 2 km/h 109.15
+t 2.38 phase 3 rpm 6517 pedal 1.00 throttle 1.000 clutch 1.000 gear 2 km/h 117.10
+t 2.50 phase 3 rpm 7062 pedal 1.00 throttle 1.000 clutch 1.000 gear 2 km/h 124.83
+t 2.62 phase 3 rpm 7173 pedal 1.00 throttle 0.143 clutch 0.500 gear 2 km/h 132.34
+t 2.75 phase 3 rpm 6889 pedal 1.00 throttle 0.894 clutch 0.556 gear 3 km/h 139.60
+t 2.88 phase 3 rpm 6233 pedal 1.00 throttle 0.998 clutch 1.000 gear 3 km/h 146.63
+t 3.00 phase 3 rpm 6850 pedal 1.00 throttle 1.000 clutch 1.000 gear 3 km/h 153.41
+t 3.12 phase 3 rpm 7042 pedal 1.00 throttle 1.000 clutch 1.000 gear 3 km/h 159.94
+t 3.25 phase 3 rpm 6935 pedal 1.00 throttle 0.036 clutch 0.000 gear 4 km/h 166.22
+t 3.38 phase 3 rpm 6331 pedal 1.00 throttle 0.974 clutch 0.903 gear 4 km/h 172.26
+t 3.50 phase 3 rpm 6580 pedal 0.00 throttle 0.757 clutch 1.000 gear 4 km/h 177.18
+t 3.62 phase 3 rpm 5709 pedal 0.00 throttle 0.012 clutch 1.000 gear 4 km/h 170.05
+t 3.75 phase 3 rpm 5928 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 163.21
+t 3.88 phase 3 rpm 5622 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 156.64
+t 4.00 phase 3 rpm 4027 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 109.99
+t 4.12 phase 3 rpm 3533 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 103.28
+t 4.25 phase 3 rpm 3299 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 97.19
+t 4.38 phase 3 rpm 2196 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 72.65
+t 4.50 phase 3 rpm 2569 pedal 0.00 throttle 0.000 clutch 1.000 gear 4 km/h 68.73
+t 4.62 phase 3 rpm 1713 pedal 0.00 throttle 0.096 clutch 0.208 gear 3 km/h 51.53
+t 4.75 phase 3 rpm 2237 pedal 0.00 throttle 0.001 clutch 1.000 gear 3 km/h 49.22
+t 4.88 phase 3 rpm 1585 pedal 0.00 throttle 0.035 clutch 0.278 gear 2 km/h 36.93
+t 5.00 phase 3 rpm 2230 pedal 0.00 throttle 0.001 clutch 0.333 gear 2 km/h 35.40
+t 5.12 phase 3 rpm 2540 pedal 0.00 throttle 0.019 clutch 0.625 gear 1 km/h 26.73
+t 5.25 phase 3 rpm 1511 pedal 0.00 throttle 0.000 clutch 1.000 gear 1 km/h 20.22
+t 5.38 phase 3 rpm 1148 pedal 0.00 throttle 0.000 clutch 1.000 gear 1 km/h 15.14
+t 5.50 phase 3 rpm 1159 pedal 0.00 throttle 0.000 clutch 0.354 gear 1 km/h 11.11
+t 5.62 phase 3 rpm 976 pedal 0.00 throttle 0.000 clutch 0.000 gear 1 km/h 4.91
+t 5.75 phase 3 rpm 876 pedal 0.00 throttle 0.000 clutch 0.000 gear 1 km/h 3.43
+t 5.88 phase 3 rpm 853 pedal 0.00 throttle 0.000 clutch 0.000 gear 1 km/h 2.53
