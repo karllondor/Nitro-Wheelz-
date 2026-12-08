@@ -148,3 +148,20 @@ During cycles 6–29 of the repeat’s second pair the Godot workers accumulated
 The corrected Android run lasted 3,639.35 seconds and retained 3,639.65 seconds in 3,381,144 bytes. It completed 30 race/Builder/garage sequences, 120 camera switches, HOME and foreground. OFF/ON measured +0.59% / +4.60%. ON/OFF measured +1.58% / −3.57%. The balanced result was **+1.08% / +0.52%**. Both orders met the limits. All four legs finished 12 seeded sequences and 48 camera switches each in 457.98–466.83 seconds. Every observed render configuration matched, each retained log was clear of script errors and differential heap growth stayed at or below 219,160 bytes with zero excess nodes or resources. Artifact SHA-256 checksum `56ca261fbf653213ebfe0cde1d05cbf7b22c1e0b265d97a1feb149ef2e9c0cdd`. [Corrected post-hour API 35 run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958500632)
 
 A subsequent short API 35 job on the evidence-only head completed its endurance and lifecycle check in 104.42 seconds. The picker harness saw neither a Files window nor its Save control before timeout. Its four recorded booleans cannot identify the foreground window or establish whether the game received the synthetic export action. The fixture now locates the actual visible export button in the focused game window, brings it into view and accepts an Android input tap there. Failure evidence records whether the button received the tap and whether the app or Files was visible. [Earlier short-run timeout](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47972602792)
+
+The revised API 35 fixture recorded the touch on the actual game button and verified the 3,510-byte Downloads copy, CRCs, hashes and Android Files sharing chooser. It confirmed the new process/session, prior ZIP and recovery after a separate SIGKILL. Its endurance check ran 124.67 seconds with two complete seeded cycles, eight camera switches and zero detected script errors. Artifact SHA-256 checksum `5ce0d3ba21a3345a260440b428814d3d75caa04c86c4fb76a5bf6a0b420b90eb`. [Native Android touch and storage verification](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47974546138)
+
+### Locating the slow frames
+
+A separate instrumented ON/OFF pair reproduced the high Linux p95 in the ordinary game. Both legs completed 30 cycles at fixed MEDIUM. The fixture tagged frames by scene operation and timed sampling, fault drains and submission of journal batches on the main thread. The phase at a transition boundary is approximate.
+
+| Frame selection | OFF | ON | Change with recording |
+| --- | ---: | ---: | ---: |
+| All frames, p95 | 202.73 ms | 275.65 ms | +35.97% |
+| Driving with throttle held, p95 | 83.82 ms | 86.14 ms | +2.78% |
+| Driving with throttle held, median | 66.98 ms | 68.33 ms | +1.98% median-FPS loss |
+| Seeded Builder generation, p95 | 799.60 ms | 958.32 ms | +19.85% |
+
+Of the 266 slowest ON frames, 203 ended in the two terrain generation phases, 30 in race loading, 30 in the Builder control phase and one during driving. Sampling, fault drains and journal submission together used 126,964 µs over the ON leg. Across those 266 frames their cumulative measured time was 13,581 µs and their largest single-frame contribution was 1,417 µs. The measurements localize the tail to loading and Builder operations. They do not establish which interaction causes the ON/OFF difference. The driving subset is one instrumented pair. The two independent full-scenario crossovers govern acceptance.
+
+The machine-readable attachment includes both per-phase distributions, call times and source hashes. The originating task also contains the raw synthetic frame data and a disposable instrumentation patch in a 62,045-byte ZIP, SHA-256 `9d8d1cdcd0cb955860ada0c35d5ce443fb1bdd6826460bd935bdef717f424ae8`.

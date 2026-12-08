@@ -10441,6 +10441,106 @@
       }
     }
   },
+  "android-real-touch": {
+    "on.json": {
+      "raw_json_sha256": "b4f739bd7d5eb1542390d8371e4ae533180f44c3a58f97fbc9e312bc72b87c0e",
+      "result": {
+        "counts": {
+          "builders": 2,
+          "camera_changes": 8,
+          "garages": 2,
+          "races": 2
+        },
+        "device": "Android",
+        "elapsed_s": 124.669,
+        "frames": 355,
+        "median_fps": 4.8790485676617,
+        "p95_frame_ms": 730.171997070312,
+        "race_render_states": [
+          {
+            "atlas_px": 2048,
+            "height": 640,
+            "msaa_3d": 0,
+            "profile": 1,
+            "scale_3d": 1.0,
+            "width": 320
+          },
+          {
+            "atlas_px": 2048,
+            "height": 640,
+            "msaa_3d": 0,
+            "profile": 1,
+            "scale_3d": 1.0,
+            "width": 320
+          }
+        ],
+        "recorder": true,
+        "requested_quality": "AUTO",
+        "seed": 130,
+        "teardowns": [
+          {
+            "heap": 90524841.0,
+            "nodes": 190.0,
+            "resources": 314.0
+          },
+          {
+            "heap": 90896771.0,
+            "nodes": 190.0,
+            "resources": 321.0
+          }
+        ],
+        "retained_engine_log": {
+          "completed_cycles": 2,
+          "script_error_seen": false,
+          "renderer_initialized": true,
+          "script_locations": []
+        },
+        "lifecycle": [
+          "background",
+          "foreground"
+        ],
+        "history_bytes": 108927,
+        "history_seconds": 125.163
+      }
+    },
+    "picker-verification.json": {
+      "raw_json_sha256": "b1994bda7be0783d9a553b5fabc111ec1ff3789aa0edaa3037657d07671e3fa4",
+      "result": {
+        "bytes": 3510,
+        "sha256": "a462b5bbada003b185040649b77fd2fc677fbbf6d7073e354fff33ccd4797318",
+        "build": {
+          "channel": "lab",
+          "commit": "7a3618fdc2130eda784bce557df775107f232ec6",
+          "system": {
+            "android_api": 35.0,
+            "driver": "opengl3",
+            "godot": "4.7.2-stable (official)",
+            "gpu": "Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))",
+            "graphics_api": "OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947))",
+            "os": "Android",
+            "os_version": "35.12960925",
+            "renderer": "gl_compatibility"
+          },
+          "version": "0.1.69",
+          "version_code": 69.0
+        },
+        "termination": "active",
+        "members": [
+          "README.txt",
+          "context.json",
+          "events.jsonl",
+          "metrics.jsonl",
+          "user_note.txt"
+        ],
+        "verified_public_copy": true,
+        "game_export_button_received_touch": true,
+        "files_share_chooser_opened": true,
+        "native_restart_changed_process_and_session": true,
+        "pre_restart_zip_verified_after_launch": true,
+        "abrupt_kill_recovered_unmarked_session": true
+      }
+    }
+  },
   "studio_reload_20_real_time": {
     "columns": [
       "reload",
@@ -12435,6 +12535,203 @@
       "thread_observation_wall_seconds": 610
     }
   },
+  "ordinary_game_frame_phase_probe": {
+    "scope": "Disposable ordinary game SceneTree. ON/OFF with 30 venue sequences, 600 s targets, matched settings. Per-frame tags represent the fixture phase at the process-frame callback. Transition boundaries are approximate. Direct recorder time includes main-thread sampling, fault queue drains and journal batch submission, including any wait inside those calls. OFF carries identical measurement hooks. Renderer and scheduler time during a frame remains in frame time.",
+    "probe_source_sha256": {
+      "game/addons/black_box/journal.gd": "3af2ee7687f8b26e16fbb564cb9e96c37a3759598b9f10745b25d85ae911fbfc",
+      "game/addons/black_box/recorder.gd": "347b1d9c01786d4e56498b139a8e46424a227d4330b77fe38e2cb9ae3cdc3dc9",
+      "game/tests/black_box_endurance_driver.gd": "1afad02d4abf367d9dd7360d641ffabad8ad320ead1f09310a235a25d90706c3"
+    },
+    "off": {
+      "raw_sha256": "2d3e921dfa886a4069ffb71fc6de1ace50d3e8b2fd75dc8cba4269a706f870e3",
+      "elapsed_s": 606.235,
+      "fps": 14.6825626197764,
+      "p95_ms": 202.733993530273,
+      "direct_us_by_function": {
+        "samples": 0,
+        "drain": 0,
+        "submit": 0
+      },
+      "phases": {
+        "loading_race": {
+          "n": 30,
+          "median_ms": 2963.80102539062,
+          "p95_ms": 3268.74194335938,
+          "frames_above_200ms": 30,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "driving": {
+          "n": 4769,
+          "median_ms": 66.9789962768555,
+          "p95_ms": 83.8160018920898,
+          "frames_above_200ms": 7,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "loading_builder": {
+          "n": 30,
+          "median_ms": 168.095001220703,
+          "p95_ms": 204.322006225586,
+          "frames_above_200ms": 3,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "initial_generation": {
+          "n": 297,
+          "median_ms": 120.628997802734,
+          "p95_ms": 654.286987304688,
+          "frames_above_200ms": 71,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "seeded_generation": {
+          "n": 320,
+          "median_ms": 164.033004760742,
+          "p95_ms": 799.596008300781,
+          "frames_above_200ms": 136,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "builder_controls": {
+          "n": 30,
+          "median_ms": 880.731018066406,
+          "p95_ms": 1026.49694824219,
+          "frames_above_200ms": 30,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        },
+        "garage": {
+          "n": 30,
+          "median_ms": 164.38200378418,
+          "p95_ms": 189.578994750977,
+          "frames_above_200ms": 1,
+          "direct_us_total": 0,
+          "direct_us_worst": 0
+        }
+      },
+      "all": {
+        "n": 5506,
+        "median_ms": 68.1070022583008,
+        "p95_ms": 202.733993530273,
+        "frames_above_200ms": 278,
+        "direct_us_total": 0,
+        "direct_us_worst": 0
+      },
+      "slowest_5pct": {
+        "n": 276,
+        "median_ms": 395.114013671875,
+        "p95_ms": 2986.48510742188,
+        "frames_above_200ms": 276,
+        "direct_us_total": 0,
+        "direct_us_worst": 0,
+        "phase_counts": {
+          "builder_controls": 30,
+          "driving": 5,
+          "garage": 1,
+          "initial_generation": 71,
+          "loading_builder": 3,
+          "loading_race": 30,
+          "seeded_generation": 136
+        }
+      }
+    },
+    "on": {
+      "raw_sha256": "b4244002b22be9adf9e2cc5b63484f10da0b4c1d15c283be44016df1ac39836f",
+      "elapsed_s": 605.892,
+      "fps": 14.377318165953,
+      "p95_ms": 275.649993896484,
+      "direct_us_by_function": {
+        "samples": 86560,
+        "drain": 0,
+        "submit": 40441
+      },
+      "phases": {
+        "loading_race": {
+          "n": 30,
+          "median_ms": 3040.43090820312,
+          "p95_ms": 3397.40991210938,
+          "frames_above_200ms": 30,
+          "direct_us_total": 2629,
+          "direct_us_worst": 249
+        },
+        "driving": {
+          "n": 4577,
+          "median_ms": 68.3310012817383,
+          "p95_ms": 86.1429977416992,
+          "frames_above_200ms": 13,
+          "direct_us_total": 86381,
+          "direct_us_worst": 2705
+        },
+        "loading_builder": {
+          "n": 30,
+          "median_ms": 167.442001342773,
+          "p95_ms": 224.054992675781,
+          "frames_above_200ms": 4,
+          "direct_us_total": 2180,
+          "direct_us_worst": 144
+        },
+        "initial_generation": {
+          "n": 294,
+          "median_ms": 118.601997375488,
+          "p95_ms": 505.308013916016,
+          "frames_above_200ms": 80,
+          "direct_us_total": 12731,
+          "direct_us_worst": 962
+        },
+        "seeded_generation": {
+          "n": 325,
+          "median_ms": 167.145004272461,
+          "p95_ms": 958.320983886719,
+          "frames_above_200ms": 135,
+          "direct_us_total": 19405,
+          "direct_us_worst": 1417
+        },
+        "builder_controls": {
+          "n": 30,
+          "median_ms": 892.0,
+          "p95_ms": 1008.08099365234,
+          "frames_above_200ms": 30,
+          "direct_us_total": 320,
+          "direct_us_worst": 137
+        },
+        "garage": {
+          "n": 30,
+          "median_ms": 165.544998168945,
+          "p95_ms": 234.485992431641,
+          "frames_above_200ms": 4,
+          "direct_us_total": 3318,
+          "direct_us_worst": 178
+        }
+      },
+      "all": {
+        "n": 5316,
+        "median_ms": 69.5449981689453,
+        "p95_ms": 275.649993896484,
+        "frames_above_200ms": 296,
+        "direct_us_total": 126964,
+        "direct_us_worst": 2705
+      },
+      "slowest_5pct": {
+        "n": 266,
+        "median_ms": 410.31298828125,
+        "p95_ms": 3063.80590820312,
+        "frames_above_200ms": 266,
+        "direct_us_total": 13581,
+        "direct_us_worst": 1417,
+        "phase_counts": {
+          "builder_controls": 30,
+          "driving": 1,
+          "garage": 1,
+          "initial_generation": 78,
+          "loading_builder": 1,
+          "loading_race": 30,
+          "seeded_generation": 125
+        }
+      }
+    },
+    "matching_render_observations": true
+  },
   "ordinary_game_scheduler_probe": {
     "scope": "Synthetic game process only. Difference between first observation after cycles 6 and 29. Summed Linux schedstat CPU time and runnable wait for surviving threads. Shared host, no causal attribution.",
     "on": {
@@ -12640,6 +12937,13 @@
       "source": "f8f8fd6531a1a192ccb0881fadfea952b686250a",
       "job_conclusion": "failure",
       "sha256": "b7fddbc71201f3227a0a23def2c10e1d7f2fdbe0a9602f39b9042dce4c4d3ca1"
+    },
+    "android-real-touch": {
+      "id": 47974546138,
+      "artifact_id": 16129253185,
+      "source": "63d952af341cd7c5bf4a4f3cbecbdcc423277a5f",
+      "job_conclusion": "success",
+      "sha256": "5ce0d3ba21a3345a260440b428814d3d75caa04c86c4fb76a5bf6a0b420b90eb"
     }
   }
 }
