@@ -1,0 +1,83 @@
+{
+  "gl_compatibility": {
+    "photo": [
+      "PHOTO method=gl_compatibility native_option=false restored=true passed=true"
+    ],
+    "photo-pro": [
+      "LENS gl_compatibility dof=0.0 ev=4.1175 practical_keeps_projection=true physical_overrides_projection=true"
+    ],
+    "trails": [
+      "WARNING: Particle trails are only available when using the Forward+ or Mobile renderer.",
+      "TRAIL method=gl_compatibility control_px=1372 trail_px=3186 configured=true"
+    ],
+    "studio-smoke": [
+      "PAIR t=5.00000000000004 ticks_emitting=39 slip=0.6 angle=-22.2035658883185 rpm=9019.53901648864 gas=0.85000002384186 camera=[X: (0.949045, 0.0, 0.31514), Y: (0.055033, 0.984634, -0.165732), Z: (-0.310297, 0.17463, 0.934462), O: (1.90587, 1.725, -67.21369)]",
+      "REPLAY t=5.0 rpm=9019.5390625 angle=-22.2035655975342 slip=0.6 gas=0.85000002384186 smoking=true",
+      "PASS: matched live frame and saved playback at native (450, 800)"
+    ],
+    "lap-final": [
+      "LAP method=gl_compatibility completed=true distance=872.468608897305 frames=80 offset=0.07389221340418"
+    ],
+    "live_saved_replay_rgb_mae": 0.5609925925925926
+  },
+  "mobile": {
+    "photo": [
+      "PHOTO method=mobile native_option=true restored=true passed=true"
+    ],
+    "photo-pro": [
+      "LENS mobile dof=4.79241319444444 ev=16.8264930555556 practical_keeps_projection=true physical_overrides_projection=true"
+    ],
+    "trails": [
+      "TRAIL method=mobile control_px=1372 trail_px=540 configured=true"
+    ],
+    "studio-smoke": [
+      "PAIR t=5.00000000000004 ticks_emitting=39 slip=0.6 angle=-22.2035658883185 rpm=9019.53901648864 gas=0.85000002384186 camera=[X: (0.949045, 0.0, 0.31514), Y: (0.055033, 0.984634, -0.165732), Z: (-0.310297, 0.17463, 0.934462), O: (1.90587, 1.725, -67.21369)]",
+      "REPLAY t=5.0 rpm=9019.5390625 angle=-22.2035655975342 slip=0.6 gas=0.85000002384186 smoking=true",
+      "PASS: matched live frame and saved playback at native (450, 800)"
+    ],
+    "lap-final": [
+      "LAP method=mobile completed=true distance=872.468608897305 frames=80 offset=0.07389221340418"
+    ],
+    "effects": [],
+    "studio_image_delta": 5.367486979166666,
+    "live_saved_replay_rgb_mae": 0.5951861111111111
+  },
+  "forward_plus": {
+    "photo": [
+      "PHOTO method=forward_plus native_option=true restored=true passed=true"
+    ],
+    "photo-pro": [
+      "LENS forward_plus dof=4.93008680555556 ev=16.9267708333333 practical_keeps_projection=true physical_overrides_projection=true"
+    ],
+    "trails": [
+      "TRAIL method=forward_plus control_px=1372 trail_px=540 configured=true"
+    ],
+    "studio-smoke": [
+      "PAIR t=5.00000000000004 ticks_emitting=39 slip=0.6 angle=-22.2035658883185 rpm=9019.53901648864 gas=0.85000002384186 camera=[X: (0.949045, 0.0, 0.31514), Y: (0.055033, 0.984634, -0.165732), Z: (-0.310297, 0.17463, 0.934462), O: (1.90587, 1.725, -67.21369)]",
+      "REPLAY t=5.0 rpm=9019.5390625 angle=-22.2035655975342 slip=0.6 gas=0.85000002384186 smoking=true",
+      "PASS: matched live frame and saved playback at native (450, 800)"
+    ],
+    "lap-final": [
+      "LAP method=forward_plus completed=true distance=872.468608897305 frames=80 offset=0.07389221340418"
+    ],
+    "effects": [
+      "EFFECTS method=forward_plus cases=12"
+    ],
+    "studio_image_delta": 5.003998842592593,
+    "live_saved_replay_rgb_mae": 0.16767314814814815,
+    "effect_rgb_mae": {
+      "baseline-repeat": 0.02377025462962963,
+      "baseline": 0.0,
+      "fxaa": 1.1705324074074073,
+      "msaa_2x": 1.8739221643518518,
+      "reflection_probe": 1.900646701388889,
+      "scale_075": 2.5922540509259258,
+      "sdfgi_enabled": 5.833625578703703,
+      "ssao_enabled": 0.24857783564814814,
+      "ssil_enabled": 0.6745413773148149,
+      "ssr_enabled": 0.19870949074074074,
+      "taa": 1.7926605902777777,
+      "volumetric_fog_enabled": 28.072118055555553
+    }
+  }
+}

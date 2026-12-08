@@ -675,3 +675,7 @@ Terrain Builder roads support Practice, Club Event and Pro Event. ROUTE defaults
 
 ## Issue 19 water review on the 0.1.40 Workshop
 Ojców stream height now accounts for the full road and bridge footprint on both 12 m routes and 24 m circuits. Water transitions back to its natural height outside each crossing.
+
+### 2026-12-08 · Renderer migration LAB #89
+
+Godot 4.7.2, QA69 base. Playable Harbor Drift, separate Android and desktop profiles, matched 1080p image and frame-time captures on three software backends. Android API 35 Mobile presentation failed on two emulator drivers. Physical GPU and owner acceptance outstanding. [Builds, measurements, integration notes and device gate](docs/dev/handoffs/renderer89/README.md).

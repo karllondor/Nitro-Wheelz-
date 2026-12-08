@@ -387,3 +387,7 @@ Issue 19 footprint regression (Godot 4.7.2, Ojców 621727). Original narrow rout
 | Both LAN host roles, full Park driving, local recovery, host-owned cones, reconnect and return to ready room | `python3 tools/test_net_rounds.py --park` |
 | Competitive rematches and results, solo Park guide and progression | Existing Godot suites and `python3 tools/test_net_rounds.py` |
 | Physical Android pair, hotspot and radio latency | Owner QA pending |
+
+### 2026-12-08 · Renderer migration LAB #89
+
+Godot 4.7.2, QA69 base. Playable Harbor Drift, separate Android and desktop profiles, matched 1080p image and frame-time captures on three software backends. Android API 35 Mobile presentation failed on two emulator drivers. Physical GPU and owner acceptance outstanding. [Builds, measurements, integration notes and device gate](dev/handoffs/renderer89/README.md).

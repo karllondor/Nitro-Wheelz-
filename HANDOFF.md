@@ -266,3 +266,7 @@ The local rolling-entry validator advances both E30 and RYU-32 drive models and 
 
 ## Water clearance review, issue 19
 Branch `agent/codex/issue-19-water-integration` starts at Workshop 19f507a. Ojców 621727, generator loop 3: compare the deck edge near world (-15.59, -296.19) in the Terrain Builder and both driving cameras. Android review package is com.karllondor.nitrowheelz.water19. Phone acceptance remains with the owner.
+
+### 2026-12-08 · Renderer migration LAB #89
+
+Godot 4.7.2, QA69 base. Playable Harbor Drift, separate Android and desktop profiles, matched 1080p image and frame-time captures on three software backends. Android API 35 Mobile presentation failed on two emulator drivers. Physical GPU and owner acceptance outstanding. [Builds, measurements, integration notes and device gate](docs/dev/handoffs/renderer89/README.md).
