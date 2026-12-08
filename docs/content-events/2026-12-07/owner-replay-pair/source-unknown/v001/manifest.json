@@ -1,0 +1,96 @@
+{
+  "series": "Dev Log",
+  "schema_version": "2.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "metadata_branch": "content-lab",
+  "story_id": "2026-12-07-owner-replay-studio-pair",
+  "manifest_revision": "v001",
+  "event_at": "2026-12-07",
+  "story_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/STORY.md",
+  "producer": "karll",
+  "material_status": "READY_FOR_EDIT",
+  "feature_status": "Recordings of available Replay Studio. Exact build unknown.",
+  "owner_test": {
+    "status": "unknown"
+  },
+  "assets": [
+    {
+      "origin": "karll",
+      "asset_id": "owner-replay-kitsune-fuji-night",
+      "shot_id": "owner-replay-kitsune-fuji-night-source-v1",
+      "stage": "evidence",
+      "source_kind": "device_recording",
+      "depicted_code_sha": null,
+      "captured_at": null,
+      "notes": [
+        "Phone screen recording of Replay Studio, not native offline export.",
+        "Original was opened and edited previously; current Drive SHA-256 verified."
+      ],
+      "media": {
+        "bytes": 588444147,
+        "sha256": "b96f0739b618cd59dc6b1ad3b7cb2bc07e37425f81e3928212fd11d77283086d",
+        "audio_present": true,
+        "source_quality": "Native full source screen recording",
+        "transfer_reencoded": false,
+        "width": null,
+        "height": null,
+        "fps": null
+      },
+      "drive": {
+        "file_id": "1TsxBJS9dXRJKoXzLFu3hLjpfDrBIHCpb",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "original_filename": "ae86 Kitsune Fuji speedway Night -2026-12-07-15-52-13-12.mp4",
+        "upload_status": "VERIFIED",
+        "uploaded_at": "2026-12-07T15:59:08.618Z",
+        "modified_at": "2026-12-07T15:59:11.854Z"
+      }
+    },
+    {
+      "origin": "karll",
+      "asset_id": "owner-replay-lada-terijaki-golden",
+      "shot_id": "owner-replay-lada-terijaki-golden-source-v1",
+      "stage": "evidence",
+      "source_kind": "device_recording",
+      "depicted_code_sha": null,
+      "captured_at": null,
+      "notes": [
+        "Phone screen recording of Replay Studio, not native offline export.",
+        "Original was opened and edited previously; current Drive SHA-256 verified."
+      ],
+      "media": {
+        "bytes": 280453429,
+        "sha256": "fd73b813a5497252c7a2eda29f8f0055fbc2bc65474e6118954b3ac4dbda165a",
+        "audio_present": true,
+        "source_quality": "Native full source screen recording",
+        "transfer_reencoded": false,
+        "width": null,
+        "height": null,
+        "fps": null
+      },
+      "drive": {
+        "file_id": "10jPKZI8ckmEi7CKXtKqZ5Tziy5Ow6i9M",
+        "parent_folder_id": "1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
+        "original_filename": "Red lada plus golden hour on terijaki Circuitin japanis mountai -2026-12-07-14-30-33-475.mp4",
+        "upload_status": "VERIFIED",
+        "uploaded_at": "2026-12-07T14:35:16.002Z",
+        "modified_at": "2026-12-07T14:35:17.271Z"
+      }
+    }
+  ],
+  "reuse": {
+    "known_episode_ids": [
+      "owner-replay-kitsune-roadside",
+      "owner-replay-lada-little-car"
+    ],
+    "reserved_episode_ids": [
+      "owner-replay-kitsune-roadside",
+      "owner-replay-lada-little-car"
+    ]
+  },
+  "publication": {
+    "status": "private_preview_only",
+    "post_id": null,
+    "post_url": null
+  }
+}
