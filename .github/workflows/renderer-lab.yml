@@ -2,7 +2,7 @@ name: Renderer LAB builds and comparisons
 on:
   push:
     branches: [agent/renderer-migration-lab]
-    paths: ['game/**', 'tools/*renderer_lab.py', '.github/workflows/renderer-lab.yml']
+    paths: ['game/**', 'tools/*renderer_lab.py', 'tools/android_renderer_lab_ci.sh', 'tools/android_integration_smoke.sh', 'tools/android_system_ui_setup.py', '.github/workflows/renderer-lab.yml']
 permissions:
   contents: read
 jobs:
