@@ -48,3 +48,21 @@ QUALITY_BLOCKERS: precise failure and required recapture; preserve rejected QA e
 FINAL_QUALITY (episode only): exact export SHA-256 + full playback/audio review + final gate result
 
 Missing review or active hold blocks editing/publishing at its respective stage; normal game QA remains separate.
+
+## Android APK / LAB delivery (when requested)
+
+Read the current canonical `main:docs/dev/RELEASE_CHANNELS.md` and preserve the separate QA/STABLE gates. A successful build is not an upload receipt.
+
+```text
+APK_DELIVERY: DELIVERED / DELIVERY_BLOCKED / NOT_REQUIRED
+DELIVERY_ROUTE: GitHub LAB Release asset / Actions artifact / authorized private Drive / QA channel
+DOWNLOAD_URL + ARTIFACT/RELEASE ID + EXPIRY (if applicable): actual verified destination
+SOURCE_SHA / APP_LABEL / PACKAGE / VERSION / VERSION_CODE:
+APK_FILENAME / BYTE_SIZE / SHA256 / SIGNER_CERT_SHA256:
+VERIFICATION: actual bytes/provider digest, identity, access; original vs rebuilt if relevant
+INSTALL / FEATURE ACCESS INSTRUCTIONS:
+DELIVERY_BLOCKER / STAGED_PATH / NEXT ACTION:
+OWNER_PHONE_PASS: PASS / FAIL / NOT RUN
+```
+
+Keep original bytes until delivery is verified. Record explicit blockers rather than a task-only attachment link. Do not rebuild a missing APK without authorization. Do not advance official QA/STABLE versionCodes for LAB-only deliveries.
