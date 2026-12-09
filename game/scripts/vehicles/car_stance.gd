@@ -63,6 +63,27 @@ static func reset(variant: String) -> void:
         cfg.erase_section("stance_" + variant)
         cfg.save(PATH)
 
+## Grip of one axle relative to the car's OWN stance (the default stance = exactly 1.0).
+## Camber: the tyre grips best near CAMBER_OPT; every degree away costs grip (square law), so a little negative
+## camber helps and a lot hurts. Spacers: a wider track adds grip up to SPACER_GOOD_MM, past that the wheel is
+## over-hung and the gain shrinks. Both numbers are tuning estimates, not measurements.
+const CAMBER_OPT: float = -3.0
+const CAMBER_COST: float = 0.004
+const SPACER_GAIN_PER_MM: float = 0.0008
+const SPACER_GOOD_MM: float = 20.0
+
+static func _camber_grip(deg: float) -> float:
+    return -CAMBER_COST * (deg - CAMBER_OPT) * (deg - CAMBER_OPT)
+
+static func _spacer_grip(mm: float) -> float:
+    return SPACER_GAIN_PER_MM * minf(mm, SPACER_GOOD_MM) - SPACER_GAIN_PER_MM * 0.5 * maxf(mm - SPACER_GOOD_MM, 0.0)
+
+static func grip_factor(axle: String, stance: Dictionary, model: Dictionary) -> float:
+    var def: Dictionary = defaults(model)
+    var camber: float = _camber_grip(float(stance.get("camber_" + axle, 0.0))) - _camber_grip(float(def["camber_" + axle]))
+    var spacer: float = _spacer_grip(float(stance.get("spacer_mm_" + axle, 0)))
+    return 1.0 + camber + spacer
+
 ## Steering-lock additions (degrees at rest / 72 km/h / 162 km/h) of the installed kit; zeros for STANDARD.
 static func kit_lock_add(kit_id: String) -> Dictionary:
     var kit: Dictionary = kits().get(kit_id, {})

@@ -196,6 +196,20 @@ func _player_stance() -> String:
             return "%s: a kit may only change the steering lock" % kit_id
     if not (tiers[1].steer_lock_rest_deg > tiers[0].steer_lock_rest_deg and tiers[2].steer_lock_rest_deg > tiers[1].steer_lock_rest_deg):
         return "kit tiers do not widen the lock"
+    # grip: the car's own stance = exactly 1.0; too much camber costs, a little spacer helps, front/rear apart
+    if STANCE.grip_factor("front", STANCE.defaults(model), model) != 1.0 or STANCE.grip_factor("rear", STANCE.defaults(model), model) != 1.0:
+        return "the default stance must be grip 1.0"
+    var wild: Dictionary = STANCE.sanitize({"camber_front": -9.0}, model)
+    var tame: Dictionary = STANCE.sanitize({"camber_front": -3.0, "spacer_mm_front": 15}, model)
+    if not (STANCE.grip_factor("front", wild, model) < 0.95 and STANCE.grip_factor("front", tame, model) > 1.0):
+        return "camber -9 must cost grip, -3 with a spacer must gain: %.3f / %.3f" % [STANCE.grip_factor("front", wild, model), STANCE.grip_factor("front", tame, model)]
+    if STANCE.grip_factor("rear", wild, model) != 1.0:
+        return "front camber must not change the rear grip"
+    STANCE.save(id, {"camber_front": -9.0, "steering_kit": "standard"}, model)
+    var gm := DRIVE.new()
+    CARS.configure_model(gm, id)
+    if absf(gm.front_grip - base.front_grip * STANCE.grip_factor("front", wild, model)) > 1e-9 or gm.rear_grip != base.rear_grip:
+        return "configure_model must scale the front grip only (%.4f vs %.4f)" % [gm.front_grip, base.front_grip]
     STANCE.reset(id)
     var after := DRIVE.new()
     CARS.configure_model(after, id)

@@ -569,7 +569,7 @@ func _choose_tuning_category(key: String) -> void:
         _focus_wheel("", 0.0)
 
 func _tuning_hooks() -> Dictionary:
-    return {"stance": func(): return _stance, "step": _stance_step, "reset": _stance_reset,
+    return {"stance": func(): return _stance, "model": _stance_model, "step": _stance_step, "reset": _stance_reset,
         "kit": _kit_install, "kit_id": func(): return str(_stance.get("steering_kit", "standard"))}
 
 func _stance_model() -> Dictionary:

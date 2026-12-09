@@ -104,15 +104,27 @@ static func _stance_card(layout: Dictionary, hooks: Dictionary) -> PanelContaine
     var panel := UI.card("STANCE", layout, "wrench", "NWGlass")
     var body := UI.body(panel)
     body.add_child(UI.label("CAMBER AND SPACERS  •  EACH AXLE SEPARATELY  •  SAVED PER CAR", "NWKicker", true))
-    body.add_child(UI.label("The camera moves to the axle you change. More negative camber leans the top of the tyre in. A spacer pushes the wheel out of the arch. Looks only: handling does not change.", "NWMuted", true))
+    body.add_child(UI.label("The camera moves to the axle you change. More negative camber leans the top of the tyre in. A spacer pushes the wheel out of the arch. Both change the grip of that axle: a little negative camber and a few mm of spacer help, a lot of either costs grip. + makes the camber more negative and the spacer thicker.", "NWMuted", true))
     for axle in ["front", "rear"]:
         body.add_child(UI.label("%s AXLE" % axle.to_upper(), "NWCaps"))
-        _stance_row(body, layout, hooks, axle, "camber_" + axle, "CAMBER", "%.1f°" % float(st["camber_" + axle]), "LESS", "MORE")
-        _stance_row(body, layout, hooks, axle, "spacer_mm_" + axle, "SPACER", "%d mm" % int(st["spacer_mm_" + axle]), "LESS", "MORE")
+        _stance_row(body, layout, hooks, axle, "camber_" + axle, "CAMBER", "%.1f°" % float(st["camber_" + axle]), "−", "+")
+        _stance_row(body, layout, hooks, axle, "spacer_mm_" + axle, "SPACER", "%d mm" % int(st["spacer_mm_" + axle]), "−", "+")
+        var grip: float = STANCE.grip_factor(axle, st, (hooks["model"] as Callable).call())
+        var g := UI.label("%s GRIP  %+.1f%%  •  %s" % [axle.to_upper(), (grip - 1.0) * 100.0, _grip_hint(axle, st)], "NWCaps")
+        g.name = "Stance grip " + axle
+        body.add_child(g)
     var reset := UI.button("RESET TO CAR DEFAULT", func(): (hooks["reset"] as Callable).call(), layout, "NWTab", "", "Stance reset")
     reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.add_child(reset)
     return panel
+
+static func _grip_hint(axle: String, st: Dictionary) -> String:
+    var camber: float = float(st["camber_" + axle])
+    if camber < STANCE.CAMBER_OPT - 3.0:
+        return "too much camber: less grip"
+    if camber > STANCE.CAMBER_OPT + 1.5:
+        return "little camber: tyre not loaded on its edge"
+    return "camber near the grip optimum"
 
 static func _stance_row(body: BoxContainer, layout: Dictionary, hooks: Dictionary, axle: String, field: String, caption: String, value: String, less: String, more: String) -> void:
     var row := UI.hbox(8.0 * float(layout.u), "Stance row " + field)
@@ -120,7 +132,7 @@ static func _stance_row(body: BoxContainer, layout: Dictionary, hooks: Dictionar
     label.name = "Stance value " + field
     label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     row.add_child(label)
-    # "MORE" = more camber (more negative) or a thicker spacer.
+    # "+" = more camber (more negative) or a thicker spacer.
     row.add_child(UI.button(less, func(): (hooks["step"] as Callable).call(axle, field, -1), layout, "NWTab", "", "Stance %s less" % field))
     row.add_child(UI.button(more, func(): (hooks["step"] as Callable).call(axle, field, 1), layout, "NWTab", "", "Stance %s more" % field))
     body.add_child(row)

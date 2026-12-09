@@ -69,3 +69,9 @@ NOT RUN: the full `run_godot_checks.sh`, any phone, APK, frame time, owner accep
 - New wheel designs from the old ones (more patterns): the wheel atlas (1024 px) has no free 256 px slot left for a new
   face bake; more designs need a bigger atlas, which rebuilds all 24 wheel GLBs.
 - Camber/out values are my reading of the photos; tune in the car JSON, or let the player tune in the garage.
+
+## Round 3: grip from stance (owner request)
+`car_stance.gd` `grip_factor`: camber grips best near -3 deg (square-law cost away from it), a spacer adds grip up to
+20 mm and less beyond. The car's own stance = exactly 1.0, so nothing changes until the player moves a value. Applied
+to the player's front_grip / rear_grip / rear_slide_grip in `CARS.configure_model`; the garage shows the per-axle
+grip % and a hint. The coefficients (0.004 per deg squared, 0.08 % per mm) are tuning estimates. Buttons are - / +.

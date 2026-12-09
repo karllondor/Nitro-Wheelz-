@@ -226,15 +226,22 @@ static func configure_model(model, variant: String, mode: String = "") -> void:
         if not rp.is_empty():
             model.apply_real_power(rp)
 
-## The installed steering kit widens the player's steering lock (rest / 72 km/h / 162 km/h). STANDARD (and any
-## car without a saved choice) adds nothing. BASELINE (developer switch) stays the plain Lada baseline.
+## The player's stance and steering kit: camber / spacers scale the axle grip, the kit widens the steering lock
+## (rest / 72 km/h / 162 km/h). The car's own stance and STANDARD (any car without a saved choice) change nothing. BASELINE (developer switch) stays the plain Lada baseline.
 static func apply_steering_kit(model, variant: String) -> void:
     if baseline_physics_forced():
         return
-    var kit: String = str(STANCE.current(variant,stance_model(variant)).get("steering_kit","standard"))
-    var add: Dictionary = STANCE.kit_lock_add(kit)
-    if float(add.rest) == 0.0 and float(add.mid) == 0.0 and float(add.high) == 0.0:
-        return
+    var m: Dictionary = stance_model(variant)
+    var st: Dictionary = STANCE.current(variant,m)
+    # Camber and spacers change the grip of their axle (default stance = 1.0, nothing changes).
+    var front: float = STANCE.grip_factor("front",st,m)
+    var rear: float = STANCE.grip_factor("rear",st,m)
+    if front != 1.0:
+        model.front_grip *= front
+    if rear != 1.0:
+        model.rear_grip *= rear
+        model.rear_slide_grip *= rear
+    var add: Dictionary = STANCE.kit_lock_add(str(st.get("steering_kit","standard")))
     model.steer_lock_rest_deg += float(add.rest)
     model.steer_lock_mid_deg += float(add.mid)
     model.steer_lock_high_deg += float(add.high)
