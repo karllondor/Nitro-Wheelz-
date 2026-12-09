@@ -103,7 +103,7 @@
     ],
     "scope": "New content-production media only; does not prohibit actual game assets in Git and does not delete existing evidence."
   },
-  "workflow_version": "2.1",
+  "workflow_version": "2.2",
   "canonical_instruction_branch": "main",
   "editorial_metadata_branch": "content-lab",
   "tracking_issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/126",
@@ -113,7 +113,28 @@
     "preview": "separate_derivative_never_replaces_master",
     "editing_source": "download_original_by_drive_file_id_not_preview",
     "preserve_full_recording": true,
-    "delivery_resolution_is_not_source_ceiling": true
+    "delivery_resolution_is_not_source_ceiling": true,
+    "version": "2.2",
+    "canonical_contract": "main:docs/content-lab/CONTENT_QUALITY.md",
+    "source_review_before": [
+      "tts",
+      "editing",
+      "multi_variant_render"
+    ],
+    "final_review_before": [
+      "ready_delivery",
+      "scheduling",
+      "publishing"
+    ],
+    "legacy_or_missing_review": "REVIEW_REQUIRED",
+    "include_supporting_media": true,
+    "hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+    "checker": "content-lab:tools/content_quality_check.py",
+    "checker_requires_real_review": true,
+    "automatic_visual_collision_detection": false,
+    "publisher_runtime_hook_verified": false,
+    "showcase_driver_status": "POST_QA_BACKLOG",
+    "unsupported_media_gate_route": "manual_complete_with_same_holds_and_evidence"
   },
   "owner_capture_inbox": {
     "folder_key": "04_KARLL_TESTS",

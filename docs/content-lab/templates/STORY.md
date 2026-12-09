@@ -1,13 +1,13 @@
 # [Jedna zmiana widoczna lub słyszalna dla gracza]
 
-Szablon workflow v2.1 (zgodny ze starszymi paczkami v2.0). Przeczytaj [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
+Szablon workflow v2.2 (zgodny ze starszymi paczkami v2.0). Przeczytaj [MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
 Wypełnij krótko; zachowaj poprzednie wersje. Nie wymyślaj brakujących etapów.
 
 - Story ID / revision: [stałe ID] / v001
 - Seria: Dev Log
 - Producent: agent / karll / unknown
 - CONTENT_PLAN: [cel i plan capture zapisany przy rozpoczęciu zadania]
-- Workflow: 2.1 / workflow_commit_sha: [SHA kanonicznej instrukcji albo null + powód]
+- Workflow: 2.2 / workflow_commit_sha: [SHA kanonicznej instrukcji albo null + powód]
 - Gałąź metadanych: content-lab; wspólny indeks aktualizuje kolektor
 - Zadanie / PR: [linki]
 - Data zdarzenia / data zapisu / strefa: [wartości lub unknown] / Europe/London
@@ -79,3 +79,18 @@ Data zapisania pliku do Drive nie jest datą historycznego zdarzenia.
 - Episode ID / post ID / URL: [dopiero po rzeczywistym wyniku]
 - Braki lub blokada: [konkretny powód; bez deklaracji nowego harmonogramu]
 
+
+
+## Kontrola jakości wybranych materiałów
+
+- Przeznaczenie: showcase_driving / feature_demo / bug_evidence
+- SOURCE_QUALITY: REVIEW_REQUIRED domyślnie; APPROVED / REJECTED z konkretnym raportem
+- QUALITY_REVIEW: [report + reviewer + data + metoda + rzeczywiste obserwacje]
+- Dopuszczone źródła: [asset ID + SHA-256 + dokładne in/out + lineage rodziców]
+- Supporting media / luźne linki wybrane do montażu: [te same dane i ocena dla każdego]
+- Odrzucone zakresy i powód: [czas + problem + nowe wymagane ujęcie]
+- Rejestr blokad i commit faktycznie odczytany: [content-lab:docs/content-lab/quality/holds.json]
+- Wynik source gate: [PASS / REJECTED / REVIEW_REQUIRED, link do logu]
+- FINAL_QUALITY odcinka: [tylko po obejrzeniu/odsłuchu całego dokładnego eksportu]
+
+Przestrzegaj [CONTENT_QUALITY.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md). Dostępność pliku i status paczki nie zatwierdzają zawartości.

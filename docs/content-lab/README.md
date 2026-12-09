@@ -1,5 +1,7 @@
 # Nitro Wheelz — Content Lab / Dev Log / Dotek
 
+**Kontrola jakości 2.2:** [CONTENT_QUALITY.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md). Ocena źródła przed lektorem/montażem i całego eksportu przed publikacją. READY_FOR_EDIT nie zastępuje oceny jazdy. [Kierowca pokazowy — tylko backlog po QA](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/backlog/SHOWCASE_DRIVER_POST_QA.md).
+
 Stan: 6 grudnia 2026. To katalog redakcyjny istniejącego repozytorium Nitro Wheelz, prowadzony na gałęzi `content-lab`. Filary: **Collect · Drift · Unlock · Create**. Planowanie po polsku; narracja filmów po angielsku.
 
 **Dev Log** to codzienny pamiętnik dewelopera: świeży postęp, próby, testy Karlla, decyzje i poprawki. Odcinek może opowiadać o nadal otwartym problemie; gotowy materiał nie oznacza wydanej funkcji.
@@ -48,4 +50,5 @@ PR #122 i #123 pozostają poza tym jednorazowym zestawem. Istniejące archiwalne
 Do Drive przesłano 6 archiwalnych obrazów A86/Wheel Factory i 1 diagnostyczny klip replaya. Nazwy, foldery, rozmiary i SHA-256 kopii odpowiadają źródłom. Dwie historie mają `READY_FOR_EDIT` do redakcyjnego wyboru archiwalnego tematu; nie są gotowymi Reelami. Brakuje nowych masterów 1080 × 1920, a historyczne użycie ujęć pozostaje nieznane. Replay ma 390 × 844, 12 s, 30 fps i nie zawiera audio.
 
 Zachowujemy istniejący harmonogram i publisher Dotka. Dostarczenie tych plików nie potwierdza wykonania nowego odcinka, uruchomienia kolektora ani publikacji. Gotowość materiału, status funkcji, test właściciela i status publikacji są osobnymi polami.
+
 

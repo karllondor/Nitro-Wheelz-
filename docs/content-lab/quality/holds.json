@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "updated_at": "2026-12-09T10:32:42+00:00",
+  "change_reason": "Owner rejects wall-contact driving in One Run. Three Cars.; preserve QA evidence and replace the driving source before production.",
+  "holds": [
+    {
+      "hold_id": "2026-12-09-one-run-three-cars-v001-preview",
+      "episode_id": "2026-12-09-one-run-three-cars-v001",
+      "sha256": "a669b91baf3c10b0dc850ff239cf119f5c9765c2e576c366e85adcd4d0fa1a6d",
+      "status": "REJECTED",
+      "active": true,
+      "blocked_purposes": [
+        "showcase_driving",
+        "feature_demo",
+        "bug_evidence"
+      ],
+      "reason": "Exact owner-supplied preview visually rejected: repeated wall-contact-looking driving and abrupt corrections, unsuitable as a polished drift/Replay feature demonstration.",
+      "created_at": "2026-12-09T10:32:42+00:00",
+      "review_ref": "docs/content-lab/quality/2026-12-09-one-run-three-cars-v001.review.json",
+      "evidence_scope": "direct_sampled_visual_review",
+      "release_rule": "Retain decision history; record new review and explicit resolution before making this hold inactive. Reencoding, renaming or relabeling alone cannot release it."
+    },
+    {
+      "hold_id": "2026-12-09-one-run-three-cars-v001-master",
+      "episode_id": "2026-12-09-one-run-three-cars-v001",
+      "sha256": "014b662ccaff02ace559db02ad4120b9d37131d9589d5ce187a2ab1c06388480",
+      "status": "REVIEW_REQUIRED",
+      "active": true,
+      "blocked_purposes": [
+        "showcase_driving",
+        "feature_demo",
+        "bug_evidence"
+      ],
+      "reason": "Related master of the rejected episode. Not directly inspected in this review; hold until independently reviewed or replaced.",
+      "created_at": "2026-12-09T10:32:42+00:00",
+      "review_ref": "docs/content-lab/quality/2026-12-09-one-run-three-cars-v001.review.json",
+      "evidence_scope": "relationship_from_episode_manifest_not_direct_visual_review",
+      "release_rule": "Retain decision history; record new review and explicit resolution before making this hold inactive. Reencoding, renaming or relabeling alone cannot release it."
+    },
+    {
+      "hold_id": "2026-12-09-one-run-three-cars-v001-source",
+      "episode_id": "2026-12-09-one-run-three-cars-v001",
+      "sha256": "5ea125e48a249d3a8cd02eef51e426785caba57f93ca6601d250318db5786324",
+      "status": "REVIEW_REQUIRED",
+      "active": true,
+      "blocked_purposes": [
+        "showcase_driving",
+        "feature_demo",
+        "bug_evidence"
+      ],
+      "reason": "Recorded trajectory source linked by the rejected episode manifest. Original not directly inspected; do not reuse it or derivatives until source/range review resolves the bad driving.",
+      "created_at": "2026-12-09T10:32:42+00:00",
+      "review_ref": "docs/content-lab/quality/2026-12-09-one-run-three-cars-v001.review.json",
+      "evidence_scope": "relationship_from_episode_manifest_not_direct_visual_review",
+      "release_rule": "Retain decision history; record new review and explicit resolution before making this hold inactive. Reencoding, renaming or relabeling alone cannot release it."
+    }
+  ]
+}

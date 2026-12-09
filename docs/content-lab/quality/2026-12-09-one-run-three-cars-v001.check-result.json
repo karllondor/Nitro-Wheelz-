@@ -1,0 +1,24 @@
+{
+  "status": "REJECTED",
+  "stage": "final",
+  "policy_version": "2.2",
+  "verified_file_count": 1,
+  "errors": [
+    {
+      "status": "REJECTED",
+      "reason": "final export: active hold: Exact owner-supplied preview visually rejected: repeated wall-contact-looking driving and abrupt corrections, unsuitable as a polished drift/Replay feature demonstration."
+    },
+    {
+      "status": "REVIEW_REQUIRED",
+      "reason": "final export: active hold: Recorded trajectory source linked by the rejected episode manifest. Original not directly inspected; do not reuse it or derivatives until source/range review resolves the bad driving."
+    },
+    {
+      "status": "REJECTED",
+      "reason": "final export: explicit editorial rejection"
+    }
+  ],
+  "checked_at": "2026-12-09T10:32:42+00:00",
+  "input_report": "docs/content-lab/quality/2026-12-09-one-run-three-cars-v001.review.json",
+  "source_file_name": "1000080667.mp4",
+  "scope": "Provided preview checked locally; no publisher hook is claimed."
+}

@@ -1,6 +1,6 @@
 # Nitro Wheelz — materiały dla Dotka
 
-Wersja 2.1 · 6 grudnia 2026 · instrukcja dla wykonawców zadań i montażysty.
+Wersja 2.2 · 9 grudnia 2026 · instrukcja dla wykonawców zadań i montażysty.
 
 **Dev Log: codzienny dziennik postępów Nitro Wheelz. Wszystkie pełne media przechowujemy na Google Drive. GitHub przechowuje historię, manifest, indeks i odnośniki.**
 
@@ -11,6 +11,14 @@ Gałąź `content-lab` przechowuje redakcyjne historie, manifesty i rejestry pod
 Nie scalać całych gałęzi gry, aby przenieść materiały.
 Ten dokument zastępuje wcześniejsze propozycje wyboru magazynu i ustanawiania nowego harmonogramu.
 Zasady wyglądu filmu pozostają w [STYLE_GUIDE.md](https://github.com/karllondor/Nitro-Wheelz-/blob/content-lab/docs/content-lab/STYLE_GUIDE.md).
+
+## Kontrola jakości 2.2 — przed kosztowną produkcją
+
+Obowiązuje [CONTENT_QUALITY.md](CONTENT_QUALITY.md). Producent planuje i ocenia jazdę; Dotek wymaga osobnego raportu jakości każdego wybranego źródła **przed lektorem i montażem** oraz raportu dokładnego finalnego eksportu **przed publikacją lub planowaniem**. Dotyczy to także supporting_media, luźnych linków i plików Karlla.
+
+SOURCE_QUALITY i FINAL_QUALITY: APPROVED / REJECTED / REVIEW_REQUIRED. READY_FOR_EDIT, poprawny upload i media_inspected=true nie zastępują tych werdyktów. Brak oceny zatrzymuje właściwy etap. Starsze materiały ocenia się przy kolejnym użyciu, bez masowego ponownego renderowania archiwum. Nagranie z wypadkiem może służyć wyłącznie jawnie opisanej historii błędu, nigdy przypadkowemu pokazowi efektownego driftu.
+
+Aktualny rejestr blokad: content-lab:docs/content-lab/quality/holds.json. Narzędzie kontrolne: content-lab:tools/content_quality_check.py. Wykonawca zapisuje wynik faktycznego uruchomienia, dokładne hashe, zakresy oraz sposób oględzin/odsłuchu. Dokument i skrypt nie są samodzielnym obserwatorem ani automatycznym detektorem kolizji.
 
 ## 1. Gdzie zapisujemy pliki
 
@@ -94,7 +102,7 @@ Render offline pokazuje wygląd. Test wydajności telefonu wymaga rzeczywistego 
 
 Użyj [templates/STORY.md](templates/STORY.md) i [templates/media-manifest.example.json](templates/media-manifest.example.json).
 Na gałęzi `content-lab` zapisuj paczkę pod `docs/content-events/YYYY-MM-DD/task-ID/source-SHA/v001/`.
-Zapisz `workflow_version: "2.1"` oraz commit kanonicznej instrukcji w `workflow_commit_sha`, gdy znany.
+Zapisz `workflow_version: "2.2"` oraz commit kanonicznej instrukcji w `workflow_commit_sha`, gdy znany.
 Jeśli SHA nie jest jeszcze znany, wpisz `null` i rzeczywisty powód; nie wstawiaj SHA zadania gry.
 Przy nieznanym stanie kodu użyj `source-unknown`; przy WIP oznacz go jawnie.
 Nazwa katalogu jest identyfikatorem paczki, nie dowodem pochodzenia każdego kadru.
@@ -129,7 +137,7 @@ Przed oznaczeniem assetu `VERIFIED` sprawdź: zwrócone file ID, folder docelowy
 Potwierdź hash zapisanej kopii przez checksum Drive lub pobranie, gdy jest to dostępne; zapisz metodę.
 Brak takiego sprawdzenia zapisz jawnie — nie twierdź, że zweryfikowano bajty tylko na podstawie rozmiaru.
 Po niepewnym wyniku uploadu najpierw sprawdź docelowy folder/ID. Nie twórz od razu drugiej kopii.
-`READY_FOR_EDIT` wymaga poprawnych źródeł, dostępnych zweryfikowanych plików i czytelnego STORY.
+`READY_FOR_EDIT` opisuje poprawne źródła, dostępne zweryfikowane pliki i czytelny STORY. Do faktycznego montażu dodatkowo wymagany jest SOURCE_QUALITY=APPROVED dla wszystkich wybranych plików i zakresów; sam status paczki nie udziela akceptacji jakości.
 Nie wymaga wymyślenia brakującej próby ani testu telefonu, którego nie wykonano.
 
 ## 6. Wersje i statusy
@@ -147,7 +155,7 @@ Nie wykonuj force-push ani scalania gałęzi gry na potrzeby publikacji metadany
 | `CAPTURE_PENDING` | Brakuje nagrania; wiadomo, co i jak zarejestrować |
 | `WAITING_FOR_UPLOADER` | Materiał istnieje, ale czeka na dostępnego wykonawcę uploadu |
 | `VERIFYING` | Trwa sprawdzanie plików lub wynik zapisu jest niepewny |
-| `READY_FOR_EDIT` | Dotek może pobrać pliki i użyć opisanego materiału |
+| `READY_FOR_EDIT` | Pliki i historia są dostępne; użycie wymaga osobnego SOURCE_QUALITY=APPROVED |
 | `BLOCKED` | Konkretny problem wymaga rozwiązania; powód zapisany |
 | `NO_MEDIA_NEEDED` | Zadanie nie wymaga nowych mediów; konkretny powód i krótki opis postępu zapisane |
 
@@ -164,19 +172,19 @@ Przy każdym uruchomieniu obecnego procesu:
 1. Odczytaj kanoniczne instrukcje i konfigurację main oraz indeks historii na content-lab. Wylistuj również wszystkie nowe/zmienione manifesty pod docs/content-events/**/manifest.json i porównaj z indeksem. Zarejestruj dostępne paczki, których worker jeszcze nie dodał do wspólnego indeksu; indeks nie jest jedynym źródłem odkrywania.
 2. Sprawdź dwa źródła: nowe/zmienione manifesty agentów oraz pliki w 04_KARLL_TESTS. Przejrzyj też wcześniej oczekujące wpisy. Pliki Karlla nie muszą mieć gotowego manifestu; utwórz go według OWNER_CAPTURE_INBOX.md.
 3. Lista folderu musi obejmować wszystkie dostępne strony. Gdy odczyt jest częściowy albo brak dostępu, zachowaj kolejkę oczekującą i zgłoś to; nie uznawaj pustego wyniku za dowód braku materiałów.
-4. Sprawdź aktualny status źródłowego zadania, źródła zdań narracji i dostępność oryginałów. Do montażu kolejkuj READY_FOR_EDIT; nieznany build lub brak PASS może być jawnie opisany, ale nie zamieniony w potwierdzony test.
+4. Sprawdź aktualny status źródłowego zadania, źródła zdań narracji i dostępność oryginałów. Do montażu kolejkuj tylko dostępne READY_FOR_EDIT z SOURCE_QUALITY=APPROVED dla każdego wybranego źródła i zakresu; nieznany build lub brak PASS może być jawnie opisany, ale nie zamieniony w potwierdzony test.
 5. Porównaj story_id + manifest_revision, Drive file ID, asset_id, shot_id, SHA-256 i zakresy klipów z rejestrem użycia, rezerwacji oraz zaplanowanych odcinków.
 6. Zarezerwuj jedną historię pod episode_id. Jedno wykonanie Dotka aktualizuje wspólny indeks; inne przekazują mu unikalne paczki, bez równoległego nadpisywania rejestru.
-7. Montuj z oryginałów. Powiąż zdanie narracji z konkretnym ujęciem. Crop lub reencode nie tworzy nowego ujęcia; unikaj powtarzania obrazu jako wypełniacza.
+7. Przed lektorem i montażem przeprowadź sprawdzenie źródeł według CONTENT_QUALITY.md i uruchom skrypt z aktualnym rejestrem blokad. Wynik inny niż PASS zatrzymuje produkcję. Montuj z oryginałów. Powiąż zdanie narracji z konkretnym ujęciem. Crop lub reencode nie tworzy nowego ujęcia; unikaj powtarzania obrazu jako wypełniacza.
 8. Zapisz projekt, master i preview w 02_EPISODES na Drive; w repo zachowaj plan montażu, metadane oraz identyfikatory wyników.
-9. Publikuj w istniejącym zakresie zgody i harmonogramie. Zapisz faktyczny post ID/URL oraz użyte assety. Przy uncertain sprawdź zdalny stan przed ponowną próbą.
+9. Najpierw obejrzyj i odsłuchaj cały dokładny finalny eksport, zapisz FINAL_QUALITY=APPROVED oraz wynik sprawdzenia finalnego PASS. Ponownie sprawdź bieżące blokady. Dopiero wtedy publikuj w istniejącym zakresie zgody i harmonogramie. Zapisz faktyczny post ID/URL oraz użyte assety. Przy uncertain sprawdź zdalny stan przed ponowną próbą.
 10. Zapisz kursor po zakończeniu przetwarzania i zachowaj pending IDs/revisions. Odczyt nie może polegać tylko na ostatniej dacie: starszy oczekujący plik lub manifest może dopiero później stać się gotowy.
 
 Rejestr wcześniejszego użycia może być niepełny; zapisz unknown zamiast pewności unused. Gdy brakuje nowego materiału, wybierz nieużytą historię lub wskaż konkretne brakujące ujęcie. Status dokumentacji, wykonania procesu i publikacji raportuj osobno.
 
 ## 8. Krótki handoff wykonawcy
 
-`STORY ID | PR + SHA | BEFORE | ATTEMPT/FEEDBACK | AFTER | DRIVE/MANIFEST | BRAKI | STATUS`
+`STORY ID | PR + SHA | BEFORE | ATTEMPT/FEEDBACK | AFTER | DRIVE/MANIFEST | SOURCE_QUALITY | QUALITY_REVIEW | BRAKI | STATUS`
 
 Podaj, co rzeczywiście zapisano i sprawdzono. Sam komentarz w GitHubie nie uruchamia uśpionego agenta.
 Nie opisuj kolektora, renderera lub harmonogramu jako działającego bez wyniku ich rzeczywistego uruchomienia.
@@ -199,3 +207,6 @@ Jednorazowa instrukcja aktualizacji istniejącego procesu Dotka: [DOTEK_START_PR
 
 Nagranie telefonu, eksport Replay Studio i render offline mają różne znaczenie dowodowe. Upload nie oznacza PASS, a data uploadu nie jest datą nagrania. Nie przypisuj wyniku testu właściciela bez jego rzeczywistego feedbacku.
 
+
+
+Formaty nieobsługiwane przez CLI (zdjęcia/odcinki mieszane): pełna ścieżka manual_complete z CONTENT_QUALITY.md, ze wszystkimi źródłami, hashami, ocenami i aktualnymi blokadami. To udokumentowane APPROVED, nie fikcyjne CLI PASS; nie służy omijaniu niezaliczonej kontroli filmu.

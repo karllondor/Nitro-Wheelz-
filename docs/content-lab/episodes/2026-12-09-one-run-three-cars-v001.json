@@ -4,8 +4,8 @@
   "series": "Dev Log",
   "workflow_version": "2.1",
   "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
-  "status": "private_preview_only",
-  "publication_hold": "Car-swap comparison is a working LAB source, listed as supporting media without explicit public-use status. Show privately; don't publish as a feature release or use unrelated private owner portraits.",
+  "status": "blocked_quality",
+  "publication_hold": "QUALITY HOLD: owner rejected driving in the exact preview; replace/approve the source run and review final export. Previous permission hold also remains: Car-swap comparison is a working LAB source, listed as supporting media without explicit public-use status. Show privately; don't publish as a feature release or use unrelated private owner portraits.",
   "account": "@nitro.drift.wheelz",
   "scheduled_at": null,
   "post_id": null,
@@ -70,6 +70,26 @@
       "bytes": 574788,
       "md5": "71240d7f0f67087648c0de8304e65f8a",
       "sha256": "00ada060eb1118c9f7523404fb8802d750ef38045009f218f17f7748a493dade"
+    }
+  ],
+  "quality_policy_version": "2.2",
+  "content_quality": {
+    "verdict": "REJECTED",
+    "review_ref": "docs/content-lab/quality/2026-12-09-one-run-three-cars-v001.review.json",
+    "assessed_role": "preview",
+    "assessed_sha256": "a669b91baf3c10b0dc850ff239cf119f5c9765c2e576c366e85adcd4d0fa1a6d",
+    "source_quality": "REVIEW_REQUIRED",
+    "master_quality": "REVIEW_REQUIRED",
+    "next_action": "New controlled driving source, then variants and complete export review before production/publishing.",
+    "hold_registry": "docs/content-lab/quality/holds.json"
+  },
+  "quality_history": [
+    {
+      "at": "2026-12-09T10:32:42+00:00",
+      "previous_status": "private_preview_only",
+      "previous_publication_hold": "Car-swap comparison is a working LAB source, listed as supporting media without explicit public-use status. Show privately; don't publish as a feature release or use unrelated private owner portraits.",
+      "new_status": "blocked_quality",
+      "reason": "Owner rejection and sampled visual findings; exact attachment hash matched preview."
     }
   ]
 }

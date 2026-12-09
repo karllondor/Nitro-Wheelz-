@@ -106,3 +106,6 @@ Nie podpisujemy dowolnej Łady jako pierwszego auta Karlla. Brak archiwalnego zd
 
 Odtwórz całość w wielkości telefonu i sprawdź pierwszy kadr, każdy nowy układ oraz koniec. Czy da się bez pauzowania przeczytać tekst? Czy obraz pokazuje przedmiot zdania? Czy auto jest wyraźne? Czy końcowy wynik naprawdę dotyczy tej historii? Popraw błędy kompozycji przed zwiększaniem bitrate.
 
+## Kontrola jakości 2.2
+
+Obowiązuje [CONTENT_QUALITY.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md). Efektowny montaż nie kompensuje wadliwej jazdy. Każde ujęcie, także materiał pomocniczy, przechodzi kontrolę źródła przed lektorem i montażem; cały dokładny eksport przechodzi osobną kontrolę przed publikacją. Wypadek, tarcie o bandę lub przypadkowy spin nie mogą służyć jako przypadkowy pokaz driftu. Materiał o błędzie musi być celowy i jawnie opisany. Odrzucony plik i jego pochodne pozostają objęte aktualnymi blokadami.

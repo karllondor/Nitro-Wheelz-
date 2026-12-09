@@ -1,5 +1,9 @@
 # Renderowanie, możliwości Dotka i przenoszenie skills
 
+## Kontrola jakości 2.2 — obowiązuje przed kosztowną produkcją
+
+Odczytaj aktualny main:docs/content-lab/CONTENT_QUALITY.md. Przed TTS, montażem i renderowaniem wariantów zatwierdź wszystkie wybrane źródła, także supporting_media. Po eksporcie zatwierdź cały dokładny master. Uruchom tools/content_quality_check.py z właściwym --stage oraz aktualnym --holds docs/content-lab/quality/holds.json i zachowaj wynik. Wyłącznie PASS pozwala przejść do następnego etapu. Parametry ffprobe i poprawny upload nie dowodzą jakości jazdy. Narzędzie nie jest detektorem kolizji i nie instaluje hooka publishera.
+
 Stan dokumentacji: **6 grudnia 2026**. Standard produkcyjny Nitro Wheelz Content Lab.
 
 Seria: **Dev Log**. Aktualny podział źródeł i obowiązki wykonawców określa [kanoniczny workflow 2.1](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md): wszystkie pełne media na Drive w oryginalnej jakości, opisy/manifesty/indeks w Git. Nagrania Karlla odbieraj zgodnie z [OWNER_CAPTURE_INBOX.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/OWNER_CAPTURE_INBOX.md).
@@ -182,3 +186,6 @@ Sprawdź rzeczywisty eksport, nie tylko JSON: rozdzielczość i FPS, czytelnoś�
 Przy materiale o Engine Synth pokaż i zachowaj rzeczywisty dźwięk odpowiedniego buildu. Nie zastępuj go efektowną biblioteką silników w sposób sugerujący, że tak brzmi gra. Jeżeli nie da się potwierdzić materiału, pozostaw temat jako wymagający źródła i wybierz inną udokumentowaną historię.
 
 Zapisz rezultat: `rendered`, `checked`, `published` wraz z identyfikatorem filmu, wersją szablonu i faktycznym linkiem publikacji. Udany render nie jest dowodem publikacji.
+
+
+Dla pełnego zestawu ze zdjęciami lub innym nieobsługiwanym formatem zastosuj udokumentowane manual_complete z CONTENT_QUALITY.md (źródła i eksport), bez pomijania źródeł i bez fikcyjnego CLI PASS. Aktywne blokady i wszystkie wymagania jakości pozostają obowiązkowe.

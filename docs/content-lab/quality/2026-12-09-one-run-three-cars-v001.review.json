@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "stage": "final",
+  "episode_id": "2026-12-09-one-run-three-cars-v001",
+  "purpose": "feature_demo",
+  "final_file": "1000080667.mp4",
+  "final_sha256": "a669b91baf3c10b0dc850ff239cf119f5c9765c2e576c366e85adcd4d0fa1a6d",
+  "lineage_sha256": [
+    "5ea125e48a249d3a8cd02eef51e426785caba57f93ca6601d250318db5786324"
+  ],
+  "provenance_notes": "Owner attachment matches the episode preview SHA-256 and size exactly. Source lineage is recorded in the existing episode manifest; source/master were not visually inspected here.",
+  "selected_sources": [],
+  "selected_sources_note": "Rejection record, not an approval. Existing source asset is recorded below; no source review or full final playback is claimed.",
+  "verdict": "REJECTED",
+  "review": {
+    "method": "sampled_frames",
+    "reviewer": "ChatGPT coordinator with separate visual review agent",
+    "reviewed_at": "2026-12-09T10:32:42+00:00",
+    "coverage_start_s": 0.0,
+    "coverage_end_s": 19.5,
+    "sampling": "Independent visual review sampled the full timeline at 0.25-second intervals; coordinator reviewed contact sheets at 0.5 seconds. Negative evidence is sufficient to reject; neither sampling nor metadata certify full clean playback.",
+    "checks": {
+      "driving": {
+        "status": "FAIL",
+        "notes": "Repeated kerb/wall-adjacent contact-looking frames and abrupt steering corrections. Exact collision-event count is unknown without telemetry. This recorded run is unsuitable for the intended polished showcase."
+      },
+      "visual": {
+        "status": "FAIL",
+        "notes": "Same weak line is repeated across red/yellow/white variants and split-screen. Car-swap demonstration is understandable, but the driving source must be replaced."
+      },
+      "technical": {
+        "status": "PASS",
+        "notes": "Attachment SHA/size and ffprobe confirmed: 19.738 seconds, 540x960 H.264, nominal30fps, AAC stereo48k. This is preview metadata, not master/native-render quality or handset performance proof."
+      },
+      "truthfulness": {
+        "status": "NOT_REVIEWED",
+        "notes": "No independent verification of replay code or all narrated feature claims; rejection relies on visible driving quality."
+      },
+      "audio": {
+        "status": "NOT_REVIEWED",
+        "notes": "Audio stream presence was confirmed. Audio was not listened to."
+      },
+      "editing": {
+        "status": "NOT_REVIEWED",
+        "notes": "Structure is reusable, but full continuous final playback was not performed. The source defect alone rejects the export."
+      },
+      "captions": {
+        "status": "NOT_REVIEWED",
+        "notes": "Visible captions identify the car-swap concept; no full caption/safe-area acceptance is claimed."
+      }
+    }
+  },
+  "observed_ranges": [
+    {
+      "in_s": 0.75,
+      "out_s": 4.45,
+      "finding": "Repeated introduction variants approach the right barrier: red approx0.75–1.45, yellow2.25–2.95, white3.75–4.45."
+    },
+    {
+      "in_s": 6.25,
+      "out_s": 8.4,
+      "finding": "Red car right flank flush to the barrier, abrupt departure and subsequent right-front approach; sampled visual observation, not collision telemetry."
+    },
+    {
+      "in_s": 11.25,
+      "out_s": 13.15,
+      "finding": "The same poor run is repeated in split-screen red/white comparison."
+    },
+    {
+      "in_s": 16.1,
+      "out_s": 18.3,
+      "finding": "Yellow variant repeats the wall-adjacent/contact-looking sequence and correction."
+    }
+  ],
+  "known_source": {
+    "asset_id": "nw-director-support-three-cars-same-line",
+    "drive_file_id": "1M7474D1FGsxbNYbX0wl99MaQcXUk_sY7",
+    "sha256": "5ea125e48a249d3a8cd02eef51e426785caba57f93ca6601d250318db5786324",
+    "visual_review": "NOT_REVIEWED_DIRECTLY"
+  },
+  "remediation": "Preserve concept, suitable narration and project. Approve a new controlled run before rendering car variants, then review every variant and the complete new export. No approved hero range is certified from this preview.",
+  "publication_action": "No publication API called. Existing manifest had private_preview_only and null post identifiers; active quality hold added."
+}

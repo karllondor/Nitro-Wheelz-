@@ -1,8 +1,26 @@
 # Dotek — codzienny Dev Log Nitro Wheelz
 
-Brief zgodny z workflow 2.1. Dokument stosuje istniejący Dotek przy kolejnych uruchomieniach. [Jednorazowy prompt wdrożeniowy](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/DOTEK_START_PROMPT.md) służy przyjęciu tych zasad przez obecny proces. Nie tworzy drugiego konta, publishera ani harmonogramu samą obecnością w repo.
+Brief zgodny z workflow 2.2. Dokument stosuje istniejący Dotek przy kolejnych uruchomieniach. [Jednorazowy prompt wdrożeniowy](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/DOTEK_START_PROMPT.md) służy przyjęciu tych zasad przez obecny proces. Nie tworzy drugiego konta, publishera ani harmonogramu samą obecnością w repo.
 
 ```text
+
+OBOWIĄZKOWA KONTROLA JAKOŚCI 2.2
+Odczytaj również:
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md
+Każdy wybrany plik, również supporting_media i luźny link, wymaga
+osobnego SOURCE_QUALITY i raportu z hashami oraz zakresem czasu.
+Obejrzyj cały wybrany przedział i kontekst. Ujęcie pokazowe ma czystą,
+kontrolowaną jazdę: zero kontaktów z bandą, przypadkowych spinów,
+resetów, utknięć i niekontrolowanych odbić. Wątpliwość = REVIEW_REQUIRED.
+Sama obecność pliku na Drive ani READY_FOR_EDIT nie zatwierdza jakości.
+Zachowaj odrzucone QA; nie maskuj kolizji cropem lub zmianą nazwy.
+Przed lektorem i montażem wymagaj source gate PASS, a przed publikacją
+final gate PASS dla dokładnego eksportu, z aktualnym holds.json.
+Każdy wariant auta i kamery wymaga sprawdzenia rzeczywistego obrazu.
+Gdy brakuje czystej jazdy, zgłoś konkretne CAPTURE_PENDING i zachowaj
+dobry tekst, audio i projekt do użycia po wymianie źródła.
+Raportuj SOURCE_QUALITY | QUALITY_REVIEW | FINAL_QUALITY | BRAKI.
+
 
 Przy każdym uruchomieniu pobierz aktualny kanoniczny workflow i konfigurację
 z main, również gdy istnieje lokalna kopia:
@@ -37,7 +55,7 @@ Zachowuj kolejkę oczekujących plików i manifestów; późniejsze READY_FOR_ED
 nie może zostać pominięte przez sam kursor czasu. Nie przenoś ani nie
 nadpisuj oryginałów Karlla. Przy niepewnym uploadzie najpierw sprawdź ID.
 
-Do montażu wybieraj zweryfikowane, dostępne materiały READY_FOR_EDIT.
+Do montażu wybieraj zweryfikowane, dostępne materiały READY_FOR_EDIT, z osobnym SOURCE_QUALITY=APPROVED dla wszystkich wybranych plików i przedziałów.
 Pobieraj oryginalne pliki z Drive file ID, nie podgląd odtwarzany przez Drive.
 Sprawdzaj SHA-256, jeśli dostępne, oraz rejestr użycia i rezerwacji:
 asset_id, shot_id, oryginalny plik i źródłowy zakres klipu.
@@ -112,7 +130,7 @@ Jeśli jakość musi być ograniczona, zapisz konkretny limit/log i parametry
 komputera oraz narzędzia. Nie twierdź, że Dot ma limit 720p lub 45 s
 na podstawie poprzedniego eksportu.
 
-Obejrzyj finalny render w wielkości telefonu. Sprawdź czytelność,
+Obejrzyj i odsłuchaj cały dokładny finalny eksport, a następnie uruchom final gate z aktualnym rejestrem blokad. Zapisz hash i FINAL_QUALITY. Wynik inny niż PASS zatrzymuje planowanie i publikację. Obejrzyj finalny render w wielkości telefonu. Sprawdź czytelność,
 zgodność ujęć z narracją, niezamierzone powtórki, zniekształcenia,
 ucięte napisy, puste klatki, końcową ciszę i realny dźwięk.
 
@@ -142,3 +160,6 @@ Wskaż rzeczywisty komputer, renderer i wersje, fonty, źródło `karllai`, czas
 
 Engine Synth wymaga odsłuchanego materiału Before/After i odczytu bieżącego statusu PR. Nie publikuj obietnicy „gotowego nowego dźwięku” na podstawie pliku oznaczonego checkpoint.
 
+
+
+Dla pełnego zestawu ze zdjęciami lub innym nieobsługiwanym formatem zastosuj udokumentowane manual_complete z CONTENT_QUALITY.md (źródła i eksport), bez pomijania źródeł i bez fikcyjnego CLI PASS. Aktywne blokady i wszystkie wymagania jakości pozostają obowiązkowe.

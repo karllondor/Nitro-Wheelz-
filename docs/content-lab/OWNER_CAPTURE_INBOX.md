@@ -1,6 +1,6 @@
 # Dev Log — odbiór nagrań Karlla
 
-Workflow 2.1 · 6 grudnia 2026. Kanoniczna instrukcja: [MEDIA_WORKFLOW.md](MEDIA_WORKFLOW.md).
+Workflow 2.2 · 9 grudnia 2026. Kanoniczna instrukcja: [MEDIA_WORKFLOW.md](MEDIA_WORKFLOW.md).
 Konfiguracja i ID: [drive-config.json](drive-config.json).
 
 ## Dla Karlla
@@ -51,7 +51,7 @@ istniejącym procesie, zgodnie z [DOTEK_START_PROMPT.md](DOTEK_START_PROMPT.md).
    docs/content-events/YYYY-MM-DD/owner-capture-<Drive-file-ID>/source-unknown/v001/.
    Nowy materiał możesz też powiązać jako kolejną wersję istniejącej historii bez duplikowania
    tego samego pliku na Drive. Użyj znanego SHA zamiast source-unknown, gdy jest potwierdzony.
-9. Sprawdź dostępność, treść i przydatność mediów. READY_FOR_EDIT dotyczy użytecznego materiału,
+9. Sprawdź dostępność, treść i przydatność mediów. Przed wykorzystaniem zastosuj CONTENT_QUALITY.md: nagranie Karlla również wymaga SOURCE_QUALITY dla dokładnych zakresów. Przyjęcie pliku i owner PASS funkcji nie zatwierdzają estetyki ujęcia. READY_FOR_EDIT bez osobnej oceny jakości nie pozwala rozpocząć montażu. READY_FOR_EDIT dotyczy użytecznego materiału,
    nie ukończenia funkcji. Unknown build może pozostać jawny; brak dostępu, uszkodzony plik
    lub niepewna zawartość zostają VERIFYING/BLOCKED z konkretnym powodem.
 10. Jeden istniejący proces Dotka aktualizuje rejestr i indeks. Przed zapisem odczytaj ich
@@ -86,3 +86,4 @@ zaplanowanych i zarezerwowanych. Starsze nieznane użycie pozostaje unknown.
 Liczba nowych/zmienionych/oczekujących plików; przyjęte story IDs; co nadaje się do Dev Log;
 konkretny brak; rzeczywisty link do przygotowanego lub opublikowanego odcinka.
 Nie raportuj odebrania plików, jeśli sprawdzono tylko dokumentację.
+
