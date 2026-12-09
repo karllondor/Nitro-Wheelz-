@@ -205,7 +205,12 @@
     ],
     "wheels": [
       "wheel_signature_e30",
-      "wheel_nw_deep_dish"
+      "wheel_nw_deep_dish",
+      "wheel_six06_bronze",
+      "wheel_seven07_white",
+      "wheel_turbine05_black",
+      "wheel_mesh18_violet",
+      "wheel_mesh12_gold"
     ],
     "paint_aliases": {
       "#F2C40C": "#EFBA0D"

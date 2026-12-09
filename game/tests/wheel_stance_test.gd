@@ -148,6 +148,10 @@ func _player_stance() -> String:
     var clamp_s: Dictionary = STANCE.sanitize({"camber_front": -20.0, "camber_rear": 4.0, "spacer_mm_front": 99, "spacer_mm_rear": -3, "steering_kit": "nope"}, model)
     if clamp_s.camber_front != -9.0 or clamp_s.camber_rear != 0.0 or clamp_s.spacer_mm_front != 40 or clamp_s.spacer_mm_rear != 0 or clamp_s.steering_kit != "standard":
         return "stance clamp %s" % str(clamp_s)
+    # wheel colour: only "#rrggbb" survives, "" = the design's own colour
+    if STANCE.sanitize({"wheel_color": "#C6A04A"}, model).wheel_color != "#c6a04a" or STANCE.sanitize({"wheel_color": "gold"}, model).wheel_color != "" \
+            or STANCE.sanitize({}, model).wheel_color != "" or STANCE.sanitize({"wheel_color": "#12345"}, model).wheel_color != "":
+        return "wheel colour sanitising"
     # a saved stance is drawn on the player's car (and not on a remote one)
     STANCE.save(id, {"camber_front": -7.0, "camber_rear": -1.5, "spacer_mm_front": 10, "spacer_mm_rear": 25, "steering_kit": "wisefab_angle"}, model)
     var car: NitroGlbCar = CARS.make(id) as NitroGlbCar

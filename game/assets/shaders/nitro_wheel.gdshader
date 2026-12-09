@@ -19,9 +19,22 @@ uniform float rim : hint_range(0.0, 3.0) = 0.35;
 uniform vec4 studio : source_color = vec4(0.97, 0.97, 1.0, 1.0);
 uniform vec4 floor_tint : source_color = vec4(0.11, 0.11, 0.13, 1.0);
 uniform float road_reflection = 1.0;
+// Garage wheel-colour editor: painted texels (white in nw_wheel_paint.png) are re-tinted from the design's own
+// paint colour (paint_ref) to paint_tint, keeping the baked shading (luminance ratio). paint_on = 0 -> untouched.
+uniform sampler2D paint_mask : hint_default_black, filter_linear_mipmap, repeat_disable;
+uniform vec4 paint_tint : source_color = vec4(1.0);
+uniform vec4 paint_ref : source_color = vec4(0.5, 0.5, 0.5, 1.0);
+uniform float paint_on = 0.0;
 
 void fragment() {
 	vec3 base = texture(albedo_tex, UV).rgb;
+	if (paint_on > 0.5) {
+		float pm = texture(paint_mask, UV).r;
+		float lum_ref = max(dot(paint_ref.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.008);
+		float lum = dot(base, vec3(0.2126, 0.7152, 0.0722));
+		vec3 painted = paint_tint.rgb * clamp(lum / lum_ref, 0.0, 1.6);
+		base = mix(base, painted, pm);
+	}
 	vec3 orm = texture(orm_tex, UV).rgb;
 	float rough = orm.g;
 	float metal = orm.b;

@@ -37,11 +37,11 @@ func _run() -> void:
     var last := Store.save(take,true)
     check(last==Store.LAST and not filename.is_empty(),"Last and saved")
     # The installed stance and steering kit travel with the take and survive a round trip.
-    var wanted := {"camber_front":-6.5,"camber_rear":-3.5,"spacer_mm_front":15,"spacer_mm_rear":5,"steering_kit":"wisefab_angle"}
+    var wanted := {"camber_front":-6.5,"camber_rear":-3.5,"spacer_mm_front":15,"spacer_mm_rear":5,"steering_kit":"wisefab_angle","wheel_color":"#c6a04a"}
     take.meta["stance"] = wanted
     var stance_file := Store.save(take)
     var stance_back: Take = Store.read(stance_file)
-    check(stance_back!=null and stance_back.meta.get("stance",{}).get("steering_kit")=="wisefab_angle" and absf(float(stance_back.meta.stance.camber_front)+6.5)<0.001 and int(stance_back.meta.stance.spacer_mm_front)==15,"Stance round trip")
+    check(stance_back!=null and stance_back.meta.get("stance",{}).get("steering_kit")=="wisefab_angle" and absf(float(stance_back.meta.stance.camber_front)+6.5)<0.001 and int(stance_back.meta.stance.spacer_mm_front)==15 and stance_back.meta.stance.get("wheel_color","")=="#c6a04a","Stance round trip")
     check(Store._meta_ok(take.meta),"Stance meta valid")
     take.meta["stance"] = {"camber_front":"x"}
     check(not Store._meta_ok(take.meta),"Bad stance rejected")

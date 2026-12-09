@@ -14,6 +14,12 @@ const CAMBER_MAX: float = 0.0
 const CAMBER_STEP: float = 0.5
 const SPACER_MAX_MM: int = 40
 const SPACER_STEP_MM: int = 5
+## Wheel colour presets [label, hex]. "" = the design's own colour. The garage shows them as chips; any #rrggbb
+## stored in the file also works (sanitize keeps a valid hex).
+const WHEEL_COLORS: Array = [["STOCK", ""], ["WHITE", "#E8E8EC"], ["SILVER", "#C3C6CB"], ["GUNMETAL", "#3A3D44"],
+    ["BLACK", "#18181B"], ["GOLD", "#C6A04A"], ["BRONZE", "#8D5E32"], ["RED", "#B30F1D"], ["ORANGE", "#E0661A"],
+    ["YELLOW", "#E8C21A"], ["GREEN", "#1E8E4A"], ["TEAL", "#0FB2B6"], ["BLUE", "#1F4FBF"],
+    ["VIOLET", "#6F54B8"], ["PINK", "#E0508F"]]
 static var _kits: Dictionary = {}
 
 static func kits() -> Dictionary:
@@ -26,7 +32,7 @@ static func kits() -> Dictionary:
 static func defaults(model: Dictionary) -> Dictionary:
     var cam: Dictionary = model.get("camber_deg", {})
     return {"camber_front": float(cam.get("front", 0.0)), "camber_rear": float(cam.get("rear", 0.0)),
-        "spacer_mm_front": 0, "spacer_mm_rear": 0, "steering_kit": "standard"}
+        "spacer_mm_front": 0, "spacer_mm_rear": 0, "steering_kit": "standard", "wheel_color": ""}
 
 static func sanitize(raw: Dictionary, model: Dictionary) -> Dictionary:
     var out: Dictionary = defaults(model)
@@ -38,7 +44,16 @@ static func sanitize(raw: Dictionary, model: Dictionary) -> Dictionary:
             out[key] = clampi(roundi(float(raw[key]) / SPACER_STEP_MM) * SPACER_STEP_MM, 0, SPACER_MAX_MM)
     if raw.has("steering_kit") and kits().has(str(raw["steering_kit"])):
         out["steering_kit"] = str(raw["steering_kit"])
+    if raw.has("wheel_color"):
+        out["wheel_color"] = valid_color(str(raw["wheel_color"]))
     return out
+
+## "#rrggbb" (lower case) or "" for the design's own colour.
+static func valid_color(hex: String) -> String:
+    var h: String = hex.strip_edges().to_lower()
+    if h.length() == 7 and h.begins_with("#") and h.substr(1).is_valid_hex_number():
+        return h
+    return ""
 
 static func current(variant: String, model: Dictionary) -> Dictionary:
     var raw: Dictionary = {}

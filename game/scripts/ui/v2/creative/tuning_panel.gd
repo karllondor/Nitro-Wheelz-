@@ -79,6 +79,8 @@ static func comparison(variant: String, layout: Dictionary, category: String, ho
         return _stance_card(layout, hooks)
     if category == "steering" and not hooks.is_empty():
         return _steering_card(variant, layout, hooks)
+    if category == "wheelcolor" and not hooks.is_empty():
+        return _wheel_color_card(layout, hooks)
     var panel := UI.card("DIFFERENTIAL", layout, "wrench", "NWGlass")
     var body := UI.body(panel)
     body.add_child(UI.label("COMPARE CONCEPTS  •  GAME PROFILE READ ONLY", "NWKicker", true))
@@ -117,6 +119,43 @@ static func _stance_card(layout: Dictionary, hooks: Dictionary) -> PanelContaine
     reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     body.add_child(reset)
     return panel
+
+## Wheel colour: the design's painted parts (face, painted lip, cap) take the chosen colour; polished lips, nuts
+## and the tyre stay. Saved per car with the stance, shown in the garage, the race and the replays.
+static func _wheel_color_card(layout: Dictionary, hooks: Dictionary) -> PanelContainer:
+    var st: Dictionary = (hooks["stance"] as Callable).call()
+    var current: String = str(st.get("wheel_color", ""))
+    var panel := UI.card("WHEEL COLOUR", layout, "wrench", "NWGlass")
+    var body := UI.body(panel)
+    body.add_child(UI.label("%s  •  PAINT COLOUR  •  SAVED PER CAR" % str((hooks["wheel_name"] as Callable).call()).to_upper(), "NWKicker", true))
+    body.add_child(UI.label("Pick a colour for the painted parts of the wheel. STOCK is the design's own colour. Polished lips, nuts and the tyre keep their finish.", "NWMuted", true))
+    var grid := GridContainer.new()
+    grid.columns = 2
+    grid.add_theme_constant_override("h_separation", int(6.0 * float(layout.u)))
+    grid.add_theme_constant_override("v_separation", int(6.0 * float(layout.u)))
+    for entry in STANCE.WHEEL_COLORS:
+        var hex: String = str(entry[1])
+        var chip := UI.button(("● " if hex == current else "") + str(entry[0]), func(): (hooks["color"] as Callable).call(hex), layout, "NWTab", "", "Wheel colour " + str(entry[0]))
+        chip.toggle_mode = true
+        chip.button_pressed = hex == current
+        chip.icon = _chip_icon(hex)
+        chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        chip.clip_text = true
+        grid.add_child(chip)
+    body.add_child(grid)
+    body.add_child(UI.button("NEXT WHEEL DESIGN", func(): (hooks["wheel_next"] as Callable).call(), layout, "NWTab", "", "Wheel colour next design"))
+    return panel
+
+static func _chip_icon(hex: String) -> Texture2D:
+    var image := Image.create(20, 20, false, Image.FORMAT_RGBA8)
+    if hex == "":
+        image.fill(Color(0.0, 0.0, 0.0, 0.0))
+        for i in range(20):
+            image.set_pixel(i, i, Color(0.8, 0.8, 0.85))
+            image.set_pixel(19 - i, i, Color(0.8, 0.8, 0.85))
+    else:
+        image.fill(Color.html(hex))
+    return ImageTexture.create_from_image(image)
 
 static func _grip_hint(axle: String, st: Dictionary) -> String:
     var camber: float = float(st["camber_" + axle])

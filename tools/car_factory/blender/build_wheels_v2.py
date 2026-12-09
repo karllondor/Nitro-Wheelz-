@@ -65,7 +65,11 @@ def build(out_dir, only=None):
                 did, fk, e["lods"]["Wheel_HQ"]["triangles"], e["lods"]["Wheel_LOD0"]["triangles"],
                 e["lods"]["Wheel_LOD1"]["triangles"], e["lods"]["Wheel_LOD2"]["triangles"], e["glb_bytes"]))
         designs[did] = {"name": d["name"], "note": d["note"], "face": d["face"], "fitments": fits,
-                        "default_fitment": d["fitments"][0]}
+                        "default_fitment": d["fitments"][0],
+                        # the paint colour the baked textures carry: the run-time colour editor re-tints the
+                        # painted texels (nw_wheel_paint.png mask) relative to this colour
+                        "paint_ref": wf.SWATCHES[d["keys"]["face"]][0],
+                        "paint_shade_ref": wf.SWATCHES[d["keys"]["shade"]][0]}
     textures = {k: {"file": "v2/" + os.path.basename(p), "sha256": sha256(p), "bytes": os.path.getsize(p)}
                 for k, p in tex.items()}
     return designs, textures, meas
@@ -74,9 +78,9 @@ def build(out_dir, only=None):
 # Legacy (v1, flat atlas) wheel ids that now resolve to a v2 design. The ids stay so saved garages, multiplayer
 # looks and the signature presets keep working; the old GLBs stay on disk, untouched (owner brief 2026-12-09:
 # the old wheels must look like the new ones). Remove an entry here to bring the legacy wheel back.
-ALIASES = {"wheel_signature_e30": "wheel_mesh_silver", "wheel_lada_mesh": "wheel_mesh_silver",
-           "wheel_lada_5spoke": "wheel_tri03_crimson", "wheel_ryu_5spoke": "wheel_five05_silver",
-           "wheel_nw_deep_dish": "wheel_tri03_gunmetal"}
+ALIASES = {"wheel_signature_e30": "wheel_mesh_silver", "wheel_lada_mesh": "wheel_mesh18_violet",
+           "wheel_lada_5spoke": "wheel_seven07_white", "wheel_ryu_5spoke": "wheel_five05_silver",
+           "wheel_nw_deep_dish": "wheel_dish06_blackgold"}
 
 
 def runtime_manifest(designs, textures):
@@ -89,13 +93,13 @@ def runtime_manifest(designs, textures):
             "tyre_radius_m": default["tyre_radius_m"], "tyre_width_m": default["tyre_width_m"],
             "rim_radius_m": default["rim_radius_m"], "rim_half_width_m": default["rim_half_width_m"],
             "outer_face_offset_m": default["outer_face_offset_m"], "default_fitment": d["default_fitment"],
-            "fitments": fits,
+            "fitments": fits, "paint_ref": d["paint_ref"], "paint_shade_ref": d["paint_shade_ref"],
         }
     for alias, target in ALIASES.items():
         if target in wheels:
-            wheels[alias] = dict(wheels[target], alias_of=target,
-                                 name=wheels[target]["name"] + " (replaces " + alias + ")")
-    return {"schema": 2, "factory": "wheel_factory2", "material": "NW_Wheel",
+            wheels[alias] = dict(wheels[target], alias_of=target)
+    return {"schema": 2, "factory": "wheel_factory2", "material": "NW_Wheel", "atlas_blocks": wf.ATLAS_BLOCKS,
+            "paint_mask": "v2/nw_wheel_paint.png",
             "textures": {k: v["file"] for k, v in textures.items()},
             "lods": {"wheel": ["Wheel_HQ", "Wheel_LOD0", "Wheel_LOD1", "Wheel_LOD2"],
                      "caliper_right": ["Caliper_R_HQ", "Caliper_R_LOD0"],

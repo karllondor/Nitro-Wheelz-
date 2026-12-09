@@ -59,7 +59,7 @@ REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 PROFILE_JSON = os.path.join(REPO, "tools", "car_factory", "data", "wheel_source_profile.json")
 INCH = 0.0254
 TAU = math.tau
-TEX_SIZE = 1024
+TEX_SIZE = 1024             # width, and the height of one atlas block
 
 # ------------------------------------------------------------------ texture layout
 # Blender UV space (origin bottom-left). Swatches: 64 px cells, 8 columns, in
@@ -89,7 +89,20 @@ SWATCHES = {
     "caliper_gold": ("#C08F2C", 0.26, 0.70),
     "caliper_black": ("#141417", 0.36, 0.20),
     "cap_black": ("#111114", 0.22, 0.25),
+    # recolourable colourways of the new designs (owner brief 2026-12-09: more wheels, editable colour)
+    "white": ("#E7E8EB", 0.28, 0.20),
+    "white_shade": ("#A9ABB2", 0.38, 0.20),
+    "bronze": ("#8D5E32", 0.30, 0.65),
+    "bronze_shade": ("#563519", 0.40, 0.60),
+    "violet": ("#6F6489", 0.30, 0.45),
+    "violet_shade": ("#3D3550", 0.40, 0.40),
+    "gold": ("#C6A04A", 0.26, 0.85),
+    "gold_shade": ("#7C6228", 0.36, 0.80),
 }
+# Swatches whose colour the player can change at run time (shader + paint mask): every painted swatch.
+PAINT_KEYS = {"crimson", "crimson_shade", "cyan", "cyan_shade", "silver", "silver_shade", "gunmetal",
+              "gunmetal_shade", "white", "white_shade", "bronze", "bronze_shade", "violet", "violet_shade",
+              "gold", "gold_shade"}
 SWATCH_ORDER = list(SWATCHES)
 SWATCH_COLS = 8
 CELL = 1.0 / 16.0
@@ -101,13 +114,38 @@ PITCHES_PER_REPEAT = 8      # 48 tread pitches around the tyre
 REF_FIT = "225_45r16_8j"    # tread / sidewall textures are authored on this size
 
 
+# The atlas grows by whole 1024 px blocks stacked in V ("old space": block 0 is the original 1024 px layout,
+# v in 0..1; block b covers v in b..b+1). Every mesh UV is divided by TEX_BLOCKS when it is written out, so
+# adding a block never moves what is already there. Block 0 is full (swatches, tyre strips, slots 0-5).
+# Block 1: row 0 = 64 more swatch cells (16 x 4), rows 1-3 = face slots 6-17. Blocks 2+: 16 face slots each.
+# Raise ATLAS_BLOCKS (the build asserts every slot fits) for the next batch of wheels; the manifest records it.
+ATLAS_BLOCKS = 2
+FIRST_NEW_SLOT = 6
+SWATCH_BASE_CELLS = SWATCH_COLS * 4          # block 0 swatch cells (v 0..0.25)
+
+
 def swatch_cell(key):
     i = SWATCH_ORDER.index(key)
+    if i >= SWATCH_BASE_CELLS:
+        j = i - SWATCH_BASE_CELLS
+        return ((j % 16) + 0.5) * CELL, 1.0 + ((j // 16) + 0.5) * CELL
     return ((i % SWATCH_COLS) + 0.5) * CELL, ((i // SWATCH_COLS) + 0.5) * CELL
 
 
+def swatch_pixel_cell(key):
+    """(column, bottom-up row) of the 64 px cell in the full atlas (row 0 = bottom)."""
+    u, v = swatch_cell(key)
+    return int(u / CELL), int(v / CELL)
+
+
 def slot_rect(slot):
-    if slot >= 4:       # slots 4-5: the free band left of the face bakes (swatches end at v 0.1875)
+    if slot >= FIRST_NEW_SLOT:
+        i = slot - FIRST_NEW_SLOT
+        if i < 12:
+            return 0.25 * (i % 4), 1.0 + 0.25 * (1 + i // 4), 0.25
+        j = i - 12
+        return 0.25 * (j % 4), 2.0 + (j // 16) + 0.25 * ((j % 16) // 4), 0.25
+    if slot >= 4:       # slots 4-5: the free band left of the face bakes (swatches end at v 0.25)
         return 0.25 * (slot % 2), 0.25, 0.25
     return 0.5 + 0.25 * (slot % 2), 0.25 * (slot // 2), 0.25
 
@@ -195,6 +233,42 @@ DESIGNS = {
         "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_black", "cap": "gunmetal", "cap_ring": "polished"},
         "note": "FIVE-05 in gloss gunmetal black with a polished lip."},
+    "wheel_six06_bronze": {
+        "name": "SIX-06 BRONZE", "face": "spoke", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1, "spoke": {"n": 6, "hw_in": 0.024, "hw_out": 0.017, "f_in": 0.014, "f_out": 0.012},
+        "lip": "step_polished", "slot": 6, "bake_fit": "225_45r16_8j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "bronze", "shade": "bronze_shade", "lip": "polished", "dish": "machined", "nut": "nut_chrome", "cap": "bronze", "cap_ring": "polished"},
+        "note": "Six straight spokes, flat face, polished step lip; bronze paint (colour editable in the garage)."},
+    "wheel_seven07_white": {
+        "name": "SEVEN-07 WHITE", "face": "spoke", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1, "spoke": {"n": 7, "hw_in": 0.019, "hw_out": 0.014, "f_in": 0.012, "f_out": 0.011},
+        "lip": "painted", "slot": 7, "bake_fit": "225_45r16_8j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "white", "shade": "white_shade", "lip": "white", "dish": "white", "nut": "nut_chrome", "cap": "white", "cap_ring": "polished"},
+        "note": "Seven slim spokes with a deep painted lip: the white dish-wheel look of the old Lada concept, colour editable."},
+    "wheel_turbine05_black": {
+        "name": "TURBINE-05 BLACK", "face": "spoke", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1, "spoke": {"n": 5, "hw_in": 0.030, "hw_out": 0.016, "f_in": 0.016, "f_out": 0.012, "sweep_deg": 18.0},
+        "lip": "step_polished", "slot": 8, "bake_fit": "225_45r16_8j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "polished", "dish": "machined", "nut": "nut_chrome", "cap": "gunmetal", "cap_ring": "polished"},
+        "note": "Five raked, swept spokes (18 degrees of sweep) in gloss black with a polished lip; colour editable."},
+    "wheel_dish06_blackgold": {
+        "name": "DISH-06 BLACK GOLD", "face": "spoke", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1, "spoke": {"n": 6, "hw_in": 0.030, "hw_out": 0.024, "f_in": 0.016, "f_out": 0.014, "dish_m": 0.006},
+        "lip": "painted", "slot": 9, "bake_fit": "225_45r16_8j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "gold", "dish": "gold", "nut": "nut_chrome", "cap": "gold", "cap_ring": "polished"},
+        "note": "Six broad spokes in black with a gold painted deep lip (the old NW DEEP DISH colours); colour editable."},
+    "wheel_mesh18_violet": {
+        "name": "MESH-18 VIOLET", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1, "mesh_n": 18,
+        "lip": "step_polished", "slot": 10, "bake_fit": "235_45r16_8_5j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "violet", "shade": "violet_shade", "lip": "polished", "dish": "machined", "nut": "nut_chrome", "cap": "violet", "cap_ring": "polished"},
+        "note": "Coarse cross-laced mesh (18-fold) in grey-violet with a polished lip, after the old Lada mesh; colour editable."},
+    "wheel_mesh12_gold": {
+        "name": "MESH-12 GOLD", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1, "mesh_n": 12,
+        "lip": "step_polished", "slot": 11, "bake_fit": "235_45r16_8_5j",
+        "fitments": ["185_55r16_9_5j", "215_45r17_11j", "195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "gold", "shade": "gold_shade", "lip": "polished", "dish": "machined", "nut": "nut_black", "cap": "cap_black", "cap_ring": "polished"},
+        "note": "Large-diamond cross-laced mesh (12-fold) in gold with a polished lip; colour editable."},
 }
 
 # Per LOD. tyre_seg: multiple of TREAD_REPEATS. outline: window outline
@@ -307,7 +381,8 @@ class MB:
         me = bpy.data.meshes.new(name)
         me.from_pydata(verts.tolist(), [], faces)
         uvl = me.uv_layers.new(name="UVMap")
-        uvl.data.foreach_set("uv", UVc[keep_c].astype(np.float32).reshape(-1))
+        uv_out = UVc[keep_c].astype(np.float64) * np.array([1.0, 1.0 / ATLAS_BLOCKS])
+        uvl.data.foreach_set("uv", uv_out.astype(np.float32).reshape(-1))
         me.materials.append(material)
         me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
         me.normals_split_custom_set(Nc[keep_c].tolist())
@@ -650,6 +725,8 @@ class FaceSpec:
         s = fit.r_seat / (8 * INCH)                     # 1.0 at 16 in
         self.s = s
         self.face = d["face"]
+        sp = d.get("spoke", {})
+        self.sp = sp
         self.r_bore = d["bore_mm"] / 2000.0 + 0.006
         self.pcd_r = d["pcd_mm"] / 2000.0
         self.n_lugs = d["lugs"]
@@ -660,15 +737,15 @@ class FaceSpec:
             self.x_hub = fit.x_m + 0.040
             self.x_rim = fit.x_m + 0.048
             self.crown, self.crown_w, self.round = 0.0040, 0.012, 0.0065
-        elif self.face == "five":
-            self.n = 5
-            self.r_hub = 0.090 * s
+        elif self.face in ("five", "spoke"):
+            self.n = int(sp.get("n", 5))
+            self.r_hub = sp.get("r_hub", 0.090) * s
             self.r_out = fit.r_barrel - 0.010
             self.x_hub = fit.x_m + 0.034
-            self.x_rim = fit.x_m + 0.034
+            self.x_rim = fit.x_m + 0.034 + sp.get("dish_m", 0.0)
             self.crown, self.crown_w, self.round = 0.0025, 0.008, 0.0045
         else:
-            self.n = 24
+            self.n = int(d.get("mesh_n", 24))
             self.r_hub = 0.084 * s
             self.r_out = fit.r_barrel - 0.008
             self.x_hub = fit.x_m + 0.030
@@ -688,6 +765,8 @@ class FaceSpec:
             return self.x_hub + (self.x_rim - self.x_hub) * t + 0.005 * np.sin(np.pi * t)
         if self.face == "five":
             return np.full_like(r, self.x_hub)
+        if self.face == "spoke":
+            return self.x_hub + (self.x_rim - self.x_hub) * t
         return self.x_hub + (self.x_rim - self.x_hub) * t - 0.004 * np.sin(np.pi * t)
 
 
@@ -1024,6 +1103,11 @@ def face_layout(fs, lod):
         if fs.face == "tri":
             w, c0, c1 = spoke_window(fs, 0.030 * s, 0.022 * s, fs.r_hub + 0.006, fs.r_out - 0.006,
                                      0.018 * s, 0.030 * s, math.radians(-10.0), step)
+        elif fs.face == "spoke":
+            sp = fs.sp
+            w, c0, c1 = spoke_window(fs, sp.get("hw_in", 0.026) * s, sp.get("hw_out", 0.020) * s,
+                                     fs.r_hub + 0.004, fs.r_out - 0.005, sp.get("f_in", 0.015) * s,
+                                     sp.get("f_out", 0.013) * s, math.radians(sp.get("sweep_deg", 0.0)), step)
         else:
             w, c0, c1 = spoke_window(fs, 0.026 * s, 0.020 * s, fs.r_hub + 0.004, fs.r_out - 0.005,
                                      0.015 * s, 0.013 * s, 0.0, step)
@@ -1042,7 +1126,8 @@ def face_layout(fs, lod):
     all_windows = [w @ rot2(period * k).T for k in range(fs.n) for w in wins_sector]
     lug_period = TAU / fs.n_lugs
     grid = TAU / n_split
-    target = math.pi / 4 if fs.face != "five" else lug_period / 2
+    on_spoke = fs.face == "five" or (fs.face == "spoke" and fs.n == fs.n_lugs)
+    target = lug_period / 2 if on_spoke else math.pi / 4
     a_b = a_split + grid * round(target / grid)
     lug_phase = a_b - lug_period / 2
     nh = {"HQ": 28, "LOD0": 8}.get(lod, 28)
@@ -1447,11 +1532,13 @@ def face_bake(design_id, meas, S=256, ss=2):
     alb = np.zeros((len(Q), 3))
     orm = np.zeros((len(Q), 3))
     nrm = np.tile([0.0, 0.0, 1.0], (len(Q), 1))
+    paint = np.zeros((len(Q), 1))
 
     def put(mask, key, ao=1.0):
         hx, rough, metal = SWATCHES[key]
         alb[mask] = srgb_to_lin(hex_rgb(hx))
         orm[mask] = (ao, rough, metal)
+        paint[mask] = 1.0 if key in PAINT_KEYS else 0.0
     ann = (r >= fs.r_split) & (r <= fs.r_out)
     put(r <= fs.r_out, keys["face"])
     n_ann = hfa.normal(Q[ann])
@@ -1462,6 +1549,7 @@ def face_bake(design_id, meas, S=256, ss=2):
     put(win, "cavity", 0.35)
     alb[rot_mask] = srgb_to_lin(hex_rgb(SWATCHES["rotor"][0])) * 0.45
     orm[rot_mask] = (0.45, 0.55, 0.6)
+    paint[rot_mask] = 0.0
     nrm[win] = (0.0, 0.0, 1.0)
     dense = np.vstack([resample_closed(w, 0.0008) for w in lay["all_windows"]])
     sel = ~win & (r <= fs.r_out)
@@ -1491,7 +1579,7 @@ def face_bake(design_id, meas, S=256, ss=2):
         return a.reshape(N, N, -1).reshape(S, ss, S, ss, -1).mean((1, 3))
     nrm_d = down(nrm)
     nrm_d /= np.linalg.norm(nrm_d, axis=-1, keepdims=True)
-    return lin_to_srgb(down(alb)), down(orm), nrm_d * 0.5 + 0.5
+    return lin_to_srgb(down(alb)), down(orm), nrm_d * 0.5 + 0.5, down(paint)[..., 0]
 
 
 def tread_and_side(meas):
@@ -1568,27 +1656,43 @@ def tread_and_side(meas):
     return tread, (ribs_n, ribs_ao)
 
 
+def atlas_blocks():
+    """Atlas height in 1024 px blocks: ATLAS_BLOCKS, asserted large enough for every design slot."""
+    need = 1
+    for d in DESIGNS.values():
+        u0, v0, size = slot_rect(d["slot"])
+        need = max(need, int(math.ceil(v0 + size - 1e-9)))
+    assert need <= ATLAS_BLOCKS, "face slots need %d atlas blocks, ATLAS_BLOCKS is %d" % (need, ATLAS_BLOCKS)
+    slots = [d["slot"] for d in DESIGNS.values()]
+    assert len(set(slots)) == len(slots), "duplicate atlas slot"
+    return ATLAS_BLOCKS
+
+
 def make_shared_textures(meas, out_dir, stem="nw_wheel"):
-    """Write the shared NW_Wheel albedo / ORM / normal PNGs (1024 px)."""
+    """Write the shared NW_Wheel albedo / ORM / normal PNGs (1024 px wide, ATLAS_BLOCKS x 1024 tall) and the
+    paint mask nw_wheel_paint.png (white = recolourable paint, used by the garage wheel-colour editor)."""
     from PIL import Image
     S = TEX_SIZE
-    alb = np.zeros((S, S, 3))
-    orm = np.zeros((S, S, 3))
-    nrm = np.zeros((S, S, 3))
+    H = S * atlas_blocks()
+    alb = np.zeros((H, S, 3))
+    orm = np.zeros((H, S, 3))
+    nrm = np.zeros((H, S, 3))
+    mask = np.zeros((H, S))
     alb[...] = hex_rgb("#1B1B1D")
     orm[...] = (1.0, 0.85, 0.0)
     nrm[...] = (0.5, 0.5, 1.0)
 
     def rows(v0, v1):
-        return int(round(S * (1 - v1))), int(round(S * (1 - v0)))
+        """Image rows (top-down) of the old-space v range."""
+        return int(round(H - S * v1)), int(round(H - S * v0))
     cpx = S // 16
     for key, (hx, rough, metal) in SWATCHES.items():
-        i = SWATCH_ORDER.index(key)
-        col, row = i % SWATCH_COLS, i // SWATCH_COLS
-        y0 = S - (row + 1) * cpx
+        col, row = swatch_pixel_cell(key)
+        y0 = H - (row + 1) * cpx
         x0 = col * cpx
         alb[y0:y0 + cpx, x0:x0 + cpx] = hex_rgb(hx)
         orm[y0:y0 + cpx, x0:x0 + cpx] = (1.0, rough, metal)
+        mask[y0:y0 + cpx, x0:x0 + cpx] = 1.0 if key in PAINT_KEYS else 0.0
     tread, (ribs_n, ribs_ao) = tread_and_side(meas)
     a, b = rows(*TREAD_V)
     a0, b0 = rows(0.75, 1.0)
@@ -1609,13 +1713,14 @@ def make_shared_textures(meas, out_dir, stem="nw_wheel"):
             nrm[ya:yb] = ribs_n[idx]
             orm[ya:yb, :, 0] = ribs_ao[idx]
     for design_id, d in DESIGNS.items():
-        fa, fo, fn = face_bake(design_id, meas)
+        fa, fo, fn, fm = face_bake(design_id, meas)
         u0, v0, size = slot_rect(d["slot"])
         ya, yb = rows(v0, v0 + size)
         xa = int(round(u0 * S))
         alb[ya:yb, xa:xa + fa.shape[1]] = fa
         orm[ya:yb, xa:xa + fa.shape[1]] = fo
         nrm[ya:yb, xa:xa + fa.shape[1]] = fn
+        mask[ya:yb, xa:xa + fa.shape[1]] = fm
     os.makedirs(out_dir, exist_ok=True)
     paths = {}
     for name, arr in (("albedo", alb), ("orm", orm), ("normal", nrm)):
@@ -1623,6 +1728,10 @@ def make_shared_textures(meas, out_dir, stem="nw_wheel"):
         p = os.path.join(out_dir, "%s_%s.png" % (stem, name))
         img.save(p, optimize=False, compress_level=9)
         paths[name] = p
+    img = Image.fromarray((np.clip(mask, 0, 1) * 255 + 0.5).astype(np.uint8), "L")
+    p = os.path.join(out_dir, "%s_paint.png" % stem)
+    img.save(p, optimize=False, compress_level=9)
+    paths["paint"] = p
     return paths
 
 

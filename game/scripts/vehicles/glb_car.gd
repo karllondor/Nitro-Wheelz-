@@ -18,6 +18,7 @@ const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
 const WHEEL_SHADER = preload("res://assets/shaders/nitro_wheel.gdshader")
 ## Wheel Factory 2.0 shared textures (one material for every v2 wheel / caliper).
 const WHEEL_TEXTURE := "res://assets/cars/wheels/v2/nw_wheel_%s.png"
+const WHEEL_PAINT_MASK := "res://assets/cars/wheels/v2/nw_wheel_paint.png"
 ## Wheel Factory 2.0 LOD switch distances (m, camera to hub): LOD0 < 30 m
 ## (the whole chase-camera range, at most ~21 m, so the player's own car never
 ## switches), LOD1 < 60 m, LOD2 beyond (overhead camera); HQ only in the
@@ -61,6 +62,8 @@ var shadow: MeshInstance3D
 static var _scenes: Dictionary = {}
 static var _converted: Dictionary = {}
 static var _wheel_material: ShaderMaterial
+## This car's own copy of the wheel material, so the wheel colour of one car never recolours another.
+var _car_wheel_material: ShaderMaterial
 static var wheel_lod_scale: float = 1.0
 ## Garage / showroom preview: v2 wheels show their HQ LOD at any distance.
 ## Set before the car enters the tree (or call apply_wheels after changing it).
@@ -232,7 +235,7 @@ func _material_for(src: Material) -> Material:
     if name.begins_with("NW_Paint"):
         return paint_material
     if name.begins_with("NW_Wheel"):
-        return wheel_material()
+        return car_wheel_material()
     if name.begins_with("NW_Body") and src is BaseMaterial3D:
         return _body_material(src as BaseMaterial3D)
     var key: String = "%d:%d" % [src.get_instance_id(),variant_slot]
@@ -349,6 +352,7 @@ func apply_stance(wanted: Dictionary) -> void:
         var rad: float = deg_to_rad(-deg)*side
         steer.set_meta("camber_rad",rad)
         (steer.get_meta("camber_node") as Node3D).rotation.z = rad
+    _update_wheel_paint()
 
 ## World position of an axle's wheel (left side) for the garage camera: the Rolling wheel node.
 func wheel_node(front: bool, left: bool = true) -> Node3D:
@@ -380,6 +384,7 @@ func _wheel_instance(left: bool, front: bool = true) -> Node3D:
         tyre_r = float(fits[key].get("tyre_radius_m",tyre_r))
     var path: String = "res://assets/cars/wheels/"+file
     var wheel: Node3D = _scene(path).instantiate() as Node3D
+    _update_wheel_paint()
     wheel.name = "Wheel "+id
     wheel.scale = Vector3.ONE*(radius/tyre_r)
     if left:
@@ -443,6 +448,27 @@ func _apply_wheel_lods(node: Node) -> void:
                         mi.visibility_range_begin = d1
     for child in node.get_children():
         _apply_wheel_lods(child)
+
+func car_wheel_material() -> ShaderMaterial:
+    if _car_wheel_material == null:
+        _car_wheel_material = wheel_material().duplicate() as ShaderMaterial
+        _update_wheel_paint()
+    return _car_wheel_material
+
+## Wheel colour editor: re-tint the painted texels of the current design (stance "wheel_color"), or leave the
+## design's own colours. Only v2 wheels carry a paint colour; others stay as they are.
+func _update_wheel_paint() -> void:
+    if _car_wheel_material == null:
+        return
+    var info: Dictionary = COSMETICS.wheels().get(str(cosmetic.get("wheel_asset_id","")),{})
+    var color: String = str(stance.get("wheel_color",""))
+    var ref: String = str(info.get("paint_ref",""))
+    var on: bool = color != "" and ref != ""
+    _car_wheel_material.set_shader_parameter("paint_on",1.0 if on else 0.0)
+    if on:
+        _car_wheel_material.set_shader_parameter("paint_mask",load(WHEEL_PAINT_MASK))
+        _car_wheel_material.set_shader_parameter("paint_tint",Color.html(color))
+        _car_wheel_material.set_shader_parameter("paint_ref",Color.html(ref))
 
 ## The shared NW_Wheel material (nitro_wheel.gdshader + the v2 texture set).
 static func wheel_material() -> ShaderMaterial:

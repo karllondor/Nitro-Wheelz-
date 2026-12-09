@@ -131,6 +131,19 @@ func _scenario() -> void:
         _check(m.steer_lock_rest_deg > last_rest, "%s must widen the lock (%.1f -> %.1f)" % [kit_id, last_rest, m.steer_lock_rest_deg])
         last_rest = m.steer_lock_rest_deg
         _check(absf((car.front_wheels[0] as Node3D).rotation.y - deg_to_rad(m.steer_lock_rest_deg)) < 1e-4, "%s: the preview wheel is not at the new lock" % kit_id)
+    # wheel colour: the painted texels are re-tinted on this car only, saved per car
+    _button(garage, "WHEEL COLOUR").pressed.emit()
+    await create_timer(0.5).timeout
+    _check(garage._focus_axle == "front", "the wheel colour tab must look at a wheel")
+    _button(garage, "Wheel colour GOLD").pressed.emit()
+    await _frames()
+    _check(str(STANCE.current(id, model).wheel_color) == "#c6a04a", "wheel colour not saved")
+    var mat: ShaderMaterial = car.car_wheel_material()
+    _check(_paint_on(mat) and mat.get_shader_parameter("paint_mask") != null, "wheel colour not applied to the car's wheel material")
+    _check(mat != NitroGlbCar.wheel_material() and not _paint_on(NitroGlbCar.wheel_material()), "the colour leaked into the shared wheel material")
+    _button(garage, "Wheel colour STOCK").pressed.emit()
+    await _frames()
+    _check(not _paint_on(car.car_wheel_material()) and str(STANCE.current(id, model).wheel_color) == "", "STOCK must return the design's colour")
     # another car is untouched
     var other := DRIVE.new()
     CARS.configure_model(other, "e30")
@@ -144,3 +157,7 @@ func _scenario() -> void:
     _check(absf((car.front_wheels[0] as Node3D).rotation.y) < 1e-6, "the preview wheels stayed turned")
     garage.queue_free()
     await _frames()
+
+func _paint_on(mat: ShaderMaterial) -> bool:
+    var v: Variant = mat.get_shader_parameter("paint_on")
+    return v != null and float(v) > 0.5

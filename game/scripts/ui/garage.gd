@@ -460,7 +460,7 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         categories.name = "Tuning categories"
         if compact:
             rail.add_child(UI.caption("SYSTEMS", L, "wrench"))
-        for spec in [["DIFFERENTIAL", "differential"], ["STANCE", "stance"], ["STEERING", "steering"]]:
+        for spec in [["DIFFERENTIAL", "differential"], ["STANCE", "stance"], ["STEERING", "steering"], ["WHEEL COLOUR", "wheelcolor"]]:
             var key: String = spec[1]
             var control := UI.button(spec[0], _choose_tuning_category.bind(key), L, "NWTab")
             control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -565,12 +565,15 @@ func _choose_tuning_category(key: String) -> void:
         _focus_wheel(_focus_axle if _focus_axle != "" else "front", 0.0)
     elif key == "steering":
         _focus_wheel("front", _kit_lock_deg())
+    elif key == "wheelcolor":
+        _focus_wheel(_focus_axle if _focus_axle != "" else "front", 0.0)
     else:
         _focus_wheel("", 0.0)
 
 func _tuning_hooks() -> Dictionary:
     return {"stance": func(): return _stance, "model": _stance_model, "step": _stance_step, "reset": _stance_reset,
-        "kit": _kit_install, "kit_id": func(): return str(_stance.get("steering_kit", "standard"))}
+        "kit": _kit_install, "kit_id": func(): return str(_stance.get("steering_kit", "standard")),
+        "color": _wheel_color_set, "wheel_name": _wheel_design_name, "wheel_next": _wheel_next_design}
 
 func _stance_model() -> Dictionary:
     return CARS.stance_model(active_variant)
@@ -601,6 +604,21 @@ func _stance_reset() -> void:
     _stance["steering_kit"] = kit
     _stance_save()
     _choose_tuning_category("stance")
+
+func _wheel_color_set(hex: String) -> void:
+    _stance["wheel_color"] = hex
+    _stance = STANCE.sanitize(_stance, _stance_model())
+    _stance_save()
+    _choose_tuning_category("wheelcolor")
+
+func _wheel_design_name() -> String:
+    return COSMETICS.wheel_name(COSMETICS.current(active_variant, CARS.cosmetic_profile(active_variant)))
+
+func _wheel_next_design() -> void:
+    _next_wheels()
+    if car != null and car.has_method("apply_stance"):
+        car.call("apply_stance", _stance)
+    _choose_tuning_category("wheelcolor")
 
 func _kit_install(id: String) -> void:
     _stance["steering_kit"] = id

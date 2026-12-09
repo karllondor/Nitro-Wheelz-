@@ -56,9 +56,9 @@ static func _meta_ok(meta: Dictionary) -> bool:
         if not meta.stance is Dictionary:
             return false
         for key in meta.stance:
-            if key not in ["camber_front","camber_rear","spacer_mm_front","spacer_mm_rear","steering_kit"]:
+            if key not in ["camber_front","camber_rear","spacer_mm_front","spacer_mm_rear","steering_kit","wheel_color"]:
                 return false
-            var ok: bool = meta.stance[key] is String if key == "steering_kit" else typeof(meta.stance[key]) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(meta.stance[key]))
+            var ok: bool = meta.stance[key] is String if key in ["steering_kit","wheel_color"] else typeof(meta.stance[key]) in [TYPE_INT,TYPE_FLOAT] and is_finite(float(meta.stance[key]))
             if not ok:
                 return false
     return int(meta.preset) in range(4) and meta.layout_sha256.length()==64 and meta.car_sha256.length()==64

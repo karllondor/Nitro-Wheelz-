@@ -37,7 +37,10 @@
     "wheels": [
       "wheel_lada_5spoke",
       "wheel_lada_mesh",
-      "wheel_nw_deep_dish"
+      "wheel_nw_deep_dish",
+      "wheel_six06_bronze",
+      "wheel_turbine05_black",
+      "wheel_mesh12_gold"
     ]
   },
   "white": {
@@ -78,7 +81,10 @@
     "wheels": [
       "wheel_lada_mesh",
       "wheel_lada_5spoke",
-      "wheel_nw_deep_dish"
+      "wheel_nw_deep_dish",
+      "wheel_six06_bronze",
+      "wheel_turbine05_black",
+      "wheel_mesh12_gold"
     ]
   },
   "blue": {
@@ -130,7 +136,11 @@
     "wheels": [
       "wheel_ryu_5spoke",
       "wheel_nw_deep_dish",
-      "wheel_lada_mesh"
+      "wheel_lada_mesh",
+      "wheel_six06_bronze",
+      "wheel_seven07_white",
+      "wheel_turbine05_black",
+      "wheel_mesh12_gold"
     ]
   }
 }

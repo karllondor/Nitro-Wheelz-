@@ -66,8 +66,7 @@ NOT RUN: the full `run_godot_checks.sh`, any phone, APK, frame time, owner accep
 - Kits change lap times: a WISEFAB car turns in much harder and holds deeper angles. If scores or leaderboards must
   stay comparable, the kit needs a score class or a cap; decision for the owner. Multiplayer: each player's own
   kit applies to their own sim only; the other player's car is drawn with STANDARD.
-- New wheel designs from the old ones (more patterns): the wheel atlas (1024 px) has no free 256 px slot left for a new
-  face bake; more designs need a bigger atlas, which rebuilds all 24 wheel GLBs.
+- (Done in round 4) new wheel designs: see Round 4.
 - Camber/out values are my reading of the photos; tune in the car JSON, or let the player tune in the garage.
 
 ## Round 3: grip from stance (owner request)
@@ -75,3 +74,25 @@ NOT RUN: the full `run_godot_checks.sh`, any phone, APK, frame time, owner accep
 20 mm and less beyond. The car's own stance = exactly 1.0, so nothing changes until the player moves a value. Applied
 to the player's front_grip / rear_grip / rear_slide_grip in `CARS.configure_model`; the garage shows the per-axle
 grip % and a hint. The coefficients (0.004 per deg squared, 0.08 % per mm) are tuning estimates. Buttons are - / +.
+
+## Round 4: replay keeps the run's stance, bigger wheel atlas, six new designs, wheel colour editor
+- Replay: `meta.stance` (camber, spacers, kit, wheel colour) is recorded with the run and validated on load
+  (`replay_store._meta_ok`); the stage draws exactly that. Takes recorded earlier have no `stance` and show the car's
+  own. NWR container format and version unchanged (the meta JSON just has one more optional key).
+- Test notes: `creative_tools_test` (full) and the replay tests need a fresh `XDG_DATA_HOME`; the earlier failures
+  ("empty terrain enables Drive", studio_test hang) came from a used test profile, not from the code. studio_test
+  needs recording_test run first in the same profile. All pass on a clean profile, also on the base commit 602af33.
+- Wheel atlas: 1024 x 2048 (ATLAS_BLOCKS = 2). Block 0 is the old layout unchanged (every mesh UV is divided by
+  ATLAS_BLOCKS on export, so adding blocks never moves existing UVs); block 1 holds 64 more swatch cells and face
+  slots 6-17. `slot_rect` / `atlas_blocks()` assert a free slot; raise ATLAS_BLOCKS for the next batch (16 slots per block).
+- New designs (5 stretched fitments each = 30 GLBs, +30 MB): SIX-06 BRONZE, SEVEN-07 WHITE, TURBINE-05 BLACK (raked
+  spokes), DISH-06 BLACK GOLD, MESH-18 VIOLET, MESH-12 GOLD. The old ids now point to the look they were drawn from:
+  LADA 5-SPOKE -> SEVEN-07 WHITE, LADA MESH -> MESH-18 VIOLET, NW DEEP DISH -> DISH-06 BLACK GOLD. New face family
+  `"face": "spoke"` (n spokes, widths, sweep, dish) and `mesh_n` make the next patterns data only.
+- Wheel colour: `nw_wheel_paint.png` (mask of the painted texels) + `nitro_wheel.gdshader` re-tint painted texels from
+  the design's `paint_ref` to the chosen colour, keeping the baked shading; polished lips, nuts and tyre stay. Per-car
+  copy of the wheel material (`car_wheel_material`), so one car's colour never leaks. 15 presets in the garage tab
+  WHEEL COLOUR, saved with the stance (`wheel_color`), shown in race and replay. Multiplayer shows the stock colour.
+- Budget: 30 more wheel GLBs raise the repo / APK size by ~30 MB; a design x fitment can be dropped by removing a
+  fitment from `DESIGNS[...]["fitments"]` and rebuilding.
+Evidence: `wheel_designs_colours.jpg` (KAIJU garage, every design of its list: stock / gold / teal; llvmpipe render of the real game).

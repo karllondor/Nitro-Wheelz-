@@ -30,7 +30,7 @@ func _run() -> void:
         printerr("FAIL: " + err)
         quit(1)
         return
-    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 24 design x fitment GLBs (6 designs, 5 legacy ids as aliases) with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
+    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 54 design x fitment GLBs (12 designs, 5 legacy ids as aliases) with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
     print("NOT RUN: frame time on a real Android phone; owner visual acceptance")
     for _f in range(3):
         await process_frame
@@ -48,9 +48,15 @@ func _checks() -> String:
     if not raw is Dictionary or int(raw.get("schema", 0)) != 2:
         return "wheels_v2.json missing or not schema 2"
     var manifest: Dictionary = raw.get("wheels", {})
-    # 6 designs + the 5 legacy ids that now alias one of them (ALIASES in build_wheels_v2.py)
-    if manifest.size() != 11:
-        return "expected 6 v2 designs + 5 legacy aliases, found %d entries" % manifest.size()
+    # 12 designs (6 + 6 recolourable ones) + the 5 legacy ids that now alias one of them (ALIASES in build_wheels_v2.py)
+    if manifest.size() != 17:
+        return "expected 12 v2 designs + 5 legacy aliases, found %d entries" % manifest.size()
+    # every design carries its paint colour for the garage colour editor, and the atlas has the paint mask
+    for id in manifest.keys():
+        if str((manifest[id] as Dictionary).get("paint_ref", "")) == "":
+            return "%s has no paint_ref" % id
+    if not FileAccess.file_exists("res://assets/cars/wheels/" + str(raw.get("paint_mask", "none"))):
+        return "paint mask missing"
     var all: Dictionary = COSMETICS.wheels()
     for id in LEGACY:
         if not all.has(id):
@@ -71,8 +77,8 @@ func _checks() -> String:
             if not e.is_empty():
                 return e
             glbs += 1
-    if glbs != 24:
-        return "expected 24 GLBs, found %d" % glbs
+    if glbs != 54:
+        return "expected 54 GLBs, found %d" % glbs
     return await _on_car()
 
 func _glb(id: String, key: String, fit: Dictionary) -> String:
