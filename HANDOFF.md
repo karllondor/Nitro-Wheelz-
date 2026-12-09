@@ -1,5 +1,7 @@
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.1
 
+**Final qualification remains HOLD for production.** The diagnostic LAB is available from runtime `bc765783617269720e9079503b8752fb541aaa20`. Enable recording explicitly in Developer Mode and relaunch. The new short rendered pair exceeded p95. The activation contract and isolated #135/#144 compatibility checks passed. Physical Android acceptance is pending. [Final qualification and integrator handoff](docs/dev/handoffs/issue-130-final-qualification.md)
+
 **HOLD for performance and physical Android.** The first ordinary Linux game crossover measured +4.12% median-FPS loss and +30.69% p95 frame time. The repeat ordinary Linux crossover measured +1.10% / +16.25%. The corrected cold Android comparison met both limits in each order. Replay Studio reports and Recovery work in both hosts. The handoff has all measured comparisons and the normal side-by-side APK identity for the handset owner. [1.1 handoff](docs/dev/handoffs/issue-130-black-box-1.1.md) · [QA Matrix](docs/QA_MATRIX.md) · [Draft PR](https://github.com/karllondor/Nitro-Wheelz-/pull/131)
 
 The stabilization revision passed both Linux FPS and p95 comparisons. One rendered pair still exceeded the differential heap budget. The hourly API 35 recording passed retention. Its comparison missed the balanced FPS limit and the first pair exceeded the p95 limit. The signed five-voice audition LAB is documented in #135. [Stabilization handoff](docs/dev/handoffs/issue-130-stabilization.md)

@@ -5,6 +5,7 @@
 - [Coordinator review and acceptance evidence](docs/dev/handoffs/issue-130-black-box-1.1.md)
 
 - Stabilization compacts the recent-event view and builds the original horizon mesh in bounded steps.
+- The diagnostic QA/LAB runtime starts with recording OFF on a fresh profile. Choose ON in Developer Mode → Diagnostics and relaunch for a complete recorded session. [Final qualification](docs/dev/handoffs/issue-130-final-qualification.md)
 
 # Unreleased · Nitro Black Box 1.0 LAB (#130)
 

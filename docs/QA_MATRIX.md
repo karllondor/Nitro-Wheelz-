@@ -33,6 +33,18 @@ The previous 1.0 baselines follow this table. The 1.1 qualification keeps the pr
 
 [Stabilization handoff and raw evidence](dev/handoffs/issue-130-stabilization.md)
 
+## Final qualification · Nitro Black Box 1.1 (#130)
+
+| Check | Evidence |
+| --- | --- |
+| Runtime startup policy | PASS. Developer Mode persists both choices. OFF relaunch had no logger, worker, stores, timers, scene listeners or file changes. The release-template matrix verified default QA OFF, opted-in QA ON, and stable OFF with either preference. |
+| Linux llvmpipe, ordinary scene entry | **FAIL** on p95. Short OFF/ON preflight measured +1.62% FPS loss, +7.87% p95 and +39,480 B differential heap. Both legs completed 12 cycles and 48 camera changes with matching race render states. |
+| Linux llvmpipe, OFF/OFF control | −3.41% FPS loss, −0.39% p95 and −2,928 B differential heap. The two control p95 values were +5.54% and +5.12% against the earlier OFF baseline despite zero recorder activity. |
+| Runtime regressions | PASS for local ZIP integrity, privacy, torn-record recovery after SIGKILL, rollback and Replay Studio. Isolated source combinations passed Quick Panel with recording OFF and ON (#135) and the Builder report route in both modes (#144). |
+| Android | Earlier API 35 performance failures remain open. Final-revision native smoke runs in PR CI. Physical Android acceptance is pending. |
+
+[Exact runtime, OFF/OFF control, preservation of existing evidence and handoff](dev/handoffs/issue-130-final-qualification.md)
+
 ## Unreleased LAB · Nitro Black Box 1.0 (#130)
 
 Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)

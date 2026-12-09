@@ -1,0 +1,767 @@
+{
+  "runtime": "bc765783617269720e9079503b8752fb541aaa20",
+  "started_utc_date": "2026-12-09",
+  "environment": {
+    "engine": "Godot 4.7.2 ed1daf0bf",
+    "renderer": "Mesa 25.0.7 llvmpipe LLVM 19.1.7 on Xorg",
+    "window": [
+      540,
+      960
+    ],
+    "max_fps": 0,
+    "quality": "MEDIUM",
+    "seed": 130,
+    "cycles_per_leg": 12,
+    "duration_minimum_s": 120,
+    "fixture": "tools/black_box_endurance.py --game-entry --display --quality MEDIUM --max-fps 0 --seconds 120 --cycles 12",
+    "shader_disk_cache": "disabled",
+    "cpu_affinity": [
+      2,
+      3,
+      4
+    ],
+    "scope": "Four serial legs in fresh profiles. Shared cloud host, other workspace validation pinned to CPUs 0 and 1. No system-wide scheduling guarantee."
+  },
+  "limits": {
+    "fps_loss_pct": 2,
+    "p95_change_pct": 5,
+    "growth_nodes": 0,
+    "growth_resources": 2,
+    "growth_heap_bytes": 1048576
+  },
+  "raw_file_sha256": {
+    "pair_off": "2ce150664119cd822c9f611d4abedde99c2c1d56a0a9df5d1f0a2c05e268fec7",
+    "pair_on": "1a538875c7aa4081a33529b4e702617e5e0240df1828ab723627ade18c7d746f",
+    "control_first_off": "f51e575c324a873df7998891702d2fe4358f98e74893df63cca3e6f846b65e75",
+    "control_second_off": "630d79ff41f8a8407070ecb6dc31d070d9fdddff78b5f3da7be4836a00dab59a"
+  },
+  "on_relative_to_off": {
+    "fps_loss_pct": 1.6182621978784728,
+    "p95_change_pct": 7.871256723284281,
+    "differential_growth": {
+      "nodes": 0.0,
+      "resources": 0.0,
+      "heap": 39480.0
+    }
+  },
+  "second_control_relative_to_first": {
+    "fps_loss_pct": -3.407155674592488,
+    "p95_change_pct": -0.39250740198556455,
+    "differential_growth": {
+      "nodes": 0.0,
+      "resources": 0.0,
+      "heap": -2928.0
+    }
+  },
+  "legs": {
+    "pair_off": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "X11",
+      "elapsed_s": 126.122,
+      "frames": 388,
+      "median_fps": 7.04443661920357,
+      "p95_frame_ms": 1038.27099609375,
+      "race_render_states": [
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        }
+      ],
+      "recorder": false,
+      "requested_quality": "MEDIUM",
+      "seed": 130,
+      "teardowns": [
+        {
+          "heap": 110846759.0,
+          "nodes": 188.0,
+          "resources": 314.0
+        },
+        {
+          "heap": 111187581.0,
+          "nodes": 188.0,
+          "resources": 321.0
+        },
+        {
+          "heap": 111354219.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111304149.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111303957.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111360135.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111307901.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111309969.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111363659.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111314385.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111331961.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111388067.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        }
+      ],
+      "history_bytes": 0
+    },
+    "pair_on": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "X11",
+      "elapsed_s": 131.701,
+      "frames": 395,
+      "median_fps": 6.93043916434149,
+      "p95_frame_ms": 1119.99597167969,
+      "race_render_states": [
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        }
+      ],
+      "recorder": true,
+      "requested_quality": "MEDIUM",
+      "seed": 130,
+      "teardowns": [
+        {
+          "heap": 111181061.0,
+          "nodes": 190.0,
+          "resources": 314.0
+        },
+        {
+          "heap": 111529293.0,
+          "nodes": 190.0,
+          "resources": 321.0
+        },
+        {
+          "heap": 111710487.0,
+          "nodes": 194.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111663413.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111678169.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111737151.0,
+          "nodes": 194.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111698729.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111710789.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111775727.0,
+          "nodes": 194.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111735141.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111745461.0,
+          "nodes": 190.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111809871.0,
+          "nodes": 194.0,
+          "resources": 337.0
+        }
+      ],
+      "history_bytes": 166375,
+      "history_seconds": 131.772
+    },
+    "control_first_off": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "X11",
+      "elapsed_s": 132.062,
+      "frames": 381,
+      "median_fps": 6.52583908055133,
+      "p95_frame_ms": 1095.78198242188,
+      "race_render_states": [
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        }
+      ],
+      "recorder": false,
+      "requested_quality": "MEDIUM",
+      "seed": 130,
+      "teardowns": [
+        {
+          "heap": 110843423.0,
+          "nodes": 188.0,
+          "resources": 314.0
+        },
+        {
+          "heap": 111184653.0,
+          "nodes": 188.0,
+          "resources": 321.0
+        },
+        {
+          "heap": 111351291.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111301221.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111301029.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111357207.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111304973.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111309969.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111363659.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111314385.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111313865.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111369971.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        }
+      ],
+      "history_bytes": 0
+    },
+    "control_second_off": {
+      "counts": {
+        "builders": 12,
+        "camera_changes": 48,
+        "garages": 12,
+        "races": 12
+      },
+      "device": "X11",
+      "elapsed_s": 138.217,
+      "frames": 397,
+      "median_fps": 6.74818457709911,
+      "p95_frame_ms": 1091.48095703125,
+      "race_render_states": [
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 0,
+          "profile": 2,
+          "scale_3d": 1.0,
+          "width": 540
+        }
+      ],
+      "recorder": false,
+      "requested_quality": "MEDIUM",
+      "seed": 130,
+      "teardowns": [
+        {
+          "heap": 110846759.0,
+          "nodes": 188.0,
+          "resources": 314.0
+        },
+        {
+          "heap": 111187389.0,
+          "nodes": 188.0,
+          "resources": 321.0
+        },
+        {
+          "heap": 111354219.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111304149.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111303957.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111360135.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111307901.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111309969.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111363659.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111314385.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111313865.0,
+          "nodes": 188.0,
+          "resources": 337.0
+        },
+        {
+          "heap": 111369971.0,
+          "nodes": 192.0,
+          "resources": 337.0
+        }
+      ],
+      "history_bytes": 0
+    }
+  }
+}
