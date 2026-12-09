@@ -7,8 +7,8 @@
   "folder_url": "https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc",
   "protocol": "main:docs/content-lab/OWNER_CAPTURE_INBOX.md",
   "processing_owner": "existing_dotek_process",
-  "last_scan_at": "2026-12-08T09:53:16.682Z",
-  "last_scan_status": "COMPLETE_REUSED_EXISTING_EVIDENCE",
+  "last_scan_at": "2026-12-09T09:50:00Z",
+  "last_scan_status": "COMPLETE_NO_NEW_OR_CHANGED_MEDIA",
   "cursor": null,
   "pending_file_ids": [],
   "items": [
@@ -43,7 +43,8 @@
       "manifest_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/manifest.json",
       "manifest_revision": "v003",
       "ingestion_status": "VERIFIED_EXISTING_MANIFEST_ASSET",
-      "last_checked_at": "2026-12-08T09:53:16.682Z"
+      "last_checked_at": "2026-12-09T09:50:00Z",
+      "md5": "03fc75ec12c509b01530c45b091bb9c0"
     },
     {
       "drive_file_id": "1YZKLPvALegnbVxrXuRfhOS5qTYlz1zqL",
@@ -76,7 +77,8 @@
       "manifest_path": "docs/content-events/2026-12-06/issue-128/source-unknown/v003/manifest.json",
       "manifest_revision": "v003",
       "ingestion_status": "VERIFIED_EXISTING_MANIFEST_ASSET",
-      "last_checked_at": "2026-12-08T09:53:16.682Z"
+      "last_checked_at": "2026-12-09T09:50:00Z",
+      "md5": "7838ba04047d37c8c9bae51f7998d98e"
     },
     {
       "car": "KITSUNE",
@@ -108,7 +110,7 @@
       "manifest_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
       "manifest_revision": "v001",
       "ingestion_status": "VERIFIED_REUSED_PRIOR_DOWNLOAD",
-      "last_checked_at": "2026-12-08T09:52:58.889Z",
+      "last_checked_at": "2026-12-09T09:50:00Z",
       "verification_method": "Original opened and used Dec 7; current Google Drive source size and SHA-256 verified; retained in place.",
       "publication_status": "private_preview_only"
     },
@@ -142,7 +144,7 @@
       "manifest_path": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
       "manifest_revision": "v001",
       "ingestion_status": "VERIFIED_REUSED_PRIOR_DOWNLOAD",
-      "last_checked_at": "2026-12-08T09:52:58.889Z",
+      "last_checked_at": "2026-12-09T09:50:00Z",
       "verification_method": "Original opened and used Dec 7; current Google Drive source size and SHA-256 verified; retained in place.",
       "publication_status": "private_preview_only"
     }
@@ -152,11 +154,11 @@
     "Scan all result pages and revisit pending files; record actual processing before advancing a cursor."
   ],
   "last_scan_summary": {
-    "new_media": 2,
+    "new_media": 0,
     "changed_media": 0,
+    "pending_media": 0,
+    "retained_media": 4,
     "ignored_administrative_files": 1,
-    "pages": 1,
-    "reused_existing_manifest_assets": 2,
-    "reused_previously_rendered_captures": 2
+    "pages": 1
   }
 }
