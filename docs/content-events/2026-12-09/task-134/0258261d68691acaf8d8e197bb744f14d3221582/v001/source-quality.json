@@ -1,0 +1,243 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "gate_route": "manual_complete",
+  "stage": "source",
+  "unsupported_media_reason": "Six original standalone PNG photographs from the Godot framebuffer.",
+  "verdict": "APPROVED",
+  "tool_status": "NOT_SUPPORTED_FOR_COMPLETE_MEDIA_SET",
+  "sources": [
+    {
+      "asset_id": "wp-before-park-day",
+      "source_file": "Before-Park-Day.png",
+      "drive_file_id": "18JHzBeoI5jPfkUELE5GO-m2GnaHqHkUT",
+      "source_sha256": "c3df92a6da4242e0b3450083519204bc1ffa66545ee853b2fe4ae829f3f10b27",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Isolated archived revision with capture fixture.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Whole parked Lada, shade and the undriven snow surface are visible."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    },
+    {
+      "asset_id": "wp-before-park-rut",
+      "source_file": "Before-Park-Rut.png",
+      "drive_file_id": "12q2PjDTaXsNAe6_cfYyvfSIDlROvAR4D",
+      "source_sha256": "d0a9889e66b347f998cd5c491ea8f58ccfc80968728a981e057633c2f165f60e",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Isolated archived revision with capture fixture.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Continuous wheel marks and snow bank are visible. No claim about a continuous driving shot."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    },
+    {
+      "asset_id": "wp-before-shin-kawa-trim",
+      "source_file": "Before-Shin-Kawa-Trim.png",
+      "drive_file_id": "1f6ta-JaCxB2J7yj9gx2xcZtDtegpCHyv",
+      "source_sha256": "0a0d64ba1dad86b26aca3d6a7d013344f83cd91654e58563333d00e08757211e",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Isolated archived revision with capture fixture.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Both tops, wall graphics, kerb paint and horizon are visible."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    },
+    {
+      "asset_id": "wp-after-park-day",
+      "source_file": "After-Park-Day.png",
+      "drive_file_id": "1_pgJwDSEcyyx6MCMpuqy_qz47PXB3jNs",
+      "source_sha256": "31d4577101870b6dd457c3cdece5cbeefba515a53df0ba382557b6da2f362a67",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Whole parked Lada, shade and the undriven snow surface are visible."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    },
+    {
+      "asset_id": "wp-after-park-rut",
+      "source_file": "After-Park-Rut.png",
+      "drive_file_id": "1QNJO3rkrqx82EFavCpJQpMvHbBnGivru",
+      "source_sha256": "8af14f266bb5b460cd5ef8a73fd9d5b5dc7dbdcf8e88099dd7d252e4d162f8c7",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Continuous wheel marks and snow bank are visible. No claim about a continuous driving shot."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    },
+    {
+      "asset_id": "wp-after-shin-kawa-trim",
+      "source_file": "After-Shin-Kawa-Trim.png",
+      "drive_file_id": "16wwM6LNU8cE0ws_-gWqCe5Y9zNvePdyy",
+      "source_sha256": "5bf92104834cee6f4a0f26e3e7cae2403d5f1cf44b102a90bb07c3cec4c93297",
+      "lineage_sha256": [],
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "in_s": null,
+      "out_s": null,
+      "verdict": "APPROVED",
+      "provenance_notes": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+      "review": {
+        "driving": {
+          "status": "NOT_APPLICABLE",
+          "notes": "Static still."
+        },
+        "visual": {
+          "status": "PASS",
+          "notes": "Both tops, wall graphics, kerb paint and horizon are visible."
+        },
+        "technical": {
+          "status": "PASS",
+          "notes": "Decoded 720×1080 PNG and inspected the whole original. SHA-256 and Drive readback match."
+        },
+        "truthfulness": {
+          "status": "PASS",
+          "notes": "Native controlled comparison is labeled according to its actual origin."
+        },
+        "audio": {
+          "status": "NOT_APPLICABLE",
+          "notes": "No audio in either frame."
+        }
+      }
+    }
+  ],
+  "review": {
+    "reviewer": "Codex GPT-6.2 Sol (same producer, second pass)",
+    "reviewed_at": "2026-12-09T19:03:19+00:00",
+    "method": "Visually inspected each complete 720×1080 original. Verified byte hash, provenance and active holds.",
+    "observations": [
+      "Six static stills, no audio or moving source. Paired DAY comparison only. No claim about drift quality or handset performance."
+    ]
+  },
+  "holds_registry_commit": "ebcc92174e3d9d14d8969fb9505f42f504f4d31d",
+  "holds_checked_sha256": [
+    "c3df92a6da4242e0b3450083519204bc1ffa66545ee853b2fe4ae829f3f10b27",
+    "d0a9889e66b347f998cd5c491ea8f58ccfc80968728a981e057633c2f165f60e",
+    "0a0d64ba1dad86b26aca3d6a7d013344f83cd91654e58563333d00e08757211e",
+    "31d4577101870b6dd457c3cdece5cbeefba515a53df0ba382557b6da2f362a67",
+    "8af14f266bb5b460cd5ef8a73fd9d5b5dc7dbdcf8e88099dd7d252e4d162f8c7",
+    "5bf92104834cee6f4a0f26e3e7cae2403d5f1cf44b102a90bb07c3cec4c93297"
+  ],
+  "all_selected_sources_accounted_for": true,
+  "final_file": null,
+  "final_sha256": null,
+  "audio_listened": false,
+  "notes": "Full manual source review for stills. No final master exists. The later episode needs an independent final export review."
+}

@@ -1,0 +1,694 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+  "workflow_commit_sha_unknown_reason": null,
+  "metadata_branch": "content-lab",
+  "record_kind": "task_capture",
+  "story_id": "winter3-134-final-a-polish",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-09",
+  "recorded_at": "2026-12-09T19:03:19+00:00",
+  "timezone": "Europe/London",
+  "task_id": "134",
+  "topic": "Czysty śnieg i przygotowanie kolein przed jazdą",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/134",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+    "observed_pr_head_sha": "0258261d68691acaf8d8e197bb744f14d3221582",
+    "observed_at": "2026-12-09T19:03:19+00:00"
+  },
+  "feature_status": "shared integration input",
+  "owner_test": {
+    "status": "reported",
+    "source_url": null,
+    "notes": "Owner selected A120 and Compatibility in the task brief after testing the previous LABs on POCO X6 Pro and M7 Pro. This final polish has not yet been played on either handset.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+    "upload_route": "Owner Google Drive connector, verified name, parent, bytes and SHA-256.",
+    "uploader_handoff_location": null,
+    "folder_url": "https://drive.google.com/drive/folders/1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV"
+  },
+  "events": [
+    {
+      "event_id": "final-before",
+      "stage": "before",
+      "occurred_at": null,
+      "observation": "Re-rendered the pre-polish A120 source with a matched camera.",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": [
+        "wp-before-park-day",
+        "wp-before-park-rut",
+        "wp-before-shin-kawa-trim"
+      ]
+    },
+    {
+      "event_id": "final-feedback",
+      "stage": "feedback",
+      "occurred_at": null,
+      "observation": "The owner selected OpenGL Compatibility and heightfield A on two handsets.",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": []
+    },
+    {
+      "event_id": "final-attempt",
+      "stage": "attempt",
+      "occurred_at": null,
+      "observation": "Restored the mountain material after the initial broad wash, and lowered kerb coverage so the paint remains legible.",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": []
+    },
+    {
+      "event_id": "final-after",
+      "stage": "after",
+      "occurred_at": null,
+      "observation": "Dedicated pavement cleanup, rim shading and masked wall snow. Load the starting textures and contact effect before control.",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": [
+        "wp-after-park-day",
+        "wp-after-park-rut",
+        "wp-after-shin-kawa-trim"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "wp-before-park-day",
+      "shot_id": "wp-before-park-day",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Before-Park-Day.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:50:56+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "ee31b497f5f375730e0dfcc6473cfe31cd38bdbd",
+        "depicted_code_state": "Isolated archived revision with capture fixture.",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 463431,
+        "sha256": "c3df92a6da4242e0b3450083519204bc1ffa66545ee853b2fe4ae829f3f10b27",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Drift Park",
+        "car": "Red Lada",
+        "camera": "wide chase pose before driving",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-park-day",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "18JHzBeoI5jPfkUELE5GO-m2GnaHqHkUT",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/18JHzBeoI5jPfkUELE5GO-m2GnaHqHkUT/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "Before-Park-Day.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Whole parked Lada, shade and the undriven snow surface are visible.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    },
+    {
+      "asset_id": "wp-before-park-rut",
+      "shot_id": "wp-before-park-rut",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Before-Park-Rut.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:51:12+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "ee31b497f5f375730e0dfcc6473cfe31cd38bdbd",
+        "depicted_code_state": "Isolated archived revision with capture fixture.",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 443855,
+        "sha256": "d0a9889e66b347f998cd5c491ea8f58ccfc80968728a981e057633c2f165f60e",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Drift Park",
+        "car": "Red Lada",
+        "camera": "ground-level rut profile",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-park-rut",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "12q2PjDTaXsNAe6_cfYyvfSIDlROvAR4D",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/12q2PjDTaXsNAe6_cfYyvfSIDlROvAR4D/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "Before-Park-Rut.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Continuous wheel marks and snow bank are visible. No claim about a continuous driving shot.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    },
+    {
+      "asset_id": "wp-before-shin-kawa-trim",
+      "shot_id": "wp-before-shin-kawa-trim",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "Before-Shin-Kawa-Trim.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:55:03+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "ee31b497f5f375730e0dfcc6473cfe31cd38bdbd",
+        "depicted_code_state": "Isolated archived revision with capture fixture.",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 389675,
+        "sha256": "0a0d64ba1dad86b26aca3d6a7d013344f83cd91654e58563333d00e08757211e",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Shin-Kawa",
+        "car": null,
+        "camera": "concrete wall and kerb close-up",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-shin-kawa-trim",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1f6ta-JaCxB2J7yj9gx2xcZtDtegpCHyv",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/1f6ta-JaCxB2J7yj9gx2xcZtDtegpCHyv/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "Before-Shin-Kawa-Trim.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Both tops, wall graphics, kerb paint and horizon are visible.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    },
+    {
+      "asset_id": "wp-after-park-day",
+      "shot_id": "wp-after-park-day",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "After-Park-Day.png",
+      "capture_origin": "direct_capture",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:56:59+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "0258261d68691acaf8d8e197bb744f14d3221582",
+        "depicted_code_state": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+        "working_tree_dirty": true,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 104181,
+        "sha256": "31d4577101870b6dd457c3cdece5cbeefba515a53df0ba382557b6da2f362a67",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Drift Park",
+        "car": "Red Lada",
+        "camera": "wide chase pose before driving",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-park-day",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1_pgJwDSEcyyx6MCMpuqy_qz47PXB3jNs",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/1_pgJwDSEcyyx6MCMpuqy_qz47PXB3jNs/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "After-Park-Day.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Whole parked Lada, shade and the undriven snow surface are visible.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    },
+    {
+      "asset_id": "wp-after-park-rut",
+      "shot_id": "wp-after-park-rut",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "After-Park-Rut.png",
+      "capture_origin": "direct_capture",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:57:14+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "0258261d68691acaf8d8e197bb744f14d3221582",
+        "depicted_code_state": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+        "working_tree_dirty": true,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 339140,
+        "sha256": "8af14f266bb5b460cd5ef8a73fd9d5b5dc7dbdcf8e88099dd7d252e4d162f8c7",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Drift Park",
+        "car": "Red Lada",
+        "camera": "ground-level rut profile",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-park-rut",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "1QNJO3rkrqx82EFavCpJQpMvHbBnGivru",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/1QNJO3rkrqx82EFavCpJQpMvHbBnGivru/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "After-Park-Rut.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Continuous wheel marks and snow bank are visible. No claim about a continuous driving shot.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    },
+    {
+      "asset_id": "wp-after-shin-kawa-trim",
+      "shot_id": "wp-after-shin-kawa-trim",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "After-Shin-Kawa-Trim.png",
+      "capture_origin": "direct_capture",
+      "capture_method": "Uncropped native Godot framebuffer using an existing deterministic fixture",
+      "captured_at": "2026-12-09T18:59:48+00:00",
+      "provenance": {
+        "source_repository_path": "game/tests/winter2_capture.gd",
+        "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/150",
+        "archive_commit_sha": null,
+        "depicted_code_sha": "0258261d68691acaf8d8e197bb744f14d3221582",
+        "depicted_code_state": "Final polish material state. Park captures preceded the guarded allocation handling on failure and final kerb adjustment. Shin-Kawa captured the final kerb adjustment.",
+        "working_tree_dirty": false,
+        "panel_provenance": [],
+        "build_version": "0.1.69",
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 257392,
+        "sha256": "5bf92104834cee6f4a0f26e3e7cae2403d5f1cf44b102a90bb07c3cec4c93297",
+        "width": 720,
+        "height": 1080,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false,
+        "source_quality": "Native original PNG",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux x86_64 Mesa llvmpipe",
+        "renderer": "Godot 4.7.2 GL Compatibility",
+        "track_seed": "Shin-Kawa",
+        "car": null,
+        "camera": "concrete wall and kerb close-up",
+        "time_of_day": "DAY",
+        "quality": "HIGH / A120",
+        "comparison_group": "wp-shin-kawa-trim",
+        "audio_rpm_load": null,
+        "audio_gain_change_db": null
+      },
+      "derivation": {
+        "parent_asset_id": null,
+        "source_time_in_seconds": null,
+        "source_time_out_seconds": null,
+        "crop_xywh_source_pixels": null,
+        "resized_to": null,
+        "aspect_ratio_preserved": null
+      },
+      "drive": {
+        "file_id": "16wwM6LNU8cE0ws_-gWqCe5Y9zNvePdyy",
+        "parent_folder_id": "1PyDZuny0Wm3kqo4u_HDfCxlXnMoE-8QV",
+        "web_view_link": "https://drive.google.com/file/d/16wwM6LNU8cE0ws_-gWqCe5Y9zNvePdyy/view?usp=drivesdk",
+        "uploaded_at": null,
+        "upload_status": "VERIFIED",
+        "original_filename": "After-Shin-Kawa-Trim.png",
+        "modified_at": null,
+        "detected_at": null,
+        "is_owner_inbox": false
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Independent authenticated metadata readback and full visual review",
+        "checked_at": "2026-12-09T19:03:19+00:00",
+        "media_inspected": true,
+        "notes": null
+      },
+      "what_it_proves": "Both tops, wall graphics, kerb paint and horizon are visible.",
+      "what_it_does_not_prove": "Continuous demonstration driving or physical handset performance.",
+      "usable_in_public_content": true,
+      "usage_scope_source": "Static A120 feature comparison before episode review.",
+      "unknowns": [
+        "Exact original position telemetry for the still not recorded in the editorial manifest."
+      ],
+      "origin": "agent_capture",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      },
+      "producer": "agent",
+      "source_quality": "APPROVED",
+      "source_quality_ref": "source-quality.json"
+    }
+  ],
+  "reuse": {
+    "registry_checked_at": null,
+    "registry_complete": false,
+    "reserved_episode_id": null,
+    "known_episode_ids": []
+  },
+  "publication": {
+    "status": "draft",
+    "episode_id": null,
+    "platform": null,
+    "post_id": null,
+    "post_url": null
+  },
+  "missing_material": [
+    "Physical handset test on the final polish. No episode master has been produced."
+  ],
+  "next_capture": null,
+  "series": "Dev Log",
+  "producer": "agent",
+  "content_plan": "Three matched A120 still pairs: fresh Park, low rut profile and Shin-Kawa top trim.",
+  "quality_policy_version": "2.2",
+  "source_quality": {
+    "verdict": "APPROVED",
+    "gate_route": "manual_complete",
+    "review_path": "source-quality.json"
+  },
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true
+}
