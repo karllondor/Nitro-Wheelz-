@@ -1,0 +1,75 @@
+{
+  "episode_id": "2026-12-09-one-run-three-cars-v001",
+  "title": "One Run. Three Cars.",
+  "series": "Dev Log",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "status": "private_preview_only",
+  "publication_hold": "Car-swap comparison is a working LAB source, listed as supporting media without explicit public-use status. Show privately; don't publish as a feature release or use unrelated private owner portraits.",
+  "account": "@nitro.drift.wheelz",
+  "scheduled_at": null,
+  "post_id": null,
+  "post_url": null,
+  "published_at": null,
+  "duration_seconds": 19.738,
+  "source_assets": [
+    {
+      "drive_file_id": "1M7474D1FGsxbNYbX0wl99MaQcXUk_sY7",
+      "source_kind": "offline_render_of_recorded_in_game_trajectory",
+      "sha256": "5ea125e48a249d3a8cd02eef51e426785caba57f93ca6601d250318db5786324",
+      "asset_id": "nw-director-support-three-cars-same-line",
+      "source_scope": "Linux GL Compatibility, private developer proof, no handset acceptance; decoded three same-time portrait panels",
+      "supporting_ref": "https://github.com/karllondor/Nitro-Wheelz-/blob/4d589bc9ee7821f878bdb0d772b07432b8a5f06b/docs/content-events/2026-12-08/task-replay-studio-2-1/d0121006ef4c89b2f165318014f630044ad642fa/v003/STORY.md",
+      "shots": [
+        {
+          "panel": "red / yellow / white sequential",
+          "in_s": 0.95,
+          "out_s": 2.45
+        },
+        {
+          "panel": "red",
+          "in_s": 0.1,
+          "out_s": 5.8
+        },
+        {
+          "panel": "red + white, same frame and crop timing",
+          "in_s": 1.1,
+          "out_s": 5.3
+        },
+        {
+          "panel": "yellow",
+          "in_s": 0.4,
+          "out_s": 5.7
+        }
+      ]
+    }
+  ],
+  "owner_test": "unknown",
+  "audio": "Approved karllai plus synchronized original mixed game audio, no added music. No claim of one engine mix per crop.",
+  "archive": [
+    {
+      "role": "master",
+      "drive_file_id": "1dEHxYZ-psBMc0iz3UCrXNFW3tgZCG-pM",
+      "name": "One-Run-Three-Cars-master.mp4",
+      "bytes": 22153668,
+      "md5": "4f4e11521a75d68ccaa458dc7b4ca122",
+      "sha256": "014b662ccaff02ace559db02ad4120b9d37131d9589d5ce187a2ab1c06388480"
+    },
+    {
+      "role": "preview",
+      "drive_file_id": "1y0ZZ9dQrbhy4frnxPCR94-7HTrZ80T9y",
+      "name": "One-Run-Three-Cars-preview.mp4",
+      "bytes": 3394387,
+      "md5": "0454f1885b81d238a59ce0cc2bed8c9c",
+      "sha256": "a669b91baf3c10b0dc850ff239cf119f5c9765c2e576c366e85adcd4d0fa1a6d"
+    },
+    {
+      "role": "project",
+      "drive_file_id": "1Zr2LFjiyUeCo7FT-ukrVjz02Hlggafcm",
+      "name": "One-Run-Three-Cars-project.zip",
+      "bytes": 574788,
+      "md5": "71240d7f0f67087648c0de8304e65f8a",
+      "sha256": "00ada060eb1118c9f7523404fb8802d750ef38045009f218f17f7748a493dade"
+    }
+  ]
+}
