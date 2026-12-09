@@ -1,8 +1,6 @@
-## Winter 3.0 · independent owner review
+## Winter 3.0 · final A120/A95 for Integration RC
 
-Astra, issue #134, draft #150. The owner candidate is C at 95 mm. The LOW reference rendered at p95 119.31 ms and C at 107.97 ms on desktop llvmpipe. The first paired repetition exceeded the +10% target. Local geometry remains expensive in high detail. Physical handset qualification is open.
-
-The signed ARM64 application uses a separate package ID. Select WINTER in Drift Park setup, choose a method and depth, then start free drive. The fixed replay layout and the production release presets are preserved. [Verified APK](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48080704355/artifacts/16175509365) · [Task handoff](docs/dev/handoffs/issue-134-winter3.md) · [Technical report](WINTER_3_0_TECHNICAL_REPORT.md)
+The owner selected OpenGL Compatibility and method A after testing both POCO handsets. Final A120 is standard, with A95 on the existing AUTO LOW fallback. Shared-load coordination, BEFORE/AFTER originals and targeted test evidence are in the [final handoff](docs/dev/handoffs/issue-134-final-polish.md). The combined RC still needs the #140 replay join and a physical retest.
 
 ## Winter LAB 2.0 · dynamic snow deformation · draft PR #136
 

@@ -32,8 +32,8 @@
       "number": 134,
       "key": "NW-WINTER3-134",
       "priority": "P1",
-      "status": "ISOLATED_LAB_OWNER_REVIEW",
-      "owner": "Astra",
+      "status": "FINAL_A_HEIGHTFIELD_READY_FOR_INTEGRATION_REVIEW",
+      "owner": "Sol",
       "paths": [
         "game/scripts/winter",
         "game/scripts/net/snow_link.gd",

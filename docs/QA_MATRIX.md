@@ -1,3 +1,13 @@
+## Winter 3.0 final polish
+
+| Coverage | Result |
+| --- | --- |
+| SUMMER, WINTER, legacy replay and rewind, new/new and old/new LAN reconnect | PASS in isolated short tests |
+| Matched live OpenGL scene, four lighting presets and starting-sector trace | PASS, software OpenGL |
+| Final revision on POCO X6 Pro and POCO M7 Pro, combined #140 RC | Pending |
+
+[Handoff, actual handset results for the before version and raw measurement method](dev/handoffs/issue-134-final-polish.md)
+
 ## Winter 3.0 · issue #134 · dedicated LAB
 
 | Scenario | Evidence |

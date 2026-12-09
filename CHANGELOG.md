@@ -1,3 +1,8 @@
+## Unreleased · Winter 3.0 final polish
+
+- Use the approved A120, with A95 after the existing AUTO graphics governor reaches LOW. Smooth fresh snow and wheel banks, add top cover to kerbs and concrete walls, and increase flake opacity in the existing draw.
+- Prepare snow atlas and contact materials before driving. Retain prior renderer experiments in their LAB history. [Scope and evidence](docs/dev/handoffs/issue-134-final-polish.md)
+
 ## Unreleased · Winter 3.0 independent LAB (#134, draft #150)
 
 - Compare shaded, local-geometry and adaptive tyre tracks on the existing Drift Park. Select 55, 80, 95 or 120 mm of visual snow in the separate LAB package.

@@ -1,5 +1,8 @@
 # Winter 3.0 · Hybrid Adaptive Snow Deformation
 
+> Historical A/B/C research. The subsequent owner decision is OpenGL Compatibility and A120 with A95 on AUTO LOW. See the [final-polish and integration handoff](docs/dev/handoffs/issue-134-final-polish.md).
+
+
 **GO do oceny właściciela w osobnym LAB-ie z wariantem C i pokrywą 95 mm. NO-GO dla QA i produkcji.** Przy 40 mm krawędź ukośnej koleiny jest stabilniejsza niż przy 80 i 125 mm. Na najniższym presecie C zachowuje 28 wywołań rysujących i osiąga p95 108,0 ms wobec 119,3 ms Winter 2.0 w łącznym pomiarze programowego OpenGL. Rekonstrukcja 40 mm podnosi koszt HIGH. Ocena głębi względem Sola pozostaje decyzją wizualną właściciela. Test na fizycznym Androidzie pozostaje otwarty.
 
 Winter 3.0 opracował **GPT-6.2 Astra**. Gałąź bazuje na Astrze #136, `3d401fe29074c01e95214d77c608190b68fe19bd`. Sol #143, `fe8b22fc915356c36ff3fc7923839c129fe8cb75`, pozostaje oddzielnym programem. Rozpoznanie replayu obejmuje #140, `48420c44e0726c89f92c3cb8fd69a63e05cb8975`. [PR #150](https://github.com/karllondor/Nitro-Wheelz-/pull/150) · [Materiały Dev Log](https://drive.google.com/drive/folders/19HWSaZkTS31cOBQjMgOIcq_98pJuxBMt)
