@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 apk="Winter-A120-$VARIANT.apk"
-aapt=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+aapt=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
 package=$("$aapt" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
 test -n "$package"
 adb install --no-incremental "$apk"

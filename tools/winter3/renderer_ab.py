@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Export the same Winter A120 ARM64 game with two Android renderer settings."""
 import argparse
+import hashlib
 import os
 from pathlib import Path
 import shutil
@@ -19,12 +20,13 @@ def replace_setting(text, before, after):
 
 
 def game_payload(apk):
+    # The index records the size and checksum of the renderer-specific project.binary.
     with ZipFile(apk) as archive:
         return {
-            entry.filename: (entry.file_size, entry.CRC)
+            entry.filename: hashlib.sha256(archive.read(entry)).hexdigest()
             for entry in archive.infolist()
             if entry.filename.startswith(("assets/", "lib/"))
-            and entry.filename != "assets/project.binary"
+            and entry.filename not in {"assets/project.binary", "assets/assets.sparsepck"}
         }
 
 
