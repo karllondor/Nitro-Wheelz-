@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b5vlxw3j7d2vp"
-path="res://.godot/imported/wheel_five05_silver__185_55r16_9_5j.glb-586900f1c3a8f8496e629a5a1bdfd608.scn"
+uid="uid://duiqkatb074gw"
+path="res://.godot/imported/wheel_mesh_cyan__215_35r20_10j.glb-2e23eb5a6841b5a0b59fdae0140b22d9.scn"
 
 [deps]
 
-source_file="res://assets/cars/wheels/v2/wheel_five05_silver__185_55r16_9_5j.glb"
-dest_files=["res://.godot/imported/wheel_five05_silver__185_55r16_9_5j.glb-586900f1c3a8f8496e629a5a1bdfd608.scn"]
+source_file="res://assets/cars/wheels/v2/wheel_mesh_cyan__215_35r20_10j.glb"
+dest_files=["res://.godot/imported/wheel_mesh_cyan__215_35r20_10j.glb-2e23eb5a6841b5a0b59fdae0140b22d9.scn"]
 
 [params]
 

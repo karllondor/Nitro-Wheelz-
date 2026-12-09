@@ -185,51 +185,26 @@ FITMENTS = {
 # ------------------------------------------------------------------ designs
 DESIGNS = {
     "wheel_tri03_crimson": {
-        "name": "TRI-03 CRIMSON", "face": "tri", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
+        "name": "NW-BLADE", "face": "tri", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
         "lip": "painted", "slot": 0, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "185_35r18_9j"],
+        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "185_35r18_9j", "195_45r16_9j", "215_35r20_10j"],
         "keys": {"face": "crimson", "shade": "crimson_shade", "lip": "crimson", "dish": "crimson",
                  "nut": "nut_black", "cap": "crimson", "cap_ring": "polished"},
         "note": "KITSUNE deep-dish red three-spoke: exact 120-degree repetition, broad crowned spokes with "
                 "rounded edges, painted deep lip, 4x100 hub."},
     "wheel_mesh_cyan": {
-        "name": "MESH CYAN", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
+        "name": "NW-WEAVE", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
         "lip": "step_polished", "slot": 1, "bake_fit": "235_45r16_8_5j",
-        "fitments": ["235_45r16_8_5j", "265_40r17_9_5j", "185_55r16_9_5j", "215_45r17_11j"],
+        "fitments": ["235_45r16_8_5j", "265_40r17_9_5j", "185_55r16_9_5j", "215_45r17_11j", "185_35r18_9j", "195_45r16_9j", "215_35r20_10j"],
         "keys": {"face": "cyan", "shade": "cyan_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_black", "cap": "cap_black", "cap_ring": "polished"},
         "note": "KAIJU vivid turquoise cross-laced mesh: open lattice geometry (24 + 24 crossing bars on "
                 "log spirals), exact 15-degree repetition, polished deep step lip, 4x100 hub (A86 family "
                 "bolt pattern)."},
-    "wheel_mesh_silver": {
-        "name": "MESH SILVER", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
-        "lip": "step_polished", "slot": 4, "bake_fit": "235_45r16_8_5j",
-        "fitments": ["195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
-        "keys": {"face": "silver", "shade": "silver_shade", "lip": "polished", "dish": "machined",
-                 "nut": "nut_chrome", "cap": "silver", "cap_ring": "polished"},
-        "note": "The KAIJU cross-laced mesh in silver with the polished step lip: the stretched-tyre wheel of the "
-                "E30 (16 in) and the Lada (18 in), replacing their two flat legacy wheels."},
-    "wheel_tri03_gunmetal": {
-        "name": "TRI-03 GUNMETAL", "face": "tri", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
-        "lip": "painted", "slot": 5, "bake_fit": "225_45r16_8j",
-        "fitments": ["195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
-        "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "gunmetal", "dish": "gunmetal",
-                 "nut": "nut_chrome", "cap": "gunmetal", "cap_ring": "polished"},
-        "note": "The KITSUNE three-spoke in gloss gunmetal with a painted deep lip: the stretched-tyre wheel that "
-                "replaces the legacy NW DEEP DISH on the E30, the Lada and the RYU-32."},
-    "wheel_five05_silver": {
-        "name": "FIVE-05 SILVER", "face": "five", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1,
-        "lip": "step_polished", "slot": 2, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "215_35r20_10j"],
-        "keys": {"face": "silver", "shade": "silver_shade", "lip": "polished", "dish": "machined",
-                 "nut": "nut_chrome", "cap": "silver", "cap_ring": "polished"},
-        "note": "Five-spoke from the new high-poly reference: measured flat face and deep dish, 72-degree "
-                "repetition, five lugs on the spoke centre lines as measured (5x114.3; the source bolt "
-                "circle scales to ~131 mm at 16 in, see the measurement report)."},
     "wheel_five05_black": {
-        "name": "FIVE-05 BLACK", "face": "five", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1,
+        "name": "NW-STAR", "face": "five", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1,
         "lip": "step_polished", "slot": 3, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j"],
+        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "215_35r20_10j"],
         "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_black", "cap": "gunmetal", "cap_ring": "polished"},
         "note": "FIVE-05 in gloss gunmetal black with a polished lip."},

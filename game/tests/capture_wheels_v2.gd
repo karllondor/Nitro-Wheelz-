@@ -11,10 +11,10 @@ extends SceneTree
 ##  * lod_<lod>.png: the same wheel drawn at each LOD from the same camera (race
 ##    car mode) and lod_switch.txt with the LOD visible at 10 / 25 / 45 / 80 m.
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
-const DESIGNS: Array[String] = ["wheel_tri03_crimson", "wheel_mesh_cyan", "wheel_five05_silver", "wheel_five05_black"]
+const DESIGNS: Array[String] = ["wheel_tri03_crimson", "wheel_mesh_cyan", "wheel_five05_black"]
 ## Rotation period of each face (TRI: spokes 120 deg, its 4 lugs repeat every 90 deg; MESH: lattice
 ## 15 deg and lugs 90 deg; FIVE: spokes and lugs 72 deg): the spokes of the last frame match the first.
-const PERIOD := {"wheel_tri03_crimson": 120.0, "wheel_mesh_cyan": 90.0, "wheel_five05_silver": 72.0, "wheel_five05_black": 72.0}
+const PERIOD := {"wheel_tri03_crimson": 120.0, "wheel_mesh_cyan": 90.0, "wheel_five05_black": 72.0}
 
 var out_dir := "user://wheels_v2/"
 var cam: Camera3D

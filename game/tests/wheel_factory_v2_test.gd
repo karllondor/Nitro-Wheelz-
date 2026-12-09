@@ -30,7 +30,7 @@ func _run() -> void:
         printerr("FAIL: " + err)
         quit(1)
         return
-    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 54 design x fitment GLBs (12 designs, 5 legacy ids as aliases) with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
+    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 49 design x fitment GLBs (9 designs, 8 legacy ids as aliases) with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
     print("NOT RUN: frame time on a real Android phone; owner visual acceptance")
     for _f in range(3):
         await process_frame
@@ -77,8 +77,8 @@ func _checks() -> String:
             if not e.is_empty():
                 return e
             glbs += 1
-    if glbs != 54:
-        return "expected 54 GLBs, found %d" % glbs
+    if glbs != 49:
+        return "expected 49 GLBs, found %d" % glbs
     return await _on_car()
 
 func _glb(id: String, key: String, fit: Dictionary) -> String:

@@ -98,7 +98,7 @@ kitsune = {
                   "paints": [{"name": "PANDA WHITE", "hex": "#ECECE8", "finish": "solid"}, {"name": "RACING RED", "hex": "#C8141E", "finish": "solid"},
                              {"name": "NITRO PINK", "hex": "#FF2A8E", "finish": "pearl"}, {"name": "SKY BLUE", "hex": "#2F7FD0", "finish": "metallic"},
                              {"name": "GUNMETAL", "hex": "#3A3D44", "finish": "metallic"}, {"name": "MIDNIGHT", "hex": "#17181C", "finish": "metallic"}],
-                  "wheels": ["wheel_tri03_crimson", "wheel_five05_black", "wheel_five05_silver", "wheel_mesh_cyan"]},
+                  "wheels": ["wheel_tri03_crimson", "wheel_five05_black", "wheel_mesh_cyan"]},
 }
 kaiju = {
     "id": "a86_kaiju", "name": "KAIJU", "src": "kaiju_source.glb", "sha": "00a9de8ff4aad41aa78d8f1edd18c26da5320d10b147c20c36ada9ef285b46a4",
@@ -137,7 +137,7 @@ kaiju = {
                   "paints": [{"name": "KAIJU GREY", "hex": "#8E9396", "finish": "solid"}, {"name": "SIGNAL YELLOW", "hex": "#F2C200", "finish": "solid"},
                              {"name": "ACID GREEN", "hex": "#6CCB1F", "finish": "pearl"}, {"name": "DEEP BLUE", "hex": "#1C2E78", "finish": "metallic"},
                              {"name": "ALPINE WHITE", "hex": "#F0F0EA", "finish": "solid"}, {"name": "GUNMETAL", "hex": "#3A3D44", "finish": "metallic"}],
-                  "wheels": ["wheel_mesh_cyan", "wheel_five05_black", "wheel_five05_silver", "wheel_tri03_crimson"]},
+                  "wheels": ["wheel_mesh_cyan", "wheel_five05_black", "wheel_tri03_crimson"]},
 }
 for cfg in (kitsune, kaiju):
     p = build(cfg)

@@ -34,7 +34,7 @@ V2 = os.path.join(wf.REPO, "game", "assets", "cars", "wheels", "v2")
 OUT = os.path.join(wf.REPO, "docs", "car_factory", "wheel_factory_v2", "renders")
 TEX = {k: os.path.join(V2, "nw_wheel_%s.png" % k) for k in ("albedo", "orm", "normal")}
 DESIGNS = [("wheel_tri03_crimson", "225_45r16_8j"), ("wheel_mesh_cyan", "235_45r16_8_5j"),
-           ("wheel_five05_silver", "225_45r16_8j"), ("wheel_five05_black", "225_45r16_8j"),
+           ("wheel_five05_black", "225_45r16_8j"),
            ("wheel_six06_bronze", "195_45r16_9j"), ("wheel_seven07_white", "215_45r17_11j"),
            ("wheel_turbine05_black", "185_55r16_9_5j"), ("wheel_dish06_blackgold", "195_45r16_9j"),
            ("wheel_mesh18_violet", "185_35r18_9j"), ("wheel_mesh12_gold", "195_45r16_9j")]

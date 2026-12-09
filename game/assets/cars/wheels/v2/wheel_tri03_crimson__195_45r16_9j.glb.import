@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://uiyq1iy6yc6o"
-path="res://.godot/imported/wheel_five05_silver__225_45r16_8j.glb-2f24cd20f6d82573eb06eed9ab2771db.scn"
+uid="uid://do0aspxla4g3"
+path="res://.godot/imported/wheel_tri03_crimson__195_45r16_9j.glb-68c8062dcf7594b229fd4cda9f55a0e9.scn"
 
 [deps]
 
-source_file="res://assets/cars/wheels/v2/wheel_five05_silver__225_45r16_8j.glb"
-dest_files=["res://.godot/imported/wheel_five05_silver__225_45r16_8j.glb-2f24cd20f6d82573eb06eed9ab2771db.scn"]
+source_file="res://assets/cars/wheels/v2/wheel_tri03_crimson__195_45r16_9j.glb"
+dest_files=["res://.godot/imported/wheel_tri03_crimson__195_45r16_9j.glb-68c8062dcf7594b229fd4cda9f55a0e9.scn"]
 
 [params]
 
@@ -24,7 +24,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=false
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2

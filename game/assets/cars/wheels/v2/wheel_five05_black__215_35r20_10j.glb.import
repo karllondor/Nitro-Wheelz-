@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://y5ulpop6nn3d"
-path="res://.godot/imported/wheel_five05_silver__245_40r16_9j.glb-2fe58e02a8eb691059dc9b8d5ba5ef21.scn"
+uid="uid://4ae2u1ec6wlv"
+path="res://.godot/imported/wheel_five05_black__215_35r20_10j.glb-60f2d5aa7586f7c3e6dabf7689a2900c.scn"
 
 [deps]
 
-source_file="res://assets/cars/wheels/v2/wheel_five05_silver__245_40r16_9j.glb"
-dest_files=["res://.godot/imported/wheel_five05_silver__245_40r16_9j.glb-2fe58e02a8eb691059dc9b8d5ba5ef21.scn"]
+source_file="res://assets/cars/wheels/v2/wheel_five05_black__215_35r20_10j.glb"
+dest_files=["res://.godot/imported/wheel_five05_black__215_35r20_10j.glb-60f2d5aa7586f7c3e6dabf7689a2900c.scn"]
 
 [params]
 
@@ -24,7 +24,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=false
+meshes/generate_lods=true
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2

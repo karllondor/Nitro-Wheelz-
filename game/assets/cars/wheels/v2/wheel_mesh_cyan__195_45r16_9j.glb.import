@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ca5d15x1j6y7a"
-path="res://.godot/imported/wheel_tri03_gunmetal__195_45r16_9j.glb-aa95d89f857be3a317712e9726ca5a6e.scn"
+uid="uid://sdlp87yf5aos"
+path="res://.godot/imported/wheel_mesh_cyan__195_45r16_9j.glb-a25a385a0e23865192d7223ba3f833d8.scn"
 
 [deps]
 
-source_file="res://assets/cars/wheels/v2/wheel_tri03_gunmetal__195_45r16_9j.glb"
-dest_files=["res://.godot/imported/wheel_tri03_gunmetal__195_45r16_9j.glb-aa95d89f857be3a317712e9726ca5a6e.scn"]
+source_file="res://assets/cars/wheels/v2/wheel_mesh_cyan__195_45r16_9j.glb"
+dest_files=["res://.godot/imported/wheel_mesh_cyan__195_45r16_9j.glb-a25a385a0e23865192d7223ba3f833d8.scn"]
 
 [params]
 

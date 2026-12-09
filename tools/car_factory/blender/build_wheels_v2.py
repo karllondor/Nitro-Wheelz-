@@ -78,8 +78,9 @@ def build(out_dir, only=None):
 # Legacy (v1, flat atlas) wheel ids that now resolve to a v2 design. The ids stay so saved garages, multiplayer
 # looks and the signature presets keep working; the old GLBs stay on disk, untouched (owner brief 2026-12-09:
 # the old wheels must look like the new ones). Remove an entry here to bring the legacy wheel back.
-ALIASES = {"wheel_signature_e30": "wheel_mesh_silver", "wheel_lada_mesh": "wheel_mesh18_violet",
-           "wheel_lada_5spoke": "wheel_seven07_white", "wheel_ryu_5spoke": "wheel_five05_silver",
+ALIASES = {"wheel_signature_e30": "wheel_mesh_cyan", "wheel_mesh_silver": "wheel_mesh_cyan",
+           "wheel_tri03_gunmetal": "wheel_tri03_crimson", "wheel_five05_silver": "wheel_five05_black", "wheel_lada_mesh": "wheel_mesh18_violet",
+           "wheel_lada_5spoke": "wheel_seven07_white", "wheel_ryu_5spoke": "wheel_five05_black",
            "wheel_nw_deep_dish": "wheel_dish06_blackgold"}
 
 
