@@ -1,3 +1,14 @@
+## Unreleased · Winter 3.0 final polish
+
+- Use the approved A120, with A95 after the existing AUTO graphics governor reaches LOW. Smooth fresh snow and wheel banks, add top cover to kerbs and concrete walls, and increase flake opacity in the existing draw.
+- Prepare snow atlas and contact materials before driving. Retain prior renderer experiments in their LAB history. [Scope and evidence](docs/dev/handoffs/issue-134-final-polish.md)
+
+## Unreleased · Winter 3.0 independent LAB (#134, draft #150)
+
+- Compare shaded, local-geometry and adaptive tyre tracks on the existing Drift Park. Select 55, 80, 95 or 120 mm of visual snow in the separate LAB package.
+- Preserve the existing winter grip and replay event layout. Rejoining drivers receive shared gameplay state before large optical pages, within the original LAN transfer budget.
+- [Technical report and measurements](WINTER_3_0_TECHNICAL_REPORT.md) · [Private Dev Log evidence](https://drive.google.com/drive/folders/19HWSaZkTS31cOBQjMgOIcq_98pJuxBMt)
+
 ## Unreleased · Winter LAB 2.0 · dynamic snow deformation (#134)
 
 - Start an exposed winter course with 55 mm of matte powder. Each wheel cuts a continuous path, packs the snow and pushes a ridge toward the side of the drift. Covered tunnels stay clear, and crossing roads keep their separate tracks.

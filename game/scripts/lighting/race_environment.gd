@@ -154,6 +154,7 @@ func bind(track: Node3D) -> void:
             _legacy_cloud_shadows.append(plane)
             plane.hide()
     if winter != null:
+        _apply_snow_depth()
         winter.bind(track,_surface_states)
     _atmosphere = ATMOSPHERE.new()
     _atmosphere.setup(track, animated_clouds_enabled())
@@ -196,6 +197,12 @@ static func _settings_for_option(option: int, viewport: Viewport) -> Dictionary:
     return {} if option < PROFILE_BASE else RQ.settings(option - PROFILE_BASE, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
+func _apply_snow_depth() -> void:
+    # Use the existing timing-based AUTO classification. Fixed profiles
+    # always get the approved A120, irrespective of device memory.
+    if not winter.legacy_snow:
+        winter.atlas.apply_quality(_gov.auto and snow_quality() <= RQ.Profile.LOW)
+
 func snow_quality() -> int:
     return int(_cfg.get("resolved_id",RQ.Profile.LOW))
 
@@ -251,6 +258,8 @@ func _govern() -> void:
         _gov.done = true
         return
     _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step, _viewport)
+    if winter != null:
+        _apply_snow_depth()
     for light in [_preset_sun, _day_light]:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)

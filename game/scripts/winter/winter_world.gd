@@ -57,14 +57,16 @@ func _material(node: Node, original: Material) -> Material:
     if original == null or node.has_meta("fixed_paint_palette") or node.has_meta("winter_keep_paint"):
         return original
     var label := str(node.name).to_lower()
-    for word in PROTECTED:
-        if label.contains(word):
-            return original
+    var trim := not legacy_snow and label in ["blue white kerbs", "walls from track dna edges"]
+    if not trim:
+        for word in PROTECTED:
+            if label.contains(word):
+                return original
     var road := str(node.name) in ROAD_NAMES or node.has_meta("snow_pavement")
     var verge := str(node.name) in ["Ground outside track", "Compacted shoulder"]
     var deck := str(node.name) == "Modular ramp decks"
     var receiver := road or (not legacy_snow and (verge or deck))
-    var key := "%s/%s/%s" % [original.get_instance_id(), receiver, verge]
+    var key := "%s/%s/%s/%s/%s" % [original.get_instance_id(), receiver, verge, trim, node.name == "Ground outside track"]
     if _cache.has(key):
         return _cache[key]
     var coat := ShaderMaterial.new()
@@ -105,20 +107,24 @@ func _material(node: Node, original: Material) -> Material:
         if original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or original.emission_enabled:
             return original
         coat.shader = OBJECT
+        if trim:
+            coat.set_shader_parameter("winter_trim",0.58 if label == "blue white kerbs" else 0.96)
+            set_roofs(coat)
         coat.set_shader_parameter("base",original.albedo_color)
         coat.set_shader_parameter("use_color",original.vertex_color_use_as_albedo)
         coat.set_shader_parameter("detail",original.albedo_texture)
         coat.set_shader_parameter("uv_scale",Vector2(original.uv1_scale.x,original.uv1_scale.y))
     else:
         return original
-    coat.set_shader_parameter("snow_detail",DETAIL)
+    if legacy_snow or not receiver:
+        coat.set_shader_parameter("snow_detail",DETAIL)
     _cache[key] = coat
     return coat
 
-func update_snow_view(world_pos: Vector3, quality: int) -> void:
+func update_snow_view(world_pos: Vector3, quality: int, prepare := false) -> void:
     if not legacy_snow:
         snow_map.focus(world_pos)
-        atlas.update(snow_map, world_pos, quality)
+        atlas.update(snow_map, world_pos, quality, prepare)
 
 func set_roofs(mat: ShaderMaterial) -> void:
     mat.set_shader_parameter("roof_count",mini(bounds.size(),8))

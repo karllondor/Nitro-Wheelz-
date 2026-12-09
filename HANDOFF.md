@@ -1,3 +1,7 @@
+## Winter 3.0 · final A120/A95 for Integration RC
+
+The owner selected OpenGL Compatibility and method A after testing both POCO handsets. Final A120 is standard, with A95 on the existing AUTO LOW fallback. Shared-load coordination, BEFORE/AFTER originals and targeted test evidence are in the [final handoff](docs/dev/handoffs/issue-134-final-polish.md). The combined RC still needs the #140 replay join and a physical retest.
+
 ## Winter LAB 2.0 · dynamic snow deformation · draft PR #136
 
 The owner accepted the 1.0 handling foundation for further development. In 2.0, start in WINTER in Drift Park or on Touge, drift a line through fresh powder, then return over the same line. The four tyre contacts compact or displace the local snow. Subsequent passes reveal a harder surface and throw less powder. The shared race and the bridge/tunnel Crossover Pass use the same session state.

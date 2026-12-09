@@ -1,0 +1,214 @@
+{
+  "conditions": {
+    "baseline": "3d401fe29074c01e95214d77c608190b68fe19bd",
+    "candidate_runtime": "f9fa4b6117ad534619da104abcaf011fc23c52ae",
+    "render": "Godot 4.7.2 GL Compatibility, Mesa 25.0.7 llvmpipe LLVM 19.1.7 Linux x86_64",
+    "size_px": [
+      360,
+      640
+    ],
+    "quality": "LOW",
+    "initial_visual_depth_mm": 55,
+    "warmup_per_trial": 16,
+    "samples_per_trial": 56,
+    "order": [
+      "Winter2/A/B/C",
+      "C/B/A/Winter2"
+    ],
+    "affinity": "CPU 0,1; other native captures paused; some headless suite processes remained active"
+  },
+  "modes": [
+    {
+      "mode": "Winter2",
+      "fps": 11.12223997146351,
+      "median_ms": 83.1995,
+      "p95_ms": 119.312,
+      "p99_ms": 170.547,
+      "p95_runs_ms": [
+        93.227,
+        140.916
+      ],
+      "cpu_process_pct": [
+        129.25082085358545,
+        64.40064535555871
+      ],
+      "rss_mib": 557.39453125,
+      "draw_calls": [
+        28.0,
+        28.0
+      ],
+      "physics_ms": 2.963,
+      "presentation_ms": 0.2165,
+      "map": {
+        "active_chunks": 6,
+        "applied_stamps": 240,
+        "cell_mm": 125.0,
+        "chunks": 6,
+        "compressed_bytes": 0,
+        "compressed_chunks": 0,
+        "initial_depth_mm": 55.0,
+        "resident_bytes": 393216
+      },
+      "atlas": {
+        "allocated_pages": 24,
+        "resident_pages": 6,
+        "texture_bytes": 1574020,
+        "upload_bytes": 6291456,
+        "uploads": 96
+      },
+      "mesh_build_us": [
+        0,
+        0
+      ],
+      "cache_misses": 0,
+      "digest": "918460951074b9e44b4fe78d9f2d5a8f765210257c0c61cfcda98ba78975e0a5"
+    },
+    {
+      "mode": "A",
+      "fps": 10.793207256465974,
+      "median_ms": 83.862,
+      "p95_ms": 124.751,
+      "p99_ms": 373.408,
+      "p95_runs_ms": [
+        104.201,
+        126.778
+      ],
+      "cpu_process_pct": [
+        63.01964635726754,
+        63.18463781656182
+      ],
+      "rss_mib": 568.21484375,
+      "draw_calls": [
+        28.0,
+        28.0
+      ],
+      "physics_ms": 4.948,
+      "presentation_ms": 0.28200000000000003,
+      "map": {
+        "active_chunks": 6,
+        "applied_stamps": 240,
+        "cell_mm": 125.0,
+        "chunks": 6,
+        "compressed_bytes": 0,
+        "compressed_chunks": 0,
+        "initial_depth_mm": 55.0,
+        "profile_bytes": 1939248,
+        "resident_bytes": 393216
+      },
+      "atlas": {
+        "allocated_pages": 24,
+        "detail_side": 402,
+        "detail_uploads": 98,
+        "resident_pages": 6,
+        "texture_bytes": 9331012,
+        "update_us": 38467,
+        "upload_bytes": 38096912,
+        "uploads": 98
+      },
+      "mesh_build_us": [
+        0,
+        0
+      ],
+      "cache_misses": 0,
+      "digest": "918460951074b9e44b4fe78d9f2d5a8f765210257c0c61cfcda98ba78975e0a5"
+    },
+    {
+      "mode": "B",
+      "fps": 3.3928751620968827,
+      "median_ms": 276.4645,
+      "p95_ms": 436.478,
+      "p99_ms": 595.514,
+      "p95_runs_ms": [
+        466.659,
+        417.637
+      ],
+      "cpu_process_pct": [
+        98.89522285895843,
+        107.27149128600307
+      ],
+      "rss_mib": 804.140625,
+      "draw_calls": [
+        46.0,
+        46.0
+      ],
+      "physics_ms": 4.836,
+      "presentation_ms": 0.416,
+      "map": {
+        "active_chunks": 6,
+        "applied_stamps": 240,
+        "cell_mm": 125.0,
+        "chunks": 6,
+        "compressed_bytes": 0,
+        "compressed_chunks": 0,
+        "initial_depth_mm": 55.0,
+        "profile_bytes": 1939248,
+        "resident_bytes": 393216
+      },
+      "atlas": {
+        "allocated_pages": 24,
+        "detail_side": 402,
+        "detail_uploads": 98,
+        "resident_pages": 6,
+        "texture_bytes": 9331012,
+        "update_us": 40300,
+        "upload_bytes": 38096912,
+        "uploads": 98
+      },
+      "mesh_build_us": [
+        1858209,
+        1819361
+      ],
+      "cache_misses": 90,
+      "digest": "918460951074b9e44b4fe78d9f2d5a8f765210257c0c61cfcda98ba78975e0a5"
+    },
+    {
+      "mode": "C",
+      "fps": 11.168914676671887,
+      "median_ms": 87.491,
+      "p95_ms": 107.972,
+      "p99_ms": 140.077,
+      "p95_runs_ms": [
+        103.99,
+        131.804
+      ],
+      "cpu_process_pct": [
+        62.745099892852444,
+        61.62603902813277
+      ],
+      "rss_mib": 556.421875,
+      "draw_calls": [
+        28.0,
+        28.0
+      ],
+      "physics_ms": 5.029,
+      "presentation_ms": 0.6385000000000001,
+      "map": {
+        "active_chunks": 6,
+        "applied_stamps": 240,
+        "cell_mm": 125.0,
+        "chunks": 6,
+        "compressed_bytes": 0,
+        "compressed_chunks": 0,
+        "initial_depth_mm": 55.0,
+        "profile_bytes": 1939248,
+        "resident_bytes": 393216
+      },
+      "atlas": {
+        "allocated_pages": 24,
+        "detail_side": 130,
+        "detail_uploads": 98,
+        "resident_pages": 6,
+        "texture_bytes": 2385220,
+        "update_us": 41127,
+        "upload_bytes": 9734928,
+        "uploads": 98
+      },
+      "mesh_build_us": [
+        0,
+        0
+      ],
+      "cache_misses": 0,
+      "digest": "918460951074b9e44b4fe78d9f2d5a8f765210257c0c61cfcda98ba78975e0a5"
+    }
+  ]
+}

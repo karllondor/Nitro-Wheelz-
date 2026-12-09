@@ -26,6 +26,8 @@ func _check(test: bool, label: String) -> bool:
         if is_instance_valid(race) and is_instance_valid(race.net):
             printerr("Park peer state: state=",room.state," reason=",room.last_error," local=",race.model.position," remote=",race.net.remote_car.position,
                 " accepted=",room.accepted_snapshots," dropped jumps=",race.net.dropped_jumps," ",race.net.remote_view.stats_line())
+        if is_instance_valid(race) and race.net != null and race.net.snow_link != null:
+            print("SNOW_REJOIN_DIAGNOSTIC ",race.net.snow_link.last_checkpoint_bytes," B, sent offset ",race.net.snow_link._join_offset)
         quit(1)
     return test
 
@@ -254,6 +256,8 @@ func _run() -> void:
         _mark("host-open")
         if not await _until(func(): return _marked("guest-back") and room.park_peer_loaded() and race.net.remote_car.visible,"host saw reconnect"):
             return
+        if winter_expected:
+            print("SNOW_REJOIN_BYTES ",race.net.snow_link.last_checkpoint_bytes)
         var reserved := [P.ParkEvent.OBJECT_IMPULSE,P.ParkEvent.PLAYER_CONTACT,P.ParkEvent.BUMPER_DAMAGE,
             P.ParkEvent.DETACH_COMPONENT,P.ParkEvent.SERVICE_REPAIR]
         for kind in reserved:

@@ -1,4 +1,7 @@
 // Raw linear data; the CPU atlas supplies only the visible 16 m pages.
+uniform highp sampler2DArray snow_profiles : filter_linear, repeat_disable;
+uniform float snow_has_profile[64];
+uniform float snow_visual_depth = 0.120;
 uniform bool snow_has_tracks = false;
 uniform highp sampler2DArray snow_tiles : filter_linear, repeat_disable;
 uniform highp sampler2D snow_page_index : filter_nearest, repeat_disable;
@@ -6,7 +9,7 @@ uniform ivec2 snow_page_origin;
 uniform float snow_page_heights[64];
 const float SNOW_LAYER_HEIGHT = 2.0;
 
-vec3 snow_deformation(vec3 p) {
+vec3 snow_field(vec3 p) {
     if (!snow_has_tracks) { return vec3(0.0); }
     vec2 tile_pos = p.xz * (1.0 / 16.0);
     ivec2 column = ivec2(floor(tile_pos)) - snow_page_origin;
@@ -16,6 +19,7 @@ vec3 snow_deformation(vec3 p) {
     ivec4 ids = ivec4(texelFetch(snow_page_index, column, 0) * 255.0 + 0.5);
     vec2 local = fract(tile_pos);
     vec3 best = vec3(0.0);
+    int best_page = -1;
     float best_distance = 0.65;
     for (int i = 0; i < 4; i++) {
         int page = ids[i] - 1;
@@ -31,23 +35,41 @@ vec3 snow_deformation(vec3 p) {
         float distance_y = a > 0.0 ? abs(y - p.y) : 0.649;
         if (distance_y < best_distance && (a > 0.0 || (p.y >= base && p.y < base + SNOW_LAYER_HEIGHT))) {
             best_distance = distance_y;
+            best_page = page;
             best = stamp.rgb;
         }
+    }
+    if (best_page >= 0 && snow_has_profile[best_page] > 0.5) {
+        vec2 shape = textureLod(snow_profiles,vec3((local*400.0+1.0)/402.0,float(best_page)),0.0).rg;
+        float tread = smoothstep(0.0, 1.0, shape.r);
+        float bank = smoothstep(0.0, 0.93, shape.g);
+        vec3 refined = vec3(min(1.0,1.43*best.r)*tread,
+            min(1.0,1.36*best.g)*tread,min(1.0,1.52*best.b)*bank);
+        // Fully cleared substrate requires an actual deep deficit in the CPU field.
+        refined.r = min(refined.r, mix(0.79,1.0,smoothstep(0.69,0.96,best.r)));
+        best = refined;
     }
     return best;
 }
 
+vec3 snow_deformation(vec3 p) { return snow_field(p); }
+
 float snow_relief(vec3 state) {
-    return -0.055 * state.r + 0.064 * state.b;
+    return -snow_visual_depth * state.r + min(snow_visual_depth*0.47,0.052) * state.b;
 }
 
 vec3 snow_tint(vec3 fresh, vec3 ground, vec3 state) {
     float density = smoothstep(0.015, 0.8, state.g);
-    float cleared = smoothstep(0.55, 0.99, state.r);
-    vec3 pressed = fresh * vec3(0.64, 0.69, 0.74);
+    float cleared = smoothstep(0.81, 0.98, state.r);
+    vec3 pressed = fresh * vec3(0.74, 0.80, 0.86);
     vec3 snow = mix(fresh, pressed, density);
+    // A tyre channel receives less sky fill at its floor. Scale by actual
+    // depression in metres so a 55 mm layer stays lighter than a 120 mm one.
+    float hollow = max(0.0, -snow_relief(state));
+    float occlusion = smoothstep(0.004, 0.085, hollow);
+    snow *= mix(vec3(1.0), vec3(0.58,0.68,0.79), occlusion);
     snow = mix(snow, ground, cleared);
-    return mix(snow, fresh * 1.055, smoothstep(0.015, 0.65, state.b));
+    return mix(snow, fresh * 1.085, smoothstep(0.015, 0.60, state.b));
 }
 
 vec3 snow_normal(vec3 position, vec3 normal, mat3 view_basis, float height_m) {

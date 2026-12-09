@@ -145,9 +145,11 @@ func _checkpoint(snow_map) -> void:
     for entry in snow_checkpoints:
         if entry.index == snow_cursor:
             return
-    var snapshot: Dictionary = snow_map.snapshot()
+    var snapshot: Dictionary = snow_map.snapshot(true)
     var size := 0
     for encoded in snapshot.chunks.values():
+        size += encoded.size()+32
+    for encoded in snapshot.profiles.values():
         size += encoded.size()+32
     if size > CACHE_BYTES:
         return

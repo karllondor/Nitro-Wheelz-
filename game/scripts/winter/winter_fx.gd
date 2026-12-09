@@ -32,6 +32,7 @@ var _light_preset := 1
 var _tier := 1
 var _contact_visible := true
 var _contact_time := 0.0
+var _contact_depth := 0.120
 var _cutout_mesh: ArrayMesh
 var flakes: MultiMeshInstance3D
 var spray: MultiMeshInstance3D
@@ -61,10 +62,20 @@ func setup(world, tier: int) -> void:
     for i in flakes.multimesh.instance_count:
         flakes.multimesh.set_instance_transform(i,Transform3D.IDENTITY)
         flakes.multimesh.set_instance_custom_data(i,Color(random.randf(),random.randf(),random.randf(),random.randf()))
+    if "legacy_snow" in world and not world.legacy_snow:
+        flakes.material_override.set_shader_parameter("snow_intensity",1.16)
+    if "atlas" in world:
+        _contact_depth = world.atlas.visual_depth
     world.set_roofs(flakes.material_override)
     spray = _batch(preload("res://assets/shaders/winter/powder.gdshader"),HISTORY*4)
     flakes.multimesh.visible_instance_count = FLAKES[clampi(tier,1,4)]
     clear_spray()
+
+func prime_contacts(point: Vector3, source_count: int) -> void:
+    # Use the normal material and instance pipeline during the covered draw.
+    # The batch is cleared before user input and never touches the snow map.
+    for source in source_count:
+        stamp_contact(0,1,point,Vector2(0.0,1.0),0.6,0.35,13.0,source)
 
 func clear_spray() -> void:
     previous_slot = -1
@@ -77,6 +88,11 @@ func clear_spray() -> void:
 
 func weather(car: Vector3, seconds: float, tier: int) -> void:
     _update_volume_light()
+    var depth: float = _world.atlas.visual_depth if "atlas" in _world else _contact_depth
+    if not is_equal_approx(depth, _contact_depth):
+        _contact_depth = depth
+        for batch: ContactBatch in contact_batches.values():
+            batch.node.material_override.set_shader_parameter("snow_clump_scale",sqrt(_contact_depth/0.095))
     var resolved := clampi(tier,1,4)
     if _tier != resolved:
         _tier = resolved
@@ -178,6 +194,7 @@ func _contact_batch(source: int) -> ContactBatch:
     _set_fill(batch.node.material_override)
     batch.node.material_override.set_shader_parameter("powder_masks",MASK)
     batch.node.material_override.set_shader_parameter("source_seed",source)
+    batch.node.material_override.set_shader_parameter("snow_clump_scale",sqrt(_contact_depth/0.095))
     batch.node.material_override.set_shader_parameter("seconds",_contact_time)
     _clear_batch(batch)
     contact_batches[source] = batch
