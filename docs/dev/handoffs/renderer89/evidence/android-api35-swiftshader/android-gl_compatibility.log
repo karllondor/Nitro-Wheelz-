@@ -1,0 +1,995 @@
+--------- beginning of main
+12-08 14:56:50.335  2537  2537 I enderer89.probe: Late-enabling -Xcheck:jni
+12-08 14:56:50.371  2537  2537 I enderer89.probe: Using CollectorTypeCMC GC.
+12-08 14:56:50.371  2537  2537 W enderer89.probe: Unexpected CPU variant for x86: x86_64.
+12-08 14:56:50.371  2537  2537 W enderer89.probe: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-08 14:56:50.399  2537  2537 D nativeloader: Load libframework-connectivity-tiramisu-jni.so using APEX ns com_android_tethering for caller /apex/com.android.tethering/javalib/framework-connectivity-t.jar: ok
+12-08 14:56:50.427  2537  2537 W ziparchive: Unable to open '/data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/base.dm': No such file or directory
+12-08 14:56:50.427  2537  2537 W ziparchive: Unable to open '/data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/base.dm': No such file or directory
+12-08 14:56:50.507  2537  2537 D nativeloader: Configuring clns-7 for other apk /data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/lib/x86_64:/data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.karllondor.nitrowheelz.lab.renderer89.probe
+12-08 14:56:50.526  2537  2537 V GraphicsEnvironment: Currently set values for:
+12-08 14:56:50.527  2537  2537 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-08 14:56:50.527  2537  2537 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-08 14:56:50.527  2537  2537 V GraphicsEnvironment: Global.Settings values are invalid: number of packages: 0, number of values: 0
+12-08 14:56:50.527  2537  2537 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-08 14:56:50.804  2537  2537 D GodotActivity: Project command line parameters: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-08 14:56:50.805  2537  2537 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10000000 pkg=com.karllondor.nitrowheelz.lab.renderer89.probe cmp=com.karllondor.nitrowheelz.lab.renderer89.probe/com.godot.game.GodotAppLauncher } with parameters []
+12-08 14:56:50.819  2537  2537 V GodotActivity: Creating new Godot fragment instance.
+12-08 14:56:50.900  2537  2537 V Godot   : Initializing Godot plugin registry
+12-08 14:56:50.916  2537  2537 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+12-08 14:56:50.925  2537  2537 V Godot   : InitEngine with params: [--xr_mode_regular, --xr-mode, off, --fullscreen, --background_color, #000000]
+12-08 14:56:50.952  2537  2537 D nativeloader: Load /data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/lib/x86_64/libgodot_android.so using ns clns-7 from class loader (caller=/data/app/~~loZZi-HCZhV2RrlkLlnr-w==/com.karllondor.nitrowheelz.lab.renderer89.probe-2aRsGpqZIfE9HM32kvv3Fw==/base.apk!classes7.dex): ok
+12-08 14:56:50.953  2537  2537 V Godot   : Godot native layer initialization completed: true
+12-08 14:56:50.955  2537  2537 V Godot   : Setting up native layer with params: [--xr-mode, off, --fullscreen]
+12-08 14:56:51.047  2537  2537 V Godot   : Godot native layer setup completed
+12-08 14:56:51.047  2537  2537 V Godot   : OnInitRenderView: GodotFragment{f1b264f} (bcc19b84-0570-46f6-b840-0d9aa4369602 id=0x7f07002c)
+12-08 14:56:51.071  2537  2537 D Godot   : Render view should be transparent: false
+12-08 14:56:51.073  2537  2537 D Godot   : renderingDevice: opengl3 (ProjectSettings)
+12-08 14:56:51.073  2537  2537 D Godot   : 			renderer: gl_compatibility (ProjectSettings)
+12-08 14:56:51.095  2537  2537 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-08 14:56:51.095  2537  2537 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-08 14:56:51.105  2537  2537 V Godot   : OnStart: GodotFragment{f1b264f} (bcc19b84-0570-46f6-b840-0d9aa4369602 id=0x7f07002c)
+12-08 14:56:51.121  2537  2537 V Godot   : OnResume: GodotFragment{f1b264f} (bcc19b84-0570-46f6-b840-0d9aa4369602 id=0x7f07002c)
+12-08 14:56:51.137  2537  2537 W HWUI    : Unknown dataspace 0
+12-08 14:56:51.218  2537  2575 I EGL_emulation: Opening libGLESv1_CM_emulation.so
+12-08 14:56:51.218  2537  2575 I EGL_emulation: Opening libGLESv2_emulation.so
+12-08 14:56:51.231  2537  2575 W HWUI    : Failed to initialize 101010-2 format, error = EGL_SUCCESS
+12-08 14:56:51.255  2537  2595 W RegularContextFactory: creating OpenGL ES 3.0 context :
+12-08 14:56:51.272  2537  2595 I Gralloc4: mapper 4.x is not supported
+12-08 14:56:51.389  2537  2595 I godot   : Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+12-08 14:56:51.419  2537  2537 W InteractionJankMonitor: Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.karllondor.nitrowheelz.lab.renderer89.probe
+12-08 14:56:51.854  2537  2595 I godot   : 1:
+12-08 14:56:51.855  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:51.855  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:51.855  2537  2595 E godot   :
+12-08 14:56:51.855  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:51.855  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:51.855  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:51.890  2537  2595 I godot   : 1:
+12-08 14:56:51.891  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:51.891  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:51.891  2537  2595 E godot   :
+12-08 14:56:51.891  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:51.891  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:51.891  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:51.902  2537  2595 I godot   : 1:
+12-08 14:56:51.904  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:51.904  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:51.904  2537  2595 E godot   :
+12-08 14:56:51.904  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:51.904  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:51.904  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:51.916  2537  2595 I godot   : 1:
+12-08 14:56:51.917  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:51.917  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:51.917  2537  2595 E godot   :
+12-08 14:56:51.917  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:51.917  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:51.917  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:51.917  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:51.917  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:51.917  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:51.917  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:51.917  2537  2595 E godot   : WARNING: shader failed to compile, unable to bind shader.
+12-08 14:56:51.917  2537  2595 E godot   :    at: _version_bind_shader (./drivers/gles3/shader_gles3.h:215)
+12-08 14:56:51.921  2537  2595 I godot   : OpenGL API OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1) - Compatibility - Using Device: Google (Google Inc.) - Android Emulator OpenGL ES Translator (Google SwiftShader)
+12-08 14:56:51.931  2537  2595 D enderer89.probe: PlayerBase::PlayerBase()
+12-08 14:56:51.931  2537  2595 D enderer89.probe: TrackPlayerBase::TrackPlayerBase()
+12-08 14:56:51.931  2537  2595 I libOpenSLES: Emulating old channel mask behavior (ignoring positional mask 0x3, using default mask 0x3 based on channel count of 2)
+12-08 14:56:52.051  2537  2595 I godot   :
+12-08 14:56:52.252  2537  2598 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(wmsSync-VRI[GodotAppLauncher]#1) as ready
+12-08 14:56:52.252  2537  2598 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(VRI[GodotAppLauncher]#2) as ready
+12-08 14:56:52.252  2537  2598 E SurfaceSyncGroup: Failed to receive transaction ready in 1000ms. Marking SurfaceSyncGroup(SurfaceView[com.karllondor.nitrowheelz.lab.renderer89.probe/com.godot.game.GodotAppLauncher]#0) as ready
+12-08 14:56:52.462  2537  2575 D EGL_emulation: app_time_stats: avg=360.23ms min=19.76ms max=801.79ms count=3
+12-08 14:56:53.877  2537  2546 I enderer89.probe: Compiler allocated 4219KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-08 14:56:56.542  2537  2546 I enderer89.probe: Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-08 14:56:56.975  2537  2595 V Godot   : OnGodotSetupCompleted
+12-08 14:56:57.022  2537  2595 I godot   : NITRO_BACK 2026-12-08 14:56:57 APP START v0.1.69
+12-08 14:56:57.022  2537  2595 V Godot   : OnGodotMainLoopStarted
+12-08 14:56:57.859  2537  2595 I godot   : NITRO_RENDER {"adapter":"Android Emulator OpenGL ES Translator (Google SwiftShader)","anisotropic_level":2,"api":"OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":8192,"atlas_live_viewport_max":[8192,8192],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":2048,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":2048,"atlas_storage_budget_bytes":8388608,"atlas_submitted_px":2048,"canvas_size":[1280.0,2275.0],"filter":2,"flat_casters_off":46,"gpu_kind":"software","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":[8192,8192],"viewport_x":null,"viewport_y":null},"image":{"adapter":"Android Emulator OpenGL ES Translator (Google SwiftShader)","api":"OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)","applied":true,"auto":false,"canvas_size":[1280.0,2275.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_comp
+12-08 14:56:57.998  2537  2595 I godot   : 1:
+12-08 14:56:57.998  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:57.998  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:57.998  2537  2595 E godot   :
+12-08 14:56:57.998  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:57.998  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:57.998  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.048  2537  2595 I godot   : 1:
+12-08 14:56:58.048  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.048  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.048  2537  2595 E godot   :
+12-08 14:56:58.048  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.048  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.048  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.066  2537  2595 I godot   : 1:
+12-08 14:56:58.066  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.066  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.066  2537  2595 E godot   :
+12-08 14:56:58.066  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.066  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.066  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.082  2537  2595 I godot   : 1:
+12-08 14:56:58.083  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.083  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.083  2537  2595 E godot   :
+12-08 14:56:58.083  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.083  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.083  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.084  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.084  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.084  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.084  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.099  2537  2595 I godot   : 1:
+12-08 14:56:58.099  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.099  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.099  2537  2595 E godot   :
+12-08 14:56:58.099  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.099  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.099  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.100  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.100  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.100  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.100  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.100  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.140  2537  2595 I godot   : 1:
+12-08 14:56:58.141  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.141  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.141  2537  2595 E godot   :
+12-08 14:56:58.141  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.141  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.141  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.174  2537  2595 I godot   : 1:
+12-08 14:56:58.175  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.175  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.175  2537  2595 E godot   :
+12-08 14:56:58.175  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.176  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.176  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.191  2537  2595 I godot   : 1:
+12-08 14:56:58.192  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.192  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.192  2537  2595 E godot   :
+12-08 14:56:58.192  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.192  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.192  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.204  2537  2595 I godot   : 1:
+12-08 14:56:58.204  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.204  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.204  2537  2595 E godot   :
+12-08 14:56:58.204  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.204  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.205  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.205  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.205  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.205  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.205  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.217  2537  2595 I godot   : 1:
+12-08 14:56:58.217  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.217  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.217  2537  2595 E godot   :
+12-08 14:56:58.217  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.218  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.218  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.218  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.218  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.218  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.218  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.218  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.257  2537  2595 I godot   : 1:
+12-08 14:56:58.257  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.257  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.257  2537  2595 E godot   :
+12-08 14:56:58.257  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.257  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.257  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.292  2537  2595 I godot   : 1:
+12-08 14:56:58.292  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.292  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.292  2537  2595 E godot   :
+12-08 14:56:58.292  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.292  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.292  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.308  2537  2595 I godot   : 1:
+12-08 14:56:58.308  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.308  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.308  2537  2595 E godot   :
+12-08 14:56:58.308  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.308  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.309  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.322  2537  2595 I godot   : 1:
+12-08 14:56:58.322  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.322  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.322  2537  2595 E godot   :
+12-08 14:56:58.322  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.323  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.323  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.323  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.323  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.323  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.323  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.343  2537  2595 I godot   : 1:
+12-08 14:56:58.343  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.343  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.343  2537  2595 E godot   :
+12-08 14:56:58.343  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.343  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.344  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.344  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.344  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.344  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.344  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.344  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.354  2537  2595 I godot   : 1:
+12-08 14:56:58.355  2537  2595 E godot   : ERROR: SkyShaderGLES3: Program linking failed:
+12-08 14:56:58.355  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.355  2537  2595 E godot   :
+12-08 14:56:58.355  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.355  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.355  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.363  2537  2595 I godot   : 1:
+12-08 14:56:58.363  2537  2595 E godot   : ERROR: SkyShaderGLES3: Program linking failed:
+12-08 14:56:58.363  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.363  2537  2595 E godot   :
+12-08 14:56:58.363  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.363  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.363  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.364  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.364  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.407  2537  2595 I godot   : 1:
+12-08 14:56:58.407  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.407  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.407  2537  2595 E godot   :
+12-08 14:56:58.407  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.407  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.407  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.451  2537  2595 I godot   : 1:
+12-08 14:56:58.451  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.451  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.451  2537  2595 E godot   :
+12-08 14:56:58.451  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.451  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.451  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.463  2537  2595 I godot   : 1:
+12-08 14:56:58.463  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.463  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.463  2537  2595 E godot   :
+12-08 14:56:58.463  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.463  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.463  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.476  2537  2595 I godot   : 1:
+12-08 14:56:58.476  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.476  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.476  2537  2595 E godot   :
+12-08 14:56:58.476  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.476  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.476  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.476  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.476  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.476  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.476  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.485  2537  2595 I godot   : 1:
+12-08 14:56:58.485  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.485  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.485  2537  2595 E godot   :
+12-08 14:56:58.485  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.485  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.485  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.486  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.486  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.486  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.486  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.486  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.524  2537  2595 I godot   : 1:
+12-08 14:56:58.524  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.524  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.524  2537  2595 E godot   :
+12-08 14:56:58.524  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.524  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.524  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.556  2537  2595 I godot   : 1:
+12-08 14:56:58.556  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.556  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.556  2537  2595 E godot   :
+12-08 14:56:58.556  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.556  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.556  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.564  2537  2595 I godot   : 1:
+12-08 14:56:58.564  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.564  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.564  2537  2595 E godot   :
+12-08 14:56:58.564  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.564  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.564  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.570  2537  2595 I godot   : 1:
+12-08 14:56:58.570  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.570  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.570  2537  2595 E godot   :
+12-08 14:56:58.570  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.570  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.570  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.570  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.570  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.570  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.570  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.578  2537  2595 I godot   : 1:
+12-08 14:56:58.578  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.578  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.578  2537  2595 E godot   :
+12-08 14:56:58.578  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.578  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.578  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.578  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.578  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.578  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.578  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.578  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 I godot   : 1:
+12-08 14:56:58.587  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.587  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.587  2537  2595 E godot   :
+12-08 14:56:58.587  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.587  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.587  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.587  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.615  2537  2595 I godot   : 1:
+12-08 14:56:58.615  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.615  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.615  2537  2595 E godot   :
+12-08 14:56:58.615  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.615  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.615  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.654  2537  2595 I godot   : 1:
+12-08 14:56:58.655  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.655  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.655  2537  2595 E godot   :
+12-08 14:56:58.655  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.655  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.655  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.668  2537  2595 I godot   : 1:
+12-08 14:56:58.668  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.668  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.668  2537  2595 E godot   :
+12-08 14:56:58.668  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.668  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.668  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.679  2537  2595 I godot   : 1:
+12-08 14:56:58.679  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.679  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.679  2537  2595 E godot   :
+12-08 14:56:58.679  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.679  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.679  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.680  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.680  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.680  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.681  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.695  2537  2595 I godot   : 1:
+12-08 14:56:58.696  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.696  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.696  2537  2595 E godot   :
+12-08 14:56:58.696  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.696  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.696  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.696  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.696  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.696  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.696  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.696  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.705  2537  2595 I godot   : 1:
+12-08 14:56:58.705  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.705  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.705  2537  2595 E godot   :
+12-08 14:56:58.706  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.706  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.706  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.706  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.706  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.706  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.707  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.707  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.707  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.739  2537  2595 I godot   : 1:
+12-08 14:56:58.739  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.739  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.739  2537  2595 E godot   :
+12-08 14:56:58.739  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.739  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.739  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.762  2537  2595 I godot   : 1:
+12-08 14:56:58.762  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.762  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.762  2537  2595 E godot   :
+12-08 14:56:58.762  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.762  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.762  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.775  2537  2595 I godot   : 1:
+12-08 14:56:58.775  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.775  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.775  2537  2595 E godot   :
+12-08 14:56:58.775  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.775  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.775  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.785  2537  2595 I godot   : 1:
+12-08 14:56:58.786  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.786  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.786  2537  2595 E godot   :
+12-08 14:56:58.786  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.786  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.786  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.786  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.786  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.786  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.787  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.797  2537  2595 I godot   : 1:
+12-08 14:56:58.797  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.797  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.797  2537  2595 E godot   :
+12-08 14:56:58.797  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.798  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.798  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.798  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.798  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.798  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.798  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.798  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.813  2537  2595 I godot   : 1:
+12-08 14:56:58.813  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.813  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.813  2537  2595 E godot   :
+12-08 14:56:58.813  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.813  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.813  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.814  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.832  2537  2595 I godot   : 1:
+12-08 14:56:58.832  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.832  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.832  2537  2595 E godot   :
+12-08 14:56:58.832  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.832  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.832  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.841  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.842  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.842  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.842  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.842  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.842  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.884  2537  2595 I godot   : 1:
+12-08 14:56:58.885  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.885  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.885  2537  2595 E godot   :
+12-08 14:56:58.885  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.885  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.885  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.921  2537  2595 I godot   : 1:
+12-08 14:56:58.921  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.921  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.921  2537  2595 E godot   :
+12-08 14:56:58.921  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.921  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.921  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.933  2537  2595 I godot   : 1:
+12-08 14:56:58.933  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.933  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.933  2537  2595 E godot   :
+12-08 14:56:58.933  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.933  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.933  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.966  2537  2595 I godot   : 1:
+12-08 14:56:58.967  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.967  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.967  2537  2595 E godot   :
+12-08 14:56:58.967  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.967  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.967  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.967  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.967  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.967  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.969  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.984  2537  2595 I godot   : 1:
+12-08 14:56:58.984  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.984  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.984  2537  2595 E godot   :
+12-08 14:56:58.984  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.984  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.984  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.984  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.984  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.984  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.984  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.984  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:58.998  2537  2595 I godot   : 1:
+12-08 14:56:58.999  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:58.999  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:58.999  2537  2595 E godot   :
+12-08 14:56:58.999  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:58.999  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:58.999  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:58.999  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.041  2537  2595 I godot   : 1:
+12-08 14:56:59.041  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.041  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.041  2537  2595 E godot   :
+12-08 14:56:59.041  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.041  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.041  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.077  2537  2595 I godot   : 1:
+12-08 14:56:59.080  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.080  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.080  2537  2595 E godot   :
+12-08 14:56:59.081  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.081  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.081  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.093  2537  2595 I godot   : 1:
+12-08 14:56:59.093  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.093  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.093  2537  2595 E godot   :
+12-08 14:56:59.093  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.093  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.093  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.102  2537  2595 I godot   : 1:
+12-08 14:56:59.104  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.104  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.104  2537  2595 E godot   :
+12-08 14:56:59.104  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.104  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.104  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.104  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.104  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.104  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.104  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.113  2537  2595 I godot   : 1:
+12-08 14:56:59.117  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.117  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.117  2537  2595 E godot   :
+12-08 14:56:59.117  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.117  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.117  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.117  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.117  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.117  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.117  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.117  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.125  2537  2595 I godot   : 1:
+12-08 14:56:59.128  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.128  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.128  2537  2595 E godot   :
+12-08 14:56:59.129  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.129  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.129  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.129  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.156  2537  2595 I godot   : 1:
+12-08 14:56:59.157  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.157  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.157  2537  2595 E godot   :
+12-08 14:56:59.157  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.157  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.157  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.188  2537  2595 I godot   : 1:
+12-08 14:56:59.188  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.188  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.188  2537  2595 E godot   :
+12-08 14:56:59.188  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.188  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.188  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.199  2537  2595 I godot   : 1:
+12-08 14:56:59.200  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.200  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.200  2537  2595 E godot   :
+12-08 14:56:59.200  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.200  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.200  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.211  2537  2595 I godot   : 1:
+12-08 14:56:59.211  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.211  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.211  2537  2595 E godot   :
+12-08 14:56:59.211  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.211  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.211  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.211  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.211  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.211  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.211  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.219  2537  2595 I godot   : 1:
+12-08 14:56:59.219  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.219  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.219  2537  2595 E godot   :
+12-08 14:56:59.219  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.219  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.219  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.219  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.219  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.219  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.219  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.219  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 I godot   : 1:
+12-08 14:56:59.234  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.234  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.234  2537  2595 E godot   :
+12-08 14:56:59.234  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.234  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.234  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.234  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.255  2537  2595 I godot   : 1:
+12-08 14:56:59.256  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.256  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.256  2537  2595 E godot   :
+12-08 14:56:59.256  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.256  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.256  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.256  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.256  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.257  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.257  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.257  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.257  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.257  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.270  2537  2595 I godot   : 1:
+12-08 14:56:59.274  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.274  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.274  2537  2595 E godot   :
+12-08 14:56:59.274  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.274  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.274  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.274  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.275  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 I godot   : 1:
+12-08 14:56:59.297  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.297  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.297  2537  2595 E godot   :
+12-08 14:56:59.297  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.297  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.297  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.297  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.312  2537  2595 I godot   : 1:
+12-08 14:56:59.312  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.312  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.312  2537  2595 E godot   :
+12-08 14:56:59.312  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.312  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.312  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.315  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.315  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.315  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.315  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.316  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.316  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.316  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.316  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.329  2537  2595 I godot   : 1:
+12-08 14:56:59.330  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.330  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.330  2537  2595 E godot   :
+12-08 14:56:59.330  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.330  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.330  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.331  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.351  2537  2595 I godot   : 1:
+12-08 14:56:59.351  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.351  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.351  2537  2595 E godot   :
+12-08 14:56:59.352  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.352  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.352  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.352  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.353  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.353  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.353  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.353  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.353  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.354  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.376  2537  2595 I godot   : 1:
+12-08 14:56:59.376  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.376  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.376  2537  2595 E godot   :
+12-08 14:56:59.376  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.376  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.376  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.377  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 I godot   : 1:
+12-08 14:56:59.404  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.404  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.404  2537  2595 E godot   :
+12-08 14:56:59.404  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.404  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.404  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.404  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.421  2537  2595 I godot   : 1:
+12-08 14:56:59.422  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.422  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.422  2537  2595 E godot   :
+12-08 14:56:59.422  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.422  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.423  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.423  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.423  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.451  2537  2595 I godot   : 1:
+12-08 14:56:59.451  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.451  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.451  2537  2595 E godot   :
+12-08 14:56:59.453  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.454  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.454  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.454  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.475  2537  2595 I godot   : 1:
+12-08 14:56:59.475  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.475  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.475  2537  2595 E godot   :
+12-08 14:56:59.475  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.475  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.475  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.475  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.475  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.512  2537  2595 I godot   : 1:
+12-08 14:56:59.512  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.512  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.512  2537  2595 E godot   :
+12-08 14:56:59.512  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.512  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.512  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.512  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.513  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.513  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.513  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.513  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.513  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.558  2537  2595 I godot   : 1:
+12-08 14:56:59.559  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.559  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.559  2537  2595 E godot   :
+12-08 14:56:59.559  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.559  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.559  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.584  2537  2595 I godot   : 1:
+12-08 14:56:59.584  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.584  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.584  2537  2595 E godot   :
+12-08 14:56:59.584  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.584  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.584  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.596  2537  2595 I godot   : 1:
+12-08 14:56:59.597  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.597  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.597  2537  2595 E godot   :
+12-08 14:56:59.597  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.597  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.597  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.611  2537  2595 I godot   : 1:
+12-08 14:56:59.611  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.611  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.611  2537  2595 E godot   :
+12-08 14:56:59.611  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.611  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.611  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.611  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.611  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.611  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.611  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.635  2537  2595 I godot   : 1:
+12-08 14:56:59.636  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.636  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.636  2537  2595 E godot   :
+12-08 14:56:59.636  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.636  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.637  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.637  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.637  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.637  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.637  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.637  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.666  2537  2595 I godot   : 1:
+12-08 14:56:59.667  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.667  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.667  2537  2595 E godot   :
+12-08 14:56:59.667  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.667  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.667  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.696  2537  2595 I godot   : 1:
+12-08 14:56:59.699  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.699  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.699  2537  2595 E godot   :
+12-08 14:56:59.699  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.699  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.699  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.714  2537  2595 I godot   : 1:
+12-08 14:56:59.716  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.716  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.716  2537  2595 E godot   :
+12-08 14:56:59.716  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.716  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.716  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.731  2537  2595 I godot   : 1:
+12-08 14:56:59.731  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.731  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.731  2537  2595 E godot   :
+12-08 14:56:59.731  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.731  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.731  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.732  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.732  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.732  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.732  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.749  2537  2595 I godot   : 1:
+12-08 14:56:59.750  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.750  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.750  2537  2595 E godot   :
+12-08 14:56:59.750  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.750  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.750  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.750  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.750  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.750  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.750  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.750  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.792  2537  2595 I godot   : 1:
+12-08 14:56:59.792  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.792  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.792  2537  2595 E godot   :
+12-08 14:56:59.793  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.793  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.793  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.839  2537  2595 I godot   : 1:
+12-08 14:56:59.839  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.839  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.839  2537  2595 E godot   :
+12-08 14:56:59.839  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.839  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.839  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.862  2537  2595 I godot   : 1:
+12-08 14:56:59.862  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.862  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.862  2537  2595 E godot   :
+12-08 14:56:59.862  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.862  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.862  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.879  2537  2595 I godot   : 1:
+12-08 14:56:59.879  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.879  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.879  2537  2595 E godot   :
+12-08 14:56:59.879  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.879  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.879  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.879  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.879  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.879  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.879  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.901  2537  2595 I godot   : 1:
+12-08 14:56:59.901  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.901  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.901  2537  2595 E godot   :
+12-08 14:56:59.901  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.901  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.901  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.902  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.903  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.903  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.903  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.903  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.923  2537  2595 I godot   : 1:
+12-08 14:56:59.923  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:56:59.923  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.923  2537  2595 E godot   :
+12-08 14:56:59.923  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.923  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.923  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.923  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.924  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.924  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.924  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.924  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.924  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.938  2537  2595 I godot   : 1:
+12-08 14:56:59.939  2537  2595 E godot   : ERROR: CanvasShaderGLES3: Program linking failed:
+12-08 14:56:59.939  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:56:59.939  2537  2595 E godot   :
+12-08 14:56:59.939  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:56:59.939  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:56:59.939  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:56:59.940  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:56:59.991  2537  2595 D EGL_emulation: app_time_stats: avg=3760.28ms min=174.98ms max=7345.58ms count=2
+12-08 14:57:00.053  2537  2595 I godot   : 1:
+12-08 14:57:00.054  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:57:00.054  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:57:00.054  2537  2595 E godot   :
+12-08 14:57:00.054  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:57:00.054  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:57:00.054  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:57:00.100  2537  2595 I godot   : 1:
+12-08 14:57:00.101  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:57:00.101  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:57:00.101  2537  2595 E godot   :
+12-08 14:57:00.101  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:57:00.101  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:57:00.101  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:57:00.118  2537  2595 I godot   : 1:
+12-08 14:57:00.125  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:57:00.125  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:57:00.125  2537  2595 E godot   :
+12-08 14:57:00.125  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:57:00.125  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:57:00.125  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:57:00.154  2537  2595 I godot   : 1:
+12-08 14:57:00.154  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:57:00.154  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:57:00.154  2537  2595 E godot   :
+12-08 14:57:00.154  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:57:00.154  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:57:00.154  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:57:00.157  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.157  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.157  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.157  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.181  2537  2595 I godot   : 1:
+12-08 14:57:00.181  2537  2595 E godot   : ERROR: SceneShaderGLES3: Program linking failed:
+12-08 14:57:00.181  2537  2595 E godot   : Fragment shader active uniforms exceed GL_MAX_FRAGMENT_UNIFORM_VECTORS (261)
+12-08 14:57:00.181  2537  2595 E godot   :
+12-08 14:57:00.181  2537  2595 E godot   :    at: _display_error_with_code (drivers/gles3/shader_gles3.cpp:262)
+12-08 14:57:00.181  2537  2595 E godot   : ERROR: Method/function failed.
+12-08 14:57:00.181  2537  2595 E godot   :    at: _compile_specialization (drivers/gles3/shader_gles3.cpp:464)
+12-08 14:57:00.182  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.182  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.182  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.183  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.183  2537  2595 E emuglGLESv2_enc: hardware/google/gfxstream/guest/GLESv2_enc/GL2Encoder.cpp:s_glGetProgramiv:6700 GL error 0x501 condition [!isShaderOrProgramObject]
+12-08 14:57:00.994  2537  2595 D EGL_emulation: app_time_stats: avg=21.27ms min=6.05ms max=203.21ms count=42
+12-08 14:57:02.010  2537  2595 D EGL_emulation: app_time_stats: avg=21.74ms min=9.22ms max=49.11ms count=45
+12-08 14:57:03.012  2537  2595 D EGL_emulation: app_time_stats: avg=24.34ms min=13.07ms max=54.02ms count=40
+12-08 14:57:04.014  2537  2595 D EGL_emulation: app_time_stats: avg=18.75ms min=6.38ms max=34.72ms count=47
+12-08 14:57:05.022  2537  2595 D EGL_emulation: app_time_stats: avg=19.95ms min=6.47ms max=54.13ms count=47
+12-08 14:57:06.023  2537  2595 D EGL_emulation: app_time_stats: avg=20.43ms min=7.51ms max=78.58ms count=45
+12-08 14:57:06.539  2537  2595 I godot   : PASS: matched gl_compatibility (450, 800) bench
+12-08 14:57:06.574  2537  2547 W enderer89.probe: Suspending all threads took: 23.854ms
+12-08 14:57:06.659  2537  2547 I enderer89.probe: Background concurrent mark compact GC freed 8424KB AllocSpace bytes, 9(708KB) LOS objects, 49% free, 2570KB/5140KB, paused 24.018ms,15.763ms total 130.604ms
+12-08 14:57:06.673  2537  2595 D enderer89.probe: PlayerBase::stop() from IPlayer
+12-08 14:57:06.673  2537  2595 D AudioTrack: stop(15): called with 649152 frames delivered
+12-08 14:57:06.689  2537  2595 E eglCodecCommon: removeVertexArrayObject: ERROR: 7 not found in VAO state!
+12-08 14:57:06.782  2537  2595 V Godot   : OnGodotTerminating
+12-08 14:57:06.782  2537  2537 V GodotActivity: Force quitting Godot instance
+12-08 14:57:06.783  2537  2537 I Process : Sending signal. PID: 2537 SIG: 9

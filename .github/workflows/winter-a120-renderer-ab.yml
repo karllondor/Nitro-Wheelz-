@@ -1,0 +1,66 @@
+name: Winter A120 Android startup
+on:
+  push:
+    branches: [agent/winter-a120-renderer-ab]
+    paths: [.github/workflows/winter-a120-renderer-ab.yml]
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: GL
+            driver: lavapipe
+            engine: Compatibility
+          - variant: VULKAN
+            driver: swiftshader
+            engine: Forward Mobile
+    steps:
+      - name: Download the APK delivered to the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VARIANT: ${{ matrix.variant }}
+        run: gh release download lab-winter-a120-renderer-ab --pattern "Winter-A120-$VARIANT.apk"
+      - run: sudo chmod a+rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          VARIANT: ${{ matrix.variant }}
+          EXPECT_ENGINE: ${{ matrix.engine }}
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu ${{ matrix.driver }} -feature Vulkan -skin 450x800 -no-snapshot -noaudio -no-boot-anim
+          script: |
+            apk="Winter-A120-$VARIANT.apk"
+            build_tools=$(find "$ANDROID_HOME/build-tools" -name aapt | sort -V | tail -1)
+            package=$("$build_tools" dump badging "$apk" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+            test -n "$package"
+            adb install --no-incremental "$apk"
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb shell wm dismiss-keyguard
+            adb logcat -c
+            adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1
+            ready=false
+            for attempt in {1..40}; do
+              adb logcat -d -s godot AndroidRuntime > android-startup.log
+              if rg -Fq -- "$EXPECT_ENGINE - Using Device" android-startup.log && rg -q 'NITRO_BACK .* APP START' android-startup.log; then
+                ready=true
+                break
+              fi
+              sleep 2
+            done
+            cat android-startup.log
+            test "$ready" = true
+            adb shell pidof "$package"
+            if rg -q 'FATAL EXCEPTION|SCRIPT ERROR|VkResult error' android-startup.log; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Winter-A120-${{ matrix.variant }}-startup
+          path: android-startup.log

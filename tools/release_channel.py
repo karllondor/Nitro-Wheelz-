@@ -94,17 +94,25 @@ def configure(channel, upload, presets_text, version, tag, cfg):
 
 
 def audit(root=ROOT, cfg=None):
-    """Every package ID in the build configuration must be STABLE or QA. Returns a list of problems."""
+    """Enforce the two release identities and the separate packages used by the LAB device checks."""
     cfg = cfg or load_env(Path(root) / "tools" / "channels.env")
     allowed = {cfg["STABLE_PACKAGE"], cfg["QA_PACKAGE"]}
     files = [Path(root) / "game" / "export_presets.cfg", Path(root) / "tools" / "channels.env"]
     files += sorted((Path(root) / ".github" / "workflows").glob("*.yml"))
     files += sorted((Path(root) / "tools").glob("*.sh"))
     problems = []
+    # These device checks launch the signed LAB binaries alongside QA. Keep their IDs
+    # out of export presets, channel configuration and every publishing workflow.
+    lab_package = "com.karllondor.nitrowheelz.lab.renderer89"
+    device_packages = {
+        "tools/android_renderer_lab_ci.sh": {lab_package},
+        ".github/workflows/renderer-lab-android-fallback.yml": {lab_package, lab_package + ".gl"},
+    }
     for f in files:
+        permitted = allowed | device_packages.get(f.relative_to(root).as_posix(), set())
         for i, line in enumerate(f.read_text().splitlines(), 1):
             for pkg in PKG_RE.findall(line):
-                if pkg.rstrip(".") not in allowed:
+                if pkg.rstrip(".") not in permitted:
                     problems.append("%s:%d unknown package ID %s" % (f.relative_to(root), i, pkg))
     default = re.search(r'^package/unique_name="([^"]*)"', (Path(root) / "game" / "export_presets.cfg").read_text(), re.M)
     if default is None or default.group(1) != cfg["STABLE_PACKAGE"]:

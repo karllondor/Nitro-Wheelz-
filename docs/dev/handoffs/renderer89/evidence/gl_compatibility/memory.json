@@ -1,0 +1,86 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "method": "gl_compatibility",
+  "samples": [
+    {
+      "cycle": 1,
+      "heap_bytes": 87492675,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 562860
+    },
+    {
+      "cycle": 2,
+      "heap_bytes": 87493543,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 576656
+    },
+    {
+      "cycle": 3,
+      "heap_bytes": 87494331,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577444
+    },
+    {
+      "cycle": 4,
+      "heap_bytes": 87562327,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577616
+    },
+    {
+      "cycle": 5,
+      "heap_bytes": 87563163,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577652
+    },
+    {
+      "cycle": 6,
+      "heap_bytes": 87496767,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577656
+    },
+    {
+      "cycle": 7,
+      "heap_bytes": 87564811,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577660
+    },
+    {
+      "cycle": 8,
+      "heap_bytes": 87565599,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577664
+    },
+    {
+      "cycle": 9,
+      "heap_bytes": 87499203,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577668
+    },
+    {
+      "cycle": 10,
+      "heap_bytes": 87567271,
+      "nodes": 4,
+      "renderer_bytes": 59912771,
+      "resources": 280,
+      "rss_kib": 577672
+    }
+  ]
+}

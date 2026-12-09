@@ -414,3 +414,7 @@ Issue 19 footprint regression (Godot 4.7.2, Ojców 621727). Original narrow rout
 | Both LAN host roles, full Park driving, local recovery, host-owned cones, reconnect and return to ready room | `python3 tools/test_net_rounds.py --park` |
 | Competitive rematches and results, solo Park guide and progression | Existing Godot suites and `python3 tools/test_net_rounds.py` |
 | Physical Android pair, hotspot and radio latency | Owner QA pending |
+
+### 2026-12-08 · Renderer migration LAB #89
+
+Godot 4.7.2, QA69 base. Playable Harbor Drift, separate Android and desktop profiles, matched 1080p image and frame-time captures on three software backends. Swappy presentation failed on two API 35 drivers. RC2 uses direct Vulkan presentation on Android, verified with readback on API 36. Both shipped APKs passed normal menu entry, touch throttle and camera persistence on API 36 using Mobile Vulkan and GLES 3.1 via ANGLE. Direct GLES 3.0 SwiftShader failed the shader and framebuffer checks. Physical GPU, mixed-device multiplayer and owner acceptance remain open. [Builds, measurements, integration notes and device gate](dev/handoffs/renderer89/README.md).

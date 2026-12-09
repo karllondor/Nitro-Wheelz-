@@ -126,6 +126,8 @@ func frame(seconds: float, row: PackedFloat32Array, editing := false) -> void:
     camera.fov = 50.0
     if editing:
         _edit_pose(car)
+        if camera.attributes is CameraAttributesPractical:
+            preload("photo_lens.gd").focus(camera, subject)
         return
     if mode == CUSTOM:
         var authored := car * custom_pose if relative else custom_pose

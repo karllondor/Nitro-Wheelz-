@@ -89,9 +89,11 @@ class Audit(unittest.TestCase):
                 (tmp / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(rc.ROOT / rel, tmp / rel)
             (tmp / ".github/workflows").mkdir(parents=True)
-            (tmp / ".github/workflows/x.yml").write_text('run: sed s/x/com.karllondor.nitrowheelz.extra/\n')
+            (tmp / ".github/workflows/x.yml").write_text(
+                'run: echo com.karllondor.nitrowheelz.extra com.karllondor.nitrowheelz.lab.renderer89\n')
             problems = rc.audit(tmp)
             self.assertTrue(any("nitrowheelz.extra" in p for p in problems), problems)
+            self.assertTrue(any("nitrowheelz.lab.renderer89" in p for p in problems), problems)
         finally:
             shutil.rmtree(tmp)
 

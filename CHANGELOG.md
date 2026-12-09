@@ -691,3 +691,7 @@ Terrain Builder roads support Practice, Club Event and Pro Event. ROUTE defaults
 
 ## Issue 19 water review on the 0.1.40 Workshop
 Ojców stream height now accounts for the full road and bridge footprint on both 12 m routes and 24 m circuits. Water transitions back to its natural height outside each crossing.
+
+### 2026-12-08 · Renderer migration LAB #89
+
+Godot 4.7.2, QA69 base. Playable Harbor Drift, separate Android and desktop profiles, matched 1080p image and frame-time captures on three software backends. Swappy presentation failed on two API 35 drivers. RC2 uses direct Vulkan presentation on Android, verified with readback on API 36. Both shipped APKs passed normal menu entry, touch throttle and camera persistence on API 36 using Mobile Vulkan and GLES 3.1 via ANGLE. Direct GLES 3.0 SwiftShader failed the shader and framebuffer checks. Physical GPU, mixed-device multiplayer and owner acceptance remain open. [Builds, measurements, integration notes and device gate](docs/dev/handoffs/renderer89/README.md).

@@ -1,9 +1,9 @@
 extends RefCounted
 ## v0.1.63 Task 01: rendering quality profiles for every platform plus the sun-shadow
 ## root-cause fixes. Used by race_environment.gd; static, no scene state of its own
-## except a texture cache. Everything here stays inside the GL Compatibility renderer
-## (Android, Web, Linux, Windows): no backend switch, only settings that renderer
-## implements (see docs/dev/handoffs/v0163-task01-rendering.md for the source audit).
+## except a texture cache. The LAB profiles use the common subset on Mobile,
+## Forward+ and Compatibility. The historical GLES3 audit is documented in
+## docs/dev/handoffs/v0163-task01-rendering.md.
 ##
 ## Root causes fixed (Godot 4.7.2 GLES3, measured in tests/capture_rendering_quality.gd):
 ## 1. PARALLEL_2_SPLITS gives each cascade a size x size/2 rectangle of the atlas
@@ -157,6 +157,12 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     resolve_atlas(s, viewport, shadow_report)
     var cls := "web" if where.begins_with("web") else where
     s["pixel_budget"] = float((s.budget as Dictionary).get(cls, 0.0))
+    # LAB defaults bound fill rate independently of native HUD resolution.
+    # Explicit player profiles and historical quality IDs keep their settings.
+    if profile == Profile.AUTO and where in ["mobile", "desktop"]:
+        var native_budget := 1.35e6 if where == "mobile" else 2.1e6
+        var prior := float(s.pixel_budget)
+        s.pixel_budget = minf(prior, native_budget) if prior > 0 else native_budget
     if where == "web_mobile":
         s["pixel_budget"] = minf(float(s.pixel_budget) if s.pixel_budget > 0.0 else 1.2e6, 1.2e6)
     s.erase("budget")
