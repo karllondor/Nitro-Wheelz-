@@ -2,12 +2,13 @@
 
 ## On the phone
 
-1. In race pause, either Track Builder or paused Replay Studio, tap **REPORT BUG**. During cinematic playback, hold the lower-left corner for 650 ms, press F8 or use the left shoulder button. The recorder freezes recent game history and saves a verified local ZIP immediately. In Developer → Diagnostics → Diagnostics Center the same action is available.
-2. Inspect the game screenshot. Attaching it requires switching **INCLUDE SCREENSHOT** on. Check what is visible, including any names drawn by the game. The optional note shows the exact diagnostic words it will retain. Other words become `[…]`.
-3. Tap **EXPORT ZIP**, select **Downloads** (or another local destination) in Android's document picker, then tap **Save**. Wait for **Export verified**. Open the selected ZIP in Files and use Files' Share action to choose a recipient yourself.
-4. **Saved Reports** reopens incidents after relaunch. Selecting a previous session creates a report from its last readable history. A session without a clean shutdown is labeled **interrupted/unknown**. The older incident ZIPs remain available as the rolling session history rotates.
+1. In a QA or LAB build, open **Developer Mode → Diagnostics → Black Box recording**, select **ON** and relaunch. Recording starts with the next session. To stop it, select **OFF** and relaunch. A fresh profile starts with recording OFF. The diagnostics panel shows the current session's state.
+2. In race pause, either Track Builder or paused Replay Studio, tap **REPORT BUG**. During cinematic playback, hold the lower-left corner for 650 ms, press F8 or use the left shoulder button. The recorder freezes recent game history and saves a verified local ZIP immediately. In Developer → Diagnostics → Diagnostics Center the same action is available.
+3. Inspect the game screenshot. Attaching it requires switching **INCLUDE SCREENSHOT** on. Check what is visible, including any names drawn by the game. The optional note shows the exact diagnostic words it will retain. Other words become `[…]`.
+4. Tap **EXPORT ZIP**, select **Downloads** (or another local destination) in Android's document picker, then tap **Save**. Wait for **Export verified**. Open the selected ZIP in Files and use Files' Share action to choose a recipient yourself.
+5. **Saved Reports** reopens incidents after relaunch with recording ON. Selecting a previous session creates a report from its last readable history. A session without a clean shutdown is labeled **interrupted/unknown**. The older incident ZIPs remain available as the rolling session history rotates.
 
-Desktop builds with recording enabled support save-as and **Open local folder**. Browser delivery is unavailable. The ordinary QA build uses the recorder automatically. A standard release export leaves it disabled. The side-by-side Android LAB has separate app data and carries the existing v0.1.69 versionCode.
+Desktop builds with recording enabled support save-as and **Open local folder**. Browser delivery is unavailable. Standard stable exports suppress recording regardless of the saved preference. The side-by-side Android LAB has separate app data and carries the existing v0.1.69 versionCode.
 
 ## Investigating a visual incident
 
@@ -44,7 +45,7 @@ The collector accepts game-context fields chosen by the adapter and explicit eng
 
 ## Reusing the module
 
-Copy `game/addons/black_box/` to a Godot 4.7.2 project. Register an early autoload extending `recorder.gd`. Implement `enabled_for_build()`, `build_identity()`, `scene_id()` and `game_context()` with fixed IDs and numeric values. The recorder owns the logger, process-always sampling, lifecycle and session writers. The host defines its UI, platform policy and reversible recovery actions. Nitro's adapter and UI are in `game/scripts/diagnostics/`. The collector neither loads Nitro scenes nor reads Nitro save files.
+Copy `game/addons/black_box/` to a Godot 4.7.2 project. Register an early autoload extending `recorder.gd`. Implement `enabled_for_build()`, `build_identity()`, `scene_id()` and `game_context()` with fixed IDs and numeric values. Override `recording_requested()` for a host opt-in. The recorder owns the logger, process-always sampling, lifecycle and session writers. The host defines its UI, platform policy and reversible recovery actions. Nitro's adapter and UI are in `game/scripts/diagnostics/`. The collector neither loads Nitro scenes nor reads Nitro save files.
 
 The project settings `black_box/sample_interval_ms`, `black_box/segment_bytes` and `black_box/incident_bytes` adjust the sampling interval and budgets. Values are clamped in the recorder. Defaults are 1000 ms, 1260 KiB per segment and 50 MiB for incidents.
 
@@ -85,4 +86,4 @@ gh workflow run android-debug.yml --ref agent/astra/issue-130-black-box -f chann
 
 ## Phone acceptance
 
-Install the LAB APK linked in the issue handoff. Start an Oval or Shin-Kawa run, change camera and press **Pause → REPORT BUG**. Review the preview, leave it off for a private report, and save to Downloads. Confirm that Files opens the ZIP and offers Share. In Track Builder, mark a second incident and return to the existing edits. Relaunch the app and open the first ZIP from Saved Reports. Record the LAB commit, Android version, picker result and observed visual behavior. A synthetic report is sufficient for this check.
+Install the LAB APK linked in the issue handoff and turn recording ON as described above. Start an Oval or Shin-Kawa run, change camera and press **Pause → REPORT BUG**. Review the preview, leave it off for a private report, and save to Downloads. Confirm that Files opens the ZIP and offers Share. In Track Builder, mark a second incident and return to the existing edits. Relaunch the app and open the first ZIP from Saved Reports. Turn recording OFF, relaunch and verify that the current session is OFF and the reporting shortcuts are hidden. Record the LAB commit, Android version, picker result and observed visual behavior. A synthetic report is sufficient for this check.

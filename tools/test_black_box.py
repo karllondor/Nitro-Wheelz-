@@ -37,12 +37,20 @@ def main():
             p = profile / key
             p.parent.mkdir(exist_ok=True)
             p.write_bytes(sentinels[key])
-        def exercise(*args, **options):
-            result = subprocess.run(ENTRY + list(args), env=env, text=True, stdout=subprocess.PIPE,
+        def exercise(*args, enable=True, **options):
+            activation = ["--black-box-on"] if enable else []
+            result = subprocess.run(ENTRY + activation + list(args), env=env, text=True, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, timeout=120, **options)
             if result.returncode or "SCRIPT ERROR" in result.stdout or "PASS:" not in result.stdout:
                 raise RuntimeError(result.stdout)
             print(next(line for line in result.stdout.splitlines() if line.startswith("PASS:")))
+        exercise("--policy=enable", enable=False)
+        assert not (profile / "black_box").exists()
+        exercise("--policy=disable", enable=False)
+        recorded = {p.relative_to(profile): p.read_bytes() for p in (profile / "black_box").rglob("*") if p.is_file()}
+        assert recorded
+        exercise("--policy=off", enable=False)
+        assert recorded == {p.relative_to(profile): p.read_bytes() for p in (profile / "black_box").rglob("*") if p.is_file()}
         exercise()
         if os.name == "posix":
             import resource
@@ -55,7 +63,7 @@ def main():
             exercise("--short-write", preexec_fn=cap_regular_files)
         kill_log = Path(tmp) / "kill.log"
         with kill_log.open("w") as stream:
-            proc = subprocess.Popen(ENTRY + ["--wait-for-kill"], env=env, stdout=stream,
+            proc = subprocess.Popen(ENTRY + ["--black-box-on", "--wait-for-kill"], env=env, stdout=stream,
                                     stderr=subprocess.STDOUT)
             try:
                 for _ in range(300):

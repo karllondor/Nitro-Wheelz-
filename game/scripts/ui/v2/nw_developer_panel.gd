@@ -214,6 +214,19 @@ func _action(title: String, summary: String, caption: String, apply: Callable, k
 
 func _build_diagnostics() -> void:
     var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.recording_available:
+        var state := "ON" if recorder.active else "OFF"
+        var selector := _choice("Black Box recording", "Recording is %s this session. Relaunch to apply." % state,
+            ["OFF", "ON"], int(DEV.black_box_requested()), Callable())
+        var save_error := UI.label("", "NWError", true)
+        save_error.hide()
+        _rows.add_child(save_error)
+        selector.item_selected.connect(func(index: int):
+            var err := DEV.set_value("developer", "black_box_recording", index == 1)
+            if err != OK:
+                selector.select(int(DEV.black_box_requested()))
+                save_error.text = "Could not save the recording setting."
+            save_error.visible = err != OK)
     if recorder != null and recorder.active:
         _action("Diagnostics Center", "Inspect the session, report an incident or recover the current view.", "OPEN", recorder.open_center)
     _clear = UI.button("TURN ALL OFF", _disable_overlays, _layout, "", "", "Overlays off")

@@ -21,6 +21,11 @@ func _run() -> void:
         quit(2)
         return
     box = root.get_node("BlackBox")
+    var args := OS.get_cmdline_user_args()
+    for policy in ["enable", "disable", "off"]:
+        if "--policy=" + policy in args:
+            await _launch_policy(policy)
+            return
     if "--short-write" in OS.get_cmdline_user_args():
         var path := "user://short-write.bin"
         var prefix := "verified prefix".to_utf8_buffer()
@@ -129,6 +134,37 @@ func _run() -> void:
     _recent_events_test()
     if failures == 0:
         print("PASS: Black Box runtime contract")
+    quit(int(failures > 0))
+
+func _launch_policy(policy: String) -> void:
+    check(box.recording_available and box.active == (policy == "disable"), "explicit launch policy")
+    if not box.active:
+        check(box.process_mode == Node.PROCESS_MODE_DISABLED and box.get_child_count() == 0
+            and box.engine_log == null and box.journal == null and box.reports == null
+            and not scene_changed.is_connected(box._scene_started)
+            and not root.child_entered_tree.is_connected(box._scene_entered), "inactive recorder has no worker, timers, stores, logger or scene listeners")
+        check(box.mark().is_empty(), "inactive mark skips storage")
+        await _scene("race")
+        current_scene._toggle_camera(false)
+        await create_timer(2.2).timeout
+        check(box.sequence == 0 and box.recent_events().is_empty(), "no records after driving and timers")
+    if policy != "off":
+        var workspace := preload("res://scripts/ui/v2/nw_developer_panel.gd").new()
+        var layout := NWTokens.layout(root)
+        workspace.theme = NWTheme.build(layout.u, layout.mobile)
+        root.add_child(workspace)
+        workspace.build(layout, "diagnostics", Callable(), Callable(), Callable())
+        var selector := workspace.find_child("Black Box recording", true, false) as OptionButton
+        check(selector != null, "Black Box option is present in Developer Mode")
+        if selector != null:
+            var index := int(policy == "enable")
+            selector.select(index)
+            selector.item_selected.emit(index)
+            check(DEV.black_box_requested() == bool(index), "Developer Mode persisted explicit choice")
+            check(box.active == (policy == "disable"), "setting applies when the process relaunches")
+        workspace.queue_free()
+    if failures == 0:
+        print("PASS: Black Box launch policy ", policy)
     quit(int(failures > 0))
 
 func _recent_events_test() -> void:

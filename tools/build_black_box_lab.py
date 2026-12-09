@@ -49,13 +49,8 @@ def build(out, endurance=None, seconds=3600, cycles=30, picker=False):
             driver = "black_box_android_picker" if picker else "black_box_endurance_driver"
             settings = register_test_driver(settings, driver)
             settings += f"\n[black_box_test]\nseconds={seconds}\ncycles={cycles}\n"
-            if endurance == "off":
-                # Keep the ordinary game autoload, UI and scene graph present.
-                # Disable recording through its normal build-policy hook.
-                adapter = "res://scripts/diagnostics/nitro_black_box.gd"
-                (project / "tests/black_box_off.gd").write_text(
-                    f'extends "{adapter}"\nfunc enabled_for_build() -> bool:\n    return false\n')
-                settings = settings.replace(f'BlackBox="*{adapter}"', 'BlackBox="*res://tests/black_box_off.gd"')
+            if picker or endurance == "on":
+                settings += "enable_recording=true\n"
             cfg.write_text(settings)
         (project / "black_box_build.json").write_text(json.dumps({
             "channel":"lab", "version_code":code, "commit":head}) + "\n")

@@ -6,10 +6,11 @@ const Reports = preload("reports.gd")
 const EngineLog = preload("engine_log.gd")
 const LEVELS := ["DEBUG", "INFO", "WARN", "ERROR", "FATAL"]
 const RECENT_LIMIT := 256
-var journal := Journal.new()
-var reports := Reports.new()
+var journal: Journal
+var reports: Reports
 var engine_log: Logger
 var active := false
+var recording_available := false
 var sequence := 0
 var sample_interval_ms := 1000
 var _recent: Array[PackedByteArray] = []
@@ -33,10 +34,17 @@ func build_identity() -> Dictionary:
 func game_context() -> Dictionary:
     return {}
 
+func recording_requested() -> bool:
+    return true
+
 func _ready() -> void:
-    active = enabled_for_build() and not "--black-box-off" in OS.get_cmdline_user_args()
+    recording_available = enabled_for_build()
+    active = recording_available and not "--black-box-off" in OS.get_cmdline_user_args() and recording_requested()
     if not active:
+        process_mode = Node.PROCESS_MODE_DISABLED
         return
+    journal = Journal.new()
+    reports = Reports.new()
     sample_interval_ms = clampi(int(ProjectSettings.get_setting("black_box/sample_interval_ms",1000)),250,10000)
     journal.segment_bytes = clampi(int(ProjectSettings.get_setting("black_box/segment_bytes",journal.segment_bytes)),16384,journal.segment_bytes)
     reports.limit_bytes = clampi(int(ProjectSettings.get_setting("black_box/incident_bytes",reports.limit_bytes)),16384,reports.limit_bytes)
@@ -185,6 +193,8 @@ func _sample() -> void:
     _last_sample = now
 
 func mark(previous_id: String = "", screenshot_status: String = "excluded by default") -> String:
+    if not active:
+        return ""
     _drain()
     if previous_id.is_empty():
         _record("WARN", "incident", "player marked incident")

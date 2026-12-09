@@ -42,6 +42,7 @@ run_spec() {
         entry=("res://tests/$spec.tscn")
     fi
     if [ "$spec" = replay/studio_test ]; then entry=("res://tests/$spec.tscn"); fi
+    if [ "$spec" = replay/black_box_test ]; then entry+=(-- --black-box-on); fi
     : > "$log"
     "$GODOT_BIN" --headless --audio-driver Dummy --path game "${replay_clock[@]}" "${entry[@]}" > "$log" 2>&1 &
     local pid=$! start=$SECONDS passed_at=-1 code=0

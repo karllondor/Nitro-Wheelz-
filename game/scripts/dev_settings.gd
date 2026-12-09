@@ -39,6 +39,11 @@ static func set_value(section: String, key: String, value: Variant) -> Error:
     cfg.set_value(section,key,value)
     return cfg.save(PATH)
 
+## Read without migrating or writing preferences during recorder startup.
+static func black_box_requested() -> bool:
+    var cfg := ConfigFile.new()
+    return cfg.load(PATH) == OK and cfg.get_value("developer", "black_box_recording", false) == true
+
 static func render_quality() -> int:
     if recovery_low:
         return RENDER_PROFILE_BASE + 1

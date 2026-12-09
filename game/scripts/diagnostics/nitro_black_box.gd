@@ -17,13 +17,21 @@ var capture_pending := false
 var _viewport_before_safe := {}
 
 func enabled_for_build() -> bool:
-    for id in TRACKS:
-        _stock_paths["res://tracks/" + id + ".json"] = id
     if FileAccess.file_exists(STAMP):
         var parsed := JSON.new()
         if parsed.parse(FileAccess.get_file_as_string(STAMP)) == OK and parsed.data is Dictionary:
             stamp = parsed.data
     return stamp.get("channel") in ["qa", "lab"] or (OS.has_feature("editor") and not OS.has_feature("template"))
+
+func recording_requested() -> bool:
+    return ProjectSettings.get_setting("black_box_test/enable_recording", false) == true or (
+        OS.has_feature("editor") and "--black-box-on" in OS.get_cmdline_user_args()) or DEV.black_box_requested()
+
+func _ready() -> void:
+    super()
+    if active:
+        for id in TRACKS:
+            _stock_paths["res://tracks/" + id + ".json"] = id
 
 func build_identity() -> Dictionary:
     return {"version":ProjectSettings.get_setting("application/config/version"), "channel":stamp.get("channel","editor"),

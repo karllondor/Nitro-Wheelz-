@@ -44,8 +44,8 @@ def run(args, mode):
         command += ["--", f"--duration={args.seconds}", f"--cycles={args.cycles}"]
         if args.quality:
             command.append("--quality=" + args.quality)
-        if mode == "off":
-            command += ["--black-box-off"]
+        if mode == "on":
+            command += ["--black-box-on"]
         log = args.out / (mode + ".log")
         with log.open("w") as stream:
             subprocess.run(command, env=env, stdout=stream, stderr=subprocess.STDOUT,
@@ -129,9 +129,7 @@ def balanced(out):
             data.update(within_limits=False, growth_ok=False, growth_error=str(error))
         pairs.append(data)
     mean = {key:sum(pair[key] for pair in pairs) / len(pairs) for key in differences(on, off)}
-    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(
-        p["growth_ok"] and p.get("matching_race_render_states", True) and p.get("engine_checks_clean", True)
-        for p in pairs)
+    ok = mean["fps_loss_pct"] <= 2 and mean["p95_change_pct"] <= 5 and all(p["within_limits"] for p in pairs)
     summary = {"order":["off/on", "on/off"], "pairs":pairs, "balanced_change_pct":mean, "within_limits":ok}
     (out / "balanced.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary))
