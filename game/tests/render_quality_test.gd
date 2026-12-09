@@ -33,6 +33,7 @@ func _run() -> void:
     var had_option := cfg.has_section_key("developer", "shadow_quality")
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
+    _opaque_policy()
     _shadow_limits()
     _trial_policy()
     _physical_memory()
@@ -56,6 +57,20 @@ func _run() -> void:
     else:
         printerr("FAIL: " + "; ".join(failures))
         quit(1)
+
+func _opaque_policy() -> void:
+    for profile in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
+        for adapter in ["PowerVR Rogue BXM-8-256", "IMG BXM 8-256", "PowerVR (BXM-8-256)"]:
+            var expected: int = mini(profile, RQ.Profile.MEDIUM)
+            _check(RQ.opaque_profile(profile, "mobile", "Android", "gl_compatibility", adapter) == expected,
+                "BXM-8-256 Android GL resolves to %s" % RQ.NAMES[expected])
+        for adapter in ["PowerVR BXM-8-2560", "PowerVR BXM-4-64", "Mali-G615 MC6", "Adreno", ""]:
+            _check(RQ.opaque_profile(profile, "mobile", "Android", "gl_compatibility", adapter) == profile,
+                "unrelated GPU %s retains its selected GL profile" % adapter)
+        _check(RQ.opaque_profile(profile, "mobile", "Android", "mobile", "IMG BXM-8-256") == profile,
+            "Android non-Compatibility renderer retains its profile")
+        _check(RQ.opaque_profile(profile, "desktop", "Linux", "gl_compatibility", "IMG BXM-8-256") == profile,
+            "desktop Compatibility retains its profile")
 
 func _profiles() -> void:
     _check(ENV.SHADOW_QUALITY_NAMES.slice(0, 5) == ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"],

@@ -13,11 +13,22 @@ PACKAGE = "com.karllondor.nitrowheelz.lab.frameprobe"
 REPORT = "files/opaque-visibility/opaque-visibility.json"
 
 
-def build(out, godot):
+def build(out, godot, profile_matrix=False):
     with tempfile.TemporaryDirectory() as tmp:
         game = Path(tmp) / "game"
         shutil.copytree(ROOT / "game", game, ignore=shutil.ignore_patterns(".godot"))
-        script = game / "tests/rendering/opaque_visibility.gd"
+        script_name = "opaque_profile_visibility.gd" if profile_matrix else "opaque_visibility.gd"
+        script = game / "tests/rendering" / script_name
+        if profile_matrix:
+            # The physical A/B must still be able to submit unqualified settings.
+            # Bypass the fallback only in the disposable diagnostic export.
+            quality = game / "scripts/lighting/render_quality.gd"
+            source = quality.read_text()
+            original = '    if os_name != "Android" or renderer != "gl_compatibility":'
+            if source.count(original) != 1:
+                raise ValueError("Cannot isolate the PowerVR policy in the test export")
+            quality.write_text(source.replace(original,
+                '    if os_name != "Android" or renderer != "gl_compatibility" or OS.has_feature("debug"):'))
         script.write_text("class_name NitroLabOpaqueProbe\n" + script.read_text())
         scene = script.with_name("lab_bootstrap.tscn")
         scene.write_text('[gd_scene format=3]\n\n[node name="LabBootstrap" type="Node"]\n')
@@ -42,7 +53,7 @@ def build(out, godot):
                         "Android Debug", out / "frameprobe.apk"], check=True)
 
 
-def run(out, serial):
+def run(out, serial, profile_matrix=False, cold_profile=None):
     adb = ["adb", "-s", serial]
     subprocess.run(adb + ["wait-for-device"], check=True, timeout=90)
     subprocess.run(adb + ["install", "--no-streaming", "-r", str(out / "frameprobe.apk")],
@@ -50,6 +61,13 @@ def run(out, serial):
     # A previous successful result must never pass a new run.
     subprocess.run(adb + ["shell", "am", "force-stop", PACKAGE], check=True)
     subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", REPORT], check=True)
+    if profile_matrix:
+        mode_file = "files/opaque-cold-profile.txt"
+        subprocess.run(adb + ["shell", "run-as", PACKAGE, "mkdir", "-p", "files"], check=True)
+        if cold_profile:
+            subprocess.run(adb + ["shell", f"run-as {PACKAGE} sh -c 'echo {cold_profile} > {mode_file}'"], check=True)
+        else:
+            subprocess.run(adb + ["shell", "run-as", PACKAGE, "rm", "-f", mode_file], check=True)
     subprocess.run(adb + ["shell", "am", "start", "-a", "android.intent.action.MAIN",
                           "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE], check=True)
     deadline = time.monotonic() + 600
@@ -64,6 +82,12 @@ def run(out, serial):
                 time.sleep(5)
                 continue
             (out / "android-opaque.json").write_text(json.dumps(report, indent=2) + "\n")
+            if profile_matrix:
+                expected = 2 if cold_profile else 48
+                if len(report.get("cases", [])) != expected:
+                    raise RuntimeError("Incomplete Android profile matrix, see android-opaque.json")
+                print(f"Collected {expected} configured A/B cases on {report['adapter']}")
+                return
             if report.get("passed") is not True or len(report.get("cases", [])) != 60:
                 raise RuntimeError("Android opaque surface gate failed, see android-opaque.json")
             print(f"PASS: 60 Android framebuffer cases on {report['adapter']} / {report['api']}")
@@ -72,7 +96,8 @@ def run(out, serial):
     finally:
         # Extract render markers from this task's dedicated emulator.
         log = subprocess.run(adb + ["logcat", "-d", "-s", "godot"], capture_output=True, timeout=30)
-        markers = (b"OPAQUE_", b"Program linking failed", b"GL_MAX_FRAGMENT_UNIFORM_VECTORS", b"OpenGL API")
+        markers = (b"OPAQUE_", b"Program linking failed", b"GL_MAX_FRAGMENT_UNIFORM_VECTORS", b"OpenGL API",
+                   b"framebuffer", b"GL_OUT_OF_MEMORY", b"GL_INVALID_OPERATION")
         (out / "android-render.log").write_bytes(b"\n".join(line for line in log.stdout.splitlines()
                                                            if any(key in line for key in markers)) + b"\n")
 
@@ -83,12 +108,16 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--godot", default="godot")
     parser.add_argument("--serial")
+    parser.add_argument("--profile-matrix", action="store_true")
+    parser.add_argument("--cold-profile", choices=["HIGH", "ULTRA"])
     args = parser.parse_args()
+    if args.cold_profile and not args.profile_matrix:
+        parser.error("--cold-profile requires --profile-matrix")
     out_dir = args.out.resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     if args.action == "build":
-        build(out_dir, args.godot)
+        build(out_dir, args.godot, args.profile_matrix)
     elif args.serial:
-        run(out_dir, args.serial)
+        run(out_dir, args.serial, args.profile_matrix, args.cold_profile)
     else:
         parser.error("run requires --serial")

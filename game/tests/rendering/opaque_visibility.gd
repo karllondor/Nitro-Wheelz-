@@ -5,6 +5,8 @@ const Studio = preload("res://scenes/replay/studio.tscn")
 const Take = preload("res://scripts/replay/replay_take.gd")
 const Director = preload("res://scripts/replay/replay_director.gd")
 const Weather = preload("res://scripts/lighting/race_atmosphere.gd")
+var profiles := ["LOW", "HIGH", "LOW"]
+var expected_cases := 60
 var rows := []
 var teardown := []
 var failed := false
@@ -27,7 +29,7 @@ func _run() -> void:
     invisible.shader = discard_shader
     var start_msaa := root.msaa_3d
     var start_scale := root.scaling_3d_scale
-    for profile in ["LOW", "HIGH", "LOW"]:
+    for profile in profiles:
         DEV.set_render_quality(DEV.RENDER_QUALITY_NAMES.find(profile))
         ProjectSettings.set_setting("nitro/selected_track", "res://tracks/fuji_speedway_short.json")
         ProjectSettings.set_setting("nitro/car_variant", "blue")
@@ -68,7 +70,7 @@ func _run() -> void:
             "msaa": root.msaa_3d, "scale": root.scaling_3d_scale})
         if root.msaa_3d != start_msaa or not is_equal_approx(root.scaling_3d_scale, start_scale):
             failed = true
-    failed = failed or rows.size() != 60 or teardown.size() != 3
+    failed = failed or rows.size() != expected_cases or teardown.size() != profiles.size()
     var report := {"api": RenderingServer.get_video_adapter_api_version(),
         "adapter": RenderingServer.get_video_adapter_name(), "cases": rows, "after_scene_exit": teardown,
         "passed": not failed}
@@ -138,34 +140,38 @@ func _matrix(scene: String, track: Node3D, car: NitroGlbCar, lighting, profile: 
             var key: String = "%s-%s-%s-%s" % [scene, profile, TIME.LABELS[preset].replace(" ", "-"), "on" if projection else "off"]
             if teardown.is_empty() and index < 4 and normal.save_png(out.path_join(key + ".png")) != OK:
                 failed = true
-            asphalt.hide()
-            var road_px := _changed(normal, await _frame(1))
-            asphalt.visible = original_road_visibility and not missing_road
-            for chunk in ground:
-                chunk.hide()
-            var ground_px := _changed(normal, await _frame(1))
-            for chunk in ground:
-                chunk.show()
-            for slot in slots:
-                slot[0].set_surface_override_material(slot[1], invisible)
-            var body_px := _changed(normal, await _frame(1))
-            for slot in slots:
-                slot[0].set_surface_override_material(slot[1], slot[2])
-            var noise := _changed(normal, await _frame(1))
+            var surfaces := await _sample_surfaces(normal, asphalt, original_road_visibility and not missing_road, ground, slots)
             asphalt.visible = original_road_visibility
-            # The fixed portrait QA pose had >=18% asphalt, >=14% terrain and
-            # >=1.5% paint on the sample grid. Reject major partial loss too.
-            var samples := ceili(normal.get_width() / 2.0) * ceili(normal.get_height() / 2.0)
-            if road_px - noise < samples * 0.08 or ground_px - noise < samples * 0.06 \
-                    or body_px - noise < samples * 0.008:
-                failed = true
             rows.append({"scene": scene, "profile": profile, "preset": TIME.LABELS[preset],
                 "projection_requested": projection, "reads_depth": material.shader == Weather.CLOUD_SHADER,
-                "profile_cycle": teardown.size(), "road_px": road_px, "ground_px": ground_px, "body_paint_px": body_px,
-                "repeat_px": noise, "sample_count": samples, "msaa": root.msaa_3d, "scale": root.scaling_3d_scale,
+                "profile_cycle": teardown.size(), "road_px": surfaces.road_px, "ground_px": surfaces.ground_px, "body_paint_px": surfaces.body_paint_px,
+                "repeat_px": surfaces.repeat_px, "sample_count": surfaces.sample_count, "msaa": root.msaa_3d, "scale": root.scaling_3d_scale,
                 "atlas_submitted": quality.get("atlas_submitted_px"), "near": root.get_camera_3d().near,
                 "far": root.get_camera_3d().far, "frame_size": str(normal.get_size())})
-            print("OPAQUE_CASE ", key, " road/ground/body/repeat ", [road_px, ground_px, body_px, noise])
+            print("OPAQUE_CASE ", key, " road/ground/body/repeat ", [surfaces.road_px, surfaces.ground_px, surfaces.body_paint_px, surfaces.repeat_px])
+
+func _sample_surfaces(normal: Image, asphalt: MeshInstance3D, restore_road: bool, ground: Array, slots: Array) -> Dictionary:
+    asphalt.hide()
+    var road_px := _changed(normal, await _frame(1))
+    asphalt.visible = restore_road
+    for chunk in ground:
+        chunk.hide()
+    var ground_px := _changed(normal, await _frame(1))
+    for chunk in ground:
+        chunk.show()
+    for slot in slots:
+        slot[0].set_surface_override_material(slot[1], invisible)
+    var body_px := _changed(normal, await _frame(1))
+    for slot in slots:
+        slot[0].set_surface_override_material(slot[1], slot[2])
+    var noise := _changed(normal, await _frame(1))
+    # The reference portrait pose had >=18% road, >=14% terrain and >=1.5% paint.
+    var samples := ceili(normal.get_width() / 2.0) * ceili(normal.get_height() / 2.0)
+    var visible := road_px - noise >= samples * 0.08 and ground_px - noise >= samples * 0.06 \
+        and body_px - noise >= samples * 0.008
+    failed = failed or not visible
+    return {"visible": visible, "road_px": road_px, "ground_px": ground_px, "body_paint_px": body_px,
+        "repeat_px": noise, "sample_count": samples}
 
 func _changed(a: Image, b: Image) -> int:
     var n := 0

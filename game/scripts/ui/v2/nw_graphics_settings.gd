@@ -7,6 +7,7 @@ class_name NWGraphicsSettings
 ## stay on the DEVELOPER page. No invented resolution / VSync / TAA / bloom options.
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DEV = preload("res://scripts/dev_settings.gd")
+const QUALITY = preload("res://scripts/lighting/render_quality.gd")
 
 static func env():
     return load("res://scripts/lighting/race_environment.gd")
@@ -21,6 +22,9 @@ static func build(content: VBoxContainer, L: Dictionary, refresh: Callable) -> v
     content.add_child(UI.label("RENDER PROFILE","NWCaps"))
     content.add_child(_profiles(profile_base, names, sq, L, refresh))
     content.add_child(UI.label("AUTO picks HIGH on desktop, MEDIUM on Android / desktop browsers, LOW on phone browsers, and steps down on slow frames.", "NWSmall", true))
+    if sq >= profile_base + QUALITY.Profile.HIGH and QUALITY.opaque_fallback_required(OS.get_name(),
+            RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name()):
+        content.add_child(UI.label("Races use MEDIUM on this GPU. Your selected profile is saved.", "NWSmall", true))
     content.add_child(UI.label("LEGACY RENDER PROFILES  •  ALTERNATIVES OF THE SAME SETTING","NWCaps"))
     if L.mobile:
         var legacy := OptionButton.new()

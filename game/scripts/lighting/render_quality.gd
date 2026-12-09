@@ -138,6 +138,21 @@ static func auto_step(resolved: int, where: String, median_ms: float) -> int:
         return resolved - 1
     return -1
 
+## Owner QA #141: this Android Compatibility adapter loses opaque draws in
+## both high presets. Until it passes the opaque-frame probe, use the tested
+## MEDIUM configuration. Atlas qualification alone cannot qualify opaque draws.
+static func opaque_fallback_required(os_name: String, renderer: String, adapter: String) -> bool:
+    if os_name != "Android" or renderer != "gl_compatibility":
+        return false
+    # Drivers report either "BXM-8-256" or "BXM 8-256", with vendor prefix.
+    var name := " " + adapter.to_lower().replace("-", " ").replace("(", " ").replace(")", " ").replace(",", " ") + " "
+    return name.contains(" bxm 8 256 ")
+
+static func opaque_profile(resolved: int, where: String, os_name: String, renderer: String, adapter: String) -> int:
+    if where == "mobile" and resolved >= Profile.HIGH and opaque_fallback_required(os_name, renderer, adapter):
+        return Profile.MEDIUM
+    return resolved
+
 ## Platform selects AUTO and the existing image budget. Shadow promotion is device-specific.
 static func settings(profile: int, where: String = "", force_resolved: int = -1,
         viewport: Viewport = null, shadow_report: Dictionary = SHADOW_CAPS.load_report(), trial_mode: int = 0) -> Dictionary:
@@ -146,11 +161,19 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
     if force_resolved >= Profile.LOW:
         resolved = force_resolved
+    var device_profile := opaque_profile(resolved, where, OS.get_name(),
+        RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name())
+    var opaque_fallback := device_profile != resolved
+    resolved = device_profile
+    if opaque_fallback:
+        trial_mode = 0
     var s: Dictionary = (PROFILES[resolved] as Dictionary).duplicate(true)
     s["profile"] = NAMES[profile] if profile >= 0 and profile < NAMES.size() else "?"
     s["resolved"] = NAMES[resolved]
     s["resolved_id"] = resolved
     s["platform"] = where
+    if opaque_fallback:
+        s["opaque_fallback_reason"] = "BXM-8-256 opaque visibility not qualified (#141)"
     if trial_mode > 0:
         s["trial_mode"] = trial_mode
         s["msaa"] = Viewport.MSAA_2X
@@ -538,7 +561,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
     d["gpu_limits"] = s.gpu_limits if s.has("gpu_limits") else SHADOW_CAPS.limits({}, SHADOW_CAPS.viewport_limit())
     for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
             "atlas_qualification", "atlas_qualification_status", "atlas_budget_bytes", "atlas_storage_budget_bytes",
-            "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed"]:
+            "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed", "opaque_fallback_reason"]:
         if s.has(key):
             d[key] = s[key]
     d["atlas_observed_px"] = null
