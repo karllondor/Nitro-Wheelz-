@@ -1,30 +1,45 @@
 {
-  "schema": 1,
-  "note": "Visual steering hardware for the GlbCar wheels (owner brief 2026-12-09, photos 3 and 4). Cosmetic: the drive model's steering lock, handling, saves and multiplayer are NOT changed; a kit only changes how far the wheels are drawn turned and how the steering axis leans them. visual_gain multiplies the drive model's steering angle (STANDARD 1.0 = what the game had); max_deg caps the drawn angle; caster_deg is the kingpin lean: the outside wheel gains caster_deg*sin(angle) of negative camber and the inside wheel loses it. Gains and caster values are estimates from the reference photos, not measurements of the real parts. Brand names are the owner's naming for the tuning tiers.",
+  "schema": 2,
+  "note": "Steering kits (owner brief 2026-12-09, photos 3 and 4). STANDARD is the game's original steering. A kit is a REAL upgrade: lock_add_deg widens the drive model's steering lock (rest = standing, mid = 72 km/h, high = 162 km/h; applied in car_catalog.configure_model to the player's car only) and the wheels are DRAWN at the real lock (visual_gain 1.0, capped at max_deg). caster_deg is the kingpin lean: the outside wheel gains caster_deg*sin(angle) of negative camber and the inside wheel loses it (visual). Values are tuning estimates from the reference photos, not measurements of real parts. Brand names are the owner's naming for the tuning tiers.",
   "kits": {
     "standard": {
       "name": "STANDARD",
       "tier": "stock",
+      "lock_add_deg": {
+        "rest": 0.0,
+        "mid": 0.0,
+        "high": 0.0
+      },
       "visual_gain": 1.0,
-      "max_deg": 45.0,
+      "max_deg": 60.0,
       "caster_deg": 0.0,
-      "note": "What the game had: the drawn angle equals the drive model's steering angle (36 deg at rest), no kingpin camber."
+      "note": "What the game had: 35.5 deg at rest, 22 deg at 72 km/h, 8.5 deg at 162 km/h, no kingpin camber."
     },
     "odessa_cnc": {
       "name": "ODESSA CNC",
       "tier": "sport",
-      "visual_gain": 1.3,
-      "max_deg": 48.0,
+      "lock_add_deg": {
+        "rest": 6.5,
+        "mid": 4.0,
+        "high": 1.5
+      },
+      "visual_gain": 1.0,
+      "max_deg": 60.0,
       "caster_deg": 4.0,
-      "note": "Sport upgrade: the wheels draw about 47 deg at full lock and the outside wheel leans in about 3 deg."
+      "note": "Sport upgrade: about 42 deg at rest and 26 deg at 72 km/h. More angle to hold a slide, the outside wheel leans in about 3 deg."
     },
     "wisefab_angle": {
       "name": "WISEFAB ANGLE KIT",
       "tier": "pro",
-      "visual_gain": 1.6,
-      "max_deg": 58.0,
+      "lock_add_deg": {
+        "rest": 16.5,
+        "mid": 9.0,
+        "high": 3.5
+      },
+      "visual_gain": 1.0,
+      "max_deg": 60.0,
       "caster_deg": 7.0,
-      "note": "Pro angle kit: the wheels draw up to 58 deg like the drift photo, the outside wheel leans in about 6 deg."
+      "note": "Pro angle kit: about 52 deg at rest and 31 deg at 72 km/h like the drift photo. A lot more angle for a deep slide, but the car also turns in much harder, so it takes more control; the outside wheel leans in about 6 deg."
     }
   }
 }

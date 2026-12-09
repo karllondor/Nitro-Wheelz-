@@ -36,15 +36,15 @@ Taubin smoothing x2 in 0.2 s
   window side_rear_L      9496 faces 0.392 m2, AI surface rms 9.5 mm off its quadric -> projected
   window hatch           12706 faces 1.077 m2, AI surface rms 5.8 mm off its quadric -> projected
 ride height: body lowered front 0.0105 m, rear 0.0179 m (rake -0.18 deg); AI hub - spec tyre radius front 0.0105 / rear 0.0179, spec tyre vs. the cut arch (+10 mm gap; <= 0 = fits) front 0.0000 / rear 0.0000
-[race] decimated 396614 -> 25638 triangles (glass / pop-up borders cut on the full-resolution classification) in 8.3 s
+[race] decimated 396614 -> 25638 triangles (glass / pop-up borders cut on the full-resolution classification) in 11.5 s
 [race] texel zones: front_marker 24647, fog 16337, front_indicator 18778, rear_indicator 16521, rear_tail 15101, rear_reverse 10985, plate 4322, plate_text 5624, exhaust_tip 5566, exhaust_bore 23643
-[race] UV unwrap + 2048 px albedo / mask bake in 49.2 s; paint texels 19.2 %
+[race] UV unwrap + 2048 px albedo / mask bake in 70.2 s; paint texels 19.2 %
 [race] pop-up L: hinge (-0.569, 1.778, 0.712), open lamp centre [-0.5452, 1.9655, 0.7641]
 [race] pop-up R: hinge (0.559, 1.766, 0.710), open lamp centre [0.5443, 1.946, 0.7623]
 [race] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kitsune.glb (2980380 bytes)
-[hq] decimated 396614 -> 135422 triangles (glass / pop-up borders cut on the full-resolution classification) in 11.0 s
+[hq] decimated 396614 -> 135422 triangles (glass / pop-up borders cut on the full-resolution classification) in 14.8 s
 [hq] texel zones: front_marker 120626, fog 64281, front_indicator 79341, rear_indicator 68288, rear_tail 56904, rear_reverse 48400, plate 14512, plate_text 19981, exhaust_tip 24056, exhaust_bore 97204
-[hq] UV unwrap + 4096 px albedo / mask bake in 164.9 s; paint texels 19.0 %
+[hq] UV unwrap + 4096 px albedo / mask bake in 273.0 s; paint texels 19.0 %
 [hq] pop-up L: hinge (-0.573, 1.777, 0.711), open lamp centre [-0.547, 1.9602, 0.7599]
 [hq] pop-up R: hinge (0.562, 1.779, 0.712), open lamp centre [0.547, 1.9574, 0.7556]
 [hq] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kitsune_hq.glb (11181384 bytes)

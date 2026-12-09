@@ -26,7 +26,7 @@ wheel cut: 302535 faces removed, 1 floating pieces (157 faces) dropped, main bod
   pane hatch: cut along the rounded outline (+7140 triangles): glass 61955 faces 1.248 m2, seal 12270 faces 0.094 m2
   pane hatch: 0 cabin vertices poking through the pane moved behind it
 logo / text islands erased: 1122
-Taubin smoothing x2 in 0.6 s
+Taubin smoothing x2 in 0.7 s
   window windscreen      71276 faces 1.159 m2, AI surface rms 13.7 mm off its quadric -> projected
   window side_front_R    30610 faces 0.584 m2, AI surface rms 11.1 mm off its quadric -> projected
   window side_front_L    30067 faces 0.574 m2, AI surface rms 10.8 mm off its quadric -> projected
@@ -34,11 +34,11 @@ Taubin smoothing x2 in 0.6 s
   window side_rear_L     23816 faces 0.347 m2, AI surface rms 10.7 mm off its quadric -> projected
   window hatch           61955 faces 1.248 m2, AI surface rms 12.8 mm off its quadric -> projected
 ride height: body lowered front 0.0055 m, rear -0.0096 m (rake 0.36 deg); AI hub - spec tyre radius front 0.0055 / rear -0.0096, spec tyre vs. the cut arch (+10 mm gap; <= 0 = fits) front 0.0000 / rear 0.0001
-[race] decimated 1229580 -> 22925 triangles (glass / pop-up borders cut on the full-resolution classification) in 26.6 s
+[race] decimated 1229580 -> 22925 triangles (glass / pop-up borders cut on the full-resolution classification) in 35.7 s
 [race] texel zones: headlamp 22737, fog 15971, badge 8, rear_indicator 18584, rear_reverse 14970, rear_panel 24971, plate 50, exhaust_tip 4202, exhaust_bore 20818
-[race] UV unwrap + 2048 px albedo / mask bake in 70.4 s; paint texels 14.7 %
+[race] UV unwrap + 2048 px albedo / mask bake in 121.5 s; paint texels 14.7 %
 [race] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju.glb (2911316 bytes)
-[hq] decimated 1229580 -> 135169 triangles (glass / pop-up borders cut on the full-resolution classification) in 26.6 s
+[hq] decimated 1229580 -> 135169 triangles (glass / pop-up borders cut on the full-resolution classification) in 46.7 s
 [hq] texel zones: headlamp 102081, fog 52304, badge 75, rear_indicator 84955, rear_reverse 66123, rear_panel 88234, plate 267, exhaust_tip 13429, exhaust_bore 74992
-[hq] UV unwrap + 4096 px albedo / mask bake in 177.8 s; paint texels 14.3 %
+[hq] UV unwrap + 4096 px albedo / mask bake in 207.1 s; paint texels 14.3 %
 [hq] EXPORTED /home/karll/NITRO Wheelz/dev-a86-workshop/game/assets/cars/a86/a86_kaiju_hq.glb (11349248 bytes)

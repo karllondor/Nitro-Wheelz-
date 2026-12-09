@@ -533,6 +533,8 @@ def tyre_half_profile(fit, meas):
     prof_uv = np.vstack([side, crown_fit])
     v_min = (fit.r_ft + 0.0065 - fit.r_seat) / fit.H     # below this: the bead wraps the flange
     prof_uv = prof_uv[prof_uv[:, 1] > v_min]
+    v_sh = float(side[-1, 1])
+    x_sh = u_sh * fit.W / 2
     pts = []
     for u, v in prof_uv:
         r = fit.r_seat + v * fit.H
@@ -540,6 +542,13 @@ def tyre_half_profile(fit, meas):
         x_src = u * fit.W / 2
         x_low = fit.x_fo + 0.0035 + (u - 0.97) * fit.W / 2 * 0.45     # rim protector ~5-8 mm past the flange
         x = blend * x_src + (1 - blend) * max(x_low, fit.x_fo + 0.0025)
+        if fit.f.get("stretch") and v <= v_sh:
+            # Stretched tyre: a STRAIGHT sidewall line from the rim protector to the shoulder with a
+            # slight outward bulge (never concave), like a real stretched tyre.
+            t = (v - v_min) / max(v_sh - v_min, 1e-6)
+            x0 = fit.x_fo + 0.0035
+            x1 = x_sh
+            x = x0 + t * (x1 - x0) + 0.07 * max(x0 - x1, 0.0) * math.sin(math.pi * t)
         pts.append((x, r))
     return np.asarray(bead_profile(fit, True) + pts)
 

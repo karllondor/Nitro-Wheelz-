@@ -5,6 +5,7 @@ const DRIVE = preload("res://scripts/driving/drive_model.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const CURVE = preload("res://scripts/ui/v2/creative/steering_curve.gd")
+const STANCE = preload("res://scripts/vehicles/car_stance.gd")
 
 const DIFFERENTIALS: Array = [
     ["BASELINE", "Current arcade handling. The physical differential and final-drive ratio are unknown."],
@@ -13,15 +14,15 @@ const DIFFERENTIALS: Array = [
     ["SPORT DRIFT", "Future concept. Drift-focused differential calibration to be determined."],
     ["PRO DRIFT", "Future concept. Adjustable final drive and calibration to be determined."]
 ]
-const STEERING_KITS: Array = [
-    ["STANDARD", "Current game steering lock depends on speed."],
-    ["SPORT KIT", "Future concept. Steering curve to be determined."],
-    ["PRO KIT", "Future concept. Steering curve to be determined."]
-]
 
-static func steering_anchors(variant: String) -> PackedVector2Array:
+## The steering lock curve of a car (km/h, degrees) with a steering kit fitted (default STANDARD = the game's).
+static func steering_anchors(variant: String, kit_id: String = "standard") -> PackedVector2Array:
     var model := DRIVE.new()
     model.apply_profile(CARS.handling(variant))
+    var add: Dictionary = STANCE.kit_lock_add(kit_id)
+    model.steer_lock_rest_deg += float(add.rest)
+    model.steer_lock_mid_deg += float(add.mid)
+    model.steer_lock_high_deg += float(add.high)
     var points := PackedVector2Array()
     for speed in [0.0, 20.0, 45.0]:
         points.append(Vector2(speed * 3.6, rad_to_deg(model._max_steer_for_speed(speed))))
@@ -72,15 +73,16 @@ static func _profile_stats(variant: String) -> Array[Dictionary]:
         "value": "%.0f Nm" % torque if torque > 0.0 else "Unknown", "tag": torque_tag})
     return entries
 
-static func comparison(variant: String, layout: Dictionary, category: String) -> PanelContainer:
-    var steering: bool = category == "steering"
-    var panel := UI.card("STEERING KITS" if steering else "DIFFERENTIAL", layout, "wrench", "NWGlass")
+## `hooks` (set by the garage): stance -> Dictionary, step(axle, field, dir), reset(), kit(id), kit_id -> String.
+static func comparison(variant: String, layout: Dictionary, category: String, hooks: Dictionary = {}) -> PanelContainer:
+    if category == "stance" and not hooks.is_empty():
+        return _stance_card(layout, hooks)
+    if category == "steering" and not hooks.is_empty():
+        return _steering_card(variant, layout, hooks)
+    var panel := UI.card("DIFFERENTIAL", layout, "wrench", "NWGlass")
     var body := UI.body(panel)
     body.add_child(UI.label("COMPARE CONCEPTS  •  GAME PROFILE READ ONLY", "NWKicker", true))
-    if steering:
-        body.add_child(UI.label("CURRENT STEERING LOCK", "NWCaps"))
-        body.add_child(CURVE.new(steering_anchors(variant), float(layout.u), bool(layout.mobile)))
-    var options: Array = STEERING_KITS if steering else DIFFERENTIALS
+    var options: Array = DIFFERENTIALS
     var detail := UI.label(options[0][1], "NWBody", true)
     detail.name = "Tuning comparison detail"
     var group := ButtonGroup.new()
@@ -94,5 +96,58 @@ static func comparison(variant: String, layout: Dictionary, category: String) ->
         button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         body.add_child(button)
     body.add_child(detail)
-    body.add_child(UI.label("Upgrade installation is unavailable.", "NWMuted", true))
+    body.add_child(UI.label("Differential concepts cannot be installed yet. Stance and steering kits install as you pick them.", "NWMuted", true))
+    return panel
+
+static func _stance_card(layout: Dictionary, hooks: Dictionary) -> PanelContainer:
+    var st: Dictionary = (hooks["stance"] as Callable).call()
+    var panel := UI.card("STANCE", layout, "wrench", "NWGlass")
+    var body := UI.body(panel)
+    body.add_child(UI.label("CAMBER AND SPACERS  •  EACH AXLE SEPARATELY  •  SAVED PER CAR", "NWKicker", true))
+    body.add_child(UI.label("The camera moves to the axle you change. More negative camber leans the top of the tyre in. A spacer pushes the wheel out of the arch. Looks only: handling does not change.", "NWMuted", true))
+    for axle in ["front", "rear"]:
+        body.add_child(UI.label("%s AXLE" % axle.to_upper(), "NWCaps"))
+        _stance_row(body, layout, hooks, axle, "camber_" + axle, "CAMBER", "%.1f°" % float(st["camber_" + axle]), "LESS", "MORE")
+        _stance_row(body, layout, hooks, axle, "spacer_mm_" + axle, "SPACER", "%d mm" % int(st["spacer_mm_" + axle]), "LESS", "MORE")
+    var reset := UI.button("RESET TO CAR DEFAULT", func(): (hooks["reset"] as Callable).call(), layout, "NWTab", "", "Stance reset")
+    reset.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    body.add_child(reset)
+    return panel
+
+static func _stance_row(body: BoxContainer, layout: Dictionary, hooks: Dictionary, axle: String, field: String, caption: String, value: String, less: String, more: String) -> void:
+    var row := UI.hbox(8.0 * float(layout.u), "Stance row " + field)
+    var label := UI.label("%s  %s" % [caption, value], "NWBody", true)
+    label.name = "Stance value " + field
+    label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    row.add_child(label)
+    # "MORE" = more camber (more negative) or a thicker spacer.
+    row.add_child(UI.button(less, func(): (hooks["step"] as Callable).call(axle, field, -1), layout, "NWTab", "", "Stance %s less" % field))
+    row.add_child(UI.button(more, func(): (hooks["step"] as Callable).call(axle, field, 1), layout, "NWTab", "", "Stance %s more" % field))
+    body.add_child(row)
+
+static func _steering_card(variant: String, layout: Dictionary, hooks: Dictionary) -> PanelContainer:
+    var installed: String = str((hooks["kit_id"] as Callable).call())
+    var panel := UI.card("STEERING KITS", layout, "wrench", "NWGlass")
+    var body := UI.body(panel)
+    body.add_child(UI.label("A KIT CHANGES THE REAL STEERING LOCK  •  INSTALLS WHEN PICKED", "NWKicker", true))
+    body.add_child(UI.label("STEERING LOCK WITH THIS KIT", "NWCaps"))
+    body.add_child(CURVE.new(steering_anchors(variant, installed), float(layout.u), bool(layout.mobile)))
+    var kits: Dictionary = STANCE.kits()
+    var group := ButtonGroup.new()
+    for id in STANCE.KIT_ORDER:
+        if not kits.has(id):
+            continue
+        var kit: Dictionary = kits[id]
+        var button := UI.button("%s  •  %s" % [kit.name, "INSTALLED" if id == installed else "INSTALL"],
+            func(): (hooks["kit"] as Callable).call(id), layout, "NWTab", "", "Steering kit " + id)
+        button.toggle_mode = true
+        button.button_group = group
+        button.button_pressed = id == installed
+        button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        body.add_child(button)
+    var anchors: PackedVector2Array = steering_anchors(variant, installed)
+    var kit_now: Dictionary = kits.get(installed, {})
+    var detail := UI.label("%s\nLOCK %.0f° standing  •  %.0f° at 72 km/h  •  %.0f° at 162 km/h" % [str(kit_now.get("note", "")), anchors[0].y, anchors[1].y, anchors[2].y], "NWBody", true)
+    detail.name = "Tuning comparison detail"
+    body.add_child(detail)
     return panel

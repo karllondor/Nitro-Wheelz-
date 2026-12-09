@@ -20,6 +20,8 @@ const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const BACKDROP = preload("res://scripts/ui/v2/nw_backdrop.gd")
 const TUNING = preload("res://scripts/ui/v2/creative/tuning_panel.gd")
+const STANCE = preload("res://scripts/vehicles/car_stance.gd")
+const DRIVE = preload("res://scripts/driving/drive_model.gd")
 const WORKSPACE = preload("res://scripts/ui/v2/creative/workspace.gd")
 const EDITOR_DIALOG = preload("res://scripts/ui/track_file_dialog.gd")
 const TOUCH_SCROLL = preload("res://scripts/ui/touch_scroll.gd")
@@ -31,6 +33,15 @@ var tuning_category: String = "differential"
 var creative_inspector: Label
 var comparison_holder: VBoxContainer
 var tuning_categories: Dictionary = {}
+## Stance / steering preview: the camera moves to the axle that is being changed (0 = whole car, 1 = at the wheel).
+var _stance: Dictionary = {}
+var _focus_t: float = 0.0
+var _focus_axle: String = ""
+var _focus_steer_deg: float = 0.0
+var _focus_orbit: float = 0.0
+var _focus_tween: Tween
+var _home_xform: Transform3D
+var _home_fov: float = 36.0
 var creative_back: Button
 var preview_pointer: int = -1
 var preview: SubViewport
@@ -378,8 +389,20 @@ func _creative_links() -> Control:
 
 func _open_creative(page: String) -> void:
     creative_page = page
+    _focus_clear()
     _reset_preview_pose()
     _relayout()
+
+## Whole-car camera again, wheels straight.
+func _focus_clear() -> void:
+    if _focus_tween != null:
+        _focus_tween.kill()
+    if _focus_t > 0.0:
+        _apply_focus(0.0)
+    _focus_t = 0.0
+    _focus_orbit = 0.0
+    _focus_steer_deg = 0.0
+    _preview_steer()
 
 func _focus_creative() -> void:
     if creative_page != "" and is_instance_valid(creative_back):
@@ -404,7 +427,7 @@ func _build_creative_header(frame: VBoxContainer, margin: MarginContainer) -> vo
 func _creative_help() -> void:
     var livery := creative_page == "livery"
     var message := "Drag the car to look around. Presets, palette colors and wheels save immediately for this car. SIGNATURE RESET restores its original look." if livery else \
-        "Drag the car to look around. Compare the current differential and steering with future upgrades. TEST DRIVE uses the current setup."
+        "Drag the car to look around. Set camber and spacers per axle, install a steering kit and compare differential concepts. TEST DRIVE uses the installed steering kit."
     EDITOR_DIALOG.editor_list(self, _layout_root, "LIVERY EDITOR HELP" if livery else "TUNING & UPGRADES HELP", message)
 
 func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelContainer, facts: VBoxContainer) -> void:
@@ -437,7 +460,7 @@ func _build_creative(frame: VBoxContainer, stage: VBoxContainer, card: PanelCont
         categories.name = "Tuning categories"
         if compact:
             rail.add_child(UI.caption("SYSTEMS", L, "wrench"))
-        for spec in [["DIFFERENTIAL", "differential"], ["STEERING", "steering"]]:
+        for spec in [["DIFFERENTIAL", "differential"], ["STANCE", "stance"], ["STEERING", "steering"]]:
             var key: String = spec[1]
             var control := UI.button(spec[0], _choose_tuning_category.bind(key), L, "NWTab")
             control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -535,7 +558,119 @@ func _choose_tuning_category(key: String) -> void:
     for child in comparison_holder.get_children():
         comparison_holder.remove_child(child)
         child.queue_free()
-    comparison_holder.add_child(TUNING.comparison(active_variant, L, key))
+    comparison_holder.add_child(TUNING.comparison(active_variant, L, key, _tuning_hooks()))
+    # The camera follows what the player is changing: stance -> the axle last touched (front first), steering -> the
+    # front wheel turned to the kit's lock; the differential shows the whole car.
+    if key == "stance":
+        _focus_wheel(_focus_axle if _focus_axle != "" else "front", 0.0)
+    elif key == "steering":
+        _focus_wheel("front", _kit_lock_deg())
+    else:
+        _focus_wheel("", 0.0)
+
+func _tuning_hooks() -> Dictionary:
+    return {"stance": func(): return _stance, "step": _stance_step, "reset": _stance_reset,
+        "kit": _kit_install, "kit_id": func(): return str(_stance.get("steering_kit", "standard"))}
+
+func _stance_model() -> Dictionary:
+    return CARS.stance_model(active_variant)
+
+func _stance_save() -> void:
+    STANCE.save(active_variant, _stance, _stance_model())
+    if car != null and car.has_method("apply_stance"):
+        car.call("apply_stance", _stance)
+    _preview_steer()
+    _refresh_reflection()
+    _queue_portrait()
+
+## One step of camber (0.5 deg, MORE = more negative) or spacer (5 mm) on one axle.
+func _stance_step(axle: String, field: String, direction: int) -> void:
+    if field.begins_with("camber_"):
+        _stance[field] = float(_stance[field]) - STANCE.CAMBER_STEP * direction
+    else:
+        _stance[field] = int(_stance[field]) + STANCE.SPACER_STEP_MM * direction
+    _stance = STANCE.sanitize(_stance, _stance_model())
+    _stance_save()
+    _focus_axle = axle
+    _choose_tuning_category("stance")
+
+func _stance_reset() -> void:
+    STANCE.reset(active_variant)
+    var kit: String = str(_stance.get("steering_kit", "standard"))
+    _stance = STANCE.defaults(_stance_model())
+    _stance["steering_kit"] = kit
+    _stance_save()
+    _choose_tuning_category("stance")
+
+func _kit_install(id: String) -> void:
+    _stance["steering_kit"] = id
+    _stance = STANCE.sanitize(_stance, _stance_model())
+    _stance_save()
+    _choose_tuning_category("steering")
+
+## The standing steering lock (degrees) with the installed kit: what the preview turns the front wheel to.
+func _kit_lock_deg() -> float:
+    var base: float = float(CARS.handling(active_variant).get("steer_lock_rest_deg", DRIVE.STEER_LOCK_REST_DEG))
+    return base + float(STANCE.kit_lock_add(str(_stance.get("steering_kit", "standard"))).rest)
+
+func _preview_steer() -> void:
+    if car != null and car.has_method("show_steer"):
+        car.call("show_steer", -deg_to_rad(_focus_steer_deg))   # the shown (left) wheel turns outwards, to the left
+
+## Camera to a wheel (axle "front"/"rear", "" = back to the whole car) with the front wheel turned `steer_deg`.
+func _focus_wheel(axle: String, steer_deg: float) -> void:
+    _focus_axle = axle if axle != "" else _focus_axle
+    _focus_steer_deg = steer_deg
+    _preview_steer()
+    if _focus_tween != null:
+        _focus_tween.kill()
+    var goal: float = 1.0 if axle != "" else 0.0
+    if camera == null or car == null or not car.has_method("wheel_node"):
+        return
+    if _focus_t <= 0.0 and goal > 0.0:
+        _home_xform = camera.transform
+        _home_fov = camera.fov
+    _focus_tween = create_tween()
+    _focus_tween.tween_method(_apply_focus, _focus_t, goal, 0.45).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+func _focus_pose() -> Dictionary:
+    var front: bool = _focus_axle == "front"
+    var wl: Node3D = car.call("wheel_node", front, true)
+    var wr: Node3D = car.call("wheel_node", front, false)
+    var wf: Node3D = car.call("wheel_node", true, true)
+    var wb: Node3D = car.call("wheel_node", false, true)
+    if wl == null or wr == null or wf == null or wb == null:
+        return {}
+    var centre: Vector3 = wl.global_position
+    var outward: Vector3 = wl.global_position - wr.global_position
+    outward.y = 0.0
+    outward = outward.normalized()
+    var forward: Vector3 = wf.global_position - wb.global_position
+    forward.y = 0.0
+    forward = forward.normalized()
+    # One low three-quarter view from the front-outside (rear axle: from the rear-outside): camber, spacer
+    # (wheel against the arch) and the turned wheel all read from it.
+    var dir: Vector3 = (outward * 1.0 + forward * (0.3 if front else -0.3) + Vector3.UP * 0.04).normalized()
+    dir = dir.rotated(Vector3.UP, _focus_orbit)
+    return {"pos": centre + dir * 2.4, "look": centre + Vector3.UP * 0.08, "fov": 30.0}
+
+func _apply_focus(t: float) -> void:
+    _focus_t = t
+    if camera == null or not camera.is_inside_tree():
+        return
+    if t <= 0.0:
+        camera.transform = _home_xform
+        camera.fov = _home_fov
+    else:
+        var pose: Dictionary = _focus_pose()
+        if pose.is_empty():
+            return
+        var home_pos: Vector3 = _home_xform.origin
+        var home_look: Vector3 = home_pos + (-_home_xform.basis.z) * home_pos.distance_to(Vector3(0, 0.4, 0))
+        camera.global_position = home_pos.lerp(pose.pos, t)
+        camera.look_at(home_look.lerp(pose.look, t), Vector3.UP)
+        camera.fov = lerpf(_home_fov, float(pose.fov), t)
+    _fit_reflection()
 
 func _paint_tab(caption: String, palette: bool) -> Button:
     var tab := UI.button(caption, _select_paint_tab.bind(palette), L, "NWTab")
@@ -895,6 +1030,9 @@ func _collect_car_corners() -> void:
 func _fit_preview() -> void:
     if not is_instance_valid(camera) or not camera.is_inside_tree() or _car_corners.is_empty():
         return
+    var focused: float = _focus_t
+    if focused > 0.0:
+        _apply_focus(0.0)          # fit from the whole-car camera, then go back to the wheel
     var aspect: float = float(preview.size.x) / maxf(float(preview.size.y), 1.0)
     var view: Transform3D = camera.global_transform.affine_inverse()
     # Fit the entire turn once. Orbiting changes yaw only, never the lens or camera position.
@@ -906,6 +1044,10 @@ func _fit_preview() -> void:
             var depth: float = maxf(-p.z, 0.1)
             need = maxf(need, maxf(absf(p.x), absf(p.y) * aspect) / depth)
     camera.fov = rad_to_deg(2.0 * atan(need / (0.94 if menu_preview_only else GARAGE_FILL)))
+    _home_xform = camera.transform
+    _home_fov = camera.fov
+    if focused > 0.0:
+        _apply_focus(focused)
     _fit_reflection()
 
 func _build_turntable() -> void:
@@ -985,6 +1127,12 @@ func _refresh_reflection() -> void:
         _reflection_view.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _set_preview_yaw(yaw: float) -> void:
+    if _focus_t > 0.5:
+        # Zoomed on a wheel: dragging orbits the camera round it instead of turning the car away.
+        _focus_orbit += yaw - turntable.rotation.y
+        _apply_focus(_focus_t)
+        _refresh_reflection()
+        return
     turntable.rotation.y = yaw
     _refresh_reflection()
 
@@ -1220,6 +1368,8 @@ func _spawn_car() -> void:
     if car is NitroGlbCar:
         (car as NitroGlbCar).showroom = true
     car.name = str(CARS.info(active_variant)["name"])+" "+active_variant
+    _stance = STANCE.current(active_variant, _stance_model())
+    _focus_clear()
     turntable.add_child(car)
     _polish_preview_paint()
     var choice: Dictionary = COSMETICS.current(active_variant, CARS.cosmetic_profile(active_variant))

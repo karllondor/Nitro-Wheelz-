@@ -6,7 +6,7 @@
   "wheel_radius_m": 0.295,
   "camber_deg": {
     "front": -3.5,
-    "rear": -5.0
+    "rear": -2.5
   },
   "camber_note": "Visual drift stance (owner brief 2026-12-09, photos 2 and 3); cosmetic only, no physics.",
   "wheel_out_m": {

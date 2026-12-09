@@ -55,6 +55,8 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
             if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
                 cosmetic = model.get("look",{})
             car = Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
+            # The player's installed stance and steering kit (the recording stores the drawn wheel angle).
+            car.call("apply_stance",Cars.STANCE.current(variant,Cars.stance_model(variant)))
         "coupe":
             car = Cars.COUPE.new()
         "lada":
@@ -80,8 +82,12 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     row = take.sample(seconds)
     car.position = Take.position_of(row)
     car.quaternion = Take.rotation_of(row)
-    for wheel in car.front_wheels:
-        wheel.rotation.y = row[Take.STEER]
+    if car.has_method("show_steer"):
+        # The recorder stores the wheel's drawn yaw (kit lock included): show it with the kit's kingpin camber.
+        car.call("show_steer",-float(row[Take.STEER]))
+    else:
+        for wheel in car.front_wheels:
+            wheel.rotation.y = row[Take.STEER]
     for wheel in car.rolling_wheels:
         wheel.rotation.x = row[Take.SPIN]
     reversed = (int(row[Take.FLAGS]) & Take.REVERSE) != 0

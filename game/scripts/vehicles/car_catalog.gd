@@ -14,6 +14,7 @@ const LADA = preload("res://scripts/vehicles/lada_lowpoly.gd")
 const COUPE = preload("res://scripts/vehicles/coupe_lowpoly.gd")
 const FACTORY_CAR = preload("res://scripts/vehicles/glb_car.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
+const STANCE = preload("res://scripts/vehicles/car_stance.gd")
 const DEV = preload("res://scripts/dev_settings.gd")
 const DRIVE = preload("res://scripts/driving/drive_model.gd")
 const COSMETIC_DATA_PATH: String = "res://cars/car_factory_cosmetics.json"
@@ -219,10 +220,31 @@ static func real_power(variant: String) -> Dictionary:
 static func configure_model(model, variant: String, mode: String = "") -> void:
     var m: String = mode if mode != "" else physics_mode()
     model.apply_profile(handling(variant,m))
+    apply_steering_kit(model,variant)
     if m == MODE_REAL_POWER and not baseline_physics_forced():
         var rp: Dictionary = real_power(variant)
         if not rp.is_empty():
             model.apply_real_power(rp)
+
+## The installed steering kit widens the player's steering lock (rest / 72 km/h / 162 km/h). STANDARD (and any
+## car without a saved choice) adds nothing. BASELINE (developer switch) stays the plain Lada baseline.
+static func apply_steering_kit(model, variant: String) -> void:
+    if baseline_physics_forced():
+        return
+    var kit: String = str(STANCE.current(variant,stance_model(variant)).get("steering_kit","standard"))
+    var add: Dictionary = STANCE.kit_lock_add(kit)
+    if float(add.rest) == 0.0 and float(add.mid) == 0.0 and float(add.high) == 0.0:
+        return
+    model.steer_lock_rest_deg += float(add.rest)
+    model.steer_lock_mid_deg += float(add.mid)
+    model.steer_lock_high_deg += float(add.high)
+
+## The car's "model" block (camber / wheel_out defaults) for the stance: factory test model or profile.
+static func stance_model(variant: String) -> Dictionary:
+    var v: String = valid(variant)
+    if uses_factory_test_model(v):
+        return factory_model(v).get("model",{})
+    return profile(v).get("model",{})
 
 static func engine(variant: String) -> Dictionary:
     return profile(variant).get("engine",{})
@@ -249,15 +271,21 @@ static func make(variant: String, remote_choice: Variant = null, park_parts := f
         var chosen: Dictionary = COSMETICS.current(v,cprof) if COSMETICS.supported(cprof) else (fm["look"] as Dictionary)
         if remote_choice is Dictionary and COSMETICS.supported(cprof):
             chosen = COSMETICS.sanitize(remote_choice,cprof)
-        return FACTORY_CAR.new().setup(v,{"model":fm["model"]},visual_choice(v,chosen))
+        return _with_stance(FACTORY_CAR.new().setup(v,{"model":fm["model"]},visual_choice(v,chosen)),v,remote_choice)
     if v == "blue" or v == "flame":      # "flame" without its GLB falls back to the coupe
         return COUPE.new()
     if bool(info(v).get("factory",false)):
         var prof: Dictionary = profile(v)
-        return FACTORY_CAR.new().setup(v,prof,COSMETICS.sanitize(remote_choice,prof) if remote_choice is Dictionary else COSMETICS.current(v,prof))
+        return _with_stance(FACTORY_CAR.new().setup(v,prof,COSMETICS.sanitize(remote_choice,prof) if remote_choice is Dictionary else COSMETICS.current(v,prof)),v,remote_choice)
     var lada: NitroLadaLowPoly = LADA.new()
     lada.paint_variant = v
     return lada
+
+## The player's own cars wear their saved stance (camber, spacers, steering kit); remote cars keep the default.
+static func _with_stance(car: Node3D, v: String, remote_choice: Variant) -> Node3D:
+    if remote_choice == null and car.has_method("apply_stance"):
+        car.call("apply_stance",STANCE.current(v,stance_model(v)))
+    return car
 
 const GARAGE_PATH: String = "user://nitro_garage.cfg"
 
