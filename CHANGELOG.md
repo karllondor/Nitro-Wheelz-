@@ -6,10 +6,6 @@
 - Verify a staged history write before replacement and show the actual save status. Keep standard star rules, diagnostic/multiplayer exclusions and replay behavior.
 - [Implementation, cold-process regression and remaining phone acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md).
 
-# Unreleased LAB · rendering investigation (#141)
-
-Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. Android race and Replay Studio remain under investigation. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
-
 # v0.1.68 (versionCode 68) — combined merge preparation, audio pending
 
 - Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.
@@ -18,6 +14,12 @@ Correct overview depth precision in the Track Builder. Two reproduced asphalt/sh
 - Add mobile controls and return navigation to the separate Crossover Pass and Touge marking/barrier labs. Terrain3D remains an external laboratory; the normal track generator and saves retain their existing behavior.
 - Prepare the v0.1.67 → v0.1.68 QA upgrade metadata. Engine Synth PR #123 is still separate pending its final sound review and integration.
 - [Source manifest, integration fixes, validation and remaining gates](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+
+# Unreleased LAB · rendering investigation (#141)
+
+Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. Android race and Replay Studio remain under investigation. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
+
+Add a temporary MEDIUM fallback for Android GL Compatibility on IMG BXM-8-256 when HIGH or ULTRA is selected.
 
 # v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
 

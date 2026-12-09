@@ -4,13 +4,15 @@ Completed solo events now use the persistent results history. The player card an
 
 The corrected results/UI head passed full Godot, foundation and desktop CI. API35 upgrade passed; API36 was blocked by the visible Android SystemUI full-screen education overlay intercepting BACK. A setup-only guard now identifies and dismisses that exact overlay before measured inputs, preserving evidence and all existing assertions; the new head requires its own CI. Physical-phone acceptance remains NOT RUN.
 
+# v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
+
+The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+
 # Rendering LAB · issue #141
 
 The v0.1.69 candidate corrects a measured editor camera depth error. Android race and Replay Studio retain **ROOT CAUSE UNCONFIRMED** status. The task handoff includes framebuffer controls, the failed endurance gates and LAB identity. [Handoff](docs/dev/handoffs/issue-141-rendering.md)
 
-# v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
-
-The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+Final sprint narrowed the failure to HIGH/ULTRA on the owner’s BXM-8-256 phone and supplied separate playback and factor-isolation LABs.
 
 # v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
 

@@ -71,8 +71,15 @@ def run(out, serial, profile_matrix=False, cold_profile=None):
     subprocess.run(adb + ["shell", "am", "start", "-a", "android.intent.action.MAIN",
                           "-c", "android.intent.category.LAUNCHER", "-p", PACKAGE], check=True)
     deadline = time.monotonic() + 600
+    pid = None
     try:
         while time.monotonic() < deadline:
+            if not pid:
+                running = subprocess.run(adb + ["shell", "pidof", PACKAGE], capture_output=True,
+                                         text=True, timeout=30)
+                ids = running.stdout.split()
+                if ids and ids[0].isdigit():
+                    pid = ids[0]
             result = subprocess.run(adb + ["exec-out", "run-as", PACKAGE, "cat", REPORT],
                                     capture_output=True, timeout=30)
             try:
@@ -94,12 +101,18 @@ def run(out, serial, profile_matrix=False, cold_profile=None):
             return
         raise TimeoutError("No complete Android framebuffer report within 600 s")
     finally:
-        # Extract render markers from this task's dedicated emulator.
-        log = subprocess.run(adb + ["logcat", "-d", "-s", "godot"], capture_output=True, timeout=30)
+        # Save render markers for this app process only, including startup.
+        if pid:
+            log = subprocess.run(adb + ["logcat", "-d", f"--pid={pid}", "-s", "godot"],
+                                 capture_output=True, timeout=30).stdout
+        else:
+            (out / "android-render.log").write_text("Probe process ID was unavailable.\n")
+            log = None
         markers = (b"OPAQUE_", b"Program linking failed", b"GL_MAX_FRAGMENT_UNIFORM_VECTORS", b"OpenGL API",
                    b"framebuffer", b"GL_OUT_OF_MEMORY", b"GL_INVALID_OPERATION")
-        (out / "android-render.log").write_bytes(b"\n".join(line for line in log.stdout.splitlines()
-                                                           if any(key in line for key in markers)) + b"\n")
+        if log is not None:
+            lines = [line for line in log.splitlines() if any(key in line for key in markers)]
+            (out / "android-render.log").write_bytes(b"\n".join(lines) + b"\n")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,213 @@
+{
+  "date": "2026-12-09",
+  "production_sha": "00ac75554e4916d9ef091652bbfff02e33deb7d4",
+  "power_vr_handset_run": "NOT RUN",
+  "mesa_platform": "Linux X11 software OpenGL ES",
+  "mobile_auto_resolution": "MEDIUM before governor",
+  "desktop_auto_resolution": "HIGH",
+  "notes": [
+    "Frame samples at 450x1000 are every two pixels in each direction.",
+    "MSAA recorded as viewport enum. 0=off, 1=2x, 2=4x.",
+    "The DAY scene has one active directional light and no active local lights. The local-light-removal cases do not exercise a change on this fixture.",
+    "AUTO rows contain actual elapsed times. Readback load can push a sample beyond the nominal wait.",
+    "Atlas values are submitted sizes. Tracked video bytes omit the directional atlas."
+  ],
+  "black_box": {
+    "source": "33d361ae7372530d0f40a1c204daac489930b63f",
+    "operation": "recorder on, normal game entry, separate overlay with sprint render_quality only",
+    "result": {
+      "counts": {
+        "builders": 3,
+        "camera_changes": 12,
+        "garages": 3,
+        "races": 3
+      },
+      "device": "X11",
+      "elapsed_s": 39.671,
+      "frames": 105,
+      "median_fps": 6.33653318461457,
+      "p95_frame_ms": 858.773010253906,
+      "race_render_states": [
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 2,
+          "profile": 4,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 2,
+          "profile": 4,
+          "scale_3d": 1.0,
+          "width": 540
+        },
+        {
+          "atlas_px": 4096,
+          "height": 960,
+          "msaa_3d": 2,
+          "profile": 4,
+          "scale_3d": 1.0,
+          "width": 540
+        }
+      ],
+      "recorder": true,
+      "requested_quality": "ULTRA",
+      "seed": 130,
+      "teardowns": [
+        {
+          "heap": 111174198.0,
+          "nodes": 190.0,
+          "resources": 314.0
+        },
+        {
+          "heap": 111522974.0,
+          "nodes": 190.0,
+          "resources": 321.0
+        },
+        {
+          "heap": 111730568.0,
+          "nodes": 194.0,
+          "resources": 337.0
+        }
+      ],
+      "history_bytes": 48644,
+      "history_seconds": 39.789
+    }
+  },
+  "existing_opaque_suite": {"normal":{"exit_code":0,"passed":true,"case_count":60,"road_px_min":16900,"road_px_max":34039,"repeat_px_max":0},"missing_asphalt":{"exit_code":1,"passed":false,"case_count":60,"road_px_min":0,"road_px_max":0,"repeat_px_max":0}},
+  "framebuffers": {
+    "matrix": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "after_scene_exit": [
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "MEDIUM",
+          "render_bytes": 66057475,
+          "resources": 287.0,
+          "scale": 1.0
+        },
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "HIGH",
+          "render_bytes": 60657475,
+          "resources": 287.0,
+          "scale": 1.0
+        },
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "ULTRA",
+          "render_bytes": 60657475,
+          "resources": 287.0,
+          "scale": 1.0
+        },
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "AUTO",
+          "render_bytes": 60657475,
+          "resources": 287.0,
+          "scale": 1.0
+        }
+      ],
+      "api": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+      "passed": true,
+      "exit_code": 0,
+      "cases": [
+        {"atlas_submitted_px":4096,"body_paint_px":2853,"cascade_blend":true,"case":"native","elapsed_ms":9728,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":80348666,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2935,"cascade_blend":true,"case":"msaa_2x","elapsed_ms":15577,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":87548666,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2935,"cascade_blend":true,"case":"msaa_4x","elapsed_ms":17387,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":94748666,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3024,"cascade_blend":true,"case":"scale_075","elapsed_ms":18773,"fallback":"","ground_px":21835,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18901,"sample_count":112500,"scale":0.75,"scene":"race","tracked_video_bytes":80111858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":2048,"body_paint_px":2989,"cascade_blend":true,"case":"atlas_2048","elapsed_ms":19451,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82478858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2937,"cascade_blend":true,"case":"high_pcf","elapsed_ms":24825,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82478858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2729,"cascade_blend":false,"case":"cascade_no_blend","elapsed_ms":31118,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82478858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2288,"cascade_blend":true,"case":"sun_shadow_off","elapsed_ms":38483,"fallback":"","ground_px":20321,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82478858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2792,"cascade_blend":true,"case":"unshaded_asphalt","elapsed_ms":40388,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82478858,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3209,"cascade_blend":true,"case":"native","elapsed_ms":1702,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3306,"cascade_blend":true,"case":"msaa_2x","elapsed_ms":10732,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3306,"cascade_blend":true,"case":"msaa_4x","elapsed_ms":17830,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":97378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3430,"cascade_blend":true,"case":"scale_075","elapsed_ms":23628,"fallback":"","ground_px":14096,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42992,"sample_count":112500,"scale":0.75,"scene":"studio","tracked_video_bytes":80611018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":2048,"body_paint_px":3348,"cascade_blend":true,"case":"atlas_2048","elapsed_ms":25593,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3325,"cascade_blend":true,"case":"high_pcf","elapsed_ms":28045,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2978,"cascade_blend":false,"case":"cascade_no_blend","elapsed_ms":30418,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2495,"cascade_blend":true,"case":"sun_shadow_off","elapsed_ms":32448,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3202,"cascade_blend":true,"case":"unshaded_asphalt","elapsed_ms":34231,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":2,"profile":"MEDIUM","project_shader_globals":1,"repeat_px":0,"resolved":"MEDIUM","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"native","elapsed_ms":10331,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2784,"cascade_blend":false,"case":"msaa_off","elapsed_ms":18086,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82975754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2867,"cascade_blend":false,"case":"cloud_projection_off","elapsed_ms":20257,"fallback":"","ground_px":21245,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":88375754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2791,"cascade_blend":false,"case":"unshaded_asphalt","elapsed_ms":23287,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2380,"cascade_blend":false,"case":"sun_shadow_off","elapsed_ms":32548,"fallback":"","ground_px":21175,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18704,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"local_lights_off","elapsed_ms":38018,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"native","elapsed_ms":2220,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3028,"cascade_blend":false,"case":"msaa_off","elapsed_ms":5616,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"cloud_projection_off","elapsed_ms":6876,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":88378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3126,"cascade_blend":false,"case":"unshaded_asphalt","elapsed_ms":8573,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2602,"cascade_blend":false,"case":"sun_shadow_off","elapsed_ms":10064,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42778,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"local_lights_off","elapsed_ms":11283,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2867,"cascade_blend":false,"case":"native","elapsed_ms":803,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":97375754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2783,"cascade_blend":false,"case":"msaa_off","elapsed_ms":2322,"fallback":"","ground_px":20403,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18371,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":82975754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"cloud_projection_off","elapsed_ms":3387,"fallback":"","ground_px":21245,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":95575754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2792,"cascade_blend":false,"case":"unshaded_asphalt","elapsed_ms":5215,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":97375754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2380,"cascade_blend":false,"case":"sun_shadow_off","elapsed_ms":6782,"fallback":"","ground_px":21175,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18704,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":97375754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2867,"cascade_blend":false,"case":"local_lights_off","elapsed_ms":8275,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":97375754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"native","elapsed_ms":1205,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":97378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3028,"cascade_blend":false,"case":"msaa_off","elapsed_ms":2789,"fallback":"","ground_px":13998,"local_lights_disabled":0,"msaa":0,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42477,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":82978018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"cloud_projection_off","elapsed_ms":4112,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":95578018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3126,"cascade_blend":false,"case":"unshaded_asphalt","elapsed_ms":5855,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":97378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2602,"cascade_blend":false,"case":"sun_shadow_off","elapsed_ms":7416,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42778,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":97378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"local_lights_off","elapsed_ms":8915,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":97378018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"native","elapsed_ms":774,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"settled_5s","elapsed_ms":17545,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"settled_10s","elapsed_ms":19518,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":90175754,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"native","elapsed_ms":1115,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"settled_5s","elapsed_ms":13700,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"settled_10s","elapsed_ms":15293,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"AUTO","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":90178018,"visible":true,"visible_lights":1}
+      ]
+    },
+    "HIGH": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "after_scene_exit": [
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "HIGH",
+          "render_bytes": 58527283,
+          "resources": 287.0,
+          "scale": 1.0
+        }
+      ],
+      "api": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+      "passed": true,
+      "exit_code": 0,
+      "cases": [
+        {"atlas_submitted_px":4096,"body_paint_px":2866,"cascade_blend":false,"case":"native","elapsed_ms":11997,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":87548666,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"native","elapsed_ms":985,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":1,"native_px":[450,1000],"pcf":4,"profile":"HIGH","project_shader_globals":1,"repeat_px":0,"resolved":"HIGH","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":88047826,"visible":true,"visible_lights":1}
+      ]
+    },
+    "ULTRA": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "after_scene_exit": [
+        {
+          "msaa": 0,
+          "nodes": 4,
+          "profile": "ULTRA",
+          "render_bytes": 58527283,
+          "resources": 287.0,
+          "scale": 1.0
+        }
+      ],
+      "api": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+      "passed": true,
+      "exit_code": 0,
+      "cases": [
+        {"atlas_submitted_px":4096,"body_paint_px":2867,"cascade_blend":false,"case":"native","elapsed_ms":11570,"fallback":"","ground_px":21255,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":18709,"sample_count":112500,"scale":1.0,"scene":"race","tracked_video_bytes":94748666,"visible":true,"visible_lights":1},
+        {"atlas_submitted_px":4096,"body_paint_px":3129,"cascade_blend":false,"case":"native","elapsed_ms":828,"fallback":"","ground_px":14039,"local_lights_disabled":0,"msaa":2,"native_px":[450,1000],"pcf":4,"profile":"ULTRA","project_shader_globals":1,"repeat_px":0,"resolved":"ULTRA","road_px":42782,"sample_count":112500,"scale":1.0,"scene":"studio","tracked_video_bytes":95247826,"visible":true,"visible_lights":1}
+      ]
+    }
+  }
+}
