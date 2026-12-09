@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "workflow_version": "2.1",
+  "workflow_version": "2.2",
   "workflow_commit_sha": null,
   "workflow_commit_sha_unknown_reason": "Template only. Producer records the current canonical main workflow commit actually read; null must include the real reason.",
   "metadata_branch": "content-lab",
@@ -130,7 +130,17 @@
         "Template only: no capture, file, upload or verification has occurred."
       ],
       "origin": "unknown",
-      "source_kind": "unknown"
+      "source_kind": "unknown",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": null,
+        "contains_driving": null,
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "lineage_sha256": [],
+        "provenance_notes": null
+      }
     }
   ],
   "reuse": {
@@ -150,5 +160,10 @@
   "next_capture": null,
   "series": "Dev Log",
   "producer": "unknown",
-  "content_plan": null
+  "content_plan": null,
+  "quality_policy_version": "2.2",
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true
 }

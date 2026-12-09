@@ -19,3 +19,11 @@ Instrukcja:
 https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/OWNER_CAPTURE_INBOX.md
 
 Ten folder jest źródłem dla istniejącego procesu; sam nie uruchamia nowego harmonogramu.
+
+
+KONTROLA JAKOŚCI 2.2
+Każde ujęcie pokazowe wymaga czystej kontrolowanej jazdy. Sprawdzenie
+źródła przed lektorem i montażem; sprawdzenie całego eksportu przed
+publikacją. Sam upload nie oznacza akceptacji materiału. Dotek opisuje
+i ocenia pliki Karlla; Karll nadal może wrzucić sam oryginalny plik.
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md

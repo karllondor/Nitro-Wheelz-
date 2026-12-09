@@ -1,5 +1,7 @@
 # Nitro Wheelz Content Lab — stałe instrukcje
 
+**Kontrola jakości 2.2:** [CONTENT_QUALITY.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md). Ocena źródła przed lektorem/montażem i całego eksportu przed publikacją. READY_FOR_EDIT nie zastępuje oceny jazdy. [Kierowca pokazowy — tylko backlog po QA](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/backlog/SHOWCASE_DRIVER_POST_QA.md).
+
 Kanoniczny standard zapisu materiałów jest w [MEDIA_WORKFLOW.md](MEDIA_WORKFLOW.md).
 Konfiguracja rzeczywistego magazynu: [drive-config.json](drive-config.json).
 Wykonawca oddaje [STORY.md](templates/STORY.md) oraz [manifest](templates/media-manifest.example.json).
@@ -19,3 +21,4 @@ Kod oraz rzeczywiste assety potrzebne grze nadal podlegają dotychczasowemu work
 Collector aktualizuje wspólny indeks. Wykonawcy przekazują osobne paczki i nie nadpisują historii innych zadań.
 Nie scalać gałęzi gry, aby przenieść te dokumenty. Aktywny worker może odczytać instrukcje z `main`, pozostając na swojej gałęzi.
 Sam zapis instrukcji lub komentarz nie uruchamia agenta, kolektora, renderera ani nowego harmonogramu.
+

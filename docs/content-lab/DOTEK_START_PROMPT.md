@@ -4,7 +4,25 @@ Skopiuj do istniejącego procesu Dotka, aby zastosował aktualny kontrakt przy k
 Zapis w repo sam nie dowodzi, że proces Dotka został zmieniony lub uruchomiony.
 
 ```text
-DOTEK — ZASTOSUJ WORKFLOW 2.1 DO ISTNIEJĄCEGO DEV LOG
+
+OBOWIĄZKOWA KONTROLA JAKOŚCI 2.2
+Odczytaj również:
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md
+Każdy wybrany plik, również supporting_media i luźny link, wymaga
+osobnego SOURCE_QUALITY i raportu z hashami oraz zakresem czasu.
+Obejrzyj cały wybrany przedział i kontekst. Ujęcie pokazowe ma czystą,
+kontrolowaną jazdę: zero kontaktów z bandą, przypadkowych spinów,
+resetów, utknięć i niekontrolowanych odbić. Wątpliwość = REVIEW_REQUIRED.
+Sama obecność pliku na Drive ani READY_FOR_EDIT nie zatwierdza jakości.
+Zachowaj odrzucone QA; nie maskuj kolizji cropem lub zmianą nazwy.
+Przed lektorem i montażem wymagaj source gate PASS, a przed publikacją
+final gate PASS dla dokładnego eksportu, z aktualnym holds.json.
+Każdy wariant auta i kamery wymaga sprawdzenia rzeczywistego obrazu.
+Gdy brakuje czystej jazdy, zgłoś konkretne CAPTURE_PENDING i zachowaj
+dobry tekst, audio i projekt do użycia po wymianie źródła.
+Raportuj SOURCE_QUALITY | QUALITY_REVIEW | FINAL_QUALITY | BRAKI.
+
+DOTEK — ZASTOSUJ WORKFLOW 2.2 DO ISTNIEJĄCEGO DEV LOG
 
 Seria nazywa się Dev Log: codzienny dziennik postępów Nitro Wheelz.
 Zaktualizuj swój istniejący proces. Zachowaj obecny harmonogram,
@@ -69,3 +87,6 @@ Pierwszy raport:
 
 Oddziel przyjęcie instrukcji od wykonania odbioru, renderu i publikacji.
 ```
+
+
+Formaty nieobsługiwane przez CLI (zdjęcia/odcinki mieszane): pełna ścieżka manual_complete z CONTENT_QUALITY.md, ze wszystkimi źródłami, hashami, ocenami i aktualnymi blokadami. To udokumentowane APPROVED, nie fikcyjne CLI PASS; nie służy omijaniu niezaliczonej kontroli filmu.

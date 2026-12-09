@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "gate_route": "manual_complete",
+  "stage": "source_or_final_REPLACE",
+  "unsupported_media_reason": null,
+  "verdict": "REVIEW_REQUIRED",
+  "tool_status": "NOT_SUPPORTED_FOR_COMPLETE_MEDIA_SET",
+  "sources": [],
+  "review": {
+    "reviewer": null,
+    "reviewed_at": null,
+    "method": null,
+    "observations": []
+  },
+  "holds_registry_commit": null,
+  "holds_checked_sha256": [],
+  "all_selected_sources_accounted_for": false,
+  "final_file": null,
+  "final_sha256": null,
+  "audio_listened": false,
+  "notes": "Template only. Inspect all stills and complete video ranges; review full export, every source/ancestor hash and current holds. Missing evidence blocks acceptance. Manual route cannot override an active hold or a supported-video failure."
+}
