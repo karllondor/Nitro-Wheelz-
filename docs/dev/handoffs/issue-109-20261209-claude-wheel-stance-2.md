@@ -2,7 +2,7 @@
 
 ```text
 CHECKPOINT: Wheel Factory & Tuning (issue #109 owner brief 2026-12-09), closed. No new features after this.
-BRANCH / PR: experiment/wheel-stance-2, LOCAL ONLY (not on origin, no PR, no issue claim comment). Base 602af33 (agent/developer-quick-panel). Commits: d59f175, 7e711dc, a2917cf, 93a9006, 88df777, ea4c63f (duplicate merge) + this handoff commit = branch HEAD.
+BRANCH / PR: experiment/wheel-stance-2, PUSHED to origin 2026-12-09 (no PR opened, no issue claim comment). Final SHA: see `git log -1` of the branch; planning note: docs/dev/handoffs/NOTE-for-GPT-wheel-standard-20261209.md. Base 602af33 (agent/developer-quick-panel). Commits: d59f175, 7e711dc, a2917cf, 93a9006, 88df777, ea4c63f (duplicate merge) + this handoff commit = branch HEAD.
 PR #149 also edits game/cars/a86_kaiju.json (handling block); this branch edits its model/wheel lists (expect a trivial merge).
 
 VISUAL CHANGES (no effect on driving):
