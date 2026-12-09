@@ -137,6 +137,7 @@ static func read(file: String) -> Take:
         take.visuals = blocks[4].to_float32_array()
     if not take.validate():
         return null
+    take.format_version = version
     last_error = ""
     return take
 

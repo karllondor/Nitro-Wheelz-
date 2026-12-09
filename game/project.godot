@@ -16,11 +16,16 @@ boot_splash/use_filter=true
 
 [autoload]
 
+BlackBox="*res://scripts/diagnostics/nitro_black_box.gd"
 Music="*res://scripts/audio/music_player.gd"
 AndroidBack="*res://scripts/ui/android_back.gd"
 
 [audio]
 driver/output_latency.web=150
+
+[debug]
+; Black Box is the durable diagnostic source. Godot PC defaults also persist raw stdout.
+file_logging/enable_file_logging.pc=false
 
 [display]
 window/size/viewport_width=1280

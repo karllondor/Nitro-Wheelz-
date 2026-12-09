@@ -29,6 +29,19 @@
   ],
   "issues": [
     {
+      "number": 130,
+      "key": "NW-BLACK-BOX-130",
+      "updated_utc": "2026-12-08",
+      "priority": "P0",
+      "status": "HOLD_1_1_PERFORMANCE_AND_PHYSICAL_ANDROID",
+      "owner": "Codex, agent/astra/issue-130-black-box",
+      "url": "https://github.com/karllondor/Nitro-Wheelz-/issues/130",
+      "pr": 131,
+      "claim": "https://github.com/karllondor/Nitro-Wheelz-/issues/130#issuecomment-7497996294",
+      "handoff": "docs/dev/handoffs/issue-130-black-box-1.1.md",
+      "paths": ["game/addons/black_box/", "game/scripts/diagnostics/"]
+    },
+    {
       "number": 16,
       "key": "NW-WHEEL-16",
       "priority": "P0",

@@ -127,6 +127,10 @@ func _build() -> void:
     var resume: Button = _menu_button(stack,"RESUME",_on_resume,sc,0.0,0.0,true)
     resume.name = "RESUME"
     _icon(resume,"play")
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        var bug := _menu_button(stack,"REPORT BUG",recorder.report_bug,sc,0.0,0.0)
+        bug.name = "REPORT BUG"
     var restart_label: String = _park_options.get("restart","RESTART")
     var rb: Button = _menu_button(stack,restart_label,Callable(),sc,0.0,0.0)
     rb.name = _park_options.get("restart","RESTART")

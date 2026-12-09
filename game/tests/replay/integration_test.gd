@@ -71,6 +71,8 @@ func _run() -> void:
     check(legacy != null and legacy.visuals.is_empty() and legacy.frames == take.frames,
         "Existing version-1 recordings remain readable")
     check(not Store.summary("take-109117118.nwr").is_empty(),"Library can list version-1 recordings")
+    check(legacy != null and legacy.format_version == 1 and disk != null and disk.format_version == 2,
+        "Diagnostics preserve actual v1 and v2 wire versions")
     if disk == null:
         race.queue_free()
         quit(1)

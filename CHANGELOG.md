@@ -1,3 +1,17 @@
+# Unreleased · Nitro Black Box 1.1 LAB (#130)
+
+- Routine diagnostic writes run in ordered batches. Marking an incident, backgrounding and recovery flush older records first.
+- Report a replay incident from the paused toolbar or during playback. The local ZIP records playhead, vehicle, camera and effects. Safe graphics, camera reset and scene reload support both Studio hosts.
+- [Coordinator review and acceptance evidence](docs/dev/handoffs/issue-130-black-box-1.1.md)
+
+- Stabilization compacts the recent-event view and builds the original horizon mesh in bounded steps.
+- The diagnostic QA/LAB runtime starts with recording OFF on a fresh profile. Choose ON in Developer Mode → Diagnostics and relaunch for a complete recorded session. [Final qualification](docs/dev/handoffs/issue-130-final-qualification.md)
+
+# Unreleased · Nitro Black Box 1.0 LAB (#130)
+
+- QA and LAB builds record recent game events, rendering counters and scene context across pauses and scene changes. The race pause menu and both Track Builders can save a marked incident immediately.
+- Review the optional game screenshot and sanitized note, export a verified ZIP to a chosen Android document, and reopen reports or the previous session after restarting. The Diagnostics Center includes event filters, live counters and recovery actions. [Usage and archive format](docs/dev/BLACK_BOX.md) · [Scope and test evidence](docs/dev/handoffs/issue-130-2026-12-07-codex.md)
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.

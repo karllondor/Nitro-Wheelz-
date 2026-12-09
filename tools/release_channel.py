@@ -13,6 +13,7 @@ Rules (docs/dev/RELEASE_CHANNELS.md):
   workflow_dispatch            -> chosen channel, dry run, NO installable artifact
   anything else                -> check only
 """
+import json
 import os
 import re
 import sys
@@ -133,6 +134,12 @@ def main(argv):
         except ValueError as e:
             print("FAIL: " + str(e))
             return 1
+        # Included by the existing *.json export filter. Only the QA identity
+        # enables the recorder. Emit null when the source revision is unknown.
+        sha = os.environ.get("GITHUB_SHA", "")
+        stamp = {"channel": channel, "version_code": read_code(text),
+                 "commit": sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None}
+        (PRESETS.parent / "black_box_build.json").write_text(json.dumps(stamp) + "\n")
         PRESETS.write_text(text)
         print("CONFIGURED: " + note)
         return 0

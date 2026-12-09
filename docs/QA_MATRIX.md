@@ -1,3 +1,65 @@
+## Unreleased LAB · Nitro Black Box 1.1 (#130)
+
+The previous 1.0 baselines follow this table. The 1.1 qualification keeps the production graphics settings and active recorder. Timing and functional verdicts are recorded separately. [Detailed handoff](dev/handoffs/issue-130-black-box-1.1.md)
+
+| Check | 1.1 evidence |
+| --- | --- |
+| Storage, privacy and recovery | Dedicated Linux suite passed FIFO barrier/retry, file-size limit, real process kill, truncated last row, partial ZIP handling, CRC/digests, privacy markers and byte-identical player saves. Release template checks produced one QA session and zero stable sessions. |
+| Replay Studio | Routed paused action and lower-left hold/F8 during playback produced local ZIPs. Clock/resume, recorded and displayed cars, resolved camera, time, effects, actual viewport, reversible LOW, manual camera reset and fresh Studio instances passed. Both library and results hosts retained their return path. Wire versions 1 and 2 were read from their actual files. |
+| Dependent features | The #135 Quick Panel test passed against its actual code. The #140 Studio compatibility test included a real Car Swap and the existing paused action. Sources and SHAs are in the handoff. |
+| Native Android export and restart | PASS on API 35 with a real Android tap on the visible EXPORT ZIP game button. DocumentsUI saved the 3,510-byte public copy and Files opened its share chooser. Confirmed Recovery relaunched a different PID/session with its pre-restart ZIP intact. One earlier CI attempt timed out before detecting Files. [Real-touch results](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47974546138) · [Earlier timeout](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47972602792) |
+| Corrected Android four-leg comparison, short preflight | **PASS**. Each of the four legs completed 12 fully generated Builder/race/garage cycles and 48 camera changes. OFF/ON measured −1.31% FPS loss and +0.02% p95. ON/OFF measured −0.01% and +0.27%. Balanced −0.66% and +0.14%. All observed graphics states matched, growth was within bounds, and every retained game log was clear of script errors. [Verified API 35 run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958444699) |
+| Android API 35, corrected post-hour comparison | The corrected Android run lasted 3,639.35 seconds and retained 3,639.65 seconds in 3,381,144 bytes. It completed 30 race/Builder/garage sequences, 120 camera switches, HOME and foreground. OFF/ON measured +0.59% / +4.60%. ON/OFF measured +1.58% / −3.57%. The balanced result was **+1.08% / +0.52%**. Both orders met the limits. [Corrected post-hour API 35 run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47958500632) |
+| Earlier Android four-leg timing observation | Both pairs met the timing limits after a short preflight. Later testing found the driver could skip Builder readiness, so full scenario acceptance uses the corrected driver. Median-FPS loss / p95 change measured −0.91% / −0.22% and −1.49% / −21.28%. At all 48 race exits AUTO resolved to the same profile, viewport, scale, MSAA and atlas. The synthetic AVD rendered 278–288 frames per leg. [API 35 replication](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47946559194) |
+| Linux script-runner performance | PASS in both orders, production recorder, Mesa llvmpipe and fixed MEDIUM. OFF/ON measured −0.36% median-FPS loss and −0.24% p95 change. ON/OFF measured −0.52% and +0.85%. Order-balanced changes were −0.44% and +0.30%. Differential nodes and resources were zero, heap +932,068 and +942,520 bytes (limit 1 MiB). |
+| Real-time headless hour | PASS on the production revision. 3,601.28 s, 212,751 frames, 30 race/Builder/garage cycles and 120 camera changes. The 3,529,942-byte session retained 3,601.29 s of history. |
+| Linux ordinary game SceneTree, corrected Builder | **FAIL/HOLD**. Same actual MEDIUM settings at every race exit. OFF/ON measured −1.85% FPS loss and +0.47% p95. ON/OFF measured +10.08% and +60.91%. The signed means are +4.12% and +30.69%. Pair 2 exceeded the 1 MiB differential heap budget. |
+| Linux ordinary game SceneTree, independent repeat | **FAIL/HOLD**. OFF/ON +2.30% / +34.53%. ON/OFF −0.11% / −2.03%. Balanced +1.10% / +16.25% (median-FPS loss / p95 change). Pair 1 also measured +1,594,776 bytes of differential heap growth. |
+| Linux slow-frame investigation | A separate instrumented pair reproduced +35.97% whole-scenario p95. Among the 266 slowest ON frames, 203 ended in terrain generation and one during driving. Driving p95 went from 83.82 ms OFF to 86.14 ms ON. The largest measured recorder contribution among the 266 frames was 1.42 ms. |
+| Full local regression | PASS on the production revision. Godot 4.7.2 completed all 113 named checks plus the two-peer LAN scenarios. The earlier image-quality failure and exit warnings are recorded in the handoff. |
+| Unmarked session after Android process kill | PASS on API 35. A separate app process recovered the last session after a package-scoped SIGKILL, then verified its interrupted-session ZIP. The same run also verified the manual public copy and native process restart. [Android regression](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47941409637) |
+| Physical Android | NOT RUN. Side-by-side LAB and handset acceptance steps are in the handoff. |
+
+## Black Box 1.1 stabilization · Issue #130
+
+| Check | Evidence |
+| --- | --- |
+| Horizon generation | Eight terrain archetypes × two seeds preserved the full mesh surface bytes. Longest uninterrupted horizon operation 245.50 → 26.04 ms, working heap before mesh commit −829,596 B. |
+| Recorder | Latest 256 events retained in full. Resident live log reduced by 347,136 B. Privacy canaries, ZIP CRC and digests, actual process kill and rollback passed. |
+| Replay and Recovery | Revised Linux runtime passed playback hold, report privacy, camera reset, reversible LOW, scene reload and host return. API 35 passed native touch-to-export, Files chooser, process restart and recovery after SIGKILL. |
+| Linux llvmpipe, full scenario with terrain correction | Both timing pairs passed. One pair exceeded the 1 MiB heap budget. −2.53% median-FPS loss and −5.96% p95 time. |
+| Android API 35, post-hour with terrain correction | FAIL. +2.19% median-FPS loss and −12.05% p95 time. The first pair also exceeded p95 at +6.54%. Every heap guard passed. |
+| Physical Android | NOT RUN. Side-by-side five-voice APK and phone checklist in #135. |
+
+[Stabilization handoff and raw evidence](dev/handoffs/issue-130-stabilization.md)
+
+## Final qualification · Nitro Black Box 1.1 (#130)
+
+| Check | Evidence |
+| --- | --- |
+| Runtime startup policy | PASS. Developer Mode persists both choices. OFF relaunch had no logger, worker, stores, timers, scene listeners or file changes. The release-template matrix verified default QA OFF, opted-in QA ON, and stable OFF with either preference. |
+| Linux llvmpipe, ordinary scene entry | **FAIL** on p95. Short OFF/ON preflight measured +1.62% FPS loss, +7.87% p95 and +39,480 B differential heap. Both legs completed 12 cycles and 48 camera changes with matching race render states. |
+| Linux llvmpipe, OFF/OFF control | −3.41% FPS loss, −0.39% p95 and −2,928 B differential heap. The two control p95 values were +5.54% and +5.12% against the earlier OFF baseline despite zero recorder activity. |
+| Runtime regressions | PASS for local ZIP integrity, privacy, torn-record recovery after SIGKILL, rollback and Replay Studio. Isolated source combinations passed Quick Panel with recording OFF and ON (#135) and the Builder report route in both modes (#144). |
+| Android | Earlier API 35 performance failures remain open. Final-revision native smoke runs in PR CI. Physical Android acceptance is pending. |
+
+[Exact runtime, OFF/OFF control, preservation of existing evidence and handoff](dev/handoffs/issue-130-final-qualification.md)
+
+## Unreleased LAB · Nitro Black Box 1.0 (#130)
+
+Acceptance covers the pause and Builder entries, verified private and exported ZIPs, previous sessions after interruption, quotas and interrupted writes, privacy controls, reversible recovery, real-time endurance and recorder ON/OFF comparisons. Results are listed separately for headless Godot, Mesa software rendering, Android emulation and the physical owner handset. [Measured results, failures, build identity and owner checklist](dev/handoffs/issue-130-2026-12-07-codex.md)
+
+| Black Box gate | Observed result |
+| --- | --- |
+| Persistent recording, report ZIPs, privacy, Recovery and save preservation | PASS in Godot 4.7.2 using synthetic player data. Includes OS process kill, corrupt/truncated storage, short write and release-channel negative controls. |
+| Full project regression | PASS on the clean Linux rerun, 112 entries plus two-peer LAN probes. One earlier audio refill failure and its three isolated passes are recorded in the handoff. |
+| Native Android document export | PASS in API 35 DocumentsUI. Public Downloads bytes matched the verified private report. Android Files selected the saved ZIP and opened the system Sharesheet. The normal owner APK also recorded a fresh session through background and foreground. |
+| Android API 35 endurance | PASS. 60 min 11 s, 30 races/Builder visits/garage returns each, 120 camera changes, a background/foreground cycle and 3,160,087 journal bytes retaining the full hour. [Extended run](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/47824912573) |
+| Android paired performance | Median FPS loss 1.73% (within 2%). FAIL for p95 frame time, +8.43% (limit 5%). Post-warmup excess was zero nodes/resources and +211,304 heap bytes. |
+| Headless paired hour | PASS for scene changes, retention (3,441,397 bytes), and the teardown guards. FAIL for the p95 budget (+6.42%), with median FPS essentially unchanged. |
+| Rendered desktop performance | FAIL for the suggested 2% median FPS and 5% p95 limits on Mesa llvmpipe. The paired 10-minute MEDIUM sessions measured 7.17% FPS loss and 18.13% longer p95. Teardown guards passed for this pair. |
+| Physical Android and owner-reported graphics symptoms | NOT RUN. The handoff contains the installable LAB identity and a four-step phone check. |
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

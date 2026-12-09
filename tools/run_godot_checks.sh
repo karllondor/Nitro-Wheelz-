@@ -42,6 +42,7 @@ run_spec() {
         entry=("res://tests/$spec.tscn")
     fi
     if [ "$spec" = replay/studio_test ]; then entry=("res://tests/$spec.tscn"); fi
+    if [ "$spec" = replay/black_box_test ]; then entry+=(-- --black-box-on); fi
     : > "$log"
     "$GODOT_BIN" --headless --audio-driver Dummy --path game "${replay_clock[@]}" "${entry[@]}" > "$log" 2>&1 &
     local pid=$! start=$SECONDS passed_at=-1 code=0
@@ -143,6 +144,11 @@ check_log replay/storage_test
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage
+echo "START TEST: Replay Studio Black Box"
+XDG_DATA_HOME="$LOG_DIR/replay-profile" run_spec replay/black_box_test 150
+check_log replay/black_box_test
+echo "START TEST: Black Box storage, recovery, privacy and UI"
+GODOT_BIN="$GODOT_BIN" python3 tools/test_black_box.py
 echo "PASS: Godot import, real scenes, input and driving regressions"
 echo "NOT RUN: Xbox real controller, Android, Windows export and physical device performance"
 

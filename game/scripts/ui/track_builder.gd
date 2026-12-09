@@ -228,6 +228,9 @@ func _build_ui() -> void:
         [["DRAW", _set_draw], ["ERASE", _set_erase], ["UNDO", _undo], ["REDO", _redo], ["NEW", _request_new]],
         [["GENERATE", _generate], ["CLEAR", _clear]],
         [["OPEN", _request_open], ["SAVE", _save], ["SAVE AS", _request_save_as], ["RENAME", _request_rename], ["DRIVE", _drive]]]
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        rows[1].append(["REPORT BUG", recorder.report_bug])
     var bottom := WORK.editor_bottom(bounds, layout)
     var tools := Rect2(bounds.position.x, bottom - 3 * row - 2 * gap, bounds.size.x, row)
     var status_height := 22.0 * ui_unit
