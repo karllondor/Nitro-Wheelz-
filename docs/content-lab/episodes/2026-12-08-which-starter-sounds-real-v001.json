@@ -2,13 +2,13 @@
   "episode_id": "2026-12-08-which-starter-sounds-real-v001",
   "series": "Dev Log",
   "editorial_format": "instagram_reel",
-  "status": "scheduled_verified",
+  "status": "published_verified",
   "account": "@nitro.drift.wheelz",
   "scheduled_at": "2026-12-08T18:00:00+00:00",
   "verified_calendar": true,
-  "post_id": null,
-  "post_url": null,
-  "published_at": null,
+  "post_id": "DgsmRSKBuPJ",
+  "post_url": "https://www.instagram.com/p/DgsmRSKBuPJ/",
+  "published_at": "2026-12-08T18:00:06Z",
   "source": "PR #135 Quick Panel / #137 original LAB assets",
   "duration_seconds": 20.9,
   "source_assets": [
@@ -60,5 +60,6 @@
       "sha256": "c606ce326e3d91c2cebda7fbd7f8787b82a5aebc7948a331890af29676fed369",
       "bytes": 4220800
     }
-  ]
+  ],
+  "native_publication_verified_at": "2026-12-09T09:50:00Z"
 }
