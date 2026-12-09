@@ -1,0 +1,88 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "2.1",
+  "workflow_commit_sha": "3582a3e3307eaa48db19a7dd3d1ab9b8fb166835",
+  "episode_id": "2026-12-09-i-went-back-to-film-it-v002",
+  "supersedes_private_edit": "owner-replay-kitsune-roadside",
+  "title": "I Went Back to Film It",
+  "series": "Nitro Wheelz",
+  "editorial_format": "instagram_reel",
+  "status": "scheduled_verified",
+  "account": "@nitro.drift.wheelz",
+  "scheduled_at": "2026-12-09T18:00:00+00:00",
+  "timezone": "Europe/London",
+  "verified_calendar": true,
+  "post_id": null,
+  "post_url": null,
+  "published_at": null,
+  "observed_calendar_url": "https://www.instagram.com/scheduled_content/",
+  "source_manifest": "docs/content-events/2026-12-07/owner-replay-pair/source-unknown/v001/manifest.json",
+  "source_assets": [
+    {
+      "asset_id": "owner-replay-kitsune-fuji-night",
+      "drive_file_id": "1TsxBJS9dXRJKoXzLFu3hLjpfDrBIHCpb",
+      "sha256": "b96f0739b618cd59dc6b1ad3b7cb2bc07e37425f81e3928212fd11d77283086d",
+      "source_kind": "device_recording",
+      "capture_kind": "phone_screen_recording_of_replay_studio",
+      "source_time_ranges_s": [
+        [
+          61.1,
+          65.1
+        ],
+        [
+          175.1,
+          179.1
+        ],
+        [
+          183.7,
+          186.3
+        ],
+        [
+          195.4,
+          198.4
+        ],
+        [
+          206.4,
+          210.8
+        ],
+        [
+          235.55,
+          239.55
+        ]
+      ],
+      "build": "unknown",
+      "owner_test": "unknown"
+    }
+  ],
+  "source_master_v1": "1WyO9zyQipFPtrmmcddDUiJVPaBFrNT2P",
+  "duration_seconds": 22,
+  "caption": "The run was over. The shot wasn’t. I rewound the same KITSUNE drift and moved the camera to the side of the track. No second drive. For this corner, where would you put the camera: inside the bend or at the exit? Captured in Nitro Wheelz Replay Studio. Voiceover uses my AI voice. #NitroWheelz #DriftGame #GameDev #IndieGame #ReplayStudio",
+  "voice": "Approved karllai, with the original synchronized game audio; no music; native AI label on.",
+  "end_question": "Camera inside the bend, or at the exit?",
+  "archive": [
+    {
+      "role": "master",
+      "name": "I-Went-Back-to-Film-It-V2-master.mp4",
+      "drive_file_id": "1PVOs4CG9mt7CNRir6gmPY62ml24r2sUe",
+      "sha256": "2a5b374da7939b2de4af6d9ccf7b1690390dc459153fc644132f916faaf33d91",
+      "bytes": 15889572,
+      "md5": "da748ece41b6fa74ec68eec1e1bf4541"
+    },
+    {
+      "role": "preview",
+      "name": "I-Went-Back-to-Film-It-V2-preview.mp4",
+      "drive_file_id": "1cmcPhin0J1KRDg7g_k7JgS1hsDXruwWT",
+      "sha256": "8b9e0955eeb05dc0495897cb06920b403ad72e5ff3bb40b4b107f83f9394bb1c",
+      "bytes": 2134624,
+      "md5": "9e65717a2d5861ede773a0956bb0f0d5"
+    },
+    {
+      "role": "project",
+      "name": "Replay-Studio-CTA-v2-project.zip",
+      "drive_file_id": "1ovlgKukxo-I8U8hYYDNUUi2p61j5dMV7",
+      "sha256": "e58451fcd481688d5296c7c9dcff4ce46b939c3e312df89f35e47c1c9fc106c0",
+      "bytes": 168365,
+      "md5": "6a16fe39ab76c0a98c3a422013eedc97"
+    }
+  ]
+}
