@@ -138,7 +138,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "DISH-06 BLACK GOLD",
+      "name": "NW-DEEP",
       "note": "Six broad spokes in black with a gold painted deep lip (the old NW DEEP DISH colours); colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#24262B",
@@ -503,7 +503,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "SEVEN-07 WHITE",
+      "name": "NW-RAZOR",
       "note": "Seven slim spokes with a deep painted lip: the white dish-wheel look of the old Lada concept, colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#E7E8EB",
@@ -625,7 +625,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "MESH-18 VIOLET",
+      "name": "NW-LACE",
       "note": "Coarse cross-laced mesh (18-fold) in grey-violet with a polished lip, after the old Lada mesh; colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#6F6489",
@@ -746,7 +746,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "MESH-12 GOLD",
+      "name": "NW-GRID",
       "note": "Large-diamond cross-laced mesh (12-fold) in gold with a polished lip; colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#C6A04A",
@@ -867,7 +867,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "MESH-18 VIOLET",
+      "name": "NW-LACE",
       "note": "Coarse cross-laced mesh (18-fold) in grey-violet with a polished lip, after the old Lada mesh; colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#6F6489",
@@ -1316,7 +1316,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "DISH-06 BLACK GOLD",
+      "name": "NW-DEEP",
       "note": "Six broad spokes in black with a gold painted deep lip (the old NW DEEP DISH colours); colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#24262B",
@@ -1559,7 +1559,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "SEVEN-07 WHITE",
+      "name": "NW-RAZOR",
       "note": "Seven slim spokes with a deep painted lip: the white dish-wheel look of the old Lada concept, colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#E7E8EB",
@@ -1844,7 +1844,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "SIX-06 BRONZE",
+      "name": "NW-HEX",
       "note": "Six straight spokes, flat face, polished step lip; bronze paint (colour editable in the garage).",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#8D5E32",
@@ -2292,7 +2292,7 @@
           "tyre_width_m": 0.254
         }
       },
-      "name": "TURBINE-05 BLACK",
+      "name": "NW-TURBO",
       "note": "Five raked, swept spokes (18 degrees of sweep) in gloss black with a polished lip; colour editable.",
       "outer_face_offset_m": 0.13215,
       "paint_ref": "#24262B",

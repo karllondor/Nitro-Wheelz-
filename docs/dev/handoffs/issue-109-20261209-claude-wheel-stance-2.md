@@ -8,7 +8,7 @@ PR #149 also edits game/cars/a86_kaiju.json (handling block); this branch edits 
 VISUAL CHANGES (no effect on driving):
  - stretched tyres, wheels out of the arches, A86 arch liner fix, garage camera zoom to the wheel
  - wheel atlas 1024x2048, 9 designs + 8 legacy ids as aliases, 49 GLBs (47 MB)
- - designs: NW-BLADE (3-spoke), NW-STAR (5-spoke), NW-WEAVE (mesh) [merged colour duplicates], SIX-06 BRONZE, SEVEN-07 WHITE, TURBINE-05 BLACK, DISH-06 BLACK GOLD, MESH-18 VIOLET, MESH-12 GOLD
+ - designs: NW-BLADE (3-spoke), NW-STAR (5-spoke), NW-WEAVE (mesh) [merged colour duplicates], NW-HEX, NW-RAZOR, NW-TURBO, NW-DEEP, NW-LACE, NW-GRID (all designs now NW- named)
  - wheel colour editor (15 colours, per car, user://nitro_stance.cfg), nitro_wheel.gdshader paint mask
  - replay stores and shows the stance/kit/colour of the recorded run (optional validated meta.stance; NWR format unchanged)
 PHYSICS CHANGES (STANDARD kit + default stance = identical to base):
