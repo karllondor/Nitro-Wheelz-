@@ -108,7 +108,7 @@ func _material(node: Node, original: Material) -> Material:
             return original
         coat.shader = OBJECT
         if trim:
-            coat.set_shader_parameter("winter_trim",0.82 if label == "blue white kerbs" else 0.96)
+            coat.set_shader_parameter("winter_trim",0.58 if label == "blue white kerbs" else 0.96)
             set_roofs(coat)
         coat.set_shader_parameter("base",original.albedo_color)
         coat.set_shader_parameter("use_color",original.vertex_color_use_as_albedo)
