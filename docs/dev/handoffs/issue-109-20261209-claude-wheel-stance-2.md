@@ -1,14 +1,24 @@
 # Issue #109 · Wheel stance 2 · handoff (Claude, 2026-12-09)
 
 ```text
-ISSUE / CLAIM / OWNER: #109 owner brief 2026-12-09 (stretched tyres, camber, steering kits, wheels out of arches). No issue claim comment posted; NOT pushed.
-BASE + BRANCH: agent/developer-quick-panel 602af33 -> experiment/wheel-stance-2 (local). PR #149 also edits game/cars/a86_kaiju.json (handling block); this branch edits its model block.
-PATHS TOUCHED: tools/car_factory/blender/{wheel_factory2,build_wheels_v2}.py, game/assets/cars/wheels/v2/**, game/cars/*.json + models/*.json, game/cars/steering_kits.json, game/scripts/vehicles/glb_car.gd, game/tests/{wheel_stance,wheel_factory_v2,factory_models,e30_factory_car}_test.gd, docs/review/wheel-stance-2/.
-TOUCHED LATER (rounds 2-4): player drive model grip/lock via car_catalog.configure_model (default stance and STANDARD kit unchanged), garage tabs (tuning_panel.gd, garage.gd), replay recorder/stage/store (optional meta.stance), nitro_wheel.gdshader, wheel atlas (1024x2048) + 6 new designs + wheel colour editor, car_stance.gd (own save file user://nitro_stance.cfg).
+CHECKPOINT: Wheel Factory & Tuning (issue #109 owner brief 2026-12-09), closed. No new features after this.
+BRANCH / PR: experiment/wheel-stance-2, LOCAL ONLY (not on origin, no PR, no issue claim comment). Base 602af33 (agent/developer-quick-panel). Commits: d59f175, 7e711dc, a2917cf, 93a9006, 88df777, ea4c63f (duplicate merge) + this handoff commit = branch HEAD.
+PR #149 also edits game/cars/a86_kaiju.json (handling block); this branch edits its model/wheel lists (expect a trivial merge).
+
+VISUAL CHANGES (no effect on driving):
+ - stretched tyres, wheels out of the arches, A86 arch liner fix, garage camera zoom to the wheel
+ - wheel atlas 1024x2048, 9 designs + 8 legacy ids as aliases, 49 GLBs (47 MB)
+ - designs: NW-BLADE (3-spoke), NW-STAR (5-spoke), NW-WEAVE (mesh) [merged colour duplicates], SIX-06 BRONZE, SEVEN-07 WHITE, TURBINE-05 BLACK, DISH-06 BLACK GOLD, MESH-18 VIOLET, MESH-12 GOLD
+ - wheel colour editor (15 colours, per car, user://nitro_stance.cfg), nitro_wheel.gdshader paint mask
+ - replay stores and shows the stance/kit/colour of the recorded run (optional validated meta.stance; NWR format unchanged)
+PHYSICS CHANGES (STANDARD kit + default stance = identical to base):
+ - car_stance.gd grip model: camber optimum -3 deg, 0.004/deg^2, spacers +0.08 %/mm up to 20 mm (ESTIMATES, not measured)
+ - steering kits change the real steering lock via car_catalog.configure_model (steering_kits.json); kit lap times are NOT yet a separate score class (owner: separate later, with car classes)
+SCOPE vs OPUS Engine System 2.1: no engine, power, gearbox, drivetrain or OPUS file touched (checked by file list against base). Overlap is limited to car_catalog.gd (grip/lock hooks only) and game/cars/*.json (wheel lists). Integrate either one first.
 NOT TOUCHED: scoring, garage / progression saves, multiplayer protocol, version files.
-TESTS: PASS wheel_stance_test, garage_stance_test, wheel_factory_v2_test, factory_models_test, e30_factory_car_test, a86_cars_test, physics_modes_test, creative_tools_test (full, clean profile), replay recording/storage/integration/studio tests (clean profile), check_project.py. NOT RUN: full run_godot_checks.sh, phone, APK, frame time.
-REGRESSION RISKS: draw-call / triangle budgets raised for E30, Lada, RYU (see REPORT); legacy wheel ids alias v2 designs; kit angle exceeds the physical lock (look only).
-NEXT: owner looks at the renders, then a review build on a phone; decide the kit lock vs physics; point me at the black bumper strips.
+TESTS (clean XDG profile each, after the merge): PASS wheel_factory_v2_test (49 GLBs), wheel_stance_test, garage_stance_test, a86_cars_test, factory_models_test, e30_factory_car_test, check_project.py. PASS before the merge (not re-run): physics_modes_test, creative_tools_test, replay recording/storage/integration/studio. NOT RUN: full run_godot_checks.sh, phone, APK, frame time, replay render of a recoloured wheel.
+REGRESSION RISKS: draw-call / triangle budgets raised for E30, Lada, RYU (see REPORT); legacy wheel ids alias v2 designs (an old SILVER/GUNMETAL id now shows the merged design in its default colour, e.g. E30 signature mesh is now NW-WEAVE cyan until recoloured); kit angle exceeds the physical lock (look only); +~23 MB in wheel GLBs.
+NEXT (not started): phone review build, APK size, kit score class, default colour per alias.
 ```
 
 ## Dev Log content handoff
