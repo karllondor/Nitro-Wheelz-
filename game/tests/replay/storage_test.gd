@@ -36,6 +36,19 @@ func _run() -> void:
     var filename := Store.save(take)
     var last := Store.save(take,true)
     check(last==Store.LAST and not filename.is_empty(),"Last and saved")
+    # The installed stance and steering kit travel with the take and survive a round trip.
+    var wanted := {"camber_front":-6.5,"camber_rear":-3.5,"spacer_mm_front":15,"spacer_mm_rear":5,"steering_kit":"wisefab_angle"}
+    take.meta["stance"] = wanted
+    var stance_file := Store.save(take)
+    var stance_back: Take = Store.read(stance_file)
+    check(stance_back!=null and stance_back.meta.get("stance",{}).get("steering_kit")=="wisefab_angle" and absf(float(stance_back.meta.stance.camber_front)+6.5)<0.001 and int(stance_back.meta.stance.spacer_mm_front)==15,"Stance round trip")
+    check(Store._meta_ok(take.meta),"Stance meta valid")
+    take.meta["stance"] = {"camber_front":"x"}
+    check(not Store._meta_ok(take.meta),"Bad stance rejected")
+    take.meta["stance"] = {"hack":1}
+    check(not Store._meta_ok(take.meta),"Unknown stance key rejected")
+    take.meta.erase("stance")
+    check(Store._meta_ok(take.meta),"Old take without stance stays valid")
     var bytes := FileAccess.get_file_as_bytes(Store.DIR.path_join(filename))
     print("FIVE_MINUTE frames=",take.count()," bytes=",bytes.size()," static_memory_delta=",OS.get_static_memory_usage()-initial_ram," impact_count=",take.impacts.size()/2)
     var original_sha := FileAccess.get_sha256(Store.DIR.path_join(last))

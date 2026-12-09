@@ -31,6 +31,9 @@ func begin(race) -> void:
         "car_sha256":FileAccess.get_sha256(info.get("factory_model",info.profile) if kind == "factory" else info.profile),
         "preset":race.time_of_day, "game_version":ProjectSettings.get_setting("application/config/version"),
         "created":Time.get_datetime_string_from_system(), "scale":race.car_root.scale.x}
+    if kind == "factory":
+        # The stance and steering kit actually installed for this run, so the replay shows what was driven.
+        take.meta["stance"] = Cars.STANCE.current(variant, Cars.stance_model(variant))
     var atmosphere: Dictionary = race.race_environment.atmosphere_state()
     if not atmosphere.is_empty():
         take.meta["atmosphere"] = atmosphere

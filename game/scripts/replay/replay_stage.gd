@@ -55,8 +55,9 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
             if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
                 cosmetic = model.get("look",{})
             car = Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
-            # The player's installed stance and steering kit (the recording stores the drawn wheel angle).
-            car.call("apply_stance",Cars.STANCE.current(variant,Cars.stance_model(variant)))
+            # The stance and steering kit of the recorded run; older takes (no "stance") show the car's own.
+            var raw_stance: Variant = take.meta.get("stance", {})
+            car.call("apply_stance",Cars.STANCE.sanitize(raw_stance if raw_stance is Dictionary else {},Cars.stance_model(variant)))
         "coupe":
             car = Cars.COUPE.new()
         "lada":
