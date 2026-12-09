@@ -88,6 +88,14 @@ static func showroom_hq_allowed(where: String = "") -> bool:
 var wheel_radius_front: float = 0.29
 var wheel_radius_rear: float = 0.29
 var wheel_fitment: Dictionary = {}
+## Visual steering hardware (res://cars/steering_kits.json): the wheels' visible lock and the camber the
+## steering axis adds to the outside wheel. STANDARD = the lock the drive model reports, no extra camber.
+## Cosmetic only: the drive model, its lock and the saves are untouched.
+const STEERING_KITS_PATH := "res://cars/steering_kits.json"
+const DEFAULT_STEERING_KIT := "standard"
+static var _steering_kits: Dictionary = {}
+var steering_kit: Dictionary = {}
+var steering_kit_id: String = DEFAULT_STEERING_KIT
 ## Issue #109: lamp preset of a tagged car (profile model.lamps; see car_lamps.gd).
 var lamp_spec: Dictionary = {}
 ## Pop-up headlamps (KITSUNE): the GLB's Popup_<L|R>_hinge nodes turn about
@@ -260,8 +268,24 @@ func _body_material(std: BaseMaterial3D) -> ShaderMaterial:
     paint_material.set_shader_parameter("mask_tag_tex",std.emission_texture)
     return paint_material
 
+## The kit table (id -> {name, visual_gain, max_deg, caster_deg, ...}), loaded once.
+static func steering_kits() -> Dictionary:
+    if _steering_kits.is_empty():
+        var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(STEERING_KITS_PATH))
+        _steering_kits = (raw.get("kits",{}) as Dictionary) if raw is Dictionary else {}
+    return _steering_kits
+
+## Fits a steering kit by id (unknown id -> STANDARD). Takes effect on the next set_motion().
+func set_steering_kit(id: String) -> void:
+    var kits: Dictionary = steering_kits()
+    steering_kit_id = id if kits.has(id) else DEFAULT_STEERING_KIT
+    steering_kit = kits.get(steering_kit_id,{})
+
 func _mount_wheels(model: Dictionary) -> void:
     var camber: Dictionary = model.get("camber_deg",{})
+    var out_m: Dictionary = model.get("wheel_out_m",{})
+    if steering_kit.is_empty():
+        set_steering_kit(steering_kit_id)
     for wheel_name in WHEEL_NODES:
         var hub: Node3D = body.find_child(wheel_name,true,false) as Node3D
         if hub == null:
@@ -271,6 +295,9 @@ func _mount_wheels(model: Dictionary) -> void:
         var left: bool = wheel_name.ends_with("L")
         var steer := Node3D.new()
         steer.name = "Steer pivot" if front else "Rear hub"
+        # Wheels out of the arches (owner brief 2026-12-09): the hub empties sit on the body's lateral axis, so
+        # +X is outwards on the right and inwards on the left. Visual only.
+        steer.position.x = float(out_m.get("front" if front else "rear",0.0))*(-1.0 if left else 1.0)
         hub.add_child(steer)
         if front:
             front_wheels.append(steer)
@@ -279,6 +306,9 @@ func _mount_wheels(model: Dictionary) -> void:
         var deg: float = float(camber.get("front" if front else "rear",0.0))
         # Negative camber: the top of the tyre leans in towards the car.
         tilt.rotation.z = deg_to_rad(-deg)*(-1.0 if left else 1.0)
+        steer.set_meta("camber_node",tilt)
+        steer.set_meta("camber_rad",tilt.rotation.z)
+        steer.set_meta("side",-1.0 if left else 1.0)
         steer.add_child(tilt)
         var roll := Node3D.new()
         roll.name = "Rolling wheel"
@@ -440,9 +470,23 @@ func _update_lamp_mechanics(speed_mps: float, dt: float) -> void:
             set_popups(move_toward(popup_open,want,dt/_popup_seconds))
     lamp_controller.call("set_reverse",speed_mps < -0.5)
 
+## The steering angle the wheels show: the drive model's angle times the kit's gain, capped at the kit's lock.
+func visual_steer(steer_rad: float) -> float:
+    var cap: float = deg_to_rad(float(steering_kit.get("max_deg",90.0)))
+    return clampf(steer_rad*float(steering_kit.get("visual_gain",1.0)),-cap,cap)
+
 func set_motion(steer_rad: float, speed_mps: float, dt: float) -> void:
     _update_lamp_mechanics(speed_mps,dt)
+    var shown: float = visual_steer(steer_rad)
+    var kingpin: float = deg_to_rad(float(steering_kit.get("caster_deg",0.0)))*sin(absf(shown))
     for wheel in front_wheels:
-        wheel.rotation.y = -steer_rad
+        wheel.rotation.y = -shown
+        if wheel.has_meta("camber_node"):
+            # The steering axis leans the outside wheel further negative and the inside wheel towards zero;
+            # straight ahead (or STANDARD, caster 0) restores the static camber.
+            var side: float = float(wheel.get_meta("side"))
+            var outside: bool = shown*side < 0.0
+            var base: float = float(wheel.get_meta("camber_rad"))
+            (wheel.get_meta("camber_node") as Node3D).rotation.z = base+side*(kingpin if outside else -kingpin)
     for roll in rolling_wheels:
         roll.rotation.x -= speed_mps*dt/float(roll.get_meta("radius",wheel_radius))

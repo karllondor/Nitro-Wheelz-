@@ -30,7 +30,7 @@ func _run() -> void:
         printerr("FAIL: " + err)
         quit(1)
         return
-    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 8 design x fitment GLBs with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
+    print("PASS: Wheel Factory 2.0 wheels: manifest merged with legacy wheels, 24 design x fitment GLBs (6 designs, 5 legacy ids as aliases) with HQ + 3 race LODs + mirrored calipers, shared NW_Wheel material, budgets, sizes, LOD switching by distance (HQ in the showroom only), calipers on the steering upright, per-axle fitment, ground contact, swap back to legacy wheels")
     print("NOT RUN: frame time on a real Android phone; owner visual acceptance")
     for _f in range(3):
         await process_frame
@@ -48,8 +48,9 @@ func _checks() -> String:
     if not raw is Dictionary or int(raw.get("schema", 0)) != 2:
         return "wheels_v2.json missing or not schema 2"
     var manifest: Dictionary = raw.get("wheels", {})
-    if manifest.size() != 4:
-        return "expected 4 v2 designs, found %d" % manifest.size()
+    # 6 designs + the 5 legacy ids that now alias one of them (ALIASES in build_wheels_v2.py)
+    if manifest.size() != 11:
+        return "expected 6 v2 designs + 5 legacy aliases, found %d entries" % manifest.size()
     var all: Dictionary = COSMETICS.wheels()
     for id in LEGACY:
         if not all.has(id):
@@ -60,14 +61,18 @@ func _checks() -> String:
     var glbs := 0
     for id in manifest.keys():
         var info: Dictionary = manifest[id]
+        if info.has("alias_of"):
+            if not manifest.has(str(info["alias_of"])) or str(info["file"]) != str(manifest[info["alias_of"]]["file"]):
+                return "alias %s does not point at its design %s" % [id, str(info["alias_of"])]
+            continue
         for key in (info["fitments"] as Dictionary).keys():
             var fit: Dictionary = info["fitments"][key]
             var e := _glb(id, key, fit)
             if not e.is_empty():
                 return e
             glbs += 1
-    if glbs != 8:
-        return "expected 8 GLBs, found %d" % glbs
+    if glbs != 24:
+        return "expected 24 GLBs, found %d" % glbs
     return await _on_car()
 
 func _glb(id: String, key: String, fit: Dictionary) -> String:
@@ -187,7 +192,7 @@ func _on_car() -> String:
     var info: Dictionary = COSMETICS.wheels()["wheel_mesh_cyan"]
     if NitroGlbCar.wheel_fitment_key(info, "265_40r17_9_5j", 0.30) != "265_40r17_9_5j":
         return "a requested fitment the design has must be used"
-    if NitroGlbCar.wheel_fitment_key(info, "225_45r16_8j", 0.3045) != "235_45r16_8_5j":
+    if NitroGlbCar.wheel_fitment_key(info, "225_45r16_8j", 0.3090) != "235_45r16_8_5j":
         return "a missing fitment must fall back to the closest tyre radius"
     # showroom: HQ only
     car.showroom = true
@@ -201,8 +206,11 @@ func _on_car() -> String:
         for cname in cals.keys():
             if (cals[cname] as MeshInstance3D).visible != str(cname).ends_with("_HQ"):
                 return "showroom must show the HQ caliper only"
-    # swap back to a legacy wheel: no calipers left behind
-    choice["wheel_asset_id"] = "wheel_nw_deep_dish"
+    # swap back to a legacy wheel: no calipers left behind. The legacy ids now alias v2 designs (ALIASES in
+    # build_wheels_v2.py), so the flat legacy GLB is reached through a probe id read from wheels.json.
+    var legacy_raw: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://assets/cars/wheels/wheels.json"))
+    COSMETICS.wheels()["wheel_legacy_probe"] = (legacy_raw["wheels"] as Dictionary)["wheel_nw_deep_dish"]
+    choice["wheel_asset_id"] = "wheel_legacy_probe"
     car.apply_wheels(choice)
     await process_frame
     for roll in car.rolling_wheels:

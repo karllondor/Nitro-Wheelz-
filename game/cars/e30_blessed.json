@@ -147,10 +147,15 @@
     "glb": "res://assets/cars/e30_blessed/e30_blessed.glb",
     "wheel_radius_m": 0.29,
     "camber_deg": {
-      "front": -2.5,
-      "rear": -4.0
+      "front": -4.0,
+      "rear": -6.0
     },
-    "camber_note": "Visual estimate from the rear photo; cosmetic only, no physics.",
+    "camber_note": "Visual drift stance (owner brief 2026-12-09, photos 2 and 3); cosmetic only, no physics.",
+    "wheel_out_m": {
+      "front": 0.03,
+      "rear": 0.03
+    },
+    "wheel_out_m_note": "Visual only: the hub moves outwards so the stretched tyres poke out of the arches like the reference photos; no physics, no track change in the drive model.",
     "shadow_size_m": [
       2.45,
       5.3

@@ -176,14 +176,19 @@
     "wheel_radius_front_m": 0.309,
     "wheel_radius_rear_m": 0.3219,
     "wheel_fitment": {
-      "front": "235_45r16_8_5j",
-      "rear": "265_40r17_9_5j"
+      "front": "185_55r16_9_5j",
+      "rear": "215_45r17_11j"
     },
     "camber_deg": {
-      "front": -2.5,
-      "rear": -1.5
+      "front": -5.0,
+      "rear": -7.0
     },
-    "camber_note": "Visual, from the concept renders; cosmetic only, no physics.",
+    "camber_note": "Visual drift stance (owner brief 2026-12-09, photos 2 and 3); cosmetic only, no physics.",
+    "wheel_out_m": {
+      "front": 0.015,
+      "rear": 0.02
+    },
+    "wheel_out_m_note": "Visual only: the hub moves outwards so the stretched tyres poke out of the arches like the reference photos; no physics, no track change in the drive model.",
     "shadow_size_m": [
       2.5,
       5.21

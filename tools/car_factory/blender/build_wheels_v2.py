@@ -71,6 +71,14 @@ def build(out_dir, only=None):
     return designs, textures, meas
 
 
+# Legacy (v1, flat atlas) wheel ids that now resolve to a v2 design. The ids stay so saved garages, multiplayer
+# looks and the signature presets keep working; the old GLBs stay on disk, untouched (owner brief 2026-12-09:
+# the old wheels must look like the new ones). Remove an entry here to bring the legacy wheel back.
+ALIASES = {"wheel_signature_e30": "wheel_mesh_silver", "wheel_lada_mesh": "wheel_mesh_silver",
+           "wheel_lada_5spoke": "wheel_tri03_crimson", "wheel_ryu_5spoke": "wheel_five05_silver",
+           "wheel_nw_deep_dish": "wheel_tri03_gunmetal"}
+
+
 def runtime_manifest(designs, textures):
     wheels = {}
     for did, d in designs.items():
@@ -83,6 +91,10 @@ def runtime_manifest(designs, textures):
             "outer_face_offset_m": default["outer_face_offset_m"], "default_fitment": d["default_fitment"],
             "fitments": fits,
         }
+    for alias, target in ALIASES.items():
+        if target in wheels:
+            wheels[alias] = dict(wheels[target], alias_of=target,
+                                 name=wheels[target]["name"] + " (replaces " + alias + ")")
     return {"schema": 2, "factory": "wheel_factory2", "material": "NW_Wheel",
             "textures": {k: v["file"] for k, v in textures.items()},
             "lods": {"wheel": ["Wheel_HQ", "Wheel_LOD0", "Wheel_LOD1", "Wheel_LOD2"],

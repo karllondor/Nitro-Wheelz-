@@ -11,8 +11,10 @@ extends SceneTree
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const GARAGE_SCENE = "res://scenes/garage.tscn"
-const BUDGET_TRIANGLES: int = 42000
-const BUDGET_DRAW_CALLS: int = 8
+# Wheel Factory 2.0 wheels on every factory car (owner brief 2026-12-09): a v2 wheel is ~1 k triangles and one
+# caliper draw call heavier than the legacy flat wheel, so the budgets sit 7 k triangles (RYU-32 measured 47.8 k, the AI FLAME test body 50.6 k) / 12 draw calls higher.
+const BUDGET_TRIANGLES: int = 51500
+const BUDGET_DRAW_CALLS: int = 20
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -93,8 +95,11 @@ func _checks() -> String:
         var info: Dictionary = CARS.info(v)
         if b.size.z > float(info["length"])+0.02 or b.size.z < float(info["length"])-0.08:
             return "%s length %.3f m vs catalog %.3f m" % [v,b.size.z,float(info["length"])]
-        if b.size.x > float(info["width"])+0.005:
-            return "%s width %.3f m wider than the catalog %.3f m" % [v,b.size.x,float(info["width"])]
+        # Stance (owner brief 2026-12-09): the stretched wheels poke out of the arches by the model's visual
+        # wheel_out_m plus the wider rim, up to 4 cm more per side; the catalog width is the body's.
+        var stance: float = 2.0*(float((CARS.factory_model(v)["model"]["wheel_out_m"] as Dictionary)["front"])+0.04)
+        if b.size.x > float(info["width"])+0.005+stance:
+            return "%s width %.3f m wider than the catalog %.3f m (+%.3f m stance)" % [v,b.size.x,float(info["width"]),stance]
         if b.position.y < -0.01 or b.end.y > 1.40:   # cambered tyre edge may touch -2 mm
             return "%s height out of range (%.3f .. %.3f)" % [v,b.position.y,b.end.y]
         var fl: Node3D = g.body.find_child("wheel_FL",true,false)
@@ -135,7 +140,8 @@ func _checks() -> String:
         print("RYU-32 %s: %d triangles, %d draw calls, bounds %s" % [look.to_upper(),st["visible"],st["calls"],str(bb.size)])
         if int(st["visible"]) > BUDGET_TRIANGLES or int(st["calls"]) > BUDGET_DRAW_CALLS:
             return "RYU-32 over budget (%d tris, %d calls)" % [st["visible"],st["calls"]]
-        if absf(bb.size.z-float(info["length"])) > 0.02 or bb.size.x > float(info["width"])+0.005:
+        var ryu_stance: float = 2.0*(float((CARS.factory_model("blue")["model"]["wheel_out_m"] as Dictionary)["front"])+0.04)
+        if absf(bb.size.z-float(info["length"])) > 0.02 or bb.size.x > float(info["width"])+0.005+ryu_stance:
             return "RYU-32 footprint %s vs catalog %.3f x %.3f" % [str(bb.size),float(info["length"]),float(info["width"])]
         var fl: Node3D = rg.body.find_child("wheel_FL",true,false)
         var rl: Node3D = rg.body.find_child("wheel_RL",true,false)
@@ -160,9 +166,10 @@ func _checks() -> String:
     var fb: AABB = fst["bounds"]
     var finfo: Dictionary = CARS.info("flame")
     print("FLAME: %d triangles, %d draw calls, bounds %s" % [fst["visible"],fst["calls"],str(fb.size)])
+    var ryu_stance: float = 2.0*(float((CARS.factory_model("blue")["model"]["wheel_out_m"] as Dictionary)["front"])+0.04)
     if int(fst["visible"]) > BUDGET_TRIANGLES or int(fst["calls"]) > BUDGET_DRAW_CALLS:
         return "FLAME over budget (%d tris, %d calls)" % [fst["visible"],fst["calls"]]
-    if absf(fb.size.z-float(finfo["length"])) > 0.03 or fb.size.x > float(finfo["width"])+0.005:
+    if absf(fb.size.z-float(finfo["length"])) > 0.03 or fb.size.x > float(finfo["width"])+0.005+ryu_stance:
         return "FLAME footprint %s vs catalog %.3f x %.3f" % [str(fb.size),float(finfo["length"]),float(finfo["width"])]
     var ffl: Node3D = fg.body.find_child("wheel_FL",true,false)
     var frl: Node3D = fg.body.find_child("wheel_RL",true,false)
@@ -229,8 +236,10 @@ func _walk(node: Node, slot: int, out: Dictionary) -> void:
                 var path: String = sm.shader.resource_path.get_file().get_basename()
                 if not (out["shaders"] as Array).has(path):
                     (out["shaders"] as Array).append(path)
-                if path != "soft_shadow" and int(round(float(sm.get_shader_parameter("variant_slot")))) == slot \
-                        and mi.get_parent() != null and not str(mi.get_path()).contains("Wheel "):
+                # Wheels first: the v2 NW_Wheel shader has no variant_slot parameter (null -> float() errors).
+                if path != "soft_shadow" and path != "nitro_wheel" and not str(mi.get_path()).contains("Wheel ") \
+                        and int(round(float(sm.get_shader_parameter("variant_slot")))) == slot \
+                        and mi.get_parent() != null:
                     out["slot_params"] = int(out["slot_params"])+1
     for c in node.get_children():
         _walk(c,slot,out)

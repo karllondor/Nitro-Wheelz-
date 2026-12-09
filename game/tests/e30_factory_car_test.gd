@@ -16,8 +16,9 @@ const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const SYNTH = preload("res://scripts/audio/engine_synth.gd")
 const GARAGE_SCENE = "res://scenes/garage.tscn"
-const BUDGET_DRAW_CALLS: int = 10
-const BUDGET_TRIANGLES: int = 42000
+# Wheel Factory 2.0 wheels (owner brief 2026-12-09): +1 k triangles per wheel, one caliper draw call per wheel.
+const BUDGET_DRAW_CALLS: int = 22
+const BUDGET_TRIANGLES: int = 52000
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -110,11 +111,18 @@ func _checks() -> String:
         var w: Dictionary = COSMETICS.wheels().get(wid,{})
         if w.is_empty() or load("res://assets/cars/wheels/"+str(w["file"])) == null:
             return "Wheel asset missing: "+str(wid)
-        var outer: float = absf(fl.position.x)+float(w["outer_face_offset_m"])
-        if outer > 1.645*0.5+0.01:
-            return "%s pokes out of the body: outer face %.3f m" % [wid,outer]
-        if float(w["tyre_radius_m"]) > glb.wheel_radius+1e-4:
-            return "%s tyre larger than the arch allows" % wid
+        # the wheel is scaled to the car's radius: use the fitment the car picks, at that scale
+        var fk: String = NitroGlbCar.wheel_fitment_key(w,"",glb.wheel_radius)
+        var fit: Dictionary = (w["fitments"] as Dictionary)[fk] if w.has("fitments") else w
+        var fit_scale: float = glb.wheel_radius/float(fit["tyre_radius_m"])
+        if absf(fit_scale-1.0) > 0.06:
+            return "%s would be scaled by %.3f to fit the arch" % [wid,fit_scale]
+        var outer: float = absf(fl.position.x)+float(fit["outer_face_offset_m"])*fit_scale
+        # Stance (owner brief 2026-12-09): the stretched wheels deliberately poke out of the arches. The hub moves
+        # out by model.wheel_out_m (visual only); the rim face may stand up to 5 cm beyond the body half width.
+        var out_m: float = float((e30["model"]["wheel_out_m"] as Dictionary)["front"])
+        if outer+out_m > 1.645*0.5+0.05:
+            return "%s pokes out of the body: outer face %.3f m (+%.3f m stance)" % [wid,outer,out_m]
 
     # --- cosmetics: change look only, persist, reset
     var before: Dictionary = CARS.handling("e30").duplicate()

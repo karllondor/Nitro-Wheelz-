@@ -107,6 +107,8 @@ def swatch_cell(key):
 
 
 def slot_rect(slot):
+    if slot >= 4:       # slots 4-5: the free band left of the face bakes (swatches end at v 0.1875)
+        return 0.25 * (slot % 2), 0.25, 0.25
     return 0.5 + 0.25 * (slot % 2), 0.25 * (slot // 2), 0.25
 
 
@@ -125,6 +127,21 @@ FITMENTS = {
                        "width_in": 8.5, "et_mm": -5, "caliper": "caliper_gold", "rotor_mm": 284},
     "265_40r17_9_5j": {"label": "265/40 R17 on 17x9.5J ET-12", "section_mm": 265, "aspect": 40, "rim_in": 17,
                        "width_in": 9.5, "et_mm": -12, "caliper": "caliper_gold", "rotor_mm": 304},
+    # Stretched fitments (owner brief 2026-12-09, reference photo 1): the tyre section is 35-60 mm NARROWER than
+    # the rim, so the sidewall leans in from the bead and the polished lip stands proud. Rolling radius stays
+    # within ~4 % of the car's data (the game rescales a wheel by radius / tyre_radius). Rear rims are wider.
+    # Both A86 cars share these two sizes (KITSUNE's rear is scaled 0.96).
+    "185_55r16_9_5j": {"label": "185/55 R16 stretched on 16x9.5J ET-8", "stretch": True, "section_mm": 185, "aspect": 55, "rim_in": 16,
+                       "width_in": 9.5, "et_mm": -8, "caliper": "caliper_gold", "rotor_mm": 284},
+    "215_45r17_11j": {"label": "215/45 R17 stretched on 17x11J ET-15", "stretch": True, "section_mm": 215, "aspect": 45, "rim_in": 17,
+                      "width_in": 11.0, "et_mm": -15, "caliper": "caliper_gold", "rotor_mm": 304},
+    # The other cars (one radius per car in their data): E30 16 in, Lada 18 in, RYU-32 20 in.
+    "195_45r16_9j": {"label": "195/45 R16 stretched on 16x9J ET0", "stretch": True, "section_mm": 195, "aspect": 45, "rim_in": 16,
+                     "width_in": 9.0, "et_mm": 0, "caliper": "caliper_black", "rotor_mm": 260},
+    "185_35r18_9j": {"label": "185/35 R18 stretched on 18x9J ET0", "stretch": True, "section_mm": 185, "aspect": 35, "rim_in": 18,
+                     "width_in": 9.0, "et_mm": 0, "caliper": "caliper_black", "rotor_mm": 280},
+    "215_35r20_10j": {"label": "215/35 R20 stretched on 20x10J ET-10", "stretch": True, "section_mm": 215, "aspect": 35, "rim_in": 20,
+                      "width_in": 10.0, "et_mm": -10, "caliper": "caliper_red", "rotor_mm": 330},
 }
 
 # ------------------------------------------------------------------ designs
@@ -132,7 +149,7 @@ DESIGNS = {
     "wheel_tri03_crimson": {
         "name": "TRI-03 CRIMSON", "face": "tri", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
         "lip": "painted", "slot": 0, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j"],
+        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "185_35r18_9j"],
         "keys": {"face": "crimson", "shade": "crimson_shade", "lip": "crimson", "dish": "crimson",
                  "nut": "nut_black", "cap": "crimson", "cap_ring": "polished"},
         "note": "KITSUNE deep-dish red three-spoke: exact 120-degree repetition, broad crowned spokes with "
@@ -140,16 +157,32 @@ DESIGNS = {
     "wheel_mesh_cyan": {
         "name": "MESH CYAN", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
         "lip": "step_polished", "slot": 1, "bake_fit": "235_45r16_8_5j",
-        "fitments": ["235_45r16_8_5j", "265_40r17_9_5j"],
+        "fitments": ["235_45r16_8_5j", "265_40r17_9_5j", "185_55r16_9_5j", "215_45r17_11j"],
         "keys": {"face": "cyan", "shade": "cyan_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_black", "cap": "cap_black", "cap_ring": "polished"},
         "note": "KAIJU vivid turquoise cross-laced mesh: open lattice geometry (24 + 24 crossing bars on "
                 "log spirals), exact 15-degree repetition, polished deep step lip, 4x100 hub (A86 family "
                 "bolt pattern)."},
+    "wheel_mesh_silver": {
+        "name": "MESH SILVER", "face": "mesh", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
+        "lip": "step_polished", "slot": 4, "bake_fit": "235_45r16_8_5j",
+        "fitments": ["195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "silver", "shade": "silver_shade", "lip": "polished", "dish": "machined",
+                 "nut": "nut_chrome", "cap": "silver", "cap_ring": "polished"},
+        "note": "The KAIJU cross-laced mesh in silver with the polished step lip: the stretched-tyre wheel of the "
+                "E30 (16 in) and the Lada (18 in), replacing their two flat legacy wheels."},
+    "wheel_tri03_gunmetal": {
+        "name": "TRI-03 GUNMETAL", "face": "tri", "lugs": 4, "pcd_mm": 100.0, "bore_mm": 54.1,
+        "lip": "painted", "slot": 5, "bake_fit": "225_45r16_8j",
+        "fitments": ["195_45r16_9j", "185_35r18_9j", "215_35r20_10j"],
+        "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "gunmetal", "dish": "gunmetal",
+                 "nut": "nut_chrome", "cap": "gunmetal", "cap_ring": "polished"},
+        "note": "The KITSUNE three-spoke in gloss gunmetal with a painted deep lip: the stretched-tyre wheel that "
+                "replaces the legacy NW DEEP DISH on the E30, the Lada and the RYU-32."},
     "wheel_five05_silver": {
         "name": "FIVE-05 SILVER", "face": "five", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1,
         "lip": "step_polished", "slot": 2, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j"],
+        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j", "215_35r20_10j"],
         "keys": {"face": "silver", "shade": "silver_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_chrome", "cap": "silver", "cap_ring": "polished"},
         "note": "Five-spoke from the new high-poly reference: measured flat face and deep dish, 72-degree "
@@ -158,7 +191,7 @@ DESIGNS = {
     "wheel_five05_black": {
         "name": "FIVE-05 BLACK", "face": "five", "lugs": 5, "pcd_mm": 114.3, "bore_mm": 60.1,
         "lip": "step_polished", "slot": 3, "bake_fit": "225_45r16_8j",
-        "fitments": ["225_45r16_8j", "245_40r16_9j"],
+        "fitments": ["225_45r16_8j", "245_40r16_9j", "185_55r16_9_5j", "215_45r17_11j"],
         "keys": {"face": "gunmetal", "shade": "gunmetal_shade", "lip": "polished", "dish": "machined",
                  "nut": "nut_black", "cap": "gunmetal", "cap_ring": "polished"},
         "note": "FIVE-05 in gloss gunmetal black with a polished lip."},
@@ -541,7 +574,8 @@ def tyre_profile(fit, meas, lod):
     half = tyre_half_profile(fit, meas)
     side = half[N_BEAD - 1:]                            # the bead stays exact (rim clearance)
     bead = np.asarray(bead_profile(fit, lod == "HQ", L["tyre_seg"]))
-    keep = sorted(set(int(i) for i in dp_keep(side, L["prof_tol"])) | {int(np.argmax(side[:, 0]))})
+    tol = L["prof_tol"] * (1.6 if fit.f.get("stretch") and lod in ("LOD1", "LOD2") else 1.0)   # stretched tyres have a longer sidewall line
+    keep = sorted(set(int(i) for i in dp_keep(side, tol)) | {int(np.argmax(side[:, 0]))})
     side = side[keep][1:]                               # the rim protector (widest point) survives every LOD
     half = np.vstack([bead, side[side[:, 1] > bead[-1, 1] + 0.0003]])
     g = meas["tyre_profile_normalised"]
