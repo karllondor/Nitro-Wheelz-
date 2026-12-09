@@ -1,9 +1,7 @@
 // Raw linear data; the CPU atlas supplies only the visible 16 m pages.
 uniform highp sampler2DArray snow_profiles : filter_linear, repeat_disable;
 uniform float snow_has_profile[64];
-uniform int snow_experiment = 2;
-uniform float snow_visual_depth = 0.095;
-uniform float snow_detail_range = 20.0;
+uniform float snow_visual_depth = 0.120;
 uniform bool snow_has_tracks = false;
 uniform highp sampler2DArray snow_tiles : filter_linear, repeat_disable;
 uniform highp sampler2D snow_page_index : filter_nearest, repeat_disable;
@@ -11,7 +9,7 @@ uniform ivec2 snow_page_origin;
 uniform float snow_page_heights[64];
 const float SNOW_LAYER_HEIGHT = 2.0;
 
-vec3 snow_field(vec3 p, float near_weight) {
+vec3 snow_field(vec3 p) {
     if (!snow_has_tracks) { return vec3(0.0); }
     vec2 tile_pos = p.xz * (1.0 / 16.0);
     ivec2 column = ivec2(floor(tile_pos)) - snow_page_origin;
@@ -41,21 +39,23 @@ vec3 snow_field(vec3 p, float near_weight) {
             best = stamp.rgb;
         }
     }
-    if (best_page >= 0 && near_weight > 0.001 && snow_has_profile[best_page] > 0.5) {
+    if (best_page >= 0 && snow_has_profile[best_page] > 0.5) {
         vec2 shape = textureLod(snow_profiles,vec3((local*400.0+1.0)/402.0,float(best_page)),0.0).rg;
-        vec3 refined = vec3(min(1.0,1.43*best.r)*shape.r,
-            min(1.0,1.36*best.g)*shape.r,min(1.0,1.35*best.b)*shape.g);
+        float tread = smoothstep(0.0, 1.0, shape.r);
+        float bank = smoothstep(0.0, 0.93, shape.g);
+        vec3 refined = vec3(min(1.0,1.43*best.r)*tread,
+            min(1.0,1.36*best.g)*tread,min(1.0,1.52*best.b)*bank);
         // Fully cleared substrate requires an actual deep deficit in the CPU field.
         refined.r = min(refined.r, mix(0.79,1.0,smoothstep(0.69,0.96,best.r)));
-        best = mix(best,refined,near_weight);
+        best = refined;
     }
     return best;
 }
 
-vec3 snow_deformation(vec3 p) { return snow_field(p,1.0); }
+vec3 snow_deformation(vec3 p) { return snow_field(p); }
 
 float snow_relief(vec3 state) {
-    return -snow_visual_depth * state.r + min(snow_visual_depth*0.46,0.045) * state.b;
+    return -snow_visual_depth * state.r + min(snow_visual_depth*0.47,0.052) * state.b;
 }
 
 vec3 snow_tint(vec3 fresh, vec3 ground, vec3 state) {
@@ -69,7 +69,7 @@ vec3 snow_tint(vec3 fresh, vec3 ground, vec3 state) {
     float occlusion = smoothstep(0.004, 0.085, hollow);
     snow *= mix(vec3(1.0), vec3(0.58,0.68,0.79), occlusion);
     snow = mix(snow, ground, cleared);
-    return mix(snow, fresh * 1.055, smoothstep(0.015, 0.65, state.b));
+    return mix(snow, fresh * 1.085, smoothstep(0.015, 0.60, state.b));
 }
 
 vec3 snow_normal(vec3 position, vec3 normal, mat3 view_basis, float height_m) {

@@ -140,6 +140,7 @@ var skid_last_tick: Vector2 = Vector2.INF
 var skid_last_sample: Vector2 = Vector2.INF
 
 func _ready() -> void:
+    var scene_started := Time.get_ticks_usec()
     (load("res://scripts/ui/hud_style.gd")).ensure_settings()
     TOUCH_DIAG.attach(self)
     var wanted_track: String = str(ProjectSettings.get_setting("nitro/selected_track",TRACK.TRACK_DATA))
@@ -208,7 +209,9 @@ func _ready() -> void:
         net.setup(self)
     else:
         time_of_day = TIME.selected()
+    var materials_started := Time.get_ticks_usec()
     race_environment.bind(track)
+    var material_us := Time.get_ticks_usec() - materials_started
     _apply_time_of_day(time_of_day)
     _make_telemetry()
     var info0: Dictionary = track.sample_info(model.position)
@@ -221,17 +224,52 @@ func _ready() -> void:
     if not track.pending_terrain.is_empty():
         await _load_terrain()
     if snow_drive != null:
+        var fx_started := Time.get_ticks_usec()
         winter_fx = WinterFX.new()
         add_child(winter_fx)
         winter_fx.setup(race_environment.winter,race_environment.snow_quality())
         snow_pass = SnowPass.new(car_root,track,race_environment.winter,snow_drive,winter_fx,net)
         snow_pass.place(_snow_pose(),track.sample_info(model.position))
+        if get_tree().get_script() == null and DisplayServer.get_name() != "headless":
+            var stages := {"materials_us":material_us, "fx_setup_us":Time.get_ticks_usec()-fx_started}
+            var loading := NitroBusy.open(self,"LOADING TRACK",false,true)
+            stages.merge(await prepare_winter_render())
+            loading.close()
+            if OS.has_environment("NITRO_WINTER_PROFILE"):
+                stages["race_ready_us"] = Time.get_ticks_usec()-scene_started
+                print("NITRO_WINTER_STARTUP ",JSON.stringify(stages))
     sfx.activate()
     if net == null and (park == null or (snow_drive != null and park.mode == "free")):
         replay_recorder = ReplayRecorder.new()
         replay_recorder.begin(self)
     if net != null:
         net.report_scene_ready()
+
+## Called under the existing loading overlay before audio, replay recording
+## and the LAN ready signal. #140 can await this from the shared loading
+## pipeline instead, without changing the renderer preparation itself.
+func prepare_winter_render() -> Dictionary:
+    var process_before := is_processing()
+    var physics_before := is_physics_processing()
+    var input_before := is_processing_unhandled_input()
+    set_process(false)
+    set_physics_process(false)
+    set_process_unhandled_input(false)
+    var tier := race_environment.snow_quality()
+    var began := Time.get_ticks_usec()
+    race_environment.winter.update_snow_view(car_root.position,tier,true)
+    var atlas_ready := Time.get_ticks_usec()
+    winter_fx.weather(car_root.position,0.0,tier)
+    winter_fx.prime_contacts(car_root.position,2 if net != null else 1)
+    var fx_ready := Time.get_ticks_usec()
+    await RenderingServer.frame_post_draw
+    var submitted := Time.get_ticks_usec()
+    winter_fx.clear_spray()
+    set_process(process_before)
+    set_physics_process(physics_before)
+    set_process_unhandled_input(input_before)
+    return {"atlas_prepare_us":atlas_ready-began, "fx_prime_us":fx_ready-atlas_ready,
+        "first_covered_draw_us":submitted-fx_ready}
 
 ## v0.1.32: both cameras start behind / above the car's start heading (the
 ## top-down view used to begin facing -Z and swing round in the first

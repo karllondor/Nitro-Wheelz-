@@ -1,8 +1,6 @@
 name: Winter 3 independent ARM64 LAB
 on:
-  push:
-    branches: [agent/winter-3-hybrid]
-    paths: ['game/**', 'tools/winter3/android.sh', 'tools/winter3/arm64-preset.cfg', '.github/workflows/winter3-lab.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

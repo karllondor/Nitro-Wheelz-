@@ -4,7 +4,6 @@ extends RefCounted
 ## Dirty tiles upload independently; evicting a GPU layer never edits SnowMap.
 const Options = preload("snow_lab_options.gd")
 const Profile = preload("snow_profile.gd")
-var experiment := Options.mode()
 var visual_depth := float(Options.depth_mm()) * 0.001
 var _detail: Texture2DArray
 var _detail_side := 0
@@ -31,12 +30,19 @@ var _keys: Array[Vector3i] = []
 var uploads := 0
 var upload_bytes := 0
 
+func apply_quality(weak_auto: bool) -> void:
+    var depth := float(Options.depth_mm(weak_auto)) * 0.001
+    if is_equal_approx(visual_depth, depth):
+        return
+    visual_depth = depth
+    for material in _materials:
+        material.set_shader_parameter("snow_visual_depth", visual_depth)
+
 func bind_material(material: ShaderMaterial) -> void:
     if _materials.has(material):
         return
     _materials.append(material)
     material.set_shader_parameter("snow_visual_depth",visual_depth)
-    material.set_shader_parameter("snow_experiment",experiment)
     if _tiles:
         _bind_textures(material)
 
@@ -50,7 +56,6 @@ func _bind_textures(material: ShaderMaterial) -> void:
     material.set_shader_parameter("snow_tiles", _tiles)
     material.set_shader_parameter("snow_profiles",_detail)
     material.set_shader_parameter("snow_has_profile",_present)
-    material.set_shader_parameter("snow_detail_range",[10.0,10.0,17.0,25.0,32.0][_tier])
 
     material.set_shader_parameter("snow_page_index", _table)
     material.set_shader_parameter("snow_page_heights", _levels)
@@ -65,18 +70,15 @@ func _allocate(capacity: int, cells: int) -> void:
     var tex := Texture2DArray.new()
     if tex.create_from_images(pages) != OK:
         return
-    var sizes := [130,130,202,402,402]
-    _detail_side = sizes[_tier] if experiment == 2 else Profile.SIDE
-    var override_mm := OS.get_environment("WINTER3_PITCH").to_int()
-    if override_mm in [40,80,125]:
-        _detail_side = roundi(16000.0/override_mm)+2
     var detail_pages: Array[Image] = []
-    var empty := Image.create_empty(_detail_side,_detail_side,false,Image.FORMAT_RG8)
+    var empty := Image.create_empty(Profile.SIDE,Profile.SIDE,false,Image.FORMAT_RG8)
     for i in capacity:
         detail_pages.append(empty)
-    _detail = Texture2DArray.new()
-    if _detail.create_from_images(detail_pages) != OK:
+    var detail := Texture2DArray.new()
+    if detail.create_from_images(detail_pages) != OK:
         return
+    _detail = detail
+    _detail_side = Profile.SIDE
     _present.resize(MAX_PAGES)
     _present.fill(0.0)
     _tiles = tex
@@ -90,7 +92,7 @@ func _allocate(capacity: int, cells: int) -> void:
     for material in _materials:
         _bind_textures(material)
 
-func update(map, pos: Vector3, quality: int) -> void:
+func update(map, pos: Vector3, quality: int, prepare := false) -> void:
     if DisplayServer.get_name() == "headless" or _materials.is_empty():
         return
     # A pristine course only uses its base material; allocate resident pages
@@ -101,7 +103,7 @@ func update(map, pos: Vector3, quality: int) -> void:
     var focus := Vector2i(floori(pos.x / map.CHUNK_METRES), floori(pos.z / map.CHUNK_METRES))
     var level := floori(pos.y / map.LAYER_HEIGHT)
     var changed: bool = (_epoch != map.epoch or _layout != map.layout_revision
-        or _focus != focus or _focus_level != level or _tier != tier)
+        or _focus != focus or _focus_level != level or _tier != tier or (prepare and _tiles == null))
     if changed:
         _keys = map.visible_keys(pos, RADIUS[tier])
         if _epoch != map.epoch:
@@ -110,15 +112,16 @@ func update(map, pos: Vector3, quality: int) -> void:
         _focus = focus
         _focus_level = level
         _tier = tier
-        if _keys.is_empty() and _tiles == null:
+        if _keys.is_empty() and _tiles == null and not prepare:
             _layout = map.layout_revision
             return
-        if _capacity != CAPACITY[tier]:
+        if _capacity < CAPACITY[tier]:
             _allocate(CAPACITY[tier], map.CELLS)
-            if _capacity != CAPACITY[tier]:
-                return
         _layout = map.layout_revision
-        _select_and_publish(map)
+        if _tiles != null:
+            _select_and_publish(map)
+    if _tiles == null:
+        return
     for key: Vector3i in _keys:
         var revision: int = map.chunk_revision(key)
         if revision != _revisions.get(key, -1):
@@ -134,8 +137,6 @@ func update(map, pos: Vector3, quality: int) -> void:
                     presence_changed = true
                 if available > 0.0:
                     var shape := Image.create_from_data(Profile.SIDE,Profile.SIDE,false,Image.FORMAT_RG8,profile)
-                    if _detail_side != Profile.SIDE:
-                        shape.resize(_detail_side,_detail_side,Image.INTERPOLATE_BILINEAR)
                     _detail.update_layer(shape,layer)
                     detail_uploads += 1
                     upload_bytes += shape.get_data_size()
@@ -161,7 +162,7 @@ func _select_and_publish(map) -> void:
         if entries < 4:
             keep[key] = column * 4 + entries
             columns[column] = entries + 1
-            if keep.size() == _capacity:
+            if keep.size() == mini(CAPACITY[_tier], _capacity):
                 break
     var free := PackedByteArray()
     free.resize(_capacity)

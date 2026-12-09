@@ -32,13 +32,3 @@ static func local(parent: Node, unit: float, include_time: bool, narrow := false
             row.add_child(grid)
             for choice in choices:
                 choice.reparent(grid)
-    if OS.has_feature("winter3_lab"):
-        var options = preload("snow_lab_options.gd")
-        parent.add_child(UI.label("WINTER LAB · RECONSTRUCTION","NWCaps"))
-        var mode_row := Selector.new()
-        parent.add_child(mode_row)
-        mode_row.configure(options.MODES, options.mode(), func(index): options.Dev.set_value("winter3","mode",index),unit)
-        parent.add_child(UI.label("VISUAL SNOW DEPTH · MM","NWCaps"))
-        var depth_row := Selector.new()
-        parent.add_child(depth_row)
-        depth_row.configure(["55","80","95","120"],options.DEPTHS.find(options.depth_mm()),func(index): options.Dev.set_value("winter3","depth",index),unit)

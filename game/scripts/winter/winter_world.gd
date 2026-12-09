@@ -9,7 +9,6 @@ const OBJECT = preload("res://assets/shaders/winter/scenery.gdshader")
 const COVER_SHADERS := ["terrain_ground","terrain_vegetation","forest_lab_tree","park_verge","city_facade"]
 const ROAD_NAMES := ["Single continuous driving surface","Site asphalt","Nitro Wheelz Park paving"]
 const PROTECTED := ["paint","kerb","edge left","edge right","paving edge","guide","logo","banner","sign","shadow","start line","chequer","clip","scoring","marker","advert","checkpoint","gate","lamp","decal","cone","stripe","finish line"]
-var geometry := preload("snow_geometry.gd").new()
 var snow_map := SnowMap.new()
 var atlas := SnowAtlas.new()
 var legacy_snow := false
@@ -17,8 +16,6 @@ var snow_light_preset := 1
 var bounds := PackedVector4Array()
 var ceilings := PackedFloat32Array()
 var _park := false
-var _geometry_track: Node3D
-var _geometry_states: Array[Dictionary] = []
 var _cache := {}
 var _pavements: Array[ShaderMaterial] = []
 
@@ -56,22 +53,20 @@ func bind(track: Node3D, states: Array[Dictionary]) -> void:
             if original != null:
                 node.material_override = _material(node,original)
 
-    if not legacy_snow and DisplayServer.get_name() != "headless":
-        _geometry_track = track
-        _geometry_states = states
-
 func _material(node: Node, original: Material) -> Material:
     if original == null or node.has_meta("fixed_paint_palette") or node.has_meta("winter_keep_paint"):
         return original
     var label := str(node.name).to_lower()
-    for word in PROTECTED:
-        if label.contains(word):
-            return original
+    var trim := not legacy_snow and label in ["blue white kerbs", "walls from track dna edges"]
+    if not trim:
+        for word in PROTECTED:
+            if label.contains(word):
+                return original
     var road := str(node.name) in ROAD_NAMES or node.has_meta("snow_pavement")
     var verge := str(node.name) in ["Ground outside track", "Compacted shoulder"]
     var deck := str(node.name) == "Modular ramp decks"
     var receiver := road or (not legacy_snow and (verge or deck))
-    var key := "%s/%s/%s" % [original.get_instance_id(), receiver, verge]
+    var key := "%s/%s/%s/%s/%s" % [original.get_instance_id(), receiver, verge, trim, node.name == "Ground outside track"]
     if _cache.has(key):
         return _cache[key]
     var coat := ShaderMaterial.new()
@@ -112,28 +107,24 @@ func _material(node: Node, original: Material) -> Material:
         if original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or original.emission_enabled:
             return original
         coat.shader = OBJECT
+        if trim:
+            coat.set_shader_parameter("winter_trim",0.82 if label == "blue white kerbs" else 0.96)
+            set_roofs(coat)
         coat.set_shader_parameter("base",original.albedo_color)
         coat.set_shader_parameter("use_color",original.vertex_color_use_as_albedo)
         coat.set_shader_parameter("detail",original.albedo_texture)
         coat.set_shader_parameter("uv_scale",Vector2(original.uv1_scale.x,original.uv1_scale.y))
     else:
         return original
-    coat.set_shader_parameter("snow_detail",DETAIL)
+    if legacy_snow or not receiver:
+        coat.set_shader_parameter("snow_detail",DETAIL)
     _cache[key] = coat
     return coat
 
-func update_snow_view(world_pos: Vector3, quality: int) -> void:
+func update_snow_view(world_pos: Vector3, quality: int, prepare := false) -> void:
     if not legacy_snow:
         snow_map.focus(world_pos)
-        atlas.update(snow_map, world_pos, quality)
-        var present := not atlas._layers.is_empty()
-        var wants_mesh := atlas.experiment == 1 or (atlas.experiment == 2 and quality >= 2)
-        if geometry.atlas == null and is_instance_valid(_geometry_track) and present and wants_mesh:
-            geometry.setup(_geometry_track,_geometry_states,atlas)
-        if geometry.atlas != null:
-            var began := Time.get_ticks_usec()
-            geometry.update(world_pos,quality,present)
-            geometry.update_us += Time.get_ticks_usec()-began
+        atlas.update(snow_map, world_pos, quality, prepare)
 
 func set_roofs(mat: ShaderMaterial) -> void:
     mat.set_shader_parameter("roof_count",mini(bounds.size(),8))
@@ -193,7 +184,5 @@ func grade(env: Environment, sun: DirectionalLight3D, preset: int) -> void:
         env.ambient_light_color = Color("#a5bee7")
         env.ambient_light_energy = 0.76
     var snow_values := [1.13, 1.0, 1.06, 1.16]
-    for group in geometry.groups:
-        group.material.set_shader_parameter("snow_value",snow_values[preset])
     for material in _pavements:
         material.set_shader_parameter("snow_value", snow_values[preset])

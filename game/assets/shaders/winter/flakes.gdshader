@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, shadows_disabled, depth_draw_never, specular_disabled;
 #include "res://assets/shaders/winter/roofs.gdshaderinc"
 uniform float seconds;
+uniform float snow_intensity = 1.0;
 uniform vec3 focus;
 varying float opacity;
 void vertex() {
@@ -27,6 +28,6 @@ void fragment() {
     float shape = max(0.0,1.0-dot(uv,uv));
     ALBEDO = vec3(0.80,0.89,0.98);
     EMISSION = vec3(0.11,0.15,0.20);
-    ALPHA = opacity * shape * 0.82;
+    ALPHA = opacity * shape * 0.82 * snow_intensity;
     ROUGHNESS = 1.0;
 }
