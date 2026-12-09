@@ -1,0 +1,136 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea",
+  "metadata_branch": "content-lab",
+  "record_kind": "episode_draft",
+  "story_id": "2026-12-09-reel-nitro-wheelz-intro",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-09",
+  "recorded_at": "2026-12-09",
+  "timezone": "Europe/London",
+  "task_id": null,
+  "topic": "Brand intro Reel in kinetic-text style (owner reference screenshot)",
+  "pillar": "Create",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null,
+    "observed_pr_head_sha": null,
+    "observed_at": null
+  },
+  "feature_status": "unknown",
+  "owner_test": {
+    "status": "pending",
+    "source_url": null,
+    "notes": "Owner to watch the full MP4 on the phone",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "WAITING_FOR_UPLOADER",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1h1N9YtB9zoNoP4gHvbOAf6HiJKcM7Ne6",
+    "upload_route": "owner_upload",
+    "uploader_handoff_location": "MP4 sent to owner in the Claude Code chat; project in project/ reproduces identical frames"
+  },
+  "events": [
+    {
+      "event_id": "reference",
+      "stage": "before",
+      "occurred_at": "2026-12-09",
+      "observation": "Owner shared an Instagram Reel screenshot as the style reference",
+      "decision": "Recreate the style for Nitro Wheelz from existing repo images only",
+      "decision_source_url": null,
+      "asset_ids": []
+    },
+    {
+      "event_id": "render-v003",
+      "stage": "after",
+      "occurred_at": "2026-12-09",
+      "observation": "v3 rendered after fixing overlap, transitions and an untruthful caption",
+      "decision": "REVIEW_REQUIRED until full playback by owner",
+      "decision_source_url": null,
+      "asset_ids": [
+        "reel-intro-v003-master"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "reel-intro-v003-master",
+      "shot_id": "reel-intro",
+      "stage": "after",
+      "kind": "video",
+      "role": "master",
+      "filename": "nitro_wheelz_reel_v3.mp4",
+      "capture_origin": "reference",
+      "capture_method": "offline_render",
+      "captured_at": "2026-12-09",
+      "provenance": {
+        "source_repository_path": "docs/content-events/2026-12-09-reel-nitro-wheelz-intro-v001/project",
+        "source_url": null,
+        "archive_commit_sha": "7a96eea",
+        "depicted_code_sha": null,
+        "depicted_code_state": "stills from handoff evidence (v0.1.39 tutorial, v0.1.49 circuits)",
+        "working_tree_dirty": false,
+        "panel_provenance": [
+          {
+            "asset_id": "brand-loading-screen",
+            "path": "game/assets/brand/loading_screen.jpg",
+            "sha256": "a981bac69970d9b2344475d5479f1bc9b48e2a35e666306d1329b6e780352125",
+            "use": "Scene 4a, labelled KEY ART; Ken Burns zoom"
+          },
+          {
+            "asset_id": "brand-nw-initials",
+            "path": "game/assets/brand/nw_initials.png",
+            "sha256": "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+            "use": "App icon, scene 2-3"
+          },
+          {
+            "asset_id": "brand-logo-pavement",
+            "path": "game/assets/brand/nitro_wheelz_logo_pavement.png",
+            "sha256": "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640",
+            "use": "End card"
+          },
+          {
+            "asset_id": "issue27-free-drive-sheet",
+            "path": "docs/dev/handoffs/evidence/issue-27-free-drive-and-lessons.jpg",
+            "sha256": "e0dff7a6e1cd32627be64f7257b7e392afd2ed537750655d6e9c452eddb83fd9",
+            "use": "Crop: top-right phone screen (tutorial 6/10, 37 km/h, 0 deg); scene 4b with GAS tap overlay"
+          },
+          {
+            "asset_id": "three-circuits-runtime-sheet",
+            "path": "docs/dev/handoffs/evidence/three-circuits/linux-godot-runtime.jpg",
+            "sha256": "e97cec3ff65466ca8fe85e1cd555c6a1d55d4efa54ca231dae42669a9bca9527",
+            "use": "Crop: three track-editor screens; scene 4c"
+          }
+        ],
+        "build_version": null,
+        "task_association_evidence": null
+      },
+      "media": {
+        "bytes": 4991159,
+        "sha256": "281c4be9ccbadb225df431b45a9cf390814b126ba3fbea15a95cf5929737077a",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "duration_seconds": 25.0,
+        "audio_present": false,
+        "codec": "h264 high, yuv420p, CRF 16"
+      },
+      "drive": {
+        "file_id": null,
+        "verified": false
+      },
+      "quality": {
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "final_quality": "REVIEW_REQUIRED",
+        "report": "quality-final.manual.json"
+      }
+    }
+  ]
+}

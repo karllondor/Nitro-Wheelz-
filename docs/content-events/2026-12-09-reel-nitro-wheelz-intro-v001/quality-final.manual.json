@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "gate_route": "manual_complete",
+  "stage": "final",
+  "unsupported_media_reason": "Export built from still images (PNG/JPG); the CLI supports only timed video/audio sources",
+  "verdict": "REVIEW_REQUIRED",
+  "tool_status": "NOT_SUPPORTED_FOR_COMPLETE_MEDIA_SET",
+  "sources": [
+    {
+      "asset_id": "brand-loading-screen",
+      "source_file": "game/assets/brand/loading_screen.jpg",
+      "source_sha256": "a981bac69970d9b2344475d5479f1bc9b48e2a35e666306d1329b6e780352125",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "Scene 4a, labelled KEY ART; Ken Burns zoom",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "brand-nw-initials",
+      "source_file": "game/assets/brand/nw_initials.png",
+      "source_sha256": "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "App icon, scene 2-3",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "brand-logo-pavement",
+      "source_file": "game/assets/brand/nitro_wheelz_logo_pavement.png",
+      "source_sha256": "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "End card",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "issue27-free-drive-sheet",
+      "source_file": "docs/dev/handoffs/evidence/issue-27-free-drive-and-lessons.jpg",
+      "source_sha256": "e0dff7a6e1cd32627be64f7257b7e392afd2ed537750655d6e9c452eddb83fd9",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "Crop: top-right phone screen (tutorial 6/10, 37 km/h, 0 deg); scene 4b with GAS tap overlay",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "three-circuits-runtime-sheet",
+      "source_file": "docs/dev/handoffs/evidence/three-circuits/linux-godot-runtime.jpg",
+      "source_sha256": "e97cec3ff65466ca8fe85e1cd555c6a1d55d4efa54ca231dae42669a9bca9527",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "Crop: three track-editor screens; scene 4c",
+      "verdict": "REVIEW_REQUIRED"
+    }
+  ],
+  "review": {
+    "reviewer": "Claude Code agent (same agent as producer; not independent)",
+    "reviewed_at": "2026-12-09",
+    "method": "Viewed every source image in full; inspected rendered frames at 0.5, 1.5, 2.7, 4.0, 6.3, 8.3, 11.0, 12.2, 12.5, 14.0, 15.3, 16.5, 18.4, 19.3, 21.3, 23.3 s and at each scene transition; did not play the export in real time",
+    "observations": [
+      "No driving footage: driving checks (wall contact, spins) do not apply; no held asset used",
+      "Truthfulness: caption 'Gas holds the angle.' removed in v3 because the screenshot shows 0 deg angle; now 'Real touch controls.'",
+      "Truthfulness: loading-screen artwork is labelled KEY ART so it is not presented as gameplay",
+      "Excluded the garage screenshot because it contains the AI-body test car marked NOT FOR RELEASE",
+      "Text stays within ~100 px of top/bottom and 70 px of sides; main text above ~1560 px so the Instagram caption overlay does not cover it",
+      "Scene transitions in v3 no longer overlap captions",
+      "Track editor crops are upscaled from ~223 px wide screenshots and look slightly soft",
+      "No audio track; nothing to listen to"
+    ]
+  },
+  "holds_registry_commit": "ebcc92174e3d9d14d8969fb9505f42f504f4d31d",
+  "holds_checked_sha256": [
+    "a981bac69970d9b2344475d5479f1bc9b48e2a35e666306d1329b6e780352125",
+    "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+    "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640",
+    "e0dff7a6e1cd32627be64f7257b7e392afd2ed537750655d6e9c452eddb83fd9",
+    "e97cec3ff65466ca8fe85e1cd555c6a1d55d4efa54ca231dae42669a9bca9527"
+  ],
+  "all_selected_sources_accounted_for": true,
+  "final_file": "nitro_wheelz_reel_v3.mp4",
+  "final_sha256": "281c4be9ccbadb225df431b45a9cf390814b126ba3fbea15a95cf5929737077a",
+  "audio_listened": false,
+  "notes": "APPROVED requires full real-time playback of this exact file, ideally by the owner on a phone. Any re-export invalidates this report."
+}

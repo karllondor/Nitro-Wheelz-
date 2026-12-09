@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #fff; }
+  body { font-family: 'Inter', sans-serif; color: #0b0b0f; position: relative; }
+  .abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+  .center-x { left: 0; width: 1080px; text-align: center; }
+
+  /* scene 1 / header */
+  #header { width: 1080px; text-align: center; transform-origin: 540px 50%; }
+  .line { display: block; line-height: 1.12; }
+  .gray { color: #9a9aa3; font-weight: 600; font-size: 88px; letter-spacing: -1.5px; }
+  .word { display: inline-block; }
+  .sel-wrap { position: relative; display: inline-block; font-weight: 800; font-size: 124px;
+              letter-spacing: -3px; color: #2e1065; padding: 0 14px; }
+  .sel { position: absolute; inset: 4px 0 0 0; background: rgba(139, 92, 246, 0.13);
+         border: 3px solid #8b5cf6; border-radius: 6px; }
+  .handle { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #7c3aed; }
+  .handle.tl { left: -9px; top: -9px; }
+  .handle.br { right: -9px; bottom: -9px; }
+  .sel-text { position: relative; }
+
+  /* scene 2 */
+  #icon { width: 190px; height: 190px; border-radius: 48px; left: 445px;
+          background: linear-gradient(150deg, #1a1426 0%, #0b0b12 100%);
+          box-shadow: 0 28px 70px rgba(139, 92, 246, 0.55), inset 0 0 0 2px rgba(167, 139, 250, 0.35);
+          display: flex; align-items: center; justify-content: center; }
+  #icon img { width: 150px; }
+  #title { font-size: 168px; line-height: 1; white-space: nowrap; }
+  #title .a { font-family: 'Inter Display', 'Inter'; font-weight: 900; letter-spacing: -6px; display: inline-block; }
+  #title .b { font-family: 'Caladea'; font-style: italic; font-weight: 400; color: #8b5cf6;
+              display: inline-block; letter-spacing: -2px; margin-left: 22px; }
+  #jp { font-family: 'IPAPGothic', 'IPAGothic'; font-size: 44px; color: #8a8a93; letter-spacing: 14px; }
+
+  /* scene 3 card */
+  #card { left: 70px; width: 940px; border-radius: 40px; padding: 50px 52px 56px;
+          background: linear-gradient(160deg, #131624 0%, #0b0d15 100%);
+          box-shadow: 0 40px 90px rgba(15, 15, 30, 0.35); }
+  #card .repo { font-family: 'JetBrains Mono'; font-size: 42px; color: #8fb0ff; }
+  #card .repo b { color: #a78bfa; font-weight: 800; }
+  #card .desc { font-size: 36px; color: #9aa0ad; margin-top: 14px; font-weight: 500; }
+  #chips { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 20px 18px; }
+  .chip { font-family: 'JetBrains Mono'; font-size: 33px; color: #d4d4dc; padding: 14px 26px;
+          border: 2px solid #2a2e3d; border-radius: 999px; background: rgba(255,255,255,0.02); }
+  .chip.on { border-color: #8b5cf6; background: rgba(139, 92, 246, 0.2); color: #ede4ff; }
+
+  /* scene 4 */
+  .cap { width: 1080px; text-align: center; }
+  .cap h2 { font-size: 96px; font-weight: 800; letter-spacing: -3px; line-height: 1.04; }
+  .cap h2 em { font-family: 'Caladea'; font-weight: 400; color: #8b5cf6; letter-spacing: -1px; }
+  .cap p { font-size: 46px; color: #8a8a93; font-weight: 500; margin-top: 18px; }
+  .media { border-radius: 40px; overflow: hidden; box-shadow: 0 40px 90px rgba(20, 10, 40, 0.35); }
+  .media .tag { position: absolute; right: 26px; bottom: 26px; font-family: 'JetBrains Mono'; font-weight: 700; font-size: 28px;
+          color: #fff; background: rgba(11, 11, 18, 0.72); padding: 8px 16px; border-radius: 12px; letter-spacing: 2px; }
+  .media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #poster { position: absolute; left: 175px; top: 560px; width: 730px; height: 1100px; }
+  #phone { left: 250px; top: 560px; width: 580px; height: 1160px; border-radius: 70px;
+           border: 14px solid #0b0b0f; background: #0b0b0f; }
+  #phone .screen { width: 100%; height: 100%; border-radius: 56px; overflow: hidden; position: relative; }
+  #phone img { width: 100%; height: 100%; object-fit: cover; }
+  #ripple { position: absolute; width: 150px; height: 150px; border-radius: 50%;
+            border: 9px solid #a855f7; left: 0; top: 0; background: rgba(168, 85, 247, 0.28); box-shadow: 0 0 40px rgba(168, 85, 247, 0.8); }
+  #gaslabel { position: absolute; left: 0; top: 0; font-family: 'JetBrains Mono'; font-weight: 800; font-size: 34px;
+              color: #fff; background: #7c3aed; padding: 8px 18px; border-radius: 14px; }
+  .tile { width: 300px; height: 656px; border-radius: 30px; }
+
+  /* scene 5 */
+  #end1 { font-size: 72px; }
+  #logoCard { left: 190px; width: 700px; height: 400px; border-radius: 44px; background: #0b0b12;
+              display: flex; align-items: center; justify-content: center;
+              box-shadow: 0 34px 80px rgba(139, 92, 246, 0.4); }
+  #logoCard img { width: 600px; }
+  #handle { font-family: 'JetBrains Mono'; font-size: 52px; font-weight: 700; color: #7c3aed; }
+</style>
+</head>
+<body>
+
+<!-- Scene 1 / header -->
+<div id="header" class="abs">
+  <span class="line gray" id="l1"><span class="word">I'm</span> <span class="word">building</span> <span class="word">a</span></span>
+  <span class="line"><span class="sel-wrap" id="selA"><span class="sel"><span class="handle tl"></span><span class="handle br"></span></span><span class="sel-text">drift game.</span></span></span>
+  <span class="line gray" id="l3">for your phone.</span>
+</div>
+
+<!-- Scene 2 -->
+<div id="icon" class="abs"><img src="assets/nw_initials.png"></div>
+<div id="title" class="abs center-x"><span class="a">Nitro</span><span class="b">Wheelz</span></div>
+<div id="jp" class="abs center-x">ドリフトカード</div>
+
+<!-- Scene 3 -->
+<div id="card" class="abs">
+  <div class="repo">nitro.drift.wheelz / <b>devlog</b></div>
+  <div class="desc">A mobile drift game, built in public</div>
+  <div id="chips">
+    <span class="chip">night-circuits</span>
+    <span class="chip">gas-holds-the-angle</span>
+    <span class="chip">no-auto-drift</span>
+    <span class="chip">track-builder</span>
+    <span class="chip">2-phone-multiplayer</span>
+    <span class="chip">drift-garage</span>
+  </div>
+</div>
+
+<!-- Scene 4a -->
+<div id="cap1" class="abs cap"><h2>Japanese <em>night</em> drift.</h2><p>Neon kerbs. Purple smoke.</p></div>
+<div id="poster" class="abs media"><img src="assets/loading_screen.jpg"><div class="tag">KEY ART</div></div>
+
+<!-- Scene 4b -->
+<div id="cap2" class="abs cap"><h2>Real touch <em>controls.</em></h2><p>Joystick, pedals, handbrake. No auto-drift.</p></div>
+<div id="phone" class="abs"><div class="screen"><img src="assets/drive.jpg"><div id="ripple"></div><div id="gaslabel">GAS</div></div></div>
+
+<!-- Scene 4c -->
+<div id="cap3" class="abs cap"><h2>Build your own <em>tracks.</em></h2><p>Draw a loop. Then drive it.</p></div>
+<div id="t0" class="abs media tile"><img src="assets/editor0.jpg"></div>
+<div id="t1" class="abs media tile"><img src="assets/editor1.jpg"></div>
+<div id="t2" class="abs media tile"><img src="assets/editor2.jpg"></div>
+
+<!-- Scene 5 -->
+<div id="end" class="abs center-x">
+  <span class="line gray" id="end1">Send this to the friend who</span>
+  <span class="line"><span class="sel-wrap" id="selB" style="font-size:108px"><span class="sel"><span class="handle tl"></span><span class="handle br"></span></span><span class="sel-text">drifts every</span></span></span>
+  <span class="line" style="margin-top:14px"><span class="sel-wrap" id="selC" style="font-size:108px"><span class="sel"><span class="handle tl"></span><span class="handle br"></span></span><span class="sel-text">roundabout.</span></span></span>
+</div>
+<div id="logoCard" class="abs"><img src="assets/nitro_wheelz_logo_pavement.png"></div>
+<div id="handle" class="abs center-x">@nitro.drift.wheelz</div>
+
+<script>
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const E = {
+  out: (x) => 1 - Math.pow(1 - x, 3),
+  expo: (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * x)),
+  back: (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  inOut: (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
+  lin: (x) => x,
+};
+// interpolate value over [a,b] seconds
+const iv = (t, a, b, from, to, ease = E.out) => from + (to - from) * ease(clamp((t - a) / (b - a)));
+const $ = (id) => document.getElementById(id);
+const set = (el, {x = 0, y = 0, s = 1, r = 0, o = 1, blur = 0}) => {
+  el.style.transform = `translate(${x}px, ${y}px) scale(${s}) rotate(${r}deg)`;
+  el.style.opacity = o;
+  el.style.filter = blur > 0.05 ? `blur(${blur}px)` : 'none';
+};
+// fade+rise entrance, optional exit
+const enter = (t, a, dur = 0.5, dist = 40) => ({o: iv(t, a, a + dur * 0.8, 0, 1), dy: iv(t, a, a + dur, dist, 0, E.expo), blur: iv(t, a, a + dur * 0.8, 10, 0)});
+
+const selection = (wrap, t, a, b) => {
+  const p = iv(t, a, b, 0, 1, E.inOut);
+  const sel = wrap.querySelector('.sel');
+  sel.style.clipPath = `inset(-14px ${(1 - p) * 100}% -14px -14px)`;
+  sel.style.opacity = p > 0 ? 1 : 0;
+  const hs = iv(t, b - 0.05, b + 0.25, 0, 1, E.back);
+  wrap.querySelectorAll('.handle').forEach((h) => (h.style.transform = `scale(${hs})`));
+};
+
+window.renderFrame = (t) => {
+  // ---------- Scene 1 + header (0 – 12s) ----------
+  const header = $('header');
+  const words = header.querySelectorAll('#l1 .word');
+  words.forEach((w, i) => { const e = enter(t, 0.05 + i * 0.12, 0.5, 50); set(w, {y: e.dy, o: e.o, blur: e.blur}); });
+  const eA = enter(t, 0.45, 0.55, 60);
+  set($('selA'), {y: eA.dy, o: eA.o, blur: eA.blur});
+  selection($('selA'), t, 0.95, 1.45);
+  const e3 = enter(t, 1.75, 0.5, 40);
+  set($('l3'), {y: e3.dy, o: e3.o, blur: e3.blur});
+  // header moves from centre to top at 3.0s, exits with the whole page at 12.0s
+  const hTop = iv(t, 3.0, 3.7, 790, 178, E.inOut);
+  const hScale = iv(t, 3.0, 3.7, 1, 0.58, E.inOut);
+  const pageOut = iv(t, 11.6, 12.1, 0, 1, E.inOut);
+  header.style.top = '0px';
+  set(header, {y: hTop - 420 * pageOut, s: hScale, o: 1 - pageOut});
+
+  // ---------- Scene 2: icon + title (3.4s) ----------
+  const iconP = iv(t, 3.45, 4.1, 0, 1, E.back);
+  set($('icon'), {y: 525 - 420 * pageOut + iv(t, 3.45, 4.0, 40, 0, E.expo), s: 0.4 + 0.6 * iconP, r: iv(t, 3.45, 4.1, -12, 0, E.back), o: clamp(iconP * 1.6) * (1 - pageOut)});
+  const ta = enter(t, 3.95, 0.6, 70), tb = enter(t, 4.2, 0.6, 70);
+  $('title').querySelector('.a').style.cssText = `transform: translateY(${ta.dy}px); opacity:${ta.o}; filter: blur(${ta.blur}px)`;
+  $('title').querySelector('.b').style.cssText = `transform: translateY(${tb.dy}px); opacity:${tb.o}; filter: blur(${tb.blur}px)`;
+  set($('title'), {y: 752 - 420 * pageOut, o: 1 - pageOut});
+  const ej = enter(t, 4.6, 0.5, 20);
+  set($('jp'), {y: 940 + ej.dy - 420 * pageOut, o: ej.o * (1 - pageOut), blur: ej.blur});
+
+  // ---------- Scene 3: card + chips (5.9s) ----------
+  const ec = enter(t, 5.9, 0.7, 140);
+  set($('card'), {y: 1060 + ec.dy - 420 * pageOut, o: ec.o * (1 - pageOut), s: iv(t, 5.9, 6.6, 0.94, 1, E.expo)});
+  const chips = document.querySelectorAll('.chip');
+  chips.forEach((c, i) => {
+    const e = enter(t, 6.35 + i * 0.16, 0.45, 26);
+    set(c, {y: e.dy, o: e.o, blur: e.blur * 0.5});
+    // highlight walks across chips from 7.7s, 0.62s each, then stays on "gas-holds-the-angle"
+    const k = Math.floor((t - 7.7) / 0.62);
+    const active = t < 7.7 ? -1 : (k < chips.length ? k : 1);
+    c.classList.toggle('on', i === active);
+  });
+
+  // ---------- Scene 4a: night drift poster (12.1 – 15.2s) ----------
+  const s4a = enter(t, 12.15, 0.6, 60), x4a = iv(t, 14.8, 15.2, 0, 1, E.inOut);
+  set($('cap1'), {y: 250 + s4a.dy - 160 * x4a, o: s4a.o * (1 - x4a), blur: s4a.blur});
+  const pIn = enter(t, 12.3, 0.7, 160);
+  set($('poster'), {y: pIn.dy - 260 * x4a, o: pIn.o * (1 - x4a), s: iv(t, 12.3, 15.3, 0.96, 1.03, E.lin)});
+  $('poster').querySelector('img').style.transform = `scale(${iv(t, 12.3, 15.3, 1.12, 1.0, E.lin)}) translateY(${iv(t, 12.3, 15.3, 30, -20, E.lin)}px)`;
+
+  // ---------- Scene 4b: gas holds the angle (15.2 – 18.4s) ----------
+  const s4b = enter(t, 15.25, 0.6, 60), x4b = iv(t, 17.95, 18.3, 0, 1, E.inOut);
+  set($('cap2'), {y: 250 + s4b.dy - 160 * x4b, o: s4b.o * (1 - x4b), blur: s4b.blur});
+  const phIn = enter(t, 15.35, 0.75, 220);
+  set($('phone'), {y: phIn.dy - 260 * x4b, o: phIn.o * (1 - x4b), r: iv(t, 15.35, 16.1, 4, 0, E.expo)});
+  // tap ripple on the GAS pedal (pedal centre ~ 83.6% x, 87.5% y of the screen)
+  const sw = 552, sh = 1132, px = 0.836 * sw, py = 0.895 * sh;
+  const cyc = ((t - 16.2) % 0.9 + 0.9) % 0.9, rp = t < 16.2 ? 0 : cyc / 0.9;
+  const rip = $('ripple');
+  rip.style.transform = `translate(${px - 75}px, ${py - 75}px) scale(${0.35 + rp * 0.9})`;
+  rip.style.opacity = t < 16.2 ? 0 : (1 - rp) * 0.95;
+  const gl = $('gaslabel');
+  const gp = iv(t, 16.1, 16.5, 0, 1, E.back);
+  gl.style.transform = `translate(${px - 49}px, ${py - 31}px) scale(${gp})`;
+  gl.style.opacity = clamp(gp * 2);
+
+  // ---------- Scene 4c: track builder (18.3 – 21.4s) ----------
+  const s4c = enter(t, 18.35, 0.6, 60), x4c = iv(t, 21.0, 21.4, 0, 1, E.inOut);
+  set($('cap3'), {y: 250 + s4c.dy - 160 * x4c, o: s4c.o * (1 - x4c), blur: s4c.blur});
+  ['t0', 't1', 't2'].forEach((id, i) => {
+    const e = enter(t, 18.5 + i * 0.16, 0.7, 240);
+    const rot = [-5, 0, 5][i], lift = [40, 0, 40][i];
+    const el = $(id);
+    el.style.left = `${70 + i * 320 - 10}px`;
+    el.style.top = `${640 + lift}px`;
+    set(el, {y: e.dy - 260 * x4c, r: iv(t, 18.5 + i * 0.16, 19.3 + i * 0.16, 0, rot, E.expo), o: e.o * (1 - x4c)});
+  });
+
+  // ---------- Scene 5: end card (21.4 – 25s) ----------
+  const lc = iv(t, 21.45, 22.1, 0, 1, E.back);
+  set($('logoCard'), {y: 470 + iv(t, 21.45, 22.0, 50, 0, E.expo), s: 0.7 + 0.3 * lc, o: clamp(lc * 1.5)});
+  const e5 = enter(t, 22.0, 0.55, 40);
+  set($('end1'), {y: e5.dy, o: e5.o, blur: e5.blur});
+  const e6 = enter(t, 22.35, 0.55, 50);
+  set($('selB'), {y: e6.dy, o: e6.o, blur: e6.blur});
+  selection($('selB'), t, 22.8, 23.2);
+  const e6c = enter(t, 22.5, 0.55, 50);
+  set($('selC'), {y: e6c.dy, o: e6c.o, blur: e6c.blur});
+  selection($('selC'), t, 23.15, 23.55);
+  set($('end'), {y: 1010});
+  const e7 = enter(t, 23.6, 0.5, 30);
+  set($('handle'), {y: 1400 + e7.dy, o: e7.o, blur: e7.blur});
+};
+window.renderFrame(0);
+</script>
+</body>
+</html>
