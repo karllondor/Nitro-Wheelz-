@@ -77,9 +77,10 @@ itself is covered single-player.
 removed and one row stands along the road, two containers high (12 boxes + their tops, in
 `CARGO_ROAD_CONTAINERS`, 6th element `true` = stacked). The outer ring stays single.
 
-Full `run_godot_checks.sh` for revision 2: NOT RUN to the end (the background run was stopped when the owner
-changed the request); the Park specs and the Park LAN round listed above were run individually after the
-final change.
+Full `tools/run_godot_checks.sh` for revision 2 (head 381e9a72, Godot 4.7.2, Linux container): all 111 steps
+ran to the end, SUITE_EXIT 0, including the three LAN net rounds (race, park, damage). Known warnings
+unchanged (ObjectDB leaks, desktop_hud_layout_test audio-thread exit hang). Android, phone touch/feel/
+performance and two-device LAN remain NOT RUN (not possible in this container).
 
 ## Honest limits / owner decisions
 
