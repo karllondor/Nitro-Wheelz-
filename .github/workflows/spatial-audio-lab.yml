@@ -1,0 +1,189 @@
+name: SPATIAL AUDIO 3D Audio LAB
+on:
+  push:
+    branches: [claude/awesome-dirac-159ola]
+    paths: [.github/workflows/spatial-audio-lab.yml]
+permissions:
+  contents: read
+env:
+  LAB_SOURCE: 9741bbdc4303dfdc9d941123b528e86b6923c80a
+  LAB_PACKAGE: com.karllondor.nitrowheelz.lab.engineaudition
+  LAB_APK: Nitro-Wheelz-Audio-LAB-SPATIAL-3D-9741bbd.apk
+  LAB_TAG: lab-spatial-audio-9741bbd
+
+jobs:
+  build-and-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9741bbdc4303dfdc9d941123b528e86b6923c80a
+      - uses: actions/checkout@v4
+        with:
+          path: lab-automation
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Godot and Android export tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$LAB_SOURCE"
+          release=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          curl -fsSL --retry 3 "$release/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          curl -fsSL --retry 3 "$release/Godot_v4.7.2-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          mkdir -p "$RUNNER_TEMP/bin" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/bin"
+          ln -s "$RUNNER_TEMP/bin/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/bin/godot"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          cp "$RUNNER_TEMP/godot-templates/templates/android_debug.apk" "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" --sdk_root="$ANDROID_HOME" 'platform-tools' 'build-tools;35.0.1' 'platforms;android-35'
+          echo "$ANDROID_HOME/build-tools/35.0.1" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+      - name: Export using the repository key and separate LAB application ID
+        shell: bash
+        env:
+          NITRO_DEBUG_KEYSTORE_B64: ${{ secrets.NITRO_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "${NITRO_DEBUG_KEYSTORE_B64:-}"
+          umask 077
+          keystore="$RUNNER_TEMP/audio-lab.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$NITRO_DEBUG_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$keystore"
+          unset NITRO_DEBUG_KEYSTORE_B64
+          keytool -list -keystore "$keystore" -storepass android -alias androiddebugkey > /dev/null
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          sed -i "s/com\.karllondor\.nitrowheelz\.lab\.blackbox/$LAB_PACKAGE/;s/Nitro Black Box LAB/Nitro Audio LAB/" tools/build_black_box_lab.py
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("tools/build_black_box_lab.py")
+          source = path.read_text()
+          anchor = '        package = PACKAGE +'
+          assert source.count(anchor) == 1
+          override = '        assert code == 69\n        text = text.replace("version/code=69\\n", "version/code=73\\n", 1)\n        code = 73\n'
+          path.write_text(source.replace(anchor, override + anchor))
+          PY
+          git diff --exit-code -- game
+          python3 tools/build_black_box_lab.py --out "$RUNNER_TEMP/audio-lab"
+          mkdir -p delivery
+          mv "$RUNNER_TEMP/audio-lab/Nitro-Black-Box-LAB-${LAB_SOURCE:0:12}.apk" "delivery/$LAB_APK"
+      - name: Verify APK identity, signature and native libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          source tools/channels.env
+          apk="delivery/$LAB_APK"
+          test "$LAB_PACKAGE" != "$QA_PACKAGE"
+          test "$LAB_PACKAGE" != "$STABLE_PACKAGE"
+          test "$LAB_PACKAGE" != com.karllondor.nitrowheelz.lab.blackbox
+          python3 tools/apk_identity.py "$apk" --expect-package "$LAB_PACKAGE" \
+            --expect-cert "$SIGNING_CERT_SHA256" --min-version-code 73 | tee delivery/APK-IDENTITY.txt
+          grep -Fx 'APK_VERSION_NAME=0.1.69' delivery/APK-IDENTITY.txt
+          grep -Fx 'APK_VERSION_CODE=73' delivery/APK-IDENTITY.txt
+          apksigner verify --verbose --print-certs "$apk" | tee -a delivery/APK-IDENTITY.txt
+          expected="$(printf '%s' "$SIGNING_CERT_SHA256" | tr -d : | tr '[:upper:]' '[:lower:]')"
+          grep -Fx "Signer #1 certificate SHA-256 digest: $expected" delivery/APK-IDENTITY.txt
+          aapt dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+          grep '^native-code: ' "$RUNNER_TEMP/badging.txt" | tee -a delivery/APK-IDENTITY.txt
+          grep '^native-code: .*arm64-v8a' "$RUNNER_TEMP/badging.txt"
+          grep '^native-code: .*x86_64' "$RUNNER_TEMP/badging.txt"
+          python3 - "$apk" <<'PY' | tee -a delivery/APK-IDENTITY.txt
+          import sys, zipfile
+          # The spatial node, its car data and OPUS HYBRID must be packaged (scripts are compressed tokens: paths).
+          needles = {b"scripts/audio/spatial_audio.gd": 0, b"cars/audio_emitters.json": 0,
+                     b"scripts/audio/variants/opus_hybrid/opus_hybrid.gd": 0}
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              for info in apk.infolist():
+                  data = info.filename.encode() + apk.read(info)
+                  for key in needles:
+                      needles[key] += data.count(key)
+          for key, count in needles.items():
+              print(f"APK_CONTAINS[{key.decode()}]={count}")
+              assert count > 0, key
+          PY
+          printf 'SOURCE_SHA=%s\nAPK_BYTES=%s\n' "$(git rev-parse HEAD)" "$(stat -c %s "$apk")" | tee -a delivery/APK-IDENTITY.txt
+          (cd delivery && sha256sum "$LAB_APK" | tee SHA256SUMS)
+      - name: Keep signed build for verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: spatial-audio-lab-signed
+          path: delivery/
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error
+      - name: Enable runner emulator acceleration
+        run: sudo chmod 666 /dev/kvm
+      - name: Install and launch the signed asset on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: bash lab-automation/.github/lab/spatial-audio-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: spatial-audio-lab-verified
+          path: delivery/
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
+
+  publish:
+    needs: build-and-install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: spatial-audio-lab-verified
+          path: delivery
+      - name: Publish the verified build as an experimental prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd delivery
+          sha256sum -c SHA256SUMS
+          grep -Fx CLEAN_INSTALL_AND_FOREGROUND=PASS ANDROID-SMOKE.txt
+          grep -Fx UPGRADE_AND_FOREGROUND=PASS ANDROID-SMOKE.txt
+          grep -Fx GDSCRIPT_ERRORS_AFTER_START=NONE ANDROID-SMOKE.txt
+          hash="$(cut -d' ' -f1 SHA256SUMS)"
+          bytes="$(stat -c %s "$LAB_APK")"
+          cat > release-notes.md <<NOTES
+          **Nitro Audio LAB · SPATIAL AUDIO 3D**: dźwięk auta z kilku źródeł w przestrzeni. Ten sam jeden syntezator wydaje osobne warstwy (SILNIK/MECHANIKA, WYDECH, DOLOT/TURBO, OPONY, KOLIZJA), a każda gra z własnego miejsca auta (komora silnika, końcówka wydechu, dolot, osie, punkt kontaktu). Słuchaczem jest kamera — w wyścigu i w Replay Studio. LEGACY MIX (dotychczasowy stereo) zostaje do porównania A/B, a wszystkie głosy, łącznie z OPUS HYBRID, ACOUSTIC/DYNAMICS i STARTUP, są nadal dostępne.
+
+          Zainstaluj APK na Androidzie (aktualizuje poprzedni Audio LAB, ten sam pakiet). W launcherze wybierz **Nitro Audio LAB**. Podczas jazdy przytrzymaj prawy górny róg przez 800 ms, aby otworzyć **AUDIO**. Przełącznik **LEGACY MIX / SPATIAL 3D** działa niezależnie od głosu. Mikser warstw: −24…+6 dB, M (wycisz), S (solo), RESET MIX. **DOPPLER · COMPARE** jest domyślnie wyłączony.
+
+          Przestrzenne warstwy mają: STOCK, NITRO HYBRID, OPUS 2.0 i OPUS HYBRID. ASTRA 2.0, ASTRA 2.1 i OPUS 2.1 nie mają rozdzielonych warstw: przy SPATIAL 3D grają LEGACY MIX z opisem w panelu.
+
+          - Źródło: $LAB_SOURCE
+          - Pakiet: $LAB_PACKAGE
+          - Wersja: 0.1.69 / code 73
+          - Rozmiar: $bytes bajtów
+          - SHA-256: $hash
+          - Weryfikacja: czysta instalacja oraz aktualizacja z Audio LAB OPUS HYBRID e7e02b2 (code 72), start na emulatorze Androida 15 (x86_64) bez błędów GDScript w logu; skrypt spatial_audio.gd, dane audio_emitters.json i OPUS HYBRID obecne w APK. Test na fizycznym urządzeniu ma status NOT RUN.
+
+          Osobny pakiet instaluje się obok QA oraz Black Box LAB. [Wyniki kompilacji i testu](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+          NOTES
+          gh release create "$LAB_TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$LAB_SOURCE" --prerelease --latest=false --title "Nitro Audio LAB · SPATIAL AUDIO 3D · 9741bbd" \
+            --notes-file release-notes.md "$LAB_APK" SHA256SUMS APK-IDENTITY.txt ANDROID-SMOKE.txt
