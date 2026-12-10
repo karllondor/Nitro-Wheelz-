@@ -1,7 +1,7 @@
 name: Nitro Hybrid Engine Audition LAB
 on:
   push:
-    branches: [lab/five-engine-audition-68de13e]
+    branches: [lab/nitro-hybrid-68de13e]
     paths: [.github/workflows/nitro-hybrid-lab.yml]
 permissions:
   contents: read
