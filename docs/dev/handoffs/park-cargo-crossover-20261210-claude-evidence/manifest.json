@@ -1,0 +1,635 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "content-lab",
+  "record_kind": "story_package",
+  "series": "Dev Log",
+  "producer": "agent",
+  "story_id": "park-cargo-crossover",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": "park-cargo-crossover",
+  "topic": "Drift Park container yard rebuilt as the Cargo Crossover: walled container corridor with a jump over a tunnel",
+  "pillar": "Drift",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null,
+    "branch": "claude/stoic-planck-absjy3",
+    "base_sha": "634836da"
+  },
+  "feature_status": "implemented",
+  "owner_test": {
+    "status": "not_run",
+    "source_url": null,
+    "notes": null,
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1D_uhyHn7KemjVnUXVVnUyhqGaFYD_1NH",
+    "story_folder_parent": "90_INBOX",
+    "upload_route": "claude_code_google_drive_connector",
+    "uploader_handoff_location": null
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "occurred_at": "2026-12-10",
+      "observation": "Old CARGO RUN: rectangular container loop with a central tunnel roof (reconstructed render of 634836da).",
+      "decision": "Replace with the owner's Cargo Crossover V6 sheet.",
+      "decision_source_url": null,
+      "asset_ids": [
+        "park-cargo-crossover-00_before_cargo_run_plan_v001",
+        "park-cargo-crossover-00_before_cargo_run_overview_v001"
+      ]
+    },
+    {
+      "event_id": "attempt",
+      "stage": "attempt",
+      "occurred_at": "2026-12-10",
+      "observation": "First stills: black containers vanished top-down, TUNNEL/JUMP paint read sideways to the driver; bot drive got pinned at the three tightest hairpins.",
+      "decision": "Re-tinted containers, rotated paint to the driving direction; tight hairpins left as on the sheet and flagged for the owner.",
+      "decision_source_url": null,
+      "asset_ids": []
+    },
+    {
+      "event_id": "after",
+      "stage": "after",
+      "occurred_at": "2026-12-10",
+      "observation": "Route matches the sheet in plan view; the car clears the tunnel deck at 72 km/h (5.77 m over the deck) and lands on the landing ramp.",
+      "decision": null,
+      "decision_source_url": null,
+      "asset_ids": [
+        "park-cargo-crossover-01_cargo_crossover_plan_v001",
+        "park-cargo-crossover-02_crossover_overview_v001",
+        "park-cargo-crossover-03_crossover_from_lower_road_v001",
+        "park-cargo-crossover-04_chase_run_up_v001",
+        "park-cargo-crossover-05_chase_on_approach_ramp_v001",
+        "park-cargo-crossover-06_chase_over_tunnel_v001",
+        "park-cargo-crossover-07_chase_landing_ramp_v001",
+        "park-cargo-crossover-08_chase_lower_road_into_tunnel_v001",
+        "park-cargo-crossover-09_topdown_in_tunnel_v001",
+        "park-cargo-crossover-10_chase_right_serpentine_hairpin_v001",
+        "park-cargo-crossover-11_chase_left_slalom_v001",
+        "park-cargo-crossover-12_chase_g1_start_v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "park-cargo-crossover-00_before_cargo_run_plan_v001",
+      "shot_id": "before_cargo_run_plan",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "00_before_cargo_run_plan.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 tests/zz_before_plan.gd (temporary, isolated worktree)",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "634836da",
+        "depicted_code_state": "clean_commit",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 1111336,
+        "sha256": "f7cb09d68ef3789dc2a94ff3f49857987ea2ce08df75bc4209dbb441f4cb986f",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1aQ8ljDdtce4zh4QFvVel8xVYQFnaIY2q",
+        "url": "https://drive.google.com/file/d/1aQ8ljDdtce4zh4QFvVel8xVYQFnaIY2q/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-00_before_cargo_run_overview_v001",
+      "shot_id": "before_cargo_run_overview",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "00_before_cargo_run_overview.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 tests/zz_before_plan.gd (temporary, isolated worktree)",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "634836da",
+        "depicted_code_state": "clean_commit",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 1168834,
+        "sha256": "ff066c6e87abfaed2bb0f89f5a4c9c7b674e3208f8ad0f459a9e96f5ee02f42f",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1gg364fYM59nQiL-uMLvW6MDMvZ7DKl6r",
+        "url": "https://drive.google.com/file/d/1gg364fYM59nQiL-uMLvW6MDMvZ7DKl6r/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-01_cargo_crossover_plan_v001",
+      "shot_id": "cargo_crossover_plan",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "01_cargo_crossover_plan.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 1176632,
+        "sha256": "07cc51ddb80fcdbbc6281239b13a6a6915c3e59d6415aade969e57cf16f6413e",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1Xp1gRfflBc7NfRx3djXlEEvsOeim47nF",
+        "url": "https://drive.google.com/file/d/1Xp1gRfflBc7NfRx3djXlEEvsOeim47nF/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-02_crossover_overview_v001",
+      "shot_id": "crossover_overview",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "02_crossover_overview.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 1164627,
+        "sha256": "575d145edf01c9bca2df1020b53304cda14313ea1518a97e60e3d445dec3f079",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "19vquMR9IM8GL8LLTng048OAeIXyBWSQ1",
+        "url": "https://drive.google.com/file/d/19vquMR9IM8GL8LLTng048OAeIXyBWSQ1/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-03_crossover_from_lower_road_v001",
+      "shot_id": "crossover_from_lower_road",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "03_crossover_from_lower_road.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 909706,
+        "sha256": "274675667127391cf3b98899beba7bd960694d12d8b623be22c9b44135c9ee39",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "17lfygcZTBUrN7gn3EiUcD7afid7g1NNu",
+        "url": "https://drive.google.com/file/d/17lfygcZTBUrN7gn3EiUcD7afid7g1NNu/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-04_chase_run_up_v001",
+      "shot_id": "chase_run_up",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "04_chase_run_up.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 949813,
+        "sha256": "7bdfaa175ef750c452fae016d735fc276796d53ab80591248563544bdb24d104",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1D6mJwjW9jF3xcBAGVa-czoYtPtOWLulW",
+        "url": "https://drive.google.com/file/d/1D6mJwjW9jF3xcBAGVa-czoYtPtOWLulW/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-05_chase_on_approach_ramp_v001",
+      "shot_id": "chase_on_approach_ramp",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "05_chase_on_approach_ramp.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 982714,
+        "sha256": "4736c6b7552b7a2dae25e8cdd8ded422fe3dcec6ccf2018b0c3ffadbc75619f2",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1v84hCkUVvMIT0rmoK934RMfXrSekqWyG",
+        "url": "https://drive.google.com/file/d/1v84hCkUVvMIT0rmoK934RMfXrSekqWyG/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-06_chase_over_tunnel_v001",
+      "shot_id": "chase_over_tunnel",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "06_chase_over_tunnel.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 947040,
+        "sha256": "c1babd1ddd3bcde46df81e9a1087b006a3ae8ea8efabda20cc5c699e7a32df93",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1oBuH0oP9_z6c1rRRnDMnuqibOWIQHBHF",
+        "url": "https://drive.google.com/file/d/1oBuH0oP9_z6c1rRRnDMnuqibOWIQHBHF/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-07_chase_landing_ramp_v001",
+      "shot_id": "chase_landing_ramp",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "07_chase_landing_ramp.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 932072,
+        "sha256": "017bd6e49cea5b49bf9482066e388f9ad7c1fbca81f814e394a5d53d368196fc",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1dMaYk2Ksswy7SqBqV9hilf0-BKvoNanW",
+        "url": "https://drive.google.com/file/d/1dMaYk2Ksswy7SqBqV9hilf0-BKvoNanW/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-08_chase_lower_road_into_tunnel_v001",
+      "shot_id": "chase_lower_road_into_tunnel",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "08_chase_lower_road_into_tunnel.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 831943,
+        "sha256": "a35b288429756b0356d4d6552622a806c689b0dec54a5d205810176b9972d0f3",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1MUGNQqRlRY75LAJZ8QBY0nQhbC7okniO",
+        "url": "https://drive.google.com/file/d/1MUGNQqRlRY75LAJZ8QBY0nQhbC7okniO/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-09_topdown_in_tunnel_v001",
+      "shot_id": "topdown_in_tunnel",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "09_topdown_in_tunnel.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 1275931,
+        "sha256": "4db2773de59e40b536c06a01d0366a28181040dfdf147535fd1a3514d77c99eb",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "13TqpchMMqYqHUmGsPFEeHfT7w4_34VIS",
+        "url": "https://drive.google.com/file/d/13TqpchMMqYqHUmGsPFEeHfT7w4_34VIS/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-10_chase_right_serpentine_hairpin_v001",
+      "shot_id": "chase_right_serpentine_hairpin",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "10_chase_right_serpentine_hairpin.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 755164,
+        "sha256": "65533f4cf4982e5ebdbaa071e59163c7da8199ad2747f4e69bc65e69939eacc4",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1WIOa2epGJq9HVMPr_UW6g_km580mtal9",
+        "url": "https://drive.google.com/file/d/1WIOa2epGJq9HVMPr_UW6g_km580mtal9/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-11_chase_left_slalom_v001",
+      "shot_id": "chase_left_slalom",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "11_chase_left_slalom.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 866205,
+        "sha256": "95c5d9c632220c1eb880e0def2ce31a8f70a273d2101540a613d85c10e5864b5",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1eHCd0ivAosNh_6Sw2QXgJ_Xo_0Yjeoqh",
+        "url": "https://drive.google.com/file/d/1eHCd0ivAosNh_6Sw2QXgJ_Xo_0Yjeoqh/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    },
+    {
+      "asset_id": "park-cargo-crossover-12_chase_g1_start_v001",
+      "shot_id": "chase_g1_start",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "12_chase_g1_start.png",
+      "capture_origin": "new_capture",
+      "capture_method": "offline_render godot 4.7.2 xvfb opengl3 1600x900 game/tests/capture_cargo_crossover.gd",
+      "captured_at": "2026-12-10",
+      "source_kind": "offline_render",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": null,
+        "depicted_code_state": "uncommitted working tree on claude/stoic-planck-absjy3 (based on 634836da); the same code is in the branch commit carrying this manifest",
+        "working_tree_dirty": true,
+        "build_version": "0.1.69 (qa-channel)",
+        "task_association_evidence": "docs/dev/handoffs/park-cargo-crossover-20261210-claude.md"
+      },
+      "media": {
+        "bytes": 928447,
+        "sha256": "0e70826680a931bd34955aaf1980b3e89ca52b1bc3430981afe67d07d81740df",
+        "width": 1600,
+        "height": 900,
+        "fps": null,
+        "duration_seconds": null,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": "1nsG_atOcEqMHZVjGTiySEccq5iKom0W7",
+        "url": "https://drive.google.com/file/d/1nsG_atOcEqMHZVjGTiySEccq5iKom0W7/view",
+        "verified": true,
+        "verification": "Drive metadata fileSize equals local byte count; upload used a sha256-pinned file reference"
+      },
+      "quality": {
+        "source_quality": "REVIEW_REQUIRED"
+      }
+    }
+  ]
+}

@@ -16,6 +16,8 @@ const STEEL := Color("#434959")
 const BLACK := Color("#252631")
 const CELL := 32.0
 var _solids: Dictionary = {}
+## Oriented, height-limited solids (barriers, containers): an airborne car above `top` passes over.
+var _walls: Dictionary = {}
 var _roofs: Dictionary = {}
 
 func build() -> void:
@@ -63,7 +65,7 @@ func _roads() -> void:
     _text_on_ground(zone, Vector2(205, -61), "STUNT ↑", YELLOW, 2.0)
     _text_on_ground(zone, Vector2(-172, -28), "← PARKING", WHITE, 1.9)
     _text_on_ground(zone, Vector2(168, -41), "SERVICE →", WHITE, 1.9)
-    _text_on_ground(zone, Vector2(181, 47), "CARGO →", PURPLE.lightened(0.35), 1.9)
+    _text_on_ground(zone, Vector2(150, 52.5), "CARGO →", PURPLE.lightened(0.35), 1.9)
     _board(zone, signs, Vector2(-172, -119), "CIRCUIT IN   /   入口", YELLOW, 9.2)
     _board(zone, signs, Vector2(185, -133), "CIRCUIT OUT   /   出口", WHITE, 9.2)
     asphalt.commit(zone, "Site asphalt", ASPHALT, false)
@@ -192,64 +194,214 @@ func _industrial() -> void:
     var zone := _zone("Industrial Yard")
     var cargo = MESH.new()
     var roofs = MESH.new()
-    var fence = MESH.new()
+    var concrete = MESH.new()
+    var decks = MESH.new()
+    var fixtures = MESH.new()
     var paint = MESH.new()
     var tints: Array[Color] = [BLACK, PURPLE, YELLOW]
-    var solids: Array[Rect2] = []
     for c in SITE.yard_containers():
         _container(zone, cargo, c.at, tints[int(c.tint)].darkened(0.15 if c.lift > 0.0 else 0.0), c.lift,
-            c.branded, c.vertical)
+            c.branded, c.vertical, float(c.length))
         if c.solid:
-            solids.append(SITE.container_rect(c))
-            _solid(SITE.container_rect(c))
-    # The tunnel: four containers laid across the two corridor walls. Hidden while the car is under them.
-    for c in SITE.tunnel_roofs():
-        _container(zone, roofs, c.at, tints[int(c.tint)], c.lift, false, false, false)
-    # Perimeter fence: open at the north-west gate.
-    var yard := SITE.INDUSTRIAL
-    _fence(fence, Vector2(yard.position.x + 1.0, 33), Vector2(yard.end.x - 1.0, 33))
-    _fence(fence, Vector2(yard.end.x - 1.0, 33), Vector2(yard.end.x - 1.0, yard.end.y - 1.0))
-    _fence(fence, Vector2(yard.end.x - 1.0, yard.end.y - 1.0), Vector2(yard.position.x + 1.0, yard.end.y - 1.0))
-    _fence(fence, Vector2(yard.position.x + 1.0, yard.end.y - 1.0), Vector2(yard.position.x + 1.0, 118))
-    _lamp(fence, Vector2(182, 150))
-    _lamp(fence, Vector2(341, 75))
-    _lamp(fence, Vector2(341, 165))
-    _lamp(fence, Vector2(182, 128))
-    # Painted lap: arrows along the one-way line, clear of containers and cartons.
-    var lap: Array = [[Vector2(264.3, 166), Vector2(264.3, 62)], [Vector2(264.3, 51), Vector2(326.2, 51)],
-        [Vector2(326.2, 51), Vector2(326.2, 177.3)], [Vector2(326.2, 177.3), Vector2(264.3, 177.3)]]
-    for leg in lap:
-        var from: Vector2 = leg[0]
-        var to: Vector2 = leg[1]
-        var dir := (to - from).normalized()
-        var steps := int(from.distance_to(to) / 17.0)
-        for i in range(steps + 1):
-            var at := from + dir * (17.0 * i + 4.0)
-            if at.distance_to(to) < 3.0 or _blocked(at, solids, 3.2):
-                continue
-            _arrow(paint, at, dir, YELLOW, 0.9)
-    # Gate approach from the west.
-    for i in range(5):
-        _arrow(paint, Vector2(204.0 + i * 11.0, 47.5), Vector2.RIGHT, WHITE, 0.8)
-    _text_on_ground(zone, Vector2(228, 54.5), "CARGO RUN  →", YELLOW, 2.0)
-    _text_on_ground(zone, Vector2(264.3, 150), "TUNNEL ↑", PURPLE.lightened(0.45), 2.1)
-    _text_on_ground(zone, Vector2(264.3, 80), "8 m", WHITE, 1.3)
-    _text_on_ground(zone, Vector2(322, 66), "CARTONS", PINK, 1.4)
-    _text_on_ground(zone, Vector2(183, 80), "CARGO ↓", PURPLE.lightened(0.35), 1.9)
-    _outline(paint, Rect2(TUNNEL_PAINT.position, TUNNEL_PAINT.size), PURPLE.lightened(0.3), 0.22)
+            _solid_rect(SITE.container_rect(c), SITE.CONTAINER_HEIGHT)
+    # CARGO CROSSOVER: guard rails only where the road is raised (ramps and the tunnel roof).
+    for piece in SITE.cargo_barriers():
+        _barrier(concrete, piece.a, piece.b, float(piece.top_a), float(piece.top_b), float(piece.bottom))
+    for i in SITE.CARGO_RAMPS.size():
+        _cargo_deck(decks, SITE.CARGO_RAMPS[i])
+    # The tunnel roof: a steel deck across the two container walls, hidden while the car is under it.
+    var deck_rect := SITE.CARGO_TUNNEL
+    var deck_top := SITE.CARGO_ROOF_TOP
+    roofs.box(_point(deck_rect.get_center(), (SITE.CONTAINER_HEIGHT + deck_top) * 0.5),
+        Vector3(deck_rect.size.x, deck_top - SITE.CONTAINER_HEIGHT, deck_rect.size.y), STEEL)
+    for end in [-1.0, 1.0]:
+        for k in range(7):
+            var at := Vector2(deck_rect.position.x + 0.9 + k * 1.84, deck_rect.get_center().y + end * (deck_rect.size.y * 0.5 - 0.12))
+            roofs.box(_point(at, deck_top - 0.17), Vector3(0.92, 0.32, 0.26), YELLOW if k % 2 == 0 else BLACK)
+    _solid_box(fixtures, SITE.CARGO_GATEHOUSE, 2.7, Color("#ddd9d1"))
+    fixtures.box(_point(SITE.CARGO_GATEHOUSE.get_center(), 2.86), Vector3(8.0, 0.32, 4.1), STEEL)
+    fixtures.box(_point(SITE.CARGO_GATEHOUSE.get_center() + Vector2(0, -1.66), 1.55), Vector3(4.6, 0.9, 0.06), Color("#395b6d"))
+    _solid_box(fixtures, SITE.CARGO_PALLETS, 1.25, Color("#9c7b55"))
+    for k in range(5):
+        fixtures.box(_point(Vector2(SITE.CARGO_PALLETS.position.x + 1.4 + k * 2.83, SITE.CARGO_PALLETS.get_center().y), 1.45),
+            Vector3(2.3, 0.4, 2.6), Color("#b98554"))
+    for at in [Vector2(176.5, 52.5), Vector2(341.0, 108.0), Vector2(256.0, 194.0), Vector2(176.0, 118.0)]:
+        _lamp(fixtures, at)
+    _cargo_paint(zone, paint, fixtures)
     cargo.commit(zone, "Corrugated purple, yellow and black containers")
-    var roof_node: MeshInstance3D = roofs.commit(zone, "Tunnel roof containers")
-    _roofs[Rect2(SITE.TUNNEL_CENTRE - Vector2(6.0, 8.5), Vector2(12.0, 17.0))] = roof_node
-    fence.commit(zone, "Industrial fences and fixtures")
+    concrete.commit(zone, "Cargo Crossover ramp guard rails")
+    decks.commit(zone, "Cargo Crossover jump ramps")
+    fixtures.commit(zone, "Cargo gatehouse and fixtures")
+    var roof_node: MeshInstance3D = roofs.commit(zone, "Tunnel roof deck")
+    _roofs[deck_rect.grow(0.5)] = roof_node
     paint.commit(zone, "Cargo access paint", null, false, true)
 
-const TUNNEL_PAINT := Rect2(260.4, 107.5, 7.8, 13.0)
+## Road lines, direction arrows, gates and labels of the Cargo Crossover.
+func _cargo_paint(zone: Node3D, paint, fixtures) -> void:
+    var gaps := PackedVector2Array()
+    for part in ["in", "out"]:
+        var line := SITE.cargo_route(part, 1.0)
+        var lines := PackedVector2Array()
+        for i in line.size():
+            var p := line[i]
+            var tangent := line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]
+            # The raised road (ramps, roof, gap) has rails, not paint; the lower road under the roof keeps its lines.
+            var raised := absf(tangent.normalized().x) > 0.7 and (SITE.cargo_deck_height(p, 1.0) > 0.0 or SITE.CARGO_GAP.grow(1.0).has_point(p))
+            if p.x >= SITE.CARGO_GATE_X - 2.0 and not raised:
+                lines.append(p)
+            elif lines.size() > 1:
+                _cargo_edges(paint, lines, gaps)
+                lines = PackedVector2Array()
+            else:
+                lines = PackedVector2Array()
+        _cargo_edges(paint, lines, gaps)
+        for i in range(14, line.size() - 6, 24):
+            var at := line[i]
+            if SITE.cargo_deck_height(at, 1.0) > 0.0 or SITE.CARGO_TUNNEL.grow(2.0).has_point(at) or at.x < SITE.CARGO_GATE_X:
+                continue
+            _arrow(paint, at, (line[i + 2] - line[i]).normalized(), YELLOW, 0.95)
+    # Start (G1) and finish (G2) gates: chequered bars across the road.
+    _chequer(paint, SITE.CARGO_START_LINE, Vector2.RIGHT)
+    var finish_path := SITE.cargo_route("out", 1.0)
+    var finish_dir := (finish_path[-1] - finish_path[-4]).normalized()
+    _chequer(paint, SITE.CARGO_FINISH_LINE, finish_dir)
+    for i in range(4):
+        _arrow(paint, Vector2(150.0 + i * 5.5, 46.84), Vector2.RIGHT, WHITE, 0.8)
+    _text_on_ground(zone, Vector2(184, 42.0), "G1 START  →", YELLOW, 1.7)
+    _text_on_ground(zone, Vector2(180, 66.0), "G2 META  ↖", WHITE, 1.6)
+    _text_on_ground(zone, Vector2(300, 98.2), "JUMP", YELLOW, 2.2, PI * 0.5)
+    _text_on_ground(zone, Vector2(SITE.CARGO_LOWER_X, 83.0), "TUNNEL", PURPLE.lightened(0.45), 1.9, PI)
+    var approach: Dictionary = SITE.CARGO_RAMPS[SITE.CARGO_APPROACH]
+    for metres in [10.0, 20.0, 30.0]:
+        var at: Vector2 = approach.start - Vector2(approach.dir) * metres
+        _text_on_ground(zone, at + Vector2(0, 2.4), "%d m" % int(metres), WHITE, 1.0, PI * 0.5)
+    _board(zone, fixtures, Vector2(158, 38.5), "CARGO CROSSOVER   /   コンテナ", YELLOW, 12.5)
 
-func _blocked(at: Vector2, solids: Array[Rect2], margin: float) -> bool:
-    for rect in solids:
-        if rect.grow(margin).has_point(at):
-            return true
-    return false
+## Wide broken edge lines (6 m paint, 1.6 m gap): the road is marked, not walled.
+const EDGE_LINE_WIDTH := 0.45
+const EDGE_DASH := 6.0
+const EDGE_GAP := 1.6
+
+func _cargo_edges(paint, line: PackedVector2Array, gaps: PackedVector2Array) -> void:
+    if line.size() < 2:
+        return
+    var dash := PackedVector2Array([line[0]])
+    var along := 0.0
+    for i in range(1, line.size()):
+        along += line[i].distance_to(line[i - 1])
+        var phase := fposmod(along, EDGE_DASH + EDGE_GAP)
+        if phase <= EDGE_DASH:
+            dash.append(line[i])
+        else:
+            _edge_dash(paint, dash, gaps)
+            dash = PackedVector2Array([line[i]])
+    _edge_dash(paint, dash, gaps)
+
+func _edge_dash(paint, dash: PackedVector2Array, gaps: PackedVector2Array) -> void:
+    if dash.size() < 2:
+        return
+    for side in [-1.0, 1.0]:
+        paint.strip(dash, EDGE_LINE_WIDTH, side * (SITE.CARGO_ROAD_WIDTH * 0.5 - EDGE_LINE_WIDTH * 0.5), PAINT, WHITE,
+            false, false, gaps, true)
+
+func _chequer(paint, centre: Vector2, along: Vector2) -> void:
+    var across := Vector2(-along.y, along.x)
+    var cells := 10
+    var size := SITE.CARGO_ROAD_WIDTH / cells
+    for row in range(2):
+        for k in range(cells):
+            if (k + row) % 2 == 1:
+                continue
+            var c := centre + across * ((k + 0.5) * size - SITE.CARGO_ROAD_WIDTH * 0.5) + along * ((row - 0.5) * size)
+            var u := along * size * 0.5
+            var v := across * size * 0.5
+            paint.quad(c - u - v, c - u + v, c + u - v, c + u + v, PAINT, WHITE)
+
+## A concrete barrier piece, its top sloping with the ramp deck where it is a guard rail.
+func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float, bottom := 0.0) -> void:
+    var along := (b - a).normalized()
+    var side := Vector2(-along.y, along.x) * SITE.CARGO_BARRIER_WIDTH * 0.5
+    var a0 := a - along * 0.03
+    var b0 := b + along * 0.03
+    var tint := Color("#bdb7ac") if maxf(top_a, top_b) <= SITE.CARGO_BARRIER_HEIGHT + 0.01 else Color("#8d93a3")
+    var top_tint := tint.lightened(0.08)
+    var corners := [a0 - side, a0 + side, b0 - side, b0 + side]
+    var tops := [top_a, top_a, top_b, top_b]
+    var base := maxf(0.02, bottom)
+    # Two long faces, the top and the end caps.
+    for face in [[0, 2, -1.0], [1, 3, 1.0]]:
+        var i: int = face[0]
+        var j: int = face[1]
+        var n := Vector3(side.x, 0, side.y).normalized() * float(face[2])
+        var p0 := _point(corners[i], base)
+        var p1 := _point(corners[j], base)
+        var q0 := _point(corners[i], tops[i])
+        var q1 := _point(corners[j], tops[j])
+        mesh.triangle(p0, q0, p1, n, tint)
+        mesh.triangle(p1, q0, q1, n, tint)
+    mesh.triangle(_point(corners[0], tops[0]), _point(corners[1], tops[1]), _point(corners[2], tops[2]), Vector3.UP, top_tint)
+    mesh.triangle(_point(corners[2], tops[2]), _point(corners[1], tops[1]), _point(corners[3], tops[3]), Vector3.UP, top_tint)
+    for end in [[0, 1, -1.0], [2, 3, 1.0]]:
+        var i: int = end[0]
+        var j: int = end[1]
+        var n := Vector3(along.x, 0, along.y) * float(end[2])
+        mesh.triangle(_point(corners[i], base), _point(corners[j], base), _point(corners[i], tops[i]), n, tint)
+        mesh.triangle(_point(corners[j], base), _point(corners[j], tops[j]), _point(corners[i], tops[i]), n, tint)
+    if absf(top_a - top_b) < 0.01 and top_a <= SITE.CARGO_BARRIER_HEIGHT + 0.01:
+        # A red/white reflector band on the plain concrete.
+        var mid := (a + b) * 0.5
+        if a.distance_to(b) > 1.5:
+            for s in [-1.0, 1.0]:
+                mesh.box(_point(mid + side * s * 1.02, 0.62), Vector3(0.05, 0.12, minf(a.distance_to(b) * 0.6, 3.0)),
+                    Color("#e64351"), Basis(Vector3.UP, -atan2(along.y, along.x) + PI * 0.5))
+    _wall(a, b, SITE.CARGO_BARRIER_WIDTH * 0.5, maxf(top_a, top_b), bottom)
+
+## A ramp deck of the crossover (approach rises to its lip; landing falls away from its lip).
+func _cargo_deck(mesh, ramp: Dictionary) -> void:
+    var dir: Vector2 = ramp.dir
+    var side := Vector2(-dir.y, dir.x) * float(ramp.width) * 0.5
+    var flat := float(ramp.get("flat", 0.0))
+    var start: Vector2 = Vector2(ramp.start) + dir * flat   # a level part is the tunnel roof deck
+    var run := float(ramp.run) - flat
+    var end: Vector2 = start + dir * run
+    var rise := float(ramp.rise)
+    var h0 := rise if ramp.descending else 0.0
+    var h1 := 0.0 if ramp.descending else rise
+    var a := _point(start - side, h0 + 0.09)
+    var b := _point(start + side, h0 + 0.09)
+    var c := _point(end - side, h1 + 0.09)
+    var d := _point(end + side, h1 + 0.09)
+    var normal := (c - a).cross(b - a).normalized()
+    if normal.y < 0.0:
+        normal = -normal
+    mesh.triangle(a, c, b, normal, STEEL)
+    mesh.triangle(b, c, d, normal, STEEL)
+    # Side skirts and the vertical face at the high end (the lip faces the gap).
+    for s in [-1.0, 1.0]:
+        var edge: Vector2 = side * s
+        var n := Vector3(edge.x, 0, edge.y).normalized()
+        mesh.triangle(_point(start + edge, 0.0), _point(start + edge, h0 + 0.09), _point(end + edge, h1 + 0.09), n, PURPLE)
+        mesh.triangle(_point(start + edge, 0.0), _point(end + edge, h1 + 0.09), _point(end + edge, 0.0), n, PURPLE)
+    # The vertical face at the high end and a yellow lip bar; a slope that continues the roof has
+    # neither (the bar sits on the roof's edge facing the gap instead).
+    var high := start if ramp.descending else end
+    var face := -dir if ramp.descending else dir
+    if ramp.descending and flat > 0.0:
+        high = ramp.start
+    else:
+        mesh.box(_point(high + face * 0.08, rise * 0.5), Vector3(0.16, rise, float(ramp.width)) if absf(dir.x) > 0.5 \
+            else Vector3(float(ramp.width), rise, 0.16), PURPLE)
+    mesh.box(_point(high, rise + 0.12), Vector3(0.36, 0.1, float(ramp.width)) if absf(dir.x) > 0.5 \
+        else Vector3(float(ramp.width), 0.1, 0.36), YELLOW)
+    # Chevrons on the deck.
+    for k in range(1, 4):
+        var t := k / 4.0
+        var at: Vector2 = start.lerp(end, t)
+        var y := lerpf(h0, h1, t) + 0.11
+        for s in [-1.0, 1.0]:
+            var tip := at + dir * 0.9
+            var wing: Vector2 = at + side * s * 0.5
+            mesh.triangle(_point(tip, y), _point(wing, y), _point(wing - dir * 0.6, y), Vector3.UP, YELLOW)
 
 func _landscape() -> void:
     var zone := _zone("Japanese Landscape")
@@ -379,15 +531,17 @@ func _mountain(mesh, centre: Vector2, size: Vector3, seed: int, snow: bool) -> v
             Color("#c8ccd9") if snow else Color("#8391ac"))
 
 func _container(zone: Node3D, mesh, at: Vector2, tint: Color, lift: float, branded: bool,
-        vertical := false, solid := true) -> void:
+        vertical := false, length := 12.16) -> void:
     var basis := Basis(Vector3.UP, PI * 0.5) if vertical else Basis.IDENTITY
     var c := _point(at, 1.39 + lift)
-    mesh.box(c, Vector3(12.16, 2.65, 2.53), tint, basis)
-    for i in range(20):
-        mesh.box(c + basis * Vector3(-5.74 + i * 0.604, 0, 0), Vector3(0.13, 2.37, 2.67), tint.darkened(0.18), basis)
+    var half := length * 0.5
+    mesh.box(c, Vector3(length, 2.65, 2.53), tint, basis)
+    var ribs := int(round(length / 0.608))
+    for i in range(ribs):
+        mesh.box(c + basis * Vector3(-half + 0.34 + i * (length - 0.68) / maxf(ribs - 1, 1), 0, 0), Vector3(0.13, 2.37, 2.67), tint.darkened(0.18), basis)
     for end in [-1.0, 1.0]:
-        mesh.box(c + basis * Vector3(0, end * 1.26, 0), Vector3(12.25, 0.13, 2.73), tint.lightened(0.09), basis)
-        mesh.box(c + basis * Vector3(end * 6.04, 0, 0), Vector3(0.12, 2.56, 2.73), tint.darkened(0.27), basis)
+        mesh.box(c + basis * Vector3(0, end * 1.26, 0), Vector3(length + 0.09, 0.13, 2.73), tint.lightened(0.09), basis)
+        mesh.box(c + basis * Vector3(end * (half - 0.04), 0, 0), Vector3(0.12, 2.56, 2.73), tint.darkened(0.27), basis)
     if branded:
         var decal := Sprite3D.new()
         decal.name = "Nitro Wheelz container livery"
@@ -411,20 +565,6 @@ func _parked_car(mesh, at: Vector2, tint: Color, reverse: bool) -> void:
             var light := Color("#e75b55") if (end < 0.0) == reverse else WHITE
             mesh.box(body + Vector3(side * 0.65, 0.14, end * 2.29), Vector3(0.45, 0.18, 0.10), light)
     _solid(Rect2(at - Vector2(1.11, 2.33), Vector2(2.22, 4.66)))
-
-func _fence(mesh, from: Vector2, to: Vector2) -> void:
-    var length := from.distance_to(to)
-    var basis := Basis(Vector3.UP, -(to - from).angle())
-    _solid(Rect2(from.min(to) - Vector2.ONE * 0.085, (to - from).abs() + Vector2.ONE * 0.17))
-    for y in [0.32, 1.15, 2.39]:
-        mesh.box(_point((from + to) * 0.5, y), Vector3(length, 0.09, 0.12), STEEL, basis)
-    var spans := ceili(length / 3.5)
-    for i in range(spans + 1):
-        mesh.box(_point(from.lerp(to, float(i) / spans), 1.32), Vector3(0.14, 2.56, 0.14), STEEL)
-        if i < spans:
-            for bar in range(1, 6):
-                mesh.box(_point(from.lerp(to, (i + bar / 6.0) / spans), 1.31),
-                    Vector3(0.05, 2.11, 0.05), STEEL)
 
 func _lamp(mesh, at: Vector2) -> void:
     _solid_box(mesh, Rect2(at - Vector2.ONE * 0.14, Vector2.ONE * 0.28), 6.5, STEEL)
@@ -451,8 +591,9 @@ func _label(zone: Node3D, text: String, at: Vector3, tint: Color, size: float) -
     zone.add_child(label)
     return label
 
-func _text_on_ground(zone: Node3D, at: Vector2, text: String, tint: Color, size: float) -> void:
-    _label(zone, text, _point(at, PAINT + 0.004), tint, size).rotation.x = -PI * 0.5
+## Flat paint text; `yaw` turns it to read upright for a driver heading that way (0 = north).
+func _text_on_ground(zone: Node3D, at: Vector2, text: String, tint: Color, size: float, yaw := 0.0) -> void:
+    _label(zone, text, _point(at, PAINT + 0.004), tint, size).rotation = Vector3(-PI * 0.5, yaw, 0.0)
 
 func _outline(mesh, rect: Rect2, tint: Color, width: float) -> void:
     var a := rect.position
@@ -479,6 +620,28 @@ func _solid_box(mesh, rect: Rect2, height: float, tint: Color) -> void:
 func _cell(at: Vector2) -> Vector2i:
     return Vector2i((at / CELL).floor())
 
+## An axis-aligned solid with a height (containers).
+func _solid_rect(rect: Rect2, top: float) -> void:
+    _register_wall({"c": rect.get_center(), "u": Vector2.RIGHT, "h": rect.size * 0.5, "top": top,
+        "r": rect.size.length() * 0.5})
+
+## A barrier piece from a to b (centre line), `half_width` thick on each side.
+func _wall(a: Vector2, b: Vector2, half_width: float, top: float, bottom := 0.0) -> void:
+    var length := a.distance_to(b)
+    _register_wall({"c": (a + b) * 0.5, "u": (b - a) / length, "h": Vector2(length * 0.5, half_width), "top": top,
+        "bottom": bottom, "r": Vector2(length * 0.5, half_width).length()})
+
+func _register_wall(w: Dictionary) -> void:
+    var reach: float = float(w.r) + 4.0
+    var lo := _cell(w.c - Vector2.ONE * reach)
+    var hi := _cell(w.c + Vector2.ONE * reach)
+    for x in range(lo.x, hi.x + 1):
+        for z in range(lo.y, hi.y + 1):
+            var key := Vector2i(x, z)
+            if not _walls.has(key):
+                _walls[key] = []
+            _walls[key].append(w)
+
 func _solid(rect: Rect2) -> void:
     # Four metres cover the largest current car's half-diagonal, allowing
     # a single cell lookup even when the body straddles a cell boundary.
@@ -501,19 +664,39 @@ func impact_point(pos: Vector2, normal: Vector2) -> Vector2:
         if offset.dot(normal)<0 and offset.length_squared()<distance:
             nearest = point
             distance = offset.length_squared()
+    for w: Dictionary in _walls.get(_cell(pos), []):
+        var local: Vector2 = pos-w.c
+        var u: Vector2 = w.u
+        var v := Vector2(-u.y,u.x)
+        var half: Vector2 = w.h
+        var point: Vector2 = w.c+u*clampf(local.dot(u),-half.x,half.x)+v*clampf(local.dot(v),-half.y,half.y)
+        var offset := point-pos
+        if offset.dot(normal)<0 and offset.length_squared()<distance:
+            nearest = point
+            distance = offset.length_squared()
     return nearest
 
 func resolve_contact(pos: Vector2, heading: float, half_width: float, half_length: float,
         open_deck := -1, vehicle_height := 0.0) -> Vector2:
     var contacts: Array = _solids.get(_cell(pos), [])
+    var walls: Array = _walls.get(_cell(pos), [])
     var near_decks := SITE.STUNT.grow(4.0).has_point(pos)
-    if contacts.is_empty() and not near_decks:
+    var near_cargo := SITE.CARGO_JUMP_ZONE.has_point(pos)
+    if contacts.is_empty() and walls.is_empty() and not near_decks and not near_cargo:
         return Vector2.ZERO
     var forward := Vector2(sin(heading), -cos(heading))
     var right := Vector2(-forward.y, forward.x)
     var correction := Vector2.ZERO
     for obstacle: Rect2 in contacts:
         correction += _separate(pos + correction, forward, right, half_width, half_length, obstacle)
+    var body_reach := half_width + half_length
+    for w: Dictionary in walls:
+        if vehicle_height > float(w.top) + 0.1 or vehicle_height + 1.0 < float(w.get("bottom", 0.0)):
+            continue
+        var r: float = float(w.r) + body_reach
+        if (pos + correction).distance_squared_to(w.c) > r * r:
+            continue
+        correction += _separate_oriented(pos + correction, forward, right, half_width, half_length, w)
     if near_decks:
         for i in SITE.RAMPS.size():
             var ramp: Dictionary = SITE.RAMPS[i]
@@ -521,7 +704,38 @@ func resolve_contact(pos: Vector2, heading: float, half_width: float, half_lengt
                 continue
             var rect := Rect2(ramp.start.x-ramp.width*0.5,ramp.start.y-ramp.run,ramp.width,ramp.run)
             correction += _separate(pos+correction, forward, right, half_width, half_length, rect)
+    if near_cargo:
+        # The crossover decks are solid blocks unless the car is on that deck or above it.
+        for i in SITE.CARGO_RAMPS.size():
+            var ramp: Dictionary = SITE.CARGO_RAMPS[i]
+            if SITE.RAMPS.size() + i == open_deck or vehicle_height > float(ramp.rise) + 0.1:
+                continue
+            # In the air the jump rules decide (land on the deck, or a short jump starts again):
+            # the landing deck is only a solid block for a car on the ground (wrong way).
+            if ramp.descending and vehicle_height > 0.05:
+                continue
+            correction += _separate(pos+correction, forward, right, half_width, half_length, SITE.cargo_ramp_rect(ramp))
     return correction
+
+static func _separate_oriented(pos: Vector2, forward: Vector2, right: Vector2,
+        half_width: float, half_length: float, w: Dictionary) -> Vector2:
+    var u: Vector2 = w.u
+    var v := Vector2(-u.y, u.x)
+    var half: Vector2 = w.h
+    var delta: Vector2 = pos - w.c
+    var best_depth := INF
+    var best_axis := Vector2.ZERO
+    for axis: Vector2 in [u, v, forward, right]:
+        var projected := delta.dot(axis)
+        var reach := half.x * absf(u.dot(axis)) + half.y * absf(v.dot(axis)) + \
+            half_width * absf(axis.dot(right)) + half_length * absf(axis.dot(forward))
+        var depth := reach - absf(projected)
+        if depth <= 0.0:
+            return Vector2.ZERO
+        if depth < best_depth:
+            best_depth = depth
+            best_axis = axis if projected >= 0.0 else -axis
+    return best_axis * (best_depth + 0.001)
 
 static func _separate(pos: Vector2, forward: Vector2, right: Vector2,
         half_width: float, half_length: float, obstacle: Rect2) -> Vector2:
@@ -540,7 +754,9 @@ static func _separate(pos: Vector2, forward: Vector2, right: Vector2,
             best_axis = axis if projected >= 0.0 else -axis
     return best_axis * (best_depth + 0.001)
 
-func update_roofs(player: Vector2, camera: Vector2) -> void:
+func update_roofs(player: Vector2, camera: Vector2, player_height := 0.0) -> void:
     var sightline := player.lerp(camera, 0.21)
+    # A car flying over the tunnel deck is above it, not under it: keep the deck visible.
+    var below := player_height < 2.0
     for rect: Rect2 in _roofs:
-        _roofs[rect].visible = not (rect.has_point(player) or rect.has_point(sightline))
+        _roofs[rect].visible = not below or not (rect.has_point(player) or rect.has_point(sightline))

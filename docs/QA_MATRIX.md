@@ -1,3 +1,7 @@
+## Drift Park · Cargo Crossover V6 (branch claude/stoic-planck-absjy3, base v0.1.69)
+
+Container yard rebuilt from the owner's concept sheet and notes; LAN layout revision 5: painted road (wide broken lines), containers on the straights, rails only on the raised road, roof-height landing deck, START CARGO RUN with 26 ordered checkpoints and drift points. Headless PASS: park_site (geometry, no ground barriers, roof rails, gap / roof / ramp jumps, skipped-checkpoint detection, full scored run), park_stunt, park_layout, task05 camera, park_damage, park_tutorial, park_navigation, Park LAN tour. The LAN tour skips the one-way yard. Phone feel of the hairpins, jump speed window, START button tap and frame time: NOT RUN. [Handoff](dev/handoffs/park-cargo-crossover-20261210-claude.md)
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

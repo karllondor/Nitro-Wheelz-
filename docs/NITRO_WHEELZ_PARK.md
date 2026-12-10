@@ -80,3 +80,15 @@ instructions were missed. Findings (reproduced in the engine with real touch eve
 6. A calm line "Jedź wzdłuż niebieskiej linii na asfalcie" after 25 s of wandering far from the exercise.
 Unchanged: SKIP / FREE DRIVE (SKIP clears rings and line), movable cones, the Park layout and its 80 cones, the detectors' tolerances, the cameras, the physics modes, no stars.
 **Not explained:** the "129 m exactly" the owner's recording reportedly showed for 75 s. In the engine the label follows the car every tick; the video itself was not available here. If it still looks frozen in the next recording, I need that frame sequence.
+
+## Cargo Crossover and CARGO RUN (owner concept V6 + notes, 2026-12-10)
+
+The container yard (`SITE.INDUSTRIAL`) is one one-way route: G1 START at the west gate, the east serpentine,
+the jump west over the tunnel, the loops and slalom, south and back north through the tunnel under the jump,
+G2 META. The road is painted (wide broken lines); containers line the straights, corners are paint only;
+rails exist only on the raised road. The tunnel roof (3.0 m) is the level start of the landing ramp: a slow
+jump lands on the roof and drives down, a fast one flies over it; crawling off the lip falls into the 2.5 m
+gap and restarts before the ramp. Stop in the start box before G1 for **START CARGO RUN** (tap / E / X): time
+and drift points to G2, valid only through all checkpoints in order. Code: `park_site.gd` (data, gates),
+`park_air.gd` (decks), `park_environment.gd` (meshes, paint, rails), `park_cargo_run.gd` (run, panel, best).
+Handoff: [park-cargo-crossover-20261210-claude.md](dev/handoffs/park-cargo-crossover-20261210-claude.md).

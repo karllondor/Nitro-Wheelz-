@@ -569,6 +569,7 @@ func _physics_process(delta: float) -> void:
         _break_skid_stroke()
         if park != null:
             park.damage.wall_impact(collision)
+            park.cargo_run.wall_hit(float(collision["impact_speed"]))
         if float(collision["impact_speed"]) > 1.2:
             _wall_feedback(float(collision["impact_speed"]))
         scorer.wall_hit(float(collision["impact_speed"]))
