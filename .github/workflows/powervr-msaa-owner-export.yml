@@ -1,0 +1,135 @@
+name: PowerVR MSAA Owner LAB export
+
+on:
+  push:
+    branches: [lab/powervr-msaa-export-bd38f93]
+    paths: [.github/workflows/powervr-msaa-owner-export.yml]
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: bd38f9343694246880d2073e66ef3d238e9ab108
+  LAB_FEATURE: lab_powervr_msaa
+  LAB_PACKAGE: com.karllondor.nitrowheelz.lab.powervrmsaa
+  LAB_LABEL: Nitro Wheelz PowerVR MSAA LAB
+  APK_NAME: Nitro-Wheelz-PowerVR-MSAA-LAB-v0.1.69-code69-bd38f93.apk
+
+jobs:
+  owner-lab-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bd38f9343694246880d2073e66ef3d238e9ab108
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install pinned export tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(cat .godot-version)" = 4.7.2-stable
+          godot_release=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          curl -fsSL --retry 3 "$godot_release/Godot_v4.7.2-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
+          curl -fsSL --retry 3 "$godot_release/Godot_v4.7.2-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          mkdir -p "$RUNNER_TEMP/bin" "$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/bin"
+          ln -s "$RUNNER_TEMP/bin/Godot_v4.7.2-stable_linux.x86_64" "$RUNNER_TEMP/bin/godot"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          cp "$RUNNER_TEMP/godot-templates/templates/android_debug.apk" "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" --sdk_root="$ANDROID_HOME" 'build-tools;35.0.1' 'platforms;android-35'
+          echo "$ANDROID_HOME/build-tools/35.0.1" >> "$GITHUB_PATH"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          SETTINGS
+      - name: Configure only the disposable Android LAB export
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          path = Path("game/export_presets.cfg")
+          text = path.read_text()
+          prefix, android = text.split("[preset.1]\n", 1)
+          android, suffix = android.split("[preset.2]\n", 1)
+          assert 'name="Android Debug"\n' in android and 'platform="Android"\n' in android
+          for old, new in {
+              'custom_features=""': f'custom_features="{os.environ["LAB_FEATURE"]}"',
+              'package/unique_name="com.karllondor.nitrowheelz"': f'package/unique_name="{os.environ["LAB_PACKAGE"]}"',
+              'package/name="Nitro Wheelz"': f'package/name="{os.environ["LAB_LABEL"]}"',
+          }.items():
+              assert android.count(old) == 1, old
+              android = android.replace(old, new, 1)
+          path.write_text(prefix + "[preset.1]\n" + android + "[preset.2]\n" + suffix)
+          PY
+          test "$(git diff --name-only)" = game/export_presets.cfg
+          grep -Fx 'renderer/rendering_method.mobile="gl_compatibility"' game/project.godot
+          godot --headless --editor --path game --import
+      - name: Export one signed LAB APK
+        shell: bash
+        env:
+          NITRO_DEBUG_KEYSTORE_B64: ${{ secrets.NITRO_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          test -n "${NITRO_DEBUG_KEYSTORE_B64:-}"
+          umask 077
+          keystore="$RUNNER_TEMP/powervr-lab.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$NITRO_DEBUG_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$keystore"
+          unset NITRO_DEBUG_KEYSTORE_B64
+          keytool -list -keystore "$keystore" -storepass android -alias androiddebugkey > /dev/null
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          mkdir -p delivery
+          godot --headless --path game --export-debug "Android Debug" "$PWD/delivery/$APK_NAME"
+      - name: Verify APK identity, embedded feature and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          source tools/channels.env
+          apk="delivery/$APK_NAME"
+          manifest="$RUNNER_TEMP/powervr-badging.txt"
+          signed="$RUNNER_TEMP/powervr-signature.txt"
+          unzip -tq "$apk"
+          aapt dump badging "$apk" > "$manifest"
+          grep -F "package: name='$LAB_PACKAGE' versionCode='69' versionName='0.1.69'" "$manifest"
+          grep -Fx "application-label:'$LAB_LABEL'" "$manifest"
+          grep -F "native-code: 'arm64-v8a'" "$manifest"
+          apksigner verify --verbose --print-certs "$apk" > "$signed"
+          expected="$(printf '%s' "$SIGNING_CERT_SHA256" | tr -d : | tr '[:upper:]' '[:lower:]')"
+          grep -Fx "Signer #1 certificate SHA-256 digest: $expected" "$signed"
+          grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' "$signed"
+          unzip -p "$apk" assets/project.binary | strings > "$RUNNER_TEMP/powervr-project-features.txt"
+          grep -Fx "$LAB_FEATURE" "$RUNNER_TEMP/powervr-project-features.txt"
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/powervr-apk-entries.txt"
+          grep -Fx assets/scripts/ui/v2/nw_developer_panel.gdc "$RUNNER_TEMP/powervr-apk-entries.txt"
+          {
+            printf 'SOURCE_SHA=%s\nLAB_CUSTOM_FEATURE=%s\nAPK_BYTES=%s\n' "$(git rev-parse HEAD)" "$LAB_FEATURE" "$(stat -c %s "$apk")"
+            grep -E '^package:|^application-label:|^native-code:' "$manifest"
+            cat "$signed"
+          } | tee delivery/APK-IDENTITY.txt
+          (cd delivery && sha256sum "$APK_NAME" | tee SHA256SUMS)
+          cat delivery/APK-IDENTITY.txt delivery/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PowerVR-MSAA-Owner-LAB-bd38f93
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
