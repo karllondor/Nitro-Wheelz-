@@ -261,6 +261,16 @@ func _build_graphics() -> void:
             save_error.hide()
         else:
             _message(save_error, "Render quality could not be saved (%s)." % error_string(err)))
+    if RENDER.RQ.powervr_msaa_lab_available():
+        var msaa := _choice("PowerVR MSAA test", "Choose HIGH or ULTRA, then reopen Park. The mode is saved for cold starts.",
+            ["SAFE MEDIUM", "PROFILE MSAA", "MSAA OFF"], RENDER.RQ.powervr_msaa_lab_mode(), Callable())
+        msaa.item_selected.connect(func(index: int):
+            var err := DEV.set_value("developer", RENDER.RQ.POWERVR_MSAA_LAB_SETTING, index)
+            msaa.select(RENDER.RQ.powervr_msaa_lab_mode())
+            if err != OK:
+                _message(save_error, "PowerVR MSAA mode could not be saved (%s)." % error_string(err))
+            else:
+                save_error.hide())
     _switch("Surface polish", "Enables the surface effects without changing the render quality profile.",
         RENDER.surface_polish_enabled(), _set_value.bind("surface_polish"))
     _switch("Tree sun shadows", "Enables sun shadows from trees in Day, Dawn and Golden Hour.", RENDER.tree_shadows(), _set_value.bind("tree_shadows"))
