@@ -317,3 +317,47 @@ jobs:
         with:
           name: QA-device-evidence-api${{ matrix.api }}
           path: builds/uxrescue-android/
+
+  qa-apk:
+    name: Direct signed QA APK
+    needs: [android, qa-device]
+    if: needs.android.outputs.channel == 'qa' && needs.android.outputs.upload == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.android.outputs.artifact }}
+          path: builds/android
+      - name: Verify the bytes used by both upgrade checks
+        id: verified
+        run: |
+          set -euo pipefail
+          apks=(builds/android/*.apk)
+          test "${#apks[@]}" -eq 1
+          test -s "${apks[0]}"
+          sha256sum --strict --check "${apks[0]}.sha256"
+          sha=$(sha256sum "${apks[0]}" | cut -d ' ' -f 1)
+          echo "apk=${apks[0]}" >> "$GITHUB_OUTPUT"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Upload the actual APK without wrapping it in a ZIP
+        id: direct
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          path: ${{ steps.verified.outputs.apk }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 90
+      - name: Record the QA download receipt
+        env:
+          APK: ${{ steps.verified.outputs.apk }}
+          SHA: ${{ steps.verified.outputs.sha }}
+          DIGEST: ${{ steps.direct.outputs.artifact-digest }}
+          URL: ${{ steps.direct.outputs.artifact-url }}
+        run: |
+          set -euo pipefail
+          test "${DIGEST#sha256:}" = "$SHA"
+          printf '[Download %s](%s)\n\nSource %s\n\nSHA-256 %s\n' "${APK##*/}" "$URL" "$GITHUB_SHA" "$SHA" | tee -a "$GITHUB_STEP_SUMMARY"
