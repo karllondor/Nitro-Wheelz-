@@ -155,6 +155,9 @@ func _checks() -> String:
     if go.disabled:
         return "A valid name must enable CONTINUE"
     go.pressed.emit()
+    var deadline := Time.get_ticks_msec() + 5000
+    while bool(b.get("_welcome_pending")) and Time.get_ticks_msec() < deadline:
+        await process_frame
     if not PROFILE.has_profile() or PROFILE.get_driver_name() != "Ola K" or str(b.get("page_name")) != "main":
         return "CONTINUE must save the name and open the main menu"
     if b.find_child("PROFILE",true,false) == null or b.find_child("Avatar",true,false) == null:

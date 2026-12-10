@@ -1,5 +1,7 @@
 # Unreleased · Replay Studio 2.1
 
+- Drift Park keeps one animated loading card through venue setup. First profile creation shows immediate feedback and can retry a failed write with the same name.
+
 - Drift Park pause now opens Replay Studio on the current solo session. A loading card covers venue preparation and timeline dragging commits one seek.
 
 - Cycle all seven garage cars during playback or pause. The selected model, wheels, finish, lights and synthesized engine follow the recorded run.

@@ -1,5 +1,7 @@
 ## Drift Park Replay UX
 
+P3 loading and profile checks exercised native portrait Park entry in SUMMER and a scratch Winter #150 combination, plus a failed profile write and retry. [Frame timings and QA70 scope](dev/handoffs/loading-ui-polish.md).
+
 Targeted Linux checks cover live-session replay and return, explicit save, deterministic seek, native loading, legacy playback and Photo Pro. [Measurements and Winter scope](dev/handoffs/drift-park-replay-ux.md).
 
 ## Replay Studio 2.1 · Cinematic Director 3.0

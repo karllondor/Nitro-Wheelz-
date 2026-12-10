@@ -138,9 +138,14 @@ func _ready() -> void:
     var park_loading: NitroBusy
     var preparing_park := wanted_track == PARK_LAYOUT.TRACK_PATH and get_tree().get_script() == null
     if preparing_park:
-        park_loading = NitroBusy.open(self,"LOADING DRIFT PARK",false,true)
-        await get_tree().process_frame
-        await get_tree().process_frame
+        park_loading = get_tree().root.get_node_or_null(NitroBusy.PARK_HANDOFF) as NitroBusy
+        if park_loading:
+            park_loading.reparent(self)
+        else:
+            park_loading = NitroBusy.open(self,"LOADING DRIFT PARK",false,true,false)
+            if DisplayServer.get_name() != "headless":
+                await RenderingServer.frame_post_draw
+            await get_tree().process_frame
     # LAN retains its existing race scoring on a circuit with a solo event.
     # The road, terrain and track fingerprint are identical on both peers.
     # The Park is a special "track" (open pad, no walls); every circuit keeps the DNA class.
@@ -151,7 +156,12 @@ func _ready() -> void:
     # Game: terrain tracks load behind the loading animation (tests keep the
     # synchronous build).
     track.defer_terrain = get_tree().get_script() == null
+    if preparing_park:
+        track.defer_site = true
     add_child(track)
+    if preparing_park and track.site:
+        await NitroSteps.run_sliced(track.site.build_steps(),get_tree(),6.0)
+        await get_tree().process_frame
     if not track.track_valid:
         if park_loading:
             park_loading.close()
@@ -166,6 +176,8 @@ func _ready() -> void:
     CARS.configure_model(model,CARS.selected())
     model.reset(track.start_position(),track.start_heading())
     _make_car()
+    if park_loading:
+        await get_tree().process_frame
     if not track is NitroParkTrack and not use_network:
         for emitter in tyre_smoke:
             emitter.speed_scale = 0
@@ -184,10 +196,14 @@ func _ready() -> void:
         var dbg: Control = load("res://scripts/ui/audio_debug_overlay.gd").new()
         dbg.set("audio",sfx)
         dbg_layer.add_child(dbg)
-    _make_cameras()
+    if not park_loading:
+        _make_cameras()
     _make_tyre_marks()
     _apply_layer_isolation()
     _make_ui()
+    if park_loading:
+        touch.set_process_input(false)
+        await get_tree().process_frame
     if hud != null:
         hud.lap_limit = laps_total
     if track.has_method("is_park") and track.is_park():
@@ -203,6 +219,8 @@ func _ready() -> void:
         net.setup(self)
     else:
         time_of_day = TIME.selected()
+    if park_loading:
+        await get_tree().process_frame
     race_environment.bind(track)
     _apply_time_of_day(time_of_day)
     _make_telemetry()
@@ -212,31 +230,43 @@ func _ready() -> void:
     road_y = track.height_from_info(info0)
     car_y = road_y
     _update_visuals()
+    # Only expose the first Park draw with the selected lighting and spawn pose.
+    if park_loading:
+        _make_cameras()
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    var park_frame_prepared := false
     if park != null:
-        _prepare_park_snow()
-    if park_loading and DisplayServer.get_name() != "headless":
-        await RenderingServer.frame_post_draw
-    venue_ready = true
-    if park_loading:
-        park_loading.close()
-    sfx.activate()
+        park_frame_prepared = await _prepare_park_snow(park_loading != null)
     if net == null:
         replay_recorder = ReplayRecorder.new()
         replay_recorder.begin(self)
+    if park_loading and not park_frame_prepared and DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+    sfx.activate()
+    if park_loading and touch:
+        touch.release_all()
+        touch.set_process_input(true)
+    venue_ready = true
+    if park_loading:
+        park_loading.close()
     if net != null:
         net.report_scene_ready()
 
-## #150 owns the Winter renderer and atlas. Prime its spawn tiles once,
-## after binding the real venue and before releasing the loading card.
-func _prepare_park_snow() -> void:
+## #150 owns the Winter warmup. Await its covered draw if available.
+## Older integrations only expose the spawn atlas.
+func _prepare_park_snow(with_loading: bool) -> bool:
     if not "winter" in race_environment:
-        return
+        return false
     var winter = race_environment.get("winter")
-    if winter != null and race_environment.has_method("snow_quality"):
-        winter.update_snow_view(car_root.global_position,race_environment.call("snow_quality"))
+    if winter == null:
+        return false
+    if with_loading and DisplayServer.get_name() != "headless" and has_method("prepare_winter_render"):
+        await call("prepare_winter_render")
+        return true
+    winter.update_snow_view(car_root.global_position,race_environment.call("snow_quality"))
+    return false
 
 ## v0.1.32: both cameras start behind / above the car's start heading (the
 ## top-down view used to begin facing -Z and swing round in the first
@@ -1035,12 +1065,14 @@ func _update_camera_view(delta: float) -> void:
     chase.h_offset = sin(camera_shake_phase)*camera_shake_strength*0.38
     chase.v_offset = cos(camera_shake_phase*1.3)*camera_shake_strength*0.22
     var view: Vector2 = get_viewport().get_visible_rect().size
+    # Ignore renderer initialization when AUTO samples normal driving.
+    var sample_quality := park == null or venue_ready
     if camera_mode != 0:
-        race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0)
+        race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0,sample_quality)
     else:
         var rig := Vector2(OVERHEAD_BACK,OVERHEAD_UP)
         race_environment.fit_shadows(overhead,view.x/maxf(view.y,1.0),base_size/_zoom_factor_for_speed(INF),
-            rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()))
+            rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()),sample_quality)
 
 func set_camera_mode(mode: int, persist: bool = true) -> void:
     camera_mode = clampi(mode,0,CAMERA_NAMES.size()-1)
