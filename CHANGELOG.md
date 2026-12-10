@@ -15,11 +15,11 @@
 - Prepare the v0.1.67 → v0.1.68 QA upgrade metadata. Engine Synth PR #123 is still separate pending its final sound review and integration.
 - [Source manifest, integration fixes, validation and remaining gates](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
 
-# Unreleased LAB · rendering investigation (#141)
+# Unreleased · PowerVR Compatibility and Builder depth (#141)
 
-Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. Android race and Replay Studio remain under investigation. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
+Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
 
-Add a temporary MEDIUM fallback for Android GL Compatibility on IMG BXM-8-256 when HIGH or ULTRA is selected.
+On Android OpenGL Compatibility with IMG BXM-8-256, use 0× MSAA for HIGH and ULTRA while retaining their image and shadow settings. Owner confirmed visibility in Drift Park with MSAA off. Final QA70 device checks are pending.
 
 # v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
 

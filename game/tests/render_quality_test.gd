@@ -33,8 +33,8 @@ func _run() -> void:
     var had_option := cfg.has_section_key("developer", "shadow_quality")
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
-    _opaque_policy()
-    _powervr_msaa_lab()
+    _powervr_msaa_policy()
+    await _powervr_msaa_override()
     _shadow_limits()
     _trial_policy()
     _physical_memory()
@@ -59,47 +59,53 @@ func _run() -> void:
         printerr("FAIL: " + "; ".join(failures))
         quit(1)
 
-func _opaque_policy() -> void:
-    for profile in [RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
+func _powervr_msaa_policy() -> void:
+    for profile in [RQ.Profile.AUTO, RQ.Profile.LOW, RQ.Profile.MEDIUM, RQ.Profile.HIGH, RQ.Profile.ULTRA]:
+        var expected := RQ.PowerVRMsaaLab.OFF if profile >= RQ.Profile.HIGH else RQ.PowerVRMsaaLab.NATIVE
         for adapter in ["PowerVR Rogue BXM-8-256", "IMG BXM 8-256", "PowerVR (BXM-8-256)"]:
-            var expected: int = mini(profile, RQ.Profile.MEDIUM)
-            _check(RQ.opaque_profile(profile, "mobile", "Android", "gl_compatibility", adapter) == expected,
-                "BXM-8-256 Android GL resolves to %s" % RQ.NAMES[expected])
+            _check(RQ.powervr_msaa_policy(profile, "mobile", "Android", "gl_compatibility", adapter) == expected,
+                "only HIGH/ULTRA are forced to 0x on BXM-8-256 Android GL")
         for adapter in ["PowerVR BXM-8-2560", "PowerVR BXM-4-64", "Mali-G615 MC6", "Adreno", ""]:
-            _check(RQ.opaque_profile(profile, "mobile", "Android", "gl_compatibility", adapter) == profile,
-                "unrelated GPU %s retains its selected GL profile" % adapter)
-        _check(RQ.opaque_profile(profile, "mobile", "Android", "mobile", "IMG BXM-8-256") == profile,
-            "Android non-Compatibility renderer retains its profile")
-        _check(RQ.opaque_profile(profile, "desktop", "Linux", "gl_compatibility", "IMG BXM-8-256") == profile,
-            "desktop Compatibility retains its profile")
+            _check(RQ.powervr_msaa_policy(profile, "mobile", "Android", "gl_compatibility", adapter) == RQ.PowerVRMsaaLab.NATIVE,
+                "unrelated GPU %s retains the profile MSAA path" % adapter)
+        _check(RQ.powervr_msaa_policy(profile, "mobile", "Android", "mobile", "IMG BXM-8-256") == RQ.PowerVRMsaaLab.NATIVE,
+            "Android non-Compatibility renderer retains the profile MSAA path")
+        _check(RQ.powervr_msaa_policy(profile, "desktop", "Linux", "gl_compatibility", "IMG BXM-8-256") == RQ.PowerVRMsaaLab.NATIVE,
+            "desktop Compatibility retains the profile MSAA path")
+    for mode in [RQ.PowerVRMsaaLab.PROTECTED, RQ.PowerVRMsaaLab.NATIVE, RQ.PowerVRMsaaLab.OFF]:
+        _check(RQ.powervr_msaa_policy(RQ.Profile.ULTRA, "mobile", "Android", "gl_compatibility", "IMG BXM-8-256", mode) == mode,
+            "dedicated LAB retains its explicit A/B choices")
+    _check(RQ.powervr_msaa_lab_mode() == RQ.PowerVRMsaaLab.AUTOMATIC,
+        "ordinary builds use the automatic restriction instead of the LAB preference")
 
-func _powervr_msaa_lab() -> void:
+func _powervr_msaa_override() -> void:
     var viewport := SubViewport.new()
     viewport.size = Vector2i(1080, 2400)
     root.add_child(viewport)
     for profile in [RQ.Profile.HIGH, RQ.Profile.ULTRA]:
         var native := RQ.settings(profile, "mobile", -1, viewport, {})
         var off := native.duplicate(true)
-        native["powervr_msaa_lab"] = RQ.PowerVRMsaaLab.NATIVE
-        off["powervr_msaa_lab"] = RQ.PowerVRMsaaLab.OFF
+        off["msaa_override_reason"] = RQ.POWERVR_MSAA_OFF_REASON
         RQ.apply_global(native, viewport)
         var before := RQ.describe(viewport, null, native)
         RQ.apply_global(off, viewport)
         var after := RQ.describe(viewport, null, off)
         _check(before.resolved == RQ.NAMES[profile] and after.resolved == before.resolved,
-            "PowerVR A/B keeps the effective HIGH/ULTRA profile")
+            "PowerVR restriction retains the effective HIGH/ULTRA profile")
         var expected_samples := 2 if profile == RQ.Profile.HIGH else 4
-        _check(before.image.msaa_samples_requested == expected_samples and after.image.msaa_samples_requested == 0,
-            "PowerVR A/B changes only configured MSAA")
+        _check(before.image.msaa_samples_requested == expected_samples and after.image.msaa_samples_requested == 0
+            and after.msaa_override_reason == RQ.POWERVR_MSAA_OFF_REASON,
+            "PowerVR restriction configures 0x MSAA and records why")
         for key in ["filter", "atlas_requested_px", "atlas_submitted_px", "atlas_16_bits", "render_scale", "render_3d_px"]:
-            _check(before[key] == after[key], "PowerVR A/B preserves " + key)
+            _check(before[key] == after[key], "PowerVR restriction preserves " + key)
+        viewport.size = Vector2i(1220, 2712)
+        await process_frame
         RQ.resolve_atlas(off, viewport, {})
-        _check(off.msaa == native.msaa and off.atlas == native.atlas,
-            "PowerVR diagnostic keeps native MSAA for subsequent atlas qualification")
+        _check(off.msaa == native.msaa and off.atlas == native.atlas and viewport.msaa_3d == Viewport.MSAA_DISABLED,
+            "viewport resize retains native atlas qualification inputs and keeps MSAA off")
+        viewport.size = Vector2i(1080, 2400)
     RQ.restore_viewport(viewport)
     viewport.free()
-    _check(RQ.powervr_msaa_lab_mode() == RQ.PowerVRMsaaLab.PROTECTED,
-        "ordinary headless test runs cannot activate PowerVR diagnostic mode")
 
 func _profiles() -> void:
     _check(ENV.SHADOW_QUALITY_NAMES.slice(0, 5) == ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"],

@@ -12,7 +12,7 @@ PASS: Python foundation/provenance, protected assets, pinned Godot import, focus
 
 Linux Compatibility passed 60 race/Studio framebuffer cases and seven candidate Builder poses. QA failed the same Builder regression. Black Box exceeded its differential heap gate once and its performance gates in the repeat. Physical Android acceptance remains open. [Procedures and results](dev/handoffs/issue-141-rendering.md)
 
-Owner QA reproduced HIGH/ULTRA loss on PowerVR BXM-8-256. The LAB Developer control now isolates MSAA in Park while retaining effective HIGH/ULTRA. Focused viewport checks passed. Hardware acceptance and the failing factor are open.
+Owner Park A/B on BXM-8-256 passed at 0× MSAA for HIGH and ULTRA and reproduced opaque loss with profile MSAA. Focused configuration checks cover profile retention, shadow atlas and render scale, 0× and scope on Android GL only. Final QA70 cold-start, Park re-entry, Winter and Replay Studio acceptance remain pending.
 
 ## v0.1.67 · A86 KITSUNE & KAIJU QA candidate (issue #109)
 

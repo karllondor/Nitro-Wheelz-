@@ -8,11 +8,11 @@ The corrected results/UI head passed full Godot, foundation and desktop CI. API3
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
 
-# Rendering LAB · issue #141
+# Rendering handoff · issue #141
 
-The v0.1.69 candidate corrects a measured editor camera depth error. Android race and Replay Studio retain **ROOT CAUSE UNCONFIRMED** status. The task handoff includes framebuffer controls, the failed endurance gates and LAB identity. [Handoff](docs/dev/handoffs/issue-141-rendering.md)
+The candidate corrects a measured Builder camera depth error. Owner Park A/B confirmed the PowerVR MSAA trigger. The production policy keeps HIGH/ULTRA and configures 0× MSAA on BXM-8-256 with Android OpenGL Compatibility. The specific driver mechanism remains unconfirmed. [Handoff](docs/dev/handoffs/issue-141-rendering.md)
 
-Final sprint narrowed the failure to HIGH/ULTRA on the owner’s BXM-8-256 phone and supplied separate playback and factor-isolation LABs.
+Final integrated QA70 acceptance is pending for cold start, Park re-entry, Winter and Replay Studio.
 
 # v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
 

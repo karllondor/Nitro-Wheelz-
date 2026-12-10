@@ -32,9 +32,10 @@ const TRIAL_ATLASES := [0, 4096, 8192, 16384, 4096, 4096]
 const TRIAL_SCALES := [1.0, 1.0, 1.0, 1.0, 1.5, 2.0]
 
 enum Profile { AUTO, LOW, MEDIUM, HIGH, ULTRA }
-enum PowerVRMsaaLab { PROTECTED, NATIVE, OFF }
+enum PowerVRMsaaLab { PROTECTED, NATIVE, OFF, AUTOMATIC }
 const POWERVR_MSAA_LAB_FEATURE := "lab_powervr_msaa"
 const POWERVR_MSAA_LAB_SETTING := "powervr_msaa_lab"
+const POWERVR_MSAA_OFF_REASON := "PowerVR BXM-8-256 Android Compatibility (#141)"
 
 const NAMES: Array[String] = ["AUTO", "LOW", "MEDIUM", "HIGH", "ULTRA"]
 
@@ -142,28 +143,28 @@ static func auto_step(resolved: int, where: String, median_ms: float) -> int:
         return resolved - 1
     return -1
 
-## Owner QA #141: this Android Compatibility adapter loses opaque draws in
-## both high presets. Until it passes the opaque-frame probe, use the tested
-## MEDIUM configuration. Atlas qualification alone cannot qualify opaque draws.
-static func opaque_fallback_required(os_name: String, renderer: String, adapter: String) -> bool:
+## Owner QA #141 reproduced the opaque loss with 2x/4x MSAA in Park and
+## recovered visibility at 0x with the rest of HIGH/ULTRA kept intact.
+static func powervr_msaa_affected(os_name: String, renderer: String, adapter: String) -> bool:
     if os_name != "Android" or renderer != "gl_compatibility":
         return false
     # Drivers report either "BXM-8-256" or "BXM 8-256", with vendor prefix.
     var name := " " + adapter.to_lower().replace("-", " ").replace("(", " ").replace(")", " ").replace(",", " ") + " "
     return name.contains(" bxm 8 256 ")
 
-static func opaque_profile(resolved: int, where: String, os_name: String, renderer: String, adapter: String) -> int:
-    if where == "mobile" and resolved >= Profile.HIGH and opaque_fallback_required(os_name, renderer, adapter):
-        return Profile.MEDIUM
-    return resolved
+static func powervr_msaa_policy(resolved: int, where: String, os_name: String, renderer: String,
+        adapter: String, lab_mode: int = PowerVRMsaaLab.AUTOMATIC) -> int:
+    if where != "mobile" or resolved < Profile.HIGH or not powervr_msaa_affected(os_name, renderer, adapter):
+        return PowerVRMsaaLab.NATIVE
+    return PowerVRMsaaLab.OFF if lab_mode == PowerVRMsaaLab.AUTOMATIC else lab_mode
 
 static func powervr_msaa_lab_available() -> bool:
-    return OS.has_feature(POWERVR_MSAA_LAB_FEATURE) and opaque_fallback_required(
+    return OS.has_feature(POWERVR_MSAA_LAB_FEATURE) and powervr_msaa_affected(
         OS.get_name(), RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name())
 
 static func powervr_msaa_lab_mode() -> int:
     if not powervr_msaa_lab_available():
-        return PowerVRMsaaLab.PROTECTED
+        return PowerVRMsaaLab.AUTOMATIC
     var saved: Variant = NitroDevSettings.get_value("developer", POWERVR_MSAA_LAB_SETTING, PowerVRMsaaLab.PROTECTED)
     return saved if saved in [PowerVRMsaaLab.NATIVE, PowerVRMsaaLab.OFF] else PowerVRMsaaLab.PROTECTED
 
@@ -175,23 +176,21 @@ static func settings(profile: int, where: String = "", force_resolved: int = -1,
     var resolved := auto_profile(where) if profile == Profile.AUTO else clampi(profile, Profile.LOW, Profile.ULTRA)
     if force_resolved >= Profile.LOW:
         resolved = force_resolved
-    var device_profile := opaque_profile(resolved, where, OS.get_name(),
-        RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name())
-    var lab_mode := PowerVRMsaaLab.PROTECTED
-    if device_profile != resolved and trial_mode == 0:
+    var lab_mode := PowerVRMsaaLab.AUTOMATIC
+    if where == "mobile" and resolved >= Profile.HIGH and trial_mode == 0:
         lab_mode = powervr_msaa_lab_mode() as PowerVRMsaaLab
-    var opaque_fallback := device_profile != resolved and lab_mode == PowerVRMsaaLab.PROTECTED
-    if opaque_fallback:
-        resolved = device_profile
-        trial_mode = 0
+    var msaa_policy := powervr_msaa_policy(resolved, where, OS.get_name(),
+        RenderingServer.get_current_rendering_method(), RenderingServer.get_video_adapter_name(), lab_mode)
+    if msaa_policy == PowerVRMsaaLab.PROTECTED:
+        resolved = Profile.MEDIUM
     var s: Dictionary = (PROFILES[resolved] as Dictionary).duplicate(true)
     s["profile"] = NAMES[profile] if profile >= 0 and profile < NAMES.size() else "?"
     s["resolved"] = NAMES[resolved]
     s["resolved_id"] = resolved
     s["platform"] = where
-    if opaque_fallback:
-        s["opaque_fallback_reason"] = "BXM-8-256 opaque visibility not qualified (#141)"
-    if lab_mode != PowerVRMsaaLab.PROTECTED:
+    if msaa_policy == PowerVRMsaaLab.OFF:
+        s["msaa_override_reason"] = POWERVR_MSAA_OFF_REASON
+    if lab_mode != PowerVRMsaaLab.AUTOMATIC:
         s["powervr_msaa_lab"] = lab_mode
     if trial_mode > 0:
         s["trial_mode"] = trial_mode
@@ -284,7 +283,7 @@ static func apply_global(s: Dictionary, viewport: Viewport) -> void:
         overrides["pixel_budget"] = float(s.pixel_budget) if str(s.platform).begins_with("web") else 0.0
         if str(s.platform).begins_with("web"):
             overrides["pixel_budget"] = minf(2.1e6, float(s.pixel_budget)) if float(s.pixel_budget) > 0.0 else 2.1e6
-    var msaa_off: bool = s.get("powervr_msaa_lab") == PowerVRMsaaLab.OFF
+    var msaa_off := s.has("msaa_override_reason")
     if msaa_off:
         overrides["msaa"] = Viewport.MSAA_DISABLED
     IQ.apply_profile(viewport, int(s.resolved_id), str(s.platform), overrides)
@@ -586,7 +585,7 @@ static func describe(viewport: Viewport, sun: DirectionalLight3D, s: Dictionary)
     d["gpu_limits"] = s.gpu_limits if s.has("gpu_limits") else SHADOW_CAPS.limits({}, SHADOW_CAPS.viewport_limit())
     for key in ["atlas_requested_px", "atlas_submitted_px", "atlas_limit_px", "atlas_live_viewport_max", "atlas_fallback_reason",
             "atlas_qualification", "atlas_qualification_status", "atlas_budget_bytes", "atlas_storage_budget_bytes",
-            "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed", "opaque_fallback_reason", "powervr_msaa_lab"]:
+            "trial_mode", "trial_status", "trial_scale_requested", "trial_scale_allowed", "msaa_override_reason", "powervr_msaa_lab"]:
         if s.has(key):
             d[key] = s[key]
     d["atlas_observed_px"] = null

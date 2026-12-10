@@ -212,3 +212,33 @@ In Park, capture MEDIUM, then HIGH with the profile's 2× MSAA and with MSAA off
 **Delivery.** LAB Release draft `476553544`, target `00ac75554e4916d9ef091652bbfff02e33deb7d4`. Cloud can reach `uploads.github.com`. The current GitHub CLI session receives 401 when uploading to that host, and the browser is waiting for authenticated access. Both original APKs remain staged with the verified sizes, signatures and hashes above. APK_DELIVERY **DELIVERY_BLOCKED**. OWNER_PHONE_PASS **NOT RUN** for these comparisons. CONTENT_STATUS **NO_MEDIA_NEEDED** for the technical handoff. BRAKI — matched first bad and recovered frame plus the five-row report on M7 Pro.
 
 Focused render-quality tests passed on Godot 4.7.2. The test applies simulated PowerVR LAB choices to a 1080 × 2400 viewport, confirms HIGH 2× → 0× and ULTRA 4× → 0× with the same scale, PCF and submitted atlas, and confirms that native MSAA remains the input to later atlas qualification. Nine foundation unit tests and protected asset checks also passed. This supplies no evidence of physical GPU allocation or recovery.
+
+## Final production MSAA restriction · 10 December 2026
+
+WORKFLOW_REF `main@7a96eea7453bc14135943d0c47546584bcced777`, Dev Log 2.2. CONTENT_PLAN — preserve the physical Park A/B table, the tested APK identity and the existing Dev Log materials. Use source checks and the established viewport test for the production restriction. No separate APK or new media is required for this integration handoff.
+
+The Owner tested the signed LAB from `bd38f9343694246880d2073e66ef3d238e9ab108`, Actions artifact `16408481250`, on a POCO M7 Pro 5G with Android 16 and PowerVR IMG BXM-8-256. The Drift Park visual comparison passed for the single-factor workaround. [Owner QA report](https://github.com/karllondor/Nitro-Wheelz-/pull/144#issuecomment-7587552276)
+
+| Requested profile | SAFE MEDIUM | PROFILE MSAA | MSAA OFF |
+| --- | --- | --- | --- |
+| MEDIUM | Visible | Visible | Visible |
+| HIGH | Visible | Opaque map disappeared | Visible |
+| ULTRA | Visible | Opaque map disappeared | Visible |
+
+The result identifies profile MSAA as the trigger in the reported Park session. The driver attachment, resolve, or shader mechanism remains unconfirmed. The owner's loading observations did not establish a performance gain.
+
+### Production policy
+
+Android OpenGL Compatibility on BXM-8-256 keeps effective HIGH and ULTRA, forcing only the 3D viewport MSAA request to 0×. Directional filtering, cascade blend and range, render scale, material inputs and the atlas selection and safety checks come from the selected profile. Atlas qualification continues to use the profile's native 2×/4× MSAA inputs on resize. The actual configured viewport MSAA and `msaa_override_reason` are in `NITRO_RENDER` and the existing Touch Diagnostics overlay. AUTO, LOW and MEDIUM follow their existing settings. Mali and other GPUs retain their prior behavior.
+
+**SAFE MEDIUM** and **PROFILE MSAA** remain options inside the explicitly flagged, device-scoped diagnostic LAB. Standard QA and STABLE skip that preference and use the device policy. On QA70 the supported recovery for any recurrence is selecting MEDIUM or AUTO and re-entering Park. Preserve a brief frame or incident report if the failure persists at effective HIGH/ULTRA with 0×.
+
+### QA70 acceptance
+
+1. On the M7 Pro, select HIGH, fully close and restart, then enter and re-enter Drift Park. Verify asphalt, terrain and car paint on the first visible frame and after 5–10 seconds. Repeat with ULTRA. Touch Diagnostics should show effective HIGH/ULTRA and configured 0×.
+2. On the same device, check the unified Winter Park and open a matching take in Replay Studio. Check normal MEDIUM and AUTO at least once.
+3. On the Mali X6 Pro, verify HIGH and ULTRA still configure 2× and 4× and render correctly. Keep the renderer, scene, camera and time preset matched where possible.
+
+**OWNER_PHONE_PASS** — PASS for the original physical Park A/B and the MSAA-only workaround. Integrated QA70 cold-start, Park re-entry, Winter, Replay and Mali checks are pending. **APK_DELIVERY NOT_REQUIRED** for this correction. Integration stays on hold. **MODEL** GPT-6.2 Sol. **CONTENT_STATUS NO_MEDIA_NEEDED** for the source-only correction. STORY, MANIFEST and Drive originals remain in the existing Dev Log package. BRAKI — integrated QA70 capture and device acceptance. [Dev Log #146](https://github.com/karllondor/Nitro-Wheelz-/pull/146)
+
+**Focused checks.** Godot 4.7.2 render-quality contract passed. The test exercised device matching, original LAB choices, effective HIGH/ULTRA with configured 0×, diagnostic reason, 1080 × 2400 → 1220 × 2712 resize, native atlas qualification inputs and viewport teardown. Two fresh Mesa GLES 3.2 llvmpipe processes passed their Race and Studio framebuffer checks (2/2 per profile), retaining desktop HIGH 2× and ULTRA 4×. Nine Python foundation tests, protected-asset and large-file checks passed. The GLES checks do not model the M7 graphics driver.
