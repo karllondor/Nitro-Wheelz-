@@ -21,6 +21,9 @@ var error := ""
 func count() -> int:
     return frames.size() / WIDTH
 
+## QA69 writes v2. The store assigns the actual version after validating a file.
+var format_version := 2
+
 func duration() -> float:
     return frames[frames.size() - WIDTH] if not frames.is_empty() else 0.0
 

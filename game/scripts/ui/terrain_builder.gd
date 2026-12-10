@@ -524,6 +524,11 @@ func _build_ui() -> void:
         WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 68.0 * ui_unit))
     else:
         build_details = null
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        var bug_rect := Rect2(bounds.position.x + gap, top + gap, 150.0 * ui_unit, row)
+        buttons["REPORT BUG"] = WORK.button(ui_root, bug_rect, layout, "REPORT BUG", recorder.report_bug)
+        buttons["REPORT BUG"].set_meta("map_tool", true)
     _sync_map_rect()
     _enter_setup_ui_only()
     _refresh_titles()
@@ -963,7 +968,7 @@ func pick(screen: Vector2) -> Vector2i:
 func _map_input_at(point: Vector2) -> bool:
     if not map_rect.has_point(point):
         return false
-    for key in ["MOVE", "FIT"]:
+    for key in ["MOVE", "FIT", "REPORT BUG"]:
         var tool: Button = buttons.get(key)
         if tool != null and tool.is_visible_in_tree() and tool.has_meta("map_tool") and tool.get_global_rect().has_point(point):
             return false

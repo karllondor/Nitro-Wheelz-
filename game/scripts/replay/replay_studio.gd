@@ -80,6 +80,9 @@ func _ready() -> void:
     bar.minimum_size_changed.connect(_place.call_deferred)
     _layout()
     _slide(true)
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.has_method("bind_replay"):
+        recorder.bind_replay(self)
     var entry_notes := PackedStringArray()
     if current_take.meta.get("truncated",false):
         entry_notes.append("First 10 minutes of this run.")
