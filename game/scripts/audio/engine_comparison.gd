@@ -8,8 +8,10 @@ const Powertrain = preload("res://scripts/audio/variants/opus21/nitro_powertrain
 const PowerParams = preload("res://scripts/audio/variants/opus21/opus21_params.gd")
 const PowerProfiles = preload("res://scripts/audio/variants/opus21/profiles.gd")
 const Tel = preload("res://scripts/audio/variants/opus21/opus21_telemetry.gd")
-const VOICES := ["STOCK", "OPUS", "ASTRA", "OPUS21", "ASTRA21", "HYBRID"]
-const LABELS := {"STOCK":"STOCK", "OPUS":"OPUS 2.0", "ASTRA":"ASTRA 2.0", "OPUS21":"OPUS 2.1", "ASTRA21":"ASTRA 2.1", "HYBRID":"NITRO HYBRID"}
+const VOICES := ["STOCK", "OPUS", "ASTRA", "OPUS21", "ASTRA21", "HYBRID", "OPUS_HYBRID"]
+## Voices with their own continuous start (drive_start): the live race start, STARTUP and the shared DYNAMICS start.
+const LIVE_START := ["HYBRID", "OPUS_HYBRID"]
+const LABELS := {"STOCK":"STOCK", "OPUS":"OPUS 2.0", "ASTRA":"ASTRA 2.0", "OPUS21":"OPUS 2.1", "ASTRA21":"ASTRA 2.1", "HYBRID":"NITRO HYBRID", "OPUS_HYBRID":"OPUS HYBRID"}
 ## Engine System 2.1 generators: each brings its own adapter (create / drive / trace_row / telemetry_from_row,
 ## see variants/opus21/opus21_adapter.gd). An adapter that is not in this build leaves its button disabled.
 const ADAPTERS := {
@@ -51,7 +53,7 @@ var _clutch := -1.0
 var _shift := false
 var _limiter := false
 var _provider := "STOCK RPM map"
-var _trims := {"STOCK":0.0, "OPUS":0.0, "ASTRA":0.0, "OPUS21":0.0, "ASTRA21":0.0, "HYBRID":0.0}
+var _trims := {"STOCK":0.0, "OPUS":0.0, "ASTRA":0.0, "OPUS21":0.0, "ASTRA21":0.0, "HYBRID":0.0, "OPUS_HYBRID":0.0}
 var trim_db: float:
     get: return _trims[selected]
 var recording := false
@@ -97,6 +99,12 @@ func _new_voice(id: String):
         var hybrid = _scripts[id].new()
         hybrid.configure(profile,car_key)
         return hybrid
+    if id == "OPUS_HYBRID":
+        if not _scripts.has(id):
+            _scripts[id] = load("res://scripts/audio/variants/opus_hybrid/opus_hybrid.gd")
+        var opus_hybrid = _scripts[id].new()
+        opus_hybrid.configure(profile,car_key)
+        return opus_hybrid
     var adapter = _adapter(id)
     if adapter != null:
         var v = adapter.create(profile, car_key)
@@ -282,14 +290,14 @@ func _drive_voice(tel: PackedFloat32Array, speed: float, gas: float, slip: float
     else:
         _voice.set_state(speed,gas,slip,dt)
     if shared:
-        _step_shared(tel,speed,gas,slip,dt,startup if _playing == "HYBRID" else Vector2(3,1))
+        _step_shared(tel,speed,gas,slip,dt,startup if _playing in LIVE_START else Vector2(3,1))
         _copy_shared()
     elif mode == Mode.ACOUSTIC and _source != Source.STARTUP:
         _copy_drive_state()
     else:
         _shared_active = false
         _shared_synced = false
-    if _playing == "HYBRID":
+    if _playing in LIVE_START:
         _voice.drive_start(int(startup.x),startup.y,dt,shared,not shared or _shared._caught)
 
 func _copy_drive_state() -> void:
@@ -348,7 +356,7 @@ func _commit_source() -> void:
         _drive_voice(_telemetry,_shared_control.x,_shared_control.y,_shared_control.z,0.0,_live_startup())
     if _source == Source.LIVE and _voice != stock and mode == Mode.ACOUSTIC:
         _copy_drive_state()
-        if _playing == "HYBRID":
+        if _playing in LIVE_START:
             var startup := _live_startup()
             _voice.drive_start(int(startup.x),startup.y,0.0,false,true)
     audition_changed.emit(_playing, _source)
@@ -383,7 +391,7 @@ func _trace_tick() -> void:
     _voice._cut_timer = row[Field.CUT_SECONDS]
     _voice.squeal = row[Field.SQUEAL]
     _voice.scrape_target = row[Field.SCRAPE]
-    if _playing == "HYBRID":
+    if _playing in LIVE_START:
         var startup := _recorded_startup(_trace_telemetry(row))
         _voice.drive_start(int(startup.x),startup.y,float(_remaining)/RATE,false,true)
     _index += 1
@@ -437,7 +445,7 @@ func _start_tick() -> void:
     var phase := 1 if sec < 0.60 else (2 if sec < 0.95 else 3)
     var progress := sec / 0.60 if phase == 1 else clampf((sec - 0.60) / 0.35, 0, 1)
     _remaining = mini(368, START_FRAMES - _position)
-    if _playing == "HYBRID":
+    if _playing in LIVE_START:
         if phase < 3:
             var boundary := ceili((0.60 if phase == 1 else 0.95) * RATE)
             _remaining = mini(_remaining,boundary-_position)

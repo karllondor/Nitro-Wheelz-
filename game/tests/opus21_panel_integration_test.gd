@@ -58,7 +58,7 @@ func _run() -> void:
             button.pressed.emit()
             a.render(C.RAMP * 2)
             check(a.active_variant() == id, "panel routes live generator " + id)
-    check(C.VOICES.size() == 6, "six generator choices")
+    check(C.VOICES.size() == 7, "seven generator choices")
     # ACOUSTIC (default): the 2.1 voice plays on the QA synth's revs.
     a.select("OPUS21")
     a.render(C.RAMP * 2)
@@ -137,7 +137,7 @@ func _run() -> void:
     check(objects < 16, "bounded objects after 60 switches (%d)" % objects)
     check(a._next_voice == null, "one generator active")
     check(is_finite(pk) and pk <= 1.0 and pk > 0.001, "audible, finite, bounded (peak %.3f)" % pk)
-    check(p.sheet != null and not race.paused, "six-voice panel keeps the race live")
+    check(p.sheet != null and not race.paused, "seven-voice panel keeps the race live")
     p.close()
     race.free()
     race = Race.instantiate()
@@ -147,5 +147,5 @@ func _run() -> void:
     race.free()
     await process_frame
     if failures == 0:
-        print("PASS: all six voices in the Developer Quick Panel (ACOUSTIC / DYNAMICS, LIVE / TRACE / STARTUP, switching)")
+        print("PASS: all seven voices in the Developer Quick Panel (ACOUSTIC / DYNAMICS, LIVE / TRACE / STARTUP, switching)")
     quit(1 if failures > 0 else 0)
