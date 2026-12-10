@@ -1,0 +1,84 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea",
+  "metadata_branch": "content-lab",
+  "record_kind": "episode_draft",
+  "story_id": "2026-12-10-neon-no-auto-drift",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": null,
+  "topic": "No auto-drift: gas holds the angle, steering sets the line, lifting recovers grip (PROJECT_BRIEF principle 1), Neon Tubes explainer",
+  "pillar": "Drift",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null,
+    "observed_pr_head_sha": null,
+    "observed_at": null
+  },
+  "feature_status": "design_principle",
+  "owner_test": {
+    "status": "not_applicable",
+    "source_url": null,
+    "notes": "Generated explainer; shows no gameplay and makes no claim about the current build",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "WAITING_FOR_UPLOADER",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1h1N9YtB9zoNoP4gHvbOAf6HiJKcM7Ne6",
+    "upload_route": "owner_upload",
+    "uploader_handoff_location": "MP4 sent to owner in the Claude Code chat; project/ re-renders it with the lemo-opuscar tools"
+  },
+  "assets": [
+    {
+      "asset_id": "neon-no-auto-drift-v001-master",
+      "shot_id": "neon-no-auto-drift",
+      "stage": "after",
+      "kind": "video",
+      "role": "master",
+      "filename": "nitro_wheelz_neon_no_auto_drift_v2.mp4",
+      "capture_origin": "generated",
+      "capture_method": "offline_render",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "source_repository_path": "docs/content-events/2026-12-10-neon-no-auto-drift-v001/project",
+        "archive_commit_sha": "7a96eea",
+        "depicted_code_state": "none (no game capture); topic taken from PROJECT_BRIEF.md locked principle 1 and first-slice acceptance",
+        "renderer": "lemo-opuscar core/render/video.mjs, Chromium headless shell + ANGLE SwiftShader, ffmpeg 6.1 libx264",
+        "panel_provenance": [],
+        "superseded_render": {
+          "filename": "nitro_wheelz_neon_no_auto_drift_v1.mp4",
+          "sha256": "9b1310eb190526861dc5aba36d4dd6c47ec26de6e401a28b6647f9f19cec3c6c",
+          "reason": "readcheck failed 3 reading holds (AUTO-DRIFT, LIFT, handle); not for publishing"
+        }
+      },
+      "media": {
+        "bytes": 33571861,
+        "sha256": "646ddf07b499d81b071756ed99722ace0addd0733ac17e8482a0155c27f63602",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "frames": 780,
+        "duration_seconds": 26.0,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": null,
+        "verified": false
+      },
+      "quality": {
+        "purpose": "explainer",
+        "contains_driving": false,
+        "final_quality": "REVIEW_REQUIRED",
+        "report": "quality-final.manual.json"
+      }
+    }
+  ]
+}
