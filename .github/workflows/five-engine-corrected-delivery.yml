@@ -1,0 +1,89 @@
+name: Verify and publish corrected Five Engine Audition LAB
+on:
+  push:
+    branches: [lab/five-engine-audition-81d25d0]
+    paths: [.github/workflows/five-engine-corrected-delivery.yml, .github/lab/five-engine-smoke.sh]
+permissions:
+  contents: read
+  actions: read
+env:
+  LAB_SOURCE: 81d25d0f87d2854342262e0126c8f10bf313f76d
+  LAB_PACKAGE: com.karllondor.nitrowheelz.lab.engineaudition
+  LAB_APK: Nitro-Wheelz-Audio-LAB-81d25d0.apk
+  LAB_TAG: lab-five-engine-audition-81d25d0
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-audio-lab-signed
+          run-id: '48548823983'
+          github-token: ${{ github.token }}
+          path: delivery
+      - name: Check signed build and prepare emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd delivery && sha256sum -c SHA256SUMS)
+          grep -Fx "SOURCE_SHA=$LAB_SOURCE" delivery/APK-IDENTITY.txt
+          grep -Fx "APK_PACKAGE=$LAB_PACKAGE" delivery/APK-IDENTITY.txt
+          sudo chmod 666 /dev/kvm
+      - name: Install and launch the signed asset on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu lavapipe -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/lab/five-engine-smoke.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corrected-audio-lab-verified
+          path: delivery/
+          compression-level: 0
+          retention-days: 90
+          if-no-files-found: error
+
+  publish:
+    needs: install
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-audio-lab-verified
+          path: delivery
+      - name: Publish the verified build as an experimental prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd delivery
+          sha256sum -c SHA256SUMS
+          grep -Fx INSTALL_AND_FOREGROUND=PASS ANDROID-SMOKE.txt
+          hash="$(cut -d' ' -f1 SHA256SUMS)"
+          bytes="$(stat -c %s "$LAB_APK")"
+          cat > release-notes.md <<NOTES
+          **Nitro Audio LAB** zawiera poprawione brzmienie w pełnym zakresie RPM, wariant 13B, wspólną dynamikę i wskazanie biegu z PR #135. STOCK + ACOUSTIC jest punktem startowym.
+
+          Zainstaluj APK na Androidzie. W launcherze wybierz **Nitro Audio LAB**. Podczas jazdy przytrzymaj prawy górny róg przez 800 ms, aby otworzyć **AUDIO**.
+
+          - Źródło: $LAB_SOURCE
+          - Pakiet: $LAB_PACKAGE
+          - Wersja: 0.1.69 / code 69
+          - Rozmiar: $bytes bajtów
+          - SHA-256: $hash
+          - Weryfikacja: czysta instalacja i start na emulatorze Androida 15 (x86_64). Test na fizycznym urządzeniu ma status NOT RUN.
+
+          Osobny pakiet instaluje się obok QA oraz Black Box LAB. [Wynik podpisanego eksportu](https://github.com/$GITHUB_REPOSITORY/actions/runs/48548823983). [Wynik instalacji i publikacji](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)
+          NOTES
+          gh release create "$LAB_TAG" --repo "$GITHUB_REPOSITORY" \
+            --target "$LAB_SOURCE" --prerelease --latest=false --title "Nitro Audio LAB · Five Engine Audition · 81d25d0" \
+            --notes-file release-notes.md "$LAB_APK" SHA256SUMS APK-IDENTITY.txt ANDROID-SMOKE.txt
