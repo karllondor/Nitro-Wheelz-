@@ -1,0 +1,1150 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "content-lab",
+  "record_kind": "producer_handoff",
+  "story_id": "2026-12-10-pr-135-nitro-hybrid",
+  "manifest_revision": "v001",
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": "PR-135",
+  "topic": "Szósty głos silnika do odsłuchu w Nitro Audio LAB",
+  "pillar": "Drift",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135",
+    "observed_pr_head_sha": "68de13efd859331619decbb102ada6d9cf560990",
+    "observed_at": "2026-12-10T14:31:27Z"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "pending",
+    "notes": "Feedback wcześniejszych wersji jest wejściem dla projektu.",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+    "upload_route": "direct"
+  },
+  "events": [
+    {
+      "event_id": "baseline",
+      "stage": "before",
+      "occurred_at": "2026-12-10",
+      "observation": "STOCK ACOUSTIC i STOCK DYNAMICS z zachowanej ścieżki",
+      "asset_ids": [
+        "raw-wav-and-telemetry-zip-v001"
+      ]
+    },
+    {
+      "event_id": "probe",
+      "stage": "attempt",
+      "occurred_at": "2026-12-10",
+      "observation": "Próba 13B łagodziła środek pasma na idle",
+      "decision": "Zmienić pobudzenie trybu wydechu przy małym przepływie",
+      "asset_ids": []
+    },
+    {
+      "event_id": "comparison",
+      "stage": "after",
+      "occurred_at": "2026-12-10",
+      "observation": "Pary sterowania B/C są identyczne. Pięć aut i dwa scenariusze.",
+      "asset_ids": [
+        "bmw-e30-run-abc-wav-v001",
+        "bmw-e30-start-abc-wav-v001",
+        "kaiju-run-abc-wav-v001",
+        "kaiju-start-abc-wav-v001",
+        "kitsune-run-abc-wav-v001",
+        "kitsune-start-abc-wav-v001",
+        "lada-13b-run-abc-wav-v001",
+        "lada-13b-start-abc-wav-v001",
+        "ryu-run-abc-wav-v001",
+        "ryu-start-abc-wav-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "bmw-e30-run-abc-wav-v001",
+      "shot_id": "bmw-e30-run-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "BMW-E30_run_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2081564,
+        "sha256": "3acc54e61f4125fd393f75ad86ead4ad05194d9ceaf85ce630d2d799e633884b",
+        "audio_present": true,
+        "duration_seconds": 23.6,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "BMW-E30",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "road-sweep",
+        "audio_rpm_load": "Equal input trace. B/C RPM, load, gear, clutch, shift and limiter identical.",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "10PZpxIrOI8r-E9h4ZF_4gHMw8xzTLAKI",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/10PZpxIrOI8r-E9h4ZF_4gHMw8xzTLAKI/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "BMW-E30_run_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "bmw-e30-start-abc-wav-v001",
+      "shot_id": "bmw-e30-start-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "BMW-E30_start_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "b1c5a30e8f6a5caa0ba8dd9386c084596deaed315289ffd120bfa176dc8957fc",
+        "audio_present": true,
+        "duration_seconds": 6.8,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "BMW-E30",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "startup",
+        "audio_rpm_load": "STARTUP/CATCH and idle",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "10v0IpdKy3DsUDpXo-48ztnXs-P53BUd4",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/10v0IpdKy3DsUDpXo-48ztnXs-P53BUd4/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "BMW-E30_start_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "kaiju-run-abc-wav-v001",
+      "shot_id": "kaiju-run-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KAIJU_run_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2081564,
+        "sha256": "e0caab3e60f082ca2fcebdb596b2682f83dd2356cf46fa4ba02d5b962823b4de",
+        "audio_present": true,
+        "duration_seconds": 23.6,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "KAIJU",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "road-sweep",
+        "audio_rpm_load": "Equal input trace. B/C RPM, load, gear, clutch, shift and limiter identical.",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "12mzJYqedH7wLwivPp1OWlwut3k92piSD",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/12mzJYqedH7wLwivPp1OWlwut3k92piSD/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "KAIJU_run_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "kaiju-start-abc-wav-v001",
+      "shot_id": "kaiju-start-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KAIJU_start_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "3aa696638690d00a5763b7e75eb86fa0f7d72273f5bb002f4f15da32d6294997",
+        "audio_present": true,
+        "duration_seconds": 6.8,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "KAIJU",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "startup",
+        "audio_rpm_load": "STARTUP/CATCH and idle",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1AZe_PcG7bhsn3TuyIFLxkpTSzbjBr5Ea",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1AZe_PcG7bhsn3TuyIFLxkpTSzbjBr5Ea/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "KAIJU_start_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "kitsune-run-abc-wav-v001",
+      "shot_id": "kitsune-run-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KITSUNE_run_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2081564,
+        "sha256": "29ce39cc5db738a5f81b6535c3a9a03c49c383a23781a993a3af308141c62fb6",
+        "audio_present": true,
+        "duration_seconds": 23.6,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "KITSUNE",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "road-sweep",
+        "audio_rpm_load": "Equal input trace. B/C RPM, load, gear, clutch, shift and limiter identical.",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1qgUnFVhk34E741fMfJ3y19drlFEBFD79",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1qgUnFVhk34E741fMfJ3y19drlFEBFD79/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "KITSUNE_run_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "kitsune-start-abc-wav-v001",
+      "shot_id": "kitsune-start-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KITSUNE_start_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "f109a0af14475f7316e02989db4b4ef9e170f883420703c3574e63b0eb9bc77f",
+        "audio_present": true,
+        "duration_seconds": 6.8,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "KITSUNE",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "startup",
+        "audio_rpm_load": "STARTUP/CATCH and idle",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1QZcfB5TihGl_uxduC-fnB0TaflCo77bw",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1QZcfB5TihGl_uxduC-fnB0TaflCo77bw/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "KITSUNE_start_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "lada-13b-run-abc-wav-v001",
+      "shot_id": "lada-13b-run-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "LADA-13B_run_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2081564,
+        "sha256": "d4b8583bcaa7e8702f60e0a572271b42c2a6ae42ec4922f7c0c2ce6bc7dfca94",
+        "audio_present": true,
+        "duration_seconds": 23.6,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "LADA-13B",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "road-sweep",
+        "audio_rpm_load": "Equal input trace. B/C RPM, load, gear, clutch, shift and limiter identical.",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1hid8B5_osBZFSZLCskrCZtxUwpIbn6mO",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1hid8B5_osBZFSZLCskrCZtxUwpIbn6mO/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "LADA-13B_run_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "lada-13b-start-abc-wav-v001",
+      "shot_id": "lada-13b-start-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "LADA-13B_start_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "0d82063eb5d02980855aeaf32da8521a5d6aaad4ca3dd940caf02a061247cf1b",
+        "audio_present": true,
+        "duration_seconds": 6.8,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "LADA-13B",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "startup",
+        "audio_rpm_load": "STARTUP/CATCH and idle",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1_qNwb6dOgHfqVmqmyRiAcbNwxFGI69Ix",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1_qNwb6dOgHfqVmqmyRiAcbNwxFGI69Ix/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "LADA-13B_start_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "ryu-run-abc-wav-v001",
+      "shot_id": "ryu-run-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "RYU_run_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2081564,
+        "sha256": "015611a00d8b397014be84b38d1004bce33fd8859569303c7b5f42022f4f1393",
+        "audio_present": true,
+        "duration_seconds": 23.6,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "RYU",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "road-sweep",
+        "audio_rpm_load": "Equal input trace. B/C RPM, load, gear, clutch, shift and limiter identical.",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1WMqd6n_xp0nIVnhNjrWvCb7032K42WgC",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1WMqd6n_xp0nIVnhNjrWvCb7032K42WgC/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "RYU_run_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "ryu-start-abc-wav-v001",
+      "shot_id": "ryu-start-abc-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "RYU_start_ABC.wav",
+      "capture_origin": "new_capture",
+      "capture_method": "Paired Godot offline PCM and FFmpeg EBU R128 level mapping",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "label": "A",
+            "voice": "STOCK + ACOUSTIC",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "B",
+            "voice": "STOCK + DYNAMICS",
+            "reference_sha": "81d25d0f87d2854342262e0126c8f10bf313f76d"
+          },
+          {
+            "label": "C",
+            "voice": "NITRO HYBRID + DYNAMICS",
+            "reference_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "0c45da4c7b2ad7696c1b949eb76fb36052b324c3b50f7d18b6b72345d1f6ebea",
+        "audio_present": true,
+        "duration_seconds": 6.8,
+        "sample_rate_hz": 22050,
+        "channels": 2,
+        "encoding": "PCM signed 16-bit little-endian",
+        "source_quality": "REVIEW_REQUIRED",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": "RYU",
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux",
+        "comparison_group": "startup",
+        "audio_rpm_load": "STARTUP/CATCH and idle",
+        "audio_gain_change_db": "listening-order.json"
+      },
+      "drive": {
+        "file_id": "1a2RuLEKdsuUcQ5t-VyCOP9_5LphBLt-7",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1a2RuLEKdsuUcQ5t-VyCOP9_5LphBLt-7/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "RYU_start_ABC.wav"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Repeatable comparison at matched loudness.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "desktop-race-telemetry-json-v001",
+      "shot_id": "desktop-race-telemetry-json",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "desktop-race-telemetry.json",
+      "capture_origin": "new_capture",
+      "capture_method": "Godot render and inspection artifacts",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 173001,
+        "sha256": "406af8831382a0e15525afa644eeabacdedb6d8713f878d47509cbc362a7db01",
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": null,
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux"
+      },
+      "drive": {
+        "file_id": "1qkPzWxd_YJgaDLMNJiypXBNutjOM_QiU",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1qkPzWxd_YJgaDLMNJiypXBNutjOM_QiU/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "desktop-race-telemetry.json"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Reproduction or measurement evidence.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "other",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "hybrid-metrics-json-v001",
+      "shot_id": "hybrid-metrics-json",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "hybrid-metrics.json",
+      "capture_origin": "new_capture",
+      "capture_method": "Godot render and inspection artifacts",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 14868,
+        "sha256": "da2a18d9343c6050706fd788917616865d3e87bf2fd6e4e3a79b79e8f53b4f53",
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": null,
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux"
+      },
+      "drive": {
+        "file_id": "114FJvwpnBiOJ-3lQjOIea-WJRQ7vXiwG",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/114FJvwpnBiOJ-3lQjOIea-WJRQ7vXiwG/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "hybrid-metrics.json"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Reproduction or measurement evidence.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "other",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "listening-order-json-v001",
+      "shot_id": "listening-order-json",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "listening-order.json",
+      "capture_origin": "new_capture",
+      "capture_method": "Godot render and inspection artifacts",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 3934,
+        "sha256": "856526ee04cb020d623f76f173712cc48f17f0ac99aafc30d5f3a3aa630efd6a",
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": null,
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux"
+      },
+      "drive": {
+        "file_id": "1-ByCqAkqwB2THxvjL9cKkhXYISEDUUAi",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1-ByCqAkqwB2THxvjL9cKkhXYISEDUUAi/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "listening-order.json"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Reproduction or measurement evidence.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "other",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    },
+    {
+      "asset_id": "raw-wav-and-telemetry-zip-v001",
+      "shot_id": "raw-wav-and-telemetry-zip",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "raw-WAV-and-telemetry.zip",
+      "capture_origin": "new_capture",
+      "capture_method": "Godot render and inspection artifacts",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990",
+        "depicted_code_state": "committed",
+        "working_tree_dirty": false,
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 13006667,
+        "sha256": "1b31cfae19000820f48bd22795c16a109fe27431670b1c88ee683fc23a16ae78",
+        "audio_present": true,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "car": null,
+        "renderer": "Godot 4.7.2.stable.official.ed1daf0bf on Linux"
+      },
+      "drive": {
+        "file_id": "1lrKQOvFx3VqTxjs7SPVER49yldiG6Xpy",
+        "parent_folder_id": "1vPlnvxOwMedyYheQzWndY1Uojrr6WWFS",
+        "web_view_link": "https://drive.google.com/file/d/1lrKQOvFx3VqTxjs7SPVER49yldiG6Xpy/view?usp=drivesdk",
+        "upload_status": "VERIFIED",
+        "original_filename": "raw-WAV-and-telemetry.zip"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum compared with local SHA-256",
+        "checked_at": "2026-12-10T14:31:27Z",
+        "media_inspected": false,
+        "notes": "PCM and metrics checked programmatically. Listening review pending."
+      },
+      "what_it_proves": "Reproduction or measurement evidence.",
+      "what_it_does_not_prove": "Owner listening feedback, mobile audio quality, or mobile performance.",
+      "usable_in_public_content": false,
+      "origin": "producer",
+      "source_kind": "other",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "approved_ranges": [],
+        "rejected_ranges": [],
+        "report_ref": null,
+        "lineage_sha256": []
+      }
+    }
+  ],
+  "publication": {
+    "status": "draft",
+    "episode_id": null
+  },
+  "missing_material": [
+    "Brak odsłuchu i nagrania z telefonu na tej rewizji."
+  ],
+  "next_capture": "Owner Phone QA w aktualnym Audio LAB.",
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true,
+  "series": "Dev Log",
+  "producer": "agent"
+}
