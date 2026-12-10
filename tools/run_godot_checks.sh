@@ -113,6 +113,11 @@ echo "START TEST: creative_tools_navigation_test (cold process, saved profile)"
 XDG_DATA_HOME="$LOG_DIR/creative-navigation" PERSIST_CHECK=read run_spec creative_tools_navigation_test 45
 check_log creative_tools_navigation_test
 
+echo "START TEST: vehicle_glass_shadow_test (fresh profile)"
+mkdir -p "$LOG_DIR/glass-shadow"
+XDG_DATA_HOME="$LOG_DIR/glass-shadow" run_spec vehicle_glass_shadow_test 45
+check_log vehicle_glass_shadow_test
+
 # Completed results must survive a fresh process, including generated layouts
 # absent from My Tracks. Keep this fixture isolated from the rest of the suite.
 mkdir -p "$LOG_DIR/event-results"

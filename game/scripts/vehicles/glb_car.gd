@@ -60,6 +60,8 @@ var body: Node3D
 var shadow: MeshInstance3D
 static var _scenes: Dictionary = {}
 static var _converted: Dictionary = {}
+static var _glass_shadow_meshes: Dictionary = {}
+static var _glass_shadow_material: StandardMaterial3D
 static var _wheel_material: ShaderMaterial
 static var wheel_lod_scale: float = 1.0
 ## Garage / showroom preview: v2 wheels show their HQ LOD at any distance.
@@ -67,9 +69,8 @@ static var wheel_lod_scale: float = 1.0
 var showroom: bool = false
 ## Issue #109: the body GLB this car actually loaded (race "glb" or garage "glb_showroom").
 var loaded_glb: String = ""
-# True while converting an uncached (HQ) body: its source materials are new objects on every load, so their
-# converted copies must not go into the static _converted cache (keys would never repeat; issue #109 session probe).
-var _no_material_cache := false
+# An uncached HQ body's derived render resources are released with the car.
+var _uncached_body := false
 
 ## Issue #109: may a showroom car load its garage (HQ) body? Follows the existing render quality setting
 ## (SETTINGS / DEVELOPER > RENDER QUALITY): profiles that resolve to HIGH or ULTRA do (desktop AUTO = HIGH); MEDIUM
@@ -131,9 +132,9 @@ func _ready() -> void:
     body = (_scene(glb_path) if glb_path != hq_path else load(glb_path) as PackedScene).instantiate() as Node3D
     body.name = "Factory body"
     add_child(body)
-    _no_material_cache = glb_path == hq_path
+    _uncached_body = glb_path == hq_path
     _convert_materials(body)
-    _no_material_cache = false
+    _uncached_body = false
     lamp_spec = model.get("lamps",{})
     _find_popups(model.get("popups",{}))
     _install_body_shadow(model)
@@ -206,13 +207,88 @@ func apply_wheels(choice: Dictionary) -> void:
         _attach_wheel(mount)
 
 func _convert_materials(node: Node) -> void:
-    if node is MeshInstance3D:
+    if node is MeshInstance3D and node.mesh != null:
         var mi := node as MeshInstance3D
+        var glass_surfaces := PackedInt32Array()
         for i in range(mi.mesh.get_surface_count()):
             var src: Material = mi.get_active_material(i)
+            if src != null and src.resource_name.begins_with("NW_Glass"):
+                glass_surfaces.append(i)
             mi.set_surface_override_material(i,_material_for(src))
+        if not glass_surfaces.is_empty() and mi.mesh is ArrayMesh:
+            _install_glass_shadow(mi, glass_surfaces)
     for child in node.get_children():
         _convert_materials(child)
+
+func _install_glass_shadow(source: MeshInstance3D, surfaces: PackedInt32Array) -> void:
+    if source.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+        return
+    var original := source.mesh as ArrayMesh
+    # Race assets already live in _scenes. HQ showroom resources are loaded
+    # independently and their derived meshes must be freed with the instance.
+    var key := "%d:%d:%s" % [original.get_instance_id(), variant_slot, str(surfaces)]
+    var mesh: ArrayMesh = _glass_shadow_meshes.get(key)
+    if mesh == null:
+        mesh = _make_glass_shadow_mesh(original, surfaces)
+        if not _uncached_body and mesh != null:
+            _glass_shadow_meshes[key] = mesh
+    if mesh == null:
+        return
+    if _glass_shadow_material == null:
+        _glass_shadow_material = StandardMaterial3D.new()
+        _glass_shadow_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var proxy := MeshInstance3D.new()
+    proxy.name = "Glass shadow"
+    proxy.mesh = mesh
+    proxy.material_override = _glass_shadow_material
+    proxy.layers = source.layers
+    proxy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+    source.add_child(proxy, false, Node.INTERNAL_MODE_BACK)
+
+func _make_glass_shadow_mesh(source: ArrayMesh, surfaces: PackedInt32Array) -> ArrayMesh:
+    # GLES3 excludes the alpha-blended glass from its shadow pass. Keep the
+    # original panes in the color pass, and weld their positions into one
+    # opaque depth surface without UVs, normals, textures, or variant shaders.
+    var positions := PackedVector3Array()
+    var indices := PackedInt32Array()
+    var by_position := {}
+    for surface in surfaces:
+        if source.surface_get_primitive_type(surface) != Mesh.PRIMITIVE_TRIANGLES:
+            continue
+        var data := source.surface_get_arrays(surface)
+        var vertices: PackedVector3Array = data[Mesh.ARRAY_VERTEX]
+        var tags: Variant = data[Mesh.ARRAY_TEX_UV2]
+        var triangles: Variant = data[Mesh.ARRAY_INDEX]
+        var remap := PackedInt32Array()
+        remap.resize(vertices.size())
+        for i in vertices.size():
+            if tags != null and tags[i].x > 0.5 and absf(tags[i].x - variant_slot) > 0.25:
+                remap[i] = -1
+                continue
+            var position := vertices[i]
+            if not by_position.has(position):
+                by_position[position] = positions.size()
+                positions.append(position)
+            remap[i] = by_position[position]
+        var indexed: bool = triangles != null and not triangles.is_empty()
+        var count: int = triangles.size() if indexed else vertices.size()
+        for i in range(0, count, 3):
+            var a := remap[triangles[i] if indexed else i]
+            var b := remap[triangles[i + 1] if indexed else i + 1]
+            var c := remap[triangles[i + 2] if indexed else i + 2]
+            if mini(a, mini(b, c)) >= 0 and a != b and b != c and c != a:
+                indices.append(a)
+                indices.append(b)
+                indices.append(c)
+    if indices.is_empty():
+        return null
+    var arrays := []
+    arrays.resize(Mesh.ARRAY_MAX)
+    arrays[Mesh.ARRAY_VERTEX] = positions
+    arrays[Mesh.ARRAY_INDEX] = indices
+    var mesh := ArrayMesh.new()
+    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+    return mesh
 
 func _material_for(src: Material) -> Material:
     if src == null:
@@ -242,7 +318,7 @@ func _material_for(src: Material) -> Material:
         atlas.set_shader_parameter("emission_tex",std.emission_texture)
         atlas.set_shader_parameter("variant_slot",float(variant_slot))
         out = atlas
-    if not _no_material_cache:
+    if not _uncached_body:
         _converted[key] = out
     return out
 
