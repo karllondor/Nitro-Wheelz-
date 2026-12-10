@@ -210,7 +210,7 @@ func _process(delta: float) -> void:
     var camera := race.get_viewport().get_camera_3d()
     var track := race.get("track") as NitroParkTrack
     if track.site != null and camera != null:
-        track.site.update_roofs(race.model.position, Vector2(camera.global_position.x, camera.global_position.z))
+        track.site.update_roofs(race.model.position, Vector2(camera.global_position.x, camera.global_position.z), air.height)
     if _notice_left > 0.0 and not race.paused:
         _notice_left = maxf(0.0, _notice_left - delta)
         if _notice_left == 0.0:
@@ -226,6 +226,9 @@ func _process(delta: float) -> void:
 
 func stunt_ground_step(previous: Vector2) -> void:
     var track := race.track as NitroParkTrack
+    if air.failed:
+        _retry_cargo_jump()
+        return
     air.ground_step(previous,race.model)
     track.stunt_deck = air.deck
     track.stunt_height = air.height
@@ -310,6 +313,19 @@ func recover_vehicle() -> void:
     race._snap_cameras()
     _reset_visit()
     _show_site_notice("BACK ON THE PLAZA")
+
+## Cargo Crossover: a jump that came down short never lands in the tunnel. Back on the run-up.
+func _retry_cargo_jump() -> void:
+    air.failed = false
+    _reset_air()
+    race.car_y = 0.0
+    race.car_y_vel = 0.0
+    race.model.reset(SITE.CARGO_RETRY, SITE.CARGO_RETRY_HEADING)
+    if room != null:
+        race.net.mark_recovered()
+    race.had_skid = false
+    race._snap_cameras()
+    _show_site_notice("SHORT JUMP  ·  TRY AGAIN")
 
 func _reset_visit() -> void:
     _repair_wait = 0.0

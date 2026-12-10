@@ -108,6 +108,26 @@ func _create_pool() -> void:
         wall_shape.shape = box
         wall_shape.position = Vector3(rect.get_center().x,SITE.CONTAINER_HEIGHT*0.5,rect.get_center().y)
         walls.add_child(wall_shape)
+    # Concrete barriers of the Cargo Crossover near the carton pyramids (the only yard cartons).
+    for piece in SITE.cargo_barriers():
+        var a: Vector2 = piece.a
+        var b: Vector2 = piece.b
+        var mid := (a+b)*0.5
+        var near := false
+        for stack: Vector2 in SITE.YARD_BOX_STACKS:
+            if stack.distance_to(Geometry2D.get_closest_point_to_segment(stack,a,b)) < 18.0:
+                near = true
+                break
+        if not near:
+            continue
+        var top := maxf(float(piece.top_a),float(piece.top_b))
+        var barrier_shape := CollisionShape3D.new()
+        var slab := BoxShape3D.new()
+        slab.size = Vector3(a.distance_to(b),top,SITE.CARGO_BARRIER_WIDTH)
+        barrier_shape.shape = slab
+        barrier_shape.position = Vector3(mid.x,top*0.5,mid.y)
+        barrier_shape.rotation.y = -(b-a).angle()
+        walls.add_child(barrier_shape)
     add_child(walls)
     var physics_material := PhysicsMaterial.new()
     physics_material.friction = 0.78
