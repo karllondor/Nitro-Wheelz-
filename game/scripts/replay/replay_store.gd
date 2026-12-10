@@ -6,9 +6,9 @@ const Cars = preload("res://scripts/vehicles/car_catalog.gd")
 const DIR := "user://cinematic_replays"
 const LAST := "last.nwr"
 const CAPACITY := 8
-const VERSION := 2
-const SUPPORTED_VERSIONS := [1, VERSION]
-const MAX_BYTES := 6 * 1024 * 1024
+const VERSION := 4
+const SUPPORTED_VERSIONS := [1, 2, 3, VERSION]
+const MAX_BYTES := 10 * 1024 * 1024
 const MAGIC := "NWRP"
 static var last_error := ""
 
@@ -43,6 +43,17 @@ static func _meta_ok(meta: Dictionary) -> bool:
     for key in meta.cosmetics:
         if key not in Cars.COSMETICS.SAVE_FIELDS or not meta.cosmetics[key] is String:
             return false
+    if meta.has("conditions"):
+        if not meta.conditions is Dictionary or meta.conditions.get("season") not in ["WINTER","SUMMER"]:
+            return false
+        var season_path := "res://scripts/winter/season.gd"
+        if ResourceLoader.exists(season_path) and not load(season_path).valid_snapshot(meta.conditions):
+            return false
+    if meta.has("smoke_edges_120") and not meta.smoke_edges_120 is String:
+        return false
+    if meta.has("spin_radius") and (typeof(meta.spin_radius) not in [TYPE_INT,TYPE_FLOAT]
+            or not is_finite(float(meta.spin_radius)) or absf(meta.spin_radius) < 0.05 or absf(meta.spin_radius) > 2.0):
+        return false
     if meta.has("atmosphere"):
         if not meta.atmosphere is Dictionary:
             return false
@@ -62,6 +73,27 @@ static func save(take: Take, last := false) -> String:
     if not last and saved().size() >= CAPACITY:
         last_error = "Library full. Delete a saved replay to make room."
         return ""
+    var metadata := take.meta.duplicate()
+    if not take.smoke_edges.is_empty():
+        # One bit per simulation tick. Even ten minutes of alternating smoke
+        # fits the 16 KiB header shared by the QA and Winter readers.
+        var bits := PackedByteArray()
+        bits.resize(roundi(take.smoke_edges[-1]*120.0)/8+1)
+        var previous_tick := -1
+        for edge in take.smoke_edges:
+            var tick := roundi(edge*120.0)
+            if tick <= previous_tick:
+                last_error = "Invalid smoke clock."
+                return ""
+            bits[tick/8] |= 1 << (tick % 8)
+            previous_tick = tick
+        metadata["smoke_edges_120"] = Marshalls.raw_to_base64(bits)
+    var header := JSON.stringify(metadata).to_utf8_buffer()
+    if not take.source_header.is_empty() and JSON.parse_string(take.source_header.get_string_from_utf8()) == metadata:
+        header = take.source_header
+    if header.size() > 16384:
+        last_error = "Replay metadata exceeds recording limits."
+        return ""
     var err := DirAccess.make_dir_recursive_absolute(DIR)
     var id := int(Time.get_unix_time_from_system() * 1000000)
     var file := LAST if last else "take-%d.nwr" % id
@@ -73,14 +105,21 @@ static func save(take: Take, last := false) -> String:
     if not out:
         last_error = "Replay storage is unavailable."
         return ""
-    var header := JSON.stringify(take.meta).to_utf8_buffer()
     var payload := PackedByteArray()
-    for block in [header, take.frames.to_byte_array(), take.impacts.to_byte_array(), take.marks.to_byte_array(), take.visuals.to_byte_array()]:
+    var blocks := [header, take.frames.to_byte_array(), take.impacts.to_byte_array(), take.marks.to_byte_array(), take.visuals.to_byte_array()]
+    var version := 2
+    if not take.rear_spin.is_empty():
+        version = 3
+        blocks.append(take.rear_spin.to_byte_array())
+        if take.dynamic_snow:
+            version = VERSION
+            blocks.append(take.snow_events)
+    for block in blocks:
         var offset := payload.size()
         payload.resize(offset+4)
         payload.encode_u32(offset, block.size())
         payload.append_array(block)
-    var ok := out.store_buffer(MAGIC.to_ascii_buffer()) and out.store_32(VERSION) and out.store_buffer(_digest(payload)) and out.store_buffer(payload)
+    var ok := out.store_buffer(MAGIC.to_ascii_buffer()) and out.store_32(version) and out.store_buffer(_digest(payload)) and out.store_buffer(payload)
     out.flush()
     ok = ok and out.get_error() == OK
     out.close()
@@ -116,12 +155,16 @@ static func read(file: String) -> Take:
     var limits := [16384, Take.MAX_FRAMES*Take.WIDTH*4, Take.MAX_SECONDS*120*8, (Take.MAX_SECONDS*120+2)*Take.MARK_WIDTH*4]
     if version >= 2:
         limits.append(Take.MAX_FRAMES*Take.VISUAL_WIDTH*4)
+    if version >= 3:
+        limits.append((Take.MAX_SECONDS*120+2)*4)
+    if version >= 4:
+        limits.append((Take.MAX_SECONDS*120+4)*35)
     for limit in limits:
         if offset+4 > payload.size():
             return null
         var n := payload.decode_u32(offset)
         offset += 4
-        if n > limit or offset+n > payload.size() or (not blocks.is_empty() and n % 4 != 0):
+        if n > limit or offset+n > payload.size() or (blocks.size() in range(1,6) and n % 4 != 0):
             return null
         blocks.append(payload.slice(offset, offset+n))
         offset += n
@@ -129,12 +172,40 @@ static func read(file: String) -> Take:
     if offset != payload.size() or not metadata is Dictionary or not _meta_ok(metadata):
         return null
     var take := Take.new()
+    take.source_header = blocks[0]
     take.meta = metadata
     take.frames = blocks[1].to_float32_array()
     take.impacts = blocks[2].to_float32_array()
     take.marks = blocks[3].to_float32_array()
     if version >= 2:
         take.visuals = blocks[4].to_float32_array()
+    if version >= 3:
+        # Unreleased Studio prototypes used block 5 for pulse times. They
+        # predate conditions; recordings have spin_radius and migrated v1/v2
+        # copies from that build can have an empty block without spin_radius.
+        if version == 3 and not metadata.has("conditions") and (metadata.has("spin_radius") or blocks[5].is_empty()):
+            take.smoke_edges = blocks[5].to_float32_array()
+        else:
+            take.rear_spin = blocks[5].to_float32_array()
+            if take.rear_spin.size() != take.count():
+                return null
+    if version >= 4:
+        take.dynamic_snow = true
+        take.snow_events = blocks[6]
+    if metadata.has("smoke_edges_120"):
+        if not take.smoke_edges.is_empty() or take.count() < 2:
+            return null
+        var encoded: String = metadata.smoke_edges_120
+        var bits := Marshalls.base64_to_raw(encoded)
+        if bits.is_empty() or bits.size() > Take.MAX_SECONDS*120/8+1 or Marshalls.raw_to_base64(bits) != encoded:
+            return null
+        for i in bits.size():
+            if bits[i] == 0:
+                continue
+            for bit in 8:
+                if bits[i] & (1 << bit):
+                    take.smoke_edges.append(float(i*8+bit)/120.0)
+        metadata.erase("smoke_edges_120")
     if not take.validate():
         return null
     take.format_version = version

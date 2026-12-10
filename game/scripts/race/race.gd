@@ -29,6 +29,7 @@ const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 
 const ReplayRecorder = preload("res://scripts/replay/replay_recorder.gd")
 var replay_recorder: ReplayRecorder
+var venue_ready := false
 
 var model: NitroDriveModel
 var sfx: NitroDriveAudio
@@ -118,6 +119,9 @@ var long_accel: float = 0.0
 var telemetry_label: Label
 var route_mode: bool = false
 var laps_total: int = 3
+const TyreSmoke = preload("tyre_smoke.gd")
+var wheel_contact := preload("res://scripts/vehicles/wheel_ground_contact.gd").new()
+var last_smoking_time := -INF
 var tyre_smoke: Array[CPUParticles3D] = []
 
 var skid_node: SKID_RIBBONS
@@ -132,6 +136,17 @@ func _ready() -> void:
     TOUCH_DIAG.attach(self)
     var wanted_track: String = str(ProjectSettings.get_setting("nitro/selected_track",TRACK.TRACK_DATA))
     var use_network := NET_RACE.should_attach()
+    var park_loading: NitroBusy
+    var preparing_park := wanted_track == PARK_LAYOUT.TRACK_PATH and get_tree().get_script() == null
+    if preparing_park:
+        park_loading = get_tree().root.get_node_or_null(NitroBusy.PARK_HANDOFF) as NitroBusy
+        if park_loading:
+            park_loading.reparent(self)
+        else:
+            park_loading = NitroBusy.open(self,"LOADING DRIFT PARK",false,true,false)
+            if DisplayServer.get_name() != "headless":
+                await RenderingServer.frame_post_draw
+            await get_tree().process_frame
     # LAN retains its existing race scoring on a circuit with a solo event.
     # The road, terrain and track fingerprint are identical on both peers.
     # The Park is a special "track" (open pad, no walls); every circuit keeps the DNA class.
@@ -142,8 +157,15 @@ func _ready() -> void:
     # Game: terrain tracks load behind the loading animation (tests keep the
     # synchronous build).
     track.defer_terrain = get_tree().get_script() == null
+    if preparing_park:
+        track.defer_site = true
     add_child(track)
+    if preparing_park and track.site:
+        await NitroSteps.run_sliced(track.site.build_steps(),get_tree(),6.0)
+        await get_tree().process_frame
     if not track.track_valid:
+        if park_loading:
+            park_loading.close()
         push_error("Selected benchmark track invalid: "+track.track_data_path)
         return
     dev = PHYS_DEV.load_settings()
@@ -155,6 +177,11 @@ func _ready() -> void:
     CARS.configure_model(model,CARS.selected())
     model.reset(track.start_position(),track.start_heading())
     _make_car()
+    if park_loading:
+        await get_tree().process_frame
+    if not track is NitroParkTrack and not use_network:
+        for emitter in tyre_smoke:
+            emitter.speed_scale = 0
     sfx = AUDIO.new()
     sfx.name = "Car audio"
     sfx.auto_activate = false
@@ -170,10 +197,14 @@ func _ready() -> void:
         var dbg: Control = load("res://scripts/ui/audio_debug_overlay.gd").new()
         dbg.set("audio",sfx)
         dbg_layer.add_child(dbg)
-    _make_cameras()
+    if not park_loading:
+        _make_cameras()
     _make_tyre_marks()
     _apply_layer_isolation()
     _make_ui()
+    if park_loading:
+        touch.set_process_input(false)
+        await get_tree().process_frame
     if hud != null:
         hud.lap_limit = laps_total
     if track.has_method("is_park") and track.is_park():
@@ -189,6 +220,8 @@ func _ready() -> void:
         net.setup(self)
     else:
         time_of_day = TIME.selected()
+    if park_loading:
+        await get_tree().process_frame
     race_environment.bind(track)
     _apply_time_of_day(time_of_day)
     _make_telemetry()
@@ -198,15 +231,43 @@ func _ready() -> void:
     road_y = track.height_from_info(info0)
     car_y = road_y
     _update_visuals()
+    # Only expose the first Park draw with the selected lighting and spawn pose.
+    if park_loading:
+        _make_cameras()
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
-    sfx.activate()
-    if net == null and park == null:
+    var park_frame_prepared := false
+    if park != null:
+        park_frame_prepared = await _prepare_park_snow(park_loading != null)
+    if net == null:
         replay_recorder = ReplayRecorder.new()
         replay_recorder.begin(self)
+    if park_loading and not park_frame_prepared and DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+    sfx.activate()
+    if park_loading and touch:
+        touch.release_all()
+        touch.set_process_input(true)
+    venue_ready = true
+    if park_loading:
+        park_loading.close()
     if net != null:
         net.report_scene_ready()
+
+## #150 owns the Winter warmup. Await its covered draw if available.
+## Older integrations only expose the spawn atlas.
+func _prepare_park_snow(with_loading: bool) -> bool:
+    if not "winter" in race_environment:
+        return false
+    var winter = race_environment.get("winter")
+    if winter == null:
+        return false
+    if with_loading and DisplayServer.get_name() != "headless" and has_method("prepare_winter_render"):
+        await call("prepare_winter_render")
+        return true
+    winter.update_snow_view(car_root.global_position,race_environment.call("snow_quality"))
+    return false
 
 ## v0.1.32: both cameras start behind / above the car's start heading (the
 ## top-down view used to begin facing -Z and swing round in the first
@@ -293,6 +354,7 @@ func _make_car() -> void:
     car_root.scale = Vector3.ONE*RACE_CAR_SCALE
     add_child(car_root)
     lamps.setup(car_root,variant)
+    wheel_contact.bind(car_root)
     # Wall footprint follows the chosen car's size at race scale.
     var info: Dictionary = CARS.info(variant)
     track.body_half_length = float(info["length"])*RACE_CAR_SCALE*0.5-0.095
@@ -342,72 +404,13 @@ func _apply_layer_isolation() -> void:
 ## depends on GL defaults for missing data.
 ## (Mechanism proven in the engine; on-phone confirmation still NOT RUN.)
 static func smoke_puff_texture() -> ImageTexture:
-    var img := Image.create(64,64,false,Image.FORMAT_RGBA8)
-    for y in range(64):
-        for x in range(64):
-            var d: float = Vector2(float(x)+0.5-32.0,float(y)+0.5-32.0).length()/32.0
-            img.set_pixel(x,y,Color(1.0,1.0,1.0,clampf(1.0-d,0.0,1.0)))
-    return ImageTexture.create_from_image(img)
+    return TyreSmoke.smoke_puff_texture()
 
 static func smoke_quad(mat: Material) -> ArrayMesh:
-    var arrays: Array = []
-    arrays.resize(Mesh.ARRAY_MAX)
-    arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5,-0.5,0.0),Vector3(0.5,-0.5,0.0),
-        Vector3(0.5,0.5,0.0),Vector3(-0.5,0.5,0.0)])
-    arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.BACK,Vector3.BACK,Vector3.BACK,Vector3.BACK])
-    arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0,1),Vector2(1,1),Vector2(1,0),Vector2(0,0)])
-    arrays[Mesh.ARRAY_COLOR] = PackedColorArray([Color.WHITE,Color.WHITE,Color.WHITE,Color.WHITE])
-    # Godot's front faces are CLOCKWISE seen from +Z (the side the camera sees).
-    arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0,2,1,0,3,2])
-    var mesh := ArrayMesh.new()
-    mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-    mesh.surface_set_material(0,mat)
-    return mesh
+    return TyreSmoke.smoke_quad(mat)
 
 func _make_tyre_smoke() -> void:
-    # Restrained white tyre smoke from both rear wheels while sliding.
-    # CPU particles keep GL Compatibility / Android support predictable.
-    var puff: ImageTexture = smoke_puff_texture()
-    var mat := StandardMaterial3D.new()
-    mat.albedo_texture = puff
-    mat.vertex_color_use_as_albedo = true
-    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    # keep_scale = true is the fix for the black young particles (see
-    # smoke_puff_texture); plain billboarding needs no particle-only shader inputs.
-    mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-    mat.billboard_keep_scale = true
-    mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-    var quad: ArrayMesh = smoke_quad(mat)
-    var fade := Gradient.new()
-    fade.set_color(0,Color(0.92,0.92,0.98,0.42))
-    fade.set_color(1,Color(0.80,0.80,0.90,0.0))
-    var grow := Curve.new()
-    grow.add_point(Vector2(0.0,0.9))
-    grow.add_point(Vector2(1.0,3.4))
-    for side in [-1.0,1.0]:
-        var smoke := CPUParticles3D.new()
-        smoke.name = "Tyre smoke "+("left" if side < 0.0 else "right")
-        smoke.mesh = quad
-        smoke.amount = 36
-        smoke.lifetime = 1.15
-        smoke.local_coords = false
-        smoke.emitting = false
-        smoke.direction = Vector3(0.0,0.6,1.0)
-        smoke.spread = 35.0
-        smoke.initial_velocity_min = 0.6
-        smoke.initial_velocity_max = 1.8
-        smoke.gravity = Vector3(0.0,0.35,0.0)
-        smoke.damping_min = 0.8
-        smoke.damping_max = 1.4
-        smoke.scale_amount_min = 0.9
-        smoke.scale_amount_max = 1.4
-        smoke.scale_amount_curve = grow
-        smoke.color_ramp = fade
-        smoke.position = Vector3(side*0.80,0.30,1.25)
-        smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-        car_root.add_child(smoke)
-        tyre_smoke.append(smoke)
+    tyre_smoke = TyreSmoke.create_pair(car_root)
 
 func _make_cameras() -> void:
     overhead = Camera3D.new()
@@ -511,7 +514,7 @@ func _make_ui() -> void:
 
 func _physics_process(delta: float) -> void:
     _read_lamps()
-    if paused or finished:
+    if not venue_ready or paused or finished:
         _break_skid_stroke()
         return
     if park != null and park.freezes():
@@ -613,7 +616,7 @@ func _physics_process(delta: float) -> void:
     else:
         _drift_scoring(delta,float(info["width"])-float(info["distance"]))
     _record_marks(delta,info,previous_position,bool(collision["hit"]))
-    _update_visuals()
+    _update_visuals(delta)
     if replay_recorder != null:
         replay_recorder.tick(self, gas, braking, handbrake, info, collision)
     if finished and not results_open:
@@ -795,7 +798,7 @@ func _record_marks(dt: float, info: Dictionary,
     if not had_skid:
         _break_skid_stroke()
 
-func _update_visuals() -> void:
+func _update_visuals(smoke_dt := 0.0) -> void:
     if car_root == null:
         return
     # Physics +heading turns toward +X; Godot +Y turns local -Z toward -X.
@@ -815,10 +818,23 @@ func _update_visuals() -> void:
     car_root.position = Vector3(model.position.x,car_y+heave,model.position.y)
     car_root.rotation = Vector3(body_pitch,-model.heading,body_roll)
     var smoking: bool = model.is_drifting() and model.speed_kmh() > 18.0 and not paused and not finished and (park == null or park.air.height < 0.05)
-    for smoke in tyre_smoke:
-        smoke.emitting = smoking
     if car_root.has_method("set_motion"):
         car_root.call("set_motion",model.steering_angle,model.signed_forward_speed_mps(),get_physics_process_delta_time())
+    if not track is NitroParkTrack:
+        wheel_contact.fit(track)
+    for i in tyre_smoke.size():
+        tyre_smoke[i].global_position = wheel_contact.rear[i].global_position
+        var emitter := tyre_smoke[i]
+        if emitter.speed_scale != 0:
+            emitter.emitting = smoking
+        elif smoke_dt > 0 and (smoking or time_elapsed-last_smoking_time <= emitter.lifetime+2*smoke_dt):
+            if smoking and time_elapsed-last_smoking_time >= emitter.lifetime:
+                emitter.restart(true)
+            TyreSmoke.advance(emitter, smoking, smoke_dt)
+        else:
+            emitter.emitting = false
+    if smoking and smoke_dt > 0:
+        last_smoking_time = time_elapsed
     # GLB motion also updates its legacy reverse visual. Resolve the live local
     # state last, so passive rollback cannot overwrite the drivetrain selection.
     _read_lamps()
@@ -855,6 +871,11 @@ func _update_visuals() -> void:
 ## Lines for DEVELOPER > TOUCH DIAGNOSTICS: the visual angle of every
 ## wheel relative to the body (a rear wheel must always read 0.0), the
 ## physics steering angle, drift angle and speed (v0.1.32 mobile QA).
+func diag_touch_zones() -> Dictionary:
+    if touch and touch.is_visible_in_tree() and touch.is_processing_input() and not paused and not finished:
+        return {"Camera":HUD_STYLE.corner_zone(get_viewport())}
+    return {}
+
 func diag_text() -> String:
     if car_root == null or model == null:
         return "RACE (loading)"
@@ -894,6 +915,8 @@ func telemetry_text() -> String:
         "contact %s  y %.1f m" % ["ROAD" if not offroad else "OFF",road_y]
 
 func _process(delta: float) -> void:
+    if not venue_ready:
+        return
     camera_shake_strength = move_toward(camera_shake_strength,0.0,delta*1.6)
     camera_shake_phase += delta*36.0
     _update_camera(delta)
@@ -1043,12 +1066,14 @@ func _update_camera_view(delta: float) -> void:
     chase.h_offset = sin(camera_shake_phase)*camera_shake_strength*0.38
     chase.v_offset = cos(camera_shake_phase*1.3)*camera_shake_strength*0.22
     var view: Vector2 = get_viewport().get_visible_rect().size
+    # Ignore renderer initialization when AUTO samples normal driving.
+    var sample_quality := park == null or venue_ready
     if camera_mode != 0:
-        race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0)
+        race_environment.fit_shadows(chase,view.x/maxf(view.y,1.0),CHASE_FOV_WIDEST,0.0,sample_quality)
     else:
         var rig := Vector2(OVERHEAD_BACK,OVERHEAD_UP)
         race_environment.fit_shadows(overhead,view.x/maxf(view.y,1.0),base_size/_zoom_factor_for_speed(INF),
-            rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()))
+            rig.dot(Vector2(OVERHEAD_BACK+OVERHEAD_LOOK_AHEAD,OVERHEAD_UP).normalized()),sample_quality)
 
 func set_camera_mode(mode: int, persist: bool = true) -> void:
     camera_mode = clampi(mode,0,CAMERA_NAMES.size()-1)
@@ -1085,7 +1110,10 @@ func _on_camera_requested() -> void:
     _toggle_camera(true)
 
 func _toggle_pause() -> void:
-    if finished:
+    # The terrain loader can accept a pause request after the car, audio and
+    # HUD exist. Audio stays dormant until the normal activation boundary.
+    var terrain_loading := sfx != null and track != null and not track.pending_terrain.is_empty()
+    if finished or (not venue_ready and not terrain_loading):
         return
     paused = not paused
     if sfx != null:
@@ -1110,6 +1138,8 @@ func _toggle_pause() -> void:
         var park_options := {}
         if park != null and net == null:
             park_options["reset"] = Callable(self,"_reset_shared_training")
+            park_options["replay"] = _watch_park_replay
+            park_options["replay_available"] = replay_recorder != null and replay_recorder.take.count() >= 2
         if shared_park:
             park_options = {"restart":"RECOVER VEHICLE","leave":"RETURN TO LOBBY"}
             if net.session.is_host and net.session.state == net.session.State.PARK:
@@ -1136,6 +1166,10 @@ func _toggle_pause() -> void:
             desktop_actions.visible = HUD_STYLE.platform_profile() != "mobile"
     _read_lamps()
     _update_visuals()
+
+func _watch_park_replay() -> void:
+    if paused and park != null and net == null:
+        preload("res://scripts/replay/replay_studio.gd").watch_park(self)
 
 func _read_lamps() -> void:
     var brake_on := not paused and not finished and Input.get_action_strength("brake") > 0.1
@@ -1233,6 +1267,11 @@ func _reset_run() -> void:
     if sfx != null:
         sfx.reset()
     time_elapsed = 0.0
+    last_smoking_time = -INF
+    for emitter in tyre_smoke:
+        if emitter.speed_scale == 0:
+            emitter.restart(true)
+            TyreSmoke.advance(emitter,false,1.0/120.0)
     race_started = false
     lap = 1
     last_progress = float(track.sample_info(model.position).progress)
@@ -1261,12 +1300,15 @@ func _reset_run() -> void:
         replay_recorder.begin(self)
 
 func _unhandled_input(event: InputEvent) -> void:
+    if event.is_action_pressed("game_pause") or event.is_action_pressed("ui_cancel"):
+        get_viewport().set_input_as_handled()
+        _toggle_pause()
+        return
+    if not venue_ready:
+        return
     if event.is_action_pressed("camera_toggle"):
         get_viewport().set_input_as_handled()
         _on_camera_requested()
-    elif event.is_action_pressed("game_pause") or event.is_action_pressed("ui_cancel"):
-        get_viewport().set_input_as_handled()
-        _toggle_pause()
     elif event.is_action_pressed("race_restart"):
         get_viewport().set_input_as_handled()
         _restart()

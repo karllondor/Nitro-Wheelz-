@@ -10,6 +10,8 @@ var previous_left := Vector2.INF
 var last_wheel_angle := 0.0
 var spin := 0.0
 var hit_count := 0
+var pending_smoke := PackedFloat32Array()
+var smoke_on := false
 var cut_pending := false
 var completed := false
 var storage_notice := ""
@@ -31,9 +33,14 @@ func begin(race) -> void:
         "car_sha256":FileAccess.get_sha256(info.get("factory_model",info.profile) if kind == "factory" else info.profile),
         "preset":race.time_of_day, "game_version":ProjectSettings.get_setting("application/config/version"),
         "created":Time.get_datetime_string_from_system(), "scale":race.car_root.scale.x}
+    take.meta["spin_radius"] = race.wheel_contact.radii[0] * (1.0 if kind == "factory" else -1.0)
     var atmosphere: Dictionary = race.race_environment.atmosphere_state()
     if not atmosphere.is_empty():
         take.meta["atmosphere"] = atmosphere
+    pending_smoke.clear()
+    smoke_on = not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting
+    if smoke_on:
+        pending_smoke.append(0.0)
     next_frame = 1
     completed = false
     storage_notice = ""
@@ -59,6 +66,10 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
         if race.finished:
             _complete()
         return
+    var emitting: bool = not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting
+    if emitting != smoke_on:
+        pending_smoke.append(t)
+        smoke_on = emitting
     var wheel_angle: float = race.car_root.rolling_wheels[0].rotation.x
     spin += angle_difference(last_wheel_angle, wheel_angle)
     last_wheel_angle = wheel_angle
@@ -82,6 +93,26 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
         next_frame = floori((t+0.000001)*Take.HZ)+1
     if race.finished:
         _complete()
+
+func snapshot() -> Take:
+    if not take or take.count() < 2 or not take.error.is_empty():
+        return null
+    var copy := Take.new()
+    copy.meta = take.meta.duplicate(true)
+    # Give the viewer its own arrays so resuming the recorder cannot extend the clip.
+    copy.frames = take.frames.duplicate()
+    copy.visuals = take.visuals.duplicate()
+    copy.smoke_edges = take.smoke_edges.duplicate()
+    copy.rear_spin = take.rear_spin.duplicate()
+    copy.dynamic_snow = take.dynamic_snow
+    var end := copy.duration()
+    if copy.dynamic_snow:
+        var journal = load("res://scripts/winter/snow_journal.gd")
+        var count: int = journal.upper(take.snow_events,roundi(end*1000000.0)+32)
+        copy.snow_events = take.snow_events.slice(0,count*journal.TIMED_ROW)
+    copy.marks = take.marks.slice(0,Take.upper(take.marks,Take.MARK_WIDTH,end)*Take.MARK_WIDTH)
+    copy.impacts = take.impacts.slice(0,Take.upper(take.impacts,2,end)*2)
+    return copy if copy.validate() else null
 
 func _complete() -> void:
     completed = true
@@ -107,6 +138,8 @@ func _refresh_waiting_visuals(race) -> void:
         take.meta["atmosphere"] = atmosphere
 
 func _frame(race, seconds: float, gas: float, brake: float, hand: float, progress: float, slide: float) -> void:
+    take.smoke_edges.append_array(pending_smoke)
+    pending_smoke.clear()
     var pos: Vector3 = race.car_root.position
     var q: Quaternion = race.car_root.quaternion
     var flags := Take.CUT if cut_pending else 0

@@ -142,6 +142,12 @@ func _draw_view() -> void:
         _view.draw_rect(r,Color(1.0,0.2,0.25,0.55),false,1.5)
     if source != null and source.get("map_rect") is Rect2:
         _view.draw_rect(source.get("map_rect"),Color(0.2,1.0,0.4,0.8),false,3.0)
+    if source and source.has_method("diag_touch_zones"):
+        var zones: Dictionary = source.diag_touch_zones()
+        for label in zones:
+            var zone: Rect2 = zones[label]
+            _view.draw_rect(zone,Color.AQUAMARINE,false,2*u)
+            _view.draw_string(font,zone.position+Vector2(4,18)*u,label,HORIZONTAL_ALIGNMENT_LEFT,-1,int(15*u))
     for k in _touches.keys():
         var t: Dictionary = _touches[k]
         var p: Vector2 = t["pos"]

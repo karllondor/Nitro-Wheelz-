@@ -86,6 +86,11 @@ for spec in import smoke_test input_test driving_test mobile_visual_test track_d
     check_log "$spec"
 done
 
+mkdir -p "$LOG_DIR/welcome-submission"
+echo "START TEST: welcome_submission_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/welcome-submission" run_spec welcome_submission_test 45
+check_log welcome_submission_test
+
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/task02a" run_spec task02a_menus_editors_test 90
@@ -119,7 +124,7 @@ XDG_DATA_HOME="$LOG_DIR/event-results" PERSIST_CHECK=read run_spec event_results
 check_log event_results_persistence_test
 
 # Exercise the combined feature contracts, not only their original isolated PRs.
-for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test; do
+for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test replay/wheel_contact_parity; do
     echo "START TEST: $spec (fresh integration profile)"
     mkdir -p "$LOG_DIR/feature-profiles/$spec"
     XDG_DATA_HOME="$LOG_DIR/feature-profiles/$spec" run_spec "$spec" 150
@@ -132,7 +137,7 @@ mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/repla
 echo "START TEST: replay/integration_test (fresh integration profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
 check_log replay/integration_test
-for spec in replay/recording_test replay/studio_test; do
+for spec in replay/recording_test replay/studio_test replay/car_swap_test replay/photo_pro_test; do
     echo "START TEST: $spec (isolated replay profile)"
     XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
     check_log "$spec"

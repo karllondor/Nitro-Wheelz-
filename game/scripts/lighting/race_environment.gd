@@ -361,8 +361,10 @@ static func _legacy_shadow_settings(quality: int) -> Dictionary:
 ## options: 2 cascades, 70 m as before); the near cascade keeps its v0.1.57 size. The
 ## top-down view always uses 2 cascades: an orthogonal slice spans the whole screen at
 ## any depth, so more cascades only add shadow passes.
-func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float) -> void:
-    _govern()
+func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float,
+        sample_quality: bool = true) -> void:
+    if sample_quality:
+        _govern()
     if _sun == null or camera == null or not shadow_fit_enabled or aspect <= 0.0:
         return
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
