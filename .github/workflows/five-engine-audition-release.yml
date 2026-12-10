@@ -1,0 +1,61 @@
+name: Publish verified Five Engine Audition LAB
+on:
+  push:
+    branches: [lab/five-engine-audition-export-e0d4c98]
+    paths: [.github/workflows/five-engine-audition-release.yml]
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  lab-delivery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Five-Engine-Audition-LAB-e0d4c98
+          run-id: '48526864556'
+          github-token: ${{ github.token }}
+          path: delivery
+      - name: Verify and publish the signed LAB asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd delivery
+          name=Nitro-Wheelz-Five-Engine-Audition-LAB-v0.1.69-code69-e0d4c98.apk
+          head=e0d4c98b553231f7579bbbba5585f9dce6676b55
+          signer=cd1ae2a4a254191ae423bf23a6bcc60fa82d369d1396514bb1754e0c669b7be2
+          previous=d3f0fa1d1828e2c177c666b750692201d5daa385e80a721d7c9729d68d4779cd
+          sum="$(sha256sum "$name" | cut -d' ' -f1)"
+          bytes="$(stat -c %s "$name")"
+          test "$(cat SHA256SUMS)" = "$sum  $name"
+          grep -Fx "SOURCE_SHA=$head" APK-IDENTITY.txt
+          grep -Fx "APK_BYTES=$bytes" APK-IDENTITY.txt
+          grep -Fx 'APK_PACKAGE=com.karllondor.nitrowheelz.lab.blackbox' APK-IDENTITY.txt
+          grep -Fx 'APK_VERSION_NAME=0.1.69' APK-IDENTITY.txt
+          grep -Fx 'APK_VERSION_CODE=69' APK-IDENTITY.txt
+          grep -Fx "Signer #1 certificate SHA-256 digest: $signer" APK-IDENTITY.txt
+
+          cat > release-notes.md <<NOTES
+          Eksperymentalny APK do odsłuchu w Nitro Wheelz. Wersja 0.1.69, versionCode 69. Pakiet com.karllondor.nitrowheelz.lab.blackbox instaluje się obok wersji QA i STABLE.
+
+          Pobierz plik APK i otwórz go na Androidzie. Uruchom wyścig, przytrzymaj prawy górny róg ekranu przez 800 ms i wybierz AUDIO. STOCK jest domyślny. Dostępne są też OPUS 2.0, ASTRA 2.0, OPUS 2.1 oraz ASTRA 2.1.
+
+          - Rewizja źródłowa $head
+          - Rozmiar APK $bytes bajtów
+          - SHA-256 tego APK $sum
+          - Oczekiwany SHA-256 archiwalnego APK $previous
+          - SHA-256 certyfikatu $signer
+
+          Eksport i kryptograficzna weryfikacja podpisu zakończone. Testy urządzeń NOT RUN. Wersja służy do odsłuchu i pochodzi ze starszej rewizji panelu.
+
+          [Autoryzacja właściciela](https://github.com/karllondor/Nitro-Wheelz-/pull/135#issuecomment-7564192285) · [Przebieg eksportu](https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48526864556)
+          NOTES
+
+          gh release create lab-five-engine-audition-e0d4c98 --repo "$GITHUB_REPOSITORY" \
+            --target "$head" --prerelease --latest=false --title "Nitro Wheelz LAB · Five Engine Audition" \
+            --notes-file release-notes.md "$name" SHA256SUMS APK-IDENTITY.txt
