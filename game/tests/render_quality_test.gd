@@ -34,6 +34,7 @@ func _run() -> void:
     var old_option: Variant = cfg.get_value("developer", "shadow_quality", ENV.SHADOW_QUALITY_DEFAULT)
     _profiles()
     _opaque_policy()
+    _powervr_msaa_lab()
     _shadow_limits()
     _trial_policy()
     _physical_memory()
@@ -71,6 +72,34 @@ func _opaque_policy() -> void:
             "Android non-Compatibility renderer retains its profile")
         _check(RQ.opaque_profile(profile, "desktop", "Linux", "gl_compatibility", "IMG BXM-8-256") == profile,
             "desktop Compatibility retains its profile")
+
+func _powervr_msaa_lab() -> void:
+    var viewport := SubViewport.new()
+    viewport.size = Vector2i(1080, 2400)
+    root.add_child(viewport)
+    for profile in [RQ.Profile.HIGH, RQ.Profile.ULTRA]:
+        var native := RQ.settings(profile, "mobile", -1, viewport, {})
+        var off := native.duplicate(true)
+        native["powervr_msaa_lab"] = RQ.PowerVRMsaaLab.NATIVE
+        off["powervr_msaa_lab"] = RQ.PowerVRMsaaLab.OFF
+        RQ.apply_global(native, viewport)
+        var before := RQ.describe(viewport, null, native)
+        RQ.apply_global(off, viewport)
+        var after := RQ.describe(viewport, null, off)
+        _check(before.resolved == RQ.NAMES[profile] and after.resolved == before.resolved,
+            "PowerVR A/B keeps the effective HIGH/ULTRA profile")
+        var expected_samples := 2 if profile == RQ.Profile.HIGH else 4
+        _check(before.image.msaa_samples_requested == expected_samples and after.image.msaa_samples_requested == 0,
+            "PowerVR A/B changes only configured MSAA")
+        for key in ["filter", "atlas_requested_px", "atlas_submitted_px", "atlas_16_bits", "render_scale", "render_3d_px"]:
+            _check(before[key] == after[key], "PowerVR A/B preserves " + key)
+        RQ.resolve_atlas(off, viewport, {})
+        _check(off.msaa == native.msaa and off.atlas == native.atlas,
+            "PowerVR diagnostic keeps native MSAA for subsequent atlas qualification")
+    RQ.restore_viewport(viewport)
+    viewport.free()
+    _check(RQ.powervr_msaa_lab_mode() == RQ.PowerVRMsaaLab.PROTECTED,
+        "ordinary headless test runs cannot activate PowerVR diagnostic mode")
 
 func _profiles() -> void:
     _check(ENV.SHADOW_QUALITY_NAMES.slice(0, 5) == ["STANDARD", "SOFT", "SOFT + 4096", "SOFT + 4096 HIGH PRECISION", "HARD + 4096"],

@@ -289,7 +289,7 @@ func render_diag_text() -> String:
     var pixels := RQ.native_size(_viewport)
     var scale := _viewport.scaling_3d_scale
     var label: String = SHADOW_QUALITY_NAMES[_bound_option]
-    if _bound_option == SHADOW_QUALITY_DEFAULT:
+    if _bound_option == SHADOW_QUALITY_DEFAULT or _cfg.has("opaque_fallback_reason"):
         label += " → " + str(_cfg.resolved)
     var line := "RENDER %s  ATLAS %s req / %s sent" % [label, _cfg.get("atlas_requested_px", "?"), _cfg.get("atlas_submitted_px", "?")]
     line += "\n3D %dx%d cfg  AA %dx req  ALLOC unmeasured" % [
@@ -297,6 +297,8 @@ func render_diag_text() -> String:
     var memory: Dictionary = _cfg.physical_memory
     var ram := "unavailable" if memory.bytes == null else "%.2f GiB (%s)" % [float(memory.bytes) / RQ.HARDWARE.GIB, memory.source]
     line += "\nRAM %s  GPU %s" % [ram, _cfg.atlas_qualification_status]
+    if _cfg.has("powervr_msaa_lab"):
+        line += "\nPOWERVR LAB " + ("MSAA OFF" if _cfg.powervr_msaa_lab == RQ.PowerVRMsaaLab.OFF else "PROFILE MSAA")
     if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
         line += "\nFALLBACK " + str(_cfg.atlas_fallback_reason)
     return line

@@ -171,3 +171,44 @@ Keep the issue open. Remove or narrow the device guard after an unguarded single
 Targeted final-sprint validation on Godot 4.7.2 / Linux Mesa GLES 3.2 llvmpipe. The real framebuffer passed 48/48 profile and factor rows, plus two cold-process rows each for HIGH and ULTRA. Every sampled baseline frame retained the three tested surfaces. Desktop AUTO binds HIGH, so this result cannot establish mobile AUTO recovery timing. The 5 s and 10 s waits can overshoot on software rendering. The measurement records actual elapsed time. Each profile teardown returned to viewport MSAA off and scale 1.0, with 4 nodes and 287 resources. Tracked memory sampling during draws ranged from 80,111,858 to 97,378,018 bytes, excluding the shadow atlas. The controlled daylight frame had one active directional light and no local light to remove. Raw GL uniform limits remain a handset/engine observation.
 
 A short Black Box run used the #131 driver at `33d361ae7372530d0f40a1c204daac489930b63f` with the candidate render policy in a disposable checkout. Normal game entry at ULTRA completed 3 race, 3 Builder, 3 Garage visits and 12 camera changes in 39.671 s. The 3 logged race states report ULTRA, 4× MSAA, scale 1.0 and 4096 atlas. It was a lifecycle check with the recorder ON. The existing longer paired runs remain available above. The existing opaque regression passed 60/60 under GLES. The missing-asphalt fault control returned 1, with zero road samples in all 60 cases. Focused render-quality and Python/foundation checks passed. [Final sprint raw measurements](issue-141-evidence/powervr-sprint.json)
+
+## Single-parameter Owner QA · 10 December 2026
+
+WORKFLOW_REF `main@7a96eea7453bc14135943d0c47546584bcced777`, Dev Log 2.2. CONTENT_PLAN — preserve the existing signed APKs and use their 48-case report to select five matched rows per scene. Preserve the owner's future Park/Winter incident frames as bug evidence if supplied. This sprint adds no showcase media.
+
+### Five observations on the existing Android probe
+
+`frameprobe.apk` at runtime `00ac755` already runs these five cases. Connect the POCO M7 Pro over USB, allow USB debugging, and put the APK and [the standalone runner](https://raw.githubusercontent.com/karllondor/Nitro-Wheelz-/17fa2d4b7e73c2dd49e228698b7281bdf46ff6c3/tools/android_rendering_probe.py) in the same directory. Run from the directory with both files.
+
+```sh
+adb devices
+python3 android_rendering_probe.py run --profile-matrix --serial SERIAL --out .
+```
+
+Replace `SERIAL` with the phone's device ID. Keep the screen awake until the probe exits. Share `android-opaque.json` and `android-render.log`. The full collection generates 48 rows. Review these five rows separately for Race and Studio.
+
+| Profile | Case | Effective profile | Configured MSAA |
+| --- | --- | --- | --- |
+| MEDIUM | native | MEDIUM | 0 |
+| HIGH | native | HIGH | 2× |
+| HIGH | msaa_off | HIGH | 0 |
+| ULTRA | native | ULTRA | 4× |
+| ULTRA | msaa_off | ULTRA | 0 |
+
+Confirm that `adapter` is BXM-8-256 and the profile matches `resolved`. In the probe, the `msaa` enum 0/1/2 means 0×/2×/4×. Verify that `scale`, `native_px`, `atlas_submitted_px`, `pcf` and `cascade_blend` agree within each HIGH or ULTRA pair. The matched cases use the same DAY scene, camera, geometry, production materials, lighting, cloud variant and view. Compare `visible`, `road_px`, `ground_px` and `body_paint_px`. These observations verify the viewport configuration. Actual driver sample allocation is not exposed by the Godot Compatibility API.
+
+`--cold-profile HIGH` and `--cold-profile ULTRA` in the runner test native START only. Save the earlier report before running again in the same folder. The probe's fixed scene is Fuji in Race and Stage. It cannot exercise Park entry or Winter A120. A successful probe at native HIGH/ULTRA gives no physical reproduction in this scene.
+
+### Park and Winter escalation
+
+The existing playable `00ac755` LAB measures the full MEDIUM fallback in Park. Its HIGH/ULTRA selection on BXM-8-256 resolves to MEDIUM. Use its cold start and Park re-entry to verify the temporary protection. Its output cannot satisfy the single-parameter comparison.
+
+The integrator has a narrowly scoped source change for use when fixed Fuji coverage is insufficient. To make it available, add `lab_powervr_msaa` to the Android LAB export's custom features and use an isolated LAB package. The feature is gated on Android, OpenGL Compatibility and the BXM-8-256 adapter. Ordinary QA/STABLE presets omit the feature. Open **Developer → Graphics → PowerVR MSAA test** and select **PROFILE MSAA** or **MSAA OFF** after choosing HIGH or ULTRA. The setting persists for cold starts. **SAFE MEDIUM** restores the guard. The HUD line in the existing Touch Diagnostics overlay and the `NITRO_RENDER` record both report the resolved profile and configured samples. MSAA OFF retains the selected profile's atlas qualification inputs, even across viewport resize.
+
+In Park, capture MEDIUM, then HIGH with the profile's 2× MSAA and with MSAA off, then ULTRA with 4× and off. Use the same track, spawn, camera and time preset. For each condition, fully close and restart the app, enter Park at the same spawn, then return to the menu and re-enter. Observe asphalt, terrain and paint before moving the camera, and again after 5–10 seconds. Repeat an observed failing native condition after the OFF run to distinguish recovery due to MSAA from a delayed warm-up or scene reload. If Fuji does not reproduce the loss, perform the same controls in Park and, where necessary, the same Winter A120 GL variant with the gated Developer control ported into an isolated export. Existing Winter A120 GL can independently confirm the failure with its original MSAA. Its binary has no A/B switch.
+
+**Decision gate.** Physical M7 Pro evidence must show a reproducible loss at native HIGH and ULTRA and recovery with only sample count changed before narrowing the production guard. A clean run in all cases is inconclusive. If loss persists at 0×, use the existing single-factor shadow, atlas, cloud-depth and material controls to select the next comparison. MEDIUM remains a temporary protection while these results are open. Physical reports and a connected owner handset were absent at handoff.
+
+**Delivery.** LAB Release draft `476553544`, target `00ac75554e4916d9ef091652bbfff02e33deb7d4`. Cloud can reach `uploads.github.com`. The current GitHub CLI session receives 401 when uploading to that host, and the browser is waiting for authenticated access. Both original APKs remain staged with the verified sizes, signatures and hashes above. APK_DELIVERY **DELIVERY_BLOCKED**. OWNER_PHONE_PASS **NOT RUN** for these comparisons. CONTENT_STATUS **NO_MEDIA_NEEDED** for the technical handoff. BRAKI — matched first bad and recovered frame plus the five-row report on M7 Pro.
+
+Focused render-quality tests passed on Godot 4.7.2. The test applies simulated PowerVR LAB choices to a 1080 × 2400 viewport, confirms HIGH 2× → 0× and ULTRA 4× → 0× with the same scale, PCF and submitted atlas, and confirms that native MSAA remains the input to later atlas qualification. Nine foundation unit tests and protected asset checks also passed. This supplies no evidence of physical GPU allocation or recovery.
