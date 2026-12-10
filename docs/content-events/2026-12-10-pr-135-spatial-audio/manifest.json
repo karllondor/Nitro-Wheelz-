@@ -1,0 +1,1630 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "content-lab",
+  "record_kind": "producer_handoff",
+  "story_id": "2026-12-10-pr-135-spatial-audio",
+  "manifest_revision": "v001",
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": "PR-135",
+  "topic": "SPATIAL AUDIO 3.0: dźwięk auta z kilku miejsc, kamera jako słuchacz",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "branch": "claude/awesome-dirac-159ola",
+    "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+    "base_pr_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "pending",
+    "verdict_must_be_explicit": true,
+    "source_url": null,
+    "notes": "Odsłuch LEGACY vs SPATIAL i mikser na telefonie Ownera w Audio LAB."
+  },
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true,
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1SSdLNkh3yi6WXZS-mwkVP9GbHBDvEg90",
+    "upload_route": "direct"
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "observation": "LEGACY MIX: cały silnik z jednego stereo, ta sama głośność i barwa z każdej kamery (segment LEGACY na początku każdego pliku matrycy)",
+      "asset_ids": [
+        "kaiju-spatial-matrix-opus-hybrid-flac-v001",
+        "kaiju-spatial-matrix-stock-flac-v001",
+        "kaiju-spatial-matrix-opus-flac-v001",
+        "kitsune-spatial-matrix-opus-flac-v001",
+        "kitsune-spatial-matrix-opus-hybrid-flac-v001",
+        "kitsune-spatial-matrix-stock-flac-v001",
+        "ryu-spatial-matrix-opus-flac-v001",
+        "ryu-spatial-matrix-opus-hybrid-flac-v001",
+        "ryu-spatial-matrix-stock-flac-v001",
+        "bmw-e30-spatial-matrix-opus-flac-v001",
+        "bmw-e30-spatial-matrix-opus-hybrid-flac-v001",
+        "bmw-e30-spatial-matrix-stock-flac-v001",
+        "lada-13b-spatial-matrix-opus-flac-v001",
+        "lada-13b-spatial-matrix-opus-hybrid-flac-v001",
+        "lada-13b-spatial-matrix-stock-flac-v001"
+      ]
+    },
+    {
+      "event_id": "after",
+      "stage": "after",
+      "observation": "SPATIAL 3D: wydech głośniejszy z tyłu (+4…+5 LU), dolot i mechanika z przodu, panorama po stronie końcówki, oddalenie −9 dB, bez restartu generatora przy cięciu kamery",
+      "asset_ids": [
+        "kaiju-spatial-matrix-opus-hybrid-flac-v001",
+        "kaiju-spatial-matrix-stock-flac-v001",
+        "kaiju-spatial-matrix-opus-flac-v001",
+        "kitsune-spatial-matrix-opus-flac-v001",
+        "kitsune-spatial-matrix-opus-hybrid-flac-v001",
+        "kitsune-spatial-matrix-stock-flac-v001",
+        "ryu-spatial-matrix-opus-flac-v001",
+        "ryu-spatial-matrix-opus-hybrid-flac-v001",
+        "ryu-spatial-matrix-stock-flac-v001",
+        "bmw-e30-spatial-matrix-opus-flac-v001",
+        "bmw-e30-spatial-matrix-opus-hybrid-flac-v001",
+        "bmw-e30-spatial-matrix-stock-flac-v001",
+        "lada-13b-spatial-matrix-opus-flac-v001",
+        "lada-13b-spatial-matrix-opus-hybrid-flac-v001",
+        "lada-13b-spatial-matrix-stock-flac-v001",
+        "kaiju-spatial-start-opus-flac-v001",
+        "kaiju-spatial-start-opus-hybrid-flac-v001",
+        "kitsune-spatial-start-opus-flac-v001",
+        "kitsune-spatial-start-opus-hybrid-flac-v001",
+        "ryu-spatial-start-opus-flac-v001",
+        "ryu-spatial-start-opus-hybrid-flac-v001",
+        "bmw-e30-spatial-start-opus-flac-v001",
+        "bmw-e30-spatial-start-opus-hybrid-flac-v001",
+        "lada-13b-spatial-start-opus-flac-v001",
+        "lada-13b-spatial-start-opus-hybrid-flac-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "kaiju-spatial-matrix-opus-hybrid-flac-v001",
+      "shot_id": "kaiju-spatial-matrix-opus-hybrid-flac",
+      "filename": "spatial_a86_kaiju_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4695213,
+        "sha256": "abfeabf193ba7e7deaf01923f70eaf1b7d6b39eec040bdf57ae69ce637b9d876",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1HuXLPIbrGt2TcXpJFQVOxF3Ra790mAtv",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1HuXLPIbrGt2TcXpJFQVOxF3Ra790mAtv/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-spatial-matrix-stock-flac-v001",
+      "shot_id": "kaiju-spatial-matrix-stock-flac",
+      "filename": "spatial_a86_kaiju_STOCK.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4927473,
+        "sha256": "f87062f81b688a927e5d447bc25146536bdc07e1f19d3028602a14fdcf0e1529",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "11LiKITZ4-3-BWYMSIEVu0GmDUcqJQXTl",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/11LiKITZ4-3-BWYMSIEVu0GmDUcqJQXTl/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-spatial-matrix-opus-flac-v001",
+      "shot_id": "kaiju-spatial-matrix-opus-flac",
+      "filename": "spatial_a86_kaiju_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5974976,
+        "sha256": "52e99c61e8819d2daa08ac01c1766c6b585bbebb8ee356246caf1de905977f2e",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1touTIpuSg-XLA4fIVrhYJOk83qpMhr1M",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1touTIpuSg-XLA4fIVrhYJOk83qpMhr1M/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-spatial-matrix-opus-flac-v001",
+      "shot_id": "kitsune-spatial-matrix-opus-flac",
+      "filename": "spatial_a86_kitsune_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5729225,
+        "sha256": "ecdc6714fb33fba7f9534b0ff59f0fd9399b83344bc83df06d17f32214ef3102",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1_HM_Dm6IRdDshBwgSbqUYsvUm1KE8ECP",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1_HM_Dm6IRdDshBwgSbqUYsvUm1KE8ECP/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-spatial-matrix-opus-hybrid-flac-v001",
+      "shot_id": "kitsune-spatial-matrix-opus-hybrid-flac",
+      "filename": "spatial_a86_kitsune_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5018244,
+        "sha256": "a4cee02bddc5f8cec886b28c48c2833b028f88a1f6e9bccbc1b64121f24cd79a",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1k_Zi22zPjFhXCUMthMfP6gRi06d5Y1yC",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1k_Zi22zPjFhXCUMthMfP6gRi06d5Y1yC/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-spatial-matrix-stock-flac-v001",
+      "shot_id": "kitsune-spatial-matrix-stock-flac",
+      "filename": "spatial_a86_kitsune_STOCK.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5055514,
+        "sha256": "aec06d73bc1e2a5b70cc61544547e340da5048e33b8d914fe8b1600dd8ab7e85",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1zjc1Swqru8soCG_Bfv5JzXTp95XJSf0V",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1zjc1Swqru8soCG_Bfv5JzXTp95XJSf0V/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-spatial-matrix-opus-flac-v001",
+      "shot_id": "ryu-spatial-matrix-opus-flac",
+      "filename": "spatial_blue_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5437398,
+        "sha256": "5871394af86afe0e8ca4df40de9e7b2dcf588d3c916d34fcca409dac18013486",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1xRRPl46AjVzZ8kA0zt9Kr2AzNiXzVqTv",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1xRRPl46AjVzZ8kA0zt9Kr2AzNiXzVqTv/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-spatial-matrix-opus-hybrid-flac-v001",
+      "shot_id": "ryu-spatial-matrix-opus-hybrid-flac",
+      "filename": "spatial_blue_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4216816,
+        "sha256": "fc3f5f18279a6bf87f90947dc35adc46ede0f666b879e1ca15e7acde26f1710e",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1n8FR7A8HINxhzyFMxOsT2-2XdlZwfAvo",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1n8FR7A8HINxhzyFMxOsT2-2XdlZwfAvo/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-spatial-matrix-stock-flac-v001",
+      "shot_id": "ryu-spatial-matrix-stock-flac",
+      "filename": "spatial_blue_STOCK.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4411915,
+        "sha256": "12b18d3460596ca236c26fc70b029609b44a6c208fcb7dbcf527671a74837e54",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1zp4klfZ_whEbhzyk_6TrigUahp9KgUhT",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1zp4klfZ_whEbhzyk_6TrigUahp9KgUhT/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-spatial-matrix-opus-flac-v001",
+      "shot_id": "bmw-e30-spatial-matrix-opus-flac",
+      "filename": "spatial_e30_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5195664,
+        "sha256": "c042b3df4ff96f40942fdffe8726a52c004b4f38c018654850e10bb08d3ce615",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1MZz-aTG9xDY9DM4lOxjBcLSg6gSIOt2l",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1MZz-aTG9xDY9DM4lOxjBcLSg6gSIOt2l/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-spatial-matrix-opus-hybrid-flac-v001",
+      "shot_id": "bmw-e30-spatial-matrix-opus-hybrid-flac",
+      "filename": "spatial_e30_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4259779,
+        "sha256": "e1b1c33d8dc6f4406dd1815cfc7b7626f7d61d44c5a5c36fe5fe910a1c3b7d5a",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1c7tFDmav6OhJyQybwTIc3AQKEPuXV-Ir",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1c7tFDmav6OhJyQybwTIc3AQKEPuXV-Ir/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-spatial-matrix-stock-flac-v001",
+      "shot_id": "bmw-e30-spatial-matrix-stock-flac",
+      "filename": "spatial_e30_STOCK.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4442315,
+        "sha256": "ca62b7a68a29b6e77418064b17aea9c7f986f4fe150577ffa9069ab72babfb80",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1up-CyE1t5UVa666g7SraobS3c9qQN9h2",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1up-CyE1t5UVa666g7SraobS3c9qQN9h2/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-spatial-matrix-opus-flac-v001",
+      "shot_id": "lada-13b-spatial-matrix-opus-flac",
+      "filename": "spatial_red_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5238882,
+        "sha256": "3a5e8de00d3b626fd19bbfb60e270cdec7cc3c14fb180f42be42589bfd6ea821",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "171jwUjYuFy3V_wVctRQ_W_0HFG1XDMib",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/171jwUjYuFy3V_wVctRQ_W_0HFG1XDMib/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-spatial-matrix-opus-hybrid-flac-v001",
+      "shot_id": "lada-13b-spatial-matrix-opus-hybrid-flac",
+      "filename": "spatial_red_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 4829669,
+        "sha256": "b9fb18bf3efa935fe614cf1376d5e48291fec20e32878a438d167421173e6cbd",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "12Kcz5QzLoBozZqjKfZrpf1K-8K5hcXVk",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/12Kcz5QzLoBozZqjKfZrpf1K-8K5hcXVk/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-spatial-matrix-stock-flac-v001",
+      "shot_id": "lada-13b-spatial-matrix-stock-flac",
+      "filename": "spatial_red_STOCK.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "LEGACY, SPATIAL CHASE/FRONT/REAR/LEFT/RIGHT/TOP/HIGH/FAR/TOP-DOWN, SOLO layers, switch and camera-cut continuity, drift"
+      },
+      "media": {
+        "bytes": 5035872,
+        "sha256": "a852e03375580e74488597a9cc39f4125a6d5292a762ab49690ab9904e0a9283",
+        "duration_seconds": 50.0,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1pbs6xrFnP6USoTcPXi9kXyjTjUvB61lM",
+        "parent_folder_id": "11KX_kS7UW3IFoM1DTYonTQX58EK_Rrlh",
+        "web_view_link": "https://drive.google.com/file/d/1pbs6xrFnP6USoTcPXi9kXyjTjUvB61lM/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-spatial-start-opus-flac-v001",
+      "shot_id": "kaiju-spatial-start-opus-flac",
+      "filename": "start_a86_kaiju_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 670481,
+        "sha256": "66812453da8d1edd99750a90b841ac8050f213715f4515447bae56516e0e1306",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1qHEwvO1l3Pxb22n-kPLs0nAm2nqTpMhR",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1qHEwvO1l3Pxb22n-kPLs0nAm2nqTpMhR/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-spatial-start-opus-hybrid-flac-v001",
+      "shot_id": "kaiju-spatial-start-opus-hybrid-flac",
+      "filename": "start_a86_kaiju_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 399841,
+        "sha256": "dd6fbb9c26761957fc0611c9ff174504b2736d1a040cd0b8d1a8eab4cb8e8d3d",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "19Gx2x5baUY5Hv7qfG73dNnSL99QtwOpY",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/19Gx2x5baUY5Hv7qfG73dNnSL99QtwOpY/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-spatial-start-opus-flac-v001",
+      "shot_id": "kitsune-spatial-start-opus-flac",
+      "filename": "start_a86_kitsune_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 640714,
+        "sha256": "b1e07a055765118f896e1f401f9133e9a20634e0f69c989497813e81fc200287",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1vVxfNPkYuLzGUHC7mgEh1r0ko2l0BOhy",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1vVxfNPkYuLzGUHC7mgEh1r0ko2l0BOhy/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-spatial-start-opus-hybrid-flac-v001",
+      "shot_id": "kitsune-spatial-start-opus-hybrid-flac",
+      "filename": "start_a86_kitsune_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 404098,
+        "sha256": "f45fbf0511f747686aa99765236d5a00316ec7675dcb446d9dec332ef9fd7816",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1iSKou7XKMZoNZRTKIKpUkVVaTTXKsKW1",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1iSKou7XKMZoNZRTKIKpUkVVaTTXKsKW1/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-spatial-start-opus-flac-v001",
+      "shot_id": "ryu-spatial-start-opus-flac",
+      "filename": "start_blue_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 676258,
+        "sha256": "97a0b8a7aed0b82c74f3551eacdbb0fd3503b1dc75a1cc5e11857ba40e719b51",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1FmXMgQSUyJk-nhNkJNfwcKWRb4ZpquFE",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1FmXMgQSUyJk-nhNkJNfwcKWRb4ZpquFE/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-spatial-start-opus-hybrid-flac-v001",
+      "shot_id": "ryu-spatial-start-opus-hybrid-flac",
+      "filename": "start_blue_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 394200,
+        "sha256": "83ee2d8867c1f19913bb0aacc42cd74c04ef1cd79f0d3c8983fa4155b5b9d81f",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1NNZD22zohY0NmRdCL-sjgzrTR_Ot4nOM",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1NNZD22zohY0NmRdCL-sjgzrTR_Ot4nOM/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-spatial-start-opus-flac-v001",
+      "shot_id": "bmw-e30-spatial-start-opus-flac",
+      "filename": "start_e30_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 646235,
+        "sha256": "3acd16a1ef0fe26f27c2427e1dc54f85a116cba945079790b00d19c39ce44adc",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1g9Yyxq3bjKJjLLJ56V6I5xT-jQz3vSDd",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1g9Yyxq3bjKJjLLJ56V6I5xT-jQz3vSDd/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-spatial-start-opus-hybrid-flac-v001",
+      "shot_id": "bmw-e30-spatial-start-opus-hybrid-flac",
+      "filename": "start_e30_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 387948,
+        "sha256": "9a048f49273da23f568e6fd3c13622d670c3f5cde3d406b963729a33b7f8a571",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1yNvEylzQB_PGLtA-VG0RVrufa2kipW9A",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1yNvEylzQB_PGLtA-VG0RVrufa2kipW9A/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-spatial-start-opus-flac-v001",
+      "shot_id": "lada-13b-spatial-start-opus-flac",
+      "filename": "start_red_OPUS.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 594569,
+        "sha256": "e4261dee05b0e326865640acfae65f602cbd7780343066c99ac42a548cc6a27c",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1Gjnecd0Pjns5ZLpKkiwxjs6-2Mc5sLuX",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1Gjnecd0Pjns5ZLpKkiwxjs6-2Mc5sLuX/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-spatial-start-opus-hybrid-flac-v001",
+      "shot_id": "lada-13b-spatial-start-opus-hybrid-flac",
+      "filename": "start_red_OPUS_HYBRID.flac",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2 Movie Maker under Xvfb (opengl3, --fixed-fps 30), real race scene and mixer, background music stopped; no normalisation. Converted losslessly from 48 kHz int32 WAV to 24-bit FLAC.",
+        "segments": "live start in SPATIAL 3D: OFF, KEY, CRANK->RUN (CHASE), IDLE FRONT, IDLE REAR"
+      },
+      "media": {
+        "bytes": 411422,
+        "sha256": "f4603136eebfe060d196f9a6211fdf0d9b62feac4ebac5d19a497416c21b4151",
+        "duration_seconds": 7.6,
+        "audio_present": true,
+        "sample_rate_hz": 48000,
+        "pcm_bits": 24,
+        "channels": 2,
+        "transfer_reencoded": true,
+        "reencode_note": "lossless FLAC of the 32-bit capture, 24-bit"
+      },
+      "drive": {
+        "file_id": "1DXyEmuqvhYsLgQ4BXclGkGBtJ4y_vOAN",
+        "parent_folder_id": "1y_jsXKMf2UfhRLU7gryzLBQ0np5Hn0NH",
+        "web_view_link": "https://drive.google.com/file/d/1DXyEmuqvhYsLgQ4BXclGkGBtJ4y_vOAN/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-camera-contact-sheet-jpg-v001",
+      "shot_id": "kaiju-camera-contact-sheet-jpg",
+      "filename": "kaiju_cameras.jpg",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "offline_render",
+      "kind": "image",
+      "role": "supporting",
+      "media": {
+        "bytes": 24689,
+        "sha256": "b0bf779cb831d1c9b17d7df1d45001847ef46b6dda1839b26ab764dd43bccbb7"
+      },
+      "drive": {
+        "file_id": "1rSKwMPvxeoN7gJZ0QOilvDxbWtaRi5h4",
+        "parent_folder_id": "1SSdLNkh3yi6WXZS-mwkVP9GbHBDvEg90",
+        "web_view_link": "https://drive.google.com/file/d/1rSKwMPvxeoN7gJZ0QOilvDxbWtaRi5h4/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "spatial-reports-targz-v001",
+      "shot_id": "spatial-reports-targz",
+      "filename": "reports.tar.gz",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "other",
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 67709,
+        "sha256": "68bab4bd7bc7f46edb9af552bc247580ec5c89278f1e5f303ba4a12b08e96f7d"
+      },
+      "drive": {
+        "file_id": "1Af6H3SbqqzekkKyblfZosoQx-Clo7JAd",
+        "parent_folder_id": "1SSdLNkh3yi6WXZS-mwkVP9GbHBDvEg90",
+        "web_view_link": "https://drive.google.com/file/d/1Af6H3SbqqzekkKyblfZosoQx-Clo7JAd/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "listening-map-md-v001",
+      "shot_id": "listening-map-md",
+      "filename": "LISTENING_MAP.md",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "other",
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 2134,
+        "sha256": "1275139b81908be4560a5995f37c5392c96f735dcc180faef344f909ede28424"
+      },
+      "drive": {
+        "file_id": "13bJEGpmMndqZrHD-rnwxgDP6vFfc7UmL",
+        "parent_folder_id": "1SSdLNkh3yi6WXZS-mwkVP9GbHBDvEg90",
+        "web_view_link": "https://drive.google.com/file/d/13bJEGpmMndqZrHD-rnwxgDP6vFfc7UmL/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "sha256sums-v001",
+      "shot_id": "sha256sums",
+      "filename": "SHA256SUMS",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "provenance": {
+        "depicted_code_sha": "9741bbdc4303dfdc9d941123b528e86b6923c80a",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "stage": "after",
+      "source_kind": "other",
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 2728,
+        "sha256": "c12ae78bf5467baeeaa80b122ab5a290a9bcb3bbcf98fb327be7db4b80614f52"
+      },
+      "drive": {
+        "file_id": "1Ow-cMaboT76iKIGJw1nO6uYbH-3jGVn8",
+        "parent_folder_id": "1SSdLNkh3yi6WXZS-mwkVP9GbHBDvEg90",
+        "web_view_link": "https://drive.google.com/file/d/1Ow-cMaboT76iKIGJw1nO6uYbH-3jGVn8/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "missing_material": [
+    "Brak odsłuchu Ownera i testu na fizycznym telefonie.",
+    "Brak nagrania obrazu z dźwiękiem z urządzenia (rendery Movie Maker 320x180 tylko jako materiał pomiarowy).",
+    "Brak sprawdzenia sha256Checksum po stronie Drive (konektor go nie zwraca); rozmiary zgodne."
+  ]
+}
