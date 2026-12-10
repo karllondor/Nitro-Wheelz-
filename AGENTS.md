@@ -36,7 +36,7 @@ Before every new session on Nitro Wheelz, read [docs/dev/COORDINATION_PROTOCOL.m
 
 The owner's series is **Dev Log**, a daily development diary. Content planning, evidence preservation and delivery are part of every normal issue, update and fix; a separate content trigger is not required for future tasks.
 
-At normal task start/resume and before the final handoff, always read the current published canonical contract (v2.1 or later) and destination configuration, even when this branch already contains older copies:
+At normal task start/resume and before the final handoff, always read the current published canonical contract (v2.2 or later) and destination configuration, even when this branch already contains older copies:
 
 - https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md
 - https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/drive-config.json
@@ -53,3 +53,15 @@ Record the exact canonical commit in `WORKFLOW_REF`. Read through the connector 
 Keep content delivery, code readiness, actual device acceptance and game integration/release independent. The single designated collector updates shared editorial indexes; workers create unique packages rather than concurrently rewriting the index.
 
 The one-time retrospective trigger for the seven existing Task 01–07 implementations is `main:docs/content-lab/BACKFILL_TRIGGER.md`. It is a pilot/backfill instruction, not a new requirement for Karll to ping every future task. These repository instructions govern an agent once its normal session starts; they do not create an always-on observer or wake a dormant process.
+
+## Dev Log quality — required before editing/publication (2.2)
+
+At normal task start/resume and final handoff also read the current canonical [CONTENT_QUALITY.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md). Owner instruction dated 2026-12-09 requires controlled clean driving for showcase footage: no wall impacts/scrapes, uncontrolled spins, resets or wall pushing. A feature-demo title does not excuse bad driving. Preserve genuine defect evidence separately with explicit purpose and labeling.
+
+Producers inspect the whole selected capture with context before delivery and report SOURCE_QUALITY (APPROVED / REJECTED / REVIEW_REQUIRED), QUALITY_REVIEW, exact source hashes/ranges and blockers. Dotek applies the source gate before narration/editing and the exact-export final gate before publishing/scheduling. Every selected source is in scope, including supporting_media and ad-hoc links. Upload verification and legacy READY_FOR_EDIT are not content acceptance. Follow the current hold registry on content-lab and keep known parent hashes for derivatives. Missing review means stop that production stage, not assume PASS.
+
+Use the existing workflow and preserve good text/audio/project work when recapturing a bad run. The demonstration/training driver is POST-QA backlog only; this content correction does not authorize gameplay changes during the freeze.
+
+## APK / LAB delivery — required when a playable build is requested
+
+At task start/resume and before final handoff, read the current canonical [release and LAB delivery policy](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/dev/RELEASE_CHANNELS.md), even when local branch copies are older. Use an isolated owner-authorized LAB route for experiment/device QA; keep both permanent QA/STABLE channels and their identity/signing/version gates intact. A build that exists only in a local workspace or task attachment is not delivered. Reuse an existing signed APK where possible. Publish the actual binary as a verified owner-accessible GitHub LAB Release asset or retained Actions artifact (private Drive fallback), with source commit, package, version/code, signer, byte size, SHA-256, expiry if applicable and direct download link. Record `APK_DELIVERY: DELIVERED / DELIVERY_BLOCKED / NOT_REQUIRED` separately from code, CI and device PASS. Never claim delivery without verified access. If blocked, preserve staged bytes and report the blocker; rebuilding a missing APK needs owner authorization. The policy does not wake a dormant agent or change CI automatically. No experimental upload consumes the official QA/STABLE version or authorizes release/merge.

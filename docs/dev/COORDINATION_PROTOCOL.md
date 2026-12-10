@@ -69,3 +69,23 @@ NEXT EXACT COMMAND/ACTION FOR OTHER AGENT:
 ```
 
 **Single rule:** An agent cannot call something DONE until its own code, tests, CI status and necessary phone proof are linked to a specific merged SHA.
+
+## Dev Log — durable content workflow 2.1
+
+Canonical contract: [main:docs/content-lab/MEDIA_WORKFLOW.md](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md).
+Destination IDs: [drive-config.json](https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/drive-config.json).
+Always read the current published main copies at task start/resume and final handoff, even if the task branch contains older local copies. Record the commit actually read. Do not disturb a dirty checkout to obtain instructions.
+
+1. **Normal task start:** write CONTENT_PLAN in the existing task handoff. Plan useful before/after proof, source build and image/video/audio. Verify this execution environment's Drive capability. Every task records a plan or a concrete NO_MEDIA_NEEDED reason.
+2. **During work:** preserve meaningful real attempts, feedback and outcomes before overwriting outputs. All full content images, video, audio and masters go to the configured private Drive at the highest available original quality. Keep full originals; crops, short clips and previews are separate derivatives.
+3. **Task finish:** save short public-safe STORY.md and manifest.json under a unique content-lab:docs/content-events/YYYY-MM-DD/task-ID/source-SHA-or-source-unknown/vNNN/ package. Record source/build, actual times and media parameters, verified Drive file IDs and transfer evidence. Unknowns remain explicit.
+4. **Unavailable upload:** preserve the real staged package and report WAITING_FOR_UPLOADER with a usable transfer route. A ChatGPT connector or shared link does not prove another Claude/Codex environment has credentials. Local staging is not confirmed delivery.
+5. **Final report / PR:** include WORKFLOW_REF, CONTENT_PLAN, CONTENT_STATUS, STORY, MANIFEST, DRIVE and BRAKI. Keep media delivery independent of code readiness, phone tests, merge and publication. This adds no new gameplay test gate or release authorization.
+6. **Existing Dotek process:** at each run read new/changed agent manifests AND the raw owner files in configured 04_KARLL_TESTS, including pending items and all result pages. Follow OWNER_CAPTURE_INBOX.md. Karll need not prepare a manifest; Dotek records provenance and an explicit owner verdict or unknown. Upload time is not capture time; replay export is not automatically phone evidence.
+7. **Shared records:** one existing collector/consumer updates editorial indexes and reuse records, including reserved and scheduled episodes. Workers deliver unique packages. Preserve concurrent edits, source identities and historical versions; no force-push or whole gameplay branch merge for metadata. Legacy workflow 2.0 packages remain readable.
+8. **One-time pilot:** BACKFILL_TRIGGER.md covers Task 01–07 / PR116, PR118, PR121, PR117, PR115, PR119, PR120. It retroactively gathers existing material. Future normal issues already include the full content lifecycle through repository instructions and do not require a separate ping prompt.
+9. **Adoption evidence:** repository text does not wake dormant agents or install an observer. Record actual acknowledgement and delivered packages. Apply the Dotek update to its existing process with DOTEK_START_PROMPT.md; preserve the existing schedule and authorized publication scope.
+
+Dev Log is the daily development diary: a meaningful attempt, discovery, test or decision can be a story even when a feature is not released. Source details and evidence must support the narration. Use original Drive downloads for editing; small Git previews are browsing aids. Keep private working logs and raw voice samples out of the public repo.
+
+Continue routine capture and delivery within the owner's existing authorization without a new per-item approval loop. Follow existing game integration/release rules independently. Preserve the old archive; no bulk migration is required.

@@ -1,0 +1,53 @@
+NITRO WHEELZ — DEV LOG / CONTENT LAB
+
+Workflow 2.2, 9 grudnia 2026.
+Wszystkie pełne media na prywatnym Google Drive: zdjęcia, rendery, filmy, audio,
+mastery i projekty odcinków. Oryginały bez zmniejszania i ponownego kodowania.
+GitHub: historie, manifesty, indeks, instrukcje i małe podglądy.
+
+INSTRUKCJA I KONFIGURACJA
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/MEDIA_WORKFLOW.md
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/drive-config.json
+
+FOLDERY
+01_STORIES — oryginalne materiały i etapy pracy agentów, według zadania/PR.
+02_EPISODES — projekty, mastery i podglądy codziennego Dev Log.
+03_BRAND — zatwierdzone zasoby marki i dźwięku.
+04_KARLL_TESTS — surowe nagrania, zdjęcia i eksporty Replay Studio od Karlla.
+90_INBOX — paczki oczekujące na przypisanie lub weryfikację.
+
+NAGRANIA KARLLA
+https://drive.google.com/drive/folders/1yEbtdhX9siVdLzMh4Eqo9z-Y331gxxJc
+Wystarczy przesłać sam plik. Wersja gry/PR i krótka uwaga są opcjonalne.
+Dotek tworzy opis i manifest; nie przenosi oryginałów do innego folderu.
+
+HISTORIE I MANIFESTY
+https://github.com/karllondor/Nitro-Wheelz-/tree/content-lab/docs/content-events
+https://github.com/karllondor/Nitro-Wheelz-/tree/content-lab/docs/content-lab
+
+STAŁY WORKFLOW
+Nowe zadania obejmują CONTENT_PLAN, zachowanie before/attempt/after oraz końcowy
+STORY/manifest/CONTENT_STATUS. Osobny prompt contentowy nie jest wymagany.
+Brak dostępu do Drive: zachowana realna paczka + WAITING_FOR_UPLOADER.
+
+JEDNORAZOWY TEST SIEDMIU ZADAŃ
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/BACKFILL_TRIGGER.md
+Task 01–07: PR116, PR118, PR121, PR117, PR115, PR119, PR120.
+Historyczny pilot sześciu obrazów A86 i jednego filmu replay pozostaje zachowany.
+
+DOTEK
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/DOTEK_START_PROMPT.md
+Przy każdym uruchomieniu sprawdza paczki agentów i 04_KARLL_TESTS,
+łącznie z oczekującymi plikami. Pobiera oryginały, nie preview odtwarzacza.
+Zachowuje istniejący harmonogram; dokumentacja nie uruchamia uśpionego procesu.
+
+KOORDYNACJA I RZECZYWISTE STATUSY
+https://github.com/karllondor/Nitro-Wheelz-/issues/126
+
+
+KONTROLA JAKOŚCI 2.2
+Każde ujęcie pokazowe wymaga czystej kontrolowanej jazdy. Sprawdzenie
+źródła przed lektorem i montażem; sprawdzenie całego eksportu przed
+publikacją. Sam upload nie oznacza akceptacji materiału. Dotek opisuje
+i ocenia pliki Karlla; Karll nadal może wrzucić sam oryginalny plik.
+https://github.com/karllondor/Nitro-Wheelz-/blob/main/docs/content-lab/CONTENT_QUALITY.md

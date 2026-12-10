@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "stage": "final",
+  "purpose": "showcase_driving",
+  "final_file": "episode-master.mp4",
+  "final_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+  "lineage_sha256": [
+    "REPLACE_WITH_EACH_SELECTED_SOURCE_AND_KNOWN_PARENT_SHA256"
+  ],
+  "provenance_notes": "Identify every selected source, including overlays and supporting_media sources.",
+  "selected_sources": [
+    {
+      "source_report": "source-quality.json",
+      "asset_id": "replace-with-stable-source-id",
+      "source_sha256": "REPLACE_WITH_ACTUAL_SHA256",
+      "in_s": 0.0,
+      "out_s": 8.0,
+      "purpose": "showcase_driving"
+    }
+  ],
+  "verdict": "REVIEW_REQUIRED",
+  "review": {
+    "method": "not_run",
+    "reviewer": "",
+    "reviewed_at": null,
+    "coverage_start_s": null,
+    "coverage_end_s": null,
+    "checks": {
+      "driving": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "visual": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "technical": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "truthfulness": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "audio": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "editing": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      },
+      "captions": {
+        "status": "NOT_REVIEWED",
+        "notes": ""
+      }
+    }
+  },
+  "unsupported_media_note": "For a complete still/mixed media set use quality-manual.example.json and manual_complete policy; do not omit images from the source inventory or claim CLI PASS."
+}
