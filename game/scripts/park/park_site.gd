@@ -1,7 +1,7 @@
 extends RefCounted
 ## Provisional Park 2.0 masterplan. x east, z south, metres.
 ## Bump if changing solid scenery or another LAN-relevant layout input outside this data file.
-const LAN_LAYOUT_REVISION := 4
+const LAN_LAYOUT_REVISION := 5
 const BOUNDS := Rect2(-354, -650, 716, 880)
 const CIRCUIT_WIDTH := 14.0
 const ENTRANCE := Vector2(-233, -193)
@@ -82,8 +82,10 @@ static func stunt_props() -> Array[Dictionary]:
 ## west over the TUNNEL -> left loop -> south through the tunnel, under the jump -> the
 ## eastern and southern loops -> left slalom -> G2 META (west gate). The centre line is
 ## the concept's own vector path, fitted to INDUSTRIAL at 0.1909 m per concept pixel
-## (concept scale bar: 25 m = 130 px). 7 m road, continuous concrete barriers on both
-## edges, solid containers around and between the lanes: no shortcuts.
+## (concept scale bar: 25 m = 130 px). 7 m road marked with wide broken edge lines (owner,
+## 2026-12-10: no concrete on the ground); containers line the straights, the corners are paint
+## only. Guard rails only where the road is raised (ramps, tunnel roof). A timed CARGO RUN
+## (park_cargo_run.gd) is valid only through every checkpoint, so cutting across is pointless.
 const CONTAINER_LEN := 12.16
 const CONTAINER_SHORT := 6.06
 const CONTAINER_PITCH := 12.3
@@ -105,10 +107,10 @@ const CARGO_ROUTE_IN := [
     [Vector2(292.55, 86.93), Vector2(330.54, 86.93)],
     [Vector2(330.54, 86.93), Vector2(333.59, 86.93), Vector2(336.26, 89.42), Vector2(336.26, 92.56)],
     [Vector2(336.26, 92.56), Vector2(336.26, 95.62), Vector2(333.59, 98.20), Vector2(330.54, 98.20)],
-    [Vector2(330.54, 98.20), Vector2(274.03, 98.20)],
+    [Vector2(330.54, 98.20), Vector2(273.34, 98.20)],
 ]
 const CARGO_ROUTE_OUT := [
-    [Vector2(255.13, 98.20), Vector2(212.75, 98.20)],
+    [Vector2(270.84, 98.20), Vector2(212.75, 98.20)],
     [Vector2(212.75, 98.20), Vector2(204.93, 98.20), Vector2(198.05, 91.71), Vector2(198.05, 84.45)],
     [Vector2(198.05, 84.45), Vector2(198.05, 77.20), Vector2(209.70, 72.43), Vector2(222.87, 68.99)],
     [Vector2(222.87, 68.99), Vector2(231.65, 66.70), Vector2(241.77, 65.17), Vector2(250.93, 65.17)],
@@ -146,27 +148,30 @@ const CARGO_ROUTE_OUT := [
     [Vector2(198.24, 108.89), Vector2(188.51, 108.89), Vector2(180.68, 102.97), Vector2(176.86, 94.00)],
     [Vector2(176.86, 94.00), Vector2(172.66, 84.07), Vector2(174.57, 78.15), Vector2(166.55, 70.71)],
 ]
-## Barriers start at the yard edge: the access road west of it stays open.
+## The yard edge: paint starts here, the access road west of it stays plain apron.
 const CARGO_GATE_X := 172.5
 const CARGO_START_LINE := Vector2(174.4, 46.84)
 const CARGO_FINISH_LINE := Vector2(173.75, 80.3)
-## The crossover. The upper run flies west from the approach lip to the landing lip over the
-## tunnel; the lower run passes south under it, between two container walls and a steel deck.
+## The crossover. The upper run flies west from the approach lip over a 2.5 m gap onto the
+## tunnel roof; the roof (3.0 m) continues as the landing ramp down to the road. Too slow: the car
+## drops onto the roof and drives down. Far too slow: it falls into the gap and starts again.
+## The lower run passes south under the roof, between two container walls.
 const CARGO_UPPER_Z := 98.2
 const CARGO_LOWER_X := 264.49
+const CARGO_ROOF_TOP := 3.0
+## "flat": the first metres of a descending deck are level (the roof), then it slopes to the road.
 const CARGO_RAMPS := [
-    {"id": "cargo_approach", "start": Vector2(286.82, 98.2), "dir": Vector2.LEFT, "width": CARGO_ROAD_WIDTH,
-        "run": 12.79, "rise": 4.5, "gain": 0.94, "align": 0.35, "reach": 44.0, "descending": false},
-    {"id": "cargo_landing", "start": Vector2(255.13, 98.2), "dir": Vector2.LEFT, "width": CARGO_ROAD_WIDTH,
-        "run": 15.84, "rise": 3.3, "descending": true},
+    {"id": "cargo_approach", "start": Vector2(286.13, 98.2), "dir": Vector2.LEFT, "width": CARGO_ROAD_WIDTH,
+        "run": 12.79, "rise": 4.5, "gain": 0.94, "align": 0.35, "reach": 44.0, "descending": false, "flat": 0.0},
+    {"id": "cargo_landing", "start": Vector2(270.84, 98.2), "dir": Vector2.LEFT, "width": CARGO_ROAD_WIDTH,
+        "run": 28.68, "rise": CARGO_ROOF_TOP, "descending": true, "flat": 12.84},
 ]
 const CARGO_APPROACH := 0
 const CARGO_LANDING := 1
-## Lip to lip (~19 m): a car that comes down here did not make the jump.
-const CARGO_GAP := Rect2(255.13, 93.7, 18.9, 9.0)
+## Between the approach lip and the roof edge: a car that comes down here did not make the jump.
+const CARGO_GAP := Rect2(270.84, 93.7, 2.5, 9.0)
 ## Steel deck on the two tunnel walls (container tops at 2.65 m).
 const CARGO_TUNNEL := Rect2(258.0, 92.12, 12.84, 12.16)
-const CARGO_ROOF_TOP := 3.0
 const CARGO_JUMP_ZONE := Rect2(236.0, 90.0, 56.0, 16.5)
 ## A failed jump puts the car back on the run-up, facing the ramp.
 const CARGO_RETRY := Vector2(318.0, 98.2)
@@ -175,11 +180,11 @@ const CARGO_RETRY_HEADING := -PI * 0.5
 ## tunnel walls and the perimeter ring that isolates the yard. [x, z, vertical, feet, tint 0 black,
 ## 1 purple, 2 yellow]. Every footprint stays clear of the road and its barriers.
 const CARGO_CONTAINERS := [
-    [220.20, 36.16, false, 40, 1], [233.75, 36.16, false, 40, 1], [247.31, 36.16, false, 40, 1],
-    [260.86, 36.16, false, 40, 1], [274.41, 36.16, false, 40, 1], [287.97, 36.16, false, 40, 1],
-    [301.52, 36.16, false, 40, 1], [315.07, 36.16, false, 40, 1], [227.07, 39.59, false, 40, 1],
-    [240.62, 39.59, false, 40, 1], [254.18, 39.59, false, 40, 1], [267.73, 39.59, false, 40, 1],
-    [281.29, 39.59, false, 40, 1], [294.84, 39.59, false, 40, 1], [308.39, 39.59, false, 40, 1],
+    
+    
+    
+    
+    
     [276.51, 56.77, false, 40, 1], [290.45, 56.77, false, 40, 1], [304.38, 56.77, false, 40, 1],
     [318.32, 56.77, false, 40, 1], [276.51, 61.73, false, 40, 1], [290.45, 61.73, false, 40, 1],
     [304.38, 61.73, false, 40, 1], [318.32, 61.73, false, 40, 1], [235.28, 76.62, false, 40, 2],
@@ -218,6 +223,23 @@ const CARGO_CONTAINERS := [
     [168.40, 140.92, true, 40, 0], [168.40, 128.62, true, 40, 0], [168.40, 116.32, true, 40, 2], [168.40, 104.02, true, 40, 1],
     [168.40, 91.72, true, 40, 1],
 ]
+## Containers that line the straights (owner: the containers, not concrete, mark the road;
+## corners are paint only). Each stands 0.75 m off the road edge, clear of every other lane.
+const CARGO_ROAD_CONTAINERS := [
+    ## North wall: one row along the road, two containers high (owner: not three rows).
+    [183.63, 41.22, false, 40, 0, true], [196.93, 41.22, false, 40, 2, true], [210.23, 41.22, false, 40, 1, true], [223.53, 41.22, false, 40, 1, true], [236.83, 41.22, false, 40, 0, true], [250.13, 41.22, false, 40, 2, true], [263.43, 41.22, false, 40, 2, true], [276.73, 41.22, false, 40, 1, true], [290.03, 41.22, false, 40, 0, true], [303.33, 41.22, false, 40, 0, true], [312.50, 41.22, false, 20, 1, true], [318.70, 41.22, false, 20, 0, true],
+    
+    [196.63, 52.47, false, 40, 0], [209.93, 52.47, false, 40, 2], [223.23, 52.47, false, 40, 1], [236.53, 52.47, false, 40, 0],
+    [249.83, 52.47, false, 40, 0], [263.13, 52.47, false, 40, 2], [276.43, 52.47, false, 40, 1], [289.73, 52.47, false, 40, 0],
+    [303.03, 52.47, false, 40, 0], [316.33, 52.47, false, 40, 2], [299.13, 81.31, false, 40, 1], [312.43, 81.31, false, 40, 0],
+    [322.68, 81.31, false, 20, 0], [323.96, 103.83, false, 40, 2], [310.66, 103.83, false, 40, 1], [297.36, 103.83, false, 40, 0],
+    [251.60, 103.83, false, 20, 0], [248.55, 92.58, false, 40, 2], [235.25, 92.58, false, 40, 1], [221.95, 92.58, false, 40, 0],
+    [270.12, 81.87, true, 20, 0], [270.12, 113.12, true, 40, 2], [258.87, 81.87, true, 20, 1], [258.87, 113.12, true, 40, 0],
+    [339.79, 156.20, true, 40, 0], [328.54, 146.20, true, 40, 2], [328.54, 159.50, true, 40, 1], [310.21, 190.88, false, 40, 0],
+    [241.49, 193.93, false, 40, 0], [228.19, 193.93, false, 40, 2], [214.89, 193.93, false, 40, 1], [204.64, 193.93, false, 20, 0],
+    [241.49, 182.68, false, 40, 0], [228.19, 182.68, false, 40, 2], [214.89, 182.68, false, 40, 1], [204.64, 182.68, false, 20, 0],
+    [221.43, 157.28, false, 40, 0], [221.43, 168.53, false, 40, 2], [232.13, 138.19, false, 20, 1], [232.13, 126.94, false, 20, 0],
+]
 ## Small solid buildings of the yard: the gatehouse by the gates and the loading-dock pallets.
 const CARGO_GATEHOUSE := Rect2(180.5, 55.4, 7.2, 3.3)
 const CARGO_PALLETS := Rect2(305.3, 165.9, 14.1, 3.1)
@@ -237,8 +259,9 @@ static func yard_containers() -> Array[Dictionary]:
     if not _containers_cache.is_empty():
         return _containers_cache
     var out: Array[Dictionary] = []
-    for i in CARGO_CONTAINERS.size():
-        var row: Array = CARGO_CONTAINERS[i]
+    var rows: Array = CARGO_CONTAINERS + CARGO_ROAD_CONTAINERS
+    for i in rows.size():
+        var row: Array = rows[i]
         var at := Vector2(float(row[0]), float(row[1]))
         var length := CONTAINER_LEN if int(row[3]) == 40 else CONTAINER_SHORT
         var tint := int(row[4])
@@ -246,7 +269,7 @@ static func yard_containers() -> Array[Dictionary]:
             "branded": length > 10.0 and i % 4 == 1, "solid": true})
         # Stack a second layer on some perimeter and island boxes (never on the tunnel walls:
         # the steel deck rests on them).
-        if length > 10.0 and i % 5 == 2 and absf(at.x - CARGO_LOWER_X) > 8.0:
+        if length > 6.0 and row.size() > 5 or (length > 10.0 and i % 5 == 2 and absf(at.x - CARGO_LOWER_X) > 8.0):
             out.append({"at": at, "vertical": bool(row[2]), "length": length, "lift": CONTAINER_HEIGHT,
                 "tint": (tint + 1) % 3, "branded": false, "solid": false})
     _containers_cache = out
@@ -262,13 +285,23 @@ static func container_rect(c: Dictionary) -> Rect2:
 static func ramp(index: int) -> Dictionary:
     return CARGO_RAMPS[index - RAMPS.size()] if index >= RAMPS.size() else RAMPS[index]
 
-## Ground footprint of a cargo ramp deck (axis-aligned run direction).
+## Ground footprint of the sloped (solid) part of a cargo ramp, axis-aligned run direction.
+## A level part ("flat", the tunnel roof) stands on the tunnel walls and is not a solid block.
 static func cargo_ramp_rect(r: Dictionary) -> Rect2:
     var dir: Vector2 = r.dir
     var side := Vector2(-dir.y, dir.x) * float(r.width) * 0.5
-    var a: Vector2 = r.start + side
+    var a: Vector2 = r.start + dir * float(r.get("flat", 0.0)) + side
     var b: Vector2 = r.start - side + dir * float(r.run)
     return Rect2(a.min(b), (a - b).abs())
+
+## Deck height of one cargo ramp at a distance along its run (descending decks may start level).
+static func cargo_ramp_height(r: Dictionary, progress: float) -> float:
+    var run := float(r.run)
+    var flat := float(r.get("flat", 0.0))
+    var rise := float(r.rise)
+    if r.descending:
+        return rise if progress <= flat else rise * (1.0 - clampf((progress - flat) / (run - flat), 0.0, 1.0))
+    return rise * clampf(progress / run, 0.0, 1.0)
 
 ## Deck height of the cargo ramps at a planar point (0 off the decks).
 static func cargo_deck_height(p: Vector2, margin := 0.0) -> float:
@@ -280,8 +313,7 @@ static func cargo_deck_height(p: Vector2, margin := 0.0) -> float:
             continue
         if absf(rel.dot(Vector2(-dir.y, dir.x))) > float(r.width) * 0.5 + margin:
             continue
-        var t := clampf(progress / float(r.run), 0.0, 1.0)
-        return float(r.rise) * ((1.0 - t) if r.descending else t)
+        return cargo_ramp_height(r, progress)
     return 0.0
 
 ## The centre line, densely sampled. part: "in" (start -> approach lip), "out" (landing lip -> finish).
@@ -307,8 +339,54 @@ static func cargo_route(part: String, step := 1.0) -> PackedVector2Array:
     _route_cache[key] = out
     return out
 
-## Concrete barrier pieces along both edges: {a, b, top_a, top_b}. Along the ramps they rise with
-## the deck as guard rails; under the jump the tunnel walls take over; none on the access road.
+## CARGO RUN gates in driving order: the start line, a checkpoint every ~45 m of road (none in the
+## jump zone, where the lower road crosses under the upper one) and the finish line. Each gate is a
+## line across the road: {at, dir (driving direction), half (half length), kind}.
+const CARGO_CHECKPOINT_SPACING := 45.0
+const CARGO_GATE_HALF := 5.5
+static var _gates_cache: Array[Dictionary] = []
+
+static func cargo_run_gates() -> Array[Dictionary]:
+    if not _gates_cache.is_empty():
+        return _gates_cache
+    var out: Array[Dictionary] = []
+    out.append({"at": CARGO_START_LINE, "dir": Vector2.RIGHT, "half": CARGO_GATE_HALF, "kind": "start"})
+    var since := 0.0
+    for part in ["in", "out"]:
+        var path := cargo_route(part, 1.0)
+        for i in range(1, path.size() - 1):
+            since += path[i].distance_to(path[i - 1])
+            if since < CARGO_CHECKPOINT_SPACING or CARGO_JUMP_ZONE.grow(4.0).has_point(path[i]):
+                continue
+            if path[i].distance_to(CARGO_FINISH_LINE) < 25.0:
+                continue
+            out.append({"at": path[i], "dir": (path[i + 1] - path[i - 1]).normalized(), "half": CARGO_GATE_HALF,
+                "kind": "checkpoint"})
+            since = 0.0
+    var finish := cargo_route("out", 1.0)
+    out.append({"at": CARGO_FINISH_LINE, "dir": (finish[-1] - finish[-4]).normalized(), "half": CARGO_GATE_HALF,
+        "kind": "finish"})
+    _gates_cache = out
+    return out
+
+## True if the move from a to b crosses the gate line in its driving direction.
+static func crosses_gate(gate: Dictionary, a: Vector2, b: Vector2) -> bool:
+    var dir: Vector2 = gate.dir
+    var at: Vector2 = gate.at
+    var da := (a - at).dot(dir)
+    var db := (b - at).dot(dir)
+    if not (da < 0.0 and db >= 0.0):
+        return false
+    var t := da / (da - db)
+    var hit := a.lerp(b, t)
+    return absf((hit - at).dot(Vector2(-dir.y, dir.x))) <= float(gate.half)
+
+## Where a CARGO RUN can be armed: standing still just before the G1 start line.
+const CARGO_START_BOX := Rect2(158.0, 42.34, 16.4, 9.0)
+
+## Guard rail pieces where the road is raised: {a, b, top_a, top_b, bottom}. They rise with the ramp
+## decks and run along both edges of the tunnel roof (bottom: the roof's underside, so the lower
+## road under it stays open). The ground road has paint and containers, no concrete.
 static func cargo_barriers() -> Array[Dictionary]:
     if not _barrier_cache.is_empty():
         return _barrier_cache
@@ -324,7 +402,7 @@ static func cargo_barriers() -> Array[Dictionary]:
                 var after := path[mini(i + 1, path.size() - 1)]
                 var tangent := (after - before).normalized()
                 var p: Vector2 = path[i] + Vector2(-tangent.y, tangent.x) * offset * side
-                var zone := _barrier_zone(p)
+                var zone := _barrier_zone(p, tangent)
                 if zone != last_zone and not run.is_empty():
                     if zone != -1 and last_zone != -1:
                         run.append(p)
@@ -343,18 +421,19 @@ static func cargo_barriers() -> Array[Dictionary]:
     _barrier_cache = out
     return out
 
-## -1: no barrier here; 0: plain ground; 1 + i: alongside cargo ramp i.
-static func _barrier_zone(p: Vector2) -> int:
-    if p.x < CARGO_GATE_X:
+## -1: no rail here (ground road); 1 + i: alongside cargo ramp i; 99: over the tunnel roof. Only the
+## upper (east-west) road is raised: the lower road through the tunnel keeps its paint.
+static func _barrier_zone(p: Vector2, tangent: Vector2) -> int:
+    if absf(tangent.x) < 0.7:
         return -1
-    if absf(p.x - CARGO_LOWER_X) < 6.2 and absf(p.y - CARGO_UPPER_Z) < CONTAINER_LEN * 0.5 + 0.05:
-        return -1
+    if CARGO_TUNNEL.has_point(p) and absf(p.y - CARGO_UPPER_Z) < CARGO_ROAD_WIDTH * 0.5 + 1.0:
+        return 99
     for i in CARGO_RAMPS.size():
         var r: Dictionary = CARGO_RAMPS[i]
         var progress: float = (p - r.start).dot(r.dir)
-        if progress >= 0.0 and progress <= float(r.run) and absf(p.y - CARGO_UPPER_Z) < CARGO_ROAD_WIDTH:
+        if progress >= 0.0 and progress <= float(r.run) and absf(p.y - CARGO_UPPER_Z) < CARGO_ROAD_WIDTH * 0.5 + 1.0:
             return 1 + i
-    return 0
+    return -1
 
 static func _emit_barrier(out: Array[Dictionary], run: PackedVector2Array) -> void:
     if run.size() < 2:
@@ -365,8 +444,15 @@ static func _emit_barrier(out: Array[Dictionary], run: PackedVector2Array) -> vo
         var b := keep[i + 1]
         if a.distance_to(b) < 0.05:
             continue
-        out.append({"a": a, "b": b,
-            "top_a": _rail_top(a), "top_b": _rail_top(b)})
+        out.append({"a": a, "b": b, "top_a": _rail_top(a), "top_b": _rail_top(b),
+            "bottom": _rail_bottom(a, b)})
+
+## Rails over the tunnel roof hang from the deck; elsewhere they stand on the ground.
+static func _rail_bottom(a: Vector2, b: Vector2) -> float:
+    var mid := (a + b) * 0.5
+    if CARGO_TUNNEL.grow(-0.05).has_point(mid):
+        return CONTAINER_HEIGHT
+    return 0.0
 
 static func _rail_top(p: Vector2) -> float:
     var deck := cargo_deck_height(p, CARGO_BARRIER_WIDTH * 2.0)

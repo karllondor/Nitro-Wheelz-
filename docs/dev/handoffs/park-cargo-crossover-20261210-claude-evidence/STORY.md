@@ -1,6 +1,6 @@
 # Drift Park: plac kontenerowy staje się Cargo Crossover
 
-- Story ID / revision: park-cargo-crossover / v001
+- Story ID / revision: park-cargo-crossover / v002 (v001 zachowane niżej)
 - Seria: Dev Log
 - Producent: agent
 - CONTENT_PLAN: ten sam widok z góry placu przed (stary CARGO RUN) i po (Cargo Crossover) oraz skok nad tunelem i dolna droga — rendery offline z prawdziwej sceny gry.
@@ -11,10 +11,10 @@
 - Filar: Drift
 - Stan funkcji: implemented
 - Test właściciela: not_run
-- Materiały: READY_FOR_EDIT (14 oryginałów na Drive, rozmiary zweryfikowane); SOURCE_QUALITY: REVIEW_REQUIRED
-- Manifest: [manifest.json](manifest.json)
+- Materiały: READY_FOR_EDIT (v001: 14 oryginałów, v002: 15 oryginałów na Drive, rozmiary zweryfikowane); SOURCE_QUALITY: REVIEW_REQUIRED
+- Manifest: [manifest-v002.json](manifest-v002.json) (poprzedni: [manifest.json](manifest.json), v001)
 - Drive folder ID / link: 1D_uhyHn7KemjVnUXVVnUyhqGaFYD_1NH w 90_INBOX — https://drive.google.com/drive/folders/1D_uhyHn7KemjVnUXVVnUyhqGaFYD_1NH
-- Zastępuje manifest: brak
+- Zastępuje manifest: v001 ([manifest.json](manifest.json)); oryginały v002 w podfolderze Drive 1F_5WTSQhoSSZVFHlzdQ1T6RDmjOfK-jG
 
 ## Cel
 
@@ -41,7 +41,18 @@ Brak historycznego capture: „before” to rekonstrukcja commitu 634836da wykon
 
 ## Wynik
 
-Rendery pokazują nowy układ placu zgodny z arkuszem, ciągłe bariery, pierścień kontenerów, pudła na zakrętach i rampy nad tunelem. Test `park_site_test` przejeżdża całą trasę ze skokiem.
+v001: rendery pokazywały nowy układ placu zgodny z arkuszem, ciągłe bariery (usunięte w v002), pierścień kontenerów, pudła na zakrętach i rampy nad tunelem. Test `park_site_test` przejeżdża całą trasę ze skokiem.
 
 - Ten materiał pokazuje: wygląd i geometrię nowego odcinka w prawdziwej scenie gry.
 - Ten materiał nie dowodzi: wydajności ani odczuć z jazdy na telefonie, jakości GPU, gry LAN na dwóch urządzeniach.
+
+## v002 — uwagi właściciela (2026-12-10)
+
+| Etap | Co zrobiliśmy i co naprawdę wyszło | Feedback / decyzja / źródło | Asset ID |
+|---|---|---|---|
+| Feedback | Właściciel: bez murków; szerokie linie z przerwami; drogę wyznaczają kontenery jak w starym placu, zakręty tylko linie; przycisk startu przejazdu z punktami do mety; rampy za daleko — druga na wysokości dachu tunelu | Wiadomość właściciela w sesji Claude Code | — |
+| Istotna próba | Pierwszy przebieg testu: moduł przejazdu dopisywał punkty do wspólnej trasy (tablice „packed” w Godot 4 są współdzielone); przy 72 km/h auto przelatywało całą nową, krótszą rampę | Kopia trasy w module; jazda testowa przy 60 km/h (okno rampy 45–68 km/h zmierzone w przemiataniu prędkości) | — |
+| After / evidence | Linie przerywane 0,45 m, 44 kontenery na prostych, barierki tylko na rampach i dachu; 60 km/h — lot nad dachem i lądowanie na rampie, 30 km/h — lądowanie na dachu i zjazd; START CARGO RUN i panel czasu/punktów/punktów kontrolnych | — | v002 01–15 |
+
+- Ten materiał pokazuje: nowy wygląd odcinka, oba warianty skoku i interfejs przejazdu w prawdziwej scenie gry.
+- Ten materiał nie dowodzi: wyczucia jazdy i czytelności przycisku na telefonie.

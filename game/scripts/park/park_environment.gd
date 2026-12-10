@@ -204,9 +204,9 @@ func _industrial() -> void:
             c.branded, c.vertical, float(c.length))
         if c.solid:
             _solid_rect(SITE.container_rect(c), SITE.CONTAINER_HEIGHT)
-    # CARGO CROSSOVER: continuous concrete on both edges, rising with the ramps as guard rails.
+    # CARGO CROSSOVER: guard rails only where the road is raised (ramps and the tunnel roof).
     for piece in SITE.cargo_barriers():
-        _barrier(concrete, piece.a, piece.b, float(piece.top_a), float(piece.top_b))
+        _barrier(concrete, piece.a, piece.b, float(piece.top_a), float(piece.top_b), float(piece.bottom))
     for i in SITE.CARGO_RAMPS.size():
         _cargo_deck(decks, SITE.CARGO_RAMPS[i])
     # The tunnel roof: a steel deck across the two container walls, hidden while the car is under it.
@@ -229,7 +229,7 @@ func _industrial() -> void:
         _lamp(fixtures, at)
     _cargo_paint(zone, paint, fixtures)
     cargo.commit(zone, "Corrugated purple, yellow and black containers")
-    concrete.commit(zone, "Cargo Crossover concrete barriers")
+    concrete.commit(zone, "Cargo Crossover ramp guard rails")
     decks.commit(zone, "Cargo Crossover jump ramps")
     fixtures.commit(zone, "Cargo gatehouse and fixtures")
     var roof_node: MeshInstance3D = roofs.commit(zone, "Tunnel roof deck")
@@ -242,8 +242,12 @@ func _cargo_paint(zone: Node3D, paint, fixtures) -> void:
     for part in ["in", "out"]:
         var line := SITE.cargo_route(part, 1.0)
         var lines := PackedVector2Array()
-        for p in line:
-            if p.x >= SITE.CARGO_GATE_X - 2.0 and SITE.cargo_deck_height(p) <= 0.0:
+        for i in line.size():
+            var p := line[i]
+            var tangent := line[mini(i + 1, line.size() - 1)] - line[maxi(i - 1, 0)]
+            # The raised road (ramps, roof, gap) has rails, not paint; the lower road under the roof keeps its lines.
+            var raised := absf(tangent.normalized().x) > 0.7 and (SITE.cargo_deck_height(p, 1.0) > 0.0 or SITE.CARGO_GAP.grow(1.0).has_point(p))
+            if p.x >= SITE.CARGO_GATE_X - 2.0 and not raised:
                 lines.append(p)
             elif lines.size() > 1:
                 _cargo_edges(paint, lines, gaps)
@@ -273,11 +277,32 @@ func _cargo_paint(zone: Node3D, paint, fixtures) -> void:
         _text_on_ground(zone, at + Vector2(0, 2.4), "%d m" % int(metres), WHITE, 1.0, PI * 0.5)
     _board(zone, fixtures, Vector2(158, 38.5), "CARGO CROSSOVER   /   コンテナ", YELLOW, 12.5)
 
+## Wide broken edge lines (6 m paint, 1.6 m gap): the road is marked, not walled.
+const EDGE_LINE_WIDTH := 0.45
+const EDGE_DASH := 6.0
+const EDGE_GAP := 1.6
+
 func _cargo_edges(paint, line: PackedVector2Array, gaps: PackedVector2Array) -> void:
     if line.size() < 2:
         return
+    var dash := PackedVector2Array([line[0]])
+    var along := 0.0
+    for i in range(1, line.size()):
+        along += line[i].distance_to(line[i - 1])
+        var phase := fposmod(along, EDGE_DASH + EDGE_GAP)
+        if phase <= EDGE_DASH:
+            dash.append(line[i])
+        else:
+            _edge_dash(paint, dash, gaps)
+            dash = PackedVector2Array([line[i]])
+    _edge_dash(paint, dash, gaps)
+
+func _edge_dash(paint, dash: PackedVector2Array, gaps: PackedVector2Array) -> void:
+    if dash.size() < 2:
+        return
     for side in [-1.0, 1.0]:
-        paint.strip(line, 0.24, side * (SITE.CARGO_ROAD_WIDTH * 0.5 - 0.35), PAINT, WHITE, false, false, gaps, true)
+        paint.strip(dash, EDGE_LINE_WIDTH, side * (SITE.CARGO_ROAD_WIDTH * 0.5 - EDGE_LINE_WIDTH * 0.5), PAINT, WHITE,
+            false, false, gaps, true)
 
 func _chequer(paint, centre: Vector2, along: Vector2) -> void:
     var across := Vector2(-along.y, along.x)
@@ -293,7 +318,7 @@ func _chequer(paint, centre: Vector2, along: Vector2) -> void:
             paint.quad(c - u - v, c - u + v, c + u - v, c + u + v, PAINT, WHITE)
 
 ## A concrete barrier piece, its top sloping with the ramp deck where it is a guard rail.
-func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float) -> void:
+func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float, bottom := 0.0) -> void:
     var along := (b - a).normalized()
     var side := Vector2(-along.y, along.x) * SITE.CARGO_BARRIER_WIDTH * 0.5
     var a0 := a - along * 0.03
@@ -302,13 +327,14 @@ func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float) -> void:
     var top_tint := tint.lightened(0.08)
     var corners := [a0 - side, a0 + side, b0 - side, b0 + side]
     var tops := [top_a, top_a, top_b, top_b]
+    var base := maxf(0.02, bottom)
     # Two long faces, the top and the end caps.
     for face in [[0, 2, -1.0], [1, 3, 1.0]]:
         var i: int = face[0]
         var j: int = face[1]
         var n := Vector3(side.x, 0, side.y).normalized() * float(face[2])
-        var p0 := _point(corners[i], 0.02)
-        var p1 := _point(corners[j], 0.02)
+        var p0 := _point(corners[i], base)
+        var p1 := _point(corners[j], base)
         var q0 := _point(corners[i], tops[i])
         var q1 := _point(corners[j], tops[j])
         mesh.triangle(p0, q0, p1, n, tint)
@@ -319,8 +345,8 @@ func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float) -> void:
         var i: int = end[0]
         var j: int = end[1]
         var n := Vector3(along.x, 0, along.y) * float(end[2])
-        mesh.triangle(_point(corners[i], 0.02), _point(corners[j], 0.02), _point(corners[i], tops[i]), n, tint)
-        mesh.triangle(_point(corners[j], 0.02), _point(corners[j], tops[j]), _point(corners[i], tops[i]), n, tint)
+        mesh.triangle(_point(corners[i], base), _point(corners[j], base), _point(corners[i], tops[i]), n, tint)
+        mesh.triangle(_point(corners[j], base), _point(corners[j], tops[j]), _point(corners[i], tops[i]), n, tint)
     if absf(top_a - top_b) < 0.01 and top_a <= SITE.CARGO_BARRIER_HEIGHT + 0.01:
         # A red/white reflector band on the plain concrete.
         var mid := (a + b) * 0.5
@@ -328,14 +354,16 @@ func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float) -> void:
             for s in [-1.0, 1.0]:
                 mesh.box(_point(mid + side * s * 1.02, 0.62), Vector3(0.05, 0.12, minf(a.distance_to(b) * 0.6, 3.0)),
                     Color("#e64351"), Basis(Vector3.UP, -atan2(along.y, along.x) + PI * 0.5))
-    _wall(a, b, SITE.CARGO_BARRIER_WIDTH * 0.5, maxf(top_a, top_b))
+    _wall(a, b, SITE.CARGO_BARRIER_WIDTH * 0.5, maxf(top_a, top_b), bottom)
 
 ## A ramp deck of the crossover (approach rises to its lip; landing falls away from its lip).
 func _cargo_deck(mesh, ramp: Dictionary) -> void:
     var dir: Vector2 = ramp.dir
     var side := Vector2(-dir.y, dir.x) * float(ramp.width) * 0.5
-    var start: Vector2 = ramp.start
-    var end: Vector2 = start + dir * float(ramp.run)
+    var flat := float(ramp.get("flat", 0.0))
+    var start: Vector2 = Vector2(ramp.start) + dir * flat   # a level part is the tunnel roof deck
+    var run := float(ramp.run) - flat
+    var end: Vector2 = start + dir * run
     var rise := float(ramp.rise)
     var h0 := rise if ramp.descending else 0.0
     var h1 := 0.0 if ramp.descending else rise
@@ -354,11 +382,15 @@ func _cargo_deck(mesh, ramp: Dictionary) -> void:
         var n := Vector3(edge.x, 0, edge.y).normalized()
         mesh.triangle(_point(start + edge, 0.0), _point(start + edge, h0 + 0.09), _point(end + edge, h1 + 0.09), n, PURPLE)
         mesh.triangle(_point(start + edge, 0.0), _point(end + edge, h1 + 0.09), _point(end + edge, 0.0), n, PURPLE)
+    # The vertical face at the high end and a yellow lip bar; a slope that continues the roof has
+    # neither (the bar sits on the roof's edge facing the gap instead).
     var high := start if ramp.descending else end
     var face := -dir if ramp.descending else dir
-    mesh.box(_point(high + face * 0.08, rise * 0.5), Vector3(0.16, rise, float(ramp.width)) if absf(dir.x) > 0.5 \
-        else Vector3(float(ramp.width), rise, 0.16), PURPLE)
-    # Yellow lip bar at the take-off and the landing edge.
+    if ramp.descending and flat > 0.0:
+        high = ramp.start
+    else:
+        mesh.box(_point(high + face * 0.08, rise * 0.5), Vector3(0.16, rise, float(ramp.width)) if absf(dir.x) > 0.5 \
+            else Vector3(float(ramp.width), rise, 0.16), PURPLE)
     mesh.box(_point(high, rise + 0.12), Vector3(0.36, 0.1, float(ramp.width)) if absf(dir.x) > 0.5 \
         else Vector3(float(ramp.width), 0.1, 0.36), YELLOW)
     # Chevrons on the deck.
@@ -594,10 +626,10 @@ func _solid_rect(rect: Rect2, top: float) -> void:
         "r": rect.size.length() * 0.5})
 
 ## A barrier piece from a to b (centre line), `half_width` thick on each side.
-func _wall(a: Vector2, b: Vector2, half_width: float, top: float) -> void:
+func _wall(a: Vector2, b: Vector2, half_width: float, top: float, bottom := 0.0) -> void:
     var length := a.distance_to(b)
     _register_wall({"c": (a + b) * 0.5, "u": (b - a) / length, "h": Vector2(length * 0.5, half_width), "top": top,
-        "r": Vector2(length * 0.5, half_width).length()})
+        "bottom": bottom, "r": Vector2(length * 0.5, half_width).length()})
 
 func _register_wall(w: Dictionary) -> void:
     var reach: float = float(w.r) + 4.0
@@ -659,7 +691,7 @@ func resolve_contact(pos: Vector2, heading: float, half_width: float, half_lengt
         correction += _separate(pos + correction, forward, right, half_width, half_length, obstacle)
     var body_reach := half_width + half_length
     for w: Dictionary in walls:
-        if vehicle_height > float(w.top) + 0.1:
+        if vehicle_height > float(w.top) + 0.1 or vehicle_height + 1.0 < float(w.get("bottom", 0.0)):
             continue
         var r: float = float(w.r) + body_reach
         if (pos + correction).distance_squared_to(w.c) > r * r:

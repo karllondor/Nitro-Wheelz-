@@ -138,7 +138,7 @@ func _run() -> void:
     if not contact.hit or contact.velocity.y > 0.1:
         _fail("Visible industrial fencing did not stop the vehicle")
         return
-    # CARGO CROSSOVER (owner concept V6): geometry, walls without gaps, the jump over the tunnel.
+    # CARGO CROSSOVER (owner concept V6 + owner notes): geometry, paint and containers, the jump, the run.
     var cargo_checks := _cargo_geometry(track)
     if cargo_checks != "":
         _fail(cargo_checks)
@@ -166,7 +166,7 @@ func _run() -> void:
         return
     race.queue_free()
     await process_frame
-    print("PASS: Park 2 connected site, %.0f m loop, two continuous laps with plaza access and exit, clear run-ups and landings, visible fences, repeatable stop-to-service and the Cargo Crossover jump over its tunnel" %
+    print("PASS: Park 2 connected site, %.0f m loop, two continuous laps with plaza access and exit, clear run-ups and landings, visible fences, repeatable stop-to-service, the Cargo Crossover (painted road, containers on the straights, jump onto / over the tunnel roof) and a scored CARGO RUN through every checkpoint" %
         PLAZA.path_length(loop))
     quit(0)
 
@@ -204,9 +204,10 @@ func _drive_route(race: Node3D, path: PackedVector2Array) -> bool:
     _fail("Driver did not complete the loop and exit (%d/%d at %s)" % [cursor, path.size(), str(race.model.position)])
     return false
 
-## Cargo Crossover invariants: the road is clear and continuous, containers and barriers never
-## stand in it, the tunnel has two walls and a deck under the jump, and the lanes are separated by
-## walls (a straight line from one lane to a neighbouring one always meets a wall: no shortcut).
+## Cargo Crossover invariants: the road is clear and continuous, containers never stand in it and
+## line the straights, there is no concrete on the ground (rails only on the raised road), the tunnel
+## has two walls and a roof that is also the top of the landing ramp, and the CARGO RUN gates follow
+## the road in order.
 func _cargo_geometry(track: NitroParkTrack) -> String:
     var lane_in := SITE.cargo_route("in", 1.0)
     var lane_out := SITE.cargo_route("out", 1.0)
@@ -214,10 +215,17 @@ func _cargo_geometry(track: NitroParkTrack) -> String:
     var landing: Dictionary = SITE.CARGO_RAMPS[SITE.CARGO_LANDING]
     var approach_lip: Vector2 = approach.start + Vector2(approach.dir) * float(approach.run)
     if lane_in[-1].distance_to(approach_lip) > 0.05 or lane_out[0].distance_to(landing.start) > 0.05:
-        return "Cargo route does not meet the ramp lips"
+        return "Cargo route does not meet the approach lip and the landing deck"
+    # Owner: ramps close together, the landing ramp starts at the tunnel roof's height.
+    if absf(landing.start.x - SITE.CARGO_TUNNEL.end.x) > 0.01 or absf(float(landing.flat) - SITE.CARGO_TUNNEL.size.x) > 0.01:
+        return "The landing deck does not begin as the tunnel roof"
+    if absf(float(landing.rise) - SITE.CARGO_ROOF_TOP) > 0.001 or SITE.cargo_deck_height(SITE.CARGO_TUNNEL.get_center()) != SITE.CARGO_ROOF_TOP:
+        return "The landing ramp is not at roof height"
     var gap := approach_lip.distance_to(landing.start)
-    if gap < 18.0 or gap > 20.0:
-        return "Jump gap should be ~19 m (concept), is %.2f" % gap
+    if gap < 1.5 or gap > 4.0:
+        return "The approach lip should stand close to the roof (1.5-4 m), is %.2f m" % gap
+    if float(approach.rise) <= SITE.CARGO_ROOF_TOP + 1.0:
+        return "The approach lip must be clearly above the roof"
     var length := _open_length(lane_in) + gap + _open_length(lane_out)
     if length < 1200.0 or length > 1400.0:
         return "Cargo route length %.0f m outside the concept's ~1.3 km" % length
@@ -236,19 +244,47 @@ func _cargo_geometry(track: NitroParkTrack) -> String:
                     under = true
             if not under:
                 return "A stacked container floats at " + str(c.at)
-    # The road itself is clear: a car body at every centre-line metre touches nothing.
+    # The road itself is clear: a car body at every centre-line metre touches nothing, and no
+    # container stands on the road or its lines.
     for lane in [lane_in, lane_out]:
         for i in range(lane.size()):
             var p: Vector2 = lane[i]
+            if _on_cargo_deck(p, 3.0) or SITE.CARGO_GAP.has_point(p):
+                continue   # the raised road (ramps, gap, roof): driven by the jump below
+            for r in solids:
+                if SITE.CARGO_TUNNEL.grow(1.0).has_point(p):
+                    break   # the tunnel walls stand at the edge lines by design (bore checked below)
+                if p.distance_to(p.clamp(r.position, r.end)) < SITE.CARGO_ROAD_WIDTH * 0.5 + 0.05:
+                    return "Container on the road at " + str(p)
             if SITE.cargo_ramp_rect(approach).grow(4.6).has_point(p) or SITE.cargo_ramp_rect(landing).grow(4.6).has_point(p):
-                continue   # the decks themselves: driven by the jump below
+                continue   # next to the ramp blocks
             var along: Vector2 = lane[mini(i + 1, lane.size() - 1)] - lane[maxi(i - 1, 0)]
             var heading := atan2(along.x, -along.y)
             if track.resolve_body(p, heading, Vector2.ZERO).hit:
                 return "Cargo road blocked at " + str(p)
-            for r in solids:
-                if r.grow(2.0).has_point(p):
-                    return "Container closer than 2 m to the centre line at " + str(p)
+    # Containers line the straights (owner): each road container stands just off the edge line.
+    if SITE.CARGO_ROAD_CONTAINERS.size() < 40:
+        return "Too few containers lining the straights (%d)" % SITE.CARGO_ROAD_CONTAINERS.size()
+    var all_lanes := lane_in.duplicate()
+    all_lanes.append_array(lane_out)
+    for row: Array in SITE.CARGO_ROAD_CONTAINERS:
+        var r := SITE.container_rect({"at": Vector2(row[0], row[1]), "vertical": row[2],
+            "length": SITE.CONTAINER_LEN if int(row[3]) == 40 else SITE.CONTAINER_SHORT})
+        var nearest := INF
+        for p in all_lanes:
+            nearest = minf(nearest, p.distance_to(p.clamp(r.position, r.end)))
+        if nearest < SITE.CARGO_ROAD_WIDTH * 0.5 + 0.6 or nearest > SITE.CARGO_ROAD_WIDTH * 0.5 + 1.2:
+            return "Road container at %s is %.2f m from the centre line" % [str(r.get_center()), nearest]
+    # No concrete on the ground: every rail piece runs along a raised deck.
+    var roof_rails := 0
+    for piece in SITE.cargo_barriers():
+        var mid: Vector2 = (Vector2(piece.a) + Vector2(piece.b)) * 0.5
+        if not _on_cargo_deck(mid, 1.2):
+            return "A ground barrier remains at " + str(mid)
+        if float(piece.bottom) > 0.0:
+            roof_rails += 1
+    if roof_rails < 2:
+        return "The tunnel roof has no guard rails"
     # Tunnel: two container walls, a 7+ m lower road between them, the steel deck over both.
     var left := Rect2()
     var right := Rect2()
@@ -266,90 +302,144 @@ func _cargo_geometry(track: NitroParkTrack) -> String:
         return "Tunnel deck does not rest on both walls"
     if left.size.y < SITE.CARGO_ROAD_WIDTH + 2.0:
         return "Tunnel walls do not cover the upper road"
-    # Under the jump the lower road is clear, and the gap is between the lips (not over the ramps).
+    # Under the roof the lower road is clear (the roof rails hang from the deck)...
     for z in range(-12, 13, 2):
         var p := Vector2(SITE.CARGO_LOWER_X, SITE.CARGO_UPPER_Z + z)
         if track.resolve_body(p, PI, Vector2.ZERO).hit:
             return "Lower road under the jump blocked at " + str(p)
-    # No shortcut: from lane to a neighbouring lane in a straight line, a wall is always in the way.
-    var coarse := PackedVector2Array()
-    var station := PackedFloat32Array()
-    var metres := 0.0
-    for i in range(0, lane_in.size(), 3):
-        coarse.append(lane_in[i])
-        station.append(float(i))
-    metres = _open_length(lane_in) + gap
-    for i in range(0, lane_out.size(), 3):
-        coarse.append(lane_out[i])
-        station.append(metres + i)
-    var probes := 0
-    for i in coarse.size():
-        var best := -1
-        for j in coarse.size():
-            if absf(station[j] - station[i]) < 45.0:
-                continue
-            var d := coarse[i].distance_to(coarse[j])
-            if d < 16.0 and (best < 0 or d < coarse[i].distance_to(coarse[best])):
-                best = j
-        if best < 0:
-            continue
-        var a := coarse[i]
-        var b := coarse[best]
-        if SITE.CARGO_JUMP_ZONE.grow(3.0).has_point((a + b) * 0.5) or minf(a.x, b.x) < SITE.CARGO_GATE_X + 4.0:
-            continue
-        var heading := atan2((b - a).x, -(b - a).y)
-        var blocked := false
-        for k in range(1, 40):
-            if track.resolve_body(a.lerp(b, k / 40.0), heading, Vector2.ZERO).hit:
-                blocked = true
-                break
-        if not blocked:
-            return "Shortcut: nothing stops a car from %s straight to %s" % [str(a), str(b)]
-        probes += 1
-    if probes < 60:
-        return "Too few lane-to-lane shortcut probes (%d)" % probes
+    # ...while on the roof those rails keep the car on the deck.
+    var rail_probe := Vector2(SITE.CARGO_LOWER_X, SITE.CARGO_UPPER_Z + SITE.CARGO_ROAD_WIDTH * 0.5 + 0.4)
+    var landing_deck := SITE.RAMPS.size() + SITE.CARGO_LANDING
+    if track.site.resolve_contact(rail_probe, -PI * 0.5, 0.9, 2.2, landing_deck, SITE.CARGO_ROOF_TOP).length() < 0.05:
+        return "Nothing keeps a car on the tunnel roof"
+    if track.site.resolve_contact(rail_probe, PI, 0.9, 2.2, -1, 0.0).length() > 0.0:
+        return "The roof rails block the lower road"
+    # CARGO RUN gates: start, checkpoints every ~45 m along the road (never in the jump zone), finish.
+    var gates := SITE.cargo_run_gates()
+    if str(gates[0].kind) != "start" or str(gates[-1].kind) != "finish" or gates.size() < 22:
+        return "CARGO RUN needs a start, 20+ checkpoints and a finish (%d gates)" % gates.size()
+    for k in range(1, gates.size() - 1):
+        var g: Dictionary = gates[k]
+        if SITE.CARGO_JUMP_ZONE.has_point(g.at):
+            return "A checkpoint sits in the jump zone at " + str(g.at)
+        var on_road := INF
+        for p in all_lanes:
+            on_road = minf(on_road, p.distance_to(g.at))
+        if on_road > 0.6:
+            return "A checkpoint is off the road at " + str(g.at)
     for prop in SITE.stunt_props():
         var at := Vector2(prop.at.x, prop.at.z)
         if SITE.INDUSTRIAL.has_point(at):
             for r in solids:
                 if r.grow(0.3).has_point(at):
                     return "A carton starts inside a container at " + str(at)
-    print("CARGO_GEOMETRY length=%.0f m gap=%.2f m bore=%.2f m shortcut_probes=%d barriers=%d containers=%d" %
-        [length, gap, bore, probes, SITE.cargo_barriers().size(), SITE.yard_containers().size()])
+    print("CARGO_GEOMETRY length=%.0f m gap=%.2f m bore=%.2f m rails=%d (roof %d) containers=%d (lining %d) checkpoints=%d" %
+        [length, gap, bore, SITE.cargo_barriers().size(), roof_rails, SITE.yard_containers().size(),
+        SITE.CARGO_ROAD_CONTAINERS.size(), gates.size() - 2])
     return ""
 
-## The real drive model on the whole Cargo Crossover: a slow jump fails and returns the car to the
-## run-up; a committed one clears the tunnel deck, lands on the landing ramp and reaches G2 META.
+## A point on (or within `margin` of) the footprint of a cargo deck, including the tunnel roof.
+static func _on_cargo_deck(p: Vector2, margin: float) -> bool:
+    for r: Dictionary in SITE.CARGO_RAMPS:
+        var dir: Vector2 = r.dir
+        var rel: Vector2 = p - Vector2(r.start)
+        var progress := rel.dot(dir)
+        if progress >= -margin and progress <= float(r.run) + margin and absf(rel.dot(Vector2(-dir.y, dir.x))) <= float(r.width) * 0.5 + margin:
+            return true
+    return false
+
+## The real drive model on the whole Cargo Crossover: crawling off the lip falls into the gap and
+## returns the car to the run-up; a slow jump drops onto the tunnel roof and drives down the
+## landing ramp; then a scored CARGO RUN from the G1 start box, with a committed jump, to G2 META.
 func _cargo_drive(race: Node3D) -> String:
     var air = race.park.air
+    var run: NitroParkCargoRun = race.park.cargo_run
+    run.persist = false
     var approach: Dictionary = SITE.CARGO_RAMPS[SITE.CARGO_APPROACH]
     var landing: Dictionary = SITE.CARGO_RAMPS[SITE.CARGO_LANDING]
     var approach_lip: Vector2 = approach.start + Vector2(approach.dir) * float(approach.run)
-    # Negative control: 30 km/h is not enough.
+    var landing_deck: int = SITE.RAMPS.size() + SITE.CARGO_LANDING
+    # 1. Negative control: crawling off the lip at 7 km/h does not reach the roof.
     var failures_before: int = air.failures
-    race.model.reset(Vector2(approach.start) + Vector2(18, 0), SITE.CARGO_RETRY_HEADING)
-    race.model.velocity = Vector2.LEFT * (30.0 / 3.6)
+    race.model.reset(Vector2(approach.start) + Vector2(6, 0), SITE.CARGO_RETRY_HEADING)
     var short := false
-    for tick in range(900):
-        Input.action_press("throttle", clampf(0.3 + (30.0 - race.model.speed_kmh()) * 0.1, 0.0, 1.0))
+    for tick in range(2400):
+        Input.action_press("throttle", clampf(0.2 + (7.0 - race.model.speed_kmh()) * 0.1, 0.0, 1.0))
+        if race.model.speed_kmh() > 8.0:
+            Input.action_press("brake", 0.4)
+        else:
+            Input.action_release("brake")
         race._physics_process(DT)
         if air.failures > failures_before:
             short = true
             break
-        if race.model.position.x < SITE.CARGO_LOWER_X - 2.0 and race.park.air.height < 0.05 and race.model.position.y > 95.0:
+        if air.deck == landing_deck:
             break
     Input.action_release("throttle")
+    Input.action_release("brake")
     if not short:
-        return "A 30 km/h run-up did not come down short (at %s)" % str(race.model.position)
+        return "A 7 km/h roll off the lip did not come down short (at %s, deck %d)" % [str(race.model.position), air.deck]
     if race.model.position.distance_to(SITE.CARGO_RETRY) > 0.5 or race.model.speed_mps() > 0.5 or air.airborne:
         return "A short jump did not return the car to the run-up (at %s)" % str(race.model.position)
+    # 2. Too slow for the big jump (30 km/h): the car drops onto the tunnel roof and drives down.
+    race.model.reset(Vector2(approach.start) + Vector2(18, 0), SITE.CARGO_RETRY_HEADING)
+    race.model.velocity = Vector2.LEFT * (30.0 / 3.6)
+    var roof_landing := false
+    var down := false
+    failures_before = air.failures
+    for tick in range(1500):
+        Input.action_press("throttle", clampf(0.3 + (30.0 - race.model.speed_kmh()) * 0.1, 0.0, 1.0))
+        var was_airborne: bool = air.airborne
+        race._physics_process(DT)
+        if was_airborne and not air.airborne and air.deck == landing_deck:
+            var progress: float = (race.model.position - Vector2(landing.start)).dot(Vector2(landing.dir))
+            roof_landing = progress < float(landing.flat) and absf(air.height - SITE.CARGO_ROOF_TOP) < 0.01
+        if air.failures > failures_before:
+            break
+        if race.model.position.x < Vector2(landing.start).x - float(landing.run) - 2.0 and air.height < 0.01 and air.deck < 0:
+            down = true
+            break
+    Input.action_release("throttle")
+    if not roof_landing or not down:
+        return "A 30 km/h jump did not land on the roof and drive down the landing ramp (roof %s, down %s, at %s)" % \
+            [roof_landing, down, str(race.model.position)]
+    # 3. The START button appears only for a car standing in the start box.
+    race.model.reset(SITE.CARGO_START_BOX.get_center() + Vector2(4, 0), PI * 0.5)
+    race._physics_process(DT)
+    if not run.button_visible():
+        return "No START CARGO RUN button for a car standing at G1"
+    race.model.reset(SITE.CARGO_START_BOX.get_center() + Vector2(0, -30), PI * 0.5)
+    race._physics_process(DT)
+    if run.button_visible():
+        return "START CARGO RUN shown away from the start box"
+    # A skipped checkpoint is noticed and the run would not count.
+    race.model.reset(SITE.CARGO_START_BOX.get_center() + Vector2(4, 0), PI * 0.5)
+    race._physics_process(DT)
+    if not run.press_button() or not run.is_running():
+        return "START CARGO RUN did not start a run"
+    var gates := SITE.cargo_run_gates()
+    run._gate_step(Vector2(gates[0].at) - Vector2(gates[0].dir), Vector2(gates[0].at) + Vector2(gates[0].dir))
+    run._gate_step(Vector2(gates[3].at) - Vector2(gates[3].dir), Vector2(gates[3].at) + Vector2(gates[3].dir))
+    if run.missed != 2 or run.next_gate != 4:
+        return "Cutting from checkpoint 0 to 3 was not seen as two missed checkpoints (%d)" % run.missed
+    run.cancel("TEST")
+    # 4. The full route from G1 START, with the committed jump, to G2 META, as a scored run.
     # The full route from G1 START, with the committed jump, to G2 META.
-    var path := SITE.cargo_route("in", 1.0)
+    var path := PackedVector2Array()
+    for k in range(10, 0, -1):
+        path.append(SITE.CARGO_START_LINE - Vector2(k, 0))   # from the start box
+    var lane_in := SITE.cargo_route("in", 1.0)
+    for p in lane_in:
+        if p.x > SITE.CARGO_START_LINE.x - 0.5:
+            path.append(p)
     var lip_index := path.size() - 1
-    for k in range(1, 19):
-        path.append(approach_lip.lerp(landing.start, k / 19.0))
+    for k in range(1, 3):
+        path.append(approach_lip.lerp(landing.start, k / 3.0))
     path.append_array(SITE.cargo_route("out", 1.0))
-    race.model.reset(SITE.CARGO_START_LINE, PI * 0.5)
+    race.model.reset(SITE.CARGO_START_LINE - Vector2(10, 0), PI * 0.5)
+    race._physics_process(DT)
+    if not run.press_button():
+        return "Could not start the scored CARGO RUN"
     race.park.stunts.reset()
     var walls_before: int = race.wall_collision_count
     var launches_before: int = air.launches
@@ -395,7 +485,7 @@ func _cargo_drive(race: Node3D) -> String:
             if launch_kmh == 0.0:
                 launch_kmh = model.speed_kmh()
             if SITE.CARGO_TUNNEL.has_point(model.position):
-                top_over_deck = maxf(top_over_deck, air.height)
+                top_over_deck = maxf(top_over_deck, air.height - SITE.CARGO_ROOF_TOP)
         if air.deck == SITE.RAMPS.size() + SITE.CARGO_LANDING:
             landed_on_ramp = true
         drive_ticks = tick
@@ -412,7 +502,7 @@ func _cargo_drive(race: Node3D) -> String:
             var corner := sqrt(LATERAL * radius)
             target = minf(target, sqrt(corner * corner + 2.0 * 5.0 * k) * 3.6)
         if cursor > lip_index - 48 and cursor <= lip_index + 30:
-            target = 72.0
+            target = 60.0   # the middle of the landing-ramp window (45-68 km/h)
         # A nose pressed into a wall: back out with opposite lock, as a player would.
         # Stuck = no progress along the route for 1.5 s (nose against a wall, scraping along it).
         if cursor > best_cursor:
@@ -453,12 +543,23 @@ func _cargo_drive(race: Node3D) -> String:
     if cursor < path.size() - 3:
         return "Cargo driver did not reach G2 META (%d/%d at %s)" % [cursor, path.size(), str(race.model.position)]
     if air.launches == launches_before or not landed_on_ramp:
-        return "The committed run did not launch and land on the landing ramp"
-    if top_over_deck < SITE.CARGO_ROOF_TOP:
-        return "The jump did not clear the tunnel deck (%.2f m)" % top_over_deck
+        return "The committed run did not launch and land on the roof / landing ramp"
+    if top_over_deck < 1.0:
+        return "The committed jump did not clear the tunnel roof (%.2f m over it)" % top_over_deck
+    for k in range(240):
+        race._physics_process(DT)   # roll over the finish line
+        if not run.is_running():
+            break
+    var result: Dictionary = run.last_result
+    if run.is_running() or result.is_empty():
+        return "The CARGO RUN did not finish at G2 META (gate %d/%d)" % [run.next_gate, run.gate_count()]
+    if not bool(result.valid) or int(result.missed) != 0 or int(result.score) <= 0:
+        return "The full CARGO RUN was not a valid scored run: %s" % str(result)
     var walls: int = race.wall_collision_count - walls_before
     print("CARGO_DRIVE launch=%.0f km/h top_over_deck=%.2f m jump_attempts=%d wall_contacts=%d reversals=%d carton_contacts=%d time=%.1f s reversed_at=%s" %
         [launch_kmh, top_over_deck, jump_attempts, walls, reversals, race.park.stunts.contacts, drive_ticks * DT, ", ".join(stuck_at)])
+    print("CARGO_RUN score=%d time=%.1f s checkpoints=%d missed=%d best_chain=%d" %
+        [int(result.score), float(result.time), run.checkpoint_count(), int(result.missed), int(result.best_chain)])
     return ""
 
 static func _open_length(line: PackedVector2Array) -> float:

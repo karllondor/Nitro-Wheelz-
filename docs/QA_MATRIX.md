@@ -1,6 +1,6 @@
 ## Drift Park · Cargo Crossover V6 (branch claude/stoic-planck-absjy3, base v0.1.69)
 
-Container yard rebuilt from the owner's concept sheet; LAN layout revision 4. Headless PASS: park_site (route geometry, 109 shortcut probes, tunnel/roof, failed-jump reset, full bot drive with jump), park_stunt, park_layout, task05 camera, Park LAN tour and damage rounds. The LAN tour skips the one-way yard. Phone feel of the three tightest hairpins, jump speed window and frame time: NOT RUN. [Handoff](dev/handoffs/park-cargo-crossover-20261210-claude.md)
+Container yard rebuilt from the owner's concept sheet and notes; LAN layout revision 5: painted road (wide broken lines), containers on the straights, rails only on the raised road, roof-height landing deck, START CARGO RUN with 26 ordered checkpoints and drift points. Headless PASS: park_site (geometry, no ground barriers, roof rails, gap / roof / ramp jumps, skipped-checkpoint detection, full scored run), park_stunt, park_layout, task05 camera, park_damage, park_tutorial, park_navigation, Park LAN tour. The LAN tour skips the one-way yard. Phone feel of the hairpins, jump speed window, START button tap and frame time: NOT RUN. [Handoff](dev/handoffs/park-cargo-crossover-20261210-claude.md)
 
 ## v0.1.69 · event result persistence (issue #128)
 

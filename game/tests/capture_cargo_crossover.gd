@@ -42,14 +42,44 @@ func _run() -> void:
     # 2. The crossover from the south-east: run-up, approach ramp, tunnel, landing ramp.
     await _wide("02_crossover_overview", Vector3(300, 26, 135), Vector3(262, 2, 98), Vector2(318, 98.2), -PI * 0.5)
     await _wide("03_crossover_from_lower_road", Vector3(264.5, 7, 138), Vector3(264.5, 2.5, 98), Vector2(264.5, 125), PI)
-    # 4. Real drive: the run-up, the take-off and the flight over the tunnel deck (chase camera).
+    # 4. Real drive: the run-up, the take-off, the flight over the roof and the landing ramp (chase).
     _camera.current = false
     _race.hud.show()
+    await _drive_jump(60.0, {300.0: "04_chase_run_up", 281.0: "05_chase_on_approach_ramp",
+        266.5: "06_chase_over_tunnel_roof", 249.0: "07_chase_landing_ramp"})
+    # 5. Too slow for the big jump: the car drops onto the roof and drives down the ramp.
+    await _drive_jump(30.0, {262.0: "08_slow_jump_on_roof", 250.0: "09_slow_jump_down_the_ramp"})
+    # 6. The lower road through the tunnel, two corners lined by paint, the straights by containers.
+    _pose(Vector2(264.49, 86.0), PI, true)
+    await _shot("10_chase_lower_road_into_tunnel")
+    _pose(Vector2(331.0, 87.0), PI * 0.5, true)
+    await _shot("11_chase_right_serpentine_hairpin")
+    _pose(Vector2(230.0, 120.4), PI * 0.5, true)
+    await _shot("12_chase_left_slalom")
+    _pose(Vector2(215.0, 46.84), PI * 0.5, true)
+    await _shot("13_chase_north_straight_containers")
+    # 7. CARGO RUN: stopped in the start box the START button shows; then the run panel.
+    _pose(SITE.CARGO_START_BOX.get_center() + Vector2(4, 0), PI * 0.5, true)
+    _race._physics_process(DT)
+    _race._update_visuals()
+    await _shot("14_cargo_run_start_button")
+    _race.park.cargo_run.persist = false
+    _race.park.cargo_run.press_button()
+    for tick in range(500):
+        Input.action_press("throttle", clampf(0.3 + (45.0 - _race.model.speed_kmh()) * 0.1, 0.0, 1.0))
+        _race._physics_process(DT)
+    Input.action_release("throttle")
+    _race._update_visuals()
+    await _shot("15_cargo_run_panel")
+    _race.queue_free()
+    await process_frame
+    print("PASS: Cargo Crossover stills in ", _out)
+    quit()
+
+func _drive_jump(kmh: float, shots: Dictionary) -> void:
     _pose(SITE.CARGO_RETRY, SITE.CARGO_RETRY_HEADING, true)
-    var shots := {300.0: "04_chase_run_up", 281.0: "05_chase_on_approach_ramp", 266.5: "06_chase_over_tunnel",
-        247.0: "07_chase_landing_ramp"}
-    for tick in range(900):
-        Input.action_press("throttle", clampf(0.3 + (70.0 - _race.model.speed_kmh()) * 0.1, 0.0, 1.0))
+    for tick in range(1400):
+        Input.action_press("throttle", clampf(0.3 + (kmh - _race.model.speed_kmh()) * 0.1, 0.0, 1.0))
         _race._physics_process(DT)
         for x: float in shots.keys():
             if _race.model.position.x <= x:
@@ -61,21 +91,6 @@ func _run() -> void:
         if shots.is_empty():
             break
     Input.action_release("throttle")
-    # 5. Under the jump on the lower road, and two of the tight corners.
-    _pose(Vector2(264.49, 86.0), PI, true)
-    await _shot("08_chase_lower_road_into_tunnel")
-    _pose(Vector2(264.49, 97.0), PI, false)
-    await _shot("09_topdown_in_tunnel")
-    _pose(Vector2(331.0, 87.0), PI * 0.5, true)
-    await _shot("10_chase_right_serpentine_hairpin")
-    _pose(Vector2(230.0, 120.4), PI * 0.5, true)
-    await _shot("11_chase_left_slalom")
-    _pose(Vector2(176.0, 46.84), PI * 0.5, true)
-    await _shot("12_chase_g1_start")
-    _race.queue_free()
-    await process_frame
-    print("PASS: Cargo Crossover stills in ", _out)
-    quit()
 
 func _pose(at: Vector2, heading: float, chase: bool) -> void:
     _race.park._reset_air()

@@ -1,7 +1,8 @@
 extends RefCounted
 ## Park-specific vertical motion. The stock planar drive model still handles run-ups and landings.
 ## Decks 0..2 are the stunt-area ramps (SITE.RAMPS), then the Cargo Crossover approach and landing
-## ramps (SITE.CARGO_RAMPS): the jump over the tunnel lands on a descending deck.
+## ramps (SITE.CARGO_RAMPS): the jump over the tunnel lands on the roof or on the landing ramp,
+## which is one descending deck (level over the roof, then sloping down to the road).
 const SITE = preload("res://scripts/park/park_site.gd")
 const GRAVITY := 9.81
 const MAX_LIFT := 5.0
@@ -15,8 +16,8 @@ var vertical_speed := 0.0
 var airborne := false
 var launches := 0
 var landings := 0
-## Set when a Cargo Crossover jump came down short (deck, gap or landing face). The Park
-## controller consumes it and puts the car back on the run-up: no shortcut into the tunnel.
+## Set when a Cargo Crossover jump came down short (into the gap or against the roof's edge). The
+## Park controller consumes it and puts the car back on the run-up.
 var failed := false
 var failures := 0
 
@@ -43,32 +44,32 @@ func advance(model: NitroDriveModel, dt: float) -> bool:
         landings += 1
     return true
 
-## The crossover jump: clear the tunnel deck and reach the landing ramp, or start again.
+## The crossover jump: land on the roof or the landing ramp; short of the roof, start again.
 func _cargo_flight(model: NitroDriveModel) -> bool:
     var p := model.position
     if not SITE.CARGO_JUMP_ZONE.has_point(p):
         return false
-    if SITE.CARGO_TUNNEL.has_point(p) and height < SITE.CARGO_ROOF_TOP + 0.05:
-        _fail()
-        return true
     var ramp: Dictionary = SITE.CARGO_RAMPS[SITE.CARGO_LANDING]
     var dir: Vector2 = ramp.dir
     var rel: Vector2 = p - ramp.start
     var progress := rel.dot(dir)
     var run := float(ramp.run)
     if progress >= 0.0 and progress < run and absf(rel.dot(Vector2(-dir.y, dir.x))) < float(ramp.width) * 0.5:
-        var surface := float(ramp.rise) * (1.0 - progress / run)
+        var surface := SITE.cargo_ramp_height(ramp, progress)
         if height <= surface:
             if height < surface - 0.75 and progress < 2.5:
-                _fail()   # came in under the lip: the car would hit the ramp's face
+                _fail()   # came in under the roof's edge: the car would hit its face
                 return true
             airborne = false
             deck = SITE.RAMPS.size() + SITE.CARGO_LANDING
             height = surface
             vertical_speed = 0.0
-            pitch = -atan(float(ramp.rise) / run)
+            pitch = _descending_pitch(ramp, progress)
             landings += 1
             return true
+    elif SITE.CARGO_TUNNEL.has_point(p) and height < SITE.CARGO_ROOF_TOP + 0.05:
+        _fail()   # beside the rails on the roof's edge
+        return true
     if SITE.CARGO_GAP.has_point(p) and height <= 0.05:
         _fail()
         return true
@@ -97,14 +98,14 @@ func ground_step(previous: Vector2, model: NitroDriveModel) -> void:
     var run := float(ramp.run)
     var rise := float(ramp.rise)
     if bool(ramp.get("descending", false)):
-        # Descending deck after a jump: down to the road, or back over the lip into the gap.
+        # Roof and landing ramp: down to the road, or back over the roof's edge into the gap.
         if progress >= run:
             reset()
         elif progress < 0.0:
             _launch(model, 0.0)
         else:
-            height = rise * (1.0 - progress / run)
-            pitch = -atan(rise / run) * smoothstep(0.0, 1.2, run - progress)
+            height = SITE.cargo_ramp_height(ramp, progress)
+            pitch = _descending_pitch(ramp, progress)
         return
     if progress < -4.2:
         reset()
@@ -130,6 +131,13 @@ func ground_step(previous: Vector2, model: NitroDriveModel) -> void:
         return
     height = clampf(progress / run, 0.0, 1.0) * rise
     pitch = atan(rise / run) * smoothstep(0.0, 1.7, progress)
+
+## Nose-down pitch on a descending deck: level on its flat part, easing in and out of the slope.
+func _descending_pitch(ramp: Dictionary, progress: float) -> float:
+    var flat := float(ramp.get("flat", 0.0))
+    var run := float(ramp.run)
+    var slope := atan(float(ramp.rise) / (run - flat))
+    return -slope * smoothstep(-0.6, 0.9, progress - flat) * smoothstep(0.0, 1.2, run - progress)
 
 func _approached_deck(previous: Vector2, model: NitroDriveModel) -> int:
     var count := SITE.RAMPS.size() + SITE.CARGO_RAMPS.size()
