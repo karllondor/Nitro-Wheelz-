@@ -300,3 +300,14 @@ func log_line(every_s: float = 2.0) -> void:
         return
     _log_us = now
     print("NW_AUDIO "+report())
+
+## CPU cost of the engine synth for each car profile on THIS device.
+static func audio_benchmark() -> String:
+    var synth = load("res://scripts/audio/engine_synth.gd")
+    var cars = load("res://scripts/vehicles/car_catalog.gd")
+    var lines: PackedStringArray = []
+    for v in ["red","blue"]:
+        var ms: float = synth.benchmark(cars.engine(v),1.0)
+        lines.append("%s: %.1f ms per second of audio (%.1f%% of one core)" % [
+            str(cars.engine(v).get("layout","?")),ms,ms/10.0])
+    return "\n".join(lines)

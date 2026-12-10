@@ -18,6 +18,7 @@ var tab_buttons := {}
 var report_action: Button
 var center_action: Button
 var layout: Dictionary
+var initial_tab := "LIVE MONITOR"
 var page := ""
 var was_paused := false
 var previous_focus: WeakRef
@@ -89,7 +90,7 @@ func _ready() -> void:
     report_action = _button(footer, "REPORT BUG", func(): box.report_bug())
     center_action = _button(footer, "DIAGNOSTICS CENTER", _show.bind("LIVE MONITOR"))
     _button(footer, "SAVED REPORTS", _show.bind("SAVED REPORTS"))
-    _show(TABS[0])
+    _show(initial_tab if initial_tab in TABS else TABS[0])
     close_button.grab_focus()
 
 func _button(parent: Container, caption: String, callback: Callable) -> Button:

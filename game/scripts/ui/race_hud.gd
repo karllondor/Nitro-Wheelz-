@@ -78,6 +78,7 @@ var _map_face: MapFace
 var _map_progress := -INF
 var _vehicle: NitroDriveModel
 var _engine: NitroEngineSynth
+var _drive_audio: NitroDriveAudio
 ## The portrait Android build uses the digital strip. The flag also exercises it in desktop QA.
 var _digital_portrait := OS.has_feature("android") or OS.get_cmdline_user_args().has("--digital-meter")
 var _cum: PackedFloat32Array = PackedFloat32Array()
@@ -108,10 +109,10 @@ func _ready() -> void:
     var race := get_parent().get_parent() if get_parent() is CanvasLayer else null
     if race != null and "model" in race:
         _vehicle = race.get("model") as NitroDriveModel
-    if _digital_portrait and race != null and "sfx" in race:
-        var audio := race.get("sfx") as NitroDriveAudio
-        if audio != null:
-            _engine = audio.synth
+    if race != null and "sfx" in race:
+        _drive_audio = race.get("sfx") as NitroDriveAudio
+        if _digital_portrait and _drive_audio != null:
+            _engine = _drive_audio.synth
     _map_face = MapFace.new()
     add_child(_map_face)
     _dial = Dial.new()
@@ -252,10 +253,16 @@ func _draw() -> void:
     var speed_text := ("R " if reversing else "") + str(int(speed))
     var angle_text := "%d°" % roundi(absf(drift_degrees))
     _dial.visible = not (_digital_portrait and not desktop and m.portrait)
+    var gear_text := str(_drive_audio.comparison.audio_gear()) if _drive_audio != null and _drive_audio.comparison != null else ""
     if _dial.visible:
-        _dial.update_dial(m.gauge_centre,m.gauge_radius,_needle if desktop else speed_fraction(),speed_text,"DRIFT   "+angle_text,mode)
+        _dial.update_dial(m.gauge_centre,m.gauge_radius,_needle if desktop else speed_fraction(),speed_text,"DRIFT   "+angle_text,mode,gear_text)
     else:
         _draw_digital_meter(m.speed,speed_text,angle_text)
+        if not gear_text.is_empty():
+            var meter: Rect2 = m.speed
+            var badge := Rect2(meter.position+meter.size*Vector2(0.68,0.24),meter.size*Vector2(0.18,0.31))
+            _paint.panel(self,badge,u,0.92,false)
+            Paint.label(self,badge,gear_text,badge.size.y*0.8,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)
     if desktop and nitro >= 0.0:
         _draw_nitro_strip(m.nitro, u)
 

@@ -150,6 +150,7 @@ func _run() -> void:
         var studio = race.get_node_or_null("ReplayStudio")
         check(studio != null and studio.state == studio.PAUSED,"Actual watch callback opens paused studio")
         if studio != null:
+            await _check_studio_corner(race, studio)
             studio.seek(0.5)
             check(is_equal_approx(studio.stage.environment.atmosphere_state().phase_seconds,13.0),
                 "Borrowed race environment follows replay seek")
@@ -173,6 +174,26 @@ func _run() -> void:
     if failures == 0:
         print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2/v3/v4")
     quit(1 if failures else 0)
+
+func _check_studio_corner(race, studio) -> void:
+    var point: Vector2 = race.quick_panel.corner.get_center()
+    var expected_car: String = ""
+    if studio.has_method("cycle_car"):
+        var cars: Array = studio.stage.Cars.ORDER
+        expected_car = cars[(cars.find(studio.stage.variant) + 1) % cars.size()]
+    var finger := InputEventScreenTouch.new()
+    finger.index = 5
+    finger.position = point
+    finger.pressed = true
+    root.push_input(finger, true)
+    await create_timer(0.85).timeout
+    check(not race.quick_panel.is_processing() and race.quick_panel.sheet == null,
+            "Held Studio corner has no race input owner")
+    finger.pressed = false
+    root.push_input(finger, true)
+    check(studio.state == studio.PAUSED, "CAR SWAP corner leaves transport paused")
+    if not expected_car.is_empty():
+        check(studio.stage.variant == expected_car, "One release advances one replay car")
 
 func _reverse_states(race) -> void:
     race.race_started = true

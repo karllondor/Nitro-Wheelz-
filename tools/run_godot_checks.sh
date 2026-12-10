@@ -91,6 +91,16 @@ echo "START TEST: welcome_submission_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/welcome-submission" run_spec welcome_submission_test 45
 check_log welcome_submission_test
 
+mkdir -p "$LOG_DIR/quick-panel"
+echo "START TEST: dev_quick_panel_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/quick-panel" run_spec dev_quick_panel_test 90
+check_log dev_quick_panel_test
+
+mkdir -p "$LOG_DIR/five-voice"
+echo "START TEST: opus21_panel_integration_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/five-voice" run_spec opus21_panel_integration_test 90
+check_log opus21_panel_integration_test
+
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/task02a" run_spec task02a_menus_editors_test 90
