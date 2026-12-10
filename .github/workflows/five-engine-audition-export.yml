@@ -33,7 +33,9 @@ jobs:
           unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
           cp "$RUNNER_TEMP/godot-templates/templates/android_debug.apk" "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-          sdkmanager --sdk_root="$ANDROID_HOME" 'build-tools;35.0.1' 'platforms;android-35'
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" --sdk_root="$ANDROID_HOME" 'build-tools;35.0.1' 'platforms;android-35'
           echo "$ANDROID_HOME/build-tools/35.0.1" >> "$GITHUB_PATH"
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<SETTINGS
