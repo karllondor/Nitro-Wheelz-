@@ -143,6 +143,8 @@ def matrix(results):
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in results:
         g = {s["name"]: s for s in r["segments"]}
+        if "SPATIAL LEFT" not in g:  # start captures: per-capture summary only
+            continue
 
         def lu(n):
             return g[n]["lufs"] if n in g else float("nan")
