@@ -276,10 +276,14 @@ func _fire() -> float:
     _fire_dev = strength/nominal-1.0
     return strength
 
+func supports_stems() -> bool:
+    return true
+
 func render(frames: int) -> PackedVector2Array:
     var out := PackedVector2Array()
     out.resize(frames)
     if start_phase == PH_OFF:
+        clear_stems(frames)
         return out
     var span: float = float(frames)/SAMPLE_RATE
     var rev_t: float = clampf((rpm-idle_rpm)/2500.0,0.0,1.0)
@@ -547,6 +551,16 @@ func render(frames: int) -> PackedVector2Array:
     var zh: float = _wz[3]
     var k_zhp: float = 1.0-exp(-TAU*Opus.STARTER_WHIRR_HP/SAMPLE_RATE)
     var tg_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
+    # SPATIAL stems (engine_voice.gd): written next to the unchanged stereo mix.
+    var stem_on: bool = stem_mode
+    var stb := PackedFloat32Array()
+    if stem_on:
+        stb.resize(frames*STEM_COUNT)
+    var s_eng := 0.0
+    var s_in := 0.0
+    var s_ty := 0.0
+    var s_co := 0.0
+    var stem_bits: int = 7 | (8 if squealing else 0) | (16 if sc_amp > 0.002 or _imp_t < 0.45 else 0)
     for i in range(frames):
         cinc += dci
         amp += d_amp
@@ -642,12 +656,21 @@ func render(frames: int) -> PackedVector2Array:
         jh2 += (jh-jh2)*k_jlp
         jl += (jh2-jl)*k_jhp
         var mix: float = t_out+yi*g_intake*1.6+(jh2-jl)*g_jet+br_out
+        if stem_on:
+            # The intake is its own source: it leaves the exhaust's saturation and DC path.
+            mix = t_out+(jh2-jl)*g_jet+br_out
         var dc: float = mix-dc_x+0.996*dc_y
         dc_x = mix
         dc_y = dc
         var e: float = dc*amp
         e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
         var s: float = (e+ym*g_mech*amp)*engine_gain
+        if stem_on:
+            s_eng = ym*g_mech*amp*engine_gain
+            s_in = yi*g_intake*1.6*amp*engine_gain
+            s += s_in
+            s_ty = 0.0
+            s_co = 0.0
         if starting:
             var sf: float = wsp*spd
             if (i & 7) == 0:
@@ -689,11 +712,17 @@ func render(frames: int) -> PackedVector2Array:
             zh += (yz-zh)*k_zhp
             yz -= zh
             var whine: float = (mv*Opus.STARTER_MESH*0.7*(1.0+0.15*cr_wan)+yz*Opus.STARTER_WHIRR*1.3+(hy1*0.9+hy2*0.75)*0.3)*g_wh
-            s += (whine+(noise2-st_lp)*0.03+sin(TAU*st_hum)*0.02)*st_amp*am*engine_gain
+            var st_s: float = (whine+(noise2-st_lp)*0.03+sin(TAU*st_hum)*0.02)*st_amp*am*engine_gain
+            s += st_s
+            if stem_on:
+                s_eng += st_s
         if st_click > 0.0005:
             # Solenoid / pinion clack: a short burst with a metallic body, not a raw spike.
             st_cl += (noise*st_click-st_cl)*0.55
-            s += st_cl*master*0.7*engine_gain
+            var cl_s: float = st_cl*master*0.7*engine_gain
+            s += cl_s
+            if stem_on:
+                s_eng += cl_s
             st_click *= click_decay
         if turbo_on:
             t_ph += t_inc
@@ -702,13 +731,19 @@ func render(frames: int) -> PackedVector2Array:
             var twy: float = tw_c.z*noise2+tw_c.x*tw1-tw_c.y*tw2
             tw2 = tw1
             tw1 = twy
-            s += (sin(TAU*t_ph)*t_tone+twy*1.1)*g_whistle*engine_gain
+            var tb_s: float = (sin(TAU*t_ph)*t_tone+twy*1.1)*g_whistle*engine_gain
+            s += tb_s
+            if stem_on:
+                s_in += tb_s
             t_fl *= tfl_decay
             t_fph += 0.00045
             if t_fph >= 1.0:
                 t_fph -= 1.0
             t_lp += (noise2-t_lp)*0.30
-            s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
+            var fl_s: float = t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
+            s += fl_s
+            if stem_on:
+                s_in += fl_s
         if squealing:
             var y0: float = q0.z*noise+q0.x*sq0-q0.y*sq1
             sq1 = sq0
@@ -726,7 +761,10 @@ func render(frames: int) -> PackedVector2Array:
             if tri < 0.0:
                 tri = -tri
             sq_g += (sq_g_target-sq_g)*0.0006
-            s += (y0*7.2+y1*3.6+y2*1.8)*(1.0-fl_depth*tri)*sq_g*sq_scale
+            var ty: float = (y0*7.2+y1*3.6+y2*1.8)*(1.0-fl_depth*tri)*sq_g*sq_scale
+            s += ty
+            if stem_on:
+                s_ty = ty
         if sc_amp > 0.002:
             if (i & 63) == 0:
                 _grit = _rng.randf_range(0.45,1.0)
@@ -736,7 +774,10 @@ func render(frames: int) -> PackedVector2Array:
             var z2: float = s2.z*noise+s2.x*_sc3-s2.y*_sc4
             _sc4 = _sc3
             _sc3 = z2
-            s += (z1*2.6+z2*3.2)*_grit*sc_amp*fx_gain
+            var co: float = (z1*2.6+z2*3.2)*_grit*sc_amp*fx_gain
+            s += co
+            if stem_on:
+                s_co = co
         if _imp_t < 0.45:
             var a_imp: float = _thump*master*1.25
             var f_thud: float = 42.0+95.0*exp(-_imp_t/0.035)
@@ -748,8 +789,18 @@ func render(frames: int) -> PackedVector2Array:
             var crunch: float = yc*exp(-_imp_t/0.030)
             _imp_lp += (noise-_imp_lp)*0.12
             var rattle: float = _imp_lp*exp(-_imp_t/0.07)*(0.6+0.4*float((i>>7)&1))
-            s += (thud*0.95+crunch*0.55+rattle*0.9)*a_imp*fx_gain
+            var hit: float = (thud*0.95+crunch*0.55+rattle*0.9)*a_imp*fx_gain
+            s += hit
+            if stem_on:
+                s_co += hit
             _imp_t += 1.0/SAMPLE_RATE
+        if stem_on:
+            var k: int = i*STEM_COUNT
+            stb[k] = s_eng
+            stb[k+1] = s-s_eng-s_in-s_ty-s_co
+            stb[k+2] = s_in
+            stb[k+3] = s_ty
+            stb[k+4] = s_co
         rl += (s-rl)*0.45
         var rp: int = w & 1023
         rb[rp] = rl
@@ -821,4 +872,7 @@ func render(frames: int) -> PackedVector2Array:
     _br_rad = br_rad
     _cr = PackedFloat32Array([cr_prev,cr_swing,cr_rate,cr_wan,cr_wan_to,mesh_jit,br1,br2,br3])
     _wz = PackedFloat32Array([za,zb,tg,zh])
+    if stem_on:
+        stems = stb
+        stem_active = stem_bits
     return out

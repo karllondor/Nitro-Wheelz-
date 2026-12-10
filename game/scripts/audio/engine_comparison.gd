@@ -76,6 +76,12 @@ var _telemetry := PackedFloat32Array()
 var _start_seconds := -1.0
 var _live_start_known := false
 var _adapters := {}
+## SPATIAL AUDIO 3.0: with stem_mode on, render() also returns the active voice's layers in last_stems
+## (frames * 5, see engine_voice.gd), with the same selection ramp and trim as the stereo block.
+var stem_mode := false
+var last_stems := PackedFloat32Array()
+var last_stem_active := 0
+var _clip_stems := PackedFloat32Array()
 
 func _init(driver: Stock, settings: Dictionary, key: String) -> void:
     stock = driver
@@ -86,6 +92,17 @@ func _init(driver: Stock, settings: Dictionary, key: String) -> void:
 ## Variant scripts are loaded when first selected.
 static func available(id: String) -> bool:
     return id in VOICES and (not ADAPTERS.has(id) or ResourceLoader.exists(ADAPTERS[id]))
+
+func set_stem_mode(on: bool) -> void:
+    stem_mode = on
+    for v in [stock, _voice, _next_voice]:
+        if v != null:
+            v.stem_mode = on
+
+## The voice now audible really separates its layers (STOCK, NITRO HYBRID, OPUS 2.0, OPUS HYBRID).
+func supports_stems() -> bool:
+    var v = _next_voice if _pending and _next_voice != null else _voice
+    return v != null and v.supports_stems()
 
 func _adapter(id: String):
     if not _adapters.has(id) and ADAPTERS.has(id) and available(id):
@@ -158,6 +175,7 @@ func _prepare() -> void:
         _next_voice = _voice
     else:
         _next_voice = _new_voice(selected)
+    _next_voice.stem_mode = stem_mode
 
 func _request() -> void:
     _prepare()
@@ -328,6 +346,7 @@ func reset() -> void:
     trace.clear()
     source = Source.LIVE
     _next_voice = stock if selected == "STOCK" and mode == Mode.ACOUSTIC else _new_voice(selected)
+    _next_voice.stem_mode = stem_mode
     _commit_source()
     _gain = 0.0
     changed.emit()
@@ -344,6 +363,7 @@ func _commit_source() -> void:
     _index = 0
     _position = 0
     _clip_pcm.clear()
+    _clip_stems.clear()
     _remaining = 0
     _voice = _next_voice
     _next_voice = null
@@ -465,8 +485,14 @@ func _start_tick() -> void:
 func render(frames: int) -> PackedVector2Array:
     if _voice == stock and not _pending and _gain == 1.0 and _trim_gain == 1.0 and _trims["STOCK"] == 0.0:
         _capture_audible()
-        return stock.render(frames)
+        var fast := stock.render(frames)
+        if stem_mode:
+            last_stems = _stems_of(stock, frames)
+            last_stem_active = stock.stem_active
+        return fast
     var out := PackedVector2Array()
+    var out_st := PackedFloat32Array()
+    last_stem_active = 0
     while out.size() < frames:
         if _pending and _gain <= 0.0:
             _commit_source()
@@ -486,17 +512,26 @@ func render(frames: int) -> PackedVector2Array:
             # A recorded physics tick always renders in one block. Partial mixer
             # refills and rapid switching cannot alter the DSP modulation clock.
             _clip_pcm = _voice.render(_remaining)
+            if stem_mode:
+                _clip_stems = _stems_of(_voice, _remaining)
+                last_stem_active |= _voice.stem_active
         var count := frames - out.size()
         if _source != Source.LIVE:
             count = mini(count, _remaining)
         if _pending:
             count = mini(count, maxi(1, ceili(_gain * RAMP)))
         var block: PackedVector2Array
+        var st := PackedFloat32Array()
         if _source == Source.LIVE:
             block = _voice.render(count)
+            if stem_mode:
+                st = _stems_of(_voice, count)
+                last_stem_active |= _voice.stem_active
         else:
             var offset := _clip_pcm.size() - _remaining
             block = _clip_pcm.slice(offset, offset + count)
+            if stem_mode:
+                st = _clip_stems.slice(offset*5, (offset + count)*5)
         var trim := db_to_linear(_trims[_playing])
         var target := 0.0 if _pending else 1.0
         var stock_start := _source == Source.STARTUP and _playing == "STOCK" and _position < RATE * 0.35
@@ -510,11 +545,28 @@ func render(frames: int) -> PackedVector2Array:
                     var t := minf(1.0, float(_position + i) / (RATE * 0.35))
                     gain *= db_to_linear(lerpf(-52.0, 0.0, t*t))
                 block[i] *= gain
+                if stem_mode:
+                    for k in 5:
+                        st[i*5+k] *= gain
         if _source != Source.LIVE:
             _remaining -= count
             _position += count
         _capture_audible()
         if count == frames:
+            if stem_mode:
+                last_stems = st
             return block
         out.append_array(block)
+        if stem_mode:
+            out_st.append_array(st)
+    if stem_mode:
+        last_stems = out_st
     return out
+
+## A voice's stems for its last block; silent ones when it wrote none (no separation, engine OFF).
+static func _stems_of(voice, frames: int) -> PackedFloat32Array:
+    if voice.stems.size() == frames*5:
+        return voice.stems
+    var silent := PackedFloat32Array()
+    silent.resize(frames*5)
+    return silent

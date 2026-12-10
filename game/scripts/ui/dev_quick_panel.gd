@@ -9,6 +9,8 @@ const Scroll = preload("res://scripts/ui/touch_scroll.gd")
 const Dev = preload("res://scripts/dev_settings.gd")
 const Env = preload("res://scripts/lighting/race_environment.gd")
 const Comparison = preload("res://scripts/audio/engine_comparison.gd")
+const Spatial = preload("res://scripts/audio/spatial_audio.gd")
+const Drive = preload("res://scripts/audio/drive_audio.gd")
 const HOLD_MS := 800
 const PAD := -4
 const NONE := -3
@@ -36,6 +38,10 @@ var _audio_status: Label
 var _native: CheckButton
 var _status_wait := 0.0
 var _live: Button
+var _outputs: Array = []
+var _output_status: Label
+var _doppler: CheckButton
+var _faders: Array = []
 
 
 func _ready() -> void:
@@ -129,6 +135,8 @@ func _process(delta: float) -> void:
             if _status_wait <= 0.0:
                 _status_wait = 0.10
                 _audio_status.text = audio.diagnostics()
+                if is_instance_valid(_output_status):
+                    _output_status.text = race.sfx.output_label()
         return
     if not _available():
         _cancel_hold()
@@ -167,6 +175,9 @@ func close() -> void:
 
 func _discard_sheet() -> void:
     _voices.clear()
+    _outputs.clear()
+    _faders.clear()
+    _output_status = null
     _audio_status = null
     if sheet != null:
         remove_child(sheet)
@@ -267,7 +278,62 @@ func _audio() -> void:
         _level.add_item("%d dB" % db)
     _level.item_selected.connect(func(index: int): audio.set_trim(-3 * index))
     body.add_child(_level)
+    _spatial_controls()
     _refresh_audio()
+
+## SPATIAL AUDIO 3.0: LEGACY / SPATIAL output, optional Doppler and the layer mixer (-24..+6 dB, MUTE, SOLO).
+## Works with every voice and both ACOUSTIC and DYNAMICS; a voice without separated layers stays LEGACY.
+func _spatial_controls() -> void:
+    var row := _row(body)
+    _outputs = [_button(row, "LEGACY MIX", _set_output.bind(Drive.Output.LEGACY)),
+        _button(row, "SPATIAL 3D", _set_output.bind(Drive.Output.SPATIAL))]
+    _output_status = UI.label(race.sfx.output_label(), "NWSmall", true)
+    body.add_child(_output_status)
+    _doppler = CheckButton.new()
+    _doppler.text = "DOPPLER  ·  COMPARE"
+    _doppler.custom_minimum_size.y = layout.target
+    _doppler.set_pressed_no_signal(Spatial.doppler)
+    _doppler.toggled.connect(func(on: bool): Spatial.doppler = on)
+    body.add_child(_doppler)
+    var u := float(layout.u)
+    for layer in 5:
+        var line := _row(body)
+        var caption := UI.label(["ENGINE", "EXHAUST", "INTAKE/TURBO", "TYRES", "COLLISION"][layer], "NWSmall")
+        caption.custom_minimum_size.x = 92 * u
+        line.add_child(caption)
+        var slider := HSlider.new()
+        slider.name = "Mix %d" % layer
+        slider.min_value = Spatial.MIX_MIN_DB
+        slider.max_value = Spatial.MIX_MAX_DB
+        slider.step = 1.0
+        slider.value = Spatial.mix_db[layer]
+        slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+        slider.custom_minimum_size.y = layout.target * 0.6
+        line.add_child(slider)
+        var value := UI.label("", "NWSmall")
+        value.custom_minimum_size.x = 50 * u
+        line.add_child(value)
+        var mute := UI.button("M", func(): Spatial.muted[layer] = not Spatial.muted[layer]; _refresh_mixer(), layout)
+        var solo := UI.button("S", func(): Spatial.soloed[layer] = not Spatial.soloed[layer]; _refresh_mixer(), layout)
+        line.add_child(mute)
+        line.add_child(solo)
+        slider.value_changed.connect(func(db: float): Spatial.mix_db[layer] = db; _refresh_mixer())
+        _faders.append([slider, value, mute, solo])
+    _button(body, "RESET MIX", func(): Spatial.reset_mix(); _refresh_mixer())
+    _refresh_mixer()
+
+func _set_output(mode: int) -> void:
+    race.sfx.set_output(mode)
+    _refresh_audio()
+
+func _refresh_mixer() -> void:
+    for layer in _faders.size():
+        var f: Array = _faders[layer]
+        f[0].set_value_no_signal(Spatial.mix_db[layer])
+        f[1].text = "%+d dB" % roundi(Spatial.mix_db[layer])
+        UI.set_selected(f[2], Spatial.muted[layer], "NWSegment")
+        UI.set_selected(f[3], Spatial.soloed[layer], "NWSegment")
 
 func _refresh_audio() -> void:
     if sheet == null or _voices.is_empty():
@@ -289,6 +355,10 @@ func _refresh_audio() -> void:
     _play.disabled = audio.recording or audio.trace.is_empty()
     UI.set_selected(_live, audio.source == Comparison.Source.LIVE)
     UI.set_selected(_play, audio.source == Comparison.Source.TRACE)
+    for i in _outputs.size():
+        UI.set_selected(_outputs[i], Drive.preferred_output == i, "NWSegment")
+    if is_instance_valid(_output_status):
+        _output_status.text = race.sfx.output_label()
 
 func _graphics() -> void:
     status.text = "Render quality, tree shadows and surface polish apply on the next scene load."

@@ -94,6 +94,10 @@ mkdir -p "$LOG_DIR/five-voice"
 echo "START TEST: opus21_panel_integration_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/five-voice" run_spec opus21_panel_integration_test 90
 check_log opus21_panel_integration_test
+echo "START TEST: spatial_audio_test (fresh profile)"
+mkdir -p "$LOG_DIR/spatial-audio"
+XDG_DATA_HOME="$LOG_DIR/spatial-audio" run_spec spatial_audio_test 240
+check_log spatial_audio_test
 
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
@@ -141,7 +145,7 @@ mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/repla
 echo "START TEST: replay/integration_test (fresh integration profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
 check_log replay/integration_test
-for spec in replay/recording_test replay/studio_test; do
+for spec in replay/recording_test replay/studio_test replay/spatial_replay_test; do
     echo "START TEST: $spec (isolated replay profile)"
     XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
     check_log "$spec"

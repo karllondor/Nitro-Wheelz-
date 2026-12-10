@@ -63,6 +63,27 @@ const SLIP_ANGLE_SPAN_DEG: float = 30.0
 const SLIP_MARK_THRESHOLD: float = (10.0-SLIP_ANGLE_START_DEG)/SLIP_ANGLE_SPAN_DEG
 
 const Comparison = preload("res://scripts/audio/engine_comparison.gd")
+const Spatial = preload("res://scripts/audio/spatial_audio.gd")
+## SPATIAL AUDIO 3.0 (developer choice, kept for the session, race and Replay Studio). LEGACY is the untouched
+## stereo mix; SPATIAL renders the same synth with stems into positional emitters (spatial_audio.gd).
+enum Output { LEGACY, SPATIAL }
+static var preferred_output := Output.LEGACY
+var output := Output.LEGACY
+var spatial: Spatial          # created on the first SPATIAL request: a LEGACY race keeps its single player
+var _spatial_target: Node3D
+var _spatial_key := ""
+## LEGACY <-> SPATIAL crossfade, in the samples (not in player volumes: a 3D player applies its volume a frame or
+## two later than a 2D one, which left a hole). The new path starts with as much silence as the old path still has
+## queued, so block k lands at the same moment in both rings; the gains ramp per sample over Spatial.FADE_S.
+enum Xfade { NONE, TO_SPATIAL, TO_LEGACY }
+var _xf := Xfade.NONE
+var _xf_pos := 0             # frames of the new path rendered since the switch
+var _xf_drain := 0.0         # s until the old path has played out its last (faded) block
+## A 3D player starts its playback at the next physics tick, a 2D one at once. LEGACY -> SPATIAL therefore waits
+## ("arming") until the emitters really consume, then aligns the rings and starts the crossfade.
+var _arming := false
+var _arming_s := 0.0
+const ARMING_MAX_S := 0.25
 var comparison: Comparison
 var synth: NitroEngineSynth
 var synth_player: AudioStreamPlayer
@@ -154,6 +175,11 @@ func activate() -> bool:
     perf.suspend()
     perf.refresh_device()
     perf.rebase_skips(synth_playback.get_skips())
+    output = Output.LEGACY
+    _xf = Xfade.NONE
+    _arming = false
+    if _wants_spatial():
+        _enter_spatial(false)
     _refill()     # the idle engine is already queued when the next mix runs
     activated.emit()
     return true
@@ -165,6 +191,12 @@ func deactivate() -> void:
     if state != State.ACTIVE:
         return
     state = State.CONFIGURED
+    if spatial != null:
+        spatial.stop()
+    output = Output.LEGACY
+    _xf = Xfade.NONE
+    _arming = false
+    _set_stems(false)
     if synth_player != null:
         # A fresh, empty playback: whatever was queued must not play out.
         synth_player.stop()
@@ -191,7 +223,7 @@ func _host_ready() -> bool:
 
 # ------------------------------------------------------------------ per frame
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
     if synth == null:
         return
     # Player mix (settings sliders): engine, tyres, effects.
@@ -209,9 +241,19 @@ func _process(_delta: float) -> void:
         perf.suspend()
         return
     perf.begin_frame(now_us)
+    _follow_output()
     if _fade_t < 1.0:
         _fade_t = minf(1.0,_fade_t+perf.frame_ms_last/1000.0/FADE_IN_S) if perf.frame_ms_last > 0.0 else _fade_t
-        synth_player.volume_db = lerpf(SILENT_DB,VOLUME_DB,_fade_t*_fade_t)
+        if output == Output.LEGACY:
+            synth_player.volume_db = lerpf(SILENT_DB,VOLUME_DB,_fade_t*_fade_t)
+    if _arming:
+        _arming_s += maxf(delta,0.0)
+        if spatial.started() or _arming_s >= ARMING_MAX_S:
+            _armed()
+    if _xf != Xfade.NONE and _xf_pos >= _xfade_frames():
+        _xf_drain -= maxf(delta,0.0)
+        if _xf_drain <= 0.0:
+            _end_xfade()
     _refill()
     if _log_perf:
         perf.log_line()
@@ -220,7 +262,11 @@ func _process(_delta: float) -> void:
 ## inside a time budget. A partial block is only rendered when the ring is
 ## close to empty.
 func _refill() -> void:
-    var pb: AudioStreamGeneratorPlayback = synth_playback
+    var spatial_on := output == Output.SPATIAL and spatial != null and spatial.lead_playback() != null
+    var pb: AudioStreamGeneratorPlayback = spatial.lead_playback() if spatial_on else synth_playback
+    if pb == null:
+        return
+    var xf_len := _xfade_frames()
     var free: int = pb.get_frames_available()
     perf.begin_refill(free,pb.get_skips(),ring_frames,target_fill)
     _adapt_target()
@@ -237,8 +283,29 @@ func _refill() -> void:
             break       # wait for a whole block
         var t0: int = Time.get_ticks_usec()
         var buf: PackedVector2Array = comparison.render(n) if comparison != null else synth.render(n)
+        var stems: PackedFloat32Array = comparison.last_stems if comparison != null else synth.stems
+        var active: int = comparison.last_stem_active if comparison != null else synth.stem_active
+        # Crossfade gains of this block for the new path (g0 -> g1); the old path gets the complement.
+        var g0 := 1.0
+        var g1 := 1.0
+        if _xf != Xfade.NONE:
+            g0 = clampf(float(_xf_pos)/xf_len,0.0,1.0)
+            g1 = clampf(float(_xf_pos+n)/xf_len,0.0,1.0)
+            _xf_pos += n
+        var n0 := _xf_new(g0)
+        var n1 := _xf_new(g1)
+        var o0 := _xf_new(1.0-g0)
+        var o1 := _xf_new(1.0-g1)
+        if spatial_on:
+            # One synthesis: the same block's layers go to the six emitters.
+            spatial.push(stems,n,active,n0,n1)
+            if _xf == Xfade.TO_SPATIAL and g0 < 1.0:
+                synth_playback.push_buffer(_ramp(buf,o0,o1))
+        else:
+            pb.push_buffer(_ramp(buf,n0,n1) if g0 < 1.0 else buf)
+            if _xf == Xfade.TO_LEGACY and g0 < 1.0:
+                spatial.push(stems,n,active,o0,o1)
         var t1: int = Time.get_ticks_usec()
-        pb.push_buffer(buf)
         perf.record_block(n,t1-t0)
         pushed += n
         blocks += 1
@@ -286,8 +353,14 @@ func drive_tick(speed_kmh: float,drift_angle_deg: float,gas: float,
         synth_muted = false
         audio_paused = false
         synth_player.stream_paused = false
+        if spatial != null:
+            spatial.pause(false)
     var slip: float = tyre_slip_from(speed_kmh,drift_angle_deg,handbrake)
     _tyre_slip = slip
+    if spatial != null:
+        # Approximation (no per-wheel telemetry): a drift is the rear tyres sliding; a straight-line skid or
+        # wheelspin is shared, still rear-biased on these RWD cars.
+        spatial.set_tyre_split(lerpf(0.62,0.92,clampf(absf(drift_angle_deg)/30.0,0.0,1.0)))
     synth.set_state(speed_kmh,gas,slip,dt)
     if comparison != null:
         comparison.tick(speed_kmh, gas, slip, dt)
@@ -311,6 +384,8 @@ func pause_audio(on: bool) -> void:
     audio_paused = on
     if synth_player != null:
         synth_player.stream_paused = on or synth_muted
+    if spatial != null:
+        spatial.pause(on or synth_muted)
 
 ## Restart: back to a quiet idle with no transient carried over.
 func reset() -> void:
@@ -319,6 +394,8 @@ func reset() -> void:
     _tyre_slip = 0.0
     if synth_player != null:
         synth_player.stream_paused = false
+    if spatial != null:
+        spatial.pause(false)
     if synth != null:
         synth.reset_state()
         if comparison != null:
@@ -330,11 +407,163 @@ func silence() -> void:
     if synth_player != null:
         # clear_buffer() is illegal while playing; pausing keeps it silent.
         synth_player.stream_paused = true
+    if spatial != null:
+        spatial.pause(true)
     if synth != null:
         synth.rpm = synth.idle_rpm
         synth.squeal = 0.0
         synth.scrape = 0.0
         synth.scrape_target = 0.0
+
+# ---------------------------------------------------------------- spatial 3.0
+
+## The car node the emitters follow and its profile key (audio_emitters.json). Again on a car swap.
+func set_spatial_target(node: Node3D, profile_key: String) -> void:
+    _spatial_target = node
+    _spatial_key = profile_key
+    if spatial != null:
+        spatial.set_target(node,profile_key)
+    _follow_output()
+
+## Body contact for the collision emitter: direction from the car towards the wall it touches (world space).
+func set_contact_normal(toward_wall_world: Vector3) -> void:
+    if spatial != null:
+        spatial.set_contact(toward_wall_world)
+
+func set_output(mode: int) -> void:
+    preferred_output = mode
+    _follow_output()
+
+func spatial_supported() -> bool:
+    if not is_instance_valid(_spatial_target):
+        return false
+    return comparison.supports_stems() if comparison != null else synth.supports_stems()
+
+func _wants_spatial() -> bool:
+    return preferred_output == Output.SPATIAL and spatial_supported()
+
+## Switch only when the choice or the voice's support changed. Never restarts the synth: the next block is
+## rendered with (or without) stems from the same state.
+func _follow_output() -> void:
+    if state != State.ACTIVE:
+        return
+    var want := _wants_spatial()
+    if want and output == Output.LEGACY and not _arming:
+        _enter_spatial(true)
+    elif not want and _arming:
+        _arming = false
+        spatial.stop()
+        _set_stems(false)
+    elif not want and output == Output.SPATIAL:
+        _enter_legacy()
+
+func _set_stems(on: bool) -> void:
+    if comparison != null:
+        comparison.set_stem_mode(on)
+    elif synth != null:
+        synth.stem_mode = on
+
+func _enter_spatial(crossfade: bool) -> void:
+    if spatial == null:
+        spatial = Spatial.new()
+        add_child(spatial)
+        spatial.set_target(_spatial_target,_spatial_key)
+    _end_xfade()
+    _set_stems(true)
+    var fading := crossfade and synth_player.playing and not synth_player.stream_paused
+    # A crossfade starts at full volume (the samples carry the fade); otherwise a short fade in from silence.
+    spatial.start(0,fading)
+    spatial.pause(audio_paused or synth_muted)
+    if fading:
+        # The stereo player stays the output until the emitters consume (_armed).
+        _arming = true
+        _arming_s = 0.0
+        return
+    output = Output.SPATIAL
+    perf.rebase_skips(spatial.lead_playback().get_skips())
+    synth_player.stop()
+
+## The emitters consume: queue as much silence as the stereo player still holds (same sample, same moment in
+## both paths), then crossfade.
+func _armed() -> void:
+    _arming = false
+    var held: int = ring_frames-synth_playback.get_frames_available()
+    spatial.push_silence(maxi(0,held-spatial.queued_frames()))
+    output = Output.SPATIAL
+    perf.rebase_skips(spatial.lead_playback().get_skips())
+    _begin_xfade(Xfade.TO_SPATIAL,held)
+
+func _enter_legacy() -> void:
+    _end_xfade()
+    _arming = false
+    output = Output.LEGACY
+    var queued := 0
+    var fading := spatial != null and spatial.running and not (audio_paused or synth_muted)
+    if fading:
+        queued = spatial.queued_frames()   # its layers stay on until the old path has played out
+    else:
+        if spatial != null:
+            spatial.stop()
+        _set_stems(false)
+    synth_player.stop()
+    synth_player.play()
+    synth_player.stream_paused = audio_paused or synth_muted
+    synth_playback = synth_player.get_stream_playback() as AudioStreamGeneratorPlayback
+    if queued > 0:
+        var lead := PackedVector2Array()
+        lead.resize(queued)
+        synth_playback.push_buffer(lead)
+    perf.rebase_skips(synth_playback.get_skips())
+    if fading:
+        synth_player.volume_db = VOLUME_DB
+        _fade_t = 1.0
+        _begin_xfade(Xfade.TO_LEGACY,queued)
+    else:
+        _fade_t = 0.0
+        synth_player.volume_db = SILENT_DB
+
+## Crossfade gain at position x (the other path gets _xf_new(1 - x)). The two paths are the same engine but not
+## the same waveform (3D panning, cone filters, the stereo path's room), and a 2D and a 3D generator can sit up to a
+## resampler chunk apart: their correlation is between about 0 and 1. Normalised for 0.5, the sum stays within
+## about +-1.8 dB of flat for any of those (linear: -3 dB at 0; equal power: +3 dB at 1).
+static func _xf_new(x: float) -> float:
+    return x/sqrt(x*x+(1.0-x)*(1.0-x)+x*(1.0-x))
+
+func _xfade_frames() -> int:
+    return maxi(1,int(Spatial.FADE_S*SYNTH.SAMPLE_RATE))
+
+func _begin_xfade(dir: int, lead_frames: int) -> void:
+    _xf = dir
+    _xf_pos = 0
+    # The old path's last faded block plays out after its own queue and the fade, plus one mix period.
+    _xf_drain = float(lead_frames)/SYNTH.SAMPLE_RATE+0.1
+
+## Finish a crossfade now: the old path stops (a new switch during a fade cuts the old tail short).
+func _end_xfade() -> void:
+    match _xf:
+        Xfade.TO_SPATIAL:
+            synth_player.stop()
+        Xfade.TO_LEGACY:
+            if spatial != null:
+                spatial.stop()
+            if output == Output.LEGACY:
+                _set_stems(false)
+    _xf = Xfade.NONE
+
+static func _ramp(buf: PackedVector2Array, g0: float, g1: float) -> PackedVector2Array:
+    var out := buf.duplicate()
+    var n := out.size()
+    var d := (g1-g0)/maxf(1.0,float(n))
+    for i in n:
+        out[i] *= g0+d*i
+    return out
+
+func output_label() -> String:
+    if output == Output.SPATIAL:
+        return "SPATIAL 3D  ·  " + spatial.status()
+    if preferred_output == Output.SPATIAL:
+        return "LEGACY MIX  ·  this voice has no separated layers" if is_instance_valid(_spatial_target) else "LEGACY MIX  ·  no car to follow"
+    return "LEGACY MIX  ·  original stereo"
 
 # ----------------------------------------------------------------- diagnostics
 
@@ -363,5 +592,6 @@ func debug_lines() -> PackedStringArray:
     else:
         out.append("!LIFECYCLE SILENT (configured, waiting for activate()%s)" % ["; auto-start when terrain ready" if auto_activate else ""])
         return out
+    out.append(output_label())
     out.append_array(perf.lines(PERF.render_stats()))
     return out

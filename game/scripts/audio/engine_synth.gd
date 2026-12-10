@@ -468,9 +468,21 @@ func _fire() -> float:
     _jit_prev = j
     return strength
 
+func supports_stems() -> bool:
+    return true
+
 func render(frames: int) -> PackedVector2Array:
     var out := PackedVector2Array()
     out.resize(frames)
+    # SPATIAL stems (engine_voice.gd): written next to the unchanged stereo mix.
+    var stem_on: bool = stem_mode
+    var sb := PackedFloat32Array()
+    if stem_on:
+        sb.resize(frames*STEM_COUNT)
+    var s_eng := 0.0
+    var s_in := 0.0
+    var s_ty := 0.0
+    var s_co := 0.0
     var span: float = float(frames)/SAMPLE_RATE
     var rev_t: float = clampf((rpm-idle_rpm)/2500.0,0.0,1.0)
     # Crank speed wander: a slow random walk, strongest at idle.
@@ -673,6 +685,7 @@ func render(frames: int) -> PackedVector2Array:
         ports0 = port.bank0
         ports1 = port.bank1
         port_open = port.next_open-_hybrid_cycles
+    var stem_bits: int = 7 | (8 if squealing else 0) | (16 if sc_amp > 0.002 or _imp_t < 0.45 else 0)
     for i in range(frames):
         cyc += cyc_inc
         if cyc >= next_fire:
@@ -761,6 +774,9 @@ func render(frames: int) -> PackedVector2Array:
         jh2 += (jh-jh2)*k_jlp
         jl += (jh2-jl)*k_jhp
         var mix: float = t_out+yi*g_intake*1.6+(jh2-jl)*g_jet
+        if stem_on:
+            # The intake is its own source: it leaves the exhaust's saturation and DC path.
+            mix = t_out+(jh2-jl)*g_jet
         # DC blocker (pulses are one-sided pressure).
         var dc: float = mix-dc_x+0.996*dc_y
         dc_x = mix
@@ -768,8 +784,17 @@ func render(frames: int) -> PackedVector2Array:
         var e: float = dc*amp
         e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
         var s: float = (e+ym*g_mech*amp)*engine_gain
+        if stem_on:
+            s_eng = ym*g_mech*amp*engine_gain
+            s_in = yi*g_intake*1.6*amp*engine_gain
+            s += s_in
+            s_ty = 0.0
+            s_co = 0.0
         if motor != null:
-            s += motor.sample(cyc,rpm,noise,noise2)*engine_gain
+            var m_s: float = motor.sample(cyc,rpm,noise,noise2)*engine_gain
+            s += m_s
+            if stem_on:
+                s_eng += m_s
         if turbo_on:
             t_ph += t_inc
             if t_ph >= 1.0:
@@ -779,8 +804,12 @@ func render(frames: int) -> PackedVector2Array:
             if t_fph >= 1.0:
                 t_fph -= 1.0
             t_lp += (noise2-t_lp)*0.30
-            s += (sin(TAU*t_ph)+turbine_second*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
-            s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
+            var t_w: float = (sin(TAU*t_ph)+turbine_second*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
+            s += t_w
+            var t_f: float = t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
+            s += t_f
+            if stem_on:
+                s_in += t_w+t_f
         if squealing:
             var y0: float = q0_z*noise+q0_x*sq0-q0_y*sq1
             sq1 = sq0
@@ -798,7 +827,10 @@ func render(frames: int) -> PackedVector2Array:
             if tri < 0.0:
                 tri = -tri
             sq_g += (sq_g_target-sq_g)*0.0006
-            s += (y0*7.2+y1*3.6+y2*1.8)*(1.0-fl_depth*tri)*sq_g*sq_scale
+            var ty: float = (y0*7.2+y1*3.6+y2*1.8)*(1.0-fl_depth*tri)*sq_g*sq_scale
+            s += ty
+            if stem_on:
+                s_ty = ty
         if sc_amp > 0.002:
             # Grinding scrape: bright grit + low body rumble, gritty AM.
             if (i & 63) == 0:
@@ -809,7 +841,10 @@ func render(frames: int) -> PackedVector2Array:
             var z2: float = s2_z*noise+s2_x*_sc3-s2_y*_sc4
             _sc4 = _sc3
             _sc3 = z2
-            s += (z1*2.6+z2*3.2)*_grit*sc_amp*fx_gain
+            var co: float = (z1*2.6+z2*3.2)*_grit*sc_amp*fx_gain
+            s += co
+            if stem_on:
+                s_co = co
         if _imp_t < 0.45:
             # Impact: falling-pitch body thud, crunch and panel rattle.
             var a_imp: float = _thump*master*1.25
@@ -822,8 +857,18 @@ func render(frames: int) -> PackedVector2Array:
             var crunch: float = yc*exp(-_imp_t/0.030)
             _imp_lp += (noise-_imp_lp)*0.12
             var rattle: float = _imp_lp*exp(-_imp_t/0.07)*(0.6+0.4*float((i>>7)&1))
-            s += (thud*0.95+crunch*0.55+rattle*0.9)*a_imp*fx_gain
+            var hit: float = (thud*0.95+crunch*0.55+rattle*0.9)*a_imp*fx_gain
+            s += hit
+            if stem_on:
+                s_co += hit
             _imp_t += 1.0/SAMPLE_RATE
+        if stem_on:
+            var k: int = i*STEM_COUNT
+            sb[k] = s_eng
+            sb[k+1] = s-s_eng-s_in-s_ty-s_co
+            sb[k+2] = s_in
+            sb[k+3] = s_ty
+            sb[k+4] = s_co
         # Early reflections (darkened): different taps left and right.
         rl += (s-rl)*0.45
         var rp: int = w & 1023
@@ -885,4 +930,7 @@ func render(frames: int) -> PackedVector2Array:
     _sq_state = PackedFloat32Array([sq0,sq1,sq2,sq3,sq4,sq5])
     _sq_flutter_ph = fl_ph
     _sq_gain = sq_g
+    if stem_on:
+        stems = sb
+        stem_active = stem_bits
     return out

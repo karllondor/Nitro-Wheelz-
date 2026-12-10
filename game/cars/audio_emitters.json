@@ -1,0 +1,55 @@
+{
+  "schema": "nitro.audio_emitters/1",
+  "note": "SPATIAL AUDIO 3.0 emitter positions per car profile (key = profile file name). Car model space before the race scale: x right, y up, forward = -z. A named socket in the car model wins over the fallback position (socket position measured in the model at run time). Kept apart from the car profiles because Replay Studio checks the profile SHA-256 of a recording: editing a profile would lock the owner's saved replays. exhaust.dir is the direction the tip blows (rear = +z, a side exit = +x or -x).",
+  "cars": {
+    "a86_kaiju": {
+      "engine": [0.0, 0.66, -0.88],
+      "intake": [0.34, 0.74, -1.52],
+      "exhaust": {"socket": "Exhaust_L", "fallback": [-0.485, 0.24, 2.13], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.187, "rear_z": 1.213, "y": 0.15},
+      "provenance": "Exhaust_L and wheel sockets: a86_kaiju.glb (rear-left tip). 1UZ-FE longitudinal block just behind the front axle; turbo inlet / air filter at the front right of the bay: layout estimate, no engine-bay model."
+    },
+    "a86_kitsune": {
+      "engine": [0.0, 0.62, -0.95],
+      "intake": [0.30, 0.70, -1.45],
+      "exhaust": {"socket": "Exhaust_L", "fallback": [-0.525, 0.185, 2.03], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.174, "rear_z": 1.226, "y": 0.15},
+      "provenance": "Exhaust_L and wheel sockets: a86_kitsune.glb (rear-left tip). 3S-GE turbo I4 longitudinal; turbo and inlet at the front right: layout estimate."
+    },
+    "e30_blessed": {
+      "engine": [0.0, 0.62, -1.05],
+      "intake": [-0.36, 0.72, -1.55],
+      "exhaust": {"fallback": [-0.55, 0.25, 2.12], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.3975, "rear_z": 1.1725, "y": 0.15},
+      "provenance": "Wheel sockets: e30_blessed.glb. The GLB has no exhaust socket: a single rear-left tip under the bumper (factory E30 layout) at the body's rear edge (z max 2.17), estimate. M52 long inline-six behind the front axle; airbox front left: estimate."
+    },
+    "lada_13b": {
+      "engine": [0.0, 0.58, -1.12],
+      "intake": [-0.24, 0.72, -1.18],
+      "exhaust": {"fallback": [0.50, 0.31, 2.02], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.403, "rear_z": 1.021, "y": 0.15},
+      "provenance": "Exhaust: the red Lada's rear-right tip from scripts/vehicles/lada_lowpoly.gd (x 0.50, y 0.31), moved to the lada_2106.glb rear edge (z max 2.08). Wheel sockets: lada_2106.glb. Compact 13B set back behind the front axle; bridgeport ITB trumpets on its left side: estimate."
+    },
+    "lada_n20": {
+      "engine": [0.0, 0.60, -1.15],
+      "intake": [0.30, 0.70, -1.50],
+      "exhaust": {"fallback": [-0.50, 0.31, 2.02], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.403, "rear_z": 1.021, "y": 0.15},
+      "provenance": "Exhaust: the white Lada's rear-left tip from scripts/vehicles/lada_lowpoly.gd, at the lada_2106.glb rear edge. N20 turbo inlet front right: estimate."
+    },
+    "ryu32_v8": {
+      "engine": [0.0, 0.62, -0.85],
+      "intake": [0.0, 0.86, -0.85],
+      "exhaust": {"fallback": [-0.46, 0.29, 2.20], "dir": [0.0, -0.15, 1.0]},
+      "tyres": {"sockets": ["wheel_FL", "wheel_FR", "wheel_RL", "wheel_RR"], "front_z": -1.232, "rear_z": 1.383, "y": 0.15},
+      "provenance": "Exhaust: the big single tip of scripts/vehicles/coupe_lowpoly.gd (x -0.46, y 0.29), at the ryu32.glb rear edge (z max 2.28). V8 ITB: trumpets in the vee on top of the engine: estimate."
+    }
+  },
+  "default": {
+    "engine": [0.0, 0.62, -1.0],
+    "intake": [0.0, 0.75, -1.4],
+    "exhaust": {"fallback": [-0.45, 0.28, 2.05], "dir": [0.0, -0.15, 1.0]},
+    "tyres": {"front_z": -1.25, "rear_z": 1.2, "y": 0.15},
+    "provenance": "Generic front-engine car (used only for a profile without an entry; reported as DEFAULT in the panel)."
+  }
+}

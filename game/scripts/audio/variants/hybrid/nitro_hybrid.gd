@@ -110,4 +110,5 @@ func render(frames: int) -> PackedVector2Array:
         return super.render(frames)
     var silence := PackedVector2Array()
     silence.resize(frames)
+    clear_stems(frames)
     return silence

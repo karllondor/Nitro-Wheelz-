@@ -73,6 +73,7 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
     audio.auto_activate = false
     add_child(audio)
     audio.configure_engine(Cars.engine(variant))
+    audio.set_spatial_target(car,str(Cars.info(variant).profile).get_file().get_basename())
     audio.pause_audio(true)
     display(0.0,true)
 

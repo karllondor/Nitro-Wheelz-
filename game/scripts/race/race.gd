@@ -162,6 +162,8 @@ func _ready() -> void:
     add_child(sfx)
     # Engine sound follows the car's profile (Lada I4 / RYU-32 V8).
     sfx.configure_engine(CARS.engine(CARS.selected()))
+    # SPATIAL AUDIO 3.0: the emitters follow the visual car (LEGACY stays the default output).
+    sfx.set_spatial_target(car_root,str(CARS.info(CARS.selected()).profile).get_file().get_basename())
     # DEVELOPER audio diagnostics overlay (off by default, not part of the HUD).
     if load("res://scripts/ui/audio_debug_overlay.gd").enabled():
         var dbg_layer := CanvasLayer.new()
@@ -594,6 +596,7 @@ func _physics_process(delta: float) -> void:
         if bool(collision["hit"]):
             var n_wall: Vector2 = Vector2(collision["normal"])
             slide = (model.velocity-n_wall*model.velocity.dot(n_wall)).length()
+            sfx.set_contact_normal(Vector3(n_wall.x,0.0,n_wall.y))
         sfx.wall_contact(slide)
         if sfx.comparison != null:
             # Engine System 2.1: the drive model's state for the generators that run their own powertrain
