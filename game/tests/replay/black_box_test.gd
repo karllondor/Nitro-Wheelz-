@@ -86,7 +86,8 @@ func _run() -> void:
     studio = library.get_child(-1)
     var take = studio.current_take
     var default_replay: Dictionary = box.game_context().get("replay",{})
-    check(default_replay.get("season") == null and default_replay.get("displayed_vehicle_id") == take.meta.car,"Base Studio has original vehicle and unknown season")
+    check(default_replay.get("season") == "summer" and default_replay.get("displayed_vehicle_id") == take.meta.car,
+        "Studio reports the recorded Summer season and original vehicle")
     take.meta.title = CANARY
     box.set_replay_presentation(studio,CANARY,CANARY)
     check(CANARY not in JSON.stringify(box.game_context()),"Ignore unconstrained Studio presentation strings")
@@ -168,6 +169,9 @@ func _run() -> void:
     check(library.visible and not library.playing and box._replay == null,"Return callback restored")
     library.queue_free()
     await process_frame
+    # Older files have no conditions metadata. Exercise that shape on the
+    # in-memory copy, without rewriting the private fixture.
+    take.meta.erase("conditions")
     ProjectSettings.set_setting("nitro/selected_track",take.meta.track_path)
     var race = Race.instantiate()
     root.add_child(race)
@@ -179,6 +183,8 @@ func _run() -> void:
     await settle()
     studio = box._replay.studio
     check(studio.race == race and studio.stage.track == race.track,"Borrowed race track")
+    var legacy_replay: Dictionary = box.game_context().get("replay",{})
+    check(legacy_replay.get("season") == null,"Legacy replay without conditions reports an unknown season")
     box.open_center()
     await recovery("reload","RELOAD CURRENT SCENE")
     await settle()
