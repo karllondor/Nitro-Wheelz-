@@ -8,8 +8,8 @@ const Powertrain = preload("res://scripts/audio/variants/opus21/nitro_powertrain
 const PowerParams = preload("res://scripts/audio/variants/opus21/opus21_params.gd")
 const PowerProfiles = preload("res://scripts/audio/variants/opus21/profiles.gd")
 const Tel = preload("res://scripts/audio/variants/opus21/opus21_telemetry.gd")
-const VOICES := ["STOCK", "OPUS", "ASTRA", "OPUS21", "ASTRA21"]
-const LABELS := {"STOCK":"STOCK", "OPUS":"OPUS 2.0", "ASTRA":"ASTRA 2.0", "OPUS21":"OPUS 2.1", "ASTRA21":"ASTRA 2.1"}
+const VOICES := ["STOCK", "OPUS", "ASTRA", "OPUS21", "ASTRA21", "HYBRID"]
+const LABELS := {"STOCK":"STOCK", "OPUS":"OPUS 2.0", "ASTRA":"ASTRA 2.0", "OPUS21":"OPUS 2.1", "ASTRA21":"ASTRA 2.1", "HYBRID":"NITRO HYBRID"}
 ## Engine System 2.1 generators: each brings its own adapter (create / drive / trace_row / telemetry_from_row,
 ## see variants/opus21/opus21_adapter.gd). An adapter that is not in this build leaves its button disabled.
 const ADAPTERS := {
@@ -17,7 +17,7 @@ const ADAPTERS := {
     "ASTRA21": "res://scripts/audio/variants/astra21/astra21_adapter.gd",
 }
 ## ACOUSTIC: every voice gets the QA synth's revs / load / gear / cut (the 2.0 comparison).
-## DYNAMICS shares an OPUS 2.1 powertrain across all five voices by default.
+## DYNAMICS shares an OPUS 2.1 powertrain across all voices by default.
 ## Native selection lets either 2.1 voice use its own event/shaft clock again.
 enum Mode { ACOUSTIC, DYNAMICS }
 const RATE := 22050
@@ -51,7 +51,7 @@ var _clutch := -1.0
 var _shift := false
 var _limiter := false
 var _provider := "STOCK RPM map"
-var _trims := {"STOCK":0.0, "OPUS":0.0, "ASTRA":0.0, "OPUS21":0.0, "ASTRA21":0.0}
+var _trims := {"STOCK":0.0, "OPUS":0.0, "ASTRA":0.0, "OPUS21":0.0, "ASTRA21":0.0, "HYBRID":0.0}
 var trim_db: float:
     get: return _trims[selected]
 var recording := false
@@ -90,6 +90,12 @@ func _adapter(id: String):
     return _adapters.get(id)
 
 func _new_voice(id: String):
+    if id == "HYBRID":
+        if not _scripts.has(id):
+            _scripts[id] = load("res://scripts/audio/variants/hybrid/nitro_hybrid.gd")
+        var hybrid = _scripts[id].new()
+        hybrid.configure(profile,car_key)
+        return hybrid
     var adapter = _adapter(id)
     if adapter != null:
         var v = adapter.create(profile, car_key)

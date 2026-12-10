@@ -192,6 +192,13 @@ var _sc4: float = 0.0
 var _grit: float = 1.0
 var _coef: Dictionary = {}
 
+## Optional source and voicing controls used only by Nitro Hybrid.
+const HybridPressure = preload("res://scripts/audio/variants/astra/astra_blowdown.gd")
+var _hybrid_balance := Vector4.ZERO
+var _hybrid_port: HybridPressure
+var _hybrid_cycles := 0
+var _hybrid_overrun := 0.0
+
 func _init() -> void:
     _rng.seed = 2106
     _hb0.resize(PIPE_BUF)
@@ -473,9 +480,18 @@ func render(frames: int) -> PackedVector2Array:
     _wander += (_wander_target-_wander)*minf(1.0,span/0.15)
     var cyc_inc: float = rpm*(1.0+_wander*wander*lerpf(1.0,0.25,rev_t))/120.0/SAMPLE_RATE
     # Sharper pulses and more rasp under load; softer, hollow on overrun.
+    var hybrid := _hybrid_balance != Vector4.ZERO
+    var port := _hybrid_port
+    var rot := port != null
     var tau: float = lerpf(0.0019,0.0010,load)
+    var attack_time := lerpf(0.00010,0.00004,load)
+    if hybrid:
+        # Wider pressure wave as the firing density increases. Preserve the
+        # bank pattern without leaning on ignition-edge harmonics.
+        tau *= lerpf(1.06,1.24,smoothstep(idle_rpm,limit_rpm,rpm))
+        attack_time *= lerpf(2.4,4.5,smoothstep(idle_rpm,limit_rpm,rpm))
     var env_decay: float = exp(-1.0/(tau*SAMPLE_RATE))
-    var k_att: float = 1.0-exp(-1.0/(lerpf(0.00010,0.00004,load)*SAMPLE_RATE))
+    var k_att: float = 1.0-exp(-1.0/(attack_time*SAMPLE_RATE))
     var pop_decay: float = exp(-1.0/(0.009*SAMPLE_RATE))
     var mech_decay: float = exp(-1.0/(0.0006*SAMPLE_RATE))
     var rasp: float = lerpf(0.12,0.55,load)
@@ -491,6 +507,20 @@ func render(frames: int) -> PackedVector2Array:
     var k_jlp: float = 1.0-exp(-TAU*2400.0/SAMPLE_RATE)
     var k_jhp: float = 1.0-exp(-TAU*500.0/SAMPLE_RATE)
     var amp: float = master*0.66*lerpf(0.85,1.0,load)*lerpf(0.85,1.35,rev)
+    if hybrid:
+        g_body *= _hybrid_balance.x
+        g_boom *= _hybrid_balance.x
+        g_rasp *= _hybrid_balance.y
+        rasp *= 0.56
+        g_intake *= _hybrid_balance.z
+        g_jet *= 0.60
+        g_mech *= (0.0 if rot else lerpf(0.92,0.56,rev))
+        if rot:
+            # The 13B's existing 360 Hz tube mode carries the pulse on a
+            # small speaker even when the lowest firing orders are masked.
+            var idle_mix := 1.0-smoothstep(idle_rpm+150.0,2700.0,rpm)
+            g_pipe *= 1.0+0.85*idle_mix
+            g_boom *= 1.0-0.13*idle_mix
     # Soft saturation of the exhaust note, harder under load.
     var drive: float = lerpf(0.35,0.9,load)
     var make_up: float = 1.0+drive*0.25
@@ -618,6 +648,11 @@ func render(frames: int) -> PackedVector2Array:
     var t_inc: float = lerpf(turbo_hz.x,turbo_hz.y,boost)/SAMPLE_RATE
     var g_whistle: float = turbo_level*0.062*boost*lerpf(0.35,1.0,load)*master
     var g_flut: float = turbo_level*turbo_flutter*0.55*master
+    var turbine_second := 0.28
+    if hybrid:
+        g_whistle *= _hybrid_balance.w
+        g_flut *= 0.66
+        turbine_second *= (1.0-smoothstep(0.38,0.49,2.0*t_inc))*0.46
     var tfl_decay: float = exp(-1.0/(0.32*SAMPLE_RATE))
     var t_ph: float = _turbo_ph
     var t_fph: float = _turbo_fph
@@ -625,28 +660,56 @@ func render(frames: int) -> PackedVector2Array:
     var t_fl: float = _flutter
     var sq_g: float = _sq_gain
     var sq_g_target: float = _sq_gain_target
+    var overrun := _hybrid_overrun
+    var port_open := INF
+    var pulse_energy := 0.0
+    var ports0 := PackedFloat32Array()
+    var ports1 := PackedFloat32Array()
+    if rot:
+        port.follow_seed(_rng.seed)
+        pulse_energy = HybridPressure.reference_energy(env_decay,1.0-k_att)
+        ports0 = port.bank0
+        ports1 = port.bank1
+        port_open = port.next_open-_hybrid_cycles
     for i in range(frames):
         cyc += cyc_inc
         if cyc >= next_fire:
             _next_fire = next_fire
             _pop = pop
             var st: float = _fire()
-            next_fire = _next_fire
-            pop = _pop
-            if _fire_bank == 0:
+            if rot:
+                port.schedule(_hybrid_cycles+next_fire,_fire_bank,st,(st-0.65)*0.8,true)
+                port_open = port.next_open-_hybrid_cycles
+            elif _fire_bank == 0:
                 e0 += st
             else:
                 e1 += st
+            next_fire = _next_fire
+            pop = _pop
             mech += _mech_kick
+        if rot and cyc >= port_open:
+            var age := clampf((cyc-port_open)/maxf(cyc_inc,1.0e-12),0.0,1.0)
+            port.release(w,age,rpm,idle_rpm,load,pulse_energy,SAMPLE_RATE,true)
+            port_open = port.next_open-_hybrid_cycles
         if cyc >= 1.0:
+            if rot:
+                _hybrid_cycles += 1
+                port_open -= 1.0
             cyc -= 1.0
             next_fire -= 1.0
         seed = (seed*1103515245+12345) & 0x7fffffff
         var noise: float = float(seed)/1073741823.5-1.0
         seed2 = (seed2*1664525+1013904223) & 0x7fffffff
         var noise2: float = float(seed2)/1073741823.5-1.0
-        e0 *= env_decay
-        a0 += (e0-a0)*k_att
+        if rot:
+            var pos := w & HybridPressure.RING_MASK
+            a0 = ports0[pos]
+            a1 = ports1[pos]
+            ports0[pos] = 0.0
+            ports1[pos] = 0.0
+        else:
+            e0 *= env_decay
+            a0 += (e0-a0)*k_att
         pop *= pop_decay
         mech *= mech_decay
         # Blow-down pulse with turbulent flow noise, through its header.
@@ -655,12 +718,16 @@ func render(frames: int) -> PackedVector2Array:
         var h: float = a0*(1.0+noise*rasp)+hr*hl0
         hb0[hp] = h
         if two_banks:
-            e1 *= env_decay
-            a1 += (e1-a1)*k_att
+            if not rot:
+                e1 *= env_decay
+                a1 += (e1-a1)*k_att
             hl1 += (hb1[(w-hd1) & 511]-hl1)*k_damp
             hb1[hp] = a1*(1.0+noise2*rasp)+hr*hl1
             h += hb1[(w-lag) & 511]
         var x: float = h+noise*pop*1.4
+        if hybrid:
+            overrun += (noise*pop-overrun)*0.23
+            x = h+overrun*0.56
         body += (x-body)*body_k
         var yb: float = cb_z*x+cb_x*b1-cb_y*b2
         b2 = b1
@@ -677,6 +744,8 @@ func render(frames: int) -> PackedVector2Array:
         var t_out: float = ex+tr*tl
         tb[hp] = t_out
         var xi: float = noise*(0.25+a0+a1)
+        if rot:
+            xi = lerpf(xi,(a0+a1)*1.1,0.68*load)
         var yi: float = ci_z*xi+ci_x*i1-ci_y*i2
         i2 = i1
         i1 = yi
@@ -706,7 +775,7 @@ func render(frames: int) -> PackedVector2Array:
             if t_fph >= 1.0:
                 t_fph -= 1.0
             t_lp += (noise2-t_lp)*0.30
-            s += (sin(TAU*t_ph)+0.28*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
+            s += (sin(TAU*t_ph)+turbine_second*sin(TAU*2.0*t_ph))*g_whistle*engine_gain
             s += t_lp*t_fl*g_flut*(0.6+0.4*sin(TAU*t_fph))*engine_gain
         if squealing:
             var y0: float = q0_z*noise+q0_x*sq0-q0_y*sq1
@@ -769,6 +838,7 @@ func render(frames: int) -> PackedVector2Array:
         elif right < -0.8:
             right = -(0.8+0.19*(1.0-exp(-(-right-0.8)/0.19)))
         out[i] = Vector2(left,right)
+    _hybrid_overrun = overrun
     _hb0 = hb0
     _hb1 = hb1
     _tb = tb

@@ -9,7 +9,7 @@ func _run() -> void:
     DirAccess.make_dir_recursive_absolute(out_dir)
     var args := OS.get_cmdline_user_args()
     if not args.is_empty() and args[0] == "race":
-        await _race_probe(args[1])
+        await _race_probe(args[1], args[2] if args.size() > 2 else "ASTRA21")
         return
     var report := {}
     for variant in ["blue","a86_kaiju","red","a86_kitsune"]:
@@ -24,7 +24,7 @@ func _run() -> void:
             failed = failed or original == coupled
             _write_wav(out_dir.path_join("STOCK_MAP.wav"),original,Compare.RATE)
             _write_wav(out_dir.path_join("STOCK_DYNAMICS.wav"),coupled,Compare.RATE)
-        for id in Compare.VOICES:
+        for id in ["STOCK","OPUS","ASTRA","OPUS21","ASTRA21"]:
             if variant == "a86_kitsune" and id not in ["OPUS","ASTRA"]:
                 continue
             for correction: bool in [false,true]:
@@ -109,7 +109,7 @@ func _starter_sample(comparison: Compare, voice, stem: String) -> void:
         pos += count
     _write_wav(out_dir.path_join(stem+"_start.wav"),clip,Compare.RATE)
 
-func _race_probe(key: String) -> void:
+func _race_probe(key: String, voice_id: String) -> void:
     var music = root.get_node("Music").player
     if music != null:
         music.stop()
@@ -136,7 +136,7 @@ func _race_probe(key: String) -> void:
     var trace := []
     var shifts := []
     audio.set_mode(Compare.Mode.DYNAMICS)
-    audio.select("ASTRA21")
+    audio.select(voice_id)
     Input.action_press("throttle",1.0)
     for i in 35:
         await process_frame
@@ -161,8 +161,8 @@ func _race_probe(key: String) -> void:
     Input.action_release("throttle")
     var perf: Dictionary = race.sfx.perf.snapshot()
     var skips: int = race.sfx.synth_playback.get_skips()-skip_start
-    failed = failed or shifts.is_empty() or audio.active_variant() != "ASTRA21" or not audio._shared_active
-    var result := {"car":key,"stock_pcm_identical":identical,"skips_measurement_window":skips,"perf":perf,
+    failed = failed or shifts.is_empty() or audio.active_variant() != voice_id or not audio._shared_active
+    var result := {"car":key,"voice":voice_id,"stock_pcm_identical":identical,"skips_measurement_window":skips,"perf":perf,
         "shift_events":shifts,"fields":["ms","rpm","audio_gear","load","clutch","shift","limiter","kmh","game_gear"],
         "trace":trace}
     FileAccess.open(out_dir.path_join(key+"_race.json"),FileAccess.WRITE).store_string(JSON.stringify(result))

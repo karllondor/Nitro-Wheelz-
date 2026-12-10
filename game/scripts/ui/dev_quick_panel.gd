@@ -241,8 +241,8 @@ func _audio() -> void:
     var row := _row(body)
     var row2 := _row(body)
     for id: String in Comparison.VOICES:
-        # 2.0 on the first row, 2.1 on the second (five generators; STOCK stays first).
-        _voices[id] = _button(row2 if id.ends_with("21") else row, Comparison.LABELS[id], audio.select.bind(id))
+        # 2.0 on the first row, 2.1 and Hybrid on the second.
+        _voices[id] = _button(row2 if id.ends_with("21") or id == "HYBRID" else row, Comparison.LABELS[id], audio.select.bind(id))
         _voices[id].name = id
         _voices[id].disabled = not Comparison.available(id)
     var mode_row := _row(body)
