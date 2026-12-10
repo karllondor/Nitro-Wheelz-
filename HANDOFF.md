@@ -1,3 +1,11 @@
+# Unreleased · Replay Studio 2.1
+
+The P3 loading and first-profile follow-up is ready for integration review. Physical QA70 acceptance is pending. [Loading timings and Winter handoff](docs/dev/handoffs/loading-ui-polish.md).
+
+The Drift Park UX follow-up is staged on the isolated integration branch. [Park and Replay UX handoff](docs/dev/handoffs/drift-park-replay-ux.md).
+
+Cinematic Director 3.0 brings the owner's v003 AUTO sequence, Front and Rear Drone, editable starter presets, Frame Lock and Photo Pro native depth of field. Runtime Car Swap, matched smoke, wheel contact and the optional Black Box entry are in the same draft. [Implementation, evidence and device coverage](docs/dev/handoffs/replay-studio-2-1.md).
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

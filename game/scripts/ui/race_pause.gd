@@ -127,6 +127,14 @@ func _build() -> void:
     var resume: Button = _menu_button(stack,"RESUME",_on_resume,sc,0.0,0.0,true)
     resume.name = "RESUME"
     _icon(resume,"play")
+    var watch: Callable = _park_options.get("replay",Callable())
+    if watch.is_valid():
+        var replay: Button = _menu_button(stack,"REPLAY",watch,sc,0.0,0.0)
+        replay.name = "REPLAY"
+        replay.disabled = not _park_options.get("replay_available",false)
+        if replay.disabled:
+            replay.tooltip_text = "Drive first to record a replay."
+        _icon(replay,"camera")
     var restart_label: String = _park_options.get("restart","RESTART")
     var rb: Button = _menu_button(stack,restart_label,Callable(),sc,0.0,0.0)
     rb.name = _park_options.get("restart","RESTART")

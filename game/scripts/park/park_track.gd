@@ -5,6 +5,7 @@ const LAYOUT = preload("res://scripts/park/park_layout.gd")
 const SITE_ENVIRONMENT = preload("res://scripts/park/park_environment.gd")
 const VERGE_SHADER = preload("res://assets/shaders/park_verge.gdshader")
 var site: Node3D
+var defer_site := false
 var stunt_deck := -1
 var stunt_height := 0.0
 const LOGO_TEXTURE = preload("res://assets/brand/nitro_wheelz_logo_pavement.png")
@@ -47,7 +48,8 @@ func build() -> void:
     if with_environment:
         site = SITE_ENVIRONMENT.new()
         add_child(site)
-        site.build()
+        if not defer_site:
+            site.build()
 
 func _build_site_environment() -> void:
     _build_environment()

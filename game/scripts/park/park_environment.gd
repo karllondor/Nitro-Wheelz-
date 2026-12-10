@@ -19,13 +19,11 @@ var _solids: Dictionary = {}
 var _roofs: Dictionary = {}
 
 func build() -> void:
+    NitroSteps.run_now(build_steps())
+
+func build_steps() -> Array:
     name = "Park 2 Environment"
-    _roads()
-    _stunts()
-    _parking()
-    _service()
-    _industrial()
-    _landscape()
+    return [_roads, _stunts, _parking, _service, _industrial, _landscape]
 
 func _zone(label: String) -> Node3D:
     var node := Node3D.new()
@@ -188,20 +186,28 @@ func _service() -> void:
     _roofs[Rect2(206, -32, 38, 28)] = canopy_node
     _roofs[Rect2(257, -40, 40, 25)] = workshop_roof.commit(zone, "Workshop roof")
 
-func _industrial() -> void:
+func _industrial() -> Array:
     var zone := _zone("Industrial Yard")
-    var cargo = MESH.new()
-    var roofs = MESH.new()
-    var fence = MESH.new()
-    var paint = MESH.new()
-    var tints: Array[Color] = [BLACK, PURPLE, YELLOW]
+    var cargo := MESH.new()
     var solids: Array[Rect2] = []
+    var tints: Array[Color] = [BLACK, PURPLE, YELLOW]
+    var steps: Array = []
     for c in SITE.yard_containers():
-        _container(zone, cargo, c.at, tints[int(c.tint)].darkened(0.15 if c.lift > 0.0 else 0.0), c.lift,
-            c.branded, c.vertical)
-        if c.solid:
-            solids.append(SITE.container_rect(c))
-            _solid(SITE.container_rect(c))
+        steps.append(_industrial_container.bind(zone,cargo,solids,c,tints[int(c.tint)]))
+    steps.append(_finish_industrial.bind(zone,cargo,solids,tints))
+    return steps
+
+func _industrial_container(zone: Node3D, cargo, solids: Array[Rect2], c: Dictionary, tint: Color) -> void:
+    _container(zone,cargo,c.at,tint.darkened(0.15 if c.lift > 0.0 else 0.0),c.lift,c.branded,c.vertical)
+    if c.solid:
+        var footprint := SITE.container_rect(c)
+        solids.append(footprint)
+        _solid(footprint)
+
+func _finish_industrial(zone: Node3D, cargo, solids: Array[Rect2], tints: Array[Color]) -> void:
+    var roofs := MESH.new()
+    var fence := MESH.new()
+    var paint := MESH.new()
     # The tunnel: four containers laid across the two corridor walls. Hidden while the car is under them.
     for c in SITE.tunnel_roofs():
         _container(zone, roofs, c.at, tints[int(c.tint)], c.lift, false, false, false)
@@ -251,7 +257,7 @@ func _blocked(at: Vector2, solids: Array[Rect2], margin: float) -> bool:
             return true
     return false
 
-func _landscape() -> void:
+func _landscape() -> Array:
     var zone := _zone("Japanese Landscape")
     var mountains = MESH.new()
     var peaks := [
@@ -282,25 +288,38 @@ func _landscape() -> void:
         Vector2(147, -397), Vector2(-147, -390), Vector2(-151, -444), Vector2(147, -455),
     ])
     # Spatial batches limit draw calls while allowing whole quadrants to cull.
+    var steps: Array = []
     for quadrant in range(4):
-        var plants = MESH.new()
+        var plants := MESH.new()
         var east := (quadrant & 1) != 0
         var south := (quadrant & 2) != 0
-        for at in plantings:
-            if (at.x >= 0.0) == east and (at.y >= 0.0) == south:
-                _sakura(plants, at, rng.randf_range(0.77, 1.12), rng)
-        for i in range(125):
-            var at := Vector2(rng.randf_range(0, 345) * (1.0 if east else -1.0),
-                rng.randf_range(0, 147 if south else 530) * (1.0 if south else -1.0))
-            if not _verge(at, road, plantings):
-                continue
-            var size := rng.randf_range(0.66, 1.33)
-            if i % 5 == 0:
-                _pine(plants, at, size)
-            else:
-                var tint := Color("#445c49").lerp(Color("#718255"), rng.randf())
-                plants.round_shape(_point(at, 0.14), Vector3(1.48, 0.52, 0.99) * size, tint)
-        plants.commit(zone, "Vegetation quadrant %d" % quadrant)
+        steps.append(_landscape_sakura.bind(plants,plantings,rng,east,south))
+        for first in range(0,125,25):
+            steps.append(_landscape_plant.bind(plants,road,plantings,rng,east,south,first))
+        steps.append(_commit_vegetation.bind(plants,zone,quadrant))
+    return steps
+
+func _commit_vegetation(plants, zone: Node3D, quadrant: int) -> void:
+    plants.commit(zone,"Vegetation quadrant %d" % quadrant)
+
+func _landscape_sakura(plants, plantings: PackedVector2Array, rng: RandomNumberGenerator, east: bool, south: bool) -> void:
+    for at in plantings:
+        if (at.x >= 0.0) == east and (at.y >= 0.0) == south:
+            _sakura(plants,at,rng.randf_range(0.77,1.12),rng)
+
+func _landscape_plant(plants, road: PackedVector2Array, plantings: PackedVector2Array,
+        rng: RandomNumberGenerator, east: bool, south: bool, first: int) -> void:
+    for i in range(first,first+25):
+        var at := Vector2(rng.randf_range(0,345) * (1.0 if east else -1.0),
+            rng.randf_range(0,147 if south else 530) * (1.0 if south else -1.0))
+        if not _verge(at,road,plantings):
+            continue
+        var size := rng.randf_range(0.66,1.33)
+        if i % 5 == 0:
+            _pine(plants,at,size)
+        else:
+            var tint := Color("#445c49").lerp(Color("#718255"),rng.randf())
+            plants.round_shape(_point(at,0.14),Vector3(1.48,0.52,0.99)*size,tint)
 
 func _verge(at: Vector2, road: PackedVector2Array, plantings: PackedVector2Array) -> bool:
     if Rect2(-178, -138, 356, 276).has_point(at):

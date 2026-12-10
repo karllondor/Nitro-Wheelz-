@@ -21,6 +21,12 @@ const LOGO = preload("res://assets/brand/nitro_wheelz_logo.svg")
 const POSTER_PATH: String = "res://assets/brand/loading_screen.jpg"
 const POSTER_BG: Color = Color(0.039,0.008,0.075)   # the art's own edge colour
 
+const PARK_HANDOFF := "Park loading handoff"
+var render_custom_portrait := true
+
+static func dots(elapsed_ms: int) -> String:
+    return ".".repeat(1 + (elapsed_ms / 400) % 3)
+
 var title: String = "PROCESSING"
 var detail: String = ""
 var progress: float = -1.0          # < 0 = unknown (moving chequers)
@@ -33,9 +39,11 @@ var _car_box := Rect2()
 var _floor_plate := false
 var _hero_tex: Texture2D = null
 
-static func open(parent: Node, text: String, small: bool = false, with_poster: bool = false) -> NitroBusy:
+static func open(parent: Node, text: String, small: bool = false, with_poster: bool = false,
+        with_custom_capture: bool = true) -> NitroBusy:
     var b: NitroBusy = load("res://scripts/ui/busy_overlay.gd").new()
     b.title = text
+    b.render_custom_portrait = with_custom_capture
     b.compact = small
     b.poster = with_poster and not small
     b.layer = 90
@@ -67,7 +75,7 @@ func _ready() -> void:
             if still != null and not still.is_empty():
                 _hero_tex = ImageTexture.create_from_image(still)
                 _floor_plate = true
-        if not key.is_empty() and _hero_tex == null and DisplayServer.get_name() != "headless":
+        if render_custom_portrait and not key.is_empty() and _hero_tex == null and DisplayServer.get_name() != "headless":
             # Old saves can predate the Garage still. Render once without holding the loading job open.
             RenderingServer.frame_post_draw.connect(_request_custom_still, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
         var hero_path: String = "res://assets/ui/v2/hero/car_%s.png" % car
@@ -134,8 +142,7 @@ func _draw_view() -> void:
     _spinner(c,(17.0 if compact else 30.0)*u,u,t)
     var font: Font = STYLE.BOLD
     var fs: int = int((24.0 if compact else 30.0)*u)
-    var dots: String = ".".repeat(1+int(t*2.5)%3)
-    var label: String = title+dots
+    var label := title+dots(Time.get_ticks_msec()-_t0)
     if compact:
         _view.draw_string(font,box.position+Vector2(96.0*u,box.size.y*0.5+fs*0.36),label,HORIZONTAL_ALIGNMENT_LEFT,-1,fs,STYLE.WHITE)
         return
@@ -204,7 +211,7 @@ func _status(box: Rect2, u: float, t: float) -> void:
     _spinner(box.position+Vector2(46.0*u,box.size.y*0.5),15.0*u,u,t)
     var font: Font = STYLE.BOLD
     var fs: int = int(26.0*u)
-    var label: String = title+".".repeat(1+int(t*2.5)%3)
+    var label := title+dots(Time.get_ticks_msec()-_t0)
     var tx: float = box.position.x+88.0*u
     var ty: float = box.position.y+box.size.y*0.5+(fs*0.12 if detail != "" else fs*0.36)
     _view.draw_string(font,Vector2(tx,ty),label,HORIZONTAL_ALIGNMENT_LEFT,box.size.x-110.0*u,fs,T.TEXT)

@@ -1,3 +1,24 @@
+## Drift Park Replay UX
+
+P3 loading and profile checks exercised native portrait Park entry in SUMMER and a scratch Winter #150 combination, plus a failed profile write and retry. [Frame timings and QA70 scope](dev/handoffs/loading-ui-polish.md).
+
+Targeted Linux checks cover live-session replay and return, explicit save, deterministic seek, native loading, legacy playback and Photo Pro. [Measurements and Winter scope](dev/handoffs/drift-park-replay-ux.md).
+
+## Replay Studio 2.1 · Cinematic Director 3.0
+
+| Check | Observed result |
+| --- | --- |
+| Preservation and car library | Seven variants on one saved line. After 35 swaps the original file hash, resource counts and tracked render memory were stable. |
+| Wheel contact and smoke | Maximum 1.48 mm tyre gap across the seven matched live/replay pairs. Baseline intersection reached 54.30 mm. The 5.000 s smoke-region RGB difference between live and replay fell from 59.69 to 0.12 intensity units. |
+| Camera and inputs | 1,800 samples in portrait AUTO. Zero offscreen subjects, blocked samples or unplanned cuts on this take. The native player passed 106 assertions, including corner priority, pause, seek and PNG save. |
+| Photo Pro | Preset create, rename, duplicate, delete and empty-collection persistence. Frame Lock holds through seek, Car Swap, time and lens changes. |
+| Native DOF | Mobile and Forward+ rendered visible blur under Linux software Vulkan. Compatibility rendered exposure and disabled DOF. CameraAttributesPractical preserved projection. |
+| Black Box | With draft #131 installed, REPORT BUG opened its review at the paused playhead. The base project runs without the addon. |
+| Full project suite | 113 Godot stages and the two-process LAN scenarios passed at the extended 2.1 checkpoint. The current director, Photo Pro and car-swap checks passed separately. All nine Python tests and the protected-art gate passed. |
+| Pending acceptance | Physical Android cutouts, GPU performance, sound and system photo picker. Web download and the Windows photo picker were not exercised. |
+
+[Test conditions, capture provenance and logs](dev/handoffs/replay-studio-2-1.md).
+
 ## v0.1.69 · event result persistence (issue #128)
 
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.

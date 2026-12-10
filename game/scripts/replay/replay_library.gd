@@ -88,9 +88,18 @@ func _open() -> void:
     if playing or list.get_selected_items().is_empty():
         return
     var file: String = list.get_item_metadata(list.get_selected_items()[0])
+    playing = true
+    var loading: NitroBusy
+    if get_tree().get_script() == null and DisplayServer.get_name() != "headless":
+        loading = NitroBusy.open(self,"LOADING REPLAY",false,true)
+        await get_tree().process_frame
+        await RenderingServer.frame_post_draw
     var data := Store.read(file)
+    if loading:
+        loading.close()
     var reason := Stage.availability(data) if data else Store.last_error
     if not reason.is_empty():
+        playing = false
         details.text = reason
         return
     var studio := Studio.instantiate()
@@ -100,7 +109,6 @@ func _open() -> void:
         playing = false
         show()
         _refresh())
-    playing = true
     hide()
     add_child(studio)
 

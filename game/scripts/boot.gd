@@ -72,6 +72,9 @@ var _backdrop: Control
 var _safe: MarginContainer
 var _body: HBoxContainer
 var page_name: String = ""
+var _welcome_pending := false
+var _profile_writer: Thread
+var _park_entry_pending := false
 var _developer_tab: String = "diagnostics"
 var status_label: Label
 ## Tests / tools: do not really change scene; the request is recorded instead.
@@ -256,6 +259,9 @@ func _fit_page() -> void:
 ## Android BACK (android_back.gd turns it into ui_cancel) and Escape: the page's BACK, or leave the game from the
 ## main menu on a phone (Android convention). Never on the welcome page (a name is required first).
 func _unhandled_input(event: InputEvent) -> void:
+    if _park_entry_pending:
+        get_viewport().set_input_as_handled()
+        return
     if event.is_action_pressed("ui_cancel"):
         get_viewport().set_input_as_handled()
         go_back()
@@ -1389,6 +1395,8 @@ func _park_page() -> void:
     _back_button(func(): show_page("main")).name = "Back"
 ## Start the Park in "tutorial" or "free" mode (the same race scene, same pavement).
 func _start_park(mode: String) -> void:
+    if _park_entry_pending:
+        return
     ProjectSettings.set_setting("nitro/park_mode",mode)
     _race(PARK_LAYOUT.TRACK_PATH)
 
@@ -1666,11 +1674,12 @@ func _welcome_page() -> void:
     hint.add_theme_font_size_override("font_size",int(15*ui_unit))
     hint.add_theme_color_override("font_color",STYLE.DIM)
     page.add_child(hint)
-    var go: Button = _big("CONTINUE",func(): _confirm_welcome(input))
+    var go: Button = _big("CONTINUE")
+    go.pressed.connect(_confirm_welcome.bind(input,go))
     go.name = "Welcome continue"
     go.disabled = true
     input.text_changed.connect(func(v: String) -> void: go.disabled = not PROFILE.is_valid_input(v))
-    input.text_submitted.connect(func(_v: String) -> void: _confirm_welcome(input))
+    input.text_submitted.connect(func(_v: String) -> void: _confirm_welcome(input,go))
     _focus_later(input)
 
 ## A readable text field (theme: dark well, white focus ring, orange caret).
@@ -1681,12 +1690,50 @@ func _focus_later(c: Control) -> void:
     await get_tree().process_frame
     if is_instance_valid(c) and c.is_inside_tree():
         c.grab_focus()
-func _confirm_welcome(input: LineEdit) -> void:
-    if not PROFILE.is_valid_input(input.text):
+func _confirm_welcome(input: LineEdit, go: Button) -> void:
+    if _welcome_pending:
+        return
+    var entered := input.text
+    if not PROFILE.is_valid_input(entered):
         status_label.text = "NAME: AT LEAST %d LETTERS OR DIGITS" % PROFILE.MIN_LENGTH
         return
-    PROFILE.set_driver_name(input.text)
-    show_page("main")
+    _welcome_pending = true
+    input.editable = false
+    go.add_theme_stylebox_override("disabled",go.get_theme_stylebox("pressed"))
+    go.disabled = true
+    go.text = "SAVING PROFILE."
+    status_label.text = ""
+    # Paint the action before starting disk work, even with a hot filesystem.
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+    await get_tree().process_frame
+    var writer := Thread.new()
+    var result := writer.start(PROFILE.create_profile.bind(entered))
+    if result == OK:
+        _profile_writer = writer
+        var started := Time.get_ticks_msec()
+        while writer.is_alive():
+            if is_instance_valid(go):
+                go.text = "SAVING PROFILE" + NitroBusy.dots(Time.get_ticks_msec()-started)
+            await get_tree().process_frame
+        result = writer.wait_to_finish()
+        _profile_writer = null
+    else:
+        result = PROFILE.create_profile(entered)
+    _welcome_pending = false
+    if result == OK:
+        show_page("main")
+    elif is_instance_valid(input) and is_instance_valid(go):
+        go.text = "CONTINUE"
+        go.remove_theme_stylebox_override("disabled")
+        go.disabled = false
+        input.editable = true
+        input.grab_focus()
+        status_label.text = "COULD NOT SAVE PROFILE. TRY AGAIN."
+
+func _exit_tree() -> void:
+    if _profile_writer and _profile_writer.is_started():
+        _profile_writer.wait_to_finish()
 
 ## Page heading (orange slash + title + optional subtitle) as the first row of the page.
 func _title(txt: String, subtitle: String = "") -> void:
@@ -1694,7 +1741,7 @@ func _title(txt: String, subtitle: String = "") -> void:
     page.add_child(h)
 
 ## A full-width page button (primary = orange action). Two-line captions get a taller row.
-func _big(caption: String, action: Callable) -> Button:
+func _big(caption: String, action: Callable = Callable()) -> Button:
     var b := Button.new()
     b.text = caption
     b.focus_mode = Control.FOCUS_ALL
@@ -1705,7 +1752,8 @@ func _big(caption: String, action: Callable) -> Button:
         b.add_theme_font_size_override("font_size",roundi((15.0 if compact else 24.0)*ui_unit))
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    b.pressed.connect(action)
+    if action.is_valid():
+        b.pressed.connect(action)
     (_into if _into != null else page).add_child(b)
     return b
 
@@ -1746,13 +1794,48 @@ func _go(scene: String) -> void:
     last_scene = scene
     if not navigate_enabled:
         return
+    var opens_park: bool = scene == "res://scenes/race.tscn" and (
+        ProjectSettings.get_setting("nitro/selected_track","") == PARK_LAYOUT.TRACK_PATH)
+    if get_tree().get_script() == null and opens_park:
+        await _enter_park(scene)
+        return
     if get_tree().get_script() == null and (scene.ends_with("race.tscn") or scene.ends_with("terrain_builder.tscn")):
         # v0.1.27: the loading card appears at once (no frozen menu while
         # the next screen is prepared).
-        var b: CanvasLayer = load("res://scripts/ui/busy_overlay.gd").open(self,"LOADING",false,true)
+        NitroBusy.open(self,"LOADING",false,true)
         await get_tree().process_frame
         await get_tree().process_frame
     get_tree().change_scene_to_file(scene)
+
+func _enter_park(path: String) -> void:
+    if _park_entry_pending:
+        return
+    _park_entry_pending = true
+    var tree := get_tree()
+    var loading := NitroBusy.open(self,"LOADING DRIFT PARK",false,true,false)
+    if DisplayServer.get_name() != "headless":
+        await RenderingServer.frame_post_draw
+    await tree.process_frame
+    var scene: PackedScene
+    if OS.has_feature("web"):
+        # Web exports without threads still use the sliced Park build.
+        scene = load(path)
+    elif ResourceLoader.load_threaded_request(path,"PackedScene") == OK:
+        var state := ResourceLoader.load_threaded_get_status(path)
+        while state == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+            await tree.process_frame
+            state = ResourceLoader.load_threaded_get_status(path)
+        if state == ResourceLoader.THREAD_LOAD_LOADED:
+            scene = ResourceLoader.load_threaded_get(path)
+    if scene:
+        # Transfer the same card to the race. Keep its dots and portrait alive.
+        loading.reparent(tree.root)
+        loading.name = NitroBusy.PARK_HANDOFF
+        if tree.change_scene_to_packed(scene) == OK:
+            return
+    loading.close()
+    _park_entry_pending = false
+    status_label.text = "COULD NOT LOAD DRIFT PARK. TRY AGAIN."
 
 ## v0.1.65: on / off and selected states use the shared theme (orange selection, white focus ring).
 func _mark(button: Button, on: bool) -> void:
