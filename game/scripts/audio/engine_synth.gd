@@ -196,6 +196,7 @@ var _coef: Dictionary = {}
 const HybridPressure = preload("res://scripts/audio/variants/astra/astra_blowdown.gd")
 var _hybrid_balance := Vector4.ZERO
 var _hybrid_port: HybridPressure
+var _hybrid_motor
 var _hybrid_cycles := 0
 var _hybrid_overrun := 0.0
 
@@ -482,6 +483,7 @@ func render(frames: int) -> PackedVector2Array:
     # Sharper pulses and more rasp under load; softer, hollow on overrun.
     var hybrid := _hybrid_balance != Vector4.ZERO
     var port := _hybrid_port
+    var motor = _hybrid_motor
     var rot := port != null
     var tau: float = lerpf(0.0019,0.0010,load)
     var attack_time := lerpf(0.00010,0.00004,load)
@@ -766,6 +768,8 @@ func render(frames: int) -> PackedVector2Array:
         var e: float = dc*amp
         e = e*make_up/(1.0+drive*(e if e >= 0.0 else -e))
         var s: float = (e+ym*g_mech*amp)*engine_gain
+        if motor != null:
+            s += motor.sample(cyc,rpm,noise,noise2)*engine_gain
         if turbo_on:
             t_ph += t_inc
             if t_ph >= 1.0:

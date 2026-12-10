@@ -1,8 +1,7 @@
 extends "res://scripts/audio/engine_synth.gd"
-## STOCK pipe and bank clock. A temporary OPUS voice owns only CRANK/CATCH,
-## and transfers the firing cursor to this renderer before RUN.
-const Opus = preload("res://scripts/audio/variants/opus/engine_synth.gd")
+## The same event clock and exhaust process compression, ignition and RUN.
 const OpusProfiles = preload("res://scripts/audio/variants/opus/profiles.gd")
+const StarterMotor = preload("res://scripts/audio/variants/hybrid/starter_motor.gd")
 const FullRange = preload("res://scripts/audio/full_range_acoustics.gd")
 const Pressure = preload("res://scripts/audio/variants/astra/astra_blowdown.gd")
 
@@ -15,14 +14,13 @@ const TONAL_BALANCE := {
     "e30_blessed": Vector4(1.12,0.68,0.96,1.0),
     "lada_13b": Vector4(1.10,0.78,1.23,1.0),
 }
-const START_HANDOFF_FRAMES := 132 # 6 ms, one renderer at a time
-
-var _starter: Opus
+enum Phase { OFF, CRANK, CATCH, RUN }
 var _starter_profile: Dictionary
-var _last_start_sample := Vector2.ZERO
-var _handoff := Vector2.ZERO
-var _handoff_frames := 0
-var _needs_handoff := false
+var _phase := Phase.RUN
+var _start_rpm := 0.0
+var _catch_rpm := 0.0
+var _charge := 1.0
+var _breath := 1.0
 var _rotary := false
 
 func configure(profile: Dictionary, car_key: String) -> void:
@@ -35,51 +33,65 @@ func configure(profile: Dictionary, car_key: String) -> void:
         # Keep the short asymmetry measured in the previous 13B audition.
         bank_lag_m = 0.08
         _compute_coefs()
-    _starter_profile = profile.duplicate(true)
+    _starter_profile = profile.get("start",{}).duplicate()
     var patch: Dictionary = OpusProfiles.PATCHES.get(car_key,{})
-    for key in patch:
-        if patch[key] == null:
-            _starter_profile.erase(key)
-        else:
-            _starter_profile[key] = patch[key]
+    if patch.has("start"):
+        _starter_profile = patch["start"].duplicate() if patch["start"] != null else {}
 
 func reset_state() -> void:
     super.reset_state()
-    _starter = null
-    _handoff_frames = 0
-    _needs_handoff = false
+    _hybrid_motor = null
+    _phase = Phase.RUN
+    _charge = 1.0
     _hybrid_overrun = 0.0
     _hybrid_cycles = 0
     if _hybrid_port != null:
         _hybrid_port.reset()
 
-func set_engine_phase(phase: int, progress: float) -> void:
-    if phase < Opus.PH_RUN:
-        if _starter == null:
-            _starter = Opus.new()
-            _starter.apply_profile(_starter_profile)
-            _starter.full_range_acoustics = true
-        _starter.set_engine_phase(phase,progress)
-    elif _starter != null:
-        # Both voices use four pi radians per cycle and the same firing slots.
-        _cycle = _starter._cycle
-        _next_fire = _starter._next_fire
-        _slot = _starter._slot
-        _jit_prev = _starter._jit_prev
-        rpm = _starter.rpm
-        target_rpm = rpm
-        load = _starter.load
-        _starter = null
-        _needs_handoff = true
-
-func set_state(speed_kmh: float, gas: float, slip: float, dt: float) -> void:
-    if _starter == null:
-        super.set_state(speed_kmh,gas,slip,dt)
-    else:
-        _starter.set_state(speed_kmh,gas,slip,dt)
-        rpm = _starter.rpm
-        target_rpm = _starter.target_rpm
-        load = _starter.load
+## Called after the host has supplied the operating point. DYNAMICS uses
+## the existing shared crank from zero speed through idle and beyond.
+func drive_start(phase: int, progress: float, dt: float, dynamics: bool, ignited: bool) -> void:
+    var crank := float(_starter_profile.get("crank_rpm",180.0 if cylinders >= 8 else 200.0))
+    if phase == Phase.CRANK and _phase != Phase.CRANK:
+        _hybrid_motor = StarterMotor.new()
+        _hybrid_motor.configure(_starter_profile,cylinders,_rotary,master)
+        _breath = _hybrid_motor.breath
+        _start_rpm = 0.0
+    if phase == Phase.CATCH and _phase != Phase.CATCH:
+        _catch_rpm = _start_rpm if _phase == Phase.CRANK else crank
+    _phase = phase
+    _charge = 1.0
+    match phase:
+        Phase.OFF:
+            rpm = 0.0
+            load = 0.0
+        Phase.CRANK:
+            if not dynamics:
+                _start_rpm = lerpf(_start_rpm,crank * lerpf(0.94,1.0,progress),1.0-exp(-26.0*dt))
+                rpm = _start_rpm
+            _charge = _breath * lerpf(0.11,0.22,smoothstep(0.68,1.0,progress))
+            load = 0.0
+        Phase.CATCH:
+            if not dynamics:
+                var spin_up := smoothstep(0.0,0.60,progress)
+                var fast_idle := smoothstep(0.14,0.52,progress) * (1.0-smoothstep(0.56,1.0,progress))
+                var flare := idle_rpm * (0.11 if _rotary else 0.14) * (1.0-load)
+                rpm = lerpf(_catch_rpm,rpm,spin_up) + flare * fast_idle
+            var catching := smoothstep(0.0,0.38,progress)
+            _charge = lerpf(0.24*_breath,1.0,catching) if ignited else 0.22*_breath
+            load *= smoothstep(0.0,0.72,progress)
+            if _hybrid_motor != null:
+                if ignited and (dynamics or progress > 0.04):
+                    _hybrid_motor.release = true
+                if _hybrid_motor.disengaged():
+                    _hybrid_motor = null
+        Phase.RUN:
+            _hybrid_motor = null
+            return
+    target_rpm = rpm
+    boost = 0.0
+    afterfire = 0.0
+    _cut_timer = 0.0
 
 func _fire() -> float:
     var slot := _slot
@@ -91,26 +103,11 @@ func _fire() -> float:
         # A small, firing-locked case impulse as in ASTRA's mechanical path.
         # Air-only cut events barely excite the housing.
         _mech_kick *= lerpf(0.44,0.83,clampf(energy,0,1))
-    return energy
+    return energy * _charge
 
 func render(frames: int) -> PackedVector2Array:
-    if _starter != null:
-        _starter.engine_gain = engine_gain
-        _starter.tyre_gain = tyre_gain
-        _starter.fx_gain = fx_gain
-        var start_audio := _starter.render(frames)
-        if not start_audio.is_empty():
-            _last_start_sample = start_audio[-1]
-        return start_audio
-    var pcm := super.render(frames)
-    if _needs_handoff and not pcm.is_empty():
-        # Remove the initial sample discontinuity with a short residual.
-        # No preceding voice is active under the first running impulses.
-        _handoff = _last_start_sample-pcm[0]
-        _handoff_frames = START_HANDOFF_FRAMES
-        _needs_handoff = false
-    var n := mini(_handoff_frames,frames)
-    for i in n:
-        pcm[i] = (pcm[i]+_handoff*float(_handoff_frames)/START_HANDOFF_FRAMES).clamp(Vector2(-0.99,-0.99),Vector2(0.99,0.99))
-        _handoff_frames -= 1
-    return pcm
+    if _phase != Phase.OFF:
+        return super.render(frames)
+    var silence := PackedVector2Array()
+    silence.resize(frames)
+    return silence

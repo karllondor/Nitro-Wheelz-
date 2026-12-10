@@ -72,6 +72,7 @@ var _trim_gain := 1.0
 var _current_adapter: GDScript
 var _telemetry := PackedFloat32Array()
 var _start_seconds := -1.0
+var _live_start_known := false
 var _adapters := {}
 
 func _init(driver: Stock, settings: Dictionary, key: String) -> void:
@@ -165,6 +166,7 @@ func record(on: bool) -> void:
 
 ## The drive model's telemetry of this physics tick (race.gd, before drive_tick; see opus21_telemetry.gd).
 func track_throttle(raw_pedal: float, delta: float) -> void:
+    _live_start_known = true
     if _start_seconds >= 0.0 or raw_pedal > 0.05:
         _start_seconds = maxf(_start_seconds, 0.0) + delta
 
@@ -175,14 +177,24 @@ func set_game_gear(gear: int) -> void:
     game_gear = gear
 
 func telemetry(frame: PackedFloat32Array, gear: int, cut: bool) -> void:
-    var phase := 0 if _start_seconds < 0.0 else (1 if _start_seconds < 0.60 else (2 if _start_seconds < 0.95 else 3))
-    var progress := clampf(_start_seconds / 0.60 if phase == 1 else (_start_seconds - 0.60) / 0.35, 0.0, 1.0)
+    var timing := _startup_timing(_start_seconds)
     game_gear = gear
     frame.append(gear)
     frame.append(float(cut))
-    frame.append(phase)
-    frame.append(progress)
+    frame.append(timing.x)
+    frame.append(timing.y)
     _telemetry = frame
+
+static func _startup_timing(seconds: float) -> Vector2:
+    var phase := 0 if seconds < 0.0 else (1 if seconds < 0.60 else (2 if seconds < 0.95 else 3))
+    var progress := clampf(seconds / 0.60 if phase == 1 else (seconds - 0.60) / 0.35,0.0,1.0)
+    return Vector2(phase,progress)
+
+func _live_startup() -> Vector2:
+    return _startup_timing(_start_seconds) if _live_start_known else Vector2(3,1)
+
+static func _recorded_startup(tel: PackedFloat32Array) -> Vector2:
+    return Vector2(tel[Tel.SIZE+2],tel[Tel.SIZE+3]) if tel.size() >= Tel.SIZE+4 else Vector2(3,1)
 
 func set_mode(value: int) -> void:
     if value == mode:
@@ -213,12 +225,18 @@ func _make_shared() -> void:
     var settings := PowerProfiles.settings_for(profile, car_key)
     _shared.configure(PowerParams.build(settings,PowerParams.car_json(car_key),PowerProfiles.POWERTRAIN.get(car_key,{})))
 
-func _step_shared(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float) -> void:
+func _step_shared(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float,
+        startup: Vector2) -> void:
     _make_shared()
     var frame := tel if tel.size() >= Tel.SIZE and tel[Tel.VALID] > 0.0 else Tel.degraded(speed,gas,slip)
     if not _shared_synced:
-        _shared.sync_to_road(frame[Tel.V_FWD],frame[Tel.GAS])
+        if startup.x < Powertrain.Phase.RUN:
+            _shared.reset(Powertrain.Phase.OFF)
+        else:
+            _shared.sync_to_road(frame[Tel.V_FWD],frame[Tel.GAS])
         _shared_synced = true
+    if startup.x != Powertrain.Phase.RUN or _shared.phase != Powertrain.Phase.RUN:
+        _shared.set_phase(int(startup.x),startup.y)
     _shared.step(frame,dt)
     # The downstream acoustic clocks need the operating point, not a second
     # voice's combustion waveform or an ever-growing event history.
@@ -251,9 +269,10 @@ func tick(speed: float, gas: float, slip: float, dt: float) -> void:
             record(false)
     _shared_control = Vector3(speed,gas,slip)
     if _source == Source.LIVE and _voice != stock and not (_pending and selected == "STOCK" and mode == Mode.ACOUSTIC):
-        _drive_voice(_telemetry,speed,gas,slip,dt)
+        _drive_voice(_telemetry,speed,gas,slip,dt,_live_startup())
 
-func _drive_voice(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float) -> void:
+func _drive_voice(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float,
+        startup := Vector2(3,1)) -> void:
     # A change with no elapsed play time seeds the renderer from the current
     # operating point but leaves the provider's integration clock untouched.
     var adapter := _current_adapter
@@ -263,13 +282,15 @@ func _drive_voice(tel: PackedFloat32Array, speed: float, gas: float, slip: float
     else:
         _voice.set_state(speed,gas,slip,dt)
     if shared:
-        _step_shared(tel,speed,gas,slip,dt)
+        _step_shared(tel,speed,gas,slip,dt,startup if _playing == "HYBRID" else Vector2(3,1))
         _copy_shared()
-    elif mode == Mode.ACOUSTIC:
+    elif mode == Mode.ACOUSTIC and _source != Source.STARTUP:
         _copy_drive_state()
     else:
         _shared_active = false
         _shared_synced = false
+    if _playing == "HYBRID":
+        _voice.drive_start(int(startup.x),startup.y,dt,shared,not shared or _shared._caught)
 
 func _copy_drive_state() -> void:
     _voice.rpm = stock.rpm
@@ -324,9 +345,12 @@ func _commit_source() -> void:
         _shared_synced = false
         _shared_active = false
     if _source == Source.LIVE and _uses_shared() and _voice != stock:
-        _drive_voice(_telemetry,_shared_control.x,_shared_control.y,_shared_control.z,0.0)
+        _drive_voice(_telemetry,_shared_control.x,_shared_control.y,_shared_control.z,0.0,_live_startup())
     if _source == Source.LIVE and _voice != stock and mode == Mode.ACOUSTIC:
         _copy_drive_state()
+        if _playing == "HYBRID":
+            var startup := _live_startup()
+            _voice.drive_start(int(startup.x),startup.y,0.0,false,true)
     audition_changed.emit(_playing, _source)
 
 func active_variant() -> String:
@@ -341,7 +365,8 @@ func _trace_tick() -> void:
         var tel := _trace_telemetry(row)
         if adapter != null and not _uses_shared():
             tel = adapter.telemetry_from_row(row, Field.TEL_V_FWD)
-        _drive_voice(tel,row[Field.SPEED],row[Field.THROTTLE],row[Field.SLIP],float(_remaining)/RATE)
+        _drive_voice(tel,row[Field.SPEED],row[Field.THROTTLE],row[Field.SLIP],float(_remaining)/RATE,
+            _recorded_startup(tel))
         _index += 1
         return
     if adapter != null:
@@ -358,6 +383,9 @@ func _trace_tick() -> void:
     _voice._cut_timer = row[Field.CUT_SECONDS]
     _voice.squeal = row[Field.SQUEAL]
     _voice.scrape_target = row[Field.SCRAPE]
+    if _playing == "HYBRID":
+        var startup := _recorded_startup(_trace_telemetry(row))
+        _voice.drive_start(int(startup.x),startup.y,float(_remaining)/RATE,false,true)
     _index += 1
 
 func _trace_telemetry(row: PackedFloat64Array) -> PackedFloat32Array:
@@ -409,6 +437,15 @@ func _start_tick() -> void:
     var phase := 1 if sec < 0.60 else (2 if sec < 0.95 else 3)
     var progress := sec / 0.60 if phase == 1 else clampf((sec - 0.60) / 0.35, 0, 1)
     _remaining = mini(368, START_FRAMES - _position)
+    if _playing == "HYBRID":
+        if phase < 3:
+            var boundary := ceili((0.60 if phase == 1 else 0.95) * RATE)
+            _remaining = mini(_remaining,boundary-_position)
+        # The isolated preview has its own powertrain. The live controls
+        # are read again when the normal selection ramp returns to the race.
+        _voice.rpm = _voice.idle_rpm
+        _drive_voice(PackedFloat32Array(),0.0,0.0,0.0,float(_remaining)/RATE,Vector2(phase,progress))
+        return
     if _playing != "STOCK":
         _voice.set_engine_phase(phase, progress)
     var adapter := _current_adapter
