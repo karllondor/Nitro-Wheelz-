@@ -12,6 +12,18 @@ static func patches() -> Dictionary:
         out[car] = p
     return out
 
+static func settings_for(profile: Dictionary, car_key: String) -> Dictionary:
+    var settings: Dictionary = profile.duplicate(true)
+    var patch: Dictionary = patches().get(car_key,{"opus21_car":car_key})
+    for key in patch:
+        if patch[key] == null:
+            settings.erase(key)
+        else:
+            settings[key] = patch[key]
+    if not settings.has("opus21_car"):
+        settings["opus21_car"] = car_key
+    return settings
+
 ## Per-car powertrain data (see opus21_params.gd for the sections). Values marked "est." are
 ## sound-design / engineering estimates, not measured car data. Car facts (torque table, ratios,
 ## limiter, boost, spool) come from the car JSONs and are not repeated here.

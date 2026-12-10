@@ -1,0 +1,89 @@
+{
+  "baseline_sha": "e0d4c98b553231f7579bbbba5585f9dce6676b55",
+  "working_base": "bcb27f54d486980a5b8287143cbb0e47cb98d9b3",
+  "godot": "4.7.2.stable.official.ed1daf0bf",
+  "sample_rate": 22050,
+  "engine_seed": "profile defaults, paired determinism",
+  "proof": "39 byte-identical source renders across two runs. Private Drive bytes verified by metadata SHA-256.",
+  "source_quality": "REVIEW_REQUIRED",
+  "owner_listening": "NOT RUN",
+  "files": [
+    {
+      "name": "RYU_OPUS_01-02.wav",
+      "file_id": "1Bq5oIyJ1BGhX3n8IUmxyRR8G_tfPRmsk",
+      "bytes": 1095164,
+      "sha256": "e7ea0fe5ead85136598833e1af75a95cef1003af612c0adfe30cf54e05ab00ce",
+      "verified": true
+    },
+    {
+      "name": "KAIJU_OPUS_01-02.wav",
+      "file_id": "1PHPrCvPWLJcHA0tAIQ6R9JoojY4U4m-W",
+      "bytes": 1095164,
+      "sha256": "aac9f2cd6d663e7f7477184fb5382d3d832af0b7f5ec28c38711e3e692c535e4",
+      "verified": true
+    },
+    {
+      "name": "LADA-13B_OPUS_01-02.wav",
+      "file_id": "1Fv3FUB1xrGbhvqIWpS1-fbkYZ6ZPkqF-",
+      "bytes": 1095164,
+      "sha256": "d80d36cdfa93bb3c90a8c01f404987e1bee6ab5a640b48c9bc332964a277ec7a",
+      "verified": true
+    },
+    {
+      "name": "KAIJU_STOCK_01-02.wav",
+      "file_id": "1XPtuk8yjYf7WtjdSv2hEwp5CbvKNYdOP",
+      "bytes": 476924,
+      "sha256": "7e806b4d8bf5fd6c498173554f0e42e78ed932bb0b0bb9282e694fa121f04aa6",
+      "verified": true
+    },
+    {
+      "name": "13B_START_01-02.wav",
+      "file_id": "1cBRndhMxE-j7OmwHZw8TEjL8-su2g_rD",
+      "bytes": 326388,
+      "sha256": "fb6ee8c3f10f7199f88aa2d9028b45bf3cccaacab6a9211cbfc87967b56b9820",
+      "verified": true
+    },
+    {
+      "name": "RYU_ASTRA21_01-02.wav",
+      "file_id": "1TawuXFYw-UF8N1DuMVMXOIiK4kemGY7j",
+      "bytes": 1095164,
+      "sha256": "c230a4718b907f519abb96885c0839f1310edd84a74c94e0fd6af167013c0a5c",
+      "verified": true
+    },
+    {
+      "name": "KAIJU_ASTRA21_01-02.wav",
+      "file_id": "16O8dwaLgGUphaM4CLX1yIEmqqoxghsOp",
+      "bytes": 1095164,
+      "sha256": "a65a33a123109b9dc9f8f71ad6c8c6050e2d41b3aca8088a4dd8babf9f6597a5",
+      "verified": true
+    },
+    {
+      "name": "LADA-13B_ASTRA21_01-02.wav",
+      "file_id": "1DqCzJy6nY-GiHtH5gu72h5OMFyUb_YfE",
+      "bytes": 1095164,
+      "sha256": "5086efd114a0bd233d9082610469d2334252075ab2da2f1afab852de8adce8f6",
+      "verified": true
+    },
+    {
+      "name": "listening-order.json",
+      "file_id": "1JfWftZU12g-zmTGr9Yz1vqbfV6aqF5Az",
+      "bytes": 2463,
+      "sha256": "fe99accf5b77b5aff497acfcc4c56e5276c33c68e0a1c9f84dfe1a6c1b237289",
+      "verified": true
+    },
+    {
+      "name": "engine-metrics.json",
+      "file_id": "14X7fuEDpSf3d8NGQSOsOh3lXeHO93Itg",
+      "bytes": 20324,
+      "sha256": "9b20153a5f7f1e712800ef15273e391a844efcc648d3da4478507fada0ceb9bb",
+      "verified": true
+    },
+    {
+      "name": "originals-PCM-and-telemetry.zip",
+      "file_id": "124JMOU6AaI_1YzWoWJULgVH5EsHsVEuV",
+      "bytes": 25339886,
+      "sha256": "d8905e1e468be142038f91d858cee9fbbae0b65bb19da84f2ce1ab9f31ef14ff",
+      "verified": true
+    }
+  ]
+}

@@ -1,9 +1,13 @@
 extends RefCounted
-## In-run listening source for the existing drive audio player. The QA synth
-## remains the race's RPM/gear witness even during an isolated audition.
+## One audible renderer. The stock renderer supplies the acoustic reference,
+## and an optional mechanics-only OPUS 2.1 instance supplies common dynamics.
 const Stock = preload("res://scripts/audio/engine_synth.gd")
 const OpusProfiles = preload("res://scripts/audio/variants/opus/profiles.gd")
 const AstraProfiles = preload("res://scripts/audio/variants/astra/profiles.gd")
+const Powertrain = preload("res://scripts/audio/variants/opus21/nitro_powertrain.gd")
+const PowerParams = preload("res://scripts/audio/variants/opus21/opus21_params.gd")
+const PowerProfiles = preload("res://scripts/audio/variants/opus21/profiles.gd")
+const Tel = preload("res://scripts/audio/variants/opus21/opus21_telemetry.gd")
 const VOICES := ["STOCK", "OPUS", "ASTRA", "OPUS21", "ASTRA21"]
 const LABELS := {"STOCK":"STOCK", "OPUS":"OPUS 2.0", "ASTRA":"ASTRA 2.0", "OPUS21":"OPUS 2.1", "ASTRA21":"ASTRA 2.1"}
 ## Engine System 2.1 generators: each brings its own adapter (create / drive / trace_row / telemetry_from_row,
@@ -13,8 +17,8 @@ const ADAPTERS := {
     "ASTRA21": "res://scripts/audio/variants/astra21/astra21_adapter.gd",
 }
 ## ACOUSTIC: every voice gets the QA synth's revs / load / gear / cut (the 2.0 comparison).
-## DYNAMICS: every voice keeps the drive state it computes itself; the 2.1 voices get the drive model's
-## telemetry and run their own engine, clutch, gearbox and driveline. Switching never restarts the voice.
+## DYNAMICS shares an OPUS 2.1 powertrain across all five voices by default.
+## Native selection lets either 2.1 voice use its own event/shaft clock again.
 enum Mode { ACOUSTIC, DYNAMICS }
 const RATE := 22050
 const RAMP := 330 # 15 ms out, then 15 ms in, in the same generator
@@ -34,6 +38,19 @@ var car_key: String
 var selected := "STOCK"
 var source := Source.LIVE
 var mode := Mode.ACOUSTIC
+var native_dynamics := false
+var full_range_acoustics := true
+var _shared: Powertrain
+var _shared_synced := false
+var _shared_active := false
+var _shared_control := Vector3.ZERO
+var game_gear := 0
+var _trace_game_gear := 0
+var _audible := Vector3.ZERO
+var _clutch := -1.0
+var _shift := false
+var _limiter := false
+var _provider := "STOCK RPM map"
 var _trims := {"STOCK":0.0, "OPUS":0.0, "ASTRA":0.0, "OPUS21":0.0, "ASTRA21":0.0}
 var trim_db: float:
     get: return _trims[selected]
@@ -75,7 +92,9 @@ func _adapter(id: String):
 func _new_voice(id: String):
     var adapter = _adapter(id)
     if adapter != null:
-        return adapter.create(profile, car_key)
+        var v = adapter.create(profile, car_key)
+        v.full_range_acoustics = full_range_acoustics
+        return v
     var voice
     var patches := {}
     # Resolve the optional DSP on selection, before the mixer requests a block.
@@ -100,6 +119,8 @@ func _new_voice(id: String):
         else:
             settings[key] = patch[key]
     voice.apply_profile(settings)
+    if id != "STOCK":
+        voice.full_range_acoustics = full_range_acoustics
     return voice
 
 func select(id: String) -> void:
@@ -118,7 +139,7 @@ func listen(mode: Source) -> void:
 func _prepare() -> void:
     # An inactive renderer can still contain an old wall impact or exhaust tail.
     # Only reuse a live voice that is currently advancing on the sample clock.
-    if source == Source.LIVE and _source == Source.LIVE and selected == _playing:
+    if source == Source.LIVE and _source == Source.LIVE and selected == _playing and selected != "STOCK":
         _next_voice = _voice
     else:
         _next_voice = _new_voice(selected)
@@ -142,21 +163,72 @@ func track_throttle(raw_pedal: float, delta: float) -> void:
         _start_seconds = maxf(_start_seconds, 0.0) + delta
 
 func needs_telemetry() -> bool:
-    return recording or ADAPTERS.has(_playing) or ADAPTERS.has(selected)
+    return recording or mode == Mode.DYNAMICS or ADAPTERS.has(_playing) or ADAPTERS.has(selected)
+
+func set_game_gear(gear: int) -> void:
+    game_gear = gear
 
 func telemetry(frame: PackedFloat32Array, gear: int, cut: bool) -> void:
     var phase := 0 if _start_seconds < 0.0 else (1 if _start_seconds < 0.60 else (2 if _start_seconds < 0.95 else 3))
     var progress := clampf(_start_seconds / 0.60 if phase == 1 else (_start_seconds - 0.60) / 0.35, 0.0, 1.0)
+    game_gear = gear
     frame.append(gear)
     frame.append(float(cut))
     frame.append(phase)
     frame.append(progress)
     _telemetry = frame
 
-func set_mode(m: int) -> void:
-    if m != mode:
-        mode = m
+func set_mode(value: int) -> void:
+    if value == mode:
+        return
+    mode = value
+    _shared_active = false
+    _shared_synced = false
+    if selected == "STOCK" or source != Source.LIVE:
+        _request()
+    else:
         changed.emit()
+
+func set_native(on: bool) -> void:
+    if native_dynamics == on:
+        return
+    native_dynamics = on
+    if source == Source.TRACE:
+        _request()
+    changed.emit()
+
+func _uses_shared() -> bool:
+    return mode == Mode.DYNAMICS and (not native_dynamics or _current_adapter == null)
+
+func _make_shared() -> void:
+    if _shared != null:
+        return
+    _shared = Powertrain.new()
+    var settings := PowerProfiles.settings_for(profile, car_key)
+    _shared.configure(PowerParams.build(settings,PowerParams.car_json(car_key),PowerProfiles.POWERTRAIN.get(car_key,{})))
+
+func _step_shared(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float) -> void:
+    _make_shared()
+    var frame := tel if tel.size() >= Tel.SIZE and tel[Tel.VALID] > 0.0 else Tel.degraded(speed,gas,slip)
+    if not _shared_synced:
+        _shared.sync_to_road(frame[Tel.V_FWD],frame[Tel.GAS])
+        _shared_synced = true
+    _shared.step(frame,dt)
+    # The downstream acoustic clocks need the operating point, not a second
+    # voice's combustion waveform or an ever-growing event history.
+    while _shared.queued() > 0:
+        _shared.pop_firing()
+    _shared_active = true
+
+func _copy_shared() -> void:
+    _voice.rpm = _shared.rpm_audio()
+    _voice.target_rpm = _voice.rpm
+    _voice.load = _shared.load_acoustic()
+    _voice.gear = _shared.gear
+    _voice.boost = _shared.boost()
+    _voice._cut_timer = 0.001 if _shared.cut_fraction() > 0.28 or (_shared.shifting() and _shared.clutch_e < 0.30) else 0.0
+    _voice.shifts = _shared.shifts
+    _voice.limiter_hits = _shared.limiter_cuts
 
 func tick(speed: float, gas: float, slip: float, dt: float) -> void:
     if recording:
@@ -171,19 +243,27 @@ func tick(speed: float, gas: float, slip: float, dt: float) -> void:
         trace.append(row)
         if trace.size() >= MAX_TICKS or roundi(_trace_frames) >= MAX_FRAMES:
             record(false)
-    if _source == Source.LIVE and _voice != stock:
-        _drive_voice(_telemetry, speed, gas, slip, dt)
+    _shared_control = Vector3(speed,gas,slip)
+    if _source == Source.LIVE and _voice != stock and not (_pending and selected == "STOCK" and mode == Mode.ACOUSTIC):
+        _drive_voice(_telemetry,speed,gas,slip,dt)
 
-## One control tick of the selected voice in the current comparison mode.
 func _drive_voice(tel: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float) -> void:
+    # A change with no elapsed play time seeds the renderer from the current
+    # operating point but leaves the provider's integration clock untouched.
     var adapter := _current_adapter
+    var shared := _uses_shared()
     if adapter != null:
-        if not adapter.drive(_voice, mode == Mode.DYNAMICS, tel, speed, gas, slip, dt):
-            _copy_drive_state()
-        return
-    _voice.set_state(speed, gas, slip, dt)
-    if mode == Mode.ACOUSTIC:
+        adapter.drive(_voice,mode == Mode.DYNAMICS and not shared,tel,speed,gas,slip,dt)
+    else:
+        _voice.set_state(speed,gas,slip,dt)
+    if shared:
+        _step_shared(tel,speed,gas,slip,dt)
+        _copy_shared()
+    elif mode == Mode.ACOUSTIC:
         _copy_drive_state()
+    else:
+        _shared_active = false
+        _shared_synced = false
 
 func _copy_drive_state() -> void:
     _voice.rpm = stock.rpm
@@ -204,10 +284,15 @@ func impact(strength: float) -> void:
 func reset() -> void:
     _start_seconds = -1.0
     _telemetry.clear()
+    _shared = null
+    _shared_synced = false
+    _shared_active = false
+    _shared_control = Vector3.ZERO
+    game_gear = 0
     record(false)
     trace.clear()
     source = Source.LIVE
-    _next_voice = stock if selected == "STOCK" else _new_voice(selected)
+    _next_voice = stock if selected == "STOCK" and mode == Mode.ACOUSTIC else _new_voice(selected)
     _commit_source()
     _gain = 0.0
     changed.emit()
@@ -216,6 +301,7 @@ func set_trim(db: float) -> void:
     _trims[selected] = clampf(db, -18, 0)
 
 func _commit_source() -> void:
+    var source_changed := _source != source
     _source = source
     _playing = selected
     _current_adapter = _adapters.get(_playing)
@@ -227,6 +313,12 @@ func _commit_source() -> void:
     _voice = _next_voice
     _next_voice = null
     _trim_gain = db_to_linear(_trims[_playing])
+    if _source != Source.LIVE or source_changed:
+        _shared = null
+        _shared_synced = false
+        _shared_active = false
+    if _source == Source.LIVE and _uses_shared() and _voice != stock:
+        _drive_voice(_telemetry,_shared_control.x,_shared_control.y,_shared_control.z,0.0)
     if _source == Source.LIVE and _voice != stock and mode == Mode.ACOUSTIC:
         _copy_drive_state()
     audition_changed.emit(_playing, _source)
@@ -237,15 +329,13 @@ func active_variant() -> String:
 func _trace_tick() -> void:
     var row := trace[_index]
     _remaining = maxi(1, roundi(row[Field.FRAMES]))
+    _trace_game_gear = int(row[Field.TEL_VALID+1]) if row.size() > Field.TEL_VALID+1 else 0
     var adapter := _current_adapter
     if mode == Mode.DYNAMICS:
-        # Each voice recomputes its drive state from the recorded inputs (the 2.1 voices from the recorded
-        # telemetry); nothing of the QA synth's state is copied.
-        var tel: PackedFloat32Array = adapter.telemetry_from_row(row, Field.TEL_V_FWD) if adapter != null else PackedFloat32Array()
-        if adapter != null:
-            adapter.drive(_voice, true, tel, row[Field.SPEED], row[Field.THROTTLE], row[Field.SLIP], float(_remaining) / RATE)
-        else:
-            _voice.set_state(row[Field.SPEED], row[Field.THROTTLE], row[Field.SLIP], float(_remaining) / RATE)
+        var tel := _trace_telemetry(row)
+        if adapter != null and not _uses_shared():
+            tel = adapter.telemetry_from_row(row, Field.TEL_V_FWD)
+        _drive_voice(tel,row[Field.SPEED],row[Field.THROTTLE],row[Field.SLIP],float(_remaining)/RATE)
         _index += 1
         return
     if adapter != null:
@@ -264,6 +354,50 @@ func _trace_tick() -> void:
     _voice.scrape_target = row[Field.SCRAPE]
     _index += 1
 
+func _trace_telemetry(row: PackedFloat64Array) -> PackedFloat32Array:
+    if row.size() <= Field.TEL_VALID:
+        return PackedFloat32Array()
+    return PackedFloat32Array(Array(row.slice(Field.TEL_V_FWD)))
+
+func _capture_audible() -> void:
+    _audible = Vector3(_voice.rpm,_voice.gear,_voice.load)
+    _clutch = -1.0
+    _shift = false
+    _limiter = _voice.on_limiter()
+    _provider = "STOCK RPM map"
+    if mode == Mode.DYNAMICS and _source != Source.STARTUP:
+        if _shared_active and _uses_shared():
+            _provider = "OPUS 2.1 · COMMON"
+            _clutch = _shared.clutch_e
+            _shift = _shared.shifting()
+            _limiter = _shared.on_limiter()
+        elif _playing == "OPUS21" and _voice.dynamics:
+            _provider = "OPUS 2.1 · NATIVE"
+            _clutch = _voice.pt.clutch_e
+            _shift = _voice.pt.shifting()
+        elif _playing == "ASTRA21" and _voice.dynamics:
+            _provider = "ASTRA 2.1 · NATIVE"
+            _clutch = _voice.motor.drive.clutch
+            _shift = _voice.motor.drive.shift_left > 0.0
+            _limiter = _voice.motor.cutting
+    if _source == Source.STARTUP:
+        _provider = "STARTUP · " + LABELS[_playing]
+
+func audio_gear() -> int:
+    return int(_audible.y) if _audible.y > 0.0 else stock.gear
+
+func diagnostics() -> String:
+    var physical := game_gear if _source == Source.LIVE else (_trace_game_gear if _source == Source.TRACE else 0)
+    var game := str(physical) if physical > 0 else "—"
+    var clutch := "%d%%" % roundi(_clutch*100.0) if _clutch >= 0 else "—"
+    return "ACTIVE ENGINE  %s
+RPM  %d   LOAD  %d%%
+GEAR  AUDIO %d / GAME %s
+ACTIVE DYNAMICS PROVIDER  %s
+CLUTCH  %s   SHIFT  %s   LIMITER  %s" % [
+        LABELS[_playing],roundi(_audible.x),roundi(_audible.z*100),audio_gear(),game,_provider,
+        clutch,"ON" if _shift else "—","ON" if _limiter else "—"]
+
 func _start_tick() -> void:
     var sec := float(_position) / RATE
     var phase := 1 if sec < 0.60 else (2 if sec < 0.95 else 3)
@@ -279,6 +413,7 @@ func _start_tick() -> void:
 
 func render(frames: int) -> PackedVector2Array:
     if _voice == stock and not _pending and _gain == 1.0 and _trim_gain == 1.0 and _trims["STOCK"] == 0.0:
+        _capture_audible()
         return stock.render(frames)
     var out := PackedVector2Array()
     while out.size() < frames:
@@ -327,6 +462,7 @@ func render(frames: int) -> PackedVector2Array:
         if _source != Source.LIVE:
             _remaining -= count
             _position += count
+        _capture_audible()
         if count == frames:
             return block
         out.append_array(block)

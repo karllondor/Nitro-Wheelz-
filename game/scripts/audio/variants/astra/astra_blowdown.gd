@@ -22,6 +22,7 @@ var _shape_rng := RandomNumberGenerator.new()
 var _main_seed := 0
 var _seeded := false
 var next_open := INF
+var full_range := false
 
 # Event diagnostics, updated at the event rate only.
 var ignitions := 0
@@ -70,7 +71,10 @@ func schedule(ignition_cycle: float, bank: int, strength: float, deviation: floa
     # Timing assumptions from the firing marker. A reciprocating engine begins
     # blow-down late in its power stroke. The rotary uses eccentric-shaft
     # degrees to port uncovering; the two-rotor profile fires twice per turn.
-    var opening := ignition_cycle + (182.0 if rotary else 118.0)/720.0
+    var port_angle := 182.0 if rotary else 118.0
+    if full_range and rotary:
+        port_angle = 164.0+clampf(-deviation,-0.25,0.75)*9.0
+    var opening := ignition_cycle+port_angle/720.0
     _angles[_write] = opening
     _events[_write] = Vector3(bank, strength, deviation)
     if _count == 0:
@@ -116,6 +120,19 @@ func release(write_pos: int, age: float, shaft_rpm: float, idle: float, at_load:
             *(1.0+0.28*weakness)*_shape_rng.randf_range(0.73, 1.27))
     var sweep := maxf(4.0, samples_per_degree*(112.0 if rotary else 94.0)*_shape_rng.randf_range(0.8, 1.2))
     var shoulder := clampf(0.22+0.09*weakness+_shape_rng.randf_range(-0.09, 0.09), 0.10, 0.41)
+    if full_range:
+        var pressure := smoothstep(0.05,0.90,at_load)
+        if rotary:
+            # A port window is uncovered by the rotor edge. A fast pressure
+            # release is followed by displacement of residual chamber gas.
+            rise = maxf(2.5,samples_per_degree*lerpf(31.0,8.0,high_speed)*(1.0+0.45*weakness))
+            unload = maxf(3.0,samples_per_degree*lerpf(59.0,35.0,pressure)*(1.0+0.22*weakness))
+            sweep = maxf(4.0,samples_per_degree*lerpf(139.0,111.0,high_speed))
+            shoulder = lerpf(0.38,0.20,pressure)+0.11*weakness
+        else:
+            rise *= lerpf(1.0,1.32,high_speed*(1.0-pressure))
+            unload *= lerpf(1.0,0.81,high_speed*pressure)
+            shoulder += 0.07*high_speed*pressure
     var fit := minf(1.0, (RING_SIZE-2.0)/(rise+unload+sweep))
     rise *= fit
     unload *= fit

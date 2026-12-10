@@ -11,23 +11,25 @@ var _fraction := -1.0
 var _speed := ""
 var _angle := ""
 var _mode := ""
+var _gear := ""
 var _readout := Node2D.new()
 
 func _ready() -> void:
     add_child(_readout)
     _readout.draw.connect(_draw_readout)
 
-func update_dial(centre: Vector2, r: float, fraction: float, speed_text: String, angle_text: String, camera: String) -> void:
+func update_dial(centre: Vector2, r: float, fraction: float, speed_text: String, angle_text: String, camera: String, gear: String = "") -> void:
     position = centre
     var resized := not is_equal_approx(r, radius)
     if resized:
         radius = r
         queue_redraw()
-    if resized or absf(fraction - _fraction) > 0.0004 or speed_text != _speed or angle_text != _angle or camera != _mode:
+    if resized or absf(fraction - _fraction) > 0.0004 or speed_text != _speed or angle_text != _angle or camera != _mode or gear != _gear:
         _fraction = fraction
         _speed = speed_text
         _angle = angle_text
         _mode = camera
+        _gear = gear
         _readout.queue_redraw()
 
 func _draw() -> void:
@@ -62,3 +64,8 @@ func _draw_readout() -> void:
     Paint.label(_readout, Rect2(-r*0.52,r*0.30,r*1.04,r*0.18), "KM/H", r*0.15, T.MUTED, HORIZONTAL_ALIGNMENT_CENTER)
     var bar := Rect2(-r*0.57,r*0.57,r*1.14,r*0.26)
     Paint.label(_readout, bar, _angle, r*0.180, T.ACTION_HOT, HORIZONTAL_ALIGNMENT_CENTER)
+    if not _gear.is_empty():
+        var badge := Rect2(r*0.38,r*0.28,r*0.23,r*0.23)
+        _readout.draw_rect(badge,Color(T.CARBON,0.92))
+        _readout.draw_rect(badge,Color(T.MUTED,0.65),false,1.0)
+        Paint.label(_readout,badge,_gear,r*0.19,T.TEXT,HORIZONTAL_ALIGNMENT_CENTER)

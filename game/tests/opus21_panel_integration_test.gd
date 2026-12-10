@@ -66,6 +66,24 @@ func _run() -> void:
     var pk := _drive(race, 120, 1.0)
     var v = a._voice
     check(not v.dynamics and v.rpm == race.sfx.synth.rpm and v.gear == race.sfx.synth.gear, "ACOUSTIC: common revs and gear")
+    # The common provider owns the real operating point for each of the
+    # five renderers, including an isolated instance of STOCK.
+    a.set_mode(C.Mode.DYNAMICS)
+    var shared = null
+    for id: String in C.VOICES:
+        a.select(id)
+        a.render(C.RAMP * 2)
+        pk = maxf(pk, _drive(race, 16, 0.9))
+        if shared == null:
+            shared = a._shared
+        check(a._shared == shared and a._voice != a.stock, "only one shared dynamics clock " + id)
+        check(absf(a._voice.rpm-a._shared.rpm_audio()) < 0.01 and a.audio_gear() == a._shared.gear
+            and absf(a._voice.load-a._shared.load_acoustic()) < 0.01, "audible common operating point " + id)
+        check(a.diagnostics().contains("OPUS 2.1 · COMMON"), "common provider clearly named " + id)
+    a.select("OPUS21")
+    a.render(C.RAMP * 2)
+    v = a._voice
+    a.set_native(true)
     # DYNAMICS while driving: no restart, the voice keeps its object and runs its own powertrain.
     a.set_mode(C.Mode.DYNAMICS)
     pk = maxf(pk, _drive(race, 240, 1.0))

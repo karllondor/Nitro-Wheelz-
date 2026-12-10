@@ -21,17 +21,8 @@ const TRACE_FIELDS: PackedStringArray = ["TEL_V_FWD","TEL_SPEED","TEL_GAS","TEL_
     "TEL_REAR_TRACTION","TEL_REAR_LAT_USE","TEL_SLIDING","TEL_OFFROAD","TEL_VALID"]
 
 static func create(profile: Dictionary, car_key: String):
-    var settings: Dictionary = profile.duplicate(true)
-    var patch: Dictionary = Profiles.patches().get(car_key,{"opus21_car":car_key})
-    for key in patch:
-        if patch[key] == null:
-            settings.erase(key)
-        else:
-            settings[key] = patch[key]
-    if not settings.has("opus21_car"):
-        settings["opus21_car"] = car_key
     var v := Voice.new()
-    v.apply_profile(settings)
+    v.apply_profile(Profiles.settings_for(profile,car_key))
     return v
 
 static func drive(voice, dynamics: bool, telemetry: PackedFloat32Array, speed: float, gas: float, slip: float, dt: float) -> bool:

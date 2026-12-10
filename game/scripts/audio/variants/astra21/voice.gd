@@ -140,13 +140,18 @@ func render(frames: int) -> PackedVector2Array:
     var att: float = lerpf(0.00010,0.00004,load)
     _lw = 1.0-smoothstep(idle_rpm+300.0,maxf(low_voice_end_rpm,idle_rpm+400.0),rpm)
     var lw: float = _lw
-    var voicing: bool = lw > 0.0
+    var bridgeport := full_range_acoustics and layout.contains("ROTARY")
+    var continuous := full_range_acoustics and (start_phase == PH_RUN or bridgeport)
+    var acoustics := FullRange.weights(rpm,idle_rpm,limit_rpm,load,lw,bridgeport) if continuous else Vector4.ZERO
+    var chamber_mix := acoustics.x if continuous else lw
+    var voicing: bool = lw > 0.0 or continuous
     if voicing:
         var idle_fire_hz: float = idle_rpm/120.0*float(cylinders)
         tau = lerpf(tau,low_pulse/maxf(firing_hz(),maxf(idle_fire_hz,1.0)),lw*lw)
         att = lerpf(att,low_attack_s,lw*lw)
     var pulse_energy := Blowdown.reference_energy(exp(-1.0/(tau*SAMPLE_RATE)), exp(-1.0/(att*SAMPLE_RATE)))
     var rotary := layout.contains("ROTARY")
+    _blowdown.full_range = continuous
     _blowdown.follow_seed(_rng.seed)
     var bank0 := _blowdown.bank0
     var bank1 := _blowdown.bank1
@@ -211,17 +216,22 @@ func render(frames: int) -> PackedVector2Array:
     var g_f2: float = 0.5*pow(10.0,-3.0*float(n2)/t60)
     var g_f3: float = 0.5*pow(10.0,-3.0*float(n3)/t60)
     var g_lv: float = low_level*9.0
+    if continuous:
+        # Chamber pressure accumulates as successive pulses overlap. Taper
+        # gain before the shared exhaust saturator as the event density grows.
+        g_lv *= lerpf(0.24,1.0,lw*lw)
     # The unmuffled share (the crack of each pulse) belongs to idle and light revs; toward the hand-over the voice
     # is all chamber sound, so it meets the v0.1.66 timbre smoothly.
     var dry_w: float = (1.0-muf)*lw
     # Deep idle (lw = 1): the low voice replaces the v0.1.66 exhaust body completely, so its resonators are not
     # run at all (they resume as the revs rise; their weight then starts from zero, so no step is heard).
     var lv_only: bool = lw >= 1.0
+    dry_w += acoustics.y
     var g_dry: float = dry_w*g_lv
     var g_wet: float = (1.0-dry_w)*g_lv*0.5   # x 1/2: the chamber outputs are unscaled Hadamard sums
     var rad_k: float = SAMPLE_RATE/(TAU*400.0)
     var k_rad: float = 1.0-exp(-TAU*lerpf(radiate_hz,radiate_load_hz,load)/SAMPLE_RATE)
-    var rad_w: float = radiate*lw*lw   # fades out faster than the voice: toward 3600 rpm the timbre meets the v0.1.66 voice
+    var rad_w: float = radiate*lw*lw+acoustics.z
     var air: float = _air
     # Entering the low voice (from high revs or after a reset): start the chambers and the radiation from rest,
     # otherwise stale chamber contents / an old derivative sample would come out as a burst or a click.
@@ -278,7 +288,7 @@ func render(frames: int) -> PackedVector2Array:
     var kick_w: float = lerpf(1.0,lv_kick,lw)
     var tick_at: float = _tick_at
     var tick_i: int = _tick_i
-    var n_ticks: int = _tick_ph.size()
+    var n_ticks: int = 0 if bridgeport else _tick_ph.size()
     var g_tick: float = 2.6*mech_level*lv_ticks*lw   # (a rotary has no valvetrain: its mech level is low)
     var cz: Vector3 = _coef["bass"]
     var cz_x: float = cz.x
@@ -309,7 +319,7 @@ func render(frames: int) -> PackedVector2Array:
     var cm2_z: float = cm2.z
     var mk1: float = _mk1
     var mk2: float = _mk2
-    var k_air: float = 1.0-exp(-TAU*3800.0/SAMPLE_RATE)
+    var k_air: float = 1.0-exp(-TAU*lerpf(3800.0,6100.0,acoustics.z)/SAMPLE_RATE)
     var g_rasp: float = lerpf(0.12,0.60,load)*lerpf(0.6,1.4,rev)
     var g_intake: float = lerpf(0.0,0.75,load)*rev*intake_gain
     var g_mech: float = MECH_GAIN*lerpf(1.0,0.55,load)*lerpf(0.8,1.6,rev)
@@ -322,6 +332,9 @@ func render(frames: int) -> PackedVector2Array:
         tick_th = 1.0-2.0*minf(0.25,6.0*firing_hz()/SAMPLE_RATE)
         # (v4: a faint bed under the cam-synchronous ticks: the distinct ones carry the mechanics)
         tick_amp = 0.22*mech_level*lw*lerpf(1.0,0.4,lw)
+    if bridgeport:
+        g_mech = 0.0
+        tick_amp = 0.0
     var g_jet: float = JET_GAIN*jet*lerpf(0.12,1.0,load*load)*lerpf(0.55,1.25,rev)
     if voicing:
         # Idle / light load only: under load the flow noise is already up (load squared above).
@@ -587,6 +600,7 @@ func render(frames: int) -> PackedVector2Array:
     var t_fl: float = _flutter
     var sq_g: float = _sq_gain
     var sq_g_target: float = _sq_gain_target
+    var overrun_pressure := _overrun_pressure
     for i in range(frames):
         var previous_cycle := cyc
         var spd: float = 1.0
@@ -625,7 +639,10 @@ func render(frames: int) -> PackedVector2Array:
             var ignition_cycle := _completed_cycles+next_fire
             _next_fire = next_fire
             _pop = pop
+            var event_slot := _slot
             var st: float = _fire()
+            if bridgeport:
+                st *= FullRange.rotary_strength(event_slot,rpm,idle_rpm,load)
             next_fire = _next_fire
             pop = _pop
             _blowdown.schedule(ignition_cycle, _fire_bank, st, _fire_dev, rotary)
@@ -680,6 +697,11 @@ func render(frames: int) -> PackedVector2Array:
             hb1[hp] = a1*(1.0+noise2*rasp)+hr*hl1
             h += hb1[(w-lag) & 511]
         var x: float = h+noise*pop*1.4
+        if continuous:
+            # Pressure bursts on lift and fuel cut pass through the pipe;
+            # a raw white discontinuity plus radiation would rail at redline.
+            overrun_pressure += (noise*pop-overrun_pressure)*0.23
+            x = h+overrun_pressure*0.66
         var ex: float = 0.0
         if not lv_only:
             body += (x-body)*body_k
@@ -734,7 +756,7 @@ func render(frames: int) -> PackedVector2Array:
             else:
                 fd_ph = 1
             var lv_ex: float = x*g_dry+hs*g_wet
-            ex += (lv_ex-ex)*lw
+            ex += (lv_ex-ex)*chamber_mix
         # Tail pipe: the whole exhaust note rings through its modes.
         tl += (tb[(w-td) & 511]-tl)*k_damp
         var t_out: float = ex+tr*tl
@@ -764,6 +786,9 @@ func render(frames: int) -> PackedVector2Array:
             air += (t_mix-air)*k_air
             t_mix += (air-t_mix)*lw
         var xi: float = noise*(0.25+a0+a1)
+        if continuous:
+            # Coherent excitation of the runner resonance grows with charge.
+            xi = lerpf(xi,(a0+a1)*1.25,acoustics.w)
         var yi: float = ci_z*xi+ci_x*i1-ci_y*i2
         i2 = i1
         i1 = yi
@@ -938,6 +963,7 @@ func render(frames: int) -> PackedVector2Array:
         elif right < -0.8:
             right = -(0.8+0.19*(1.0-exp(-(-right-0.8)/0.19)))
         out[i] = Vector2(left,right)
+    _overrun_pressure = overrun_pressure
     _flow = flow
     _fd0 = fd0
     _fd1 = fd1

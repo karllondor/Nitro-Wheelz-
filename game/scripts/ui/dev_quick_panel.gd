@@ -32,6 +32,9 @@ var _modes: Array = []
 var _record: Button
 var _play: Button
 var _level: OptionButton
+var _audio_status: Label
+var _native: CheckButton
+var _status_wait := 0.0
 var _live: Button
 
 
@@ -119,7 +122,14 @@ func _drag(index: int, pos: Vector2) -> void:
     if index == _finger and (not corner.has_point(pos) or priority_action(pos) != "" or pos.distance_to(_origin) > 16.0 * float(layout.u)):
         _cancel_hold()
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if sheet != null:
+        if is_instance_valid(_audio_status):
+            _status_wait -= delta
+            if _status_wait <= 0.0:
+                _status_wait = 0.10
+                _audio_status.text = audio.diagnostics()
+        return
     if not _available():
         _cancel_hold()
     elif Time.get_ticks_msec() >= _deadline:
@@ -128,7 +138,7 @@ func _process(_delta: float) -> void:
 
 func _cancel_hold() -> void:
     _finger = NONE
-    set_process(false)
+    set_process(sheet != null)
 
 func _notification(what: int) -> void:
     if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
@@ -140,6 +150,7 @@ func open() -> void:
     page = "AUDIO"
     add_to_group("nitro_modal")
     _build()
+    set_process(true)
 
 func cancel() -> void:
     if page in ["FULL", "ELEVATION"]:
@@ -152,9 +163,11 @@ func close() -> void:
     if is_in_group("nitro_modal"):
         remove_from_group("nitro_modal")
     _discard_sheet()
+    set_process(false)
 
 func _discard_sheet() -> void:
     _voices.clear()
+    _audio_status = null
     if sheet != null:
         remove_child(sheet)
         sheet.queue_free()
@@ -235,6 +248,13 @@ func _audio() -> void:
     var mode_row := _row(body)
     _modes = [_button(mode_row, "ACOUSTIC", audio.set_mode.bind(Comparison.Mode.ACOUSTIC)),
         _button(mode_row, "DYNAMICS", audio.set_mode.bind(Comparison.Mode.DYNAMICS))]
+    _native = CheckButton.new()
+    _native.text = "NATIVE 2.1 DYNAMICS"
+    _native.set_pressed_no_signal(audio.native_dynamics)
+    _native.toggled.connect(audio.set_native)
+    body.add_child(_native)
+    _audio_status = UI.label(audio.diagnostics(), "NWSmall", true)
+    body.add_child(_audio_status)
     var source_row := _row(body)
     _live = _button(source_row, "LIVE", audio.listen.bind(Comparison.Source.LIVE))
     _button(source_row, "STARTUP", audio.listen.bind(Comparison.Source.STARTUP))
@@ -259,6 +279,8 @@ func _refresh_audio() -> void:
     for i in _level.item_count:
         _level.set_item_text(i, "%s LEVEL    %d dB" % [Comparison.LABELS[audio.selected], -3*i])
     _level.select(roundi(-audio.trim_db / 3))
+    _native.disabled = audio.mode != Comparison.Mode.DYNAMICS
+    _native.set_pressed_no_signal(audio.native_dynamics)
     var mode := ["Live engine", "Recorded trace", "Startup audition"]
     status.text = "%s   ·   %s   ·   %s" % [race.sfx.synth.layout, mode[audio.source], ["Acoustic comparison", "Dynamics comparison"][audio.mode]]
     if audio.source == Comparison.Source.STARTUP and audio.selected == "STOCK":
