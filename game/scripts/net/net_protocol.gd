@@ -69,7 +69,8 @@ static func track_fingerprint(path: String) -> String:
         var layout_bytes := var_to_bytes([PARK_SITE.LAN_LAYOUT_REVISION, PARK_SITE.BOUNDS,
             PARK_SITE.LOOP, PARK_SITE.ENTRY_LANE, PARK_SITE.EXIT_LANE, PARK_SITE.STUNT_ACCESS,
             PARK_SITE.PAVED, PARK_SITE.RAMPS, PARK_SITE.REPAIR, PARK_LAYOUT.cones(), PARK_SITE.stunt_props(),
-            PARK_SITE.yard_containers(), PARK_SITE.tunnel_roofs()])
+            PARK_SITE.yard_containers(), PARK_SITE.CARGO_ROUTE_IN, PARK_SITE.CARGO_ROUTE_OUT,
+            PARK_SITE.CARGO_RAMPS, PARK_SITE.cargo_barriers()])
         var hash_context := HashingContext.new()
         hash_context.start(HashingContext.HASH_SHA256)
         hash_context.update(FileAccess.get_file_as_bytes(path))

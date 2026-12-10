@@ -162,9 +162,22 @@ func run() -> void:
     for i in 560:
         race._physics_process(1.0/120.0)
     Input.action_release("throttle")
-    check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED","Free Drive pause save")
     var first_count: int = race.replay_recorder.take.count()
-    check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED" and race.replay_recorder.take.count() == first_count,"Saving twice at a packed timestamp is stable")
+    race._toggle_pause()
+    race._watch_park_replay()
+    var studio = race.get_node_or_null("ReplayStudio")
+    if studio == null:
+        push_error("Winter Park did not open its paused Replay Studio")
+        quit(1)
+        return
+    studio._save()
+    var parked_file: String = studio.saved_file
+    studio._save()
+    check(not parked_file.is_empty() and parked_file == studio.saved_file and race.replay_recorder.take.count() == first_count,
+        "Explicit repeated save leaves the live Winter Park recorder intact")
+    studio._close()
+    await process_frame
+    race._toggle_pause()
     var park_take = Store.read(Store.saved()[0])
     var park_stage = Stage.new()
     root.add_child(park_stage)
@@ -173,8 +186,11 @@ func run() -> void:
     check(park_stage.track is NitroParkTrack and park_stage.effects.snow != null,"Stored Park clip restores the actual Park")
     park_stage.free()
     var world = race.race_environment.winter
-    check(world.exposure(Vector2(264.3,114),1.0) == 0,"Park roof excludes flakes and snow on the road")
-    check(world.exposure(Vector2(264.3,95),1.0) == 1 and world.exposure(Vector2(264.3,114),20) == 1,"Portal and above roof exposed")
+    const Site = preload("res://scripts/park/park_site.gd")
+    var under_roof := Site.CARGO_TUNNEL.get_center()
+    var beyond_portal := under_roof + Vector2(0,Site.CARGO_TUNNEL.size.y)
+    check(world.exposure(under_roof,1.0) == 0,"Park roof excludes flakes and snow on the road")
+    check(world.exposure(beyond_portal,1.0) == 1 and world.exposure(under_roof,20) == 1,"Portal and above roof exposed")
     for tier in range(1,5):
         race.winter_fx.weather(race.car_root.position,1.5,tier)
         check(race.winter_fx.flakes.multimesh.visible_instance_count == race.WinterFX.FLAKES[tier],"Effective snow tier "+str(tier))

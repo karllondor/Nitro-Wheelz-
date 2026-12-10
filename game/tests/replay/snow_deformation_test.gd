@@ -69,8 +69,17 @@ func run() -> void:
         race._physics_process(1.0/120.0)
     Input.action_release("throttle")
     var expected := _hash_state(race.race_environment.winter.snow_map)
-    check(race.replay_recorder.save_park_clip(race) == "REPLAY SAVED","Save actual Park clip")
-    var file := Store.saved()[0]
+    race._toggle_pause()
+    race._watch_park_replay()
+    var studio = race.get_node_or_null("ReplayStudio")
+    if studio == null:
+        push_error("No Replay Studio for the Winter Park run")
+        quit(1)
+        return
+    studio._save()
+    var file: String = studio.saved_file
+    studio._close()
+    await process_frame
     var bytes := FileAccess.get_file_as_bytes(Store.DIR.path_join(file))
     var take = Store.read(file)
     if take == null or take.snow_events.is_empty():

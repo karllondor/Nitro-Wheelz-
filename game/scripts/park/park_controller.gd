@@ -19,6 +19,7 @@ const STUNTS = preload("res://scripts/park/park_stunt_world.gd")
 const DAMAGE = preload("res://scripts/park/park_vehicle_damage.gd")
 const NET_TRAINING = preload("res://scripts/net/net_park_training.gd")
 const GUIDE = preload("res://scripts/park/park_guide.gd")
+const CARGO_RUN = preload("res://scripts/park/park_cargo_run.gd")
 
 ## nitro/park_mode: "free" (FREE DRIVE = SKIP TUTORIAL) or "tutorial".
 const SETTING_MODE: String = "nitro/park_mode"
@@ -54,6 +55,8 @@ var _repair_wait := 0.0
 var _repair_serviced := false
 var _site_notice: Label
 var _notice_left := 0.0
+## Timed and scored run through the Cargo Crossover (START button at G1).
+var cargo_run: NitroParkCargoRun
 
 func setup(race_node: Node3D, park_room: NitroNetSession = null) -> void:
     race = race_node
@@ -88,6 +91,13 @@ func setup(race_node: Node3D, park_room: NitroNetSession = null) -> void:
     if hud != null:
         hud.set("park_mode",true)
     _make_site_notice()
+    var run_layer := CanvasLayer.new()
+    run_layer.layer = 8
+    run_layer.name = "Cargo run layer"
+    race.add_child(run_layer)
+    cargo_run = CARGO_RUN.new()
+    cargo_run.persist = room == null and race.get("snow_drive") == null
+    run_layer.add_child(cargo_run)
     if mode == "tutorial":
         _start_tutorial()
 
@@ -195,6 +205,7 @@ func restart() -> void:
     if room == null:
         reset_objects()
     _reset_visit()
+    cargo_run.cancel("RUN CANCELLED")
     _notice_left = 0.0
     _site_notice.hide()
     if tutorial != null and tutorial.is_active():
@@ -210,7 +221,7 @@ func _process(delta: float) -> void:
     var camera := race.get_viewport().get_camera_3d()
     var track := race.get("track") as NitroParkTrack
     if track.site != null and camera != null:
-        track.site.update_roofs(race.model.position, Vector2(camera.global_position.x, camera.global_position.z))
+        track.site.update_roofs(race.model.position, Vector2(camera.global_position.x, camera.global_position.z), air.height)
     if _notice_left > 0.0 and not race.paused:
         _notice_left = maxf(0.0, _notice_left - delta)
         if _notice_left == 0.0:
@@ -226,6 +237,9 @@ func _process(delta: float) -> void:
 
 func stunt_ground_step(previous: Vector2) -> void:
     var track := race.track as NitroParkTrack
+    if air.failed:
+        _retry_cargo_jump()
+        return
     air.ground_step(previous,race.model)
     track.stunt_deck = air.deck
     track.stunt_height = air.height
@@ -278,6 +292,8 @@ func after_step(dt: float, steer: float, gas: float, braking: float, handbrake: 
     var slot := room.local_index if room != null else -1
     stunts.contact(from,at,model.heading,model.velocity,Vector2(track.body_half_length,track.body_half_width),slot)
     _service_step(dt, model)
+    cargo_run.blocked = tutorial != null and tutorial.is_active()
+    cargo_run.step(dt, model, air.height, air.airborne)
     if tutorial != null:
         tutorial.update(dt,{"pos":model.position,"speed_kmh":model.speed_kmh(),"drift_angle":model.drift_angle,
             "steer":steer,"gas":gas,"brake":braking,"handbrake":handbrake})
@@ -309,7 +325,22 @@ func recover_vehicle() -> void:
     race.had_skid = false
     race._snap_cameras()
     _reset_visit()
+    cargo_run.cancel("RUN CANCELLED")
     _show_site_notice("BACK ON THE PLAZA")
+
+## Cargo Crossover: a jump that came down short never lands in the tunnel. Back on the run-up.
+func _retry_cargo_jump() -> void:
+    air.failed = false
+    _reset_air()
+    race.car_y = 0.0
+    race.car_y_vel = 0.0
+    race.model.reset(SITE.CARGO_RETRY, SITE.CARGO_RETRY_HEADING)
+    if room != null:
+        race.net.mark_recovered()
+    race.had_skid = false
+    race._snap_cameras()
+    _show_site_notice("SHORT JUMP  ·  TRY AGAIN")
+    cargo_run.short_jump()
 
 func _reset_visit() -> void:
     _repair_wait = 0.0

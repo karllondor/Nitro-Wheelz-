@@ -396,8 +396,9 @@ func _tour_transport(tick: int, other_driver: String) -> bool:
 func _tour() -> bool:
     var checkpoints := [race.model.position,Vector2(-95,26),Vector2(-170,20),Vector2(-244,18),
         Vector2(-285,20),Vector2(-297,39),Vector2(-266,57),Vector2(-211,60),Vector2(-163,44),
-        Vector2(-85,24),Vector2(10,36),Vector2(161,67),Vector2(190,58),Vector2(210,52),
-        Vector2(240,51.5),Vector2(262,54),Vector2(264.3,66),Vector2(264.3,100),Vector2(264.3,150),Vector2(260,172),Vector2(240,178),Vector2(215,176),Vector2(200,168),Vector2(199,140),Vector2(199,100),Vector2(186,85),Vector2(161,72),Vector2(155,42),Vector2(165,25),
+        # The Cargo Crossover is a one-way walled corridor (driven end to end in park_site_test);
+        # the LAN tour passes its gates on the open apron west of the yard.
+        Vector2(-85,24),Vector2(10,36),Vector2(100,44),Vector2(140,50),Vector2(152,47),Vector2(157,38),Vector2(165,25),
         Vector2(190,14),Vector2(214,2),Vector2(224,-14),Vector2(224,-33),Vector2(207,-37)]
     checkpoints.append_array(SITE.STUNT_ACCESS)
     checkpoints.append_array([Vector2(81,-378),Vector2(22,-411),Vector2(-42,-402),Vector2(-91,-372),
