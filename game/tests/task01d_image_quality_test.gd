@@ -225,6 +225,9 @@ func _no_leaks() -> void:
         await process_frame
         IQ.restore(sv)
     await process_frame
+    # The recorder can retain one writer batch between frames. Compare both
+    # renderer snapshots with all queued journal writes completed.
+    _finish_journal_writes()
     var objects := Performance.get_monitor(Performance.OBJECT_COUNT)
     var resources := Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
     var nodes := Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
@@ -235,12 +238,18 @@ func _no_leaks() -> void:
             await process_frame
         IQ.restore(sv)
     await process_frame
+    _finish_journal_writes()
     _check(Performance.get_monitor(Performance.OBJECT_COUNT) == objects, "200 apply/restore cycles leave the object count unchanged (%d -> %d)" % [objects, Performance.get_monitor(Performance.OBJECT_COUNT)])
     _check(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT) == resources, "no resources are leaked by repeated apply/restore")
     _check(Performance.get_monitor(Performance.OBJECT_NODE_COUNT) == nodes, "no nodes are leaked by repeated apply/restore")
     _check(sv.size_changed.get_connections().is_empty() and not sv.has_meta(IQ.META), "no signal connection or record survives the cycles")
     sv.queue_free()
     await process_frame
+
+func _finish_journal_writes() -> void:
+    var recorder := root.get_node_or_null("BlackBox")
+    if recorder and recorder.active:
+        _check(recorder.journal.flush() == OK, "Diagnostic journal drained before memory snapshot")
 
 func _race_scene() -> void:
     # Legacy option 1 (SOFT): the race's own render-quality code leaves the window image alone, so

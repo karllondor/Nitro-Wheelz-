@@ -183,6 +183,12 @@ static func safe_play_rect(vp: Viewport) -> Rect2:
     var insets := TOKENS._safe_insets(vp, design_unit)
     return Rect2(insets.x, insets.y, maxf(0.0,s.x-insets.x-insets.z), maxf(0.0,s.y-insets.y-insets.w))
 
+static func corner_zone(vp: Viewport, right := false) -> Rect2:
+    var safe := safe_play_rect(vp)
+    var extent := safe.size * Vector2(0.27, 0.14)
+    var x := safe.end.x - extent.x if right else safe.position.x
+    return Rect2(Vector2(x, safe.position.y), extent)
+
 static func live_metrics(vp: Viewport) -> Dictionary:
     var s: Vector2 = vp.get_visible_rect().size
     var profile: String = platform_profile()

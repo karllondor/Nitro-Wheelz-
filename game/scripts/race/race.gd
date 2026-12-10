@@ -3,6 +3,7 @@ extends Node3D
 ## Authoritative vehicle state is planar; camera/visuals never modify the physics.
 
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
+const DRIVE_TELEMETRY = preload("res://scripts/audio/variants/opus21/opus21_telemetry.gd")
 const ENVIRONMENT = preload("res://scripts/lighting/race_environment.gd")
 const LAMPS = preload("res://scripts/lighting/car_lamps.gd")
 const TRACK = preload("res://scripts/world/drift_track.gd")
@@ -48,6 +49,7 @@ var chase: Camera3D
 var touch: NitroRaceTouch
 var desktop_actions: NitroRaceDesktopActions
 var hud: NitroRaceHUD
+var quick_panel: CanvasLayer
 var pause_layer: CanvasLayer
 var results_layer: CanvasLayer
 var results_open: bool = false
@@ -129,7 +131,6 @@ var skid_last_sample: Vector2 = Vector2.INF
 
 func _ready() -> void:
     (load("res://scripts/ui/hud_style.gd")).ensure_settings()
-    TOUCH_DIAG.attach(self)
     var wanted_track: String = str(ProjectSettings.get_setting("nitro/selected_track",TRACK.TRACK_DATA))
     var use_network := NET_RACE.should_attach()
     # LAN retains its existing race scoring on a circuit with a solo event.
@@ -201,6 +202,17 @@ func _ready() -> void:
     _snap_cameras()
     if not track.pending_terrain.is_empty():
         await _load_terrain()
+    var variant := CARS.selected()
+    sfx.comparison = AUDIO.Comparison.new(sfx.synth, CARS.engine(variant),
+            str(CARS.info(variant).profile).get_file().get_basename())
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        sfx.comparison.audition_changed.connect(recorder.engine_audition)
+        recorder.engine_audition("STOCK", 0)
+    quick_panel = load("res://scripts/ui/dev_quick_panel.gd").new()
+    add_child(quick_panel)
+    touch.panel_hit = quick_panel.blocks_drive_press
+    TOUCH_DIAG.attach(self)
     sfx.activate()
     if net == null and park == null:
         replay_recorder = ReplayRecorder.new()
@@ -583,6 +595,15 @@ func _physics_process(delta: float) -> void:
             var n_wall: Vector2 = Vector2(collision["normal"])
             slide = (model.velocity-n_wall*model.velocity.dot(n_wall)).length()
         sfx.wall_contact(slide)
+        if sfx.comparison != null:
+            # Engine System 2.1: the drive model's state for the generators that run their own powertrain
+            # (read only; the pedal before any engine-start torque gate).
+            sfx.comparison.track_throttle(gas, delta)
+            sfx.comparison.set_game_gear(model.real.gear_number() if model.real != null else 0)
+            if sfx.comparison.needs_telemetry():
+                sfx.comparison.telemetry(DRIVE_TELEMETRY.capture(model,gas,braking,handbrake,offroad),
+                    sfx.comparison.game_gear,
+                    model.real != null and model.real.shift_left > 0.0)
         sfx.drive_tick(model.speed_kmh(),model.drift_angle,gas,handbrake,offroad,delta)
 
     _elevation_tick(info,delta)
@@ -625,6 +646,8 @@ func _show_results() -> void:
     if results_open:
         return
     results_open = true
+    if quick_panel != null:
+        quick_panel.close()
     if sfx != null:
         sfx.silence()
     if hud != null:
@@ -851,6 +874,17 @@ func _update_visuals() -> void:
         telemetry_label.text = telemetry_text()
     if touch != null:
         touch.overlay_visible = false
+
+func set_touch_diagnostics(enabled: bool) -> void:
+    var overlay := get_node_or_null("Touch diagnostics")
+    if overlay == null and enabled:
+        TOUCH_DIAG.attach(self)
+    elif overlay != null and not enabled:
+        remove_child(overlay)
+        overlay.queue_free()
+
+func diag_developer_corner() -> Dictionary:
+    return quick_panel.diagnostic_zones() if quick_panel else {}
 
 ## Lines for DEVELOPER > TOUCH DIAGNOSTICS: the visual angle of every
 ## wheel relative to the body (a rear wheel must always read 0.0), the
@@ -1087,6 +1121,8 @@ func _on_camera_requested() -> void:
 func _toggle_pause() -> void:
     if finished:
         return
+    if quick_panel != null:
+        quick_panel.close()
     paused = not paused
     if sfx != null:
         sfx.pause_audio(paused)
@@ -1205,6 +1241,8 @@ func _restart() -> void:
     _reset_run()
 
 func _reset_run() -> void:
+    if quick_panel != null:
+        quick_panel.close()
     if pause_layer != null:
         pause_layer.queue_free()
         pause_layer = null

@@ -1,3 +1,12 @@
+# Unreleased LAB · five-voice Developer Quick Panel (#133)
+
+The normal drive exposes STOCK, OPUS 2.0, ASTRA 2.0, OPUS 2.1 and ASTRA 2.1 in the existing Quick Panel. STOCK starts every new race. The physical Android listening and Black Box performance gates remain open. [Candidate identity, APK and evidence](docs/dev/handoffs/issue-133-stabilization-audition.md)
+
+## Developer Quick Panel and engine comparison · #133
+
+Owner review #133 is ready for handset verification. The Black Box optimization is pending. See the updated test and integration handoff. [Handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+
+The review branch stacks on Black Box #131. The task handoff lists both pinned experimental voices, how to audition the same trace, and the remaining handset checks. [Handoff and Dev Log](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
 # Unreleased LAB · Issue #130 · Nitro Black Box 1.1
 
 **Final qualification remains HOLD for production.** The diagnostic LAB is available from runtime `bc765783617269720e9079503b8752fb541aaa20`. Enable recording explicitly in Developer Mode and relaunch. The new short rendered pair exceeded p95. The activation contract and isolated #135/#144 compatibility checks passed. Physical Android acceptance is pending. [Final qualification and integrator handoff](docs/dev/handoffs/issue-130-final-qualification.md)

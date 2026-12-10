@@ -1,0 +1,801 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "content-lab",
+  "record_kind": "producer_handoff",
+  "story_id": "2026-12-10-pr-135-hybrid-startup-continuity",
+  "manifest_revision": "v001",
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": "PR-135",
+  "topic": "Ciągły rozruch Nitro Hybrid",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "pull_request_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135",
+    "observed_pr_head_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "pending",
+    "verdict_must_be_explicit": true,
+    "source_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135#issuecomment-7589894650",
+    "notes": "Negatywny feedback o przejściu dotyczył 68de13e."
+  },
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true,
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+    "upload_route": "direct"
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "observation": "Początek na OPUS, przejście do innej barwy HYBRID",
+      "asset_ids": [
+        "bmw-e30-startup-01-02-wav-v001",
+        "kaiju-startup-01-02-wav-v001",
+        "kitsune-startup-01-02-wav-v001",
+        "lada-13b-startup-01-02-wav-v001",
+        "ryu-startup-01-02-wav-v001"
+      ]
+    },
+    {
+      "event_id": "after",
+      "stage": "after",
+      "observation": "Jeden tor wydechowy przez zapłon; pięć aut i oba tryby",
+      "asset_ids": [
+        "bmw-e30-dynamics-wav-v001",
+        "bmw-e30-startup-01-02-wav-v001",
+        "kaiju-dynamics-wav-v001",
+        "kaiju-startup-01-02-wav-v001",
+        "kitsune-dynamics-wav-v001",
+        "kitsune-startup-01-02-wav-v001",
+        "lada-13b-dynamics-wav-v001",
+        "lada-13b-startup-01-02-wav-v001",
+        "ryu-dynamics-wav-v001",
+        "ryu-startup-01-02-wav-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "bmw-e30-dynamics-wav-v001",
+      "shot_id": "bmw-e30-dynamics-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "BMW-E30-DYNAMICS.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1058444,
+        "sha256": "9658a62abe6c3085dc4df55d58174aa4a87a890616f30c26fb9466544764cc99",
+        "duration_seconds": 12,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1xBURQbaDw4GUzK18Pxg0NIIWMfCH-p2C",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1xBURQbaDw4GUzK18Pxg0NIIWMfCH-p2C/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-startup-01-02-wav-v001",
+      "shot_id": "bmw-e30-startup-01-02-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "BMW-E30-STARTUP-01-02.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "panel": "01",
+            "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          },
+          {
+            "panel": "02",
+            "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "61f1723997a11a0516b136301eb18acd4be92cb864281d81a9d93c65825e557d",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy",
+        "audio_gain_change_db": "listening-order.json",
+        "comparison_group": "DYNAMICS button STARTUP"
+      },
+      "drive": {
+        "file_id": "1SOU3vTTVkRYaMn66HTSWBnrq_8KP3Jbz",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1SOU3vTTVkRYaMn66HTSWBnrq_8KP3Jbz/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-dynamics-wav-v001",
+      "shot_id": "kaiju-dynamics-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "KAIJU-DYNAMICS.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1058444,
+        "sha256": "d3511d393c99d4fb0b05a1b6689564760e3a416eeb295f39209adee0f8e23c10",
+        "duration_seconds": 12,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1exmzns6qagjOaTvPYA0kET8ApX8rzLdU",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1exmzns6qagjOaTvPYA0kET8ApX8rzLdU/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-startup-01-02-wav-v001",
+      "shot_id": "kaiju-startup-01-02-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KAIJU-STARTUP-01-02.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "panel": "01",
+            "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          },
+          {
+            "panel": "02",
+            "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "34b4c376866cfa28846161fedf9df6ba8790874a2113eace72e76a3e80d48048",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy",
+        "audio_gain_change_db": "listening-order.json",
+        "comparison_group": "DYNAMICS button STARTUP"
+      },
+      "drive": {
+        "file_id": "1dp6SBfAhsRG_VjPVhPfLt91Gu2rKJBcL",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1dp6SBfAhsRG_VjPVhPfLt91Gu2rKJBcL/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-dynamics-wav-v001",
+      "shot_id": "kitsune-dynamics-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "KITSUNE-DYNAMICS.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1058444,
+        "sha256": "1d99d97b66717908427f794f34700f565651b8048c99c90f753cb75fa21bb997",
+        "duration_seconds": 12,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1bZNr6q1ruITWmaSRqP9fOfkr2lsWJquh",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1bZNr6q1ruITWmaSRqP9fOfkr2lsWJquh/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-startup-01-02-wav-v001",
+      "shot_id": "kitsune-startup-01-02-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "KITSUNE-STARTUP-01-02.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "panel": "01",
+            "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          },
+          {
+            "panel": "02",
+            "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "11cd28ada05ccfb20c71e7314d908f5ea7facbb08b862f3197317ce9450f982a",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy",
+        "audio_gain_change_db": "listening-order.json",
+        "comparison_group": "DYNAMICS button STARTUP"
+      },
+      "drive": {
+        "file_id": "13LeLQBFdD1GmgQPjnGdY7BFH4EAtng-B",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/13LeLQBFdD1GmgQPjnGdY7BFH4EAtng-B/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-dynamics-wav-v001",
+      "shot_id": "lada-13b-dynamics-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "LADA-13B-DYNAMICS.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1058444,
+        "sha256": "b908f71df088dcd1ee73c817d979e49d7ada874c2de489312554bb84c702da33",
+        "duration_seconds": 12,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1o7LS6frF8HRyAStvSygp1JPFoUFTCuWA",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1o7LS6frF8HRyAStvSygp1JPFoUFTCuWA/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-startup-01-02-wav-v001",
+      "shot_id": "lada-13b-startup-01-02-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "LADA-13B-STARTUP-01-02.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "panel": "01",
+            "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          },
+          {
+            "panel": "02",
+            "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "5a1c375e3423ec5e8e823510056747eb00919c7527927002d4b91b0be4d53a5a",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy",
+        "audio_gain_change_db": "listening-order.json",
+        "comparison_group": "DYNAMICS button STARTUP"
+      },
+      "drive": {
+        "file_id": "147Ep8RbeobGDx8t3rLYeZJYXn05FfnHU",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/147Ep8RbeobGDx8t3rLYeZJYXn05FfnHU/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-dynamics-wav-v001",
+      "shot_id": "ryu-dynamics-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "source",
+      "filename": "RYU-DYNAMICS.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1058444,
+        "sha256": "d80bbeba3214345de30260766efc63c81322215d96cc87501ef5c1629823886a",
+        "duration_seconds": 12,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1OmoaQzSR879e0Wvlh5EpUJ4gi8c1xrnq",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1OmoaQzSR879e0Wvlh5EpUJ4gi8c1xrnq/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-startup-01-02-wav-v001",
+      "shot_id": "ryu-startup-01-02-wav",
+      "stage": "after",
+      "kind": "audio",
+      "role": "comparison",
+      "filename": "RYU-STARTUP-01-02.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69",
+        "panel_provenance": [
+          {
+            "panel": "01",
+            "depicted_code_sha": "68de13efd859331619decbb102ada6d9cf560990"
+          },
+          {
+            "panel": "02",
+            "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "b9ac51d4182205dc1bc5142088a449afa655b81f21127c7d4f2a0f523e949b18",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy",
+        "audio_gain_change_db": "listening-order.json",
+        "comparison_group": "DYNAMICS button STARTUP"
+      },
+      "drive": {
+        "file_id": "15KYZ0sHkb-Lpya0bwLWb-toP6AFexf3-",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/15KYZ0sHkb-Lpya0bwLWb-toP6AFexf3-/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "wav-and-traces-zip-v001",
+      "shot_id": "wav-and-traces-zip",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "WAV-and-traces.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "other",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 12736621,
+        "sha256": "664ad8bdd3b829761ca4e16b6cfb83d0369fd94466d4fbc4ed4ced6d208e705d",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1NIx1UOuL786ApoQYciIZlId_MOupgkYB",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1NIx1UOuL786ApoQYciIZlId_MOupgkYB/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "listening-order-json-v001",
+      "shot_id": "listening-order-json",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "listening-order.json",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "other",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 1347,
+        "sha256": "e48181339d38f82d260c9cb6c717702e9f9b125a2931915d16efe2c23efd9bf0",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1iK5bwLX5GdQlPF8Fmx5k93CHGY-cQqxc",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1iK5bwLX5GdQlPF8Fmx5k93CHGY-cQqxc/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "measurements-json-v001",
+      "shot_id": "measurements-json",
+      "stage": "after",
+      "kind": "other",
+      "role": "supporting",
+      "filename": "measurements.json",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "other",
+      "provenance": {
+        "depicted_code_sha": "2e1bf756da594aa9eeecb4248112321a1eb72fde",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "media": {
+        "bytes": 28956,
+        "sha256": "a3fb7ab5cc67eeb670db99dccddfb6ccc9372939697c6ea81899020c8b5b84be",
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, Dummy"
+      },
+      "drive": {
+        "file_id": "1nrQIvKby_KKQ3tNyn8ghGUfcops_gxtK",
+        "parent_folder_id": "1nhiJeo1rqIbBuK8BwaLEhcM1aoEA6E12",
+        "web_view_link": "https://drive.google.com/file/d/1nrQIvKby_KKQ3tNyn8ghGUfcops_gxtK/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": true,
+        "method": "Drive sha256Checksum matches the locally generated source",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "missing_material": [
+    "Brak odsłuchu nowego buildu z fizycznego telefonu."
+  ]
+}

@@ -1,3 +1,12 @@
+# Unreleased · Developer Quick Panel audition stabilization (#133)
+
+- Join the two 2.1 candidates with the three pinned voices in the existing in-race comparison panel. STOCK remains the default.
+
+# Unreleased · Developer Quick Panel (#133)
+
+Owner review #133 expands the in-drive hold to 27% × 14% of the safe area. Touch Diagnostics shows its control exclusions. [Handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
+
+- Hold the upper-right corner during a drive to audition STOCK, OPUS or ASTRA, capture up to eight seconds of engine inputs and compare each startup. The panel includes manual level trims, graphics settings and Black Box actions. [Review handoff](docs/dev/handoffs/issue-133-2026-12-07-codex.md)
 # Unreleased · Nitro Black Box 1.1 LAB (#130)
 
 - Routine diagnostic writes run in ordered batches. Marking an incident, backgrounding and recovery flush older records first.

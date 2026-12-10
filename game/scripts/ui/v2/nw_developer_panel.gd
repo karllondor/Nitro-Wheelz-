@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Settings-style Developer workspace. All options use the existing developer configuration and scene routes.
 
+signal touch_diagnostics_changed(enabled: bool)
 signal category_changed(category: String)
 
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
@@ -334,6 +335,7 @@ func _refresh_overlays() -> void:
 func _disable_overlays() -> void:
     AUDIO_OVERLAY.set_enabled(false)
     TOUCH_OVERLAY.set_enabled(false)
+    touch_diagnostics_changed.emit(false)
     PHYSICS.set_value("telemetry", false)
     _set_switch(_rows.find_child("Audio debug", true, false), false)
     _set_switch(_rows.find_child("Touch diagnostics", true, false), false)
@@ -345,6 +347,7 @@ func _set_audio_overlay(enabled: bool) -> void:
 
 func _set_touch_overlay(enabled: bool) -> void:
     TOUCH_OVERLAY.set_enabled(enabled)
+    touch_diagnostics_changed.emit(enabled)
     _refresh_overlays()
 
 func _set_value(value: Variant, key: String) -> void:
