@@ -55,7 +55,7 @@ func _cargo_flight(model: NitroDriveModel) -> bool:
     var progress := rel.dot(dir)
     var run := float(ramp.run)
     if progress >= 0.0 and progress < run and absf(rel.dot(Vector2(-dir.y, dir.x))) < float(ramp.width) * 0.5:
-        var surface := SITE.cargo_ramp_height(ramp, progress)
+        var surface := SITE.ramp_height(ramp, progress)
         if height <= surface:
             if height < surface - 0.75 and progress < 2.5:
                 _fail()   # came in under the roof's edge: the car would hit its face
@@ -104,7 +104,7 @@ func ground_step(previous: Vector2, model: NitroDriveModel) -> void:
         elif progress < 0.0:
             _launch(model, 0.0)
         else:
-            height = SITE.cargo_ramp_height(ramp, progress)
+            height = SITE.ramp_height(ramp, progress)
             pitch = _descending_pitch(ramp, progress)
         return
     if progress < -4.2:

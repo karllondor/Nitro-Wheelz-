@@ -126,6 +126,8 @@ func step(model, pose: Transform3D, dt: float, gas: float, brake: float, hand: f
             road_info = _track.sample_info(Vector2(pose.origin.x, pose.origin.z))
         grade = Vector2(road_info.tangent) * float(_track.grade_from_info(road_info))
     var normal := Vector3(-grade.x, 1.0, -grade.y).normalized()
+    var deck: Dictionary = Stunts.ramp(_track.stunt_deck) if _park and _track.stunt_deck >= 0 else {}
+    var deck_direction: Vector2 = deck.get("dir", Stunts.RAMP_DIR)
     var wheel_weights := [Vector4.ZERO, Vector4.ZERO]
     for wheel in 4:
         var front := wheel < 2
@@ -138,9 +140,9 @@ func step(model, pose: Transform3D, dt: float, gas: float, brake: float, hand: f
         var p := hub - (normal - axis * normal.dot(axis)).normalized() * radii[wheel]
         var offset := Vector2(p.x - pose.origin.x, p.z - pose.origin.z)
         p.y = pose.origin.y + grade.dot(offset) + ROAD_SKIN
-        if _park and _track.stunt_deck >= 0:
-            var ramp: Dictionary = Stunts.RAMPS[_track.stunt_deck]
-            p.y = clampf((float(ramp.start.y) - p.z) / float(ramp.run), 0.0, 1.0) * float(ramp.rise) + ROAD_SKIN
+        if not deck.is_empty():
+            var progress := (Vector2(p.x,p.z) - Vector2(deck.start)).dot(deck_direction)
+            p.y = Stunts.ramp_height(deck,progress) + ROAD_SKIN
         var previous := points[wheel]
         points[wheel] = p
         var exposure: float = _world.exposure(Vector2(p.x, p.z), p.y)

@@ -294,12 +294,12 @@ static func cargo_ramp_rect(r: Dictionary) -> Rect2:
     var b: Vector2 = r.start - side + dir * float(r.run)
     return Rect2(a.min(b), (a - b).abs())
 
-## Deck height of one cargo ramp at a distance along its run (descending decks may start level).
-static func cargo_ramp_height(r: Dictionary, progress: float) -> float:
+## Deck height along the ramp. A descending ramp can start on a level roof.
+static func ramp_height(r: Dictionary, progress: float) -> float:
     var run := float(r.run)
     var flat := float(r.get("flat", 0.0))
     var rise := float(r.rise)
-    if r.descending:
+    if r.get("descending", false):
         return rise if progress <= flat else rise * (1.0 - clampf((progress - flat) / (run - flat), 0.0, 1.0))
     return rise * clampf(progress / run, 0.0, 1.0)
 
@@ -313,7 +313,7 @@ static func cargo_deck_height(p: Vector2, margin := 0.0) -> float:
             continue
         if absf(rel.dot(Vector2(-dir.y, dir.x))) > float(r.width) * 0.5 + margin:
             continue
-        return cargo_ramp_height(r, progress)
+        return ramp_height(r, progress)
     return 0.0
 
 ## The centre line, densely sampled. part: "in" (start -> approach lip), "out" (landing lip -> finish).

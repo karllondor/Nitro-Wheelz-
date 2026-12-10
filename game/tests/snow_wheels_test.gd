@@ -4,6 +4,7 @@ const Drive = preload("res://scripts/winter/surface_drive.gd")
 const Catalog = preload("res://scripts/vehicles/car_catalog.gd")
 const Lada = preload("res://scripts/vehicles/lada_lowpoly.gd")
 const Coupe = preload("res://scripts/vehicles/coupe_lowpoly.gd")
+const ParkSite = preload("res://scripts/park/park_site.gd")
 const FRESH := Vector4(0,0,1,0)
 const ICE := Vector4(0,0,0,1)
 const DRY := Vector4(1,0,0,0)
@@ -105,8 +106,34 @@ func run() -> void:
     flat.origin = Vector3(0,8,0)
     wheels.step(unit,flat,0,0,0,0,false,true,slope)
     check(wheels.points[0].y > 8.2 and wheels.points[2].y < 7.9, "upper deck with sloped contact plane")
+    _cargo_decks(wheels,lada,unit,world)
     lada.free()
     road.free()
     if failures == 0:
         print("PASS: four live tire contacts, ",fitments.size()," fitments, both axles, crossings, air and roof")
     quit(1 if failures else 0)
+
+func _cargo_decks(wheels, car: Node3D, unit, world) -> void:
+    var park := NitroParkTrack.new()
+    wheels.setup(car,park,world)
+    for index in [ParkSite.CARGO_APPROACH,ParkSite.CARGO_LANDING]:
+        park.stunt_deck = ParkSite.RAMPS.size() + index
+        var ramp: Dictionary = ParkSite.ramp(park.stunt_deck)
+        var start: Vector2 = ramp.start
+        var direction: Vector2 = ramp.dir
+        var run := float(ramp.run)
+        var roof_length := float(ramp.get("flat",0.0))
+        var rise := float(ramp.rise)
+        var positions := [run * 0.5] if index == ParkSite.CARGO_APPROACH else [roof_length * 0.5,(roof_length + run) * 0.5]
+        for progress: float in positions:
+            var position := start + direction * progress
+            var pose := Transform3D(Basis.IDENTITY,Vector3(position.x,0.0,position.y))
+            wheels.step(unit,pose,0,0,0,0,false,true)
+            for point: Vector3 in wheels.points:
+                var along := (Vector2(point.x,point.z) - start).dot(direction)
+                var expected := rise * along / run if index == ParkSite.CARGO_APPROACH else rise
+                if index == ParkSite.CARGO_LANDING and progress > roof_length:
+                    expected = rise * (run - along) / (run - roof_length)
+                check(absf(point.y - expected - Wheels.ROAD_SKIN) < 0.001,
+                    "Cargo deck %d at %.2f m must use its own floor profile" % [index,progress])
+    park.free()
