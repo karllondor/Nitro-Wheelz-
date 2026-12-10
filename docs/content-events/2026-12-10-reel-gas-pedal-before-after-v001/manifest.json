@@ -1,0 +1,108 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea",
+  "metadata_branch": "content-lab",
+  "record_kind": "episode_draft",
+  "story_id": "2026-12-10-reel-gas-pedal-before-after",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": null,
+  "topic": "GAS pedal before/after (#25 L-shape, #28 slanted face + pressed look)",
+  "pillar": "Drift",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null,
+    "observed_pr_head_sha": null,
+    "observed_at": null
+  },
+  "feature_status": "merged",
+  "owner_test": {
+    "status": "unknown",
+    "source_url": null,
+    "notes": "#25 handoff: device test NOT RUN",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "WAITING_FOR_UPLOADER",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1h1N9YtB9zoNoP4gHvbOAf6HiJKcM7Ne6",
+    "upload_route": "owner_upload",
+    "uploader_handoff_location": "MP4 sent to owner in the Claude Code chat; project/ re-renders it"
+  },
+  "assets": [
+    {
+      "asset_id": "reel-gas-pedal-v001-master",
+      "shot_id": "reel-gas-pedal",
+      "stage": "after",
+      "kind": "video",
+      "role": "master",
+      "filename": "nitro_wheelz_reel_gas_pedal_v1.mp4",
+      "capture_origin": "reference",
+      "capture_method": "offline_render",
+      "captured_at": "2026-12-10",
+      "provenance": {
+        "source_repository_path": "docs/content-events/2026-12-10-reel-gas-pedal-before-after-v001/project",
+        "archive_commit_sha": "7a96eea",
+        "depicted_code_state": "container captures from #25 and #28 handoffs; both changes on main v0.1.55",
+        "panel_provenance": [
+          {
+            "asset_id": "issue25-pedals",
+            "path": "docs/dev/handoffs/evidence/issue-25-pedals-before-after.png",
+            "sha256": "c72fe26c56a05a5b9a71a3b9da83022679bd8d6eabee72aba10ef317b1192031",
+            "use": "Left pane = before, right pane = after (#25); wipe in scene 2"
+          },
+          {
+            "asset_id": "issue25-screen",
+            "path": "docs/dev/handoffs/evidence/issue-25-screen-before-after.jpg",
+            "sha256": "cc909f4bce1c10ac67024da408b7163ad3160d4ed5a914105542451247a6545c",
+            "use": "Lower part (y 470-1000) of both panes; scene 3"
+          },
+          {
+            "asset_id": "issue28-gas-night",
+            "path": "docs/dev/handoffs/evidence/gas-minimap/gas_before_after.jpg",
+            "sha256": "7410ddace07e44759bd1344539723018563d7ca748e3cc56e317ce4a1653d50b",
+            "use": "NIGHT row, AFTER rest + AFTER pressed tiles; scene 4 toggle"
+          },
+          {
+            "asset_id": "brand-nw-initials",
+            "path": "game/assets/brand/nw_initials.png",
+            "sha256": "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+            "use": "not shown (copied by prepare_assets for reuse)"
+          },
+          {
+            "asset_id": "brand-logo-pavement",
+            "path": "game/assets/brand/nitro_wheelz_logo_pavement.png",
+            "sha256": "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640",
+            "use": "End card"
+          }
+        ]
+      },
+      "media": {
+        "bytes": 2709626,
+        "sha256": "7c6d89f3f1173a3179470c9488c462d7c79ee8c46456c947154d3c4d00e647d3",
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "duration_seconds": 23.0,
+        "audio_present": false
+      },
+      "drive": {
+        "file_id": null,
+        "verified": false
+      },
+      "quality": {
+        "purpose": "feature_demo",
+        "contains_driving": false,
+        "final_quality": "REVIEW_REQUIRED",
+        "report": "quality-final.manual.json"
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "2.2",
+  "gate_route": "manual_complete",
+  "stage": "final",
+  "unsupported_media_reason": "Export built from still images; the CLI supports only timed video/audio sources",
+  "verdict": "REVIEW_REQUIRED",
+  "tool_status": "NOT_SUPPORTED_FOR_COMPLETE_MEDIA_SET",
+  "sources": [
+    {
+      "asset_id": "issue25-pedals",
+      "source_file": "docs/dev/handoffs/evidence/issue-25-pedals-before-after.png",
+      "source_sha256": "c72fe26c56a05a5b9a71a3b9da83022679bd8d6eabee72aba10ef317b1192031",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "Left pane = before, right pane = after (#25); wipe in scene 2",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "issue25-screen",
+      "source_file": "docs/dev/handoffs/evidence/issue-25-screen-before-after.jpg",
+      "source_sha256": "cc909f4bce1c10ac67024da408b7163ad3160d4ed5a914105542451247a6545c",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "Lower part (y 470-1000) of both panes; scene 3",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "issue28-gas-night",
+      "source_file": "docs/dev/handoffs/evidence/gas-minimap/gas_before_after.jpg",
+      "source_sha256": "7410ddace07e44759bd1344539723018563d7ca748e3cc56e317ce4a1653d50b",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "NIGHT row, AFTER rest + AFTER pressed tiles; scene 4 toggle",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "brand-nw-initials",
+      "source_file": "game/assets/brand/nw_initials.png",
+      "source_sha256": "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "not shown (copied by prepare_assets for reuse)",
+      "verdict": "REVIEW_REQUIRED"
+    },
+    {
+      "asset_id": "brand-logo-pavement",
+      "source_file": "game/assets/brand/nitro_wheelz_logo_pavement.png",
+      "source_sha256": "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640",
+      "purpose": "feature_demo",
+      "contains_driving": false,
+      "use": "End card",
+      "verdict": "REVIEW_REQUIRED"
+    }
+  ],
+  "review": {
+    "reviewer": "Claude Code agent (same agent as producer; not independent)",
+    "reviewed_at": "2026-12-10",
+    "method": "Viewed each source image in full; inspected rendered frames at 1.0, 3.2, 5.0, 5.6, 6.7, 8.5, 9.3, 9.7, 11.0, 12.0, 14.2, 14.5, 16.0, 16.5, 18.5, 18.9, 20.0, 21.3, 22.5 s; not played in real time",
+    "observations": [
+      "No driving footage; driving checks do not apply; no held asset used",
+      "Claims limited to shape/look of the GAS pedal, both verified on main v0.1.55 (gas_shape, gas_visual)",
+      "Score pop-ups ('WALL! CHAIN LOST') cropped out of the in-game before/after so they are not read as an effect of the pedal change",
+      "Story shows both real steps: #25 L-shape, then #28 slanted face inside the unchanged touch area",
+      "Pressed animation is a toggle between two real captured frames",
+      "Text within safe area; bottom content ends above ~1530 px",
+      "No audio track"
+    ]
+  },
+  "holds_registry_commit": "ebcc92174e3d9d14d8969fb9505f42f504f4d31d",
+  "holds_checked_sha256": [
+    "c72fe26c56a05a5b9a71a3b9da83022679bd8d6eabee72aba10ef317b1192031",
+    "cc909f4bce1c10ac67024da408b7163ad3160d4ed5a914105542451247a6545c",
+    "7410ddace07e44759bd1344539723018563d7ca748e3cc56e317ce4a1653d50b",
+    "2f24481d6e63028b2f43a4cb6fdb16db7027f631a8a3a766fd20b500c638149c",
+    "4df0454f2d6630c6f4913e92a7ec7fba770c2d054ad24724fbabc8a75edc8640"
+  ],
+  "all_selected_sources_accounted_for": true,
+  "final_file": "nitro_wheelz_reel_gas_pedal_v1.mp4",
+  "final_sha256": "7c6d89f3f1173a3179470c9488c462d7c79ee8c46456c947154d3c4d00e647d3",
+  "audio_listened": false,
+  "notes": "APPROVED requires full real-time playback of this exact file. Any re-export invalidates this report."
+}
