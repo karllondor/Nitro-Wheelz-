@@ -81,7 +81,7 @@ func _ready() -> void:
         previous_mode = race.process_mode
         race.process_mode = Node.PROCESS_MODE_DISABLED
         for child in race.get_children():
-            if child is CanvasLayer or child == race.car_root or child == race.skid_node                     or (child is CPUParticles3D and child in race.tyre_smoke) or (race.park != null and child in [race.park.ghost,race.park.beacon]):
+            if child is CanvasLayer or child == race.car_root or child == race.skid_node or child == race.winter_fx                     or (child is CPUParticles3D and child in race.tyre_smoke) or (race.park != null and child in [race.park.ghost,race.park.beacon]):
                 if child.visible:
                     hidden.append(child)
                     child.hide()
@@ -266,6 +266,7 @@ func begin_edit() -> void:
 func _edit_frame() -> void:
     stage.director.frame(seconds,stage.row,true)
     stage.fit_camera_shadows()
+    stage.refresh_snow_view(true)
 
 func _reset_camera() -> void:
     if stage.director.frame_locked:
@@ -301,6 +302,7 @@ func _finish_edit(apply: bool) -> void:
     bar.normal.show()
     stage.director.frame(seconds,stage.row)
     stage.fit_camera_shadows()
+    stage.refresh_snow_view()
     _sync()
 
 func _photo() -> void:
@@ -550,6 +552,7 @@ func _input(event: InputEvent) -> void:
                     _close()
     elif state == PLAYING and event.is_action_pressed("camera_toggle"):
         stage.director.cycle(seconds,stage.row)
+        stage.refresh_snow_view()
         get_viewport().set_input_as_handled()
     elif event is InputEventKey and event.pressed and event.keycode == KEY_SPACE and state in [PLAYING,PAUSED]:
         if state == PAUSED:

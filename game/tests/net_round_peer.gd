@@ -57,6 +57,8 @@ func _run() -> void:
     var args := OS.get_cmdline_user_args()
     host_role = args[0]=="host"
     driver = args[1]
+    # Opposite saved settings exercise host precedence through the actual game scene.
+    S.Season.select(S.Season.Id.WINTER if driver == "KARLL" else S.Season.Id.SUMMER)
     sync_dir = args[3]
     var car := "blue" if driver=="KEVIN" else "red"
     CARS.select(car)
@@ -87,6 +89,10 @@ func _run() -> void:
     ProjectSettings.set_setting("nitro/selected_track",session.track_path)
     race = RACE.instantiate()
     root.add_child(race)
+    var winter_expected: bool = (driver == "KARLL") == host_role
+    if not _check((race.season == S.Season.Id.WINTER) == winter_expected and (race.snow_drive != null) == winter_expected,"Host season and RWD contact on both peers"):
+        return
+    print("SESSION_SEASON ",driver," ",S.Season.LABELS[race.season])
     if not _check(race.net.remote_car.has_node("Opponent marker"),"missing opponent marker"):
         return
     if driver=="KARLL" and not _check(race.net.remote_car.cosmetic.livery_id=="stripes" and

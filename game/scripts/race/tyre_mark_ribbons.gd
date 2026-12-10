@@ -19,6 +19,7 @@ var park_triangles: Array[PackedVector3Array] = []
 var park_cells: Dictionary = {}
 var park_pad := PackedVector2Array()
 var chunks: Array[MeshInstance3D] = []
+var snow_tracks := false
 var active_mesh: ImmediateMesh
 var active_pairs: int = 0
 var active_vertices := PackedVector3Array()
@@ -123,7 +124,11 @@ func _section(track,is_park: bool,hint: int,centre: Vector2,direction: Vector2) 
 ## triangles only, with a rare fallback for long/wide or tightly curved roads.
 func sample_surface(track,is_park: bool,hint: int,p: Vector2) -> PackedVector3Array:
     if is_park:
-        return _sample_park(p)
+        var paved := _sample_park(p)
+        if snow_tracks and paved.is_empty():
+            # Park's grass plane is 8 cm below the paving datum.
+            return PackedVector3Array([Vector3(p.x,-0.064,p.y),Vector3.UP])
+        return paved
     var count: int = track._segment_count()
     if count <= 0:
         return PackedVector3Array()
@@ -172,6 +177,9 @@ func cache_park_surface(track: Node3D) -> void:
                     if not park_cells.has(key):
                         park_cells[key] = []
                     park_cells[key].append(id)
+
+func park_paved_at(p: Vector2) -> bool:
+    return PARK_LAYOUT.pad_distance(p) <= 0 or not _sample_park(p).is_empty()
 
 func _sample_park(p: Vector2) -> PackedVector3Array:
     if park_pad.is_empty():
@@ -242,7 +250,9 @@ func _new_chunk() -> void:
     node.mesh = active_mesh
     var mat := ShaderMaterial.new()
     mat.shader = SHADER
-    mat.set_shader_parameter("strength",0.45)
+    mat.set_shader_parameter("strength",0.52 if snow_tracks else 0.45)
+    if snow_tracks:
+        mat.set_shader_parameter("tint",Color("#6b8297"))
     mat.set_shader_parameter("core",0.70)
     node.material_override = mat
     add_child(node)

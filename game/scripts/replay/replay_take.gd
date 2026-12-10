@@ -7,22 +7,26 @@ const MAX_FRAMES := MAX_SECONDS * HZ + 2
 enum {T, X, Y, Z, QX, QY, QZ, QW, STEER, SPIN, RPM, GAS, BRAKE, HANDBRAKE,
     SPEED, DRIFT, FLAGS, LAMPS, ARC, SCRAPE, WIDTH}
 enum {REVERSE = 1, SMOKE = 2, CUT = 4, SKID = 8}
+const POWDER_SHIFT := 4
+const SURFACE_SHIFT := 12
 const MARK_WIDTH := 7 # seconds, break, segment, left XZ, right XZ
 enum {VT, PHASE, POPUP, PRESET, CLOUDS, VISUAL_WIDTH}
 ## Preserve an unchanged serialized header, including numeric representation and extension metadata.
 var source_header := PackedByteArray()
+const Journal = preload("res://scripts/winter/snow_journal.gd")
 var meta: Dictionary
 var frames := PackedFloat32Array()
 var impacts := PackedFloat32Array() # seconds, impact speed
 var marks := PackedFloat32Array()
 ## Optional version-2 stream. Pose rows retain their version-1 layout.
 ## seconds, absolute cloud phase, pop-up fraction, time preset, cloud visibility.
+## Version 3 winter samples. Rear axle rotation is unwrapped for seeking.
+var rear_spin := PackedFloat32Array()
 var visuals := PackedFloat32Array()
 ## Exact 120 Hz run-clock timestamps of alternating smoke on/off edges.
 ## An empty stream on a legacy file falls back to the pose flags.
 var smoke_edges := PackedFloat32Array()
-# These are the #136 wire fields. The Winter module owns the contact payload.
-var rear_spin := PackedFloat32Array()
+## Winter owns the version-4 contact payload.
 var dynamic_snow := false
 var snow_events := PackedByteArray()
 var error := ""
@@ -127,25 +131,18 @@ func validate() -> bool:
             for k in stride:
                 if not is_finite(stream[i+k]):
                     return false
+    if dynamic_snow:
+        var conditions = meta.get("conditions")
+        if not conditions is Dictionary or conditions.get("season") != "WINTER" or rear_spin.size() != count() or not Journal.valid_timeline(snow_events,duration()):
+            return false
+    elif not snow_events.is_empty():
+        return false
     if not rear_spin.is_empty():
         if rear_spin.size() != count():
             return false
         for angle in rear_spin:
             if not is_finite(angle):
                 return false
-    if dynamic_snow:
-        var conditions = meta.get("conditions")
-        if not conditions is Dictionary or conditions.get("season") != "WINTER" or rear_spin.is_empty():
-            return false
-        # Without the optional lab, preserve bounded opaque rows for a future
-        # Winter build. Only its own codec can interpret or apply a contact.
-        if snow_events.size() % 35 or snow_events.size() > (MAX_SECONDS*120+4)*35:
-            return false
-        var journal_path := "res://scripts/winter/snow_journal.gd"
-        if ResourceLoader.exists(journal_path) and not load(journal_path).valid_timeline(snow_events,duration()):
-            return false
-    elif not snow_events.is_empty():
-        return false
     if smoke_edges.size() > MAX_SECONDS * 120 + 2:
         return false
     var previous := -1.0

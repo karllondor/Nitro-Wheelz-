@@ -12,6 +12,7 @@
 // Far away the pattern fades to its average colour (no shimmering).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_back;
+#include "res://assets/shaders/winter/cover.gdshaderinc"
 
 uniform vec4 glass_dark : source_color = vec4(0.12, 0.16, 0.22, 1.0);
 uniform vec4 glass_sky : source_color = vec4(0.56, 0.66, 0.80, 1.0);
@@ -98,4 +99,9 @@ void fragment() {
 	ALBEDO = mix(col, g, glass);
 	ROUGHNESS = mix(0.84, 0.16, glass);
 	SPECULAR = mix(0.25, 0.65, glass);
+	if (winter_cover) {
+		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
+		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
+		ALBEDO = accumulated_snow(ALBEDO,pos,up,0.88);
+	}
 }

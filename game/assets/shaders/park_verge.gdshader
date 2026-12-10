@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
+#include "res://assets/shaders/winter/cover.gdshaderinc"
 
 uniform sampler2D grass : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 shade : source_color = vec4(0.29, 0.33, 0.24, 1.0);
@@ -17,4 +18,9 @@ void fragment() {
         + sin(p.y * 0.036 - p.x * 0.017) * 0.17
         + sin((p.x + p.y) * 0.11) * 0.07 + 0.50;
     ALBEDO = time_of_day_tint.rgb * mix(shade.rgb, light.rgb, meadow) * (0.80 + texture(grass, p / 26.0).rgb * 0.48);
+	if (winter_cover) {
+		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
+		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
+		ALBEDO = time_of_day_tint.rgb * accumulated_snow(mix(shade.rgb,light.rgb,meadow),pos,up,0.96);
+	}
 }

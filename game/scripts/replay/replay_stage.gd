@@ -28,6 +28,7 @@ var impact_cursor := 0
 var reversed := false
 var _borrowed_environment := false
 var _saved_atmosphere: Dictionary = {}
+var _saved_snow: Dictionary = {}
 
 static func availability(data: Take) -> String:
     if not data or not data.error.is_empty():
@@ -43,9 +44,15 @@ static func recorded_model_matches(data: Take) -> bool:
 
 func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting = null) -> void:
     take = data
+    var winter: bool = take.meta.get("conditions",{}).get("season","SUMMER") == "WINTER"
     track = existing_track
     if not track:
-        track = NitroParkTrack.new() if take.meta.track_path == preload("res://scripts/park/park_layout.gd").TRACK_PATH else Track.new()
+        var is_park: bool = take.meta.track_path == preload("res://scripts/park/park_layout.gd").TRACK_PATH
+        track = NitroParkTrack.new() if is_park else Track.new()
+        track.winter_lanes = winter
+        if winter:
+            environment.winter = Lighting.WinterWorld.new()
+            environment.winter.legacy_snow = not data.dynamic_snow
         track.track_data_path = take.meta.track_path
         add_child(track)
         environment.bind(track)
@@ -53,10 +60,13 @@ func setup(data: Take, existing_track: NitroDriftTrack = null, existing_lighting
         environment = existing_lighting
         _borrowed_environment = true
         _saved_atmosphere = environment.atmosphere_state()
+        if data.dynamic_snow:
+            _saved_snow = environment.winter.snow_map.snapshot(true)
+            environment.winter.snow_map.reset()
     _install_car(take.meta.car)
     recorded_spin_radius = float(take.meta.get("spin_radius",_signed_radius(0)))
     add_child(effects)
-    effects.setup(track,take)
+    effects.setup(track,take,environment)
     camera.far = 1100.0
     add_child(camera)
     camera.make_current()
@@ -162,16 +172,30 @@ func display(seconds: float, seek := false, dt := 0.0) -> void:
     director.frame(seconds,row)
     photo_lens.apply(camera,_lighting_preset)
     fit_camera_shadows()
+    refresh_snow_view()
 
 func refresh_photo(seconds: float) -> void:
     _lamps(seconds)
     photo_lens.apply(camera,_lighting_preset)
     fit_camera_shadows()
+    refresh_snow_view()
 
 func fit_camera_shadows() -> void:
     var view := get_viewport().get_visible_rect().size
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
     environment.fit_shadows(camera,view.aspect(),96.0 if ortho else 83.5,81.0 if ortho else 0.0)
+
+## A world-fixed photo camera can still be watching an old corner while
+## the car is elsewhere. Stream tiles at its actual target in that case.
+func refresh_snow_view(editing := false) -> void:
+    if not take.dynamic_snow:
+        return
+    var focus := car.position
+    if editing:
+        focus = director.pivot
+    elif director.mode == Director.CUSTOM and not director.relative:
+        focus = camera.global_position-camera.global_basis.z*director.distance
+    environment.winter.update_snow_view(focus,environment.snow_quality())
 
 func car_pose() -> Transform3D:
     return Transform3D(Basis(car.quaternion),car.position)
@@ -179,6 +203,10 @@ func car_pose() -> Transform3D:
 func release_environment() -> void:
     if _borrowed_environment:
         environment.restore_atmosphere_state(_saved_atmosphere)
+        if not _saved_snow.is_empty():
+            environment.winter.snow_map.restore(_saved_snow)
+            environment.winter.update_snow_view(car.position,environment.snow_quality())
+            _saved_snow.clear()
         _borrowed_environment = false
 
 func _exit_tree() -> void:

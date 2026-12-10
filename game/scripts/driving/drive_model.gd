@@ -154,6 +154,9 @@ var velocity: Vector2 = Vector2.ZERO
 var external_accel: Vector2 = Vector2.ZERO
 var heading: float = 0.0
 var yaw_rate: float = 0.0
+## Unit factors preserve the legacy dry model. Surface profiles supply winter values.
+var entry_grip := 1.0
+var drive_grip := 1.0
 var rear_traction: float = 1.0
 var slide_hold: float = 0.0
 var drift_angle: float = 0.0
@@ -287,11 +290,11 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
     # extreme steering can provoke a low-speed donut.
     var rear_angle: float = absf(rear_slip)
     var powered_entry: bool = gas > 0.78 and absf(steer) > 0.55 and (
-        signed_speed > 8.0 and rear_angle > deg_to_rad(3.5))
+        signed_speed > 8.0 and rear_angle > deg_to_rad(3.5)*entry_grip)
     var powered_donut: bool = gas > 0.95 and absf(steer) > 0.88 and (
         signed_speed > 2.5 and signed_speed < 8.0)
     var slip_entry: bool = gas > 0.55 and signed_speed > 5.2 and (
-        rear_angle > deg_to_rad(7.0))
+        rear_angle > deg_to_rad(7.0)*entry_grip)
     var breakaway: bool = (handbrake > 0.10 and speed > 1.5) or powered_entry or powered_donut or slip_entry
     if breakaway:
         slide_hold = 0.34 if handbrake > 0.10 else 0.27
@@ -383,7 +386,7 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
             longitudinal_accel = minf(brake_accel*gas,-signed_speed/dt)
         else:
             if real != null:
-                longitudinal_accel = real.drive_accel(maxf(signed_speed,0.0),gas)
+                longitudinal_accel = real.drive_accel(maxf(signed_speed,0.0),gas)*drive_grip
             else:
                 longitudinal_accel = drive_accel*gas
                 if speed > top_speed_mps-5.0:

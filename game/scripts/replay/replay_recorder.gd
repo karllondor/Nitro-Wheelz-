@@ -9,6 +9,8 @@ var previous_position := Vector3.ZERO
 var previous_left := Vector2.INF
 var last_wheel_angle := 0.0
 var spin := 0.0
+var rear_spin := 0.0
+var last_rear := 0.0
 var hit_count := 0
 var pending_smoke := PackedFloat32Array()
 var smoke_on := false
@@ -41,6 +43,8 @@ func begin(race) -> void:
     smoke_on = not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting
     if smoke_on:
         pending_smoke.append(0.0)
+    take.meta["conditions"] = race.Season.snapshot(race.season)
+    take.dynamic_snow = race.snow_drive != null
     next_frame = 1
     completed = false
     storage_notice = ""
@@ -49,8 +53,24 @@ func begin(race) -> void:
     previous_position = race.car_root.position
     last_wheel_angle = race.car_root.rolling_wheels[0].rotation.x
     spin = last_wheel_angle
+    if not race.rear_wheels.is_empty():
+        last_rear = race.rear_wheels[0].rotation.x
+        rear_spin = last_rear
     cut_pending = false
     _frame(race, 0.0, 0.0, 0.0, 0.0, race.last_progress, 0.0)
+
+## Called for every actual applied segment, independent of pose sampling.
+func record_snow(seconds: float, wheel: int, stamp: PackedInt32Array, removed: float, speed: float) -> void:
+    if not take or not take.dynamic_snow or completed or seconds > Take.MAX_SECONDS:
+        return
+    var row := Take.Journal.encode(wheel,stamp,removed,speed)
+    if row.is_empty() or take.snow_events.size()/Take.Journal.TIMED_ROW >= Take.Journal.MAX_STAMPS:
+        take.error = "Snow contact timeline exceeds recording limits."
+        return
+    var offset := take.snow_events.size()
+    take.snow_events.resize(offset+4)
+    take.snow_events.encode_u32(offset,roundi(seconds*1000000.0))
+    take.snow_events.append_array(row)
 
 func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collision: Dictionary) -> void:
     if not take or completed or not take.error.is_empty():
@@ -73,6 +93,10 @@ func tick(race, gas: float, brake: float, hand: float, info: Dictionary, collisi
     var wheel_angle: float = race.car_root.rolling_wheels[0].rotation.x
     spin += angle_difference(last_wheel_angle, wheel_angle)
     last_wheel_angle = wheel_angle
+    if not race.rear_wheels.is_empty():
+        var rear: float = race.rear_wheels[0].rotation.x
+        rear_spin += angle_difference(last_rear,rear)
+        last_rear = rear
     if previous_position.distance_to(race.car_root.position) > maxf(1.0, race.model.speed_mps()*race.get_physics_process_delta_time()*2.0):
         cut_pending = true
     previous_position = race.car_root.position
@@ -134,6 +158,8 @@ func _refresh_waiting_visuals(race) -> void:
     take.visuals[Take.PRESET] = float(race.time_of_day)
     take.visuals[Take.CLOUDS] = float(atmosphere.get("clouds",true))
     take.meta.preset = race.time_of_day
+    if race.snow_drive != null:
+        take.meta["snow_phase"] = race.snow_phase
     if not atmosphere.is_empty():
         take.meta["atmosphere"] = atmosphere
 
@@ -148,6 +174,10 @@ func _frame(race, seconds: float, gas: float, brake: float, hand: float, progres
         flags |= Take.REVERSE
     if not race.tyre_smoke.is_empty() and race.tyre_smoke[0].emitting:
         flags |= Take.SMOKE
+    if race.snow_drive != null:
+        take.rear_spin.append(rear_spin)
+        flags |= roundi(race.powder*255.0) << Take.POWDER_SHIFT
+        flags |= race.Season.Surface.dominant(race.snow_drive.contact) << Take.SURFACE_SHIFT
     if race.had_skid:
         flags |= Take.SKID
     take.frames.append_array(PackedFloat32Array([seconds,pos.x,pos.y,pos.z,q.x,q.y,q.z,q.w,

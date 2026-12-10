@@ -1,4 +1,5 @@
 extends Control
+const SeasonSelector = preload("res://scripts/winter/season_selector.gd")
 const TIME = preload("res://scripts/lighting/time_of_day.gd")
 const LIGHTING_SELECTOR = preload("res://scripts/ui/lighting_selector.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
@@ -155,6 +156,9 @@ func _ready() -> void:
     show_page(start)
     # A resizable desktop window / browser tab: rebuild the menu with the metrics of the new size.
     get_viewport().size_changed.connect(_queue_relayout)
+    if OS.has_feature("debug") and OS.has_feature("android") and FileAccess.file_exists("user://qa-winter.once"):
+        DirAccess.remove_absolute("user://qa-winter.once")
+        get_tree().root.add_child.call_deferred(load("res://tests/winter_device.gd").new())
     if OS.has_feature("debug") and OS.has_feature("android") and FileAccess.file_exists("user://qa-workshop.once"):
         DirAccess.remove_absolute("user://qa-workshop.once")
         get_tree().root.add_child.call_deferred(preload("res://tests/android_workshop_capture.gd").new())
@@ -667,6 +671,8 @@ func _pad_card(c: Control, variation: String = "NWCardButton") -> void:
 func _drive_page() -> void:
     _title("TRACK SELECT","CHOOSE A TRACK TO DRIFT")
     var u: float = ui_unit
+    if not compact:
+        SeasonSelector.local(page,u,true)
     var mine: Array[Dictionary] = saved_tracks()
     var deleted := STORE.entries(true)
     var row := UI.hbox(22.0*u,"Track select layout")
@@ -698,6 +704,7 @@ func _drive_page() -> void:
         scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
         row.add_child(scroll)
         list = _scroll_list(scroll)
+        SeasonSelector.local(list,u,true,true)
         _inspector = UI.vbox(10.0*u,"Track inspector")
         _inspector.custom_minimum_size.x = 330.0*u
         row.add_child(_inspector)
@@ -1374,6 +1381,7 @@ func _setup_page() -> void:
 ## lessons, no gates, no scoring - skip the tutorial any time, also later in the pause menu.
 func _park_page() -> void:
     _title("NITRO WHEELZ PARK")
+    SeasonSelector.local(page,ui_unit,true)
     var lead := Label.new()
     lead.text = "ONE BIG OPEN PAVEMENT\nDonuts • figure-eights • a long eight • orange cones that never stop you"
     lead.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

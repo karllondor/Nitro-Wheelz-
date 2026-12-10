@@ -23,7 +23,11 @@ func build() -> void:
 
 func build_steps() -> Array:
     name = "Park 2 Environment"
-    return [_roads, _stunts, _parking, _service, _industrial, _landscape]
+    return [_roads, _stunts, _parking, _service, _industrial, _landscape, _mark_snow_shelters]
+
+func _mark_snow_shelters() -> void:
+    for roof in _roofs.values():
+        roof.set_meta("snow_shelter",true)
 
 func _zone(label: String) -> Node3D:
     var node := Node3D.new()

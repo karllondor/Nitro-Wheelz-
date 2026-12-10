@@ -55,6 +55,7 @@ const WALL_THICKNESS: float = 0.40
 var centerline: Array[Vector2] = []
 var left_edge: Array[Vector2] = []
 var right_edge: Array[Vector2] = []
+var winter_lanes := false
 var halfwidths: PackedFloat32Array = PackedFloat32Array()
 var arc_lengths: PackedFloat32Array = PackedFloat32Array()
 var length_metres: float = 0.0
@@ -598,8 +599,8 @@ func _corridor_segment(st: SurfaceTool, i: int, a: Array[Vector2], b: Array[Vect
     var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
     var n0: Vector3 = _road_normals[i]
     var n1: Vector3 = _road_normals[next_i]
-    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m)
-    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m)
+    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m,Vector3(-1,-1,1))
+    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m,Vector3(1,-1,1))
 
 ## Use the same classified runs as the structure below. Partition the existing
 ## shoulder footprint into two materials with shared vertices at transitions.
@@ -634,7 +635,7 @@ func _fit_bridge_shoulders() -> void:
     shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
-        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float = 7.0) -> void:
+        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float, lanes: Vector3) -> void:
     var points: Array[Vector3] = [a,b,c]
     var normals: Array[Vector3] = [na,nb,nc]
     for k in 3:
@@ -643,6 +644,8 @@ func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
         st.set_normal(normals[k])
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
+        if winter_lanes:
+            st.set_uv2(Vector2(lanes[k],0.0))
         st.add_vertex(p)
 
 ## Issue #48/#46: smooth the render-only road normals across triangle diagonals
@@ -791,6 +794,7 @@ func _build_start_line(at: int = 0, finish: bool = false) -> void:
             var board := MeshInstance3D.new()
             var box := BoxMesh.new()
             box.size = Vector3(road_width/float(tiles),0.025,0.58)
+            board.set_meta("winter_keep_paint",true)
             board.mesh = box
             var lateral: float = -halfwidths[at]+(float(tile)+0.5)*road_width/float(tiles)
             var longitudinal: float = (float(stripe)-0.5)*0.58

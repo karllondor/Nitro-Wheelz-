@@ -146,6 +146,24 @@ echo "START TEST: replay/storage_test (fresh storage profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-storage" run_spec replay/storage_test 150
 check_log replay/storage_test
 
+# The device-only script normally loads dynamically from an adb debug marker.
+"$GODOT_BIN" --headless --path game --check-only --script res://tests/winter_device.gd
+mkdir -p "$LOG_DIR/winter-profile"
+XDG_DATA_HOME="$LOG_DIR/winter-profile" run_spec winter_lab_test 150
+check_log winter_lab_test
+
+for spec in snow_map_test winter3_profile_test winter3_profile_stream_test snow_wheels_test snow_spray_test snow_crossover_test net_snow_pacing_test replay/snow_deformation_test; do
+    echo "START TEST: $spec"
+    XDG_DATA_HOME="$LOG_DIR/snow-dynamic/$spec" run_spec "$spec" 150
+    check_log "$spec"
+done
+mkdir -p "$LOG_DIR/snow-routes"
+for state in write read; do
+    echo "START TEST: snow_routes_test (cold $state)"
+    XDG_DATA_HOME="$LOG_DIR/snow-routes" SNOW_COLD="$state" run_spec snow_routes_test 150
+    check_log snow_routes_test
+done
+
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage
@@ -154,6 +172,7 @@ XDG_DATA_HOME="$LOG_DIR/replay-profile" run_spec replay/black_box_test 150
 check_log replay/black_box_test
 echo "START TEST: Black Box storage, recovery, privacy and UI"
 GODOT_BIN="$GODOT_BIN" python3 tools/test_black_box.py
+GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --snow
 echo "PASS: Godot import, real scenes, input and driving regressions"
 echo "NOT RUN: Xbox real controller, Android, Windows export and physical device performance"
 

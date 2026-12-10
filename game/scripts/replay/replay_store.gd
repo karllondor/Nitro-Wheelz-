@@ -43,16 +43,14 @@ static func _meta_ok(meta: Dictionary) -> bool:
     for key in meta.cosmetics:
         if key not in Cars.COSMETICS.SAVE_FIELDS or not meta.cosmetics[key] is String:
             return false
-    if meta.has("conditions"):
-        if not meta.conditions is Dictionary or meta.conditions.get("season") not in ["WINTER","SUMMER"]:
-            return false
-        var season_path := "res://scripts/winter/season.gd"
-        if ResourceLoader.exists(season_path) and not load(season_path).valid_snapshot(meta.conditions):
-            return false
+    if meta.has("conditions") and not preload("res://scripts/winter/season.gd").valid_snapshot(meta.conditions):
+        return false
     if meta.has("smoke_edges_120") and not meta.smoke_edges_120 is String:
         return false
     if meta.has("spin_radius") and (typeof(meta.spin_radius) not in [TYPE_INT,TYPE_FLOAT]
             or not is_finite(float(meta.spin_radius)) or absf(meta.spin_radius) < 0.05 or absf(meta.spin_radius) > 2.0):
+        return false
+    if meta.has("snow_phase") and (typeof(meta.snow_phase) not in [TYPE_INT,TYPE_FLOAT] or not is_finite(float(meta.snow_phase)) or meta.snow_phase < 0):
         return false
     if meta.has("atmosphere"):
         if not meta.atmosphere is Dictionary:
@@ -158,7 +156,7 @@ static func read(file: String) -> Take:
     if version >= 3:
         limits.append((Take.MAX_SECONDS*120+2)*4)
     if version >= 4:
-        limits.append((Take.MAX_SECONDS*120+4)*35)
+        limits.append(Take.Journal.MAX_STAMPS*Take.Journal.TIMED_ROW)
     for limit in limits:
         if offset+4 > payload.size():
             return null

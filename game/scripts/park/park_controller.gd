@@ -62,7 +62,7 @@ func setup(race_node: Node3D, park_room: NitroNetSession = null) -> void:
     mode = str(ProjectSettings.get_setting(SETTING_MODE,"free")) if room == null else "free"
     ProjectSettings.set_setting(SETTING_MODE,"free")           # consumed
     if bool(ProjectSettings.get_setting(SETTING_RESET,false)):
-        if room == null:
+        if room == null and race.get("snow_drive") == null:
             PROGRESS.reset()
         ProjectSettings.set_setting(SETTING_RESET,false)
     cones = CONES.new()
@@ -96,7 +96,7 @@ func setup(race_node: Node3D, park_room: NitroNetSession = null) -> void:
 func _start_tutorial() -> void:
     if tutorial == null:
         tutorial = TUTORIAL.new()
-        tutorial.persist_progress = room == null
+        tutorial.persist_progress = room == null and race.get("snow_drive") == null
         tutorial.lesson_started.connect(_on_lesson_started)
         tutorial.lesson_completed.connect(_on_lesson_completed)
         tutorial.hint_shown.connect(func(t: String): _toast(t,"hint",4.5))

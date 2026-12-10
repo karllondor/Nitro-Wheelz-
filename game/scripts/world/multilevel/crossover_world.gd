@@ -17,6 +17,9 @@ var _physics := {}
 var _solids := {}
 var _caster := false
 var _layer := COMMON
+enum SnowBatch { SCENERY, ROAD, DECK, ROOF, PAINT }
+var winter := false
+var _snow_batch := SnowBatch.SCENERY
 var _part := ""
 
 func build(route: Route, structures := true) -> void:
@@ -24,11 +27,14 @@ func build(route: Route, structures := true) -> void:
         _layer = receiver(s.layer)
         _caster = structures and s.kind == "bridge"
         _part = "Road"
+        _snow_batch = SnowBatch.DECK if s.kind == "bridge" and structures else SnowBatch.ROAD
         _quad(s.l0, s.r0, s.r1, s.l1, ROAD, Vector3.UP)
         _caster = false
+        _snow_batch = SnowBatch.PAINT
         # Edge stripes stay on the actual strip planes (same diagonal).
         for offset in [-route.half_width + 0.32, route.half_width - 0.32]:
             _stripe(route, s, offset, 0.11, Color("#d8cfaf"))
+        _snow_batch = SnowBatch.SCENERY
         if not structures:
             continue
         _caster = true
@@ -95,8 +101,10 @@ func _bore(s: Dictionary) -> void:
     _part = "Tunnel walls"
     _prism(s.l0, s.l1, -outer, BORE_HEIGHT, CONCRETE.darkened(0.25))
     _prism(s.r0, s.r1, outer, BORE_HEIGHT, CONCRETE.darkened(0.25))
+    _snow_batch = SnowBatch.ROOF
     _part = "Tunnel roof"
     _prism(s.l0 + up - outer, s.l1 + up - outer, s.r0 - s.l0 + outer * 2, Route.ROOF_DEPTH, ROCK)
+    _snow_batch = SnowBatch.SCENERY
     _part = ""
     for edge in [[s.l0, s.l1, s.side], [s.r0, s.r1, -s.side]]:
         var face: Vector3 = edge[2]
@@ -214,7 +222,7 @@ func _triangle(a: Vector3, b: Vector3, c: Vector3, color: Color, outward: Vector
         b = c
         c = swap
         normal = -normal
-    var key := Vector2i(_layer, int(_caster))
+    var key := Vector3i(_layer, int(_caster), _snow_batch if winter else SnowBatch.SCENERY)
     if not _visual.has(key):
         var batch := SurfaceTool.new()
         batch.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -242,6 +250,12 @@ func _finish() -> void:
         mesh.layers = key.x
         mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED if key.y else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
         mesh.material_override = material
+        if key.z in [SnowBatch.ROAD, SnowBatch.DECK]:
+            mesh.set_meta("snow_pavement", true)
+        if key.z in [SnowBatch.ROOF, SnowBatch.DECK]:
+            mesh.set_meta("snow_shelter", true)
+        if key.z == SnowBatch.PAINT:
+            mesh.set_meta("winter_keep_paint", true)
         add_child(mesh)
     for part in _physics.keys() + _solids.keys():
         var body := StaticBody3D.new()
