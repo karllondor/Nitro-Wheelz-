@@ -483,6 +483,7 @@ func _lobby_page() -> void:
     page = saved_page
     var selector := LIGHTING_SELECTOR.new()
     selector.name = "Time of day"
+    preload("res://scripts/winter/season_selector.gd").add_to(sb,u,session.season,session.set_season if session.is_host else Callable())
     sb.add_child(UI.label("TIME OF DAY","NWCaps"))
     sb.add_child(selector)
     selector.configure(TIME.LABELS, session.time_of_day, session.set_time_of_day if session.is_host else Callable(), u*(1.0 if compact else 1.15), true)

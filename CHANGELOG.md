@@ -1,5 +1,11 @@
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
+## 0.1.70 · Unified QA candidate
+
+- OpenGL Compatibility PowerVR MSAA guard, bounded terrain loading, Replay Studio 2.1 and Park Replay.
+- Cargo Crossover V6 and Cargo Run, Winter A120/A95, Glass Shadows and the A86 arch liner correction.
+- Developer audio audition and opt-in Black Box. STOCK + ACOUSTIC remains the default.
+
 - Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.
 - Retain the real layout ID, track name, score, time, lap splits, driver/car and event statistics. Compare personal bests and leaderboards within the same event mode.
 - Keep generated, temporary and older edited-layout history visible in Player Card and Leaderboards even when the original track can no longer be loaded.

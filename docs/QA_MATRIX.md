@@ -1,5 +1,9 @@
 ## v0.1.69 · event result persistence (issue #128)
 
+## QA70 · unified candidate
+
+The [QA70 handoff](dev/handoffs/issue-113-20261210-qa70.md) records the package/signing, migration, PC, LAN, replay, Garage and two-phone acceptance requirements. Final results are recorded on #113 after the candidate checks.
+
 Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.
 
 Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.

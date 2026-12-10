@@ -10,7 +10,7 @@ const VERTICAL_PADDING := 6.5
 const BUTTON_SIZE := 44.0
 const PLAY_SIZE := 54.0
 const SPEEDS := [0.5, 1.0, 2.0]
-const MODES := ["Drone", "Trackside", "Orbit", "Low chase", "Wheel", "Top-down", "Chase", "Close chase", "Bumper", "Auto", "Manual"]
+const PhotoControls = preload("replay_photo_controls.gd")
 
 # Scale only the painted face. Native buttons keep their full touch and focus targets.
 class CompactFace extends StyleBox:
@@ -31,6 +31,7 @@ var normal := MarginContainer.new()
 var rail_padding := MarginContainer.new()
 var button_padding := MarginContainer.new()
 var edit := VBoxContainer.new()
+var transport: HBoxContainer
 var rows := VBoxContainer.new()
 var elapsed := Label.new()
 var duration := Label.new()
@@ -44,6 +45,7 @@ var scale_unit := 1.0
 signal camera_chosen(id: int)
 var slider := HSlider.new()
 var follow := Button.new()
+var photo_controls := PhotoControls.new()
 var play_button := Button.new()
 var status := Label.new()
 var hint := Label.new()
@@ -82,11 +84,12 @@ func build(studio) -> void:
     picker.toggle_mode = true
     picker.pressed.connect(_toggle_picker)
     _add_shot(Director.AUTO)
-    for id in Director.AUTO:
+    for id in Director.AUTO_LIBRARY + Director.LEGACY_MANUAL:
         _add_shot(id)
     camera_chosen.connect(func(id):
-        studio.stage.director.mode = id
+        studio.stage.director.select_mode(id)
         studio.stage.director.frame(studio.seconds, studio.stage.row)
+        studio.stage.fit_camera_shadows()
         set_mode(id))
     speed.text = "1×"
     speed.accessibility_name = "Playback speed, 1×"
@@ -102,9 +105,11 @@ func build(studio) -> void:
     slider.max_value = studio.current_take.duration()
     slider.step = 0.001
     slider.accessibility_name = "Replay timeline"
-    slider.value_changed.connect(studio.seek)
+    slider.value_changed.connect(studio.scrub_to)
+    slider.drag_started.connect(studio.begin_scrub)
+    slider.drag_ended.connect(studio.finish_scrub)
 
-    var transport := _row(button_padding)
+    transport = _row(button_padding)
     transport.size_flags_vertical = Control.SIZE_SHRINK_END
     transport.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _action(transport, "Manual camera and photo mode", APERTURE, studio.begin_edit)
@@ -114,6 +119,7 @@ func build(studio) -> void:
     play_button.pressed.connect(studio.play)
     _action(transport, "Forward 5 seconds", FORWARD_FIVE, func(): studio.seek(studio.seconds + 5.0))
     _space(transport)
+    _action(transport, "Swap car", preload("res://scenes/replay/icons/swap-car.svg"), studio.cycle_car)
     _action(transport, "Save replay", NitroUiIcons.canonical("save"), studio._save)
 
     var frame_options := _row(edit)
@@ -128,6 +134,8 @@ func build(studio) -> void:
     follow.toggled.connect(_follow_changed)
     frame_options.add_child(follow)
     _follow_changed(true)
+    edit.add_child(photo_controls)
+    photo_controls.build(studio)
     var edit_actions := _row(edit)
     _action(edit_actions, "Cancel", NitroUiIcons.canonical("close"), func(): studio._finish_edit(false))
     _space(edit_actions)
@@ -135,6 +143,14 @@ func build(studio) -> void:
     _action(edit_actions, "Photo preview", NitroUiIcons.canonical("camera"), studio._photo)
     _space(edit_actions)
     _action(edit_actions, "Apply", NitroUiIcons.canonical("check"), func(): studio._finish_edit(true))
+    _action(edit_actions, "Export PNG", NitroUiIcons.canonical("save"), studio.export_photo)
+    var recorder = get_node_or_null("/root/BlackBox")
+    if recorder and recorder.has_method("report_bug") and recorder.active:
+        var report := Button.new()
+        report.text = "REPORT BUG"
+        report.accessibility_name = report.text
+        rows.add_child(report)
+        report.pressed.connect(recorder.report_bug)
     rows.add_child(status)
     status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     status.hide()
@@ -176,7 +192,7 @@ func set_mode(id: int) -> void:
         _add_shot(id)
     for shot_id in shots:
         shots[shot_id].set_pressed_no_signal(shot_id == id)
-    mode_label.text = MODES[id].to_upper()
+    mode_label.text = ("Trackside" if id == Director.TRACKSIDE else Director.NAMES[id]).to_upper()
     picker.accessibility_name = "Select camera, " + Director.NAMES[id]
 
 func set_transport_icon(resuming: bool) -> void:
@@ -238,6 +254,7 @@ func apply_scale(u: float) -> void:
     button_padding.add_theme_constant_override("margin_bottom", roundi(9 * u))
     for row in find_children("*", "HBoxContainer", true, false):
         row.add_theme_constant_override("separation", roundi(4*u))
+    transport.add_theme_constant_override("separation", roundi(2*u))
     duration.add_theme_color_override("font_color", T.MUTED)
     mode_label.add_theme_color_override("font_color", T.MUTED)
     mode_label.custom_minimum_size.x = 60*u

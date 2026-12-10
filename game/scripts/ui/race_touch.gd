@@ -27,10 +27,12 @@ var brake: float = 0.0
 var handbrake: float = 0.0
 var active_joystick: bool = false
 var overlay_visible: bool = false
+var corner_presses := {}
 var contacts: Dictionary = {}
 ## Optional gate set by a game mode (the Park tutorial): while it returns true a NEW press is ignored
 ## (a full-screen card is up and the car is frozen), releases are always processed. Independent of the
 ## order in which nodes receive input, so a tap that dismisses a card can never become a pedal press.
+var panel_hit: Callable
 var press_blocker: Callable = Callable()
 
 func _ready() -> void:
@@ -137,6 +139,8 @@ func _zone_at(pos: Vector2, size_override: Vector2 = Vector2.ZERO) -> String:
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         var touch: InputEventScreenTouch = event
+        if touch.pressed and panel_hit.is_valid() and panel_hit.call(touch.position):
+            return
         if touch.pressed and press_blocker.is_valid() and bool(press_blocker.call()):
             return
         if touch.pressed:
@@ -161,6 +165,28 @@ func _input(event: InputEvent) -> void:
             record["pos"] = drag.position
             contacts[drag.index] = record
             _recompute()
+
+## Unhandled input runs after GUI controls. Only complete, unclaimed taps
+## participate; the ordinary pedal, steering and pause paths run first.
+func _unhandled_input(event: InputEvent) -> void:
+    if not is_visible_in_tree() or not is_processing_input() or overlay_visible:
+        corner_presses.clear()
+        return
+    if event is InputEventScreenDrag and corner_presses.has(event.index):
+        if event.position.distance_to(corner_presses[event.index]) > 8.0:
+            corner_presses.erase(event.index)
+    elif event is InputEventScreenTouch:
+        var zone := STYLE.corner_zone(get_viewport())
+        if event.pressed:
+            corner_presses.erase(event.index)
+            if zone.has_point(event.position) and _zone_at(event.position).is_empty() and not (press_blocker.is_valid() and press_blocker.call()):
+                corner_presses[event.index] = event.position
+        elif corner_presses.has(event.index):
+            var start: Vector2 = corner_presses[event.index]
+            corner_presses.erase(event.index)
+            if not event.canceled and zone.has_point(event.position) and start.distance_to(event.position) < 12.0:
+                camera_requested.emit()
+                get_viewport().set_input_as_handled()
 
 func _recompute() -> void:
     steer = 0.0
@@ -246,6 +272,7 @@ static func brake_shape(brake_rect: Rect2) -> PackedVector2Array:
     return STYLE.shape(pedal_face(brake_rect,false),brake_rect.size.x*0.14,PEDAL_SKEW)
 
 func release_all() -> void:
+    corner_presses.clear()
     contacts.clear()
     _recompute()
 

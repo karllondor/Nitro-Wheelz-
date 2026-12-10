@@ -6,6 +6,7 @@
 // the root. No alpha, no textures, no per-fragment tricks: GL Compatibility / mobile safe.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://assets/shaders/winter/cover.gdshaderinc"
 
 uniform float sway = 1.0;
 
@@ -26,4 +27,9 @@ void fragment() {
 	ALBEDO = COLOR.rgb;
 	ROUGHNESS = 0.92;
 	SPECULAR = 0.15;
+	if (winter_cover) {
+		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
+		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
+		ALBEDO = accumulated_snow(ALBEDO,pos,up,mix(0.16,0.90,UV.x));
+	}
 }

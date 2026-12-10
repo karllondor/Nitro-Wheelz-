@@ -62,20 +62,56 @@ func _run() -> void:
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 0.75
     check(not take.validate(),"Reject visual timestamps that do not match poses")
     take.visuals[Take.VISUAL_WIDTH+Take.VT] = 1.0
-    check(Store.save(take,true)==Store.LAST,"Write version-2 take")
+    var original_edges := take.smoke_edges
+    take.smoke_edges = PackedFloat32Array([0,1.0/120,0.425,1.0])
+    check(Store.save(take,true)==Store.LAST,"Write optional 120 Hz smoke metadata")
+    var bytes := FileAccess.get_file_as_bytes(Store.DIR.path_join(Store.LAST))
+    check(bytes.decode_u32(4) == 2,"Summer files keep the QA and Winter v2 envelope")
     var disk := Store.read(Store.LAST)
-    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals,
-        "Version-2 exact pose and visual stream round trip")
-    _legacy_file(take)
+    check(disk != null and disk.frames == take.frames and disk.visuals == take.visuals and disk.smoke_edges == take.smoke_edges,
+        "Exact pose, visuals and smoke transition round trip")
+    take.smoke_edges = PackedFloat32Array([0.5,0.25])
+    check(not take.validate(),"Reject out-of-order smoke transitions")
+    take.smoke_edges = PackedFloat32Array([take.duration()+1])
+    check(not take.validate(),"Reject smoke beyond the saved line")
+    take.smoke_edges = original_edges
+    take.rear_spin = PackedFloat32Array([0,-8])
+    take.meta.conditions = {"revision":1,"season":"WINTER","surface":"COMPACTED_SNOW","weather":"SNOWFALL"}
+    var legacy_winter := Store.save(take)
+    check(not legacy_winter.is_empty() and Store.read(legacy_winter).rear_angle(0.5,0.0) == -4.0,
+        "Winter v3 keeps the separate recorded rear-axle rotation")
+    take.meta.conditions = {"revision":2,"season":"WINTER","surface":"FRESH_SNOW","weather":"SNOWFALL"}
+    take.dynamic_snow = true
+    var winter := Store.save(take)
+    var copy := Store.read(winter)
+    check(copy != null and copy.dynamic_snow and copy.rear_spin == take.rear_spin
+        and copy.snow_events == take.snow_events, "Winter v4 preserves the snow channel")
+    take.snow_events = PackedByteArray([1])
+    check(not take.validate(),"Truncated Winter contact block rejected")
+    take.snow_events.clear()
+    take.dynamic_snow = false
+    take.rear_spin.clear()
+    take.meta.erase("conditions")
+    _legacy_file(take,2)
+    var v2 := Store.read("take-2.nwr")
+    check(v2 and v2.visuals == take.visuals and v2.smoke_edges.is_empty(),"Version-2 saved visual stream remains readable")
+    _legacy_file(take,1)
     var legacy := Store.read("take-109117118.nwr")
     check(legacy != null and legacy.visuals.is_empty() and legacy.frames == take.frames,
         "Existing version-1 recordings remain readable")
     check(not Store.summary("take-109117118.nwr").is_empty(),"Library can list version-1 recordings")
+    check(legacy != null and legacy.format_version == 1 and disk != null and disk.format_version == 2,
+        "Diagnostics preserve actual v1 and v2 wire versions")
     if disk == null:
         race.queue_free()
         quit(1)
         return
 
+    var previous_hash: String = disk.meta.car_sha256
+    disk.meta.car_sha256 = "a".repeat(64)
+    check(Stage.availability(disk).is_empty() and not Stage.recorded_model_matches(disk),
+        "Changed catalog asset permits viewing the saved line with disclosure")
+    disk.meta.car_sha256 = previous_hash
     var stage := Stage.new()
     root.add_child(stage)
     stage.setup(disk)
@@ -114,6 +150,7 @@ func _run() -> void:
         var studio = race.get_node_or_null("ReplayStudio")
         check(studio != null and studio.state == studio.PAUSED,"Actual watch callback opens paused studio")
         if studio != null:
+            await _check_studio_corner(race, studio)
             studio.seek(0.5)
             check(is_equal_approx(studio.stage.environment.atmosphere_state().phase_seconds,13.0),
                 "Borrowed race environment follows replay seek")
@@ -135,8 +172,28 @@ func _run() -> void:
     await process_frame
     await process_frame
     if failures == 0:
-        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2")
+        print("PASS: combined replay results, resolved reverse, A86 pop-ups, captured wind, pause/seek/return and NWR v1/v2/v3/v4")
     quit(1 if failures else 0)
+
+func _check_studio_corner(race, studio) -> void:
+    var point: Vector2 = race.quick_panel.corner.get_center()
+    var expected_car: String = ""
+    if studio.has_method("cycle_car"):
+        var cars: Array = studio.stage.Cars.ORDER
+        expected_car = cars[(cars.find(studio.stage.variant) + 1) % cars.size()]
+    var finger := InputEventScreenTouch.new()
+    finger.index = 5
+    finger.position = point
+    finger.pressed = true
+    root.push_input(finger, true)
+    await create_timer(0.85).timeout
+    check(not race.quick_panel.is_processing() and race.quick_panel.sheet == null,
+            "Held Studio corner has no race input owner")
+    finger.pressed = false
+    root.push_input(finger, true)
+    check(studio.state == studio.PAUSED, "CAR SWAP corner leaves transport paused")
+    if not expected_car.is_empty():
+        check(studio.stage.variant == expected_car, "One release advances one replay car")
 
 func _reverse_states(race) -> void:
     race.race_started = true
@@ -166,19 +223,22 @@ func _step(race) -> void:
     for i in 6:
         race._physics_process(1.0/120.0)
 
-func _legacy_file(take: Take) -> void:
+func _legacy_file(take: Take, version: int) -> void:
     var meta := take.meta.duplicate(true)
     meta.erase("atmosphere")
     var payload := PackedByteArray()
-    for block in [JSON.stringify(meta).to_utf8_buffer(),take.frames.to_byte_array(),
-            take.impacts.to_byte_array(),take.marks.to_byte_array()]:
+    var blocks := [JSON.stringify(meta).to_utf8_buffer(),take.frames.to_byte_array(),
+            take.impacts.to_byte_array(),take.marks.to_byte_array()]
+    if version == 2:
+        blocks.append(take.visuals.to_byte_array())
+    for block in blocks:
         var offset := payload.size()
         payload.resize(offset+4)
         payload.encode_u32(offset,block.size())
         payload.append_array(block)
-    var out := FileAccess.open(Store.DIR.path_join("take-109117118.nwr"),FileAccess.WRITE)
+    var out := FileAccess.open(Store.DIR.path_join("take-109117118.nwr" if version == 1 else "take-2.nwr"),FileAccess.WRITE)
     out.store_buffer(Store.MAGIC.to_ascii_buffer())
-    out.store_32(1)
+    out.store_32(version)
     out.store_buffer(Store._digest(payload))
     out.store_buffer(payload)
     out.close()

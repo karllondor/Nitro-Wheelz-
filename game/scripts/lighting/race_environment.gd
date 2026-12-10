@@ -29,6 +29,8 @@ const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const ATMOSPHERE = preload("res://scripts/lighting/race_atmosphere.gd")
 const LOOKS := ATMOSPHERE.LOOKS
 
+const WinterWorld = preload("res://scripts/winter/winter_world.gd")
+var winter: WinterWorld
 var _world: WorldEnvironment
 var _sun: DirectionalLight3D
 var _day: Environment
@@ -151,6 +153,9 @@ func bind(track: Node3D) -> void:
         if plane.visible:
             _legacy_cloud_shadows.append(plane)
             plane.hide()
+    if winter != null:
+        _apply_snow_depth()
+        winter.bind(track,_surface_states)
     _atmosphere = ATMOSPHERE.new()
     _atmosphere.setup(track, animated_clouds_enabled())
     _apply_shadow_quality(_bound_option, _viewport, _cfg)
@@ -192,6 +197,15 @@ static func _settings_for_option(option: int, viewport: Viewport) -> Dictionary:
     return {} if option < PROFILE_BASE else RQ.settings(option - PROFILE_BASE, "", -1, viewport)
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
+func _apply_snow_depth() -> void:
+    # Use the existing timing-based AUTO classification. Fixed profiles
+    # always get the approved A120, irrespective of device memory.
+    if not winter.legacy_snow:
+        winter.atlas.apply_quality(_gov.auto and snow_quality() <= RQ.Profile.LOW)
+
+func snow_quality() -> int:
+    return int(_cfg.get("resolved_id",RQ.Profile.LOW))
+
 func describe() -> Dictionary:
     var d := RQ.describe(_viewport, _sun, _cfg)
     if _cfg.is_empty():
@@ -244,6 +258,8 @@ func _govern() -> void:
         _gov.done = true
         return
     _cfg = RQ.settings(RQ.Profile.AUTO, str(_cfg.platform), step, _viewport)
+    if winter != null:
+        _apply_snow_depth()
     for light in [_preset_sun, _day_light]:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)
@@ -289,7 +305,7 @@ func render_diag_text() -> String:
     var pixels := RQ.native_size(_viewport)
     var scale := _viewport.scaling_3d_scale
     var label: String = SHADOW_QUALITY_NAMES[_bound_option]
-    if _bound_option == SHADOW_QUALITY_DEFAULT:
+    if label != str(_cfg.resolved) and (_bound_option == SHADOW_QUALITY_DEFAULT or _cfg.has("powervr_msaa_lab")):
         label += " → " + str(_cfg.resolved)
     var line := "RENDER %s  ATLAS %s req / %s sent" % [label, _cfg.get("atlas_requested_px", "?"), _cfg.get("atlas_submitted_px", "?")]
     line += "\n3D %dx%d cfg  AA %dx req  ALLOC unmeasured" % [
@@ -297,6 +313,11 @@ func render_diag_text() -> String:
     var memory: Dictionary = _cfg.physical_memory
     var ram := "unavailable" if memory.bytes == null else "%.2f GiB (%s)" % [float(memory.bytes) / RQ.HARDWARE.GIB, memory.source]
     line += "\nRAM %s  GPU %s" % [ram, _cfg.atlas_qualification_status]
+    if _cfg.has("powervr_msaa_lab"):
+        var modes := ["SAFE MEDIUM", "PROFILE MSAA", "MSAA OFF"]
+        line += "\nPOWERVR LAB " + modes[int(_cfg.powervr_msaa_lab)]
+    elif _cfg.has("msaa_override_reason"):
+        line += "\nMSAA OFF • " + str(_cfg.msaa_override_reason)
     if not str(_cfg.get("atlas_fallback_reason", "")).is_empty():
         line += "\nFALLBACK " + str(_cfg.atlas_fallback_reason)
     return line
@@ -356,8 +377,10 @@ static func _legacy_shadow_settings(quality: int) -> Dictionary:
 ## options: 2 cascades, 70 m as before); the near cascade keeps its v0.1.57 size. The
 ## top-down view always uses 2 cascades: an orthogonal slice spans the whole screen at
 ## any depth, so more cascades only add shadow passes.
-func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float) -> void:
-    _govern()
+func fit_shadows(camera: Camera3D, aspect: float, widest: float, focus_depth: float,
+        sample_quality: bool = true) -> void:
+    if sample_quality:
+        _govern()
     if _sun == null or camera == null or not shadow_fit_enabled or aspect <= 0.0:
         return
     var ortho := camera.projection == Camera3D.PROJECTION_ORTHOGONAL
@@ -500,6 +523,8 @@ func apply(preset: int, headlights: bool) -> void:
                 ambient = Color("#c8c0bc")
         var basis := _sun.global_basis if _sun.is_inside_tree() else _sun.basis
         _atmosphere.apply(_world.environment, preset, basis.z.normalized(), ambient)
+        if winter != null:
+            winter.grade(_world.environment,_sun,preset)
         for shader in _tinted_shaders:
             shader.set_shader_parameter("time_of_day_tint", art)
         for entry in _labels:

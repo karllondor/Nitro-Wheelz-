@@ -10,6 +10,12 @@ const Judge = preload("res://scripts/events/event_judge.gd")
 const Scorer = preload("res://scripts/race/drift_scorer.gd")
 const Touch = preload("res://scripts/ui/race_touch.gd")
 const Navigation = preload("res://scripts/ui/lab_navigation.gd")
+const Season = preload("res://scripts/winter/season.gd")
+const WinterWorld = preload("res://scripts/winter/winter_world.gd")
+const SnowFX = preload("res://scripts/winter/winter_fx.gd")
+const SnowPass = preload("res://scripts/winter/snow_pass.gd")
+const SnowDrive = preload("res://scripts/winter/surface_drive.gd")
+const Lighting = preload("res://scripts/lighting/race_environment.gd")
 const FIXTURE := "res://scripts/world/multilevel/crossover.json"
 const GATES := [["west-abutment", 0.0], ["high-deck", 0.5], ["stone-bore", 0.5],
     ["low-pass", 0.5], ["west-rise", 0.5]]
@@ -31,6 +37,12 @@ var navigation: Navigation
 ## Capture/test tools can exercise the mobile controls on a desktop viewport.
 var force_touch_controls := false
 var contact := {}
+var winter: WinterWorld
+var snow_pass: SnowPass
+var snow_fx: SnowFX
+var snow_time := 0.0
+var snow_tier := 1
+var preset := TimeOfDay.Preset.DAY
 var impact := 0.0
 var high_camera := false
 var structures := true
@@ -42,6 +54,12 @@ func _ready() -> void:
         push_error(adapter.error)
         set_physics_process(false)
         return
+    if Season.selected() == Season.Id.WINTER:
+        winter = WinterWorld.new()
+        model = SnowDrive.new()
+        world.winter = true
+        preset = TimeOfDay.selected()
+        snow_tier = int(Lighting.quality_settings(get_viewport()).get("resolved_id",1))
     add_child(world)
     world.build(adapter.route, structures)
     var sky := WorldEnvironment.new()
@@ -70,6 +88,16 @@ func _ready() -> void:
     car.scale = Vector3.ONE * 1.15
     lamps.setup(car, "red")
     lamps.mode = Lamps.Mode.ON
+    if winter != null:
+        winter.bind(world,[])
+        var look: Dictionary = Lighting.LOOKS[preset]
+        sun.rotation_degrees = Lighting.DAY_SUN_ROTATION if preset == TimeOfDay.Preset.DAY else Vector3(look.angle.x,look.angle.y,0)
+        sun.light_energy = Lighting.DAY_SUN_ENERGY if preset == TimeOfDay.Preset.DAY else look.energy
+        winter.grade(sky.environment,sun,preset)
+        snow_fx = SnowFX.new()
+        add_child(snow_fx)
+        snow_fx.setup(winter,snow_tier)
+        snow_pass = SnowPass.new(car,world,winter,model as SnowDrive,snow_fx)
     add_child(camera)
     camera.current = true
     camera.near = 0.12
@@ -91,6 +119,10 @@ func _ready() -> void:
     restart(false)
 
 func restart(reverse: bool) -> void:
+    if winter != null:
+        winter.snow_map.reset()
+        snow_fx.clear_spray()
+        snow_time = 0.0
     run.start(adapter.route, GATES, reverse)
     scorer.reset()
     judge = Judge.new()
@@ -112,6 +144,8 @@ func place(sample: Dictionary, direction: int) -> void:
     model.reset(Adapter.Route.xz(sample.position), atan2(forward.x, -forward.z))
     body.position = sample.position
     _orient(sample.normal)
+    if snow_pass != null:
+        snow_pass.place(body.transform,sample)
 
 func recover() -> void:
     scorer.lose_chain("RESPAWN")
@@ -171,14 +205,23 @@ func drive(dt: float, steer: float, gas: float, brake: float, handbrake: float) 
     body.position.y = contact.position.y
     model.position = Adapter.Route.xz(body.position)
     _orient(contact.normal)
+    if snow_pass != null:
+        snow_time += dt
+        snow_pass.advance(body.transform,contact,dt,gas,brake,handbrake,false,hit != null,snow_time)
+        car.set_motion(model.steering_angle,model.signed_forward_speed_mps(),dt)
     run.advance(contact)
     score_contact(dt)
-    lamps.set_local(TimeOfDay.Preset.DAY, brake > 0.1, handbrake > 0.1)
+    lamps.set_local(preset, brake > 0.1, handbrake > 0.1)
     var layer := World.receiver(contact.layer_id)
     if layer == World.COMMON:
         layer = World.UPPER if contact.position.y >= 6.5 else World.LOWER
     for spot in lamps.spots + lamps.rear_spots:
         spot.light_cull_mask = World.COMMON | layer
+
+func _process(_delta: float) -> void:
+    if winter != null and snow_fx != null:
+        winter.update_snow_view(body.position,snow_tier)
+        snow_fx.weather(body.position,snow_time,snow_tier)
 
 func score_contact(dt: float) -> void:
     var bonus := 0.0

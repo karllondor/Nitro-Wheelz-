@@ -19,6 +19,8 @@ const RENDER_LAB_BASE := 10
 const RENDER_SAVE_STAGE := PATH + ".render.tmp"
 
 static var _migrated: bool = false
+## Transient diagnostic override. The requested quality remains intact on disk.
+static var recovery_low := false
 static var _render_lab := -1
 
 static func _cfg() -> ConfigFile:
@@ -37,7 +39,14 @@ static func set_value(section: String, key: String, value: Variant) -> Error:
     cfg.set_value(section,key,value)
     return cfg.save(PATH)
 
+## Read without migrating or writing preferences during recorder startup.
+static func black_box_requested() -> bool:
+    var cfg := ConfigFile.new()
+    return cfg.load(PATH) == OK and cfg.get_value("developer", "black_box_recording", false) == true
+
 static func render_quality() -> int:
+    if recovery_low:
+        return RENDER_PROFILE_BASE + 1
     if _render_lab >= RENDER_LAB_BASE:
         return _render_lab
     var stored := int(get_value("developer", "shadow_quality", RENDER_PROFILE_BASE))

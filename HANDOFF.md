@@ -1,3 +1,7 @@
+# v0.1.70 candidate · unified stabilization and Cargo Crossover (#113)
+
+See the [QA70 integration handoff](docs/dev/handoffs/issue-113-20261210-qa70.md) for exact inputs, qualification boundaries, the signed update baseline and Owner QA. Final CI, artifact and handset receipts are tracked in Issue #113.
+
 # v0.1.69 candidate · persistent event results (#128)
 
 Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.

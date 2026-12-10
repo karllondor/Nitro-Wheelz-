@@ -227,16 +227,17 @@ func _run() -> void:
     var next_send: int = 0
     var prev: Vector3 = net.remote_car.position
     var worst_step: float = 0.0
-    var prev_ticks: int = Time.get_ticks_usec()
     while Time.get_ticks_msec()-t_start < 2200:
         var el: float = float(Time.get_ticks_msec()-t_start)/1000.0
         if Time.get_ticks_msec()-t_start >= next_send:
             client.send_snapshot({"flags":1,"ms":SESSION.now_ms(),"x":x0+speed*el,"z":z0,"heading":PI/2.0,"vx":speed,"vz":0.0,"yaw":0.0,"steer":0.1,"score":1234})
             next_send += 50
+        # SceneTree signals process_frame before the node's _process callback.
+        # The next observed transform is produced with THIS frame's delta.
+        # Measuring wall time until the next signal instead mispairs a short
+        # frame after a hitch with the longer step that moved the car.
+        var dt: float = net.get_process_delta_time()
         await process_frame
-        var now: int = Time.get_ticks_usec()
-        var dt: float = float(now-prev_ticks)/1000000.0
-        prev_ticks = now
         var cur: Vector3 = net.remote_car.position
         if el > 0.5:
             var step: float = cur.distance_to(prev)

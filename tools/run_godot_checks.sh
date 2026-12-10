@@ -42,6 +42,7 @@ run_spec() {
         entry=("res://tests/$spec.tscn")
     fi
     if [ "$spec" = replay/studio_test ]; then entry=("res://tests/$spec.tscn"); fi
+    if [ "$spec" = replay/black_box_test ]; then entry+=(-- --black-box-on); fi
     : > "$log"
     "$GODOT_BIN" --headless --audio-driver Dummy --path game "${replay_clock[@]}" "${entry[@]}" > "$log" 2>&1 &
     local pid=$! start=$SECONDS passed_at=-1 code=0
@@ -85,6 +86,21 @@ for spec in import smoke_test input_test driving_test mobile_visual_test track_d
     check_log "$spec"
 done
 
+mkdir -p "$LOG_DIR/welcome-submission"
+echo "START TEST: welcome_submission_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/welcome-submission" run_spec welcome_submission_test 45
+check_log welcome_submission_test
+
+mkdir -p "$LOG_DIR/quick-panel"
+echo "START TEST: dev_quick_panel_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/quick-panel" run_spec dev_quick_panel_test 90
+check_log dev_quick_panel_test
+
+mkdir -p "$LOG_DIR/five-voice"
+echo "START TEST: opus21_panel_integration_test (fresh profile)"
+XDG_DATA_HOME="$LOG_DIR/five-voice" run_spec opus21_panel_integration_test 90
+check_log opus21_panel_integration_test
+
 mkdir -p "$LOG_DIR/task02a"
 echo "START TEST: task02a_menus_editors_test (fresh profile)"
 XDG_DATA_HOME="$LOG_DIR/task02a" run_spec task02a_menus_editors_test 90
@@ -107,6 +123,11 @@ echo "START TEST: creative_tools_navigation_test (cold process, saved profile)"
 XDG_DATA_HOME="$LOG_DIR/creative-navigation" PERSIST_CHECK=read run_spec creative_tools_navigation_test 45
 check_log creative_tools_navigation_test
 
+echo "START TEST: vehicle_glass_shadow_test (fresh profile)"
+mkdir -p "$LOG_DIR/glass-shadow"
+XDG_DATA_HOME="$LOG_DIR/glass-shadow" run_spec vehicle_glass_shadow_test 45
+check_log vehicle_glass_shadow_test
+
 # Completed results must survive a fresh process, including generated layouts
 # absent from My Tracks. Keep this fixture isolated from the rest of the suite.
 mkdir -p "$LOG_DIR/event-results"
@@ -118,7 +139,7 @@ XDG_DATA_HOME="$LOG_DIR/event-results" PERSIST_CHECK=read run_spec event_results
 check_log event_results_persistence_test
 
 # Exercise the combined feature contracts, not only their original isolated PRs.
-for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test; do
+for spec in integration_a86_lamps_test vehicle_lighting_task04_test task06_crossover_test touge_markings_barriers_test touge_marking_geometry_test experimental_labs_navigation_test replay/wheel_contact_parity; do
     echo "START TEST: $spec (fresh integration profile)"
     mkdir -p "$LOG_DIR/feature-profiles/$spec"
     XDG_DATA_HOME="$LOG_DIR/feature-profiles/$spec" run_spec "$spec" 150
@@ -131,7 +152,7 @@ mkdir -p "$LOG_DIR/replay-profile" "$LOG_DIR/replay-integration" "$LOG_DIR/repla
 echo "START TEST: replay/integration_test (fresh integration profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-integration" run_spec replay/integration_test 150
 check_log replay/integration_test
-for spec in replay/recording_test replay/studio_test; do
+for spec in replay/recording_test replay/studio_test replay/car_swap_test replay/photo_pro_test; do
     echo "START TEST: $spec (isolated replay profile)"
     XDG_DATA_HOME="$LOG_DIR/replay-profile" REPLAY_TEST_TASK09=1 run_spec "$spec" 150
     check_log "$spec"
@@ -140,9 +161,33 @@ echo "START TEST: replay/storage_test (fresh storage profile)"
 XDG_DATA_HOME="$LOG_DIR/replay-storage" run_spec replay/storage_test 150
 check_log replay/storage_test
 
+# The device-only script normally loads dynamically from an adb debug marker.
+"$GODOT_BIN" --headless --path game --check-only --script res://tests/winter_device.gd
+mkdir -p "$LOG_DIR/winter-profile"
+XDG_DATA_HOME="$LOG_DIR/winter-profile" run_spec winter_lab_test 150
+check_log winter_lab_test
+
+for spec in snow_map_test winter3_profile_test winter3_profile_stream_test snow_wheels_test snow_spray_test snow_crossover_test net_snow_pacing_test replay/snow_deformation_test; do
+    echo "START TEST: $spec"
+    XDG_DATA_HOME="$LOG_DIR/snow-dynamic/$spec" run_spec "$spec" 150
+    check_log "$spec"
+done
+mkdir -p "$LOG_DIR/snow-routes"
+for state in write read; do
+    echo "START TEST: snow_routes_test (cold $state)"
+    XDG_DATA_HOME="$LOG_DIR/snow-routes" SNOW_COLD="$state" run_spec snow_routes_test 150
+    check_log snow_routes_test
+done
+
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --park
 GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --damage
+echo "START TEST: Replay Studio Black Box"
+XDG_DATA_HOME="$LOG_DIR/replay-profile" run_spec replay/black_box_test 150
+check_log replay/black_box_test
+echo "START TEST: Black Box storage, recovery, privacy and UI"
+GODOT_BIN="$GODOT_BIN" python3 tools/test_black_box.py
+GODOT_BIN="$GODOT_BIN" python3 tools/test_net_rounds.py --snow
 echo "PASS: Godot import, real scenes, input and driving regressions"
 echo "NOT RUN: Xbox real controller, Android, Windows export and physical device performance"
 

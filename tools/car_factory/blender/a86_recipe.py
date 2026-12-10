@@ -654,13 +654,32 @@ def iso_cut(V, T, f, thr=0.5):
 
 # ------------------------------------------------------------------ procedural parts
 
-def arch_liner(hub, R, x_inner, x_outer, side):
-    """Dark wheel-well liner: a 200-degree arc band over the wheel + the inner wall disc."""
+def arch_liner(hub, R, x_inner, x_outer, side, skin=None):
+    """Dark wheel-well liner: an arc band over the wheel + the inner wall disc.
+
+    The band stays BEHIND the body skin: it only covers the arch from 15 to 165 degrees (nothing
+    below the hub line, where there is no fender) and its outer edge follows the skin's lip per
+    angle (`skin` = the decimated body vertices), minus 4 mm, so no black strip pokes out past
+    the body outline however much the wheels are pushed out or cambered."""
     part = nwcf.Part("liner")
     y0, z0 = hub
-    angs = np.radians(np.linspace(-10.0, 190.0, 31))
-    xs = [x_inner, x_outer]
-    rows = [[(x * side, y0 + R * math.cos(a), max(0.02, z0 + R * math.sin(a))) for a in angs] for x in xs]
+    angs = np.radians(np.linspace(15.0, 165.0, 31))
+    outer = []
+    for a in angs:
+        xo = abs(x_outer)
+        if skin is not None:
+            d = np.hypot(skin[:, 1] - y0, skin[:, 2] - z0)
+            ang = np.arctan2(skin[:, 2] - z0, skin[:, 1] - y0)
+            sel = (d > R - 0.01) & (d < R + 0.025) & (np.abs(ang - a) < math.radians(4.0)) & (skin[:, 0] * side > 0.0)
+            if sel.any():
+                ax_ = np.abs(skin[sel, 0])
+                if os.environ.get("A86_LINER_DEBUG") and side < 0 and y0 > 0 and int(math.degrees(a)) % 30 == 0:
+                    log("liner dbg ang %.0f: x_out-0.012 = %.3f, skin |x| min %.3f p25 %.3f med %.3f max %.3f (n=%d)"
+                        % (math.degrees(a), xo, ax_.min(), np.percentile(ax_, 25), np.median(ax_), ax_.max(), len(ax_)))
+                xo = min(xo, float(np.min(ax_)) - 0.004)
+        outer.append(max(xo, abs(x_inner) + 0.05))
+    rows = [[(x_inner * side, y0 + R * math.cos(a), max(0.02, z0 + R * math.sin(a))) for a in angs],
+            [(outer[k] * side, y0 + R * math.cos(a), max(0.02, z0 + R * math.sin(a))) for k, a in enumerate(angs)]]
     _, faces = part.grid(rows, "well", orient=None)
     for f in faces:
         f.normal_update()
@@ -1180,7 +1199,7 @@ def main():
     nwcf.write_atlas_images(atlas_png)
     mats = nwcf.make_runtime_materials(atlas_png, tuple(rc["paint_rgb"]))
     rep = None
-    for lod_name in ("race", "hq"):
+    for lod_name in [n for n in ("race", "hq") if n in os.environ.get("A86_LODS", "race,hq").split(",")]:
         lod = lods[lod_name]
         t0 = time.time()
         Vd, Td, fglass, fgrp = lowpoly(V, T, is_glass, group, int(lod["body_faces"]), tree, Cf, Af,
@@ -1234,7 +1253,7 @@ def main():
             sweep = f["tyre_width_m"] * 0.5 * (math.cos(lock) - 1.0) + f["tyre_radius_m"] * math.sin(lock) if ax == "front" else 0.0
             R_l = max(h["R"] + 0.025, f["tyre_radius_m"] + gap + 0.012)
             x_lo = min(h["x_in"], h["x_out"] - f["tyre_width_m"])
-            extras.append(arch_liner((h["y"], h["z"]), R_l, x_lo - 0.04 - sweep, h["x_out"] - 0.012, side))
+            extras.append(arch_liner((h["y"], h["z"]), R_l, x_lo - 0.04 - sweep, h["x_out"] - 0.012, side, skin=np.asarray(Vd)))
         extras.append(interior(rc["interior"]))
         if rc.get("led_strips"):
             extras.append(led_strips(body, rc["led_strips"]))

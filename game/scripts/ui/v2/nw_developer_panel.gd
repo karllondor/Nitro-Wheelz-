@@ -1,6 +1,7 @@
 extends VBoxContainer
 ## Settings-style Developer workspace. All options use the existing developer configuration and scene routes.
 
+signal touch_diagnostics_changed(enabled: bool)
 signal category_changed(category: String)
 
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
@@ -213,6 +214,22 @@ func _action(title: String, summary: String, caption: String, apply: Callable, k
     return button
 
 func _build_diagnostics() -> void:
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.recording_available:
+        var state := "ON" if recorder.active else "OFF"
+        var selector := _choice("Black Box recording", "Recording is %s this session. Relaunch to apply." % state,
+            ["OFF", "ON"], int(DEV.black_box_requested()), Callable())
+        var save_error := UI.label("", "NWError", true)
+        save_error.hide()
+        _rows.add_child(save_error)
+        selector.item_selected.connect(func(index: int):
+            var err := DEV.set_value("developer", "black_box_recording", index == 1)
+            if err != OK:
+                selector.select(int(DEV.black_box_requested()))
+                save_error.text = "Could not save the recording setting."
+            save_error.visible = err != OK)
+    if recorder != null and recorder.active:
+        _action("Diagnostics Center", "Inspect the session, report an incident or recover the current view.", "OPEN", recorder.open_center)
     _clear = UI.button("TURN ALL OFF", _disable_overlays, _layout, "", "", "Overlays off")
     if _mobile:
         UI.portrait_face(_clear, _layout, 48.0, 17.0, theme)
@@ -261,6 +278,16 @@ func _build_graphics() -> void:
             save_error.hide()
         else:
             _message(save_error, "Render quality could not be saved (%s)." % error_string(err)))
+    if RENDER.RQ.powervr_msaa_lab_available():
+        var msaa := _choice("PowerVR MSAA test", "Choose HIGH or ULTRA, then reopen Park. The mode is saved for cold starts.",
+            ["SAFE MEDIUM", "PROFILE MSAA", "MSAA OFF"], RENDER.RQ.powervr_msaa_lab_mode(), Callable())
+        msaa.item_selected.connect(func(index: int):
+            var err := DEV.set_value("developer", RENDER.RQ.POWERVR_MSAA_LAB_SETTING, index)
+            msaa.select(RENDER.RQ.powervr_msaa_lab_mode())
+            if err != OK:
+                _message(save_error, "PowerVR MSAA mode could not be saved (%s)." % error_string(err))
+            else:
+                save_error.hide())
     _switch("Surface polish", "Enables the surface effects without changing the render quality profile.",
         RENDER.surface_polish_enabled(), _set_value.bind("surface_polish"))
     _switch("Tree sun shadows", "Enables sun shadows from trees in Day, Dawn and Golden Hour.", RENDER.tree_shadows(), _set_value.bind("tree_shadows"))
@@ -318,6 +345,7 @@ func _refresh_overlays() -> void:
 func _disable_overlays() -> void:
     AUDIO_OVERLAY.set_enabled(false)
     TOUCH_OVERLAY.set_enabled(false)
+    touch_diagnostics_changed.emit(false)
     PHYSICS.set_value("telemetry", false)
     _set_switch(_rows.find_child("Audio debug", true, false), false)
     _set_switch(_rows.find_child("Touch diagnostics", true, false), false)
@@ -329,6 +357,7 @@ func _set_audio_overlay(enabled: bool) -> void:
 
 func _set_touch_overlay(enabled: bool) -> void:
     TOUCH_OVERLAY.set_enabled(enabled)
+    touch_diagnostics_changed.emit(enabled)
     _refresh_overlays()
 
 func _set_value(value: Variant, key: String) -> void:

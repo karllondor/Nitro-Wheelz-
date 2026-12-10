@@ -62,6 +62,8 @@ const SLIP_ANGLE_SPAN_DEG: float = 30.0
 ## slip value at which the tyre marks start in race.gd (|drift angle| >= 10 deg).
 const SLIP_MARK_THRESHOLD: float = (10.0-SLIP_ANGLE_START_DEG)/SLIP_ANGLE_SPAN_DEG
 
+const Comparison = preload("res://scripts/audio/engine_comparison.gd")
+var comparison: Comparison
 var synth: NitroEngineSynth
 var synth_player: AudioStreamPlayer
 var synth_playback: AudioStreamGeneratorPlayback
@@ -234,7 +236,7 @@ func _refill() -> void:
         if n < BLOCK_FRAMES and fill+pushed >= urgent:
             break       # wait for a whole block
         var t0: int = Time.get_ticks_usec()
-        var buf: PackedVector2Array = synth.render(n)
+        var buf: PackedVector2Array = comparison.render(n) if comparison != null else synth.render(n)
         var t1: int = Time.get_ticks_usec()
         pb.push_buffer(buf)
         perf.record_block(n,t1-t0)
@@ -287,10 +289,15 @@ func drive_tick(speed_kmh: float,drift_angle_deg: float,gas: float,
     var slip: float = tyre_slip_from(speed_kmh,drift_angle_deg,handbrake)
     _tyre_slip = slip
     synth.set_state(speed_kmh,gas,slip,dt)
+    if comparison != null:
+        comparison.tick(speed_kmh, gas, slip, dt)
 
 func wall_event(impact_mps: float) -> void:
     if synth != null:
-        synth.impact(clampf(impact_mps/14.0,0.15,1.0))
+        var strength := clampf(impact_mps/14.0,0.15,1.0)
+        synth.impact(strength)
+        if comparison != null:
+            comparison.impact(strength)
 
 ## Continuous body-on-wall contact (sliding speed along the barrier, m/s);
 ## 0 when the car is clear of the walls. Drives the synth scrape layer.
@@ -314,6 +321,8 @@ func reset() -> void:
         synth_player.stream_paused = false
     if synth != null:
         synth.reset_state()
+        if comparison != null:
+            comparison.reset()
 
 func silence() -> void:
     synth_muted = true

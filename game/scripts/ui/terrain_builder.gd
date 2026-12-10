@@ -524,6 +524,11 @@ func _build_ui() -> void:
         WORK.place(build_box, build_details, Rect2(left, status_rect.end.y, width, 68.0 * ui_unit))
     else:
         build_details = null
+    var recorder := get_node_or_null("/root/BlackBox")
+    if recorder != null and recorder.active:
+        var bug_rect := Rect2(bounds.position.x + gap, top + gap, 150.0 * ui_unit, row)
+        buttons["REPORT BUG"] = WORK.button(ui_root, bug_rect, layout, "REPORT BUG", recorder.report_bug)
+        buttons["REPORT BUG"].set_meta("map_tool", true)
     _sync_map_rect()
     _enter_setup_ui_only()
     _refresh_titles()
@@ -908,7 +913,11 @@ func _apply_camera() -> void:
     if not ui_async:
         view_pitch = _pitch_goal
     camera.position = _cam_pos(view_pitch)
-    camera.near = clampf(cam_dist*0.0025,0.3,4.0)
+    # On a fixed-point depth buffer the depth step at the target grows with
+    # distance squared. Budget about half the 32 mm asphalt/shoulder gap
+    # at overview zoom. Keep the close-edit lens and the 12 m terrain clearance.
+    var overview_near := cam_dist * cam_dist / (16777216.0 * 0.016)
+    camera.near = clampf(maxf(cam_dist * 0.0025, overview_near), 0.3, 12.0)
     camera.look_at(cam_target,Vector3.UP)
     if world != null:
         # Overview without haze (it washed the whole map out); a little
@@ -959,7 +968,7 @@ func pick(screen: Vector2) -> Vector2i:
 func _map_input_at(point: Vector2) -> bool:
     if not map_rect.has_point(point):
         return false
-    for key in ["MOVE", "FIT"]:
+    for key in ["MOVE", "FIT", "REPORT BUG"]:
         var tool: Button = buttons.get(key)
         if tool != null and tool.is_visible_in_tree() and tool.has_meta("map_tool") and tool.get_global_rect().has_point(point):
             return false

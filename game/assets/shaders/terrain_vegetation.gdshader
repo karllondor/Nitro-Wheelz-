@@ -16,6 +16,7 @@
 //    plant's own height above its root, UV2.x) and the phase (UV2.y).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+#include "res://assets/shaders/winter/cover.gdshaderinc"
 
 uniform float sway = 1.0;
 uniform float baked = 0.0;
@@ -47,4 +48,9 @@ void fragment() {
 	ALBEDO = mix(bark.rgb, COLOR.rgb, foliage);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
+	if (winter_cover) {
+		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
+		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;
+		ALBEDO = accumulated_snow(ALBEDO,pos,up,mix(0.16,0.90,foliage));
+	}
 }

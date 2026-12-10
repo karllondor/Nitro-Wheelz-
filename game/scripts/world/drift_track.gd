@@ -30,6 +30,7 @@ const CONCRETE_SLABS = preload("res://assets/surfaces/concrete_slabs.png")
 # blue/white kerbs, earth verge, olive grass, cherry blossom).
 # v0.1.36 (owner, driftit.app comparison): the asphalt is a bit lighter so the
 # car, the tyre marks and the kerbs read better (was Color(1.0,0.99,1.04)).
+const ASPHALT_HEIGHT := 0.05
 const ASPHALT_TINT := Color(2.1,2.08,2.18)
 const LINE_COLOUR := Color(0.88,0.88,0.86)
 const KERB_BLUE := Color(0.10,0.33,0.80)
@@ -54,6 +55,7 @@ const WALL_THICKNESS: float = 0.40
 var centerline: Array[Vector2] = []
 var left_edge: Array[Vector2] = []
 var right_edge: Array[Vector2] = []
+var winter_lanes := false
 var halfwidths: PackedFloat32Array = PackedFloat32Array()
 var arc_lengths: PackedFloat32Array = PackedFloat32Array()
 var length_metres: float = 0.0
@@ -290,6 +292,32 @@ func height_from_info(info: Dictionary) -> float:
 func road_height_at(pos: Vector2) -> float:
     return height_from_info(sample_info(pos)) if not heights.is_empty() else 0.0
 
+## Plane of the painted asphalt triangle directly under a wheel. At joins
+## callers can test the adjacent segment; outside the ribbon there is no hit.
+func asphalt_plane(i: int, pos: Vector2) -> Plane:
+    var j := (i + 1) % centerline.size()
+    var p := left_edge[i]
+    var q := right_edge[i]
+    var r := left_edge[j]
+    var u := right_edge[j]
+    var y0 := hy(i) + ASPHALT_HEIGHT
+    var y1 := hy(j) + ASPHALT_HEIGHT
+    var a: Vector3
+    var b: Vector3
+    var c: Vector3
+    if Geometry2D.point_is_inside_triangle(pos, p, r, q):
+        a = Vector3(p.x,y0,p.y)
+        b = Vector3(r.x,y1,r.y)
+        c = Vector3(q.x,y0,q.y)
+    elif Geometry2D.point_is_inside_triangle(pos, q, r, u):
+        a = Vector3(q.x,y0,q.y)
+        b = Vector3(r.x,y1,r.y)
+        c = Vector3(u.x,y1,u.y)
+    else:
+        return Plane(Vector3.ZERO, 0.0)
+    var normal := surface_normal(a,b,c)
+    return Plane(normal, a)
+
 ## Builder preview: draw the same road/kerb/verge/scenery for an arbitrary
 ## sampled centreline (open chain or closed loop). Not used for racing.
 func build_from_samples(samples: Array[Vector2], halfwidth: float, closed: bool,
@@ -345,7 +373,7 @@ func _build_visuals() -> void:
         _shift_edge(right_edge,VERGE_WIDTH),0.018,Color(1.0,1.0,1.03) if shoulder_concrete else runoff_tint,
         CONCRETE_SLABS if shoulder_concrete else DIRT,6.0)
     _add_corridor("Single continuous driving surface",left_edge,right_edge,
-        0.05,ASPHALT_TINT,ASPHALT,7.0)
+        ASPHALT_HEIGHT,ASPHALT_TINT,ASPHALT,7.0)
     var inset:=0.32 if road_style=="road" else LINE_INSET
     if road_style!="road":
         _build_kerbs()
@@ -571,8 +599,8 @@ func _corridor_segment(st: SurfaceTool, i: int, a: Array[Vector2], b: Array[Vect
     var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
     var n0: Vector3 = _road_normals[i]
     var n1: Vector3 = _road_normals[next_i]
-    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m)
-    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m)
+    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m,Vector3(-1,-1,1))
+    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m,Vector3(1,-1,1))
 
 ## Use the same classified runs as the structure below. Partition the existing
 ## shoulder footprint into two materials with shared vertices at transitions.
@@ -607,7 +635,7 @@ func _fit_bridge_shoulders() -> void:
     shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
-        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float = 7.0) -> void:
+        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float, lanes: Vector3) -> void:
     var points: Array[Vector3] = [a,b,c]
     var normals: Array[Vector3] = [na,nb,nc]
     for k in 3:
@@ -616,6 +644,8 @@ func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
         st.set_normal(normals[k])
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
+        if winter_lanes:
+            st.set_uv2(Vector2(lanes[k],0.0))
         st.add_vertex(p)
 
 ## Issue #48/#46: smooth the render-only road normals across triangle diagonals
@@ -764,6 +794,7 @@ func _build_start_line(at: int = 0, finish: bool = false) -> void:
             var board := MeshInstance3D.new()
             var box := BoxMesh.new()
             box.size = Vector3(road_width/float(tiles),0.025,0.58)
+            board.set_meta("winter_keep_paint",true)
             board.mesh = box
             var lateral: float = -halfwidths[at]+(float(tile)+0.5)*road_width/float(tiles)
             var longitudinal: float = (float(stripe)-0.5)*0.58
