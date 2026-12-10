@@ -1,0 +1,1739 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "content-lab",
+  "record_kind": "producer_handoff",
+  "story_id": "2026-12-10-pr-135-opus-hybrid",
+  "manifest_revision": "v001",
+  "event_at": "2026-12-10",
+  "recorded_at": "2026-12-10",
+  "timezone": "Europe/London",
+  "task_id": "PR-135",
+  "topic": "OPUS HYBRID: bas STOCK i rozruch OPUS 2.0 w jednym silniku",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "branch": "claude/awesome-dirac-159ola",
+    "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+    "base_pr_url": "https://github.com/karllondor/Nitro-Wheelz-/pull/135"
+  },
+  "feature_status": "lab",
+  "owner_test": {
+    "status": "pending",
+    "verdict_must_be_explicit": true,
+    "source_url": null,
+    "notes": "Odsłuch A/B/C i test na telefonie Ownera."
+  },
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null,
+  "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+  "selected_supporting_media_require_individual_review": true,
+  "material_status": "READY_FOR_EDIT",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+    "upload_route": "direct"
+  },
+  "events": [
+    {
+      "event_id": "before",
+      "stage": "before",
+      "observation": "STOCK: dobry bas, trochę plastikowy; OPUS 2.0: dobry rozrusznik, metaliczny; NITRO HYBRID: rozrusznik zdominowany przez wysoki szum",
+      "asset_ids": [
+        "kaiju-start-opus20-vs-c-wav-v001",
+        "kaiju-start-abc-wav-v001",
+        "kitsune-start-abc-wav-v001",
+        "kitsune-start-opus20-vs-c-wav-v001",
+        "ryu-start-abc-wav-v001",
+        "ryu-start-opus20-vs-c-wav-v001",
+        "bmw-e30-start-abc-wav-v001",
+        "bmw-e30-start-opus20-vs-c-wav-v001",
+        "lada-13b-start-abc-wav-v001",
+        "lada-13b-start-opus20-vs-c-wav-v001"
+      ]
+    },
+    {
+      "event_id": "after",
+      "stage": "after",
+      "observation": "OPUS HYBRID: jeden tor STOCK od kręcenia rozrusznikiem do ogranicznika, rozruch OPUS 2.0, bez metalicznego klekotu i bez jasnego 'F1'",
+      "asset_ids": [
+        "kaiju-start-opus20-vs-c-wav-v001",
+        "kaiju-start-abc-wav-v001",
+        "kaiju-drive-abc-wav-v001",
+        "kaiju-full-cycle-b-c-wav-v001",
+        "kitsune-start-abc-wav-v001",
+        "kitsune-drive-abc-wav-v001",
+        "kitsune-full-cycle-b-c-wav-v001",
+        "kitsune-start-opus20-vs-c-wav-v001",
+        "ryu-start-abc-wav-v001",
+        "ryu-drive-abc-wav-v001",
+        "ryu-full-cycle-b-c-wav-v001",
+        "ryu-start-opus20-vs-c-wav-v001",
+        "bmw-e30-start-abc-wav-v001",
+        "bmw-e30-drive-abc-wav-v001",
+        "bmw-e30-full-cycle-b-c-wav-v001",
+        "bmw-e30-start-opus20-vs-c-wav-v001",
+        "lada-13b-start-abc-wav-v001",
+        "lada-13b-drive-abc-wav-v001",
+        "lada-13b-full-cycle-b-c-wav-v001",
+        "lada-13b-start-opus20-vs-c-wav-v001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "asset_id": "kaiju-start-opus20-vs-c-wav-v001",
+      "shot_id": "kaiju-start-opus20-vs-c-wav",
+      "stage": "after",
+      "filename": "KAIJU_start_OPUS20_vs_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "b3beebf2f8e5a54a37c501abb7fdbf7a815af76def0e6eb3af97bb4b4ef59273",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1WO94INp2UXhHi-nFZSEYjIy6bG9baT8F",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1WO94INp2UXhHi-nFZSEYjIy6bG9baT8F/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-start-abc-wav-v001",
+      "shot_id": "kaiju-start-abc-wav",
+      "stage": "after",
+      "filename": "KAIJU_start_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "cb6c3d368339edbccddec53e9bc51ec8d03853667c1168efed8a70a43de65a23",
+        "duration_seconds": 6.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Z_kL3Ni7BX5aXZQrXxHlh8a-PKSSLU_l",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1Z_kL3Ni7BX5aXZQrXxHlh8a-PKSSLU_l/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-drive-abc-wav-v001",
+      "shot_id": "kaiju-drive-abc-wav",
+      "stage": "after",
+      "filename": "KAIJU_drive_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 3775004,
+        "sha256": "706c92f76df40ce909244e0087540141febfda01bf6d38f720bb6062c8850886",
+        "duration_seconds": 42.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1m9O7cljwiYaw4wXDtqcEpCddEtZnxrWE",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1m9O7cljwiYaw4wXDtqcEpCddEtZnxrWE/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-full-cycle-b-c-wav-v001",
+      "shot_id": "kaiju-full-cycle-b-c-wav",
+      "stage": "after",
+      "filename": "KAIJU_full_cycle_B_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 2504924,
+        "sha256": "bfda377649079deee5fa5c54e3a90ffc302f45a55fa9d083bf285f62f0339a8c",
+        "duration_seconds": 28.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1M509fZGPShp5IgffQBnKgFditwO9JqwZ",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1M509fZGPShp5IgffQBnKgFditwO9JqwZ/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-start-abc-wav-v001",
+      "shot_id": "kitsune-start-abc-wav",
+      "stage": "after",
+      "filename": "KITSUNE_start_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "82583cd06d3410c2055d9407ceee75a4c6f6d4c2de694f4460780e35a7262431",
+        "duration_seconds": 6.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1TzXcOl2sY87nW-rKN9IsLxXaKLn9hZcM",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1TzXcOl2sY87nW-rKN9IsLxXaKLn9hZcM/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-drive-abc-wav-v001",
+      "shot_id": "kitsune-drive-abc-wav",
+      "stage": "after",
+      "filename": "KITSUNE_drive_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 3775004,
+        "sha256": "70db3684adb57e56e8c60adcc48e36c4a54042cbf3f8ff12ed25a943f8982947",
+        "duration_seconds": 42.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "13FLNeghFinY5jlykUk9e-MVLPA31vVID",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/13FLNeghFinY5jlykUk9e-MVLPA31vVID/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-full-cycle-b-c-wav-v001",
+      "shot_id": "kitsune-full-cycle-b-c-wav",
+      "stage": "after",
+      "filename": "KITSUNE_full_cycle_B_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 2504924,
+        "sha256": "c8fd965f2fcd032309d2ed92d6b956a7640ea6af5c92f32b1136fa5ac6b0ff99",
+        "duration_seconds": 28.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1E9VMyivcgOvBBX8SSjBPibvG4ov72PBb",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1E9VMyivcgOvBBX8SSjBPibvG4ov72PBb/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-start-opus20-vs-c-wav-v001",
+      "shot_id": "kitsune-start-opus20-vs-c-wav",
+      "stage": "after",
+      "filename": "KITSUNE_start_OPUS20_vs_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "cbfaddcd877343f1db14f79e62fe0abf7d807dd425ff803a679f10a2f12c98f6",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "154JJMlD1M1uoVLrMkH64FUuSIplZ5Tto",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/154JJMlD1M1uoVLrMkH64FUuSIplZ5Tto/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-start-abc-wav-v001",
+      "shot_id": "ryu-start-abc-wav",
+      "stage": "after",
+      "filename": "RYU_start_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "e2cbc43137b3c5f00fe3a8b881293e9983bf9960047bf11e8b742a48670475f5",
+        "duration_seconds": 6.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1unqDJQaYYpUTRhO_2asS90-zsXm8XOwz",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1unqDJQaYYpUTRhO_2asS90-zsXm8XOwz/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-drive-abc-wav-v001",
+      "shot_id": "ryu-drive-abc-wav",
+      "stage": "after",
+      "filename": "RYU_drive_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 3775004,
+        "sha256": "c0adb726970413e28c0d89cf20248f26b97727be2beffe4e27f27424947e571a",
+        "duration_seconds": 42.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1Xvg5E9sspg2Q4G-qqb_iHYEDLldL_NqN",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1Xvg5E9sspg2Q4G-qqb_iHYEDLldL_NqN/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-full-cycle-b-c-wav-v001",
+      "shot_id": "ryu-full-cycle-b-c-wav",
+      "stage": "after",
+      "filename": "RYU_full_cycle_B_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 2504924,
+        "sha256": "42c9ef45362c664e0d7a9c6fd46af7b20d8009b1a49d5af9372421fba4db236b",
+        "duration_seconds": 28.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1HdZhcwwQsw0YNtRXHPayAFltWKtwTHkw",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1HdZhcwwQsw0YNtRXHPayAFltWKtwTHkw/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-start-opus20-vs-c-wav-v001",
+      "shot_id": "ryu-start-opus20-vs-c-wav",
+      "stage": "after",
+      "filename": "RYU_start_OPUS20_vs_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "89e6cdd828a282876c1d0168a2208ae6c32e65b11ccc8f74870c2ab797be3214",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "18Eh5ZaKRS6hwn7zJPGLSpk9evjeia21n",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/18Eh5ZaKRS6hwn7zJPGLSpk9evjeia21n/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-start-abc-wav-v001",
+      "shot_id": "bmw-e30-start-abc-wav",
+      "stage": "after",
+      "filename": "BMW-E30_start_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "6d850b936dc7386bf4ef092e9ca7aab50983b4868db829cd7d34e2f645016515",
+        "duration_seconds": 6.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1HjUsZ23gUko_DNBQU-ramtF93nrGc-CZ",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1HjUsZ23gUko_DNBQU-ramtF93nrGc-CZ/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-drive-abc-wav-v001",
+      "shot_id": "bmw-e30-drive-abc-wav",
+      "stage": "after",
+      "filename": "BMW-E30_drive_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 3775004,
+        "sha256": "f5987cbfa86d3692d305f61915f7ba0f0f7818b840d83e9c218da45b7638584f",
+        "duration_seconds": 42.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1QO8x_lW1qc40DwKU_f3p1GyK9emc29jV",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1QO8x_lW1qc40DwKU_f3p1GyK9emc29jV/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-full-cycle-b-c-wav-v001",
+      "shot_id": "bmw-e30-full-cycle-b-c-wav",
+      "stage": "after",
+      "filename": "BMW-E30_full_cycle_B_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 2504924,
+        "sha256": "bacb4ec49da21067edfd6f136ebe06f138ad1781d621f1187ae30b3c68ceedcf",
+        "duration_seconds": 28.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1rbrHOn_k5yYi29g8slaTjbKMNja_NaT4",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1rbrHOn_k5yYi29g8slaTjbKMNja_NaT4/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-start-opus20-vs-c-wav-v001",
+      "shot_id": "bmw-e30-start-opus20-vs-c-wav",
+      "stage": "after",
+      "filename": "BMW-E30_start_OPUS20_vs_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "eaaa3bb352551fdd274d731c41640cd5cd320aba058a07758464389240211ce0",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1pX6WfSd3QHsEmno8w781qglF_v0otYyS",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1pX6WfSd3QHsEmno8w781qglF_v0otYyS/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-start-abc-wav-v001",
+      "shot_id": "lada-13b-start-abc-wav",
+      "stage": "after",
+      "filename": "LADA-13B_start_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 599804,
+        "sha256": "441adc767a87456c5b24f58f0be8c389971b6972ad3d00027646bcd440601b11",
+        "duration_seconds": 6.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1l_dljAGJSpPpaRFgcMmKKW1BHyzWD6Ao",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1l_dljAGJSpPpaRFgcMmKKW1BHyzWD6Ao/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-drive-abc-wav-v001",
+      "shot_id": "lada-13b-drive-abc-wav",
+      "stage": "after",
+      "filename": "LADA-13B_drive_ABC.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 3775004,
+        "sha256": "11f125d5c03518c5bad6a5ca949150e6e74758580d330bcfe107cec88addb709",
+        "duration_seconds": 42.8,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1pGXq-E9aFf8XHOguZ3PhdoJOy_GYDjnN",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1pGXq-E9aFf8XHOguZ3PhdoJOy_GYDjnN/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-full-cycle-b-c-wav-v001",
+      "shot_id": "lada-13b-full-cycle-b-c-wav",
+      "stage": "after",
+      "filename": "LADA-13B_full_cycle_B_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 2504924,
+        "sha256": "2dba84e276e7d1ee36f5023eb2f243c9b86a3c3b87798a958f55eab7eae54b29",
+        "duration_seconds": 28.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "1dzUQVW6iOp43t5VE0wr9HYK2JrAkD2Ag",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1dzUQVW6iOp43t5VE0wr9HYK2JrAkD2Ag/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-start-opus20-vs-c-wav-v001",
+      "shot_id": "lada-13b-start-opus20-vs-c-wav",
+      "stage": "after",
+      "filename": "LADA-13B_start_OPUS20_vs_C.wav",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "offline_render",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "audio",
+      "role": "source",
+      "conditions": {
+        "renderer": "Godot 4.7.2, Linux, headless; level-matched to -21 LUFS (EBU R128) by tools/opus_hybrid_evidence.py"
+      },
+      "media": {
+        "bytes": 388124,
+        "sha256": "b956894969da6d26dfd1ee60d91703a44d04dbdcb6c306a3641c6e3dd76bcbe0",
+        "duration_seconds": 4.4,
+        "audio_present": true,
+        "sample_rate_hz": 22050,
+        "pcm_bits": 16,
+        "channels": 2,
+        "transfer_reencoded": false
+      },
+      "drive": {
+        "file_id": "18rO-FMScvFkJlU-BLrjKgX5ZR2JjbuKl",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/18rO-FMScvFkJlU-BLrjKgX5ZR2JjbuKl/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "opus-hybrid-metrics-json-v001",
+      "shot_id": "opus-hybrid-metrics-json",
+      "stage": "after",
+      "filename": "opus-hybrid-metrics.json",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 40523,
+        "sha256": "f0989fc9cd0dc3768a546ff19f7bbe424d2559caca85e5b9b331b5ceefecf224"
+      },
+      "drive": {
+        "file_id": "1MxCA6s3xC3AtJpNPizEEBZNbVsUJGZHf",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1MxCA6s3xC3AtJpNPizEEBZNbVsUJGZHf/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "listening-order-json-v001",
+      "shot_id": "listening-order-json",
+      "stage": "after",
+      "filename": "listening-order.json",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 5932,
+        "sha256": "d3494fb4e6ec318e7204b3c05c22266f518e047cbddafa63def2e85aa4c46f85"
+      },
+      "drive": {
+        "file_id": "1Ya6I3Hs2_B3Zq_oVbOxrNWA7DCRyuUDq",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1Ya6I3Hs2_B3Zq_oVbOxrNWA7DCRyuUDq/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "raw-sha256-json-v001",
+      "shot_id": "raw-sha256-json",
+      "stage": "after",
+      "filename": "raw-sha256.json",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 6733,
+        "sha256": "30f337cb8882253d2a86ef194742a17476dd31b8889dc16780d375fe3652cd11"
+      },
+      "drive": {
+        "file_id": "1--pg5t2cPtgQ9wVwB7HaoLIh0IePm6At",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1--pg5t2cPtgQ9wVwB7HaoLIh0IePm6At/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "sha256sums-txt-v001",
+      "shot_id": "sha256sums-txt",
+      "stage": "after",
+      "filename": "SHA256SUMS.txt",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 980,
+        "sha256": "56803505b9f49983ceae045e6fe1c09e4dfde16a315ff4f44a804359f1c861cf"
+      },
+      "drive": {
+        "file_id": "1Nj7a1ux28SWpLxWuzAcy3-qKQGiFb38c",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1Nj7a1ux28SWpLxWuzAcy3-qKQGiFb38c/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-raw-drive-e7e02b2-zip-v001",
+      "shot_id": "kaiju-raw-drive-e7e02b2-zip",
+      "stage": "after",
+      "filename": "KAIJU_raw_drive_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 4967637,
+        "sha256": "2cd642dc3c52e54787da2007def73bbb00b6c669c96352c735058fcf446a00f9"
+      },
+      "drive": {
+        "file_id": "1OinuOs3pwTpQ-gMQ3eOAfpJ906s4CWZx",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1OinuOs3pwTpQ-gMQ3eOAfpJ906s4CWZx/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kaiju-raw-start-cycle-e7e02b2-zip-v001",
+      "shot_id": "kaiju-raw-start-cycle-e7e02b2-zip",
+      "stage": "after",
+      "filename": "KAIJU_raw_start-cycle_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 3694440,
+        "sha256": "e5c2396d4721000eb2168954eeab621f10faa60f6d82215277522dfae6a63fd9"
+      },
+      "drive": {
+        "file_id": "1X1MplsrsiXVmfqOn2RfuHhXr40jhYd67",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1X1MplsrsiXVmfqOn2RfuHhXr40jhYd67/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-raw-drive-e7e02b2-zip-v001",
+      "shot_id": "kitsune-raw-drive-e7e02b2-zip",
+      "stage": "after",
+      "filename": "KITSUNE_raw_drive_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 4856880,
+        "sha256": "18c9af1ddb27ca858d4ef5bb3544e076ea76c20172f96ac2186fedb4dfc53cc9"
+      },
+      "drive": {
+        "file_id": "12O1Q_1DExb0WHnYBrJev0cKYcx0p1LSn",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/12O1Q_1DExb0WHnYBrJev0cKYcx0p1LSn/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "kitsune-raw-start-cycle-e7e02b2-zip-v001",
+      "shot_id": "kitsune-raw-start-cycle-e7e02b2-zip",
+      "stage": "after",
+      "filename": "KITSUNE_raw_start-cycle_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 3552988,
+        "sha256": "055622815ff24b6b2e380132680e203e488798d4599c7c0fa9e2492c49cf3a18"
+      },
+      "drive": {
+        "file_id": "1fswgmHeQKq2yTstAP8xyzJIxQ9PXkrzY",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1fswgmHeQKq2yTstAP8xyzJIxQ9PXkrzY/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-raw-drive-e7e02b2-zip-v001",
+      "shot_id": "ryu-raw-drive-e7e02b2-zip",
+      "stage": "after",
+      "filename": "RYU_raw_drive_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 4965521,
+        "sha256": "e181414a814b82e33fbf8b8fb87eb799aab20c4b6efd819e6f3645967fe3976a"
+      },
+      "drive": {
+        "file_id": "1CMi1GGhSqb-H-YRynKI7TKVisjYeB-ZK",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1CMi1GGhSqb-H-YRynKI7TKVisjYeB-ZK/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "ryu-raw-start-cycle-e7e02b2-zip-v001",
+      "shot_id": "ryu-raw-start-cycle-e7e02b2-zip",
+      "stage": "after",
+      "filename": "RYU_raw_start-cycle_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 3673491,
+        "sha256": "c91f7613fc2e2d49fa26d1af2cc7b3e2aa98fdfab4188264baf6615f01c095a4"
+      },
+      "drive": {
+        "file_id": "1RoIOZT7qjvRjUU1ULgKq59ETPbI8qv6B",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1RoIOZT7qjvRjUU1ULgKq59ETPbI8qv6B/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-raw-drive-e7e02b2-zip-v001",
+      "shot_id": "bmw-e30-raw-drive-e7e02b2-zip",
+      "stage": "after",
+      "filename": "BMW-E30_raw_drive_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 4621568,
+        "sha256": "dd55fa0ddc4661b181c702d4634ea936ab193a6c3e9187b4c4a15325ef8bb7f1"
+      },
+      "drive": {
+        "file_id": "1YKE2SRYLrIqWTdEVs70apH6MfFKaJZn0",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1YKE2SRYLrIqWTdEVs70apH6MfFKaJZn0/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "bmw-e30-raw-start-cycle-e7e02b2-zip-v001",
+      "shot_id": "bmw-e30-raw-start-cycle-e7e02b2-zip",
+      "stage": "after",
+      "filename": "BMW-E30_raw_start-cycle_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 3427125,
+        "sha256": "fe38a413b53bf570f2498f6f97918505d1522a715852c150f512e076481f7ffe"
+      },
+      "drive": {
+        "file_id": "12xK5IdL8HPxjCCnGUa8PZSuDMEVCI03K",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/12xK5IdL8HPxjCCnGUa8PZSuDMEVCI03K/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-raw-drive-e7e02b2-zip-v001",
+      "shot_id": "lada-13b-raw-drive-e7e02b2-zip",
+      "stage": "after",
+      "filename": "LADA-13B_raw_drive_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 4877593,
+        "sha256": "3aa7a182ab3a6dbcdb2e13fc9ac5c2512d01488bd9259c476c956633f5b10369"
+      },
+      "drive": {
+        "file_id": "1VY-eS-m8d-47YVET-OYatDZKs4nLtk8f",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1VY-eS-m8d-47YVET-OYatDZKs4nLtk8f/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    },
+    {
+      "asset_id": "lada-13b-raw-start-cycle-e7e02b2-zip-v001",
+      "shot_id": "lada-13b-raw-start-cycle-e7e02b2-zip",
+      "stage": "after",
+      "filename": "LADA-13B_raw_start-cycle_e7e02b2.zip",
+      "captured_at": "2026-12-10",
+      "capture_origin": "new_capture",
+      "source_kind": "derived_data",
+      "provenance": {
+        "depicted_code_sha": "e7e02b283387fa80f7e846e108003414700f0413",
+        "depicted_code_state": "committed",
+        "build_version": "0.1.69"
+      },
+      "kind": "other",
+      "role": "supporting",
+      "media": {
+        "bytes": 3549318,
+        "sha256": "6ebaa80e5e2d06b0e57d1c080a2a09fd2aa4fae64f6412bf330a055a4b77e9c4"
+      },
+      "drive": {
+        "file_id": "1cd98PvX7ourCgX7XGOt2kXr0i1tHCvcQ",
+        "parent_folder_id": "1PQgQh4bJJzspZP_94L4bRn2t_wLZ7YQl",
+        "web_view_link": "https://drive.google.com/file/d/1cd98PvX7ourCgX7XGOt2kXr0i1tHCvcQ/view?usp=drivesdk",
+        "upload_status": "VERIFIED"
+      },
+      "verification": {
+        "metadata_checked": true,
+        "accessible": true,
+        "size_matches": true,
+        "stored_bytes_hash_checked": false,
+        "method": "Uploaded through a connector file reference pinned to this local SHA-256; Drive fileSize equals local bytes. The connector does not return sha256Checksum.",
+        "checked_at": "2026-12-10",
+        "media_inspected": false
+      },
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "purpose": "feature_demo",
+        "report_ref": null,
+        "approved_ranges": [],
+        "rejected_ranges": []
+      },
+      "usable_in_public_content": false
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "missing_material": [
+    "Brak odsłuchu Ownera i testu na fizycznym telefonie.",
+    "Brak sprawdzenia sha256Checksum po stronie Drive (konektor go nie zwraca); rozmiary zgodne."
+  ]
+}
