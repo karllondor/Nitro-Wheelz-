@@ -22,7 +22,7 @@ if [ -z "${STAGE_ONLY:-}" ] && [ -z "$SDK" ]; then echo "set ANDROID_SDK to the 
 PACKAGE="com.karllondor.nitrowheelz.lab.nti"
 LABEL="NTI LAB"
 CODE="${LAB_VERSION_CODE:-1}"
-COMMIT="$(git rev-parse HEAD)"
+COMMIT="${LAB_COMMIT:-$(git rev-parse HEAD)}"   # LAB_COMMIT: the source commit whose game/ tree this is (CI pins it)
 SHORT="${COMMIT:0:7}"
 NAME="0.1.70-lab-nti.${CODE}"
 mkdir -p "$OUT"

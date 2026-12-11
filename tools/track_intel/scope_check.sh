@@ -11,7 +11,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.."
 A_BASE="9cc9dd83f65990c1d1f831d803e5e27a95ba9576"
 B_BASE="cd4a658021551a4ce3e632619b92f6d27ea5fcb9"
-ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub)\.tscn$|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-15[89]-)'
+ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub)\.tscn$|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-15[89]-|\.github/workflows/nti-lab-apk\.yml$)'
 B_MAY_CHANGE='^(tools/track_intel/)'
 bad=0
 changes() { git diff --name-status --no-renames "$1" -- ; git ls-files --others --exclude-standard | sed 's/^/A\t/'; }

@@ -1,0 +1,93 @@
+# NITRO TRACK INTELLIGENCE LAB APK (#159 Owner QA): a retained Actions artifact of the standalone, read-only LAB app
+# (package com.karllondor.nitrowheelz.lab.nti, separate from QA70 / STABLE). Runs only for the LAB branch or by hand.
+# It builds the game/ tree of SOURCE_COMMIT (default: the LAB code commit) with tools/track_intel/build_lab_apk.sh in a
+# staging copy; production project.godot / export_presets.cfg are not modified. No release, no merge, not a QA / STABLE build.
+name: NTI LAB APK
+on:
+  push:
+    branches: [claude/gracious-pascal-148eed]
+    paths: ['.github/workflows/nti-lab-apk.yml']
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
+        default: b6fab50742adec8a67313c4ae13ca5080fd7f374
+      version_code:
+        description: LAB versionCode (monotonic, own sequence)
+        default: '1'
+permissions:
+  contents: read
+jobs:
+  lab-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      SOURCE_COMMIT: ${{ inputs.source_commit || 'b6fab50742adec8a67313c4ae13ca5080fd7f374' }}
+      LAB_VERSION_CODE: ${{ inputs.version_code || '1' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Source commit is the LAB code commit
+        run: |
+          set -euo pipefail
+          git cat-file -e "$SOURCE_COMMIT^{commit}"
+          git diff --quiet "$SOURCE_COMMIT" HEAD -- game tools/track_intel/lab_app_test.sh || { echo "FAIL: game/ differs from $SOURCE_COMMIT"; git diff --stat "$SOURCE_COMMIT" HEAD -- game; exit 1; }
+          echo "game/ tree identical to $SOURCE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - name: Install Android SDK requirements
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;35.0.1" "platforms;android-35"
+          echo "ANDROID_SDK=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-$ANDROID_HOME}" >> "$GITHUB_ENV"
+      - name: Install pinned Godot 4.7.2 and export templates
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          curl -fsSL --retry 3 -o /tmp/godot.tpz https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_export_templates.tpz
+          unzip -q /tmp/godot.zip
+          chmod +x Godot_v4.7.2-stable_linux.x86_64
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.7.2.stable" /tmp/nitro-templates
+          unzip -q /tmp/godot.tpz -d /tmp/nitro-templates
+          cp -a /tmp/nitro-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
+          echo "GODOT_BIN=$PWD/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Signing key (persistent debug key if the secret exists, else a throw-away LAB key)
+        env:
+          NITRO_DEBUG_KEYSTORE_B64: ${{ secrets.NITRO_DEBUG_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -n "${NITRO_DEBUG_KEYSTORE_B64:-}" ]; then
+            printf '%s' "$NITRO_DEBUG_KEYSTORE_B64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/lab.keystore"
+            echo "LAB_KEYSTORE=$RUNNER_TEMP/lab.keystore" >> "$GITHUB_ENV"
+            echo "LAB_KEY_ALIAS=androiddebugkey" >> "$GITHUB_ENV"
+            echo "LAB_KEY_PASS=android" >> "$GITHUB_ENV"
+            echo "SIGNING: persistent debug key (same signer as the QA channel, different package)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "SIGNING: throw-away LAB key (uninstall an earlier NTI LAB build before installing)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build the LAB APK
+        id: build
+        run: |
+          set -euo pipefail
+          python3 tools/check_project.py
+          LAB_COMMIT="$SOURCE_COMMIT" bash tools/track_intel/build_lab_apk.sh "$RUNNER_TEMP/lab"
+          APK="$(ls "$RUNNER_TEMP"/lab/NTI-LAB_*.apk)"
+          mkdir -p lab-out
+          cp "$APK" lab-out/
+          unzip -t "$APK" | tail -n 1
+          python3 tools/apk_identity.py "$APK" --expect-package com.karllondor.nitrowheelz.lab.nti --min-version-code "$LAB_VERSION_CODE" | tee lab-out/APK-IDENTITY.txt
+          (cd lab-out && sha256sum NTI-LAB_*.apk | tee SHA256SUMS)
+          echo "source commit: $SOURCE_COMMIT (workflow run on $GITHUB_SHA)" | tee -a lab-out/APK-IDENTITY.txt
+          cat lab-out/APK-IDENTITY.txt >> "$GITHUB_STEP_SUMMARY"
+          cat lab-out/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NTI-LAB-${{ env.LAB_VERSION_CODE }}-${{ github.sha }}
+          path: lab-out/
+          retention-days: 30
+          if-no-files-found: error
