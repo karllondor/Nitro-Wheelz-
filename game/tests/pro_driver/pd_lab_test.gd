@@ -1,8 +1,10 @@
 extends SceneTree
 ## NITRO PRO DRIVER LAB (#157): smoke test of the LAB entry (isolated LAB profile only).
 ## Loads pro_driver_lab.tscn, selects Sweepers / red / SAFE, START drives a full run through the
-## real race scene, the run is saved with the production replay writer, VIEW REPLAY opens that
-## saved file in the real Replay Studio, RESET returns the car to the normal start.
+## real race scene, the run is saved with the production replay writer (into a LAB library that
+## was filled to the production limit first: the oldest LAB replay is archived and frees its slot),
+## VIEW REPLAY opens that saved file in the real Replay Studio, RESET returns the car to the normal
+## start, STOP hands the car back.
 
 const LAB = preload("res://scenes/labs/pro_driver_lab.tscn")
 const STORE = preload("res://scripts/replay/replay_store.gd")
@@ -22,7 +24,15 @@ func _main() -> void:
         printerr("FAIL: refusing to run outside an isolated LAB profile")
         quit(2)
         return
-    var library_before := STORE.saved().size()
+    # Fill the LAB profile's library to the production limit, so the run below must exercise the
+    # LAB's full-library path (archive the oldest LAB replay, free its slot, save the new run).
+    DirAccess.make_dir_recursive_absolute(STORE.DIR)
+    var n := 0
+    while STORE.saved().size() < STORE.CAPACITY:
+        n += 1
+        var file := "take-%d.nwr" % (1000000000000000 + n)
+        FileAccess.open(STORE.DIR.path_join(file), FileAccess.WRITE).store_string("LAB placeholder")
+    var oldest: String = STORE.saved()[STORE.CAPACITY - 1]
     var lab = LAB.instantiate()
     root.add_child(lab)
     await process_frame
@@ -41,7 +51,12 @@ func _main() -> void:
         frames += 1
     _check(lab.session.done and str(lab.session.result.get("reason")) == "finished", "SAFE run finished (%s)" % str(lab.session.result.get("reason")))
     await process_frame
-    _check(lab.last_replay != "" and STORE.saved().size() == library_before + 1, "the run was saved as a replay file in the LAB library")
+    var library := STORE.saved()
+    _check(lab.last_replay != "" and library.size() == STORE.CAPACITY and library[0] == lab.last_replay,
+        "the run was saved as a replay file in the LAB library although it was full")
+    _check(not library.has(oldest) and FileAccess.file_exists(lab.LAB_REPLAY_ARCHIVE.path_join(oldest)),
+        "the oldest LAB replay was archived before its library slot was freed")
+    _check(FileAccess.file_exists(lab.LAB_REPLAY_ARCHIVE.path_join(lab.last_replay)), "the new run is archived too")
     var take = STORE.read(lab.last_replay.get_file())
     _check(take != null and take.meta.has("pro_driver") and bool(take.meta.pro_driver.autonomous), "saved replay reads back with autonomous-demonstration metadata")
     _check(not lab.replay_btn.disabled, "VIEW REPLAY enabled")

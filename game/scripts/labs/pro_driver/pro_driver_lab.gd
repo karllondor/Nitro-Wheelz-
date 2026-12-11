@@ -15,6 +15,7 @@ const FIX = preload("pro_fixtures.gd")
 const STORE = preload("res://scripts/replay/replay_store.gd")
 const STUDIO = preload("res://scripts/replay/replay_studio.gd")
 const LAB_MARKER := "user://NITRO_PRO_DRIVER_LAB_PROFILE"
+const LAB_REPLAY_ARCHIVE := "user://nitro_pro_driver/replays"
 const COURSES := ["sweepers", "fuji", "cargo", "touge"]
 const CAR_LIST := ["red", "white", "blue", "e30", "flame", "a86_kitsune", "a86_kaiju"]
 const PROFILE_LIST := ["PRO", "SAFE", "CONTENT"]
@@ -199,17 +200,41 @@ func _on_reset() -> void:
     _refresh_buttons()
 
 func _on_finished(result: Dictionary) -> void:
-    var saved := ""
-    if session != null:
-        saved = session.save_ghost()
+    var saved := _save_replay()
     if saved != "":
         last_replay = saved
     var verdict := "ACCEPTED (human visual review still REQUIRED)" if bool(result.get("accepted", false)) else "REJECTED: %s" % ", ".join(PackedStringArray(result.get("reject_reasons", [])))
     _say("Run %s: %s\nlaps %s  contacts %s  recoveries %s  drift %.0f %%\nreplay: %s" % [
         str(result.get("reason")), verdict, str(result.get("lap_times_s")), str(result.get("contacts")),
         str(result.get("recoveries")), 100.0 * float(result.get("drift_fraction", 0.0)),
-        ProjectSettings.globalize_path(saved) if saved != "" else "(none)"])
+        ("%s\nLAB replay archive: %s" % [ProjectSettings.globalize_path(STORE.DIR.path_join(saved)),
+            ProjectSettings.globalize_path(LAB_REPLAY_ARCHIVE)]) if saved != "" else "(not saved: %s)" % STORE.last_error])
     _refresh_buttons()
+
+## Saves the finished run with the production replay writer into the LAB profile's library (the
+## library VIEW REPLAY reads) and keeps a copy of every LAB replay in LAB_REPLAY_ARCHIVE. The
+## library holds the production maximum of 8; when it is full, the oldest LAB replay, already
+## archived, gives up its library slot. Only the isolated LAB profile is ever touched.
+func _save_replay() -> String:
+    if session == null:
+        return ""
+    var saved := session.save_ghost()
+    var library := STORE.saved()
+    if saved == "" and library.size() >= STORE.CAPACITY:
+        var oldest: String = library[library.size() - 1]  # saved() lists newest first
+        if _archive_replay(oldest) and STORE.erase_saved(oldest) == OK:
+            saved = session.save_ghost()
+    if saved != "" and not _archive_replay(saved):
+        push_warning("LAB replay %s is in the library but could not be archived" % saved)
+    return saved
+
+func _archive_replay(file: String) -> bool:
+    DirAccess.make_dir_recursive_absolute(LAB_REPLAY_ARCHIVE)
+    var target := LAB_REPLAY_ARCHIVE.path_join(file)
+    if FileAccess.file_exists(target):
+        return true
+    return DirAccess.copy_absolute(ProjectSettings.globalize_path(STORE.DIR.path_join(file)),
+        ProjectSettings.globalize_path(target)) == OK
 
 func _on_replay() -> void:
     if last_replay == "" or race == null:
