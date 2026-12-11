@@ -169,7 +169,7 @@ func _collisions() -> void:
     for pair in [[Vector3(0,3,0), Vector3(0,13,0), "Deck underside"],
             [Vector3(0,3,-40), Vector3(0,12,-40), "Tunnel roof"],
             [Vector3(0,3,-40), Vector3(9,3,-40), "Tunnel walls"],
-            [Vector3(0,11.5,0), Vector3(0,11.5,9), "Barrier"],
+            [Vector3(0,11.25,0), Vector3(0,11.25,9), "Barrier"],  # half-height barrier (owner 2026-12-11)
             [Vector3(14.52,3,0), Vector3(14.52,3,9), "Supports"],
             [Vector3(5.8,3,-67), Vector3(5.8,3,-61.8), "Portals"]]:
         var hit := _ray(pair[0], pair[1], Adapter.SOLID_MASK)
