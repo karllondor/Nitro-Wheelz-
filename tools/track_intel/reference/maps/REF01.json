@@ -1,0 +1,291 @@
+{
+ "ref_id": "REF-01",
+ "track_id": "ref01_ferropolis",
+ "file_stem": "ref01_ferropolis",
+ "track_name": "REF-01 FERROPOLIS (GER) - REFERENCE",
+ "round": "Drift Masters 2026 Round 6",
+ "country": "Germany",
+ "source": {
+  "pdf": "https://dm.gp/media/udkmmigg/dm26-rd6-germany-qualifying-battle-briefing_web.pdf",
+  "map_page": 5,
+  "line_page": 19,
+  "angle_page": 20,
+  "render": "pdftoppm -r 200 -f 5 -l 5 -png (2000x1126 px)"
+ },
+ "scale": {
+  "m_per_px": 0.136,
+  "basis": "queued drift cars on the service road (about 33 px for a 4.5 m car)",
+  "uncertainty": "+/-15 %"
+ },
+ "line_px": [
+  [
+   1100,
+   208
+  ],
+  [
+   1000,
+   233
+  ],
+  [
+   800,
+   283
+  ],
+  [
+   633,
+   350
+  ],
+  [
+   550,
+   400
+  ],
+  [
+   450,
+   483
+  ],
+  [
+   383,
+   583
+  ],
+  [
+   333,
+   700
+  ],
+  [
+   300,
+   767
+  ],
+  [
+   267,
+   833
+  ],
+  [
+   250,
+   900
+  ],
+  [
+   258,
+   967
+  ],
+  [
+   300,
+   1033
+  ],
+  [
+   400,
+   1083
+  ],
+  [
+   500,
+   1083
+  ],
+  [
+   583,
+   1050
+  ],
+  [
+   617,
+   983
+  ],
+  [
+   633,
+   900
+  ],
+  [
+   625,
+   817
+  ],
+  [
+   608,
+   717
+  ],
+  [
+   617,
+   633
+  ],
+  [
+   633,
+   567
+  ],
+  [
+   683,
+   500
+  ],
+  [
+   767,
+   458
+  ],
+  [
+   867,
+   450
+  ],
+  [
+   950,
+   475
+  ],
+  [
+   1000,
+   533
+  ],
+  [
+   1025,
+   617
+  ],
+  [
+   1008,
+   717
+  ],
+  [
+   992,
+   800
+  ],
+  [
+   975,
+   900
+  ],
+  [
+   983,
+   983
+  ],
+  [
+   1017,
+   1050
+  ],
+  [
+   1083,
+   1092
+  ],
+  [
+   1167,
+   1108
+  ],
+  [
+   1267,
+   1100
+  ],
+  [
+   1333,
+   1067
+  ],
+  [
+   1367,
+   1000
+  ],
+  [
+   1375,
+   917
+  ],
+  [
+   1358,
+   850
+  ],
+  [
+   1340,
+   790
+  ],
+  [
+   1325,
+   740
+  ]
+ ],
+ "edge_search_px": 133,
+ "default_half_px": 47.5,
+ "start_px": [
+  1110,
+  215
+ ],
+ "scoring_start_px": [
+  630,
+  350
+ ],
+ "finish_px": [
+  1342,
+  795
+ ],
+ "zones": [
+  {
+   "id": "IZ1",
+   "px": [
+    628,
+    383
+   ],
+   "anchor": "left front (trailing) wheel in the inner part of the IZ1 box",
+   "anchor_point": "wheel_fl",
+   "instruction": "Keep the trailing left-front wheel in the inner part of the IZ1 box"
+  },
+  {
+   "id": "OZ2",
+   "px": [
+    285,
+    780
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Close to the wall at OZ2"
+  },
+  {
+   "id": "OZ3",
+   "px": [
+    355,
+    1067
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Outside line, steady arc"
+  },
+  {
+   "id": "OZ4",
+   "px": [
+    611,
+    983
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Outside line to the end of OZ4, then a smooth transition to OZ5"
+  },
+  {
+   "id": "OZ5",
+   "px": [
+    633,
+    567
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Close to the wall through OZ5, no adding angle before the transition"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    994,
+    983
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Quick transition, close to the wall at OZ6"
+  },
+  {
+   "id": "OZ7",
+   "px": [
+    1250,
+    1095
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Outside line with a steady arc"
+  },
+  {
+   "id": "OZ8",
+   "px": [
+    1353,
+    808
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Wide line until the finish"
+  }
+ ],
+ "notes": [
+  "Smooth initiation without deceleration (briefing).",
+  "Dirt arena: road edges from the white track-limit lines; smoke on the photo hides some edge paint (median filtered)."
+ ],
+ "nominal_width_px": 95
+}

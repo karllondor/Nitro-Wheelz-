@@ -1,0 +1,242 @@
+{
+ "ref_id": "REF-06",
+ "track_id": "ref06_ahvenisto",
+ "file_stem": "ref06_ahvenisto",
+ "track_name": "REF-06 AHVENISTO (FIN) - REFERENCE",
+ "round": "Drift Masters 2026 Round 4",
+ "country": "Finland",
+ "source": {
+  "pdf": "https://dm.gp/media/p43d0rgm/dm26-rd4-finland-qualifying-battle-briefing_www.pdf",
+  "map_page": 4,
+  "line_page": 17,
+  "angle_page": 18,
+  "render": "pdftoppm -r 200 -f 4 -l 4 -png (2000x1126 px)"
+ },
+ "scale": {
+  "m_per_px": 0.235,
+  "basis": "painted parking bays inside the circuit (about 11 px per 2.5 m bay, rows about 20 px deep)",
+  "uncertainty": "+/-15 %"
+ },
+ "line_px": [
+  [
+   733,
+   255
+  ],
+  [
+   933,
+   258
+  ],
+  [
+   1167,
+   287
+  ],
+  [
+   1283,
+   300
+  ],
+  [
+   1417,
+   275
+  ],
+  [
+   1500,
+   280
+  ],
+  [
+   1600,
+   325
+  ],
+  [
+   1667,
+   375
+  ],
+  [
+   1700,
+   467
+  ],
+  [
+   1717,
+   583
+  ],
+  [
+   1708,
+   683
+  ],
+  [
+   1675,
+   750
+  ],
+  [
+   1600,
+   850
+  ],
+  [
+   1500,
+   908
+  ],
+  [
+   1367,
+   933
+  ],
+  [
+   1233,
+   925
+  ],
+  [
+   1133,
+   883
+  ],
+  [
+   1050,
+   817
+  ],
+  [
+   983,
+   733
+  ],
+  [
+   900,
+   650
+  ],
+  [
+   817,
+   600
+  ],
+  [
+   733,
+   558
+  ],
+  [
+   658,
+   545
+  ],
+  [
+   583,
+   550
+  ],
+  [
+   517,
+   575
+  ],
+  [
+   450,
+   625
+  ],
+  [
+   383,
+   658
+  ],
+  [
+   317,
+   658
+  ],
+  [
+   260,
+   630
+  ],
+  [
+   215,
+   585
+  ]
+ ],
+ "edge_search_px": 70,
+ "default_half_px": 25.0,
+ "start_px": [
+  733,
+  255
+ ],
+ "scoring_start_px": [
+  1420,
+  276
+ ],
+ "finish_px": [
+  210,
+  585
+ ],
+ "zones": [
+  {
+   "id": "OZ1",
+   "px": [
+    1470,
+    282
+   ],
+   "anchor": "left rear wheel at the track edge",
+   "anchor_point": "wheel_rl",
+   "instruction": "Initiate on the left side, left rear wheel to the track edge before OZ1"
+  },
+  {
+   "id": "IZ2",
+   "px": [
+    1630,
+    355
+   ],
+   "anchor": "front right wheel",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel into IZ2, continue to OZ3"
+  },
+  {
+   "id": "OZ3",
+   "px": [
+    1690,
+    735
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Consistent angle OZ1 -> IZ2 -> OZ3"
+  },
+  {
+   "id": "IZ4",
+   "px": [
+    1347,
+    922
+   ],
+   "anchor": "front right wheel",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel into IZ4, continue to OZ5"
+  },
+  {
+   "id": "OZ5",
+   "px": [
+    1047,
+    800
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Consistent angle to OZ5"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    822,
+    592
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Decelerate after the transition (by angle) and fill OZ6"
+  },
+  {
+   "id": "IZ7",
+   "px": [
+    655,
+    545
+   ],
+   "anchor": "front left wheel",
+   "anchor_point": "wheel_fl",
+   "instruction": "Front left wheel into IZ7"
+  },
+  {
+   "id": "OZ8",
+   "px": [
+    300,
+    655
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Decelerate after the transition, fill OZ8, smooth arc through the finish"
+  }
+ ],
+ "notes": [
+  "The reference line is drawn thin on this map; colour reading is the weakest of the seven."
+ ],
+ "nominal_width_px": 50
+}

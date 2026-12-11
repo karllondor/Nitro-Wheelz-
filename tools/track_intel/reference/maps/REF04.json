@@ -1,0 +1,279 @@
+{
+ "ref_id": "REF-04",
+ "track_id": "ref04_mondello",
+ "file_stem": "ref04_mondello",
+ "track_name": "REF-04 MONDELLO PARK (IRL) - REFERENCE",
+ "round": "Drift Masters 2026 Round 3",
+ "country": "Ireland",
+ "source": {
+  "pdf": "https://dm.gp/media/xonftewg/dm26-rd3-briefing.pdf",
+  "map_page": 6,
+  "line_page": 20,
+  "angle_page": 21,
+  "render": "pdftoppm -r 200 -f 6 -l 6 -png (2000x1126 px)"
+ },
+ "scale": {
+  "m_per_px": 0.145,
+  "basis": "parked cars and vans east of the track (about 30 px for a 4.5 m car)",
+  "uncertainty": "+/-20 %"
+ },
+ "line_px": [
+  [
+   1567,
+   17
+  ],
+  [
+   1558,
+   113
+  ],
+  [
+   1533,
+   250
+  ],
+  [
+   1483,
+   333
+  ],
+  [
+   1433,
+   400
+  ],
+  [
+   1367,
+   467
+  ],
+  [
+   1283,
+   533
+  ],
+  [
+   1217,
+   567
+  ],
+  [
+   1133,
+   600
+  ],
+  [
+   1050,
+   633
+  ],
+  [
+   983,
+   650
+  ],
+  [
+   900,
+   653
+  ],
+  [
+   800,
+   642
+  ],
+  [
+   700,
+   620
+  ],
+  [
+   633,
+   603
+  ],
+  [
+   550,
+   605
+  ],
+  [
+   500,
+   612
+  ],
+  [
+   417,
+   642
+  ],
+  [
+   358,
+   700
+  ],
+  [
+   342,
+   783
+  ],
+  [
+   358,
+   867
+  ],
+  [
+   400,
+   917
+  ],
+  [
+   483,
+   958
+  ],
+  [
+   583,
+   950
+  ],
+  [
+   700,
+   925
+  ],
+  [
+   833,
+   950
+  ],
+  [
+   933,
+   992
+  ],
+  [
+   1017,
+   1020
+  ],
+  [
+   1100,
+   1033
+  ],
+  [
+   1167,
+   1025
+  ],
+  [
+   1233,
+   983
+  ],
+  [
+   1292,
+   900
+  ],
+  [
+   1308,
+   817
+  ],
+  [
+   1292,
+   733
+  ],
+  [
+   1250,
+   658
+  ],
+  [
+   1183,
+   613
+  ],
+  [
+   1100,
+   600
+  ],
+  [
+   1000,
+   598
+  ],
+  [
+   900,
+   600
+  ]
+ ],
+ "edge_search_px": 118,
+ "default_half_px": 42.5,
+ "start_px": [
+  1567,
+  20
+ ],
+ "scoring_start_px": [
+  1560,
+  60
+ ],
+ "finish_px": [
+  960,
+  598
+ ],
+ "zones": [
+  {
+   "id": "OZ1",
+   "px": [
+    1555,
+    113
+   ],
+   "anchor": "left rear wheel close to the curb",
+   "anchor_point": "wheel_rl",
+   "instruction": "Left rear wheel close to the curb at OZ1, then head to IZ2"
+  },
+  {
+   "id": "IZ2",
+   "px": [
+    1267,
+    537
+   ],
+   "anchor": "front right wheel on the edge of the curb",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel on the edge of the curb at IZ2"
+  },
+  {
+   "id": "OZ3",
+   "px": [
+    905,
+    655
+   ],
+   "anchor": "left rear wheel deep into OZ3",
+   "anchor_point": "wheel_rl",
+   "instruction": "Left rear wheel deep into OZ3"
+  },
+  {
+   "id": "OZ4",
+   "px": [
+    500,
+    608
+   ],
+   "anchor": "right rear wheel",
+   "anchor_point": "wheel_rr",
+   "instruction": "Transition before the deceleration zone, leave the edge as soon as OZ4 ends"
+  },
+  {
+   "id": "OZ5",
+   "px": [
+    758,
+    933
+   ],
+   "anchor": "rear of the car at the edge",
+   "anchor_point": "rear",
+   "instruction": "Transition mid track, rear of the car to the edge before OZ5"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    1167,
+    1025
+   ],
+   "anchor": "rear bumper to the wall",
+   "anchor_point": "rear",
+   "instruction": "Fill OZ6 with the rear bumper to the wall to the end of OZ6"
+  },
+  {
+   "id": "OZ7",
+   "px": [
+    1092,
+    600
+   ],
+   "anchor": "right rear wheel close to the edge",
+   "anchor_point": "wheel_rr",
+   "instruction": "Same arc, right rear wheel close to the edge at OZ7 and over the finish line"
+  }
+ ],
+ "shared_asphalt": [
+  {
+   "zones": [
+    "OZ3",
+    "OZ7"
+   ],
+   "note": "the final loop rejoins the top of the oval used on entry: same asphalt, separate ordered visits"
+  }
+ ],
+ "notes": [
+  "MAP/PROSE DISCREPANCY: the briefing ANGLE text mentions 'IZ3' while the map shows a single inner zone IZ2; the map numbering is used.",
+  "Finish line not drawn on the map: placed on the same arc after OZ7 (ESTIMATED).",
+  "Start line not drawn: route starts at the top edge of the map (ESTIMATED)."
+ ],
+ "nominal_width_px": 85
+}

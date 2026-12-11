@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
-# NITRO TRACK INTELLIGENCE 1.0 · scope guard for the R&D phases (#158 Phase A, #159 Phase B).
+# NITRO TRACK INTELLIGENCE 1.0 · scope guard for the R&D phases (#158 Phase A, #159 Phase B, #164 Reference Pack).
 # Compares the working tree (committed + uncommitted + untracked) with:
 #   1. the #158 planning base: only NEW files, only inside the NTI paths (no existing game file,
 #      event rule, scoring, save, physics or protected asset is modified, renamed or deleted);
 #   2. the Gate A head (Phase B base): the Phase A deliverables (contract code, overlay, lab, tests,
 #      golden, Gate A docs) are byte-identical; only the tools/track_intel scripts may change.
-#   tools/track_intel/scope_check.sh            both checks (Phase B)
+#   3. the pinned #164 base (Phase B handoff): the Phase B deliverables are byte-identical too; only the
+#      tools/track_intel scripts may change (the Reference Pack adds new files only).
+#   tools/track_intel/scope_check.sh            all checks
 #   tools/track_intel/scope_check.sh <BASE>     check 1 only, against BASE (the Phase A form)
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 A_BASE="9cc9dd83f65990c1d1f831d803e5e27a95ba9576"
 B_BASE="cd4a658021551a4ce3e632619b92f6d27ea5fcb9"
-ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub)\.tscn$|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-15[89]-|\.github/workflows/nti-lab-apk\.yml$)'
+C_BASE="de72c28f17ac3c23860ae1d6f9897b39419b58d6"
+ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub|nti_ref_[a-z_]+)\.tscn$|game/tracks/reference/|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-(15[89]|164)-|\.github/workflows/nti-(ref-)?lab-apk\.yml$)'
 B_MAY_CHANGE='^(tools/track_intel/)'
 bad=0
 changes() { git diff --name-status --no-renames "$1" -- ; git ls-files --others --exclude-standard | sed 's/^/A\t/'; }
@@ -35,6 +38,16 @@ if [ -z "${1:-}" ]; then
     if [ "$bad2" -eq 0 ]; then
         echo "SCOPE PASS: Phase A deliverables unchanged since Gate A ${B_BASE:0:12}; changed: $(git diff --name-only "$B_BASE" -- | grep -E "$B_MAY_CHANGE" | tr '\n' ' ')"
     fi
-    bad=$((bad | bad2))
+    bad3=0
+    while IFS=$'\t' read -r st path rest; do
+        [ -z "$st" ] && continue
+        if [ "$st" != "A" ] && ! [[ "$path" =~ $B_MAY_CHANGE ]]; then
+            echo "SCOPE FAIL: $st $path (Phase A/B deliverable changed after the #164 base)"; bad3=1
+        fi
+    done < <(changes "$C_BASE")
+    if [ "$bad3" -eq 0 ]; then
+        echo "SCOPE PASS: Phase A/B deliverables unchanged since the #164 base ${C_BASE:0:12}; changed: $(git diff --name-only "$C_BASE" -- | grep -E "$B_MAY_CHANGE" | tr '\n' ' ')"
+    fi
+    bad=$((bad | bad2 | bad3))
 fi
 exit $bad

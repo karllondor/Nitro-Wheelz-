@@ -1,0 +1,274 @@
+{
+ "ref_id": "REF-02",
+ "track_id": "ref02_jarama",
+ "file_stem": "ref02_jarama",
+ "track_name": "REF-02 JARAMA (ESP) - REFERENCE",
+ "round": "Drift Masters 2026 Round 2",
+ "country": "Spain",
+ "source": {
+  "pdf": "https://dm.gp/media/bjmpeaue/dm26-rd2-spain-qualifying-battle-briefing_page_260516_091859.pdf",
+  "map_page": 5,
+  "line_page": 20,
+  "angle_page": 21,
+  "render": "pdftoppm -r 200 -f 5 -l 5 -png (2000x1126 px)"
+ },
+ "scale": {
+  "m_per_px": 0.225,
+  "basis": "parked cars in the paddock (about 20 px for a 4.5 m car); asphalt width then reads 10.5-11.5 m",
+  "uncertainty": "+/-15 %"
+ },
+ "line_px": [
+  [
+   233,
+   1058
+  ],
+  [
+   333,
+   958
+  ],
+  [
+   450,
+   858
+  ],
+  [
+   550,
+   767
+  ],
+  [
+   633,
+   683
+  ],
+  [
+   700,
+   625
+  ],
+  [
+   783,
+   583
+  ],
+  [
+   867,
+   558
+  ],
+  [
+   933,
+   550
+  ],
+  [
+   1033,
+   555
+  ],
+  [
+   1133,
+   567
+  ],
+  [
+   1200,
+   583
+  ],
+  [
+   1300,
+   617
+  ],
+  [
+   1400,
+   650
+  ],
+  [
+   1467,
+   667
+  ],
+  [
+   1583,
+   683
+  ],
+  [
+   1667,
+   692
+  ],
+  [
+   1750,
+   675
+  ],
+  [
+   1808,
+   625
+  ],
+  [
+   1833,
+   567
+  ],
+  [
+   1833,
+   483
+  ],
+  [
+   1817,
+   417
+  ],
+  [
+   1783,
+   375
+  ],
+  [
+   1733,
+   350
+  ],
+  [
+   1650,
+   325
+  ],
+  [
+   1550,
+   308
+  ],
+  [
+   1450,
+   300
+  ],
+  [
+   1400,
+   283
+  ],
+  [
+   1383,
+   233
+  ],
+  [
+   1383,
+   167
+  ],
+  [
+   1392,
+   100
+  ],
+  [
+   1417,
+   67
+  ],
+  [
+   1467,
+   50
+  ],
+  [
+   1500,
+   55
+  ],
+  [
+   1560,
+   62
+  ]
+ ],
+ "edge_search_px": 68,
+ "default_half_px": 24.5,
+ "start_px": [
+  233,
+  1058
+ ],
+ "scoring_start_px": [
+  642,
+  700
+ ],
+ "finish_px": [
+  1500,
+  60
+ ],
+ "zones": [
+  {
+   "id": "TG1",
+   "px": [
+    637,
+    687
+   ],
+   "anchor": "left rear wheel",
+   "anchor_point": "wheel_rl",
+   "instruction": "Get the left rear wheel into the TG1 area"
+  },
+  {
+   "id": "IZ2",
+   "px": [
+    828,
+    587
+   ],
+   "anchor": "front right wheel",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel into IZ2, continue to OZ3"
+  },
+  {
+   "id": "OZ3",
+   "px": [
+    1103,
+    562
+   ],
+   "len_px": 45,
+   "anchor": "rear of the car",
+   "anchor_point": "rear",
+   "instruction": "Fill OZ3"
+  },
+  {
+   "id": "OZ4",
+   "px": [
+    1650,
+    700
+   ],
+   "anchor": "rear of the car",
+   "anchor_point": "rear",
+   "instruction": "Decelerate after the transition, fill OZ4, stay wide before IZ5"
+  },
+  {
+   "id": "IZ5",
+   "px": [
+    1822,
+    450
+   ],
+   "anchor": "front left wheel",
+   "anchor_point": "wheel_fl",
+   "instruction": "Front left wheel into IZ5, continue to OZ6"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    1745,
+    335
+   ],
+   "anchor": "rear of the car",
+   "anchor_point": "rear",
+   "instruction": "Reach OZ6 on a smooth arc"
+  },
+  {
+   "id": "OZ7",
+   "px": [
+    1425,
+    285
+   ],
+   "anchor": "rear of the car",
+   "anchor_point": "rear",
+   "instruction": "Snappy transition, decelerate after it, continue to IZ8"
+  },
+  {
+   "id": "IZ8",
+   "px": [
+    1383,
+    145
+   ],
+   "anchor": "front right wheel",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel into IZ8, continue to OZ9 on a smooth arc"
+  },
+  {
+   "id": "OZ9",
+   "px": [
+    1490,
+    45
+   ],
+   "anchor": "rear of the car",
+   "anchor_point": "rear",
+   "instruction": "Fill OZ9, consistent angle through the finish line"
+  }
+ ],
+ "notes": [
+  "Decelerations only after the transition is finished (briefing).",
+  "OZ lengths without a readable box use the documented 12 m default."
+ ],
+ "nominal_width_px": 49
+}

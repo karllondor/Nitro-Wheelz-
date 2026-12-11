@@ -1,0 +1,312 @@
+{
+ "ref_id": "REF-03",
+ "track_id": "ref03_vallelunga",
+ "file_stem": "ref03_vallelunga",
+ "track_name": "REF-03 VALLELUNGA (ITA) - REFERENCE",
+ "round": "Drift Masters 2026 Round 1",
+ "country": "Italy",
+ "source": {
+  "pdf": "https://dm.gp/media/hdqjd105/italy_rnd1_briefing_26.pdf",
+  "map_page": 7,
+  "line_page": 18,
+  "angle_page": 19,
+  "render": "pdftoppm -r 200 -f 7 -l 7 -png (2000x1126 px)"
+ },
+ "scale": {
+  "m_per_px": 0.152,
+  "basis": "asphalt edge-to-edge 76-81 px against a 12 m circuit-width prior; the car icons (about 30 px = 4.5 m) agree",
+  "uncertainty": "+/-20 %"
+ },
+ "line_px": [
+  [
+   250,
+   123
+  ],
+  [
+   450,
+   110
+  ],
+  [
+   700,
+   100
+  ],
+  [
+   900,
+   108
+  ],
+  [
+   1083,
+   113
+  ],
+  [
+   1200,
+   120
+  ],
+  [
+   1317,
+   150
+  ],
+  [
+   1380,
+   230
+  ],
+  [
+   1400,
+   333
+  ],
+  [
+   1408,
+   500
+  ],
+  [
+   1367,
+   617
+  ],
+  [
+   1283,
+   667
+  ],
+  [
+   1187,
+   690
+  ],
+  [
+   1083,
+   700
+  ],
+  [
+   967,
+   692
+  ],
+  [
+   842,
+   670
+  ],
+  [
+   700,
+   600
+  ],
+  [
+   583,
+   550
+  ],
+  [
+   483,
+   517
+  ],
+  [
+   350,
+   483
+  ],
+  [
+   250,
+   470
+  ],
+  [
+   133,
+   500
+  ],
+  [
+   75,
+   567
+  ],
+  [
+   75,
+   667
+  ],
+  [
+   117,
+   733
+  ],
+  [
+   183,
+   758
+  ],
+  [
+   333,
+   770
+  ],
+  [
+   500,
+   767
+  ],
+  [
+   633,
+   762
+  ],
+  [
+   800,
+   800
+  ],
+  [
+   933,
+   850
+  ],
+  [
+   1033,
+   875
+  ],
+  [
+   1167,
+   895
+  ],
+  [
+   1300,
+   887
+  ],
+  [
+   1400,
+   833
+  ],
+  [
+   1467,
+   767
+  ],
+  [
+   1500,
+   667
+  ],
+  [
+   1517,
+   550
+  ],
+  [
+   1550,
+   450
+  ],
+  [
+   1583,
+   367
+  ],
+  [
+   1642,
+   267
+  ],
+  [
+   1717,
+   192
+  ],
+  [
+   1783,
+   150
+  ],
+  [
+   1875,
+   122
+  ],
+  [
+   1950,
+   120
+  ]
+ ],
+ "edge_search_px": 110,
+ "default_half_px": 39.5,
+ "start_px": [
+  250,
+  123
+ ],
+ "scoring_start_px": [
+  1083,
+  113
+ ],
+ "finish_px": [
+  1942,
+  121
+ ],
+ "zones": [
+  {
+   "id": "OZ1",
+   "px": [
+    1330,
+    128
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Reach the edge before OZ1, fill it completely, leave it as soon as it ends"
+  },
+  {
+   "id": "IZ2",
+   "px": [
+    1187,
+    672
+   ],
+   "anchor": "front right wheel",
+   "anchor_point": "wheel_fr",
+   "instruction": "Front right wheel into IZ2, continue to OZ3"
+  },
+  {
+   "id": "OZ3",
+   "px": [
+    842,
+    675
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Consistent angle from OZ1 through IZ2 to OZ3"
+  },
+  {
+   "id": "OZ4",
+   "px": [
+    350,
+    483
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Decelerate after the transition, fill OZ4, stay wide before IZ5"
+  },
+  {
+   "id": "IZ5",
+   "px": [
+    83,
+    575
+   ],
+   "anchor": "front wheel (inside)",
+   "anchor_point": "wheel_fl",
+   "instruction": "Consistent angle from the end of the deceleration zone through IZ5"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    233,
+    767
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Reach OZ6 on a smooth arc"
+  },
+  {
+   "id": "OZ7",
+   "px": [
+    692,
+    767
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Smooth transition OZ6 -> OZ7"
+  },
+  {
+   "id": "OZ8",
+   "px": [
+    1333,
+    875
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Snappy transition OZ7 -> OZ8, speed adjustment only after the transition"
+  },
+  {
+   "id": "OZ9",
+   "px": [
+    1875,
+    118
+   ],
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Wider half of the track before OZ9, fill OZ9 completely, wide past the finish"
+  }
+ ],
+ "notes": [
+  "IZ5 wheel not named in the briefing; inside front wheel assumed (UNKNOWN in the briefing)."
+ ],
+ "nominal_width_px": 79
+}

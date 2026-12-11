@@ -1,0 +1,428 @@
+{
+ "ref_id": "REF-05",
+ "track_id": "ref05_warsaw",
+ "file_stem": "ref05_warsaw",
+ "track_name": "REF-05 WARSAW NARODOWY (POL) - REFERENCE",
+ "round": "Drift Masters 2026 Round 7",
+ "country": "Poland",
+ "source": {
+  "pdf": "https://dm.gp/media/gg2m1ner/red-bull_drift-masters_round7_briefing_web.pdf",
+  "map_page": 6,
+  "line_page": 19,
+  "angle_page": 20,
+  "render": "pdftoppm -r 200 -f 6 -l 6 -png (2000x1126 px); the map is a stylised graphic, not a photo"
+ },
+ "scale": {
+  "m_per_px": 0.072,
+  "basis": "stadium floor length (about 125 m between the end walls) over 1740 px of the drawn floor; the graphic may not be to scale",
+  "uncertainty": "+/-25 % (LOW confidence)"
+ },
+ "line_px": [
+  [
+   150,
+   850
+  ],
+  [
+   250,
+   905
+  ],
+  [
+   350,
+   955
+  ],
+  [
+   450,
+   990
+  ],
+  [
+   560,
+   1003
+  ],
+  [
+   700,
+   1008
+  ],
+  [
+   833,
+   1005
+  ],
+  [
+   967,
+   992
+  ],
+  [
+   1067,
+   975
+  ],
+  [
+   1200,
+   990
+  ],
+  [
+   1333,
+   1005
+  ],
+  [
+   1417,
+   997
+  ],
+  [
+   1533,
+   940
+  ],
+  [
+   1633,
+   840
+  ],
+  [
+   1700,
+   733
+  ],
+  [
+   1733,
+   583
+  ],
+  [
+   1717,
+   417
+  ],
+  [
+   1650,
+   300
+  ],
+  [
+   1560,
+   215
+  ],
+  [
+   1450,
+   175
+  ],
+  [
+   1350,
+   165
+  ],
+  [
+   1250,
+   170
+  ],
+  [
+   1150,
+   172
+  ],
+  [
+   1050,
+   175
+  ],
+  [
+   967,
+   178
+  ],
+  [
+   900,
+   172
+  ],
+  [
+   800,
+   165
+  ],
+  [
+   700,
+   145
+  ],
+  [
+   620,
+   110
+  ],
+  [
+   550,
+   80
+  ],
+  [
+   450,
+   62
+  ],
+  [
+   350,
+   62
+  ],
+  [
+   280,
+   80
+  ],
+  [
+   200,
+   120
+  ],
+  [
+   120,
+   180
+  ],
+  [
+   60,
+   260
+  ],
+  [
+   20,
+   380
+  ],
+  [
+   10,
+   500
+  ],
+  [
+   25,
+   650
+  ],
+  [
+   70,
+   780
+  ],
+  [
+   130,
+   880
+  ],
+  [
+   250,
+   960
+  ],
+  [
+   400,
+   1015
+  ],
+  [
+   520,
+   1020
+  ],
+  [
+   620,
+   1005
+  ],
+  [
+   720,
+   960
+  ],
+  [
+   800,
+   880
+  ],
+  [
+   840,
+   780
+  ],
+  [
+   860,
+   680
+  ],
+  [
+   880,
+   560
+  ],
+  [
+   895,
+   450
+  ],
+  [
+   910,
+   340
+  ],
+  [
+   945,
+   250
+  ],
+  [
+   985,
+   175
+  ],
+  [
+   1050,
+   120
+  ],
+  [
+   1150,
+   75
+  ],
+  [
+   1300,
+   45
+  ],
+  [
+   1458,
+   40
+  ],
+  [
+   1580,
+   70
+  ],
+  [
+   1680,
+   150
+  ],
+  [
+   1735,
+   300
+  ],
+  [
+   1745,
+   450
+  ],
+  [
+   1735,
+   600
+  ],
+  [
+   1705,
+   730
+  ],
+  [
+   1640,
+   850
+  ],
+  [
+   1550,
+   940
+  ],
+  [
+   1450,
+   995
+  ],
+  [
+   1380,
+   1010
+  ],
+  [
+   1300,
+   1015
+  ]
+ ],
+ "line_smooth": 9,
+ "snap_search_px": 10,
+ "nominal_width_px": 190,
+ "default_half_px": 95,
+ "edge_search_px": 260,
+ "asphalt_tol": 40,
+ "start_px": [
+  150,
+  850
+ ],
+ "scoring_start_px": [
+  1415,
+  1000
+ ],
+ "finish_px": [
+  1420,
+  1005
+ ],
+ "scoring_start_hint": {
+  "wp": 11
+ },
+ "finish_hint": {
+  "wp": 66
+ },
+ "zones": [
+  {
+   "id": "OZ1",
+   "px": [
+    1740,
+    760
+   ],
+   "wp": 14,
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Reach the edge before OZ1, fill it completely, leave it as soon as it ends"
+  },
+  {
+   "id": "IZ2",
+   "px": [
+    1258,
+    240
+   ],
+   "wp": 21,
+   "anchor": "front left wheel",
+   "anchor_point": "wheel_fl",
+   "instruction": "Front left wheel into IZ2"
+  },
+  {
+   "id": "IZ3",
+   "px": [
+    836,
+    110
+   ],
+   "wp": 26,
+   "anchor": "front bumper as close as possible to the inner line of IZ3",
+   "anchor_point": "front",
+   "instruction": "Snappy transition IZ2 -> IZ3 -> OZ4"
+  },
+  {
+   "id": "OZ4",
+   "px": [
+    110,
+    150
+   ],
+   "wp": 34,
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Decelerate after the transition, consistent angle through OZ4"
+  },
+  {
+   "id": "OZ5",
+   "px": [
+    825,
+    750
+   ],
+   "wp": 47,
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Reach OZ5 on a smooth arc (small angle adjustment allowed)"
+  },
+  {
+   "id": "OZ6",
+   "px": [
+    1458,
+    30
+   ],
+   "wp": 57,
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Transition mid track, decelerate after it and before OZ6"
+  },
+  {
+   "id": "OZ7",
+   "px": [
+    1740,
+    760
+   ],
+   "wp": 63,
+   "anchor": "rear bumper close to the wall",
+   "anchor_point": "rear",
+   "instruction": "Fill OZ7 completely, stay wide until after the finish line"
+  }
+ ],
+ "shared_asphalt": [
+  {
+   "zones": [
+    "OZ1",
+    "OZ7"
+   ],
+   "note": "same physical area, two distinct ordered visits"
+  },
+  {
+   "marks": [
+    "scoring_start",
+    "finish"
+   ],
+   "note": "scoring start (first pass, eastbound) and finish (last pass, westbound) are on the same asphalt"
+  },
+  {
+   "note": "the start straight shares the bottom of the west lobe; the middle diagonal crosses the first-pass top lane (crossing, no barrier)"
+  }
+ ],
+ "notes": [
+  "Shared asphalt and the crossing are kept: barriers only where no other part of the route covers the asphalt (no phantom barrier).",
+  "Gates are ordered visits along the route, never nearest-XY."
+ ],
+ "edge_mode": "curvature_offset",
+ "wall_gap_px": 22,
+ "straight_radius_px": 1400,
+ "bend_radius_px": 700
+}
