@@ -42,6 +42,8 @@ func check(ok: bool, msg: String) -> void:
     if not ok:
         failures.append(msg)
         printerr("CHECK FAILED: ", msg)
+    else:
+        print("  ok ", msg)
 
 func _run() -> void:
     var t0 := Time.get_ticks_msec()

@@ -2,7 +2,8 @@
 # NITRO TRACK INTELLIGENCE 1.0 · Phase A (#158): the geometry-contract / TRACK ZONES tests in a fresh
 # ISOLATED user-data profile, plus the scope check (Phase A adds files only).
 #   GODOT_BIN=/path/to/Godot tools/track_intel/run_tests.sh
-# Optional: NTI_EXPORT=/abs/dir writes the map data (*.nti.json) and report.json there.
+# Optional: NTI_EXPORT=/abs/dir writes the map data (*.nti.json) and report.json there;
+# NTI_CHECK_LOG=/abs/file keeps the per-check "ok" / "CHECK FAILED" lines.
 # The test compares against game/tests/track_intel/golden_phase_a.json; it never rewrites it
 # (regenerating needs an explicit NTI_WRITE_GOLDEN=/abs/file and an owner-reviewed reason).
 set -uo pipefail
@@ -37,6 +38,7 @@ for spec in nti_contract_test; do
         sleep 1
     done
     wait "$pid" 2>/dev/null
+    if [ -n "${NTI_CHECK_LOG:-}" ]; then grep -E '^  ok |CHECK FAILED|^NTI checks|^PASS:' "$log" > "$NTI_CHECK_LOG"; fi
     grep -E '^NTI checks|^EXPORT' "$log"
     if grep -Eq 'SCRIPT ERROR|ERROR:|^FAIL|CHECK FAILED' "$log" || ! grep -q '^PASS:' "$log"; then
         grep -E 'SCRIPT ERROR|ERROR:|FAIL' "$log" | head -40

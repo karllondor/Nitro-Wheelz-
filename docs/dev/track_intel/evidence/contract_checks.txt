@@ -1,0 +1,401 @@
+  ok tile generator seed 11
+  ok fixture benchmark_oval builds
+  ok fixture benchmark_sweepers builds
+  ok fixture driftwood_circuit builds
+  ok fixture event_workshop_29 builds
+  ok fixture fuji_speedway_short builds
+  ok fixture shin_kawa_full_circuit builds
+  ok fixture shin_kawa_v2 builds
+  ok fixture testandori_raceway builds
+  ok fixture tiles_5 builds
+  ok fixture tiles_11 builds
+  ok fixture touge_t7_r7 builds
+  ok fixture park_route builds
+  ok fixture park_eight_large builds
+  ok fixture park_eight_small builds
+  ok fixture park_donut_left builds
+  ok fixture park_donut_right builds
+  ok fixture cargo builds
+  ok fixture layered_crossover_pass builds
+  ok benchmark_oval validates: []
+  ok benchmark_oval uniform ~1 m stations (step 1.0029)
+  ok benchmark_oval five equal bands span the legal width (err 0.000000)
+  ok benchmark_oval beyond-legal offsets are outside the bands
+  ok benchmark_oval u/offset round trip
+  ok benchmark_oval unique station ids
+  ok benchmark_sweepers validates: []
+  ok benchmark_sweepers uniform ~1 m stations (step 1.0020)
+  ok benchmark_sweepers five equal bands span the legal width (err 0.000000)
+  ok benchmark_sweepers beyond-legal offsets are outside the bands
+  ok benchmark_sweepers u/offset round trip
+  ok benchmark_sweepers unique station ids
+  ok driftwood_circuit validates: []
+  ok driftwood_circuit uniform ~1 m stations (step 1.0003)
+  ok driftwood_circuit five equal bands span the legal width (err 0.000000)
+  ok driftwood_circuit beyond-legal offsets are outside the bands
+  ok driftwood_circuit u/offset round trip
+  ok driftwood_circuit unique station ids
+  ok event_workshop_29 validates: []
+  ok event_workshop_29 uniform ~1 m stations (step 1.0008)
+  ok event_workshop_29 five equal bands span the legal width (err 0.000000)
+  ok event_workshop_29 beyond-legal offsets are outside the bands
+  ok event_workshop_29 u/offset round trip
+  ok event_workshop_29 unique station ids
+  ok fuji_speedway_short validates: []
+  ok fuji_speedway_short uniform ~1 m stations (step 1.0008)
+  ok fuji_speedway_short five equal bands span the legal width (err 0.000000)
+  ok fuji_speedway_short beyond-legal offsets are outside the bands
+  ok fuji_speedway_short u/offset round trip
+  ok fuji_speedway_short unique station ids
+  ok shin_kawa_full_circuit validates: []
+  ok shin_kawa_full_circuit uniform ~1 m stations (step 1.0000)
+  ok shin_kawa_full_circuit five equal bands span the legal width (err 0.000000)
+  ok shin_kawa_full_circuit beyond-legal offsets are outside the bands
+  ok shin_kawa_full_circuit u/offset round trip
+  ok shin_kawa_full_circuit unique station ids
+  ok shin_kawa_v2 validates: []
+  ok shin_kawa_v2 uniform ~1 m stations (step 1.0007)
+  ok shin_kawa_v2 five equal bands span the legal width (err 0.000000)
+  ok shin_kawa_v2 beyond-legal offsets are outside the bands
+  ok shin_kawa_v2 u/offset round trip
+  ok shin_kawa_v2 unique station ids
+  ok testandori_raceway validates: []
+  ok testandori_raceway uniform ~1 m stations (step 1.0007)
+  ok testandori_raceway five equal bands span the legal width (err 0.000000)
+  ok testandori_raceway beyond-legal offsets are outside the bands
+  ok testandori_raceway u/offset round trip
+  ok testandori_raceway unique station ids
+  ok tiles_5 validates: []
+  ok tiles_5 uniform ~1 m stations (step 1.0005)
+  ok tiles_5 five equal bands span the legal width (err 0.000000)
+  ok tiles_5 beyond-legal offsets are outside the bands
+  ok tiles_5 u/offset round trip
+  ok tiles_5 unique station ids
+  ok tiles_11 validates: []
+  ok tiles_11 uniform ~1 m stations (step 1.0007)
+  ok tiles_11 five equal bands span the legal width (err 0.000000)
+  ok tiles_11 beyond-legal offsets are outside the bands
+  ok tiles_11 u/offset round trip
+  ok tiles_11 unique station ids
+  ok touge_t7_r7 validates: []
+  ok touge_t7_r7 uniform ~1 m stations (step 1.0006)
+  ok touge_t7_r7 five equal bands span the legal width (err 0.000000)
+  ok touge_t7_r7 beyond-legal offsets are outside the bands
+  ok touge_t7_r7 u/offset round trip
+  ok touge_t7_r7 unique station ids
+  ok park_route validates: []
+  ok park_route uniform ~1 m stations (step 1.0010)
+  ok park_route five equal bands span the legal width (err 0.000000)
+  ok park_route beyond-legal offsets are outside the bands
+  ok park_route u/offset round trip
+  ok park_route unique station ids
+  ok park_eight_large validates: []
+  ok park_eight_large uniform ~1 m stations (step 1.0028)
+  ok park_eight_large five equal bands span the legal width (err 0.000000)
+  ok park_eight_large beyond-legal offsets are outside the bands
+  ok park_eight_large u/offset round trip
+  ok park_eight_large unique station ids
+  ok park_eight_small validates: []
+  ok park_eight_small uniform ~1 m stations (step 1.0019)
+  ok park_eight_small five equal bands span the legal width (err 0.000000)
+  ok park_eight_small beyond-legal offsets are outside the bands
+  ok park_eight_small u/offset round trip
+  ok park_eight_small unique station ids
+  ok park_donut_left validates: []
+  ok park_donut_left uniform ~1 m stations (step 1.0134)
+  ok park_donut_left five equal bands span the legal width (err 0.000000)
+  ok park_donut_left beyond-legal offsets are outside the bands
+  ok park_donut_left u/offset round trip
+  ok park_donut_left unique station ids
+  ok park_donut_right validates: []
+  ok park_donut_right uniform ~1 m stations (step 1.0134)
+  ok park_donut_right five equal bands span the legal width (err 0.000000)
+  ok park_donut_right beyond-legal offsets are outside the bands
+  ok park_donut_right u/offset round trip
+  ok park_donut_right unique station ids
+  ok cargo validates: []
+  ok cargo uniform ~1 m stations (step 1.0002)
+  ok cargo five equal bands span the legal width (err 0.000000)
+  ok cargo beyond-legal offsets are outside the bands
+  ok cargo u/offset round trip
+  ok cargo unique station ids
+  ok layered_crossover_pass validates: []
+  ok layered_crossover_pass uniform ~1 m stations (step 1.0001)
+  ok layered_crossover_pass five equal bands span the legal width (err 0.000000)
+  ok layered_crossover_pass beyond-legal offsets are outside the bands
+  ok layered_crossover_pass u/offset round trip
+  ok layered_crossover_pass unique station ids
+  ok benchmark_sweepers: real NitroDriftTrack == Track DNA view (hash)
+  ok benchmark_sweepers: road style parity (circuit / circuit)
+  ok benchmark_sweepers: identical to NitroProRoute samples
+  ok event_workshop_29: real NitroDriftTrack == Track DNA view (hash)
+  ok event_workshop_29: road style parity (road / road)
+  ok event_workshop_29: identical to NitroProRoute samples
+  ok fuji_speedway_short: real NitroDriftTrack == Track DNA view (hash)
+  ok fuji_speedway_short: road style parity (circuit / circuit)
+  ok fuji_speedway_short: identical to NitroProRoute samples
+  ok shin_kawa_v2: real NitroDriftTrack == Track DNA view (hash)
+  ok shin_kawa_v2: road style parity (circuit / circuit)
+  ok shin_kawa_v2: identical to NitroProRoute samples
+  ok tiles_5: real node == data view
+  ok touge_t7_r7: real node == data view
+  ok benchmark_sweepers wall collider found
+  ok benchmark_sweepers hard face == real wall collider (84 rays, worst 0.0000 m)
+  ok event_workshop_29 wall collider found
+  ok event_workshop_29 hard face == real wall collider (74 rays, worst 0.0000 m)
+  ok shin_kawa_v2 wall collider found
+  ok shin_kawa_v2 hard face == real wall collider (82 rays, worst 0.0000 m)
+  ok clockwise ring: net turn +360 (right-hand) got 360.0
+  ok counter-clockwise ring: net turn -360 (left-hand)
+  ok kappa > 0 <=> right normal points to the turn centre (right-hand); mirrored for left
+  ok right-hand ring inside zone is Z5
+  ok left-hand ring inside zone is Z1
+  ok event_layout turn sign: east->south positive
+  ok lateral bands left->right
+  ok benchmark_sweepers reverse: same length and station grid (294/294)
+  ok benchmark_sweepers reversed view == Node Editor REVERSE positions (0.0001 m)
+  ok benchmark_sweepers reversed bounds/bands == REVERSE (0.0000 / 0.0000 m)
+  ok benchmark_sweepers reversed curvature == REVERSE (0.00000)
+  ok benchmark_sweepers net turn flips
+  ok benchmark_sweepers reverse twice = identity
+  ok benchmark_sweepers reversed hash differs (direction is part of identity)
+  ok benchmark_sweepers reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok driftwood_circuit reverse: same length and station grid (3548/3548)
+  ok driftwood_circuit reversed view == Node Editor REVERSE positions (0.0012 m)
+  ok driftwood_circuit reversed bounds/bands == REVERSE (0.0003 / 0.0003 m)
+  ok driftwood_circuit reversed curvature == REVERSE (0.00001)
+  ok driftwood_circuit net turn flips
+  ok driftwood_circuit reverse twice = identity
+  ok driftwood_circuit reversed hash differs (direction is part of identity)
+  ok driftwood_circuit reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok shin_kawa_v2 reverse: same length and station grid (1096/1096)
+  ok shin_kawa_v2 reversed view == Node Editor REVERSE positions (0.0003 m)
+  ok shin_kawa_v2 reversed bounds/bands == REVERSE (0.0000 / 0.0000 m)
+  ok shin_kawa_v2 reversed curvature == REVERSE (0.00000)
+  ok shin_kawa_v2 net turn flips
+  ok shin_kawa_v2 reverse twice = identity
+  ok shin_kawa_v2 reversed hash differs (direction is part of identity)
+  ok shin_kawa_v2 reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok fuji_speedway_short reverse: same length and station grid (1285/1286)
+  ok fuji_speedway_short reversed view == Node Editor REVERSE positions (0.0160 m)
+  ok fuji_speedway_short reversed bounds/bands == REVERSE (0.0122 / 0.0062 m)
+  ok fuji_speedway_short reversed curvature == REVERSE (0.00029)
+  ok fuji_speedway_short net turn flips
+  ok fuji_speedway_short reverse twice = identity
+  ok fuji_speedway_short reversed hash differs (direction is part of identity)
+  ok fuji_speedway_short reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok tiles_5 reverse: same length and station grid (1412/1412)
+  ok tiles_5 reversed view == Node Editor REVERSE positions (0.0032 m)
+  ok tiles_5 reversed bounds/bands == REVERSE (0.0002 / 0.0001 m)
+  ok tiles_5 reversed curvature == REVERSE (0.00002)
+  ok tiles_5 net turn flips
+  ok tiles_5 reverse twice = identity
+  ok tiles_5 reversed hash differs (direction is part of identity)
+  ok tiles_5 reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok tiles_11 reverse: same length and station grid (1461/1462)
+  ok tiles_11 reversed view == Node Editor REVERSE positions (0.0188 m)
+  ok tiles_11 reversed bounds/bands == REVERSE (0.0143 / 0.0072 m)
+  ok tiles_11 reversed curvature == REVERSE (0.00059)
+  ok tiles_11 net turn flips
+  ok tiles_11 reverse twice = identity
+  ok tiles_11 reversed hash differs (direction is part of identity)
+  ok tiles_11 reversed Z(6-i) == Z(i) in the world (0.000000 m)
+  ok open route reverse: start/finish mirrored
+  ok open route reverse: heights and grade
+  ok variable width ring compiles: []
+  ok legal width follows the compiled variable halfwidths (worst 0.021 %)
+  ok band edges continuous on a 12-34 m ring incl. seam (max step 0.081 m)
+  ok width range 12..34 m read from geometry
+  ok Shin-Kawa variable width (24-26 m) is read, not the nominal preset
+  ok ROAD 12 m read from the compiled route
+  ok event_workshop_29 carries knot heights
+  ok event_workshop_29 elevation == Track DNA road heights (0.0000 m)
+  ok event_workshop_29 grade sign follows travel direction
+  ok event_workshop_29 grade negates on reverse (0.00000000)
+  ok event_workshop_29 has real slope (max grade 0.038)
+  ok fuji_speedway_short carries knot heights
+  ok fuji_speedway_short elevation == Track DNA road heights (0.0000 m)
+  ok fuji_speedway_short grade sign follows travel direction
+  ok fuji_speedway_short grade negates on reverse (0.00000000)
+  ok fuji_speedway_short has real slope (max grade 0.029)
+  ok touge_t7_r7 carries knot heights
+  ok touge_t7_r7 elevation == Track DNA road heights (0.0000 m)
+  ok touge_t7_r7 grade sign follows travel direction
+  ok touge_t7_r7 grade negates on reverse (0.00000000)
+  ok touge_t7_r7 has real slope (max grade 0.072)
+  ok Fuji closed-loop elevation continuous across the seam
+  ok benchmark_oval tangent continuous across every station, joins and seam (0.055 rad)
+  ok benchmark_oval seam gap == step (1.003)
+  ok benchmark_sweepers tangent continuous across every station, joins and seam (0.060 rad)
+  ok benchmark_sweepers seam gap == step (1.002)
+  ok driftwood_circuit tangent continuous across every station, joins and seam (0.144 rad)
+  ok driftwood_circuit seam gap == step (1.000)
+  ok event_workshop_29 tangent continuous across every station, joins and seam (0.065 rad)
+  ok fuji_speedway_short tangent continuous across every station, joins and seam (0.068 rad)
+  ok fuji_speedway_short seam gap == step (1.001)
+  ok shin_kawa_full_circuit tangent continuous across every station, joins and seam (0.123 rad)
+  ok shin_kawa_full_circuit seam gap == step (1.000)
+  ok shin_kawa_v2 tangent continuous across every station, joins and seam (0.106 rad)
+  ok shin_kawa_v2 seam gap == step (1.001)
+  ok testandori_raceway tangent continuous across every station, joins and seam (0.068 rad)
+  ok testandori_raceway seam gap == step (1.001)
+  ok tiles_5 tangent continuous across every station, joins and seam (0.067 rad)
+  ok tiles_5 seam gap == step (1.000)
+  ok tiles_11 tangent continuous across every station, joins and seam (0.067 rad)
+  ok tiles_11 seam gap == step (1.001)
+  ok touge_t7_r7 tangent continuous across every station, joins and seam (0.067 rad)
+  ok park_route tangent continuous across every station, joins and seam (0.056 rad)
+  ok park_route seam gap == step (1.001)
+  ok park_eight_large tangent continuous across every station, joins and seam (0.053 rad)
+  ok park_eight_large seam gap == step (1.003)
+  ok park_eight_small tangent continuous across every station, joins and seam (0.111 rad)
+  ok park_eight_small seam gap == step (1.002)
+  ok park_donut_left tangent continuous across every station, joins and seam (0.102 rad)
+  ok park_donut_left seam gap == step (1.013)
+  ok park_donut_right tangent continuous across every station, joins and seam (0.102 rad)
+  ok park_donut_right seam gap == step (1.013)
+  ok cargo authored polyline kinks bounded (0.234 rad, reported)
+  ok layered_crossover_pass authored polyline kinks bounded (0.365 rad, reported)
+  ok layered_crossover_pass seam gap == step (1.000)
+  ok corner count unchanged by moving the start line into a corner (5/5)
+  ok the corner under the new start line is one run across the seam
+  ok corner turn total unchanged across the seam (359.3 / 359.3)
+  ok Tile Builder knot joins: curvature continuous (0.0036 1/m)
+  ok park_eight_large cursor keeps the strand through the crossing { "cursor_err_m": 0.03174594287805, "lost": 0, "layer_err": 0, "naive_jumps": 19 }
+  ok park_eight_large crossing point is ambiguous with 2 strands
+  ok park_eight_small cursor keeps the strand through the crossing { "cursor_err_m": 0.0582142852081, "lost": 0, "layer_err": 0, "naive_jumps": 20 }
+  ok park_eight_small crossing point is ambiguous with 2 strands
+  ok park_route cursor keeps the strand through the crossing { "cursor_err_m": 0.03349854682037, "lost": 0, "layer_err": 0, "naive_jumps": 27 }
+  ok park_route crossing point is ambiguous with 2 strands
+  ok negative control: naive global projection DOES jump at the crossings (66)
+  ok benchmark_sweepers cursor near the left edge { "cursor_err_m": 0.14281478527397, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok benchmark_sweepers cursor near the right edge { "cursor_err_m": 0.26000662426884, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok tiles_5 cursor near the left edge { "cursor_err_m": 0.23740919160036, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok tiles_5 cursor near the right edge { "cursor_err_m": 0.28503221020787, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok tiles_11 cursor near the left edge { "cursor_err_m": 0.30287297500922, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok tiles_11 cursor near the right edge { "cursor_err_m": 0.31334783188231, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok testandori_raceway cursor near the left edge { "cursor_err_m": 0.37014441186113, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok testandori_raceway cursor near the right edge { "cursor_err_m": 0.39237667391308, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok event_workshop_29 cursor near the left edge { "cursor_err_m": 0.1125609522981, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok event_workshop_29 cursor near the right edge { "cursor_err_m": 0.07229573607785, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok tiles_11: edge point next to a parallel strand stays on its own strand
+  ok Park plaza 340x260, donuts R10, eights R9/R19, 7 m corridor intact
+  ok park route length == painted path (314.32 / 314.32)
+  ok park route boundaries are VIRTUAL with no hard face
+  ok park route curvature radius 18.0 == R18
+  ok park route west lobe left-hand, east lobe right-hand (park_layout.lobe_turn)
+  ok park eight_large length == painted path (251.70 / 251.70)
+  ok park eight_large boundaries are VIRTUAL with no hard face
+  ok park eight_large curvature radius 19.0 == R19
+  ok park eight_large west lobe left-hand, east lobe right-hand (park_layout.lobe_turn)
+  ok park eight_small length == painted path (119.23 / 119.23)
+  ok park eight_small boundaries are VIRTUAL with no hard face
+  ok park eight_small curvature radius 9.0 == R9
+  ok park eight_small west lobe left-hand, east lobe right-hand (park_layout.lobe_turn)
+  ok park donut_left length == painted path (62.83 / 62.83)
+  ok park donut_left boundaries are VIRTUAL with no hard face
+  ok park donut_left curvature radius 10.0 == R10
+  ok park donut_right length == painted path (62.83 / 62.83)
+  ok park donut_right boundaries are VIRTUAL with no hard face
+  ok park donut_right curvature radius 10.0 == R10
+  ok donut_left turns left, donut_right turns right
+  ok virtual corridor source recorded (cones vs parameter)
+  ok Cargo crossing: roof point -> upper strand (upper)
+  ok Cargo crossing: road under the roof -> lower strand (ground)
+  ok Cargo crossing: the two strands are far apart along the route
+  ok Cargo lower strand under the roof stays at ground height (strand, not plan lookup)
+  ok Cargo cursor follows the route over and under the crossing { "cursor_err_m": 0.07348112573726, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok Cargo ordered gates along the route (28)
+  ok multilevel crossing: bridge vs underpass by height (upper / lower)
+  ok multilevel cursor keeps its layer through the crossing { "cursor_err_m": 0.48253583992266, "lost": 0, "layer_err": 0, "naive_jumps": 0 }
+  ok event_workshop_29 club: every event zone mapped
+  ok event_workshop_29 club: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok event_workshop_29 club: event layouts are not mapped onto a reversed view
+  ok event_workshop_29 pro: every event zone mapped
+  ok event_workshop_29 pro: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok event_workshop_29 pro: event layouts are not mapped onto a reversed view
+  ok benchmark_sweepers club: every event zone mapped
+  ok benchmark_sweepers club: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok benchmark_sweepers club: event layouts are not mapped onto a reversed view
+  ok benchmark_sweepers pro: every event zone mapped
+  ok benchmark_sweepers pro: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok benchmark_sweepers pro: event layouts are not mapped onto a reversed view
+  ok fuji_speedway_short club: every event zone mapped
+  ok fuji_speedway_short club: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok fuji_speedway_short club: event layouts are not mapped onto a reversed view
+  ok fuji_speedway_short pro: every event zone mapped
+  ok fuji_speedway_short pro: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok fuji_speedway_short pro: event layouts are not mapped onto a reversed view
+  ok touge_t7_r7 club: every event zone mapped
+  ok touge_t7_r7 club: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok touge_t7_r7 club: event layouts are not mapped onto a reversed view
+  ok touge_t7_r7 pro: every event zone mapped
+  ok touge_t7_r7 pro: OUTSIDE/CLIP strips land in the outer/inner bands of their corner
+  ok touge_t7_r7 pro: event layouts are not mapped onto a reversed view
+  ok benchmark_sweepers hashes deterministic
+  ok benchmark_sweepers export byte-identical
+  ok driftwood_circuit hashes deterministic
+  ok driftwood_circuit export byte-identical
+  ok touge_t7_r7 hashes deterministic
+  ok touge_t7_r7 export byte-identical
+  ok tiles_5 hashes deterministic
+  ok tiles_5 export byte-identical
+  ok park adapter deterministic
+  ok cargo adapter deterministic
+  ok cache hit for identical geometry
+  ok renaming does not invalidate geometry
+  ok moving a knot 0.25 m invalidates the cached geometry
+  ok direction change invalidates; reversed cache == reversed view
+  ok width change invalidates
+  ok nothing is written back into the track data
+  ok overlay meshes built (33306 vertices, finite)
+  ok overlay adds no collision objects
+  ok track colliders unchanged with the overlay
+  ok track geometry and event layout unchanged by the overlay
+  ok negative: width step detected
+  ok negative: route gap fails validation
+  ok negative: missing legal width fails validation
+  ok negative: 2 mm move changes the geometry hash
+  ok 0.1 mm float noise inside the 1 mm quantum keeps the hash
+  ok negative: invalid track data is refused (no contract)
+  ok golden baseline present
+  ok golden contract version
+  ok golden geometry/zones benchmark_oval
+  ok golden geometry/zones benchmark_sweepers
+  ok golden geometry/zones driftwood_circuit
+  ok golden geometry/zones event_workshop_29
+  ok golden geometry/zones fuji_speedway_short
+  ok golden geometry/zones shin_kawa_full_circuit
+  ok golden geometry/zones shin_kawa_v2
+  ok golden geometry/zones testandori_raceway
+  ok golden geometry/zones tiles_5
+  ok golden geometry/zones tiles_11
+  ok golden geometry/zones touge_t7_r7
+  ok golden geometry/zones park_route
+  ok golden geometry/zones park_eight_large
+  ok golden geometry/zones park_eight_small
+  ok golden geometry/zones park_donut_left
+  ok golden geometry/zones park_donut_right
+  ok golden geometry/zones cargo
+  ok golden geometry/zones layered_crossover_pass
+  ok golden compiled road edges (collision geometry) benchmark_oval
+  ok golden compiled road edges (collision geometry) benchmark_sweepers
+  ok golden compiled road edges (collision geometry) driftwood_circuit
+  ok golden compiled road edges (collision geometry) event_workshop_29
+  ok golden compiled road edges (collision geometry) fuji_speedway_short
+  ok golden compiled road edges (collision geometry) shin_kawa_full_circuit
+  ok golden compiled road edges (collision geometry) shin_kawa_v2
+  ok golden compiled road edges (collision geometry) testandori_raceway
+  ok golden compiled road edges (collision geometry) tiles_5
+  ok golden compiled road edges (collision geometry) tiles_11
+  ok golden compiled road edges (collision geometry) touge_t7_r7
+  ok golden event layout (unchanged #29 output) event_workshop_29/club
+  ok golden event layout (unchanged #29 output) event_workshop_29/pro
+  ok golden event layout (unchanged #29 output) benchmark_sweepers/club
+  ok golden event layout (unchanged #29 output) benchmark_sweepers/pro
+  ok golden event layout (unchanged #29 output) fuji_speedway_short/club
+  ok golden event layout (unchanged #29 output) fuji_speedway_short/pro
+  ok golden event layout (unchanged #29 output) touge_t7_r7/club
+  ok golden event layout (unchanged #29 output) touge_t7_r7/pro
+NTI checks: 399, failures: 0, 23.7 s
+PASS: NTI Phase A contract — Tile/Terrain/Node/built-in/Park/Cargo/layered adapters, five bands, signs, reverse, widths, elevation, seam, projection continuity, event-layout parity, determinism, read-only overlay
