@@ -12,6 +12,12 @@ Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 F
 
 PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.
 
+## v0.1.69 LAB · rendering investigation (#141)
+
+Linux Compatibility passed 60 race/Studio framebuffer cases and seven candidate Builder poses. QA failed the same Builder regression. Black Box exceeded its differential heap gate once and its performance gates in the repeat. Physical Android acceptance remains open. [Procedures and results](dev/handoffs/issue-141-rendering.md)
+
+Owner Park A/B on BXM-8-256 passed at 0× MSAA for HIGH and ULTRA and reproduced opaque loss with profile MSAA. Focused configuration checks cover profile retention, shadow atlas and render scale, 0× and scope on Android GL only. Final QA70 cold-start, Park re-entry, Winter and Replay Studio acceptance remain pending.
+
 ## v0.1.67 · A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 The headless Godot tests on Linux pass: `a86_cars_test` (fresh and MEDIUM profiles), the new `a86_drive_test` (real race scene and garage return) and `net_remote_view_test` (signed remote speed). The full `run_godot_checks.sh` runs in CI on the PR head. Garage memory and the loaded body were measured with desktop software GL only. The physical Android phone, phone memory and frame time, and Web device remain NOT RUN. [Handoff](dev/handoffs/issue-109-20261205-claude-v0167-apk.md)

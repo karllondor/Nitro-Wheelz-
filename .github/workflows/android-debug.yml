@@ -257,6 +257,32 @@ jobs:
           name: QA-preflight-evidence-api36
           path: builds/uxrescue-android/
 
+
+      - name: Build the isolated rendering regression fixture
+        if: github.event_name == 'pull_request' && github.head_ref == 'agent/rendering-emergency-fix' && github.event.pull_request.head.repo.full_name == github.repository
+        id: rendering-fixture
+        run: |
+          python3 tools/android_rendering_probe.py build --godot "$GODOT_BIN" --out "$RUNNER_TEMP/rendering-141"
+          sudo chmod a+rw /dev/kvm
+      - name: Read race and Studio framebuffers on Android 15
+        if: steps.rendering-fixture.outcome == 'success'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-options: -no-window -gpu lavapipe -skin 450x800 -no-snapshot -noaudio -no-boot-anim
+          script: python3 tools/android_rendering_probe.py run --serial "$(adb get-serialno)" --out "$RUNNER_TEMP/rendering-141"
+      - name: Preserve Android framebuffer measurements
+        if: ${{ !cancelled() && steps.rendering-fixture.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rendering-141-api35-measurements
+          path: |
+            ${{ runner.temp }}/rendering-141/android-opaque.json
+            ${{ runner.temp }}/rendering-141/android-render.log
+          if-no-files-found: warn
+
   qa-device:
     # The QA app on Android 15 (3-button navigation) and Android 16 (gesture navigation; the APK targets SDK 36):
     # install the last delivered QA APK with a custom track + records, install this build OVER it (update in place),

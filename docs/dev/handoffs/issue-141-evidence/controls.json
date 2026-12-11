@@ -1,0 +1,100 @@
+{
+  "missing_asphalt": {
+    "return_code": 1,
+    "passed": false,
+    "case_count": 60,
+    "ranges": {
+      "road_px": [
+        0,
+        0
+      ],
+      "ground_px": [
+        13062,
+        19430
+      ],
+      "body_paint_px": [
+        1436,
+        2104
+      ],
+      "repeat_px": [
+        0,
+        0
+      ]
+    }
+  },
+  "partial_paint": {
+    "return_code": 1,
+    "passed": false,
+    "case_count": 60,
+    "ranges": {
+      "road_px": [
+        16911,
+        34046
+      ],
+      "ground_px": [
+        13062,
+        19430
+      ],
+      "body_paint_px": [
+        131,
+        393
+      ],
+      "repeat_px": [
+        0,
+        0
+      ]
+    }
+  },
+  "desktop_gles": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "api": "OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1",
+    "passed": true,
+    "case_count": 60,
+    "ranges": {
+      "road_px": [
+        16900,
+        34039
+      ],
+      "ground_px": [
+        13062,
+        19430
+      ],
+      "body_paint_px": [
+        1436,
+        2105
+      ],
+      "repeat_px": [
+        0,
+        0
+      ]
+    },
+    "cases_identical_to_desktop_gl": false,
+    "after_scene_exit": [
+      {
+        "msaa": 0,
+        "nodes": 4,
+        "profile": "LOW",
+        "render_bytes": 59937475,
+        "resources": 286.0,
+        "scale": 1.0
+      },
+      {
+        "msaa": 0,
+        "nodes": 4,
+        "profile": "HIGH",
+        "render_bytes": 59937475,
+        "resources": 286.0,
+        "scale": 1.0
+      },
+      {
+        "msaa": 0,
+        "nodes": 4,
+        "profile": "LOW",
+        "render_bytes": 64257475,
+        "resources": 286.0,
+        "scale": 1.0
+      }
+    ],
+    "display_warning": "Mesa failed to attach X11 shared memory. Offscreen framebuffer readback returned valid samples."
+  }
+}

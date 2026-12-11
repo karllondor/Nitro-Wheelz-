@@ -12,6 +12,12 @@ The corrected results/UI head passed full Godot, foundation and desktop CI. API3
 
 The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
 
+# Rendering handoff · issue #141
+
+The candidate corrects a measured Builder camera depth error. Owner Park A/B confirmed the PowerVR MSAA trigger. The production policy keeps HIGH/ULTRA and configures 0× MSAA on BXM-8-256 with Android OpenGL Compatibility. The specific driver mechanism remains unconfirmed. [Handoff](docs/dev/handoffs/issue-141-rendering.md)
+
+Final integrated QA70 acceptance is pending for cold start, Park re-entry, Winter and Replay Studio.
+
 # v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
 
 Two A86 cars with the audit fixes: HQ garage bodies, glass v3 and multiplayer reverse lamps. The engine sound is unchanged; Engine Synth 2.0 is the next checkpoint. [Handoff, tests and version notes](docs/dev/handoffs/issue-109-20261205-claude-v0167-apk.md) · [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)

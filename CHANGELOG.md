@@ -21,6 +21,12 @@
 - Prepare the v0.1.67 → v0.1.68 QA upgrade metadata. Engine Synth PR #123 is still separate pending its final sound review and integration.
 - [Source manifest, integration fixes, validation and remaining gates](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
 
+# Unreleased · PowerVR Compatibility and Builder depth (#141)
+
+Correct overview depth precision in the Track Builder. Two reproduced asphalt/shoulder overlaps fell from 28 and 47 interior pixels to zero. [Evidence](docs/dev/handoffs/issue-141-rendering.md)
+
+On Android OpenGL Compatibility with IMG BXM-8-256, use 0× MSAA for HIGH and ULTRA while retaining their image and shadow settings. Owner confirmed visibility in Drift Park with MSAA off. Final QA70 device checks are pending.
+
 # v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
 
 - Two new cars from the A86 workshop: KITSUNE (3S-GE turbo I4, pop-up xenon lamps) and KAIJU (1UZ-FE turbo V8), rebuilt from the owner's AI concepts with a baked texture body on Wheel Factory 2.0 wheels. Race bodies stay inside the 42 000-triangle race view; the garage loads the high-detail body only at render quality HIGH or ULTRA; LOW, MEDIUM and the Android app's AUTO (= MEDIUM) show the race body, and the race always uses the race body. Switching cars in the garage keeps memory flat (session probe: ten switches and two garage re-entries). [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)
