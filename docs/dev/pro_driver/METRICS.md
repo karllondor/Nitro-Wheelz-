@@ -75,3 +75,8 @@ DRIVER's hands only; the simulation itself is deterministic and untouched.
 ## Change log
 
 * `pd-metrics-1.0` (2026-12-10): initial definitions and thresholds.
+* 2026-12-11, measurement note (no definition or threshold change): on Cargo Crossover the
+  sampled body clearance can miss a short touch that the Park's own contact resolver counts
+  (`contacts` < `impacts_reported` in some trials). Both counts were already part of **clean**
+  (0 contacts AND 0 reported impacts), so no trial was accepted on the under-reported number;
+  reports list both.

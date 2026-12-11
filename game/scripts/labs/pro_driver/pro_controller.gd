@@ -19,7 +19,7 @@ class_name NitroProController
 
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const P = preload("pro_profiles.gd")
-const VERSION := "pd-controller-1.0"
+const VERSION := "pd-controller-1.1"
 
 var route: NitroProRoute
 var plan: NitroProPlan
@@ -325,11 +325,12 @@ func policy(m: NitroDriveModel, j: int, prm: PackedFloat32Array) -> Vector4:
             var d_beta := clampf((a_need - a_lat) / slope, -14.0, 8.0) * 0.5
             # Speed is the slide's future radius: a car below the planned drift speed would
             # tighten into the inside of the bend, so it sheds angle (less drag, less lateral
-            # pull) to carry speed, and never adds angle while it is slow.
+            # pull) to carry speed, and never adds angle while it is slow. 1.1: gentler shedding
+            # (0.5 deg per km/h, at most 8 deg; was 0.8 / 14) - measured, see TUNING.md.
             var deficit := maxf(0.0, plan.v_ref[k_ref] - v) * 3.6
             if d_beta > 0.0 and v < 0.95 * plan.v_ref[k_ref]:
                 d_beta = 0.0
-            want = clampf(want + d_beta - minf(14.0, 0.8 * deficit), maxf(12.0, want - 16.0), want + 8.0)
+            want = clampf(want + d_beta - minf(8.0, 0.5 * deficit), maxf(12.0, want - 16.0), want + 8.0)
             var e := (want - a) / 10.0
             # Angle trim: into the turn adds angle, countersteer (measured: the fastest way to
             # take angle out in this model) removes it. Monotonic in the angle error.

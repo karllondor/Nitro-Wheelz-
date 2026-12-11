@@ -4,7 +4,7 @@ class_name NitroProProfiles
 ## parameter/strategy tables only; planning, state estimation, vehicle adaptation, input
 ## contract, safety and recovery are shared. Version this table with every tuning change.
 
-const VERSION := "pd-profiles-1.0"
+const VERSION := "pd-profiles-1.1"
 const SAFE := "SAFE"
 const PRO := "PRO"
 const CONTENT := "CONTENT"
@@ -23,6 +23,8 @@ const LABELS := {SAFE: "SAFE DRIVER", PRO: "PRO DRIFTER", CONTENT: "CONTENT DRIV
 ## clip_in / zone_out: fraction of the usable corridor used at the inside clip / the outside zones.
 ## drift_turn_deg: smallest real heading change driven as a drift corner.
 ## beta_extra: degrees above the car's identified natural steady drift angle (capped by beta_base).
+##   1.1: PRO 6 -> 2. A deeper planned angle also raises the planned speed (a(beta)); the cars
+##   could not hold that pair, ran slow, shed angle and ran wide (docs/dev/pro_driver/TUNING.md).
 const TABLE := {
     SAFE: {"drift": false, "clearance_m": 1.25, "paint_margin_m": 0.45, "beta_base": 0.0, "beta_max": 0.0,
         "beta_abort": 32.0, "a_lat_scale": 0.72, "a_brake_scale": 0.55, "a_drive_scale": 0.75, "v_cap_mps": 38.0,
@@ -33,7 +35,7 @@ const TABLE := {
         "beta_abort": 68.0, "a_lat_scale": 0.92, "a_brake_scale": 0.80, "a_drive_scale": 1.0, "v_cap_mps": 52.0,
         "entry_s": 0.45, "exit_s": 0.55, "link_s": 1.1, "steer_rate": 5.5, "gas_rate": 7.0,
         "w_lat": 0.6, "w_beta": 2.5, "w_speed": 0.8, "w_clear": 110.0, "w_prog": 1.6, "min_drift_kmh": 30.0,
-        "line_pull": 0.004, "clip_in": 0.7, "zone_out": 0.75, "drift_turn_deg": 20.0, "beta_extra": 6.0},
+        "line_pull": 0.004, "clip_in": 0.7, "zone_out": 0.75, "drift_turn_deg": 20.0, "beta_extra": 2.0},
     CONTENT: {"drift": true, "clearance_m": 0.6, "paint_margin_m": 0.3, "beta_base": 40.0, "beta_max": 52.0,
         "beta_abort": 70.0, "a_lat_scale": 0.88, "a_brake_scale": 0.75, "a_drive_scale": 1.0, "v_cap_mps": 48.0,
         "entry_s": 0.65, "exit_s": 0.85, "link_s": 1.5, "steer_rate": 4.6, "gas_rate": 6.0,

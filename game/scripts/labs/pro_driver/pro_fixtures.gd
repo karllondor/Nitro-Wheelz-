@@ -7,7 +7,8 @@ class_name NitroProFixtures
 ## Track Builder's AUTO uses for a ROUTE on TOUGE MOUNTAIN, 12 m ROAD surface), pinned to the
 ## seeds of the repository's existing Touge open-route evidence (tests/capture_route_minimap.gd,
 ## owner issue #18: jp_touge terrain seed 7, route seed 7). The generated file is written only
-## to the LAB profile and its SHA-256 is checked against the pinned value.
+## to the LAB profile; every trial records its SHA-256 (`track_sha256`), and the value the
+## matrix was measured on is listed in docs/dev/pro_driver/COURSES.md.
 
 const TT = preload("res://scripts/world/terrain/terrain_track.gd")
 const CAT = preload("res://scripts/world/terrain/terrain_catalog.gd")
