@@ -12,7 +12,8 @@ extends Node3D
 ## Not linked from a production menu; start it with tools/track_intel/event_lab.sh.
 ##
 ## Keys: M mode, D direction, B bands, E edges, K kerbs, C candidates, J judged, P paint,
-## V validator pins, O footprint, L labels, G legend, F fit, N next track.
+## V validator pins, O footprint, L labels, G legend, F fit, N next track. Touch: one finger pans,
+## two fingers pinch-zoom (nti_touch_nav.gd).
 
 const INTEL = preload("res://scripts/track_intel/event/nti_event_intel.gd")
 const VALIDATOR = preload("res://scripts/track_intel/event/nti_event_validator.gd")
@@ -21,26 +22,40 @@ const EOVERLAY = preload("res://scripts/track_intel/event/nti_event_overlay.gd")
 const ZOVERLAY = preload("res://scripts/track_intel/nti_zone_overlay.gd")
 const ZLAB = preload("res://scripts/track_intel/lab/nti_zones_lab.gd")
 const GEOM = preload("res://scripts/track_intel/nti_geometry.gd")
+const TOUCH = preload("res://scripts/track_intel/lab/nti_touch_nav.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const LAYOUT = preload("res://scripts/events/event_layout.gd")
 
 ## key -> [label, source]: "lab:<Phase A lab key>" or a Builder save file (read-only).
 const TRACKS := [
-    ["workshop", "EVENT WORKSHOP #29 · Terrain Builder ROAD", "lab:workshop"],
-    ["fuji", "FUJI SPEEDWAY SHORT · terrain circuit", "lab:fuji"],
-    ["touge", "TOUGE T7/R7 · Terrain Builder AUTO route", "lab:touge"],
-    ["tiles", "TILE BUILDER loop (seed 5)", "lab:tiles"],
-    ["sweepers", "SWEEPERS (built-in)", "lab:sweepers"],
-    ["driftwood", "DRIFTWOOD CIRCUIT (built-in)", "lab:driftwood"],
-    ["shin_kawa", "SHIN-KAWA (built-in)", "lab:shin_kawa"],
-    ["testandori", "TESTANDORI RACEWAY (built-in)", "lab:testandori"],
-    ["my_terrain", "MY TERRAIN BUILDER TRACK (last saved, read-only)", "user://nitro_track_terrain_drive.json"],
-    ["my_nodes", "MY NODE EDITOR TRACK (last saved, read-only)", "user://nitro_custom_track.json"],
+    ["workshop", "WORKSHOP #29 · terrain road", "lab:workshop"],
+    ["fuji", "FUJI SHORT · terrain circuit", "lab:fuji"],
+    ["touge", "TOUGE T7/R7 · auto route", "lab:touge"],
+    ["tiles", "TILE LOOP · seed 5", "lab:tiles"],
+    ["sweepers", "SWEEPERS", "lab:sweepers"],
+    ["driftwood", "DRIFTWOOD CIRCUIT", "lab:driftwood"],
+    ["shin_kawa", "SHIN-KAWA", "lab:shin_kawa"],
+    ["testandori", "TESTANDORI RACEWAY", "lab:testandori"],
+    ["my_terrain", "MY TERRAIN TRACK · saved", "user://nitro_track_terrain_drive.json"],
+    ["my_nodes", "MY NODE TRACK · saved", "user://nitro_custom_track.json"],
+]
+## [part, button label, group, explanation]. Groups: 0 SCORED, 1 GEOMETRY ONLY, 2 REPORTS & LABELS.
+const LAYER_GROUPS := [
+    ["SCORED · what the game judges", Color("#7dff9a")],
+    ["GEOMETRY ONLY · never scored", Color("#8fd0ff")],
+    ["REPORTS & LABELS · never scored", Color("#ffcf6b")],
 ]
 const TOGGLES := [
-    ["bands", "BANDS"], ["edges", "EDGES"], ["kerbs", "KERBS"], ["candidates", "CANDIDATES"],
-    ["judged", "EVENT"], ["paint", "PAINT"], ["markers", "VALIDATOR"], ["footprint", "FOOTPRINT"],
-    ["labels", "LABELS"], ["legend", "LEGEND"],
+    ["judged", "SCORED ZONES", 0, "The zones the real game judges for this event type (OUTSIDE, CLIP, INIT, FLICK), from the unchanged event layout generator. Solid translucent fills in the same colours as the road paint. The only layer that scores points. Practice has none."],
+    ["paint", "GAME PAINT", 0, "The game's own road paint for those zones (visibility only, never edited). It must match SCORED ZONES exactly."],
+    ["bands", "BANDS", 1, "Five lateral bands Z1 to Z5 across the road, left edge to right edge (Phase A geometry). A reference grid only: not a rule, not scored."],
+    ["edges", "EDGES", 1, "The legal road edges, distance ticks and crossing strands. Hard = wall, soft = grass or gravel, virtual = open ground."],
+    ["kerbs", "KERBS", 1, "The kerb strip along the edge on circuits, for orientation. Not a scoring zone."],
+    ["candidates", "CANDIDATES", 1, "Geometric candidates: dashed outlines of where a manoeuvre could fit, found from the track curvature alone (INIT, FLICK, OUTSIDE, CLIP, EXIT). NOT scored and NOT validated. Compare them with SCORED ZONES to see what the game actually judges."],
+    ["footprint", "FOOTPRINT", 1, "The static top-down body outline of the selected car on the centre line. No pose, no physics, no trajectory."],
+    ["markers", "VALIDATOR", 2, "Pins from the Event Validator: FAIL (red), WARN (amber), INFO (small). It reports only; it never edits the track, the layout or the scoring. Details in CHECKS."],
+    ["labels", "LABELS", 2, "Distances, corner names and zone names on the map."],
+    ["legend", "LEGEND", 2, "Shows or hides the colour legend (tab LEGEND)."],
 ]
 
 var key := ""
@@ -65,14 +80,26 @@ var legend_box: VBoxContainer
 var report_box: VBoxContainer
 var info: Label
 var summary: Label
-var grid: GridContainer
-## Portrait bottom sheet tab: 0 LEGEND, 1 VALIDATOR, 2 DETAILS.
+var title: Label
+var title_row: HBoxContainer
+var track_row: HBoxContainer
+var car_row: HBoxContainer
+var profile_note: Label
+var layers_box: VBoxContainer
+var setup_box: VBoxContainer
+var groups := {}
+## Set by the LAB hub (phone build): returns to the menu. A MENU button appears when valid.
+var on_menu := Callable()
+## Panel tab: 0 LAYERS, 1 LEGEND, 2 CHECKS (portrait only: 3 SETUP, 4 INFO).
 var sheet_tab := 0
+var touch := TOUCH.new()
 var picker: OptionButton
 var car_picker: OptionButton
 var buttons := {}
 var portrait := false
 var _drag := false
+## True while the map is "fitted" (not moved by the user): a layout change then refits it.
+var _framed := true
 var _bounds_cache := Rect2()
 
 func _ready() -> void:
@@ -84,6 +111,8 @@ func _ready() -> void:
     camera.near = 0.5
     add_child(camera)
     camera.current = true
+    if OS.has_feature("android") or OS.has_feature("ios"):
+        with_terrain = false      # lighter first load on a phone; the SCENERY button turns it on
     _build_ui()
     get_viewport().size_changed.connect(_layout_ui)
     var first := ZLAB._arg("--track", "workshop")
@@ -142,6 +171,15 @@ func set_profile(p: String) -> void:
     profile = p
     _refresh_panels()
 
+## Scenery (terrain, props, environment) on / off: off is lighter on a phone; the road, paint and every
+## overlay are the same.
+func set_scenery(on: bool) -> void:
+    if on != with_terrain:
+        with_terrain = on
+        rebuild()
+    elif buttons.has("scenery"):
+        (buttons["scenery"] as Button).set_pressed_no_signal(with_terrain)
+
 func set_toggle(part: String, on: bool) -> void:
     toggles[part] = on
     _apply_toggles()
@@ -162,7 +200,7 @@ func rebuild() -> void:
     var cars: Array[String] = VALIDATOR.DEFAULT_CARS.duplicate()
     if not cars.has(car):
         cars.append(car)
-    analysis = INTEL.analyse(data, mode, direction, self, {"terrain": with_terrain, "props": true, "environment": true, "cars": cars})
+    analysis = INTEL.analyse(data, mode, direction, self, {"terrain": with_terrain, "props": with_terrain, "environment": with_terrain, "cars": cars})
     track = analysis.track
     geometry = analysis.geometry
     zone_overlay = ZOVERLAY.new()
@@ -190,6 +228,8 @@ func _apply_toggles() -> void:
         paint.visible = toggles.paint
     if legend_box != null:
         legend_box.visible = toggles.legend
+    if buttons.has("scenery"):
+        (buttons["scenery"] as Button).set_pressed_no_signal(with_terrain)
     for t in TOGGLES:
         if buttons.has("t_" + t[0]):
             (buttons["t_" + t[0]] as Button).set_pressed_no_signal(bool(toggles[t[0]]))
@@ -232,6 +272,18 @@ func map_rect() -> Rect2:
 func fit() -> void:
     var b := _bounds()
     focus(b.get_center(), b.size * 1.04)
+    _framed = true
+
+## Panels settle one or two frames after a layout change: refit a map the user has not moved.
+func _refit_soon() -> void:
+    for i in 2:
+        await get_tree().process_frame
+        if not is_inside_tree():
+            return
+    if portrait and controls != null:
+        controls.reset_size()       # shrink back to the content (wrapped labels may have inflated it)
+    if _framed and geometry != null:
+        fit()
 
 ## Top-down orthographic view centred (inside the map area) on planar `centre`, showing `extent` metres.
 func focus(centre: Vector2, extent: Vector2) -> void:
@@ -253,6 +305,7 @@ func focus(centre: Vector2, extent: Vector2) -> void:
 func focus_s(s: float, span := 80.0) -> void:
     if geometry == null:
         return
+    _framed = false
     var f: Dictionary = geometry.frame_at(s)
     var p: Vector3 = f.position
     focus(Vector2(p.x, p.z), Vector2(span, span))
@@ -283,15 +336,16 @@ func _sync_labels() -> void:
 
 # ------------------------------------------------------------------ UI
 
-## Glyph size of the panels (px): phone portrait gets bigger touch targets.
+## Glyph size of the panels (px). Phone portrait gets big touch targets: about 1/28 of the screen
+## width (≈ 2.4 mm on a 6.5 cm wide phone); landscape / desktop stays compact.
 func _font_px() -> int:
     var vp := get_viewport().get_visible_rect().size
-    return clampi(int(vp.x / 40.0), 16, 30) if vp.y > vp.x else clampi(int(vp.y / 62.0), 13, 22)
+    return clampi(int(vp.x / 28.0), 16, 44) if vp.y > vp.x else clampi(int(vp.y / 62.0), 13, 22)
 
 ## Map label glyph height on screen (px).
 func _label_px() -> float:
     var vp := get_viewport().get_visible_rect().size
-    return 30.0 if vp.y > vp.x else 19.0
+    return clampf(vp.x / 36.0, 20.0, 40.0) if vp.y > vp.x else 19.0
 
 func _panel_style() -> StyleBoxFlat:
     var sb := StyleBoxFlat.new()
@@ -301,6 +355,44 @@ func _panel_style() -> StyleBoxFlat:
     sb.set_content_margin_all(8)
     return sb
 
+## A toggle that is ON is clearly green (default Godot pressed buttons are barely distinguishable).
+func _pressed_style(th: Theme) -> void:
+    var on := StyleBoxFlat.new()
+    on.bg_color = Color(0.12, 0.42, 0.24)
+    on.border_color = Color(0.5, 0.95, 0.65)
+    on.set_border_width_all(2)
+    on.set_corner_radius_all(3)
+    on.set_content_margin_all(6)
+    for st in ["pressed", "hover_pressed"]:
+        th.set_stylebox(st, "Button", on)
+
+func _head_label(text: String, colour := Color("#ffe14d")) -> Label:
+    var l := Label.new()
+    l.text = text
+    l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    l.add_theme_color_override("font_color", colour)
+    return l
+
+## A labelled selector row: a small caption and an OptionButton that never clips its text.
+func _picker_row(caption: String) -> Array:
+    var row := HBoxContainer.new()
+    var l := Label.new()
+    l.text = caption
+    l.add_theme_color_override("font_color", Color("#ffe14d"))
+    row.add_child(l)
+    var p := OptionButton.new()
+    p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    p.clip_text = true
+    p.fit_to_longest_item = false
+    row.add_child(p)
+    return [row, p]
+
+## A captioned group of buttons: {head, grid}. Column counts are set by the layout.
+func _group(id: String, caption: String) -> Dictionary:
+    var g := {"head": _head_label(caption), "grid": GridContainer.new()}
+    groups[id] = g
+    return g
+
 func _build_ui() -> void:
     ui_layer = CanvasLayer.new()
     ui_layer.layer = 40
@@ -309,60 +401,61 @@ func _build_ui() -> void:
     controls.name = "Controls"
     controls.add_theme_stylebox_override("panel", _panel_style())
     ui_layer.add_child(controls)
-    var box := VBoxContainer.new()
-    box.name = "Box"
-    controls.add_child(box)
-    var title := Label.new()
-    title.text = "DRIFT LINE DEBUG VIEW · read-only LAB · NTI event %s" % INTEL.VERSION
-    title.add_theme_color_override("font_color", Color("#ffe14d"))
-    box.add_child(title)
-    var pickers := HBoxContainer.new()
-    box.add_child(pickers)
-    picker = OptionButton.new()
-    picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    picker.clip_text = true
-    picker.fit_to_longest_item = false
-    for t in TRACKS:
-        picker.add_item(t[1])
-    picker.item_selected.connect(func(i): load_track(TRACKS[i][0]))
-    pickers.add_child(picker)
-    car_picker = OptionButton.new()
-    car_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    car_picker.clip_text = true
-    car_picker.fit_to_longest_item = false
-    for c in CARS.ORDER:
-        car_picker.add_item("CAR %s%s" % [str(CARS.info(c).get("short", c)), " · ref" if VALIDATOR.DEFAULT_CARS.has(c) else ""])
-    car_picker.item_selected.connect(func(i): set_car(CARS.ORDER[i]))
-    pickers.add_child(car_picker)
-    grid = GridContainer.new()
-    box.add_child(grid)
-    var mode_group := ButtonGroup.new()
-    for m in INTEL.MODES:
-        _button(grid, "m_" + m, str(LAYOUT.MODES[m]).to_upper(), func(): set_mode(m), mode_group)
-    var dir_group := ButtonGroup.new()
-    _button(grid, "d_1", "AUTHORED", func(): set_direction(1), dir_group)
-    _button(grid, "d_-1", "REVERSED", func(): set_direction(-1), dir_group)
-    var prof_group := ButtonGroup.new()
-    for p in PROFILES.ORDER:
-        _button(grid, "p_" + p, "PROFILE " + p, func(): set_profile(p), prof_group)
-    for t in TOGGLES:
-        var part: String = t[0]
-        var b := _button(grid, "t_" + part, t[1], func(): set_toggle(part, not bool(toggles[part])))
-        b.toggle_mode = true
-    _button(grid, "fit", "FIT", fit)
-    summary = Label.new()
-    summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    box.add_child(summary)
-    info = Label.new()
-    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     side = PanelContainer.new()
     side.name = "Side"
     side.add_theme_stylebox_override("panel", _panel_style())
     ui_layer.add_child(side)
+    title = _head_label("EVENT INTELLIGENCE LAB · read-only · NTI %s" % INTEL.VERSION)
+    title_row = HBoxContainer.new()
+    var pr = _picker_row("TRACK")
+    track_row = pr[0]
+    picker = pr[1]
+    for t in TRACKS:
+        picker.add_item(t[1])
+    picker.item_selected.connect(func(i): load_track(TRACKS[i][0]))
+    var cr = _picker_row("CAR")
+    car_row = cr[0]
+    car_picker = cr[1]
+    for c in CARS.ORDER:
+        car_picker.add_item("%s%s" % [str(CARS.info(c).get("short", c)), " · reference" if VALIDATOR.DEFAULT_CARS.has(c) else ""])
+    car_picker.item_selected.connect(func(i): set_car(CARS.ORDER[i]))
+    var g_event := _group("event", "EVENT TYPE")
+    var mode_group := ButtonGroup.new()
+    for m in INTEL.MODES:
+        _button(g_event.grid, "m_" + m, str(m).to_upper(), func(): set_mode(m), mode_group)
+    var g_dir := _group("dir", "DRIVING DIRECTION")
+    var dir_group := ButtonGroup.new()
+    _button(g_dir.grid, "d_1", "AUTHORED", func(): set_direction(1), dir_group)
+    _button(g_dir.grid, "d_-1", "REVERSED", func(): set_direction(-1), dir_group)
+    var g_prof := _group("profile", "DRIFT PROFILE (proposed)")
+    var prof_group := ButtonGroup.new()
+    for p in PROFILES.ORDER:
+        _button(g_prof.grid, "p_" + p, p, func(): set_profile(p), prof_group)
+    var g_view := _group("view", "VIEW")
+    var sb := _button(g_view.grid, "scenery", "SCENERY", func(): set_scenery(not with_terrain))
+    sb.toggle_mode = true
+    sb.button_pressed = with_terrain
+    _button(g_view.grid, "fit", "FIT MAP", fit)
+    if on_menu.is_valid():
+        _button(null, "menu", "MENU", on_menu)
+    for t in TOGGLES:
+        var part: String = t[0]
+        var b := _button(null, "t_" + part, t[1], func(): set_toggle(part, not bool(toggles[part])))
+        b.toggle_mode = true
+    summary = Label.new()
+    summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    info = Label.new()
+    info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    profile_note = Label.new()
+    profile_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     legend_box = VBoxContainer.new()
     legend_box.name = "LEGEND"
     report_box = VBoxContainer.new()
-    report_box.name = "VALIDATOR"
+    report_box.name = "CHECKS"
+    layers_box = VBoxContainer.new()
+    layers_box.name = "LAYERS"
+    setup_box = VBoxContainer.new()
+    setup_box.name = "SETUP"
     _layout_ui()
 
 func _button(parent: Control, id: String, text: String, cb: Callable, group: ButtonGroup = null) -> Button:
@@ -373,7 +466,8 @@ func _button(parent: Control, id: String, text: String, cb: Callable, group: But
     if group != null:
         b.toggle_mode = true
         b.button_group = group
-    parent.add_child(b)
+    if parent != null:
+        parent.add_child(b)
     buttons[id] = b
     return b
 
@@ -382,68 +476,161 @@ func _scroll(child: Control, nm: String) -> ScrollContainer:
     sc.name = nm
     sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    if child.get_parent() != null:
-        child.get_parent().remove_child(child)
     sc.add_child(child)
     return sc
 
-## Landscape: controls + details left; legend above the validator list right. Portrait (phone):
-## controls + summary on top, a tabbed bottom sheet (LEGEND / VALIDATOR / DETAILS); big touch targets.
+func _detach(n: Node) -> void:
+    if n != null and n.get_parent() != null:
+        n.get_parent().remove_child(n)
+
+func _clear(c: Node) -> void:
+    for ch in c.get_children():
+        c.remove_child(ch)
+        ch.queue_free()
+
+## Layer explanations: one row per diagnostic layer, grouped SCORED / GEOMETRY ONLY / REPORTS.
+func _build_layers() -> void:
+    for t in TOGGLES:
+        _detach(buttons["t_" + t[0]])
+    _clear(layers_box)
+    var fpx := _font_px()
+    layers_box.add_child(_head_label("SCORED ZONES are what the game judges. CANDIDATES are only geometry: dashed outlines of where a manoeuvre could fit. They are never scored or validated.", Color("#d8dde6")))
+    for gi in LAYER_GROUPS.size():
+        var grp: Array = LAYER_GROUPS[gi]
+        layers_box.add_child(_head_label(str(grp[0]), grp[1]))
+        for t in TOGGLES:
+            if int(t[2]) != gi:
+                continue
+            var row := HBoxContainer.new()
+            row.add_theme_constant_override("separation", 10)
+            var b: Button = buttons["t_" + t[0]]
+            b.custom_minimum_size = Vector2(fpx * 10.5, fpx * (2.3 if portrait else 1.8))
+            b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+            b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+            row.add_child(b)
+            var d := Label.new()
+            d.text = str(t[3])
+            d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            d.add_theme_color_override("font_color", Color("#c9ced8"))
+            row.add_child(d)
+            layers_box.add_child(row)
+
+## Landscape: controls + details left; tabbed LAYERS / LEGEND / CHECKS panel right. Portrait (phone):
+## track + event + direction on top, a tabbed bottom sheet (LAYERS / LEGEND / CHECKS / SETUP / INFO).
 func _layout_ui() -> void:
-    if controls == null:
+    if controls == null or not is_inside_tree():
         return
     var vp := get_viewport().get_visible_rect().size
     portrait = vp.y > vp.x
     var fpx := _font_px()
     var th := Theme.new()
     th.default_font_size = fpx
+    _pressed_style(th)
     controls.theme = th
     side.theme = th
-    for b in buttons.values():
-        (b as Button).custom_minimum_size = Vector2(0, fpx * (2.3 if portrait else 1.8))
-        (b as Button).size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    for c in side.get_children():
-        side.remove_child(c)
-        c.queue_free()
-    for n in [legend_box, report_box, info]:
-        if n.get_parent() != null:
-            n.get_parent().remove_child(n)
+    var bh := fpx * (2.3 if portrait else 1.8)
+    for id in buttons:
+        var b: Button = buttons[id]
+        if not id.begins_with("t_"):
+            b.custom_minimum_size = Vector2(0, bh)
+            b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    if buttons.has("menu"):
+        _detach(buttons["menu"])
+    var widgets: Array = [title, title_row, track_row, car_row, summary, info, profile_note, legend_box, report_box, layers_box, setup_box]
+    for id in groups:
+        widgets.append(groups[id].head)
+        widgets.append(groups[id].grid)
+    for w in widgets:
+        _detach(w)
+    _clear(controls)
+    _clear(side)
+    for id in groups:
+        var cols := 3
+        if id == "dir":
+            cols = 2
+        if id == "view":
+            cols = 3
+        groups[id].grid.columns = cols
+        groups[id].head.visible = not (portrait and (id == "event" or id == "dir"))
+    _build_layers()
+    var box := VBoxContainer.new()
+    box.name = "Box"
+    controls.add_child(box)
     if portrait:
-        grid.columns = 5
         controls.position = Vector2.ZERO
         controls.custom_minimum_size = Vector2(vp.x, 0)
         controls.size = Vector2(vp.x, 0)
-        var h := vp.y * 0.33
+        title.text = "EVENT INTELLIGENCE LAB · read-only"
+        title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        title_row.add_child(title)
+        if buttons.has("menu"):
+            var mbtn: Button = buttons["menu"]
+            mbtn.size_flags_horizontal = Control.SIZE_SHRINK_END
+            mbtn.custom_minimum_size = Vector2(fpx * 6.0, bh)
+            title_row.add_child(mbtn)
+        box.add_child(title_row)
+        box.add_child(track_row)
+        box.add_child(groups.event.grid)
+        box.add_child(groups.dir.grid)
+        box.add_child(summary)
+        summary.visible = true
+        var h := vp.y * 0.46
         side.position = Vector2(0, vp.y - h)
         side.custom_minimum_size = Vector2(vp.x, h)
         side.size = Vector2(vp.x, h)
         var tabs := TabContainer.new()
         tabs.name = "Tabs"
         side.add_child(tabs)
+        tabs.add_child(_scroll(layers_box, "LAYERS"))
         tabs.add_child(_scroll(legend_box, "LEGEND"))
-        tabs.add_child(_scroll(report_box, "VALIDATOR"))
-        tabs.add_child(_scroll(info, "DETAILS"))
-        tabs.current_tab = clampi(sheet_tab, 0, 2)
+        tabs.add_child(_scroll(report_box, "CHECKS"))
+        setup_box.add_child(car_row)
+        for id in ["profile", "view"]:
+            setup_box.add_child(groups[id].head)
+            setup_box.add_child(groups[id].grid)
+            if id == "profile":
+                setup_box.add_child(profile_note)
+        tabs.add_child(_scroll(setup_box, "SETUP"))
+        tabs.add_child(_scroll(info, "INFO"))
+        tabs.current_tab = clampi(sheet_tab, 0, 4)
+        tabs.tab_changed.connect(func(i): sheet_tab = i)
     else:
-        grid.columns = 3
-        var w := clampf(vp.x * 0.25, 300.0, 520.0)
+        var w := clampf(vp.x * 0.27, 320.0, 560.0)
         controls.position = Vector2(4, 4)
         controls.custom_minimum_size = Vector2(w, 0)
-        controls.size = Vector2(w, 0)
-        (controls.get_node("Box") as VBoxContainer).add_child(info)
+        controls.size = Vector2(w, vp.y - 8)
+        title.text = "EVENT INTELLIGENCE LAB · read-only · NTI %s" % INTEL.VERSION
+        box.add_child(title)
+        box.add_child(track_row)
+        box.add_child(car_row)
+        for id in ["event", "dir", "profile"]:
+            box.add_child(groups[id].head)
+            box.add_child(groups[id].grid)
+        box.add_child(profile_note)
+        box.add_child(groups.view.head)
+        box.add_child(groups.view.grid)
+        if buttons.has("menu"):
+            groups.view.grid.add_child(buttons["menu"])
+        summary.visible = false
+        var sc := _scroll(info, "Details")
+        sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        box.add_child(sc)
         side.position = Vector2(vp.x - w - 4, 4)
         side.custom_minimum_size = Vector2(w, vp.y - 8)
         side.size = Vector2(w, vp.y - 8)
-        var col := VBoxContainer.new()
-        side.add_child(col)
-        col.add_child(legend_box)
-        var sc := _scroll(report_box, "Report")
-        sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-        col.add_child(sc)
-    summary.visible = portrait
+        var tabs := TabContainer.new()
+        tabs.name = "Tabs"
+        side.add_child(tabs)
+        tabs.add_child(_scroll(layers_box, "LAYERS"))
+        tabs.add_child(_scroll(legend_box, "LEGEND"))
+        tabs.add_child(_scroll(report_box, "CHECKS"))
+        tabs.current_tab = clampi(sheet_tab, 0, 2)
+        tabs.tab_changed.connect(func(i): sheet_tab = i)
     _build_legend()
     if not analysis.is_empty():
         _refresh_panels()
+    _refit_soon.call_deferred()
 
 func _legend_row(parent: Control, colours: Array, text: String, dashed := false) -> void:
     var row := HBoxContainer.new()
@@ -477,7 +664,7 @@ func _build_legend() -> void:
     for c in legend_box.get_children():
         legend_box.remove_child(c)
         c.queue_free()
-    _legend_head(legend_box, "LEGEND · lateral bands (geometry, Phase A · not judged)")
+    _legend_head(legend_box, "LEGEND · lateral bands (geometry only · not scored)")
     var g1 := _legend_grid()
     var names := ["Z1 left edge", "Z2 left", "Z3 centre", "Z4 right", "Z5 right edge"]
     for j in 5:
@@ -491,11 +678,11 @@ func _build_legend() -> void:
     _legend_row(g2, [ZOVERLAY.HARD_FACE_COLOUR], "hard face (wall)")
     _legend_row(g2, [EOVERLAY.KERB_COLOUR], "kerb strip (circuit)", true)
     _legend_row(g2, [ZOVERLAY.CROSSING_COLOUR], "crossing strand")
-    _legend_head(legend_box, "Judged event · event_layout.gd · %s" % str(LAYOUT.MODES.get(mode, mode)))
+    _legend_head(legend_box, "SCORED ZONES · judged by the game (event_layout.gd) · %s" % str(LAYOUT.MODES.get(mode, mode)))
     var g3 := _legend_grid()
     for k in ["OUTSIDE", "CLIP", "INIT", "FLICK"]:
         _legend_row(g3, [EOVERLAY.kind_colour(k)], "%s (= paint)" % k)
-    _legend_head(legend_box, "Candidates · geometry · not judged · not validated")
+    _legend_head(legend_box, "CANDIDATES · dashed · geometry only · NOT scored · NOT validated")
     var g4 := _legend_grid()
     _legend_row(g4, [EOVERLAY.kind_colour("INIT").lightened(0.25)], "INIT / FLICK", true)
     _legend_row(g4, [EOVERLAY.kind_colour("OUTSIDE").lightened(0.25)], "OUTSIDE", true)
@@ -543,7 +730,7 @@ func _refresh_info() -> void:
     var prod := "PRODUCTION EVENT · saved mode %s" % str(LAYOUT.MODES.get(analysis.production_mode, analysis.production_mode)).to_upper() \
         if bool(analysis.production_event) else "NO PRODUCTION EVENT on this track"
     var view := "this exact view runs in the game" if not bool(analysis.lab_what_if) else "LAB what-if (same generator, real track node)"
-    var judge := "Practice: no judged zones, no mandatory scoring · candidates = optional guidance"
+    var judge := "Practice: no scored zones, no mandatory scoring · candidates = optional geometric guidance"
     if mode in VALIDATOR.JUDGE:
         var r: Dictionary = VALIDATOR.JUDGE[mode]
         judge = "Judge: drift angle %d–%d° against the turn · fill %d %% · reach %.1f m · claim +%d · wall kiss +%d (player only)" % [
@@ -551,11 +738,13 @@ func _refresh_info() -> void:
     var pr: Dictionary = v.profiles.get(profile, {})
     var body: Dictionary = VALIDATOR.body(car)
     if summary != null:
-        summary.text = "%s · %s · %s\n%d judged · %d candidates · STRUCTURAL %s (%d FAIL · %d WARN) · DYNAMIC %s\nProfile %s (proposed): %s · trajectory / speed / angle NOT AVAILABLE" % [
-            str(LAYOUT.MODES[mode]).to_upper(), "AUTHORED" if direction > 0 else "REVERSED", prod if not bool(analysis.lab_what_if) else "LAB WHAT-IF",
-            (analysis.layout.zones as Array).size(), (analysis.candidates as Array).size(), v.structural, int(v.counts.FAIL), int(v.counts.WARN), v.dynamic,
+        summary.text = "%s · %s · %d SCORED zones · %d geometric candidates (not scored)\nCHECKS: structural %s (%d FAIL · %d WARN) · profile %s vs bands %s" % [
+            str(LAYOUT.MODES[mode]).to_upper(), "AUTHORED" if direction > 0 else "REVERSED",
+            (analysis.layout.zones as Array).size(), (analysis.candidates as Array).size(), v.structural, int(v.counts.FAIL), int(v.counts.WARN),
             profile, str(pr.get("structural", "N/A"))]
-    _say("%s\n%s · %s DIRECTION\n%s · %s\n%.0f m · %s · road %s · layout v%d · %s\nJudged zones %d: OUTSIDE %d · CLIP %d · INIT %d · FLICK %d · candidates %d\n%s\nVALIDATOR: STRUCTURAL %s (%d FAIL · %d WARN · %d INFO) · DYNAMIC %s\nCar %s %.2f×%.2f m · %s\nProfile envelope vs judged bands: %s (%s)\nTrajectory candidate / validated: NOT AVAILABLE (Phase D)\nSpeed / angle readouts: NOT AVAILABLE (Phase C calibration)" % [
+    if profile_note != null:
+        profile_note.text = PROFILES.describe(profile)
+    _say("%s\n%s · %s DIRECTION\n%s · %s\n%.0f m · %s · road %s · layout v%d · %s\nSCORED zones %d: OUTSIDE %d · CLIP %d · INIT %d · FLICK %d · geometric candidates %d (not scored)\n%s\nVALIDATOR: STRUCTURAL %s (%d FAIL · %d WARN · %d INFO) · DYNAMIC %s\nCar %s %.2f×%.2f m · %s\nProfile envelope vs scored bands: %s (%s)\nTrajectory candidate / validated: NOT AVAILABLE (Phase D)\nSpeed / angle readouts: NOT AVAILABLE (Phase C calibration)" % [
         g.title, str(LAYOUT.MODES[mode]).to_upper(), "AUTHORED" if direction > 0 else "REVERSED (rebuilt, regenerated)",
         prod, view, g.length, "closed loop" if g.closed else "open route", str(g.road_style).to_upper(), int(analysis.layout.get("version", 0)),
         str(analysis.layout_hash).substr(0, 12), (analysis.layout.zones as Array).size(), counts.OUTSIDE, counts.CLIP, counts.INIT, counts.FLICK,
@@ -614,7 +803,22 @@ func _say(t: String) -> void:
     if info != null:
         info.text = t
 
+## Over a panel: a touch that starts there never pans the map.
+func nav_blocked(pos: Vector2) -> bool:
+    if ui_layer == null or not ui_layer.visible:
+        return false
+    for p in [controls, side]:
+        if p != null and p.visible and (p as Control).get_global_rect().has_point(pos):
+            return true
+    return false
+
+func nav_changed() -> void:
+    _framed = false
+    _sync_labels()
+
 func _unhandled_input(event: InputEvent) -> void:
+    if touch.handle(event, self):
+        return
     if event is InputEventKey and event.pressed and not event.echo:
         match event.keycode:
             KEY_M: set_mode(INTEL.MODES[(INTEL.MODES.find(mode) + 1) % INTEL.MODES.size()])
@@ -634,15 +838,15 @@ func _unhandled_input(event: InputEvent) -> void:
     elif event is InputEventMouseButton:
         if event.button_index == MOUSE_BUTTON_WHEEL_UP:
             camera.size *= 0.85
+            _framed = false
             _sync_labels()
         elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
             camera.size /= 0.85
+            _framed = false
             _sync_labels()
         elif event.button_index == MOUSE_BUTTON_LEFT:
             _drag = event.pressed
-    elif event is InputEventMagnifyGesture:
-        camera.size /= maxf(event.factor, 0.01)
-        _sync_labels()
-    elif (event is InputEventMouseMotion and _drag) or event is InputEventScreenDrag:
+    elif event is InputEventMouseMotion and _drag:
+        _framed = false
         var per_px: float = camera.size / maxf(get_viewport().get_visible_rect().size.y, 1.0)
         camera.position -= Vector3(event.relative.x, 0, event.relative.y) * per_px
