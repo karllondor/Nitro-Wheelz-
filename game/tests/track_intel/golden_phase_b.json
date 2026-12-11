@@ -1,0 +1,265 @@
+{
+  "cases": {
+    "benchmark_sweepers/club/fwd": {
+      "candidates": "b6d5ffb008a98795d4436ff545c6d20a1a892cee683d6223daa2817b22e55ec9",
+      "layout": "298373786a96c43489826cd02072a0e1e78b25dc5a140139628e20c3e1aa544e",
+      "structural": "PASS",
+      "validation": "649d590a7f548140e148fd487a96a1341fd78ea8e8c6629392fefa7791c59583",
+      "zones": 6
+    },
+    "benchmark_sweepers/club/rev": {
+      "candidates": "2e0fbf06de043c79132b88d972371616a7da446c1a9e5657c72bea292db30360",
+      "layout": "56ddbc4bdff1d4b9f0b0f26201274b7296c575c0a2aee923aa6ddf90816cda07",
+      "structural": "PASS",
+      "validation": "fd1cabeb6ce002f933e445068452b640a6e2984619288ed4bd151a3559429d82",
+      "zones": 8
+    },
+    "benchmark_sweepers/practice/fwd": {
+      "candidates": "b6d5ffb008a98795d4436ff545c6d20a1a892cee683d6223daa2817b22e55ec9",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "benchmark_sweepers/practice/rev": {
+      "candidates": "2e0fbf06de043c79132b88d972371616a7da446c1a9e5657c72bea292db30360",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "benchmark_sweepers/pro/fwd": {
+      "candidates": "b6d5ffb008a98795d4436ff545c6d20a1a892cee683d6223daa2817b22e55ec9",
+      "layout": "5799aef50800cd0006559d0f0337cf8ed838cc0744bb70366137c5549db57f3f",
+      "structural": "PASS",
+      "validation": "9ff1bdfae06e365b2f5dd23033a8db3ccab6971567ec8c360118dec68e6b662e",
+      "zones": 12
+    },
+    "benchmark_sweepers/pro/rev": {
+      "candidates": "2e0fbf06de043c79132b88d972371616a7da446c1a9e5657c72bea292db30360",
+      "layout": "e16baad2c1926c31967fe65cdd0bb17410e9dc9d4224fdf085ee3d8b8343c5c7",
+      "structural": "PASS",
+      "validation": "b1cdb5bc18c39387da32c20836d213534826344db64d42e5e9c57d2786a0e261",
+      "zones": 13
+    },
+    "driftwood_circuit/club/fwd": {
+      "candidates": "a473f3be26ac7fe8862cd89138d52d81634dad98567f44e3a0ef39e75b37001e",
+      "layout": "4af9faaf4b4f636e58aa0a2d85e4fa477bad4a86cef091cba8072bdb4a91e616",
+      "structural": "PASS",
+      "validation": "1d22f4d7d20ed0753da4dcc8860219cb37814adcb585df3b1a343d5d7d85b13a",
+      "zones": 30
+    },
+    "driftwood_circuit/club/rev": {
+      "candidates": "a3e3cfde82e8244688f3589baeed1e48fc687911d32fecc6144478e463ea3f92",
+      "layout": "b10845c4091ff4732e7389718857ffba8e870c1ef61513d20194a61a599dc73b",
+      "structural": "PASS",
+      "validation": "23232b39d377813546f72990b171f68a1fde596e8b86da4c7f954c91bafd8599",
+      "zones": 30
+    },
+    "driftwood_circuit/practice/fwd": {
+      "candidates": "a473f3be26ac7fe8862cd89138d52d81634dad98567f44e3a0ef39e75b37001e",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "driftwood_circuit/practice/rev": {
+      "candidates": "a3e3cfde82e8244688f3589baeed1e48fc687911d32fecc6144478e463ea3f92",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "driftwood_circuit/pro/fwd": {
+      "candidates": "a473f3be26ac7fe8862cd89138d52d81634dad98567f44e3a0ef39e75b37001e",
+      "layout": "192c99d47032d4f2c570a8b0a1e5a21212f101b2858783fd3549b0b971874d4e",
+      "structural": "PASS",
+      "validation": "593cce33c714159570df61be28cd3d45352b1fefe348ca8ac9693873daf44429",
+      "zones": 57
+    },
+    "driftwood_circuit/pro/rev": {
+      "candidates": "a3e3cfde82e8244688f3589baeed1e48fc687911d32fecc6144478e463ea3f92",
+      "layout": "b5d5c32685ae750a85c970564f49b6c199abf04f6244dbf43b22a40bc9845cc5",
+      "structural": "PASS",
+      "validation": "6dd51016bb0624324210b735c9bdac2e0858f5fecf395bc82a5631186d3cb7e8",
+      "zones": 59
+    },
+    "event_workshop_29/club/fwd": {
+      "candidates": "0203b96c8510473dab51617f79d46df8b3df9a3b4bae990d6b1a77043018ce0c",
+      "layout": "efc164ed79d53c57463d4bb13db66ee7269dd5b40459fcfc85f960ca4652d9d9",
+      "structural": "PASS",
+      "validation": "be6431cc8fba9d380a416cd65177adba42eb718af28f81bd3d946e784d59c8d1",
+      "zones": 9
+    },
+    "event_workshop_29/club/rev": {
+      "candidates": "cc2132f15e205519c39b99cc22c93c6b9faac758b046b74a8e60f5cd6171df44",
+      "layout": "04c661cf67ad292b4e8ed7c39a8182440fd41f82ec81d3d74357c6358d4a3445",
+      "structural": "PASS",
+      "validation": "7ec46214751335839081d2f284bbc489d398223b2619081f9c55540e3094a3cb",
+      "zones": 8
+    },
+    "event_workshop_29/practice/fwd": {
+      "candidates": "0203b96c8510473dab51617f79d46df8b3df9a3b4bae990d6b1a77043018ce0c",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "event_workshop_29/practice/rev": {
+      "candidates": "cc2132f15e205519c39b99cc22c93c6b9faac758b046b74a8e60f5cd6171df44",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "event_workshop_29/pro/fwd": {
+      "candidates": "0203b96c8510473dab51617f79d46df8b3df9a3b4bae990d6b1a77043018ce0c",
+      "layout": "7fccb1e50ba854eb7e25677c349d0734dc8cdd9a8e620c8724911c7718973522",
+      "structural": "PASS",
+      "validation": "8e7b6827edd10a989742de717d098e955935d35134800745417344d6b8db210a",
+      "zones": 19
+    },
+    "event_workshop_29/pro/rev": {
+      "candidates": "cc2132f15e205519c39b99cc22c93c6b9faac758b046b74a8e60f5cd6171df44",
+      "layout": "052930db73823e51b4f82d30f0f1e1ab15d4fbf26cd985030bbd6fb58463f7e0",
+      "structural": "PASS",
+      "validation": "9c761a5e9a60372de032b50311dafdcf1f04f8c6fb2d4501199c81aa997155e7",
+      "zones": 19
+    },
+    "fuji_speedway_short/club/fwd": {
+      "candidates": "70e845014af697f63d37cbfb5dc555570d9809fe03f5e42b9b3c126066238a98",
+      "layout": "076e673462d660e5302778b452315318ee9603778e9a15101d66ebb2e7934731",
+      "structural": "PASS",
+      "validation": "a3960a031b9cdce08171847ccb237ebc8aaddfcb781ccd67e8886eff403cd360",
+      "zones": 27
+    },
+    "fuji_speedway_short/club/rev": {
+      "candidates": "348e67955ce28cee3d3ca9cff9dafdd3b0269a1cdad35084a04788413146fa24",
+      "layout": "0bc88f487ea3f88b61dac5e7932de0619446835d2b9dc5747eff8e143e64682f",
+      "structural": "PASS",
+      "validation": "51ae9f98ef5b8496a2acb47e66443410c813d91715f88a502dd2350892a6df90",
+      "zones": 26
+    },
+    "fuji_speedway_short/practice/fwd": {
+      "candidates": "70e845014af697f63d37cbfb5dc555570d9809fe03f5e42b9b3c126066238a98",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "fuji_speedway_short/practice/rev": {
+      "candidates": "348e67955ce28cee3d3ca9cff9dafdd3b0269a1cdad35084a04788413146fa24",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "fuji_speedway_short/pro/fwd": {
+      "candidates": "70e845014af697f63d37cbfb5dc555570d9809fe03f5e42b9b3c126066238a98",
+      "layout": "80febf56859da633f84b615144f496abbe7ba0e314a39f9743776be359842fa0",
+      "structural": "PASS",
+      "validation": "8fa568e1f222e24b7f7b1b64fedfdad729cd76fdc8a0b3ca00a67caddca0eea1",
+      "zones": 46
+    },
+    "fuji_speedway_short/pro/rev": {
+      "candidates": "348e67955ce28cee3d3ca9cff9dafdd3b0269a1cdad35084a04788413146fa24",
+      "layout": "efe6339d910d27853142e2e8ffd568f328ff869ea506b60bcff8eb4027aace26",
+      "structural": "PASS",
+      "validation": "a4d562f985ed5a7ab99bf12016f8c5567aecd2baab27d21b656f78703f400727",
+      "zones": 42
+    },
+    "tiles_5/club/fwd": {
+      "candidates": "86fa71a02f23fe523284f7fd7b1b1e5f0e3f6a53bc1ce67d02dc1a63dcdae385",
+      "layout": "03d6b5d280ee4866f168dc65776a0ca8e390a30006ffa25a6800b3691435174d",
+      "structural": "PASS",
+      "validation": "6a42e688a7d858c083951bce2a2e13a14eb5282a77f2e72b14954b046f79f48c",
+      "zones": 34
+    },
+    "tiles_5/club/rev": {
+      "candidates": "313e8dd3d72cffa9e6b24f36a2a42f9e127f6fc6675443a80e11662f7551a73c",
+      "layout": "f24dc798f23c462145f9f2dd7b7caa553c5def2db771fd986cc10408ded9c027",
+      "structural": "PASS",
+      "validation": "69aa48fca3e5d0c81d328f4925c02ba86e67a671c767c0e87a93847155fdaace",
+      "zones": 33
+    },
+    "tiles_5/practice/fwd": {
+      "candidates": "86fa71a02f23fe523284f7fd7b1b1e5f0e3f6a53bc1ce67d02dc1a63dcdae385",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "tiles_5/practice/rev": {
+      "candidates": "313e8dd3d72cffa9e6b24f36a2a42f9e127f6fc6675443a80e11662f7551a73c",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "tiles_5/pro/fwd": {
+      "candidates": "86fa71a02f23fe523284f7fd7b1b1e5f0e3f6a53bc1ce67d02dc1a63dcdae385",
+      "layout": "0f002355e751d0769a49c9aea791d4185e35c98297d4f7e522be67326f97c9ca",
+      "structural": "PASS",
+      "validation": "8b4e77bd9544dc485424bf59dc3f06a53e95fe0188114f511b0d8d035beb2af4",
+      "zones": 47
+    },
+    "tiles_5/pro/rev": {
+      "candidates": "313e8dd3d72cffa9e6b24f36a2a42f9e127f6fc6675443a80e11662f7551a73c",
+      "layout": "48397a39d6562afcf282b7aa48957778d012a090518ce15603b9fe0b9d700369",
+      "structural": "PASS",
+      "validation": "791797a2d5ec8df316690b686fc1332bbc06c6be5081e67f8b2a88061013b0c7",
+      "zones": 54
+    },
+    "touge_t7_r7/club/fwd": {
+      "candidates": "b32f6b4a5c8a08614e4e636c13565269f63a618b2c53b31a469094c4b9440c63",
+      "layout": "9cfa3e9835d03560839a7e18440c153eb97659f37a417aa86174bbf5966ce520",
+      "structural": "PASS",
+      "validation": "66d29f04c163de1d210a3cfb7b03e6e856f0a44055ea32d89be737dd7ff43258",
+      "zones": 11
+    },
+    "touge_t7_r7/club/rev": {
+      "candidates": "04acdd3d8ae4254341c3ceda7c8492aa09deae3abfb8446d98f801a3804d0bbf",
+      "layout": "f7a161ece732faada0e6914ef742a5ccd90bfc547385cfc057379ed985aaed5f",
+      "structural": "PASS",
+      "validation": "9e7a882dc5643a578da0de472966e9a8c2f9d96ece13f18b6361b7955d550236",
+      "zones": 11
+    },
+    "touge_t7_r7/practice/fwd": {
+      "candidates": "b32f6b4a5c8a08614e4e636c13565269f63a618b2c53b31a469094c4b9440c63",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "touge_t7_r7/practice/rev": {
+      "candidates": "04acdd3d8ae4254341c3ceda7c8492aa09deae3abfb8446d98f801a3804d0bbf",
+      "layout": "e9f8e17514c5c5e55f2d0e13ef2668504bb98dcf2d432e8492244411e7ca2b57",
+      "structural": "PASS",
+      "validation": "d06dc7f88cfe27d8e7291e88b9ff80c10c3669e91eb8ab8655e2812f1436dcec",
+      "zones": 0
+    },
+    "touge_t7_r7/pro/fwd": {
+      "candidates": "b32f6b4a5c8a08614e4e636c13565269f63a618b2c53b31a469094c4b9440c63",
+      "layout": "159c972d22093d497232ff56a382d5ddd8ced8d24169667a90f2a38a012fcf54",
+      "structural": "PASS",
+      "validation": "27dd498c81fb68270a35bc2b0123625f32c0e427a710313d39b7a47b6f65a8f3",
+      "zones": 25
+    },
+    "touge_t7_r7/pro/rev": {
+      "candidates": "04acdd3d8ae4254341c3ceda7c8492aa09deae3abfb8446d98f801a3804d0bbf",
+      "layout": "ee26fb4404e8d16e7e2f58be4bb283256b56d2bf70e6198897d2f6a2dc3c7cfb",
+      "structural": "PASS",
+      "validation": "d5e9325bac51a7879dfa9bbdc33063fbeaf54b25915d67164daa9c578747ecd2",
+      "zones": 25
+    }
+  },
+  "contract": "nitro-event-intel",
+  "event_sources_sha256": {
+    "event_judge.gd": "80e527d9d8514722f2d784e12144b737105167b535988892d9385065fce3e612",
+    "event_layout.gd": "97611ca1fd44b5e47b67b48686ff0202cd63a8e5e49b8574b219fc6d59a922a0",
+    "event_paint.gd": "e8993d095db64fb51cbc75bfd332101ad9416f9ad57df59ff7c0bae26d790107",
+    "event_probe.gd": "1bf67aae24f514718a0ad5ddf56ceae88993f7879feaef8f92a7d3b98d53aa87"
+  },
+  "validator": "1.0.0",
+  "version": "1.0.0"
+}
