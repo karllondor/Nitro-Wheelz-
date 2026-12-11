@@ -1,0 +1,523 @@
+# nti_event_test.gd per-check log — tools/track_intel/run_tests.sh with NTI_CHECK_LOG, run in the #159 session on code commit a70e57291a250faa795fe4639cf337815d49393a (clean tree), Godot 4.7.2.stable.official.ed1daf0bf headless, isolated profile, 2026-12-11.
+# The Phase A test in the same run (nti_contract_test, 399 checks, 0 failures) printed the same check lines as evidence/contract_checks.txt (diff: none).
+  ok judge mirror: fill Pro 55 % / Club 33 % (event_judge.gd)
+  ok judge mirror: drift angle window 10/14..83 deg
+  ok judge mirror: accuracy reach 2.4 / 1.4 m
+  ok judge mirror: claim +20, player wall kiss +12
+  ok judge mirror: Pro wall / spin fault resets the zone
+  ok layout: Practice and unknown modes have no judged zones
+  ok layout mirror: linked bend gap 36 m
+  ok probe mirror: body kept 0.12 m inside the road
+  ok probe mirror: body half extents
+  ok validator body = probe body (e30)
+  ok kerb strip from production kerb constants (road: none)
+  ok overlay OUTSIDE colour = event paint colour
+  ok overlay CLIP colour = event paint colour
+  ok overlay INIT colour = event paint colour
+  ok overlay FLICK colour = event paint colour
+  ok event_workshop_29: reversed_data leaves the input untouched
+  ok event_workshop_29: reversing twice restores the knots and widths
+  ok event_workshop_29: knot heights travel with their knots
+  ok event_workshop_29: open route driven from its other end
+  ok fuji_speedway_short: reversed_data leaves the input untouched
+  ok fuji_speedway_short: reversing twice restores the knots and widths
+  ok fuji_speedway_short: knot heights travel with their knots
+  ok fuji_speedway_short: closed loop = Node Editor REVERSE (knot 0 stays the start)
+  ok touge_t7_r7: reversed_data leaves the input untouched
+  ok touge_t7_r7: reversing twice restores the knots and widths
+  ok touge_t7_r7: knot heights travel with their knots
+  ok touge_t7_r7: open route driven from its other end
+  ok benchmark_sweepers: reversed_data leaves the input untouched
+  ok benchmark_sweepers: reversing twice restores the knots and widths
+  ok benchmark_sweepers: closed loop = Node Editor REVERSE (knot 0 stays the start)
+  ok tiles_5: reversed_data leaves the input untouched
+  ok tiles_5: reversing twice restores the knots and widths
+  ok tiles_5: closed loop = Node Editor REVERSE (knot 0 stays the start)
+  ok driftwood_circuit: reversed_data leaves the input untouched
+  ok driftwood_circuit: reversing twice restores the knots and widths
+  ok driftwood_circuit: closed loop = Node Editor REVERSE (knot 0 stays the start)
+  ok event_workshop_29 practice authored: input data untouched
+  ok event_workshop_29 practice authored: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 practice authored: layout mode / version
+  ok event_workshop_29 practice authored: Practice has no judged zones
+  ok event_workshop_29 practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok event_workshop_29 practice authored: dynamic NOT RUN, no edits
+  ok event_workshop_29 practice authored: every judged zone lies in a geometric corner window
+  ok event_workshop_29 practice authored: candidates deterministic
+  ok event_workshop_29 practice authored: 20 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29 club authored: input data untouched
+  ok event_workshop_29 club authored: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 club authored: layout mode / version
+  ok event_workshop_29 club authored: 9 judged zones
+  ok event_workshop_29 club authored: layout = Phase A golden (unchanged #29 output)
+  ok event_workshop_29 club authored: structural PASS ({"FAIL":0,"INFO":7,"WARN":0})
+  ok event_workshop_29 club authored: dynamic NOT RUN, no edits
+  ok event_workshop_29 club authored: every judged zone lies in a geometric corner window
+  ok event_workshop_29 club authored: candidates deterministic
+  ok event_workshop_29 club authored: 20 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29 pro authored: input data untouched
+  ok event_workshop_29 pro authored: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 pro authored: layout mode / version
+  ok event_workshop_29 pro authored: 19 judged zones
+  ok event_workshop_29 pro authored: layout = Phase A golden (unchanged #29 output)
+  ok event_workshop_29 pro authored: structural PASS ({"FAIL":0,"INFO":17,"WARN":0})
+  ok event_workshop_29 pro authored: dynamic NOT RUN, no edits
+  ok event_workshop_29 pro authored: every judged zone lies in a geometric corner window
+  ok event_workshop_29 pro authored: candidates deterministic
+  ok event_workshop_29 pro authored: 20 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29 practice reversed: input data untouched
+  ok event_workshop_29 practice reversed: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 practice reversed: layout mode / version
+  ok event_workshop_29 practice reversed: Practice has no judged zones
+  ok event_workshop_29 practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok event_workshop_29 practice reversed: dynamic NOT RUN, no edits
+  ok event_workshop_29 practice reversed: every judged zone lies in a geometric corner window
+  ok event_workshop_29 practice reversed: candidates deterministic
+  ok event_workshop_29 practice reversed: 19 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29: rebuilt reversed road = reverse of the authored road (length 611.52/611.52 m, position 0.000 m, legal 0.000 m)
+  ok event_workshop_29 club reversed: input data untouched
+  ok event_workshop_29 club reversed: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 club reversed: layout mode / version
+  ok event_workshop_29 club reversed: 8 judged zones
+  ok event_workshop_29 club reversed: structural PASS ({"FAIL":0,"INFO":6,"WARN":0})
+  ok event_workshop_29 club reversed: dynamic NOT RUN, no edits
+  ok event_workshop_29 club reversed: every judged zone lies in a geometric corner window
+  ok event_workshop_29 club reversed: candidates deterministic
+  ok event_workshop_29 club reversed: 19 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29 club reversed: 7 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok event_workshop_29 club reversed: reversed layout is regenerated (8 zones), not the mirrored authored layout (9 zones)
+  ok event_workshop_29 club reversed: authored layout on the reversed road is flagged (PASS, 0 FAIL · 7 WARN)
+  ok event_workshop_29 pro reversed: input data untouched
+  ok event_workshop_29 pro reversed: unchanged generator re-run on the same node = same layout
+  ok event_workshop_29 pro reversed: layout mode / version
+  ok event_workshop_29 pro reversed: 19 judged zones
+  ok event_workshop_29 pro reversed: structural PASS ({"FAIL":0,"INFO":15,"WARN":0})
+  ok event_workshop_29 pro reversed: dynamic NOT RUN, no edits
+  ok event_workshop_29 pro reversed: every judged zone lies in a geometric corner window
+  ok event_workshop_29 pro reversed: candidates deterministic
+  ok event_workshop_29 pro reversed: 19 candidates in 5 corner groups, bands and route correct
+  ok event_workshop_29 pro reversed: 15 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok event_workshop_29 pro reversed: reversed layout is regenerated (19 zones), not the mirrored authored layout (19 zones)
+  ok event_workshop_29 pro reversed: authored layout on the reversed road is flagged (PASS, 0 FAIL · 14 WARN)
+  ok fuji_speedway_short practice authored: input data untouched
+  ok fuji_speedway_short practice authored: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short practice authored: layout mode / version
+  ok fuji_speedway_short practice authored: Practice has no judged zones
+  ok fuji_speedway_short practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok fuji_speedway_short practice authored: dynamic NOT RUN, no edits
+  ok fuji_speedway_short practice authored: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short practice authored: candidates deterministic
+  ok fuji_speedway_short practice authored: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short club authored: input data untouched
+  ok fuji_speedway_short club authored: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short club authored: layout mode / version
+  ok fuji_speedway_short club authored: 27 judged zones
+  ok fuji_speedway_short club authored: layout = Phase A golden (unchanged #29 output)
+  ok fuji_speedway_short club authored: structural PASS ({"FAIL":0,"INFO":15,"WARN":2})
+  ok fuji_speedway_short club authored: dynamic NOT RUN, no edits
+  ok fuji_speedway_short club authored: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short club authored: candidates deterministic
+  ok fuji_speedway_short club authored: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short pro authored: input data untouched
+  ok fuji_speedway_short pro authored: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short pro authored: layout mode / version
+  ok fuji_speedway_short pro authored: 46 judged zones
+  ok fuji_speedway_short pro authored: layout = Phase A golden (unchanged #29 output)
+  ok fuji_speedway_short pro authored: structural PASS ({"FAIL":0,"INFO":29,"WARN":6})
+  ok fuji_speedway_short pro authored: dynamic NOT RUN, no edits
+  ok fuji_speedway_short pro authored: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short pro authored: candidates deterministic
+  ok fuji_speedway_short pro authored: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short practice reversed: input data untouched
+  ok fuji_speedway_short practice reversed: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short practice reversed: layout mode / version
+  ok fuji_speedway_short practice reversed: Practice has no judged zones
+  ok fuji_speedway_short practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok fuji_speedway_short practice reversed: dynamic NOT RUN, no edits
+  ok fuji_speedway_short practice reversed: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short practice reversed: candidates deterministic
+  ok fuji_speedway_short practice reversed: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short: rebuilt reversed road = reverse of the authored road (length 1286.00/1286.00 m, position 0.020 m, legal 0.007 m)
+  ok fuji_speedway_short club reversed: input data untouched
+  ok fuji_speedway_short club reversed: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short club reversed: layout mode / version
+  ok fuji_speedway_short club reversed: 26 judged zones
+  ok fuji_speedway_short club reversed: structural PASS ({"FAIL":0,"INFO":15,"WARN":3})
+  ok fuji_speedway_short club reversed: dynamic NOT RUN, no edits
+  ok fuji_speedway_short club reversed: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short club reversed: candidates deterministic
+  ok fuji_speedway_short club reversed: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short club reversed: 22 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok fuji_speedway_short club reversed: reversed layout is regenerated (26 zones), not the mirrored authored layout (27 zones)
+  ok fuji_speedway_short club reversed: authored layout on the reversed road is flagged (FAIL, 13 FAIL · 17 WARN)
+  ok fuji_speedway_short pro reversed: input data untouched
+  ok fuji_speedway_short pro reversed: unchanged generator re-run on the same node = same layout
+  ok fuji_speedway_short pro reversed: layout mode / version
+  ok fuji_speedway_short pro reversed: 42 judged zones
+  ok fuji_speedway_short pro reversed: structural PASS ({"FAIL":0,"INFO":30,"WARN":6})
+  ok fuji_speedway_short pro reversed: dynamic NOT RUN, no edits
+  ok fuji_speedway_short pro reversed: every judged zone lies in a geometric corner window
+  ok fuji_speedway_short pro reversed: candidates deterministic
+  ok fuji_speedway_short pro reversed: 28 candidates in 7 corner groups, bands and route correct
+  ok fuji_speedway_short pro reversed: 35 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok fuji_speedway_short pro reversed: reversed layout is regenerated (42 zones), not the mirrored authored layout (46 zones)
+  ok fuji_speedway_short pro reversed: authored layout on the reversed road is flagged (FAIL, 22 FAIL · 36 WARN)
+  ok touge_t7_r7 practice authored: input data untouched
+  ok touge_t7_r7 practice authored: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 practice authored: layout mode / version
+  ok touge_t7_r7 practice authored: Practice has no judged zones
+  ok touge_t7_r7 practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok touge_t7_r7 practice authored: dynamic NOT RUN, no edits
+  ok touge_t7_r7 practice authored: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 practice authored: candidates deterministic
+  ok touge_t7_r7 practice authored: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7 club authored: input data untouched
+  ok touge_t7_r7 club authored: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 club authored: layout mode / version
+  ok touge_t7_r7 club authored: 11 judged zones
+  ok touge_t7_r7 club authored: layout = Phase A golden (unchanged #29 output)
+  ok touge_t7_r7 club authored: structural PASS ({"FAIL":0,"INFO":9,"WARN":0})
+  ok touge_t7_r7 club authored: dynamic NOT RUN, no edits
+  ok touge_t7_r7 club authored: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 club authored: candidates deterministic
+  ok touge_t7_r7 club authored: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7 pro authored: input data untouched
+  ok touge_t7_r7 pro authored: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 pro authored: layout mode / version
+  ok touge_t7_r7 pro authored: 25 judged zones
+  ok touge_t7_r7 pro authored: layout = Phase A golden (unchanged #29 output)
+  ok touge_t7_r7 pro authored: structural PASS ({"FAIL":0,"INFO":20,"WARN":0})
+  ok touge_t7_r7 pro authored: dynamic NOT RUN, no edits
+  ok touge_t7_r7 pro authored: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 pro authored: candidates deterministic
+  ok touge_t7_r7 pro authored: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7 practice reversed: input data untouched
+  ok touge_t7_r7 practice reversed: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 practice reversed: layout mode / version
+  ok touge_t7_r7 practice reversed: Practice has no judged zones
+  ok touge_t7_r7 practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok touge_t7_r7 practice reversed: dynamic NOT RUN, no edits
+  ok touge_t7_r7 practice reversed: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 practice reversed: candidates deterministic
+  ok touge_t7_r7 practice reversed: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7: rebuilt reversed road = reverse of the authored road (length 767.46/767.46 m, position 0.001 m, legal 0.000 m)
+  ok touge_t7_r7 club reversed: input data untouched
+  ok touge_t7_r7 club reversed: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 club reversed: layout mode / version
+  ok touge_t7_r7 club reversed: 11 judged zones
+  ok touge_t7_r7 club reversed: structural PASS ({"FAIL":0,"INFO":9,"WARN":0})
+  ok touge_t7_r7 club reversed: dynamic NOT RUN, no edits
+  ok touge_t7_r7 club reversed: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 club reversed: candidates deterministic
+  ok touge_t7_r7 club reversed: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7 club reversed: 10 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok touge_t7_r7 club reversed: reversed layout is regenerated (11 zones), not the mirrored authored layout (11 zones)
+  ok touge_t7_r7 club reversed: authored layout on the reversed road is flagged (FAIL, 1 FAIL · 9 WARN)
+  ok touge_t7_r7 pro reversed: input data untouched
+  ok touge_t7_r7 pro reversed: unchanged generator re-run on the same node = same layout
+  ok touge_t7_r7 pro reversed: layout mode / version
+  ok touge_t7_r7 pro reversed: 25 judged zones
+  ok touge_t7_r7 pro reversed: structural PASS ({"FAIL":0,"INFO":20,"WARN":0})
+  ok touge_t7_r7 pro reversed: dynamic NOT RUN, no edits
+  ok touge_t7_r7 pro reversed: every judged zone lies in a geometric corner window
+  ok touge_t7_r7 pro reversed: candidates deterministic
+  ok touge_t7_r7 pro reversed: 24 candidates in 6 corner groups, bands and route correct
+  ok touge_t7_r7 pro reversed: 20 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok touge_t7_r7 pro reversed: reversed layout is regenerated (25 zones), not the mirrored authored layout (25 zones)
+  ok touge_t7_r7 pro reversed: authored layout on the reversed road is flagged (FAIL, 1 FAIL · 25 WARN)
+  ok benchmark_sweepers practice authored: input data untouched
+  ok benchmark_sweepers practice authored: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers practice authored: layout mode / version
+  ok benchmark_sweepers practice authored: Practice has no judged zones
+  ok benchmark_sweepers practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok benchmark_sweepers practice authored: dynamic NOT RUN, no edits
+  ok benchmark_sweepers practice authored: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers practice authored: candidates deterministic
+  ok benchmark_sweepers practice authored: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers club authored: input data untouched
+  ok benchmark_sweepers club authored: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers club authored: layout mode / version
+  ok benchmark_sweepers club authored: 6 judged zones
+  ok benchmark_sweepers club authored: layout = Phase A golden (unchanged #29 output)
+  ok benchmark_sweepers club authored: structural PASS ({"FAIL":0,"INFO":5,"WARN":2})
+  ok benchmark_sweepers club authored: dynamic NOT RUN, no edits
+  ok benchmark_sweepers club authored: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers club authored: candidates deterministic
+  ok benchmark_sweepers club authored: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers pro authored: input data untouched
+  ok benchmark_sweepers pro authored: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers pro authored: layout mode / version
+  ok benchmark_sweepers pro authored: 12 judged zones
+  ok benchmark_sweepers pro authored: layout = Phase A golden (unchanged #29 output)
+  ok benchmark_sweepers pro authored: structural PASS ({"FAIL":0,"INFO":10,"WARN":4})
+  ok benchmark_sweepers pro authored: dynamic NOT RUN, no edits
+  ok benchmark_sweepers pro authored: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers pro authored: candidates deterministic
+  ok benchmark_sweepers pro authored: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers practice reversed: input data untouched
+  ok benchmark_sweepers practice reversed: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers practice reversed: layout mode / version
+  ok benchmark_sweepers practice reversed: Practice has no judged zones
+  ok benchmark_sweepers practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok benchmark_sweepers practice reversed: dynamic NOT RUN, no edits
+  ok benchmark_sweepers practice reversed: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers practice reversed: candidates deterministic
+  ok benchmark_sweepers practice reversed: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers: rebuilt reversed road = reverse of the authored road (length 294.59/294.59 m, position 0.000 m, legal 0.000 m)
+  ok benchmark_sweepers club reversed: input data untouched
+  ok benchmark_sweepers club reversed: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers club reversed: layout mode / version
+  ok benchmark_sweepers club reversed: 8 judged zones
+  ok benchmark_sweepers club reversed: structural PASS ({"FAIL":0,"INFO":5,"WARN":2})
+  ok benchmark_sweepers club reversed: dynamic NOT RUN, no edits
+  ok benchmark_sweepers club reversed: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers club reversed: candidates deterministic
+  ok benchmark_sweepers club reversed: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers club reversed: 7 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok benchmark_sweepers club reversed: reversed layout is regenerated (8 zones), not the mirrored authored layout (6 zones)
+  ok benchmark_sweepers club reversed: authored layout on the reversed road is flagged (FAIL, 5 FAIL · 6 WARN)
+  ok benchmark_sweepers pro reversed: input data untouched
+  ok benchmark_sweepers pro reversed: unchanged generator re-run on the same node = same layout
+  ok benchmark_sweepers pro reversed: layout mode / version
+  ok benchmark_sweepers pro reversed: 13 judged zones
+  ok benchmark_sweepers pro reversed: structural PASS ({"FAIL":0,"INFO":11,"WARN":3})
+  ok benchmark_sweepers pro reversed: dynamic NOT RUN, no edits
+  ok benchmark_sweepers pro reversed: every judged zone lies in a geometric corner window
+  ok benchmark_sweepers pro reversed: candidates deterministic
+  ok benchmark_sweepers pro reversed: 20 candidates in 5 corner groups, bands and route correct
+  ok benchmark_sweepers pro reversed: 10 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok benchmark_sweepers pro reversed: reversed layout is regenerated (13 zones), not the mirrored authored layout (12 zones)
+  ok benchmark_sweepers pro reversed: authored layout on the reversed road is flagged (FAIL, 9 FAIL · 11 WARN)
+  ok tiles_5 practice authored: input data untouched
+  ok tiles_5 practice authored: unchanged generator re-run on the same node = same layout
+  ok tiles_5 practice authored: layout mode / version
+  ok tiles_5 practice authored: Practice has no judged zones
+  ok tiles_5 practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok tiles_5 practice authored: dynamic NOT RUN, no edits
+  ok tiles_5 practice authored: every judged zone lies in a geometric corner window
+  ok tiles_5 practice authored: candidates deterministic
+  ok tiles_5 practice authored: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5 club authored: input data untouched
+  ok tiles_5 club authored: unchanged generator re-run on the same node = same layout
+  ok tiles_5 club authored: layout mode / version
+  ok tiles_5 club authored: 34 judged zones
+  ok tiles_5 club authored: structural PASS ({"FAIL":0,"INFO":9,"WARN":4})
+  ok tiles_5 club authored: dynamic NOT RUN, no edits
+  ok tiles_5 club authored: every judged zone lies in a geometric corner window
+  ok tiles_5 club authored: candidates deterministic
+  ok tiles_5 club authored: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5 pro authored: input data untouched
+  ok tiles_5 pro authored: unchanged generator re-run on the same node = same layout
+  ok tiles_5 pro authored: layout mode / version
+  ok tiles_5 pro authored: 47 judged zones
+  ok tiles_5 pro authored: structural PASS ({"FAIL":0,"INFO":32,"WARN":7})
+  ok tiles_5 pro authored: dynamic NOT RUN, no edits
+  ok tiles_5 pro authored: every judged zone lies in a geometric corner window
+  ok tiles_5 pro authored: candidates deterministic
+  ok tiles_5 pro authored: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5 practice reversed: input data untouched
+  ok tiles_5 practice reversed: unchanged generator re-run on the same node = same layout
+  ok tiles_5 practice reversed: layout mode / version
+  ok tiles_5 practice reversed: Practice has no judged zones
+  ok tiles_5 practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok tiles_5 practice reversed: dynamic NOT RUN, no edits
+  ok tiles_5 practice reversed: every judged zone lies in a geometric corner window
+  ok tiles_5 practice reversed: candidates deterministic
+  ok tiles_5 practice reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5: rebuilt reversed road = reverse of the authored road (length 1412.65/1412.65 m, position 0.003 m, legal 0.000 m)
+  ok tiles_5 club reversed: input data untouched
+  ok tiles_5 club reversed: unchanged generator re-run on the same node = same layout
+  ok tiles_5 club reversed: layout mode / version
+  ok tiles_5 club reversed: 33 judged zones
+  ok tiles_5 club reversed: structural PASS ({"FAIL":0,"INFO":13,"WARN":4})
+  ok tiles_5 club reversed: dynamic NOT RUN, no edits
+  ok tiles_5 club reversed: every judged zone lies in a geometric corner window
+  ok tiles_5 club reversed: candidates deterministic
+  ok tiles_5 club reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5 club reversed: 22 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok tiles_5 club reversed: reversed layout is regenerated (33 zones), not the mirrored authored layout (34 zones)
+  ok tiles_5 club reversed: authored layout on the reversed road is flagged (FAIL, 14 FAIL · 35 WARN)
+  ok tiles_5 pro reversed: input data untouched
+  ok tiles_5 pro reversed: unchanged generator re-run on the same node = same layout
+  ok tiles_5 pro reversed: layout mode / version
+  ok tiles_5 pro reversed: 54 judged zones
+  ok tiles_5 pro reversed: structural PASS ({"FAIL":0,"INFO":39,"WARN":7})
+  ok tiles_5 pro reversed: dynamic NOT RUN, no edits
+  ok tiles_5 pro reversed: every judged zone lies in a geometric corner window
+  ok tiles_5 pro reversed: candidates deterministic
+  ok tiles_5 pro reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok tiles_5 pro reversed: 44 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok tiles_5 pro reversed: reversed layout is regenerated (54 zones), not the mirrored authored layout (47 zones)
+  ok tiles_5 pro reversed: authored layout on the reversed road is flagged (FAIL, 26 FAIL · 53 WARN)
+  ok driftwood_circuit practice authored: input data untouched
+  ok driftwood_circuit practice authored: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit practice authored: layout mode / version
+  ok driftwood_circuit practice authored: Practice has no judged zones
+  ok driftwood_circuit practice authored: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok driftwood_circuit practice authored: dynamic NOT RUN, no edits
+  ok driftwood_circuit practice authored: every judged zone lies in a geometric corner window
+  ok driftwood_circuit practice authored: candidates deterministic
+  ok driftwood_circuit practice authored: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit club authored: input data untouched
+  ok driftwood_circuit club authored: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit club authored: layout mode / version
+  ok driftwood_circuit club authored: 30 judged zones
+  ok driftwood_circuit club authored: structural PASS ({"FAIL":0,"INFO":25,"WARN":3})
+  ok driftwood_circuit club authored: dynamic NOT RUN, no edits
+  ok driftwood_circuit club authored: every judged zone lies in a geometric corner window
+  ok driftwood_circuit club authored: candidates deterministic
+  ok driftwood_circuit club authored: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit pro authored: input data untouched
+  ok driftwood_circuit pro authored: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit pro authored: layout mode / version
+  ok driftwood_circuit pro authored: 57 judged zones
+  ok driftwood_circuit pro authored: structural PASS ({"FAIL":0,"INFO":48,"WARN":3})
+  ok driftwood_circuit pro authored: dynamic NOT RUN, no edits
+  ok driftwood_circuit pro authored: every judged zone lies in a geometric corner window
+  ok driftwood_circuit pro authored: candidates deterministic
+  ok driftwood_circuit pro authored: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit practice reversed: input data untouched
+  ok driftwood_circuit practice reversed: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit practice reversed: layout mode / version
+  ok driftwood_circuit practice reversed: Practice has no judged zones
+  ok driftwood_circuit practice reversed: structural PASS ({"FAIL":0,"INFO":2,"WARN":0})
+  ok driftwood_circuit practice reversed: dynamic NOT RUN, no edits
+  ok driftwood_circuit practice reversed: every judged zone lies in a geometric corner window
+  ok driftwood_circuit practice reversed: candidates deterministic
+  ok driftwood_circuit practice reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit: rebuilt reversed road = reverse of the authored road (length 3549.00/3549.00 m, position 0.002 m, legal 0.000 m)
+  ok driftwood_circuit club reversed: input data untouched
+  ok driftwood_circuit club reversed: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit club reversed: layout mode / version
+  ok driftwood_circuit club reversed: 30 judged zones
+  ok driftwood_circuit club reversed: structural PASS ({"FAIL":0,"INFO":25,"WARN":3})
+  ok driftwood_circuit club reversed: dynamic NOT RUN, no edits
+  ok driftwood_circuit club reversed: every judged zone lies in a geometric corner window
+  ok driftwood_circuit club reversed: candidates deterministic
+  ok driftwood_circuit club reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit club reversed: 29 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok driftwood_circuit club reversed: reversed layout is regenerated (30 zones), not the mirrored authored layout (30 zones)
+  ok driftwood_circuit club reversed: authored layout on the reversed road is flagged (FAIL, 9 FAIL · 45 WARN)
+  ok driftwood_circuit pro reversed: input data untouched
+  ok driftwood_circuit pro reversed: unchanged generator re-run on the same node = same layout
+  ok driftwood_circuit pro reversed: layout mode / version
+  ok driftwood_circuit pro reversed: 59 judged zones
+  ok driftwood_circuit pro reversed: structural PASS ({"FAIL":0,"INFO":47,"WARN":3})
+  ok driftwood_circuit pro reversed: dynamic NOT RUN, no edits
+  ok driftwood_circuit pro reversed: every judged zone lies in a geometric corner window
+  ok driftwood_circuit pro reversed: candidates deterministic
+  ok driftwood_circuit pro reversed: 60 candidates in 15 corner groups, bands and route correct
+  ok driftwood_circuit pro reversed: 47 reversed OUTSIDE/CLIP targets on the physically correct edge (authored frame)
+  ok driftwood_circuit pro reversed: reversed layout is regenerated (59 zones), not the mirrored authored layout (57 zones)
+  ok driftwood_circuit pro reversed: authored layout on the reversed road is flagged (FAIL, 19 FAIL · 77 WARN)
+  ok event_workshop_29: production event club (race path)
+  ok event_workshop_29: race-path layout == LAB layout (efc164ed79d5)
+  ok event_workshop_29: event paint mesh identical (race path vs LAB)
+  ok event_workshop_29: geometry identical (race path vs LAB)
+  ok event_workshop_29: saved mode, authored = not a what-if
+  ok fuji_speedway_short: production event pro (race path)
+  ok fuji_speedway_short: race-path layout == LAB layout (80febf56859d)
+  ok fuji_speedway_short: event paint mesh identical (race path vs LAB)
+  ok fuji_speedway_short: geometry identical (race path vs LAB)
+  ok fuji_speedway_short: saved mode, authored = not a what-if
+  ok workshop Practice: no judged paint (1 colours)
+  ok fuji Practice: no judged paint (0 colours)
+  ok validator never mutates the layout it checks
+  ok validator report deterministic
+  ok every issue has a reason; every FAIL / WARN a suggestion
+  ok validator: OUTSIDE on the inner edge → FAIL SIDE at 32.5 m (structural FAIL)
+  ok validator: CLIP on the outer edge → FAIL SIDE at 507.3 m (structural FAIL)
+  ok validator: INIT off centre → FAIL SIDE at 32.5 m (structural FAIL)
+  ok validator: zone ends before it starts → FAIL INVERTED at 32.5 m (structural FAIL)
+  ok validator: unknown kind → FAIL KIND at 32.5 m (structural FAIL)
+  ok validator: zone before the open-route start → FAIL OUT_OF_ROUTE at 8.7 m (structural FAIL)
+  ok validator: zone hidden by the previous zone → FAIL OVERLAP at 33.5 m (structural FAIL)
+  ok validator: zones out of order → FAIL ORDER at 32.5 m (structural FAIL)
+  ok validator: band past the barrier → FAIL BEYOND_HARD at 32.5 m (structural FAIL)
+  ok validator: band 5 cm past the legal edge → WARN BEYOND_LEGAL at 32.5 m (structural PASS)
+  ok validator: band entirely off the road → FAIL UNREACHABLE at 32.5 m (structural FAIL)
+  ok validator: zone expects the opposite bend → FAIL TURN_MISMATCH at 32.5 m (structural FAIL)
+  ok validator: OUTSIDE zone on a straight → WARN STRAIGHT at 124.1 m (structural PASS)
+  ok validator: edge-to-edge switch with 0.5 m gap → WARN SPACING at 53.0 m (structural PASS)
+  ok validator: INIT leading into the opposite bend → WARN SEQUENCE at 30.5 m (structural FAIL)
+  ok validator: judged zones in Practice → FAIL
+  ok validator: Club without zones → WARN, structural PASS
+  ok reverse twice = identical geometry copy
+  ok validator: 1.6 m road narrower than the reference bodies → NARROW FAIL
+  ok validator: jump / crossing station inside a zone → WARN / INFO
+  ok analysed geometry untouched by the mutation tests
+  ok fuji Club: every judged band ends 0.27 m before the kerb strip
+  ok validator: band on the kerb strip → INFO ON_KERB (owner decision)
+  ok validator: 15 legacy player WALL KISS notes, never part of the verdict
+  ok validator: zone across the start line → WARN SEAM at 290.6 m
+  ok workshop club authored: unchanged judge claims and completes the zone (415 tech)
+  ok workshop club authored: legacy player WALL KISS +12 still awarded
+  ok workshop club authored: Club has no zone fault
+  ok workshop pro authored: unchanged judge claims and completes the zone (247 tech)
+  ok workshop pro authored: legacy player WALL KISS +12 still awarded
+  ok workshop pro authored: wall hit faults the Pro zone
+  ok workshop club reversed: unchanged judge claims and completes the zone (549 tech)
+  ok workshop club reversed: legacy player WALL KISS +12 still awarded
+  ok workshop club reversed: Club has no zone fault
+  ok workshop pro reversed: unchanged judge claims and completes the zone (357 tech)
+  ok workshop pro reversed: legacy player WALL KISS +12 still awarded
+  ok workshop pro reversed: wall hit faults the Pro zone
+  ok overlay part judged exists (toggle)
+  ok overlay part judged hides
+  ok overlay part candidates exists (toggle)
+  ok overlay part candidates hides
+  ok overlay part kerbs exists (toggle)
+  ok overlay part kerbs hides
+  ok overlay part markers exists (toggle)
+  ok overlay part markers hides
+  ok overlay part footprint exists (toggle)
+  ok overlay part footprint hides
+  ok overlay part labels exists (toggle)
+  ok overlay part labels hides
+  ok overlay has no collision / physics nodes
+  ok track geometry, event layout and paint unchanged by the overlay
+  ok golden_phase_b.json present
+  ok event source unchanged: event_layout.gd
+  ok event source unchanged: event_judge.gd
+  ok event source unchanged: event_paint.gd
+  ok event source unchanged: event_probe.gd
+  ok golden B event_workshop_29/practice/fwd
+  ok golden B event_workshop_29/club/fwd
+  ok golden B event_workshop_29/pro/fwd
+  ok golden B event_workshop_29/practice/rev
+  ok golden B event_workshop_29/club/rev
+  ok golden B event_workshop_29/pro/rev
+  ok golden B fuji_speedway_short/practice/fwd
+  ok golden B fuji_speedway_short/club/fwd
+  ok golden B fuji_speedway_short/pro/fwd
+  ok golden B fuji_speedway_short/practice/rev
+  ok golden B fuji_speedway_short/club/rev
+  ok golden B fuji_speedway_short/pro/rev
+  ok golden B touge_t7_r7/practice/fwd
+  ok golden B touge_t7_r7/club/fwd
+  ok golden B touge_t7_r7/pro/fwd
+  ok golden B touge_t7_r7/practice/rev
+  ok golden B touge_t7_r7/club/rev
+  ok golden B touge_t7_r7/pro/rev
+  ok golden B benchmark_sweepers/practice/fwd
+  ok golden B benchmark_sweepers/club/fwd
+  ok golden B benchmark_sweepers/pro/fwd
+  ok golden B benchmark_sweepers/practice/rev
+  ok golden B benchmark_sweepers/club/rev
+  ok golden B benchmark_sweepers/pro/rev
+  ok golden B tiles_5/practice/fwd
+  ok golden B tiles_5/club/fwd
+  ok golden B tiles_5/pro/fwd
+  ok golden B tiles_5/practice/rev
+  ok golden B tiles_5/club/rev
+  ok golden B tiles_5/pro/rev
+  ok golden B driftwood_circuit/practice/fwd
+  ok golden B driftwood_circuit/club/fwd
+  ok golden B driftwood_circuit/pro/fwd
+  ok golden B driftwood_circuit/practice/rev
+  ok golden B driftwood_circuit/club/rev
+  ok golden B driftwood_circuit/pro/rev
+  ok golden B case count 36
+  ok nothing written to user:// by Phase B analysis, overlay or validator (1 entries)
+NTI Phase B: 519 checks, 0 failed, 17.2 s
+PASS: NTI Phase B event intelligence, validator and legacy parity (519 checks)
