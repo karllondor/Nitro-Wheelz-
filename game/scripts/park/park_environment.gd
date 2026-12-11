@@ -364,7 +364,7 @@ func _barrier(mesh, a: Vector2, b: Vector2, top_a: float, top_b: float, bottom :
         var mid := (a + b) * 0.5
         if a.distance_to(b) > 1.5:
             for s in [-1.0, 1.0]:
-                mesh.box(_point(mid + side * s * 1.02, 0.62), Vector3(0.05, 0.12, minf(a.distance_to(b) * 0.6, 3.0)),
+                mesh.box(_point(mid + side * s * 1.02, 0.31), Vector3(0.05, 0.06, minf(a.distance_to(b) * 0.6, 3.0)),
                     Color("#e64351"), Basis(Vector3.UP, -atan2(along.y, along.x) + PI * 0.5))
     _wall(a, b, SITE.CARGO_BARRIER_WIDTH * 0.5, maxf(top_a, top_b), bottom)
 

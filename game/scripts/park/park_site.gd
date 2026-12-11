@@ -1,7 +1,7 @@
 extends RefCounted
 ## Provisional Park 2.0 masterplan. x east, z south, metres.
 ## Bump if changing solid scenery or another LAN-relevant layout input outside this data file.
-const LAN_LAYOUT_REVISION := 5
+const LAN_LAYOUT_REVISION := 6  # 6: half-height Cargo rails (owner 2026-12-11)
 const BOUNDS := Rect2(-354, -650, 716, 880)
 const CIRCUIT_WIDTH := 14.0
 const ENTRANCE := Vector2(-233, -193)
@@ -93,8 +93,9 @@ const CONTAINER_WIDTH := 2.53
 const CONTAINER_HEIGHT := 2.65
 const CARGO_ROAD_WIDTH := 7.0
 const CARGO_BARRIER_WIDTH := 0.55
-const CARGO_BARRIER_HEIGHT := 0.9
-const CARGO_RAIL_CLEARANCE := 1.0
+## Owner 2026-12-11: barriers at half their former height (0.9 m / deck + 1.0 m).
+const CARGO_BARRIER_HEIGHT := 0.45
+const CARGO_RAIL_CLEARANCE := 0.5
 ## Run from the west gate up to the approach lip, and from the landing lip to the finish.
 ## A segment is [p0, p1] (straight) or [p0, c1, c2, p1] (cubic Bezier), metres.
 const CARGO_ROUTE_IN := [

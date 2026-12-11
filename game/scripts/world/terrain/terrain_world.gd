@@ -38,6 +38,9 @@ const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 ## road side, and a run shorter than WALL_MIN_RUN_M is dropped (no isolated
 ## concrete fragments). ESSENTIAL mode (DEVELOPER > RETAINING WALLS) keeps
 ## only tall walls and grades the rest of the cut / fill as earth slopes.
+## Owner 2026-12-11: road-side barriers at half height: bridge parapets 1.0 -> 0.5 m,
+## sea-side parapets 0.95 -> 0.475 m, the fill-wall lip over the road 0.6 -> 0.3 m.
+const PARAPET_TOP_M: float = 0.5
 const WALL_MIN_EXPOSED_M: float = 1.2
 const WALL_MIN_RUN_M: float = 20.0
 const WALL_MIN_POINTS: int = 3
@@ -1074,12 +1077,12 @@ func _wall_point(samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloa
             _wall_count(count,"wall_points_nonessential")
             return {}
         var bot: float = minf(road_y-minf(drop,5.5),field.height_at(p.x,p.y))-1.0
-        return {"kind":"fill","bot":Vector3(p.x,bot,p.y),"top":Vector3(p.x,road_y+0.6,p.y),"i":i,"n":nrm,"road_y":road_y}
+        return {"kind":"fill","bot":Vector3(p.x,bot,p.y),"top":Vector3(p.x,road_y+0.3,p.y),"i":i,"n":nrm,"road_y":road_y}
     if c == 5 and field.relief == "coast":
         var e: Vector2 = samples[i]+nrms[i]*side*(hw[i]+PROFILE.VERGE+1.2)
         if field.coast_distance(e.x,e.y) > 16.0:
             return {}
-        return {"kind":"cliff","bot":Vector3(e.x,road_y-0.4,e.y),"top":Vector3(e.x,rh[i]+0.95,e.y),"i":i}
+        return {"kind":"cliff","bot":Vector3(e.x,road_y-0.4,e.y),"top":Vector3(e.x,rh[i]+0.475,e.y),"i":i}
     return {}
 
 ## Distance from the road edge to the foot of the final cut slope: the last
@@ -1273,12 +1276,12 @@ func _arch_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Arr
             var a: Vector2 = samples[i]+nrms[i]*side*(hw[i]+1.0)
             var b: Vector2 = samples[j]+nrms[j]*side*(hw[j]+1.0)
             # Spandrel wall from the arch line up to the parapet top.
-            _quad(st,Vector3(a.x,intr[k3],a.y),Vector3(b.x,intr[k3+1],b.y),Vector3(b.x,rh[j]+1.0,b.y),Vector3(a.x,rh[i]+1.0,a.y),sh)
+            _quad(st,Vector3(a.x,intr[k3],a.y),Vector3(b.x,intr[k3+1],b.y),Vector3(b.x,rh[j]+PARAPET_TOP_M,b.y),Vector3(a.x,rh[i]+PARAPET_TOP_M,a.y),sh)
             # Parapet coping.
             var ai: Vector2 = samples[i]+nrms[i]*side*(hw[i]+0.4)
             var bi: Vector2 = samples[j]+nrms[j]*side*(hw[j]+0.4)
-            _quad(st,Vector3(ai.x,rh[i]+1.0,ai.y),Vector3(bi.x,rh[j]+1.0,bi.y),Vector3(b.x,rh[j]+1.0,b.y),Vector3(a.x,rh[i]+1.0,a.y),tone.lightened(0.12))
-            _quad(st,Vector3(ai.x,rh[i]+0.05,ai.y),Vector3(bi.x,rh[j]+0.05,bi.y),Vector3(bi.x,rh[j]+1.0,bi.y),Vector3(ai.x,rh[i]+1.0,ai.y),sh.darkened(0.05))
+            _quad(st,Vector3(ai.x,rh[i]+PARAPET_TOP_M,ai.y),Vector3(bi.x,rh[j]+PARAPET_TOP_M,bi.y),Vector3(b.x,rh[j]+PARAPET_TOP_M,b.y),Vector3(a.x,rh[i]+PARAPET_TOP_M,a.y),tone.lightened(0.12))
+            _quad(st,Vector3(ai.x,rh[i]+0.05,ai.y),Vector3(bi.x,rh[j]+0.05,bi.y),Vector3(bi.x,rh[j]+PARAPET_TOP_M,bi.y),Vector3(ai.x,rh[i]+PARAPET_TOP_M,ai.y),sh.darkened(0.05))
         # Arch barrel (soffit).
         var l0: Vector2 = samples[i]-nrms[i]*(hw[i]+1.0)
         var r0: Vector2 = samples[i]+nrms[i]*(hw[i]+1.0)

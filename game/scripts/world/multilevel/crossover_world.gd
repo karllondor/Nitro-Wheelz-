@@ -51,7 +51,7 @@ func build(route: Route, structures := true) -> void:
                 var a: Vector3 = s.r0 if right else s.l0
                 var b: Vector3 = s.r1 if right else s.l1
                 _part = "Barrier"
-                _prism(a, b, s.side * (0.34 if right else -0.34), 0.95, CONCRETE)
+                _prism(a, b, s.side * (0.34 if right else -0.34), 0.475, CONCRETE)  # half height (owner 2026-12-11)
     _caster = false
     _terrain()
     _finish()

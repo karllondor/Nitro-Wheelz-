@@ -49,7 +49,9 @@ const VERGE_WIDTH: float = 3.6
 const PROP_SEED: int = 7741
 const HALF_ROAD_WIDTH: float = 12.0  # legacy test compatibility, local widths vary
 const CAR_WALL_CLEARANCE: float = 1.18
-const WALL_HEIGHT: float = 1.30
+## Owner 2026-12-11: every barrier is half as high as before (1.30 m -> 0.65 m).
+## The car contacts walls analytically in plan view, so driving is unchanged.
+const WALL_HEIGHT: float = 0.65
 const WALL_THICKNESS: float = 0.40
 
 var centerline: Array[Vector2] = []
@@ -1122,9 +1124,11 @@ func _build_verge_flowers(rng: RandomNumberGenerator) -> void:
 ## face of both barriers ("advertising strip by the walls ... a sense of scale and
 ## speed at a low cost"). One extra mesh, one draw call. Only names of this game
 ## are printed (tools/art/make_track_textures.py). Reads left -> right for a driver.
-const AD_PANEL_M: float = 2.4          # one board; the texture holds four
-const AD_BOTTOM: float = 0.40
-const AD_HEIGHT: float = 0.60
+## Owner 2026-12-11: the band is scaled with the half-height wall (was 2.4 / 0.40 / 0.60),
+## so the boards keep their proportions and stay on the wall face.
+const AD_PANEL_M: float = 1.2          # one board; the texture holds four
+const AD_BOTTOM: float = 0.20
+const AD_HEIGHT: float = 0.30
 const AD_INSET: float = 0.012          # in front of the wall face (no z-fighting)
 
 func _build_barrier_ads() -> void:

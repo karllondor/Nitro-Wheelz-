@@ -67,7 +67,7 @@ func _run() -> void:
         if float(info["distance"]) < float(info["width"]):
             _fail("a board lies on the road, not on the wall")
             return
-    if lo < 0.39 or hi > 1.11:
+    if lo < TRACK.AD_BOTTOM-0.01 or hi > TRACK.WALL_HEIGHT:
         _fail("band height %.2f .. %.2f outside the wall face" % [lo,hi])
         return
     var spots: Array = oval.road_logo_spots()

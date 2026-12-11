@@ -75,7 +75,7 @@ func _run() -> void:
         "left white": Vector3(-5.9, 0.074, 1.4), "right white": Vector3(5.9, 0.074, 1.4),
         "asphalt": Vector3(-2, 0.05, -1.4), "drift zone": Vector3(1.8, 0.081, -1.4),
         "centre dash": Vector3(0, 0.081, -1.4), "edge line": Vector3(4.93, 0.066, -1.4),
-        "barrier top": Vector3(7.3, 1.30, -1.4), "shoulder": Vector3(8.6, 0.018, -1.4),
+        "barrier top": Vector3(7.3, 0.65, -1.4), "shoulder": Vector3(8.6, 0.018, -1.4),
         "ground": Vector3(11.5, -0.08, -1.4),
     }
     var failed := PackedStringArray()

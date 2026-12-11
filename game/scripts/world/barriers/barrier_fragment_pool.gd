@@ -4,7 +4,7 @@ extends MultiMeshInstance3D
 const CAPACITY := 24
 const BURST := 8
 const LIFETIME := 1.55
-const SIZE := 0.23
+const SIZE := 0.115  # halved with the half-height barriers (owner 2026-12-11)
 const GRAVITY := 12.0
 
 var _positions := PackedVector3Array()

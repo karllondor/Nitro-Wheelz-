@@ -16,13 +16,14 @@ const MODES := {"none": Mode.NONE, "metal": Mode.METAL,
 
 ## Width/height profiles measured from the existing wall face. Metal posts
 ## are batched with their beam. The beam itself is the continuous collider.
-const RAIL := [Vector2(0.0, 0.48), Vector2(0.14, 0.48), Vector2(0.20, 0.56),
-    Vector2(0.20, 0.75), Vector2(0.14, 0.83), Vector2(0.0, 0.83),
-    Vector2(0.04, 0.65)]
-const CONCRETE := [Vector2(0.0, -0.04), Vector2(0.58, -0.04), Vector2(0.58, 0.21),
-    Vector2(0.37, 0.62), Vector2(0.31, 0.81), Vector2(0.05, 0.81), Vector2(0.0, 0.74)]
-const BREAK_CORE := [Vector2(0.0, -0.04), Vector2(0.48, -0.04), Vector2(0.48, 0.36),
-    Vector2(0.41, 0.36), Vector2(0.41, 0.75), Vector2(0.0, 0.75)]
+## Owner 2026-12-11: every barrier is half as high as before (heights halved, widths kept).
+const RAIL := [Vector2(0.0, 0.24), Vector2(0.14, 0.24), Vector2(0.20, 0.28),
+    Vector2(0.20, 0.375), Vector2(0.14, 0.415), Vector2(0.0, 0.415),
+    Vector2(0.04, 0.325)]
+const CONCRETE := [Vector2(0.0, -0.02), Vector2(0.58, -0.02), Vector2(0.58, 0.105),
+    Vector2(0.37, 0.31), Vector2(0.31, 0.405), Vector2(0.05, 0.405), Vector2(0.0, 0.37)]
+const BREAK_CORE := [Vector2(0.0, -0.02), Vector2(0.48, -0.02), Vector2(0.48, 0.18),
+    Vector2(0.41, 0.18), Vector2(0.41, 0.375), Vector2(0.0, 0.375)]
 
 @export_flags_3d_physics var barrier_collision_layer: int = 1
 
@@ -125,7 +126,7 @@ func apply_impact(segment_id: StringName, layer_id: StringName, span: int, side:
         _broken_runs.append(run)
     run.broken_count += 1
     _schedule_refresh(run)
-    _pool.burst(panel.center + Vector3.UP * 0.45, panel.outward, panel.center.y, normal_speed,
+    _pool.burst(panel.center + Vector3.UP * 0.225, panel.outward, panel.center.y, normal_speed,
         hash([segment_id, layer_id, span, side]))
     return true
 
@@ -183,8 +184,8 @@ func _build_side(road: RoadSegment, side: int, mode: Mode) -> BreakableRun:
                         var post_start := road.fraction_at(i, next_post)
                         var post_end := road.fraction_at(i, next_post + 0.17)
                         if post_end > post_start:
-                            var post := [Vector2(0.12, -0.18), Vector2(0.29, -0.18),
-                                Vector2(0.29, 0.69), Vector2(0.12, 0.69)]
+                            var post := [Vector2(0.12, -0.09), Vector2(0.29, -0.09),
+                                Vector2(0.29, 0.345), Vector2(0.12, 0.345)]
                             _extrude(visual, PackedVector3Array(), road, i, side, post,
                                 post_start, post_end, color.darkened(0.26), true, true)
                         next_post += 2.8
@@ -221,8 +222,8 @@ func _build_breakable(road: RoadSegment, i: int, side: int) -> BreakablePanel:
     _extrude(null, collision, road, i, side, BREAK_CORE, 0.0, 1.0, color, true, true)
     var columns := clampi(roundi((road.arcs[i + 1] - road.arcs[i]) / 0.52), 1, 12)
     for row in 2:
-        var bottom := float(row) * 0.39 - 0.04
-        var top := bottom + 0.40
+        var bottom := float(row) * 0.195 - 0.02
+        var top := bottom + 0.20
         var width := 0.48 if row == 0 else 0.41
         var block := [Vector2(0.0, bottom), Vector2(width, bottom),
             Vector2(width, top), Vector2(0.0, top)]
