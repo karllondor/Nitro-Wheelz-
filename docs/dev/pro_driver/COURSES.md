@@ -47,11 +47,11 @@ setting for the running process only; no unlock, garage choice or save is writte
 | Car | Driving class (identified, see ARCHITECTURE.md) | Physics fingerprint (`physics_sha256`, first 12) |
 |---|---|---|
 | `red` | low power | `f98c2d27a790` |
-| `white` | low power | recorded per trial |
-| `e30` | low power | recorded per trial |
+| `white` | low power | `b506df9c26c4` |
+| `e30` | low power | `7a95799166be` |
 | `blue` | medium power | `d01a5787b2fa` |
-| `flame` | medium power (same driving profile as blue) | recorded per trial |
-| `a86_kitsune` | high power | recorded per trial |
+| `flame` | medium power (same driving profile as blue) | `d01a5787b2fa` |
+| `a86_kitsune` | high power | `34a26d0fc9d3` |
 | `a86_kaiju` | very high power | `9ab9a5498ccd` |
 
 The predictor's private model copy carries the race model's tunables; its fingerprint

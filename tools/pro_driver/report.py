@@ -2,7 +2,7 @@
 """NITRO PRO DRIVER LAB (#157): build the human report and the machine-readable result set.
 
 Usage:
-  python3 tools/pro_driver/report.py --mpc OUT_MPC --feedback OUT_FB --bench BENCH.json \
+  python3 tools/pro_driver/report.py --mpc OUT_MPC --feedback OUT_FB --bench BENCH.json [--bench BENCH2.json] \
       --sha TESTED_SHA --md docs/dev/pro_driver/RESULTS.md --json docs/dev/pro_driver/results/matrix_results.json
 
 Reads the per-trial JSON written by game/tests/pro_driver/pd_trial.gd (through run_matrix.py)
@@ -24,6 +24,7 @@ COURSES = ["sweepers", "fuji", "cargo", "touge"]
 CARS = ["red", "white", "e30", "blue", "flame", "a86_kitsune", "a86_kaiju"]
 PROFILES = ["PRO", "CONTENT", "SAFE"]
 SLIM_DROP = ("route", "plan", "telemetry_csv")
+EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 
 def fmt(x, nd=1):
@@ -32,6 +33,20 @@ def fmt(x, nd=1):
     if isinstance(x, float):
         return f"{x:.{nd}f}"
     return str(x)
+
+
+def portable(r):
+    """One result row without bulky/local-only fields: replay file kept by name + SHA-256."""
+    out = {k: v for k, v in r.items() if k not in SLIM_DROP}
+    if out.get("ghost_sha256") == EMPTY_SHA256:
+        # Trial runner before 9a49817 copied the replay under the wrong name: the archived file was
+        # empty. Report that instead of a hash that only names an empty file.
+        out["ghost_file"] = None
+        out["ghost_sha256"] = None
+        out["ghost_note"] = "replay not archived (empty copy, trial runner bug fixed in 9a49817)"
+    elif out.get("ghost_file"):
+        out["ghost_file"] = Path(out["ghost_file"]).name
+    return out
 
 
 def row_line(r):
@@ -48,8 +63,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mpc", required=True)
     ap.add_argument("--feedback")
-    ap.add_argument("--bench")
+    ap.add_argument("--bench", action="append", default=[], help="pd_bench.gd output; repeat for several courses")
     ap.add_argument("--sha", required=True)
+    ap.add_argument("--feedback-sha", help="code SHA of the feedback run when it differs from --sha")
     ap.add_argument("--md", required=True)
     ap.add_argument("--json", required=True)
     a = ap.parse_args()
@@ -62,16 +78,17 @@ def main() -> int:
     for r in rows:
         rows_by[(r["course"], r["car"], r["profile"], r["strategy"])].append(r)
 
-    slim = [{k: v for k, v in r.items() if k not in SLIM_DROP} for r in rows]
-    bench = json.loads(Path(a.bench).read_text()) if a.bench and Path(a.bench).exists() else None
-    out_json = {"issue": 157, "tested_sha": a.sha, "metrics_doc": "docs/dev/pro_driver/METRICS.md",
-                "trials": len(rows), "summary": summary, "rows": slim, "benchmark": bench}
+    slim = [portable(r) for r in rows]
+    benches = [json.loads(Path(b).read_text()) for b in a.bench if Path(b).exists()]
+    out_json = {"issue": 157, "tested_sha": a.sha, "feedback_tested_sha": a.feedback_sha or a.sha, "metrics_doc": "docs/dev/pro_driver/METRICS.md",
+                "trials": len(rows), "summary": summary, "rows": slim, "benchmark": benches}
     Path(a.json).parent.mkdir(parents=True, exist_ok=True)
     Path(a.json).write_text(json.dumps(out_json, indent=1))
 
     L = []
     L.append("# NITRO PRO DRIVER 1.0 — matrix results (issue #157)\n")
-    L.append(f"Tested code SHA: `{a.sha}`. Trials: {len(rows)} (every trial listed in "
+    sha_line = f"`{a.sha}`" + (f" (feedback baseline: `{a.feedback_sha}`)" if a.feedback_sha and a.feedback_sha != a.sha else "")
+    L.append(f"Tested code SHA: {sha_line}. Trials: {len(rows)} (every trial listed in "
              f"`{a.json}`; failures are kept). Metric definitions and the unchanged acceptance "
              "thresholds: `METRICS.md`. Seeds 1, 2, 3 per group. `human_visual_review` = REQUIRED for "
              "every run: ACCEPTED is a machine gate, not a style verdict.\n")
@@ -148,8 +165,8 @@ def main() -> int:
         if fbc:
             L.append(f"* feedback baseline tick p95 (median / max): {statistics.median([c['controller_tick_us_p95'] for c in fbc]):.0f} / {max(c['controller_tick_us_p95'] for c in fbc):.0f} µs")
         L.append("* Measured on the cloud container's CPU with 4 trials in parallel; not a phone measurement.")
-    if bench:
-        L.append("\n## Driver OFF vs ON (identical scene and settings, headless, one process)\n")
+    for bench in benches:
+        L.append(f"\n## Driver OFF vs ON — `{bench['course']}` (identical scene and settings, headless, one process)\n")
         L.append(f"Course `{bench['course']}`, car `{bench['car']}`, {bench['ticks']} ticks at {bench['physics_ticks']} Hz, "
                  f"{bench.get('processor')} ×{bench.get('cores')}, Godot {bench['godot']}.\n")
         L.append("| Mode | frame ms p50 | p95 | p99 | max | ticks over 8.33 ms | controller µs mean / p95 | replan µs mean / max | static MB max | objects max | distance m |")

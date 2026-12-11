@@ -1,0 +1,63 @@
+{
+ "course": "sweepers",
+ "car": "red",
+ "ticks": 4800,
+ "godot": "4.7.2-stable (official)",
+ "physics_ticks": 120,
+ "headless": true,
+ "processor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+ "cores": 4,
+ "modes": {
+  "off": {
+   "frame_ms_p50": 0.451,
+   "frame_ms_p95": 0.795,
+   "frame_ms_p99": 1.1,
+   "frame_ms_max": 5.238,
+   "ticks_over_budget": 0,
+   "ticks_over_budget_share": 0.0,
+   "static_memory_mb_max": 123.81,
+   "objects_max": 2340,
+   "wall_s": 2.4,
+   "sim_s_per_wall_s": 16.65,
+   "distance_m": 0.0
+  },
+  "feedback": {
+   "frame_ms_p50": 1.084,
+   "frame_ms_p95": 1.539,
+   "frame_ms_p99": 3.327,
+   "frame_ms_max": 6.889,
+   "ticks_over_budget": 0,
+   "ticks_over_budget_share": 0.0,
+   "static_memory_mb_max": 139.62,
+   "objects_max": 2505,
+   "wall_s": 5.56,
+   "sim_s_per_wall_s": 7.2,
+   "distance_m": 446.1,
+   "controller_tick_us_mean": 44.3,
+   "controller_tick_us_p95": 71.0,
+   "replans": 0,
+   "replan_us_mean": 0.0,
+   "replan_us_max": 0,
+   "plan_build_ms": 325.642
+  },
+  "mpc": {
+   "frame_ms_p50": 1.095,
+   "frame_ms_p95": 7.221,
+   "frame_ms_p99": 9.08,
+   "frame_ms_max": 15.66,
+   "ticks_over_budget": 76,
+   "ticks_over_budget_share": 0.0158,
+   "static_memory_mb_max": 139.65,
+   "objects_max": 2505,
+   "wall_s": 10.09,
+   "sim_s_per_wall_s": 3.96,
+   "distance_m": 588.9,
+   "controller_tick_us_mean": 985.8,
+   "controller_tick_us_p95": 6033.0,
+   "replans": 798,
+   "replan_us_mean": 5678.2,
+   "replan_us_max": 9400,
+   "plan_build_ms": 316.102
+  }
+ }
+}

@@ -144,6 +144,13 @@ no motion. A recovered run is never accepted.
   strategy, controller/session versions, accepted, course}`; `save_ghost()` writes it with the
   production `ReplayStore.save` into the LAB profile's library. No new replay format; stars,
   unlocks, records and leaderboards are never touched.
+* Matrix trials (`pd_trial.gd`) copy each saved replay next to the trial result
+  (`<trial>.nwr`, with `ghost_file`, `ghost_sha256`, `ghost_frames`, `ghost_seconds` in the JSON)
+  and then erase it from the LAB library with `ReplayStore.erase_saved`, so the production
+  8-replay library limit never refuses a later trial's save. The LAB scene keeps its replays in
+  the library so VIEW REPLAY can open them.
+* Replay bytes: car motion, impacts and skid marks are bit-identical between two runs of the same
+  trial; the header's `created` time and the sky/cloud phase in the visuals block are not.
 * Gate: `pro_metrics` rejects incomplete/invalid runs, contacts (measured and game-reported),
   recoveries/spins, reversals, off-track and style-floor misses. `human_visual_review` is always
   `REQUIRED`; rendered films come from the real Replay Studio (`pd_render.gd`, AUTO director).
