@@ -131,13 +131,22 @@ func _trial(t: Dictionary) -> Dictionary:
         if take != null:
             var saved := STORE.save(take)
             out["ghost_saved"] = saved
-            if saved != "":
+            if saved == "":
+                out["ghost_error"] = STORE.last_error
+            else:
+                # Archive the production-written file byte for byte, then free its slot: the LAB
+                # library holds STORE.CAPACITY takes, a matrix writes hundreds.
+                var src := STORE.DIR.path_join(saved)
                 var dst := out_dir.path_join(tag + ".nwr")
-                DirAccess.copy_absolute(ProjectSettings.globalize_path(saved), ProjectSettings.globalize_path(dst))
-                out["ghost_file"] = dst
-                out["ghost_sha256"] = sha256_file(dst)
-                out["ghost_frames"] = take.count()
-                out["ghost_seconds"] = snappedf(take.duration(), 0.01)
+                var err := DirAccess.copy_absolute(ProjectSettings.globalize_path(src), ProjectSettings.globalize_path(dst))
+                if err == OK and FileAccess.file_exists(dst):
+                    out["ghost_file"] = dst
+                    out["ghost_sha256"] = sha256_file(dst)
+                    out["ghost_frames"] = take.count()
+                    out["ghost_seconds"] = snappedf(take.duration(), 0.01)
+                    STORE.erase_saved(saved)
+                else:
+                    out["ghost_error"] = "archive copy failed (%d)" % err
     s.stop("trial_end")
     race.queue_free()
     await process_frame
