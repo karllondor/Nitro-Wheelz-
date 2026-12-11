@@ -71,6 +71,11 @@ var power_loss_max: float = POWER_LOSS_MAX
 var power_entry_kick: float = POWER_ENTRY_KICK
 var flick_yaw_impulse: float = FLICK_YAW_IMPULSE
 var slide_drive_factor: float = SLIDE_DRIVE_FACTOR
+# Optional rear-tyre limits for profiles that need more separation between
+# straight-line engine thrust and the force the rear axle can use in a slide.
+var slide_drive_accel_limit: float = 0.0
+var powered_handbrake_grip: float = 0.0
+var slide_yaw_damping: float = 0.0
 var engine_brake_decel: float = ENGINE_BRAKE_DECEL
 
 # ARCADE_PLUS (owner decision 2026-11-22, issue #25): above drag_knee_mps the
@@ -85,7 +90,7 @@ var drag_high_scale: float = 1.0
 # constant drive force and the arcade drag; null = the arcade model.
 var real: NitroRealPower = null
 
-## The tunable parameter names, all of which a car profile may set.
+## The shared tunables of the baseline chassis.
 const TUNABLE: Array[String] = ["front_grip","rear_grip","rear_slide_grip","handbrake_grip",
     "reattach_seconds","countersteer_assist","wheelbase","drive_accel","brake_accel",
     "reverse_accel","reverse_limit","handbrake_decel","drag_coeff","rolling_drag",
@@ -93,6 +98,8 @@ const TUNABLE: Array[String] = ["front_grip","rear_grip","rear_slide_grip","hand
     "low_speed_grip_start","top_speed_mps","steer_lock_rest_deg","steer_lock_mid_deg",
     "steer_lock_high_deg","power_loss_base","power_loss_per_mps","power_loss_max",
     "power_entry_kick","flick_yaw_impulse","slide_drive_factor","engine_brake_decel"]
+const OPTIONAL_SLIDE_TUNABLES: Array[String] = [
+    "slide_drive_accel_limit","powered_handbrake_grip","slide_yaw_damping"]
 
 ## Baseline (Lada) values of every tunable parameter.
 static func baseline() -> Dictionary:
@@ -115,7 +122,7 @@ static func baseline() -> Dictionary:
 func apply_profile(handling: Dictionary) -> Array[String]:
     var changed: Array[String] = []
     for key in handling.keys():
-        if TUNABLE.has(str(key)):
+        if TUNABLE.has(str(key)) or OPTIONAL_SLIDE_TUNABLES.has(str(key)):
             var v: float = float(handling[key])
             if v != float(get(str(key))):
                 changed.append(str(key))
@@ -303,10 +310,14 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
 
     var sliding: bool = slide_hold > 0.0
     var target_traction: float = rear_slide_grip if sliding else 1.0
-    if handbrake > 0.1 and speed > 1.5:
+    var handbrake_active: bool = handbrake > 0.10 and speed > 1.5
+    if handbrake_active:
         target_traction = handbrake_grip
-    # Hard rear lock on the same physics tick as touch, no grip lerp delay.
-    if handbrake > 0.35 and speed > 1.5:
+        # After the entry flick, sustained GAS and steering leave some rear
+        # grip. The initial lock and handbrake-only response are preserved.
+        if powered_handbrake_grip > 0.0 and handbrake_flick_window <= 0.0:
+            target_traction = lerpf(handbrake_grip,powered_handbrake_grip,gas*absf(steer))
+    if handbrake_active and handbrake > 0.35 and target_traction == handbrake_grip:
         rear_traction = handbrake_grip
     else:
         var response_seconds: float = 0.025 if target_traction < rear_traction else reattach_seconds
@@ -360,7 +371,11 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
         # entry impulse. Never repeat it while DRIFT remains pressed.
         yaw_rate += steer*flick_yaw_impulse*clampf(speed/14.0,0.0,1.0)
         handbrake_flick_window = 0.0
-    yaw_rate *= exp(-(yaw_damping+0.6*hands_off*(1.0-slide_fraction))*dt)
+    var damping: float = yaw_damping+0.6*hands_off*(1.0-slide_fraction)
+    if slide_yaw_damping > 0.0:
+        # Increase damping as body slip grows, leaving small-angle turn-in free.
+        damping += slide_yaw_damping*slide_fraction*smoothstep(0.15,0.65,absf(travel_direction))
+    yaw_rate *= exp(-damping*dt)
     var yaw_ceiling: float = _yaw_rate_limit(speed,slide_fraction)
     yaw_rate = clampf(yaw_rate,-yaw_ceiling,yaw_ceiling)
 
@@ -393,6 +408,8 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
                     longitudinal_accel *= clampf(1.0-(speed-(top_speed_mps-5.0))/5.0,0.0,1.0)
             if sliding:
                 longitudinal_accel *= slide_drive_factor
+                if slide_drive_accel_limit > 0.0:
+                    longitudinal_accel = minf(longitudinal_accel,slide_drive_accel_limit*gas)
 
     if absf(signed_speed) > 0.02:
         longitudinal_accel -= (rolling_drag if real == null else real.rolling)*signf(signed_speed)

@@ -8,6 +8,12 @@ Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exac
 
 Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.
 
+## KAIJU handling experiment
+
+- PASS in Godot 4.7.2 on Linux. ARCADE, ARCADE_PLUS and REAL_POWER_TEST cover gas-only entry, sustained drift, throttle added in an existing slide, lift-off and grip recovery, both figure-eight directions and at least three paths around one centre in each donut direction. The same test rejects QA v0.1.69.
+- PASS for three synthetic portrait contacts in the production Park race, independent cancel and release, and equal trajectories with two Factory wheel designs. Reference driving for the other cars matches QA byte for byte.
+- PASS for both side-by-side Android ARM64 APK exports, manifests and signing v2/v3. Physical Android, emulator, Windows and Xbox hardware are NOT RUN. [Owner QA and measurements](dev/handoffs/kaiju-handling-audit.md).
+
 ## v0.1.68 · combined merge preparation (issue #113)
 
 PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.

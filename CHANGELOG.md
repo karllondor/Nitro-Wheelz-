@@ -12,6 +12,11 @@
 - Verify a staged history write before replacement and show the actual save status. Keep standard star rules, diagnostic/multiplayer exclusions and replay behavior.
 - [Implementation, cold-process regression and remaining phone acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md).
 
+# Unreleased · KAIJU handling experiment
+
+- KAIJU rear tyre drive is bounded during a slide. Combined GAS, DRIFT and steering retain partial rear grip after the entry flick, and large slip angles bring in progressive yaw damping.
+- Added three-mode tests for throttle entry, sustained drift, lift-off, linked figure-eights, three complete donuts each way, portrait three-contact input and wheel parity. [Before/after audit and Owner QA](docs/dev/handoffs/kaiju-handling-audit.md).
+
 # v0.1.68 (versionCode 68) — combined merge preparation, audio pending
 
 - Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.
