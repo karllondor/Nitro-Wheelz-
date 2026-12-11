@@ -286,7 +286,7 @@ func policy(m: NitroDriveModel, j: int, prm: PackedFloat32Array) -> Vector4:
         a = -m.drift_angle * dirn          # angle in the wanted direction (deg)
     # Drift only when fast enough to hold the corner: in this model an established slide runs at
     # a near-constant lateral acceleration, so the drift radius is set by speed (R = v^2 / a).
-    var v_init := maxf(float(profile.min_drift_kmh) / 3.6, 0.95 * plan.v_ref[k_ref])
+    var v_init := maxf(float(profile.min_drift_kmh) / 3.6, 0.88 * plan.v_ref[k_ref])
     # An established slide is held only while it still has the speed to follow the bend; a slow
     # slide (radius v^2/a smaller than the road) or one travelling across the road is released.
     var hold_ok := a > 8.0 and v > maxf(float(profile.min_drift_kmh) / 3.6, 0.78 * plan.v_ref[k_ref])

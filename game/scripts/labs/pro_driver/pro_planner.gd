@@ -469,6 +469,13 @@ func _drift_reference() -> void:
         var hold_to := int(c.last)
         if route.closed and hold_to < int(c.first):
             hold_to += n
+        # A slide keeps turning the car for most of a second after the driver unwinds, so the
+        # hold ends before the bend does (never before the apex) and the release is done by the
+        # time the road straightens.
+        var apex := int(c.apex)
+        if route.closed and apex < int(c.first):
+            apex += n
+        hold_to = maxi(apex, hold_to - int(ceil(v * float(profile.get("exit_lead_s", 0.6)) / ds)))
         # Build-up.
         for d in range(b_in, 0, -1):
             var k := route._idx(hold_from - d)
