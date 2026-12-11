@@ -1,0 +1,72 @@
+{
+ "issue": 159,
+ "version": "v002",
+ "kind": "after",
+ "source_commit": "b6fab50742adec8a67313c4ae13ca5080fd7f374",
+ "drive_folder_id": "1ooFFglCNo9uYGkEyXp9ePUpREcOML0Bg",
+ "drive_folder_url": "https://drive.google.com/drive/folders/1ooFFglCNo9uYGkEyXp9ePUpREcOML0Bg",
+ "note": "Rendered from the staged LAB project (the APK project) at 1080x2400 portrait (canvas 720x1600) and 1920x1080 landscape under software GL; real device screenshots: NOT AVAILABLE.",
+ "files": [
+  {
+   "name": "p01_hub.png",
+   "drive_id": "10WbG8K2NcxXsRJq7feN7_tBC4UUnNNWG",
+   "size": 310732,
+   "sha256": "287b7437a4a8107ca1641d75400536a00c973f48520ed7af0691c3de53afeed2"
+  },
+  {
+   "name": "p02_event_layers.png",
+   "drive_id": "1MD7sGi5pJJZOiziHtaBPJTY_GlvLLbMh",
+   "size": 488569,
+   "sha256": "95f1409ce7e4ccaafa06cf1f8631d97b9baeb6bcc828d076f11bef4310603fb0"
+  },
+  {
+   "name": "p03_event_legend.png",
+   "drive_id": "1m2pz9Kv8rK9UWpyNGwG_PKY9tDE8uF_R",
+   "size": 439383,
+   "sha256": "7f05cd16405578c63e6323d53f5b540bdd64c37548f5bb4b768f26b05d617dfc"
+  },
+  {
+   "name": "p04_event_checks.png",
+   "drive_id": "10aTusKzSs3jKODVBgLiKiWBCy_T9QLVC",
+   "size": 432435,
+   "sha256": "da2887c9c5780affe17418226807e73aaaf0eb3f1498737a221a5ff74fda7559"
+  },
+  {
+   "name": "p05_event_setup.png",
+   "drive_id": "1JD8goFya3wjyvJd25IOsVkWjpCg4r2OF",
+   "size": 344573,
+   "sha256": "82fbdec19a1f757ce833ee7be0df5338d61250b1fefea1a6582d9309d674d72a"
+  },
+  {
+   "name": "p07_event_pro_reversed_candidates.png",
+   "drive_id": "1ObRwbhH7Kxxa4nJMIGw6RfnlPY55FoaF",
+   "size": 498896,
+   "sha256": "176915a501613b3484d574bc4580183c77ea878b809c9554e01f678678d6b2ba"
+  },
+  {
+   "name": "p09_zones_portrait.png",
+   "drive_id": "1Pg0VsZQ1OGqde4ACz-ORuEqZnjfJ3v-l",
+   "size": 2286993,
+   "sha256": "9b0764c1ce194d7b77ade02abf9745d337887cec339750a734a927b55f1f817c"
+  },
+  {
+   "name": "l01_event_layers.png",
+   "drive_id": "1lgCvBEoCv-Yxd52XOmFYl-RaLUegt2Mi",
+   "size": 1987836,
+   "sha256": "d80556ebbe1acb11ab14ec4b63ad1454acf7ea68d797d95364ae54a0ac5bfff4"
+  },
+  {
+   "name": "l02_event_legend.png",
+   "drive_id": "1G3sfHSSUb2f8K-CMa2JFPLtkr6cwiC_I",
+   "size": 1863353,
+   "sha256": "f78d52fef2d82f18f037f22860ba268d900cb75d452a4e278ecc93514de0cba4"
+  },
+  {
+   "name": "l04_zones_landscape.png",
+   "drive_id": "13bEfpIxK4zLHRc9QiKyiP6HUB3xrV8cF",
+   "size": 2344243,
+   "sha256": "46fbccb601512a14e6bd66ea483b54f60526212656528da0b3097e8b58a2f537"
+  }
+ ],
+ "not_in_drive": "APK (153.9 MB > 7 MB connector limit): retained GitHub Actions artifact, see handoff"
+}
