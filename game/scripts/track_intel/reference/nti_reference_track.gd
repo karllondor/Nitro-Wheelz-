@@ -398,6 +398,8 @@ const U_CELL: float = 2.0
 const U_EXCL_M: float = 40.0          # route distance within which a segment is "own road"
 const U_SAFE: float = -3.0            # cell centre deeper than this: whole cell is safely inside R
 const U_CHUNK: int = 24               # samples per surface chunk
+const U_END_CUT_M: float = 14.0       # segments this close to an open route end are cut flat at the end
+const U_TIE_M: float = 0.02           # edges of two passes closer than this are one edge (earlier pass owns it)
 var _u_origin := Vector2.ZERO
 var _u_nx: int = 0
 var _u_ny: int = 0
@@ -447,7 +449,20 @@ func _seg_sdn(i: int, q: Vector2) -> Vector3:
     var v: Vector2 = q - p
     var dist: float = v.length()
     var g2: Vector2 = v / dist if dist > 0.000001 else Vector2(-d.y, d.x).normalized()
-    return Vector3(g2.x, g2.y, dist - hw)
+    var r := Vector3(g2.x, g2.y, dist - hw)
+    # the round end of a segment near an open route end must not poke past the end: the road there is
+    # cut flat at the start / finish cross-section (intersection with the half plane of the end)
+    if arc_lengths[i] < U_END_CUT_M:
+        var u0: Vector2 = (centerline[1] - centerline[0]).normalized()
+        var behind: float = (centerline[0] - q).dot(u0)
+        if behind > r.z:
+            r = Vector3(-u0.x, -u0.y, behind)
+    if arc_lengths[n - 1] - arc_lengths[i + 1] < U_END_CUT_M:
+        var u1: Vector2 = (centerline[n - 1] - centerline[n - 2]).normalized()
+        var past: float = (q - centerline[n - 1]).dot(u1)
+        if past > r.z:
+            r = Vector3(u1.x, u1.y, past)
+    return r
 
 func _u_cell_of(q: Vector2) -> int:
     var cx: int = int(floor((q.x - _u_origin.x) / U_CELL))
@@ -572,20 +587,51 @@ func _edge_point(i: int, side: float, t: float, offset: float = 0.0) -> Vector2:
 func u_edge_visible(i: int, side: float, t: float) -> bool:
     var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
     var o: Vector2 = _u_other_sd(_edge_point(i, side, t), s)
-    return o.x > 0.02 and o.y > -0.02
+    return o.x > U_TIE_M and o.y > -U_TIE_M
 
-## Barrier at segment i / side / t: on the boundary, its inner face (+0.10) and outer face (+0.50) at
-## least 0.09 m outside every other pass, and a later pass's barrier also outside the earlier passes'
-## barriers (>= 0.59 m from their road) - never inside the driving area, never overlapping.
+## Barrier at segment i / side / t: on the boundary, its inner face (+0.10) and outer face (+0.50)
+## outside every other pass (within the U_TIE_M edge tie: never inside the driving area). Where an earlier
+## pass's road lies within one barrier thickness, its barrier (when built there) is the one barrier and
+## this one is not built (never two overlapping barriers); otherwise this one is built.
 func u_wall_visible(i: int, side: float, t: float) -> bool:
     if not u_edge_visible(i, side, t):
         return false
     var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
     for off in [0.10, 0.50]:
-        var o: Vector2 = _u_other_sd(_edge_point(i, side, t, off), s)
-        if o.x < 0.59 or o.y < 0.09:
+        var q: Vector2 = _edge_point(i, side, t, off)
+        var o: Vector2 = _u_other_sd(q, s)
+        if o.x < off - U_TIE_M - 0.005 or o.y < off - U_TIE_M - 0.005:
             return false
+        if o.x < 0.10 + WALL_THICKNESS + 0.09:
+            var j: Vector3 = _u_nearest_earlier(q, s)
+            if j.x >= 0.0 and u_wall_visible(int(j.x), j.z, j.y):
+                return false
     return true
+
+## Nearest earlier part of the route (more than U_EXCL_M before arc s): (segment, t, side), segment -1 if none.
+func _u_nearest_earlier(q: Vector2, s: float) -> Vector3:
+    var cell: int = _u_cell_of(q)
+    var lst: PackedInt32Array
+    if cell >= 0 and _u_lists.has(cell):
+        lst = _u_lists[cell]
+    else:
+        lst = PackedInt32Array()
+        for k in range(centerline.size() - 1):
+            lst.append(k)
+    var best := INF
+    var out := Vector3(-1.0, 0.0, 1.0)
+    for k in lst:
+        if arc_lengths[k] >= s - U_EXCL_M:
+            continue
+        var d: float = _seg_sdn(k, q).z
+        if d < best:
+            best = d
+            var a: Vector2 = centerline[k]
+            var ab: Vector2 = centerline[k + 1] - a
+            var tt: float = clampf((q - a).dot(ab) / maxf(ab.length_squared(), 0.000001), 0.0, 1.0)
+            var across: Vector2 = right_edge[k].lerp(right_edge[k + 1], tt) - left_edge[k].lerp(left_edge[k + 1], tt)
+            out = Vector3(float(k), tt, 1.0 if (q - (a + ab * tt)).dot(across) >= 0.0 else -1.0)
+    return out
 
 ## Visible sub-intervals [t0, t1] of [lo, hi] for a visibility test f(t) (bisection, ~1 mm).
 func _u_intervals(lo: float, hi: float, f: Callable) -> Array:
@@ -809,6 +855,7 @@ func _u_barriers() -> void:
     var triangles := PackedVector3Array()
     wall_footprints.clear()
     wall_pieces = 0
+    var open_ends: Array = []          # [inner face point, outer face point] where a wall stops mid-segment
     for i in range(_segment_count()):
         var panel: bool = int(i / 3) % 2 == 0
         var colour: Color = BARRIER_FACE_A if panel else BARRIER_FACE_B
@@ -820,6 +867,11 @@ func _u_barriers() -> void:
                 var o0: Vector2 = _edge_point(i, side, iv.x, 0.10 + WALL_THICKNESS)
                 var o1: Vector2 = _edge_point(i, side, iv.y, 0.10 + WALL_THICKNESS)
                 _u_wall_piece(st, triangles, p0, p1, o0, o1, colour, top_colour, iv.x > 0.0005, iv.y < 0.9995)
+                if iv.x > 0.0005:
+                    open_ends.append([p0, o0])
+                if iv.y < 0.9995:
+                    open_ends.append([p1, o1])
+    _u_corner_joins(st, triangles, open_ends)
     # open-route ends: a cap across the road, only where no other pass covers it
     var count: int = centerline.size()
     for end in [0, count - 1]:
@@ -839,6 +891,17 @@ func _u_barriers() -> void:
             var a0: Vector2 = l.lerp(r, iv.x)
             var a1: Vector2 = l.lerp(r, iv.y)
             _u_wall_piece(st, triangles, a0, a1, a0 + tan * dir * WALL_THICKNESS, a1 + tan * dir * WALL_THICKNESS, KERB_BLUE, BARRIER_TOP_A, true, true)
+        # the corner between the cap and a side barrier (side barrier ends on the end line, cap 0.10 m past it)
+        var seg: int = 0 if end == 0 else count - 2
+        var te: float = 0.0 if end == 0 else 1.0
+        for side in [-1.0, 1.0]:
+            if not cap_ok.call(0.0 if side < 0.0 else 1.0) or not u_wall_visible(seg, side, te):
+                continue
+            var e: Vector2 = left_edge[end] if side < 0.0 else right_edge[end]
+            var nn: Vector2 = (right_edge[end] - left_edge[end]).normalized() * side
+            var c0: Vector2 = e + nn * 0.10
+            var c1: Vector2 = e + nn * (0.10 + WALL_THICKNESS)
+            _u_wall_piece(st, triangles, c0, c1, c0 + tan * dir * 0.10, c1 + tan * dir * 0.10, BARRIER_FACE_A, BARRIER_TOP_A, true, true)
     var mesh: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -854,6 +917,7 @@ func _u_barriers() -> void:
     body.name = "Exactly matched wall triangle collision mesh"
     var collider := CollisionShape3D.new()
     var shape := ConcavePolygonShape3D.new()
+    shape.backface_collision = true   # two-sided: the wall stops a body from either side
     shape.data = triangles
     collider.shape = shape
     body.add_child(collider)
@@ -883,6 +947,65 @@ func _u_wall_piece(st: SurfaceTool, triangles: PackedVector3Array, p0: Vector2, 
         _wall_tri(st, triangles, b1, u1, g1, face.darkened(0.15))
     wall_pieces += 1
     wall_footprints.append(PackedVector2Array([p0, p1, o1, o0]))
+
+## Where two passes' barriers meet at a corner of the union, each stops where the other pass's road
+## begins; the small wedge between their end faces is closed by a joint post (convex hull of the two end
+## faces and the barrier-face contour between them), built only when it stays outside the driving area.
+var corner_joins: int = 0
+func _u_corner_joins(st: SurfaceTool, triangles: PackedVector3Array, ends: Array) -> void:
+    corner_joins = 0
+    var used := {}
+    for a in range(ends.size()):
+        if used.has(a):
+            continue
+        var best := -1
+        var best_d := 1.5
+        for b in range(ends.size()):
+            if b == a or used.has(b):
+                continue
+            var d: float = Vector2(ends[a][0]).distance_to(ends[b][0])
+            if d < best_d and d > 0.01:
+                best = b
+                best_d = d
+        if best < 0:
+            continue
+        var pts := PackedVector2Array([ends[a][0], ends[a][1], ends[best][0], ends[best][1]])
+        # the barrier face contour (+0.10 m) between the two inner face ends: round a convex union corner
+        for k in range(1, 8):
+            var c: Vector2 = Vector2(ends[a][0]).lerp(Vector2(ends[best][0]), float(k) / 8.0)
+            for _it in range(3):
+                var u: Vector3 = union_sdn(c)
+                c -= Vector2(u.x, u.y) * (u.z - 0.10)
+            pts.append(c)
+        var hull: PackedVector2Array = Geometry2D.convex_hull(pts)
+        if hull.size() < 4:
+            continue
+        var ok := true
+        for k in range(hull.size() - 1):
+            for t in [0.0, 0.5]:
+                if union_sdn(hull[k].lerp(hull[k + 1], t)).z < 0.10 - U_TIE_M - 0.005:
+                    ok = false
+        if not ok:
+            continue
+        used[a] = true
+        used[best] = true
+        var c := Vector3.ZERO
+        for k in range(hull.size() - 1):
+            c += Vector3(hull[k].x, WALL_HEIGHT, hull[k].y)
+        c /= float(hull.size() - 1)
+        for k in range(hull.size() - 1):
+            var p := hull[k]
+            var q := hull[k + 1]
+            var b0 := Vector3(p.x, 0.055, p.y)
+            var b1 := Vector3(q.x, 0.055, q.y)
+            var t0 := Vector3(p.x, WALL_HEIGHT, p.y)
+            var t1 := Vector3(q.x, WALL_HEIGHT, q.y)
+            _wall_tri(st, triangles, b0, b1, t0, BARRIER_FACE_A)
+            _wall_tri(st, triangles, t0, b1, t1, BARRIER_FACE_A)
+            _wall_tri(st, triangles, t0, t1, c, BARRIER_TOP_A)
+        wall_footprints.append(hull.slice(0, hull.size() - 1))
+        corner_joins += 1
+    union_stats["corner_joins"] = corner_joins
 
 ## Car centre against the union (production clearance 1.18 + 0.10 m, production reflection).
 func _u_resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:

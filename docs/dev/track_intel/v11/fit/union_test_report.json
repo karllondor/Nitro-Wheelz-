@@ -1,0 +1,181 @@
+{
+ "REF-04": {
+  "band_m2": 280.75,
+  "edge_min_face_sd": 0.0797004699707031,
+  "invisible_collision_m2": 0.0,
+  "stats": {
+   "Compacted shoulder": {
+    "area_m2": 16046.7,
+    "holes_dropped": 2,
+    "triangles": 1562,
+    "triangulation_fallbacks": 0
+   },
+   "Single continuous driving surface": {
+    "area_m2": 12427.5,
+    "holes_dropped": 0,
+    "triangles": 1543,
+    "triangulation_fallbacks": 0
+   },
+   "boundary_cells": 1923,
+   "build_ms": 240,
+   "cells": 14605,
+   "corner_joins": 4,
+   "kerb_pieces": 1788,
+   "line_pieces": 1446,
+   "mean_list": 26.5621424856994,
+   "wall_pieces": 1450,
+   "wall_triangles": 5887
+  },
+  "sweep": {
+   "clear": 3516,
+   "clear_hit": 0,
+   "edge": 158,
+   "mesh_missing": 0,
+   "mesh_phantom": 0,
+   "prod_phantom": 267,
+   "spot_prod_phantom": 0,
+   "wall": 3214,
+   "wall_miss": 0
+  },
+  "sweep_failures": [],
+  "uncovered_sample": []
+ },
+ "REF-05": {
+  "band_m2": 202.25,
+  "edge_min_face_sd": 0.0793361663818359,
+  "invisible_collision_m2": 0.25,
+  "stats": {
+   "Compacted shoulder": {
+    "area_m2": 12723.1,
+    "holes_dropped": 2,
+    "triangles": 1515,
+    "triangulation_fallbacks": 0
+   },
+   "Single continuous driving surface": {
+    "area_m2": 9990.6,
+    "holes_dropped": 1,
+    "triangles": 1528,
+    "triangulation_fallbacks": 0
+   },
+   "boundary_cells": 1433,
+   "build_ms": 260,
+   "cells": 6080,
+   "corner_joins": 10,
+   "kerb_pieces": 1402,
+   "line_pieces": 1139,
+   "mean_list": 36.586182833217,
+   "wall_pieces": 1138,
+   "wall_triangles": 4742
+  },
+  "sweep": {
+   "clear": 9365,
+   "clear_hit": 0,
+   "edge": 428,
+   "mesh_missing": 0,
+   "mesh_phantom": 0,
+   "prod_phantom": 646,
+   "spot_prod_phantom": 3,
+   "wall": 8903,
+   "wall_miss": 0
+  },
+  "sweep_failures": [],
+  "uncovered_sample": [
+   [
+    75.4,
+    -43.7
+   ]
+  ]
+ },
+ "drives": [
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.119,
+   "offset_m": -6.0,
+   "ref": "REF-05",
+   "sim_s": 53.38,
+   "wall_contacts": 0
+  },
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.119,
+   "offset_m": 0.0,
+   "ref": "REF-05",
+   "sim_s": 55.41,
+   "wall_contacts": 0
+  },
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.119,
+   "offset_m": 6.0,
+   "ref": "REF-05",
+   "sim_s": 57.64,
+   "wall_contacts": 0
+  },
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.125,
+   "offset_m": -6.0,
+   "ref": "REF-04",
+   "sim_s": 43.83,
+   "wall_contacts": 0
+  },
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.125,
+   "offset_m": 0.0,
+   "ref": "REF-04",
+   "sim_s": 46.92,
+   "wall_contacts": 0
+  },
+  {
+   "finished": true,
+   "into_wall": false,
+   "max_centre_sd_m": -3.0,
+   "max_step_m": 0.125,
+   "offset_m": 6.0,
+   "ref": "REF-04",
+   "sim_s": 50.15,
+   "wall_contacts": 0
+  },
+  {
+   "finished": false,
+   "into_wall": true,
+   "max_centre_sd_m": -2.25,
+   "max_step_m": 0.122,
+   "offset_m": 0.0,
+   "ref": "REF-04",
+   "sim_s": 30.0,
+   "wall_contacts": 1
+  }
+ ],
+ "ref01_ferropolis": {
+  "closest_edges_m": 5.16,
+  "dna": "PASS"
+ },
+ "ref02_jarama": {
+  "closest_edges_m": 16.9,
+  "dna": "PASS"
+ },
+ "ref03_vallelunga": {
+  "closest_edges_m": 6.39,
+  "dna": "PASS"
+ },
+ "ref06_ahvenisto": {
+  "closest_edges_m": 18.56,
+  "dna": "PASS"
+ },
+ "ref07_bikernieki": {
+  "closest_edges_m": 15.96,
+  "dna": "PASS"
+ }
+}
