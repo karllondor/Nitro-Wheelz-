@@ -358,6 +358,49 @@ def main():
             mw = int(spec.get("edge_median", 41))
             dl = smooth(median(dl, mw), 21)
             dr = smooth(median(dr, mw), 21)
+            if spec.get("edge_from_oz"):
+                # Arenas whose floor beyond the walls has the road's own colour (Ferropolis): the colour
+                # scan cannot see the concrete walls. The official Outer Zone box is drawn AT the wall
+                # ("rear bumper close to the wall"), so inside each OZ window the edge on the zone's side
+                # is put at the box (+ box_inset_m). The side is the OUTER side of the reference line's
+                # bend where it is clearly curved (radius < oz_side_radius_m), else the side as read.
+                # The scanned road width is kept: the band moves so its OZ-side edge sits at the box.
+                s_ref = arclen(ref)
+                tan_r, nrm_r = normals(ref)
+                inset_px = float(spec.get("box_inset_m", 0.5)) / mpp
+                r_lim_px = float(spec.get("oz_side_radius_m", 60.0)) / mpp
+                for z in spec["zones"]:
+                    if not z["id"].startswith("OZ"):
+                        continue
+                    sb, lb, _ = project(ref, s_ref, np.array(z["px"], float))
+                    i0 = int(np.clip(np.searchsorted(s_ref, sb), 1, len(ref) - 2))
+                    span = max(2, int(round(12.0 / mpp / 4.0)))     # +-12 m of map, 4 px samples
+                    ia, ib = max(0, i0 - span), min(len(ref) - 1, i0 + span)
+                    turn = float(np.arctan2(tan_r[ia][0] * tan_r[ib][1] - tan_r[ia][1] * tan_r[ib][0], np.dot(tan_r[ia], tan_r[ib])))
+                    chord = float(s_ref[ib] - s_ref[ia])
+                    radius_px = chord / abs(turn) if abs(turn) > 1e-6 else 1e9
+                    if z.get("side") in ("RIGHT", "LEFT"):
+                        side = 1.0 if z["side"] == "RIGHT" else -1.0
+                        z["side_basis"] = "hand-read from the map (box at the wall)"
+                    else:
+                        side = (-1.0 if turn > 0 else 1.0) if radius_px < r_lim_px else (1.0 if lb >= 0 else -1.0)
+                        z["side"] = "RIGHT" if side > 0 else "LEFT"
+                        z["side_basis"] = ("outer side of the reference line's bend (R %.0f m)" % (radius_px * mpp)) if radius_px < r_lim_px else "as read (box vs line)"
+                    e = max(lb * side, 0.0) + inset_px
+                    half_len = (float(z.get("len_px", 0)) or float(spec.get("default_oz_len_m", 12.0)) / mpp) / 2.0
+                    taper = float(spec.get("oz_edge_taper_m", 30.0)) / mpp
+                    for i in range(len(ref)):
+                        dist = abs(s_ref[i] - sb)
+                        if dist > half_len + taper:
+                            continue
+                        wgt = 1.0 if dist <= half_len else 0.5 * (1 + np.cos(np.pi * (dist - half_len) / taper))
+                        w_i = dl[i] + dr[i]          # keep the scanned width, move the band
+                        if side > 0:
+                            new_r = (1 - wgt) * dl[i] + wgt * e
+                            dl[i], dr[i] = new_r, w_i - new_r
+                        else:
+                            new_l = (1 - wgt) * dr[i] + wgt * e
+                            dr[i], dl[i] = new_l, w_i - new_l
             for ov in spec.get("edge_overrides", []):
                 # {"from_px":[x,y],"to_px":[x,y],"left_px":..,"right_px":..}  (left/right of travel)
                 s_ref = arclen(ref)
@@ -442,34 +485,60 @@ def main():
     # is reported in the layout ("tight_bend_easing") - the rest of the geometry is untouched.
     k_note = "k = %.2f (race car scale)" % k
 
+    def min_spacing(km_):
+        return float(np.min(np.linalg.norm(np.diff(km_, axis=0), axis=1)))
+
+    def respaced(km_):
+        # same number of knots, equal spacing along the eased curve (shape kept, only slides along it)
+        dense = catmull(km_, 12)
+        sd = arclen(dense)
+        tgt = np.linspace(0.0, sd[-1], len(km_))
+        return np.stack([np.interp(tgt, sd, dense[:, 0]), np.interp(tgt, sd, dense[:, 1])], axis=1)
+
     def eased(fk):
         a_, b_, kp, ws, cl = knots_for(fk)
         km_ = kp * fk
         orig_ = km_.copy()
+        orig_dense = catmull(orig_, 12)
         it_ = 0
         for it_ in range(12):
             bad_, _ = dna_radius_failures(km_, ws)
-            if not bad_:
+            if not bad_ and min_spacing(km_) >= 8.05:
                 break
             for kk in bad_:
                 for j in range(max(1, kk - 1), min(len(km_) - 1, kk + 3)):
                     km_[j] = 0.5 * km_[j] + 0.25 * (km_[j - 1] + km_[j + 1])
-        mv = np.linalg.norm(km_ - orig_, axis=1)
+            if min_spacing(km_) < 8.05:
+                # production DNA needs knots >= 8 m apart (track_dna.gd); smoothing pulls knots together
+                km_ = respaced(km_)
+        # geometry change = how far each eased knot lies from the un-eased centreline (sliding along it
+        # is not a change of the road)
+        mv = np.array([float(np.min(np.linalg.norm(orig_dense - q, axis=1))) for q in km_])
+        if spec.get("easing_keeps_outer_edge"):
+            # easing pulls a hairpin's centre inwards; where the official line hugs the OUTER wall the
+            # road is widened by twice the move so the outer edge stays where the map draws it (the
+            # extra width goes into the infield; DNA widths are symmetric)
+            ws = [round(min(WIDTH_MAX_M, float(w) + 2.0 * float(m_)), 2) if m_ > 0.3 else w for w, m_ in zip(ws, mv)]
         bad_, worst_ = dna_radius_failures(km_, ws)
+        if min_spacing(km_) < 8.0:
+            bad_ = list(bad_) + [-1]
         return a_, b_, km_, ws, cl, mv, bad_, it_
 
     # a hairpin that easing cannot open within MAX_EASE_M is a scale question: k is raised in 5 % steps
     # (the scale estimate itself is +/-15-25 %) until the production DNA radius rule holds
-    MAX_EASE_M = 3.0
+    MAX_EASE_M = float(spec.get("max_ease_m", 3.0))   # per map; documented in the layout when raised
     for _ in range(20):
         a, b, km, widths_m, clamped, moved, bad, it = eased(f)
+        if os.environ.get("DIGI_DEBUG"):
+            big = [(int(i), round(float(moved[i]), 1), [round(float(v), 0) for v in km[i] / f]) for i in np.argsort(-moved)[:6]]
+            print("k %.3f bad %s max_move %.2f top %s" % (k, bad, float(moved.max()), big))
         if not bad and float(moved.max()) <= MAX_EASE_M:
             break
         k *= 1.05
         f = mpp * k
         k_note = "k raised to %.3f: the tightest official bend is below the production DNA minimum radius at k = 1.15" % k
     easing = {"knots_moved": int((moved > 0.05).sum()), "max_move_m": round(float(moved.max()), 2),
-              "iterations": it, "dna_radius_ok": not bad}
+              "iterations": it, "dna_radius_ok": not bad, "max_allowed_m": MAX_EASE_M}
     knots_px = km / f
     origin = knots_px[0].copy()
 
@@ -535,7 +604,9 @@ def main():
             lat = sign * min(abs(lat), hw - 0.5)
         zone = {"id": z["id"], "kind": z["id"][:2], "order": len(zones) + 1,
                 "station_m": round(s, 2), "lateral_m": round(lat, 2), "lateral_read_m": round(lat_read, 2),
-                "side": "RIGHT" if lat > 0 else "LEFT", "position_m": [round(float(p[0]), 2), round(float(p[1]), 2)],
+                "side": "RIGHT" if lat > 0 else "LEFT",
+                "side_basis": z.get("side_basis", "hand-read from the map" if z.get("side") else "as read (box position vs road centre)"),
+                "position_m": [round(float(p[0]), 2), round(float(p[1]), 2)],
                 "length_m": round(float(z.get("len_px", 0)) * f, 2) if z.get("len_px") else float(spec.get("default_oz_len_m", 12.0)) if z["id"].startswith("OZ") else 0.0,
                 "radius_m": float(z.get("radius_m", 1.5 if z["id"].startswith("IZ") else 2.0 if z["id"].startswith("TG") else 0.0)),
                 "anchor": z.get("anchor", ""), "anchor_point": z.get("anchor_point", ""),
@@ -555,6 +626,14 @@ def main():
         s, lat, q = project(route_m, s_route, p, lo, hi)
         marks[key.replace("_px", "")] = {"station_m": round(s, 2), "position_m": [round(float(q[0]), 2), round(float(q[1]), 2)]}
         s_prev = s
+
+    # an ESTIMATED zone length must not run past the official finish line (the box itself sits before it);
+    # 2 m margin: the in-game finish line is the production finish sample (track spacing ~2 m)
+    fin = float(marks.get("finish", {}).get("station_m", 1e9))
+    for zone in zones:
+        if zone["kind"] == "OZ" and zone["length_estimated"] and zone["station_m"] + zone["length_m"] / 2.0 > fin - 2.0:
+            zone["length_m"] = round(max(3.0, 2.0 * (fin - 2.0 - zone["station_m"])), 2)
+            zone["length_clipped_at_finish"] = True
 
     layout = {
         "schema": "nitro.reference_layout/1",

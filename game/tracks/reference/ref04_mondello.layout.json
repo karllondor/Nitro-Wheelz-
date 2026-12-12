@@ -26,7 +26,8 @@
   "knots_moved": 17,
   "max_move_m": 2.57,
   "iterations": 2,
-  "dna_radius_ok": true
+  "dna_radius_ok": true,
+  "max_allowed_m": 3.0
  },
  "direction": "as drawn on the official map (start -> finish)",
  "marks": {
@@ -70,6 +71,7 @@
    "lateral_m": -5.72,
    "lateral_read_m": -4.63,
    "side": "LEFT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -4.63,
     31.32
@@ -89,6 +91,7 @@
    "lateral_m": 7.01,
    "lateral_read_m": 6.64,
    "side": "RIGHT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -52.65,
     102.02
@@ -108,6 +111,7 @@
    "lateral_m": -6.18,
    "lateral_read_m": -4.26,
    "side": "LEFT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -113.02,
     121.7
@@ -127,6 +131,7 @@
    "lateral_m": 5.06,
    "lateral_read_m": 4.86,
    "side": "RIGHT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -180.55,
     113.86
@@ -146,6 +151,7 @@
    "lateral_m": -7.48,
    "lateral_read_m": -5.33,
    "side": "LEFT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -137.53,
     168.05
@@ -165,6 +171,7 @@
    "lateral_m": 7.42,
    "lateral_read_m": 6.21,
    "side": "RIGHT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -69.33,
     183.4
@@ -184,6 +191,7 @@
    "lateral_m": 6.92,
    "lateral_read_m": 5.08,
    "side": "RIGHT",
+   "side_basis": "as read (box position vs road centre)",
    "position_m": [
     -81.83,
     112.53

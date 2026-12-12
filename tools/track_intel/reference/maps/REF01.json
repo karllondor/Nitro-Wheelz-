@@ -220,7 +220,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Close to the wall at OZ2"
+   "instruction": "Close to the wall at OZ2",
+   "side": "RIGHT"
   },
   {
    "id": "OZ3",
@@ -230,7 +231,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Outside line, steady arc"
+   "instruction": "Outside line, steady arc",
+   "side": "RIGHT"
   },
   {
    "id": "OZ4",
@@ -240,7 +242,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Outside line to the end of OZ4, then a smooth transition to OZ5"
+   "instruction": "Outside line to the end of OZ4, then a smooth transition to OZ5",
+   "side": "RIGHT"
   },
   {
    "id": "OZ5",
@@ -250,7 +253,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Close to the wall through OZ5, no adding angle before the transition"
+   "instruction": "Close to the wall through OZ5, no adding angle before the transition",
+   "side": "LEFT"
   },
   {
    "id": "OZ6",
@@ -260,7 +264,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Quick transition, close to the wall at OZ6"
+   "instruction": "Quick transition, close to the wall at OZ6",
+   "side": "RIGHT"
   },
   {
    "id": "OZ7",
@@ -270,7 +275,8 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Outside line with a steady arc"
+   "instruction": "Outside line with a steady arc",
+   "side": "RIGHT"
   },
   {
    "id": "OZ8",
@@ -280,12 +286,21 @@
    ],
    "anchor": "rear bumper close to the wall",
    "anchor_point": "rear",
-   "instruction": "Wide line until the finish"
+   "instruction": "Wide line until the finish",
+   "side": "RIGHT"
   }
  ],
  "notes": [
   "Smooth initiation without deceleration (briefing).",
-  "Dirt arena: road edges from the white track-limit lines; smoke on the photo hides some edge paint (median filtered)."
+  "Dirt arena: road edges from the white track-limit lines; smoke on the photo hides some edge paint (median filtered).",
+  "Edges at the Outer Zones: the arena floor beyond the concrete walls has the road's colour, so the colour scan cannot see the walls; inside each OZ window the edge on the zone side is placed at the official OZ box (drawn at the wall) + 0.5 m, side = outer side of the reference line's bend where R < 60 m (edge_from_oz).",
+  "max_ease_m 4.5: the bottom-right U-turn (OZ6 -> OZ7) is eased by up to ~4.1 m so that the production DNA minimum radius holds at k ~1.21; the default 3 m cap would have inflated the whole arena to k ~1.87.",
+  "OZ sides hand-read from the map (every Outer Zone box is drawn on the wall at the outside of its loop; side of travel: OZ5 LEFT, all others RIGHT).",
+  "easing_keeps_outer_edge: at the eased U-turns the road is widened by twice the knot move so that the outer wall (where the official line runs) stays in place; the extra width is on the infield side."
  ],
- "nominal_width_px": 95
+ "nominal_width_px": 95,
+ "edge_from_oz": true,
+ "box_inset_m": 0.5,
+ "max_ease_m": 4.5,
+ "easing_keeps_outer_edge": true
 }

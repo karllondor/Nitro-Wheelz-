@@ -215,3 +215,41 @@ func _colour_summary() -> String:
     for k in m:
         parts.append("%s %.0f m" % [k, m[k]])
     return ", ".join(parts)
+
+## The official zones as a Phase B event layout (event_layout.gd shape), so the EXISTING NTI Event
+## Validator checks them against the Phase A five-zone geometry of the same route. The bend each zone
+## expects is derived from the OFFICIAL side alone (Outer Zone on the left = right-hand bend, Inner
+## Zone on the right = right-hand bend), so the validator's TURN_MISMATCH / SIDE / STRAIGHT checks are
+## an independent cross-check of the digitised side against the road's own curvature.
+## Touch & Go targets are judged as inner targets (CLIP) for structure only.
+func phase_b_layout() -> Dictionary:
+    var out: Array[Dictionary] = []
+    for z in zones:
+        var kind := "OUTSIDE" if str(z.kind) == "OZ" else "CLIP"
+        var side := int(z.side)
+        var turn: int = -side if kind == "OUTSIDE" else side
+        var band: float = 2.0 if kind == "OUTSIDE" else maxf(1.0, float(z.radius) * 2.0)
+        var d: float = float(z.lateral)
+        # keep the band on the road (the validator checks the band against the legal edge)
+        var lim: float = maxf(0.0, float(z.hw) - band * 0.5 - 0.3)
+        d = clampf(d, -lim, lim)
+        # an Inner Zone / Touch & Go is a point target: judged over the same +-3 m window event_layout.gd
+        # gives a short CLIP; an Outer Zone keeps its (official or estimated) box length
+        var a: float = float(z.s0) if kind == "OUTSIDE" else float(z.s) - 3.0
+        var b: float = float(z.s1) if kind == "OUTSIDE" else float(z.s) + 3.0
+        out.append({"id": str(z.id), "kind": kind, "a": a, "b": b, "d": d, "band": band, "turn": turn,
+            "official_kind": str(z.kind), "official_order": int(z.order)})
+    return {"zones": out, "warnings": [], "source": "official reference layout %s (ordered)" % ref_id}
+
+## Run the Phase B Event Validator (pro rules) on the official zones. g = Phase A geometry.
+func validate_phase_b(g, cars: Array = []) -> Dictionary:
+    var v = load("res://scripts/track_intel/event/nti_event_validator.gd")
+    var intel = load("res://scripts/track_intel/event/nti_event_intel.gd")
+    var lay := phase_b_layout()
+    var cands: Array = intel.candidates(g)
+    var opts := {"links": intel.link_layout(g, lay, cands)}
+    if not cars.is_empty():
+        opts["cars"] = cars
+    var r: Dictionary = v.validate(g, lay, "pro", cands, opts)
+    r["adapter"] = "official zones -> Phase B layout: OZ = OUTSIDE (box length, estimated 12 m where unreadable), IZ / TG = CLIP +-3 m; expected bend from the OFFICIAL side; band 2 m (OZ) / 2 x radius (IZ, TG)"
+    return r

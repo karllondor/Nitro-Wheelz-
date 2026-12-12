@@ -316,3 +316,7 @@ func _build_barriers() -> void:
     collider.shape = shape
     body.add_child(collider)
     add_child(body)
+
+## Diagnostic counters of the ordered route sampling (Debug View, recorder manifest).
+func sequence_counters() -> Dictionary:
+    return {"ordered": ordered_queries, "global": global_queries, "hint": _seq_hint}
