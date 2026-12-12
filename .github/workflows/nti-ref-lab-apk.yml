@@ -1,4 +1,4 @@
-# NITRO REFERENCE DRIFT PACK 1.0 (#164 Owner feasibility gate): a retained Actions artifact of the standalone
+# NITRO REFERENCE DRIFT PACK 1.1 (#164 Owner QA correction; 1.0 = versionCode 1): a retained Actions artifact of the standalone
 # REFERENCE LAB app (package com.karllondor.nitrowheelz.lab.ref, separate from QA70 / STABLE / the NTI LAB). Runs only
 # for the LAB branch or by hand. It runs the reference pack test (static + scripted LAB drives) and builds the game/
 # tree of SOURCE_COMMIT with tools/track_intel/build_ref_lab_apk.sh in a staging copy; production project.godot /
@@ -12,10 +12,10 @@ on:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: 460609d09b0998babc223d4dee14aca8ce4b687b
+        default: f7aea416f3f272dedd806dfbd4d9f88f19942a8c
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
-        default: '1'
+        default: '2'
 permissions:
   contents: read
 jobs:
@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || '460609d09b0998babc223d4dee14aca8ce4b687b' }}
-      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '1' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || 'f7aea416f3f272dedd806dfbd4d9f88f19942a8c' }}
+      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '2' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -83,6 +83,17 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-test.log" lab-out/reference_test.log
+      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals)
+        run: |
+          set -euo pipefail
+          PROFILE="$RUNNER_TEMP/union-test"; mkdir -p "$PROFILE"
+          XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
+            --script res://tests/track_intel/nti_reference_union_test.gd -- --drives quick --out "$RUNNER_TEMP/union-out" > "$RUNNER_TEMP/union-test.log" 2>&1 || true
+          grep -E "^NTI union checks|^PASS:|^FAIL:|CHECK FAILED|SCRIPT ERROR" "$RUNNER_TEMP/union-test.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "^PASS: nti_reference_union_test" "$RUNNER_TEMP/union-test.log"
+          ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/union-test.log"
+          mkdir -p lab-out
+          cp "$RUNNER_TEMP/union-test.log" lab-out/union_test.log
       - name: Build the LAB APK
         id: build
         run: |
