@@ -35,6 +35,8 @@ jobs:
           git cat-file -e "$SOURCE_COMMIT^{commit}"
           git diff --quiet "$SOURCE_COMMIT" HEAD -- game tools/track_intel/build_ref_lab_apk.sh || { echo "FAIL: game/ differs from $SOURCE_COMMIT"; git diff --stat "$SOURCE_COMMIT" HEAD -- game; exit 1; }
           echo "game/ tree identical to $SOURCE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify REF 1.2 scope before generating build files
+        run: bash tools/track_intel/scope_check.sh
       - uses: actions/setup-java@v4
         with:
           java-version: '17'
@@ -57,7 +59,7 @@ jobs:
           unzip -q /tmp/godot.tpz -d /tmp/nitro-templates
           cp -a /tmp/nitro-templates/templates/. "$HOME/.local/share/godot/export_templates/4.7.2.stable/"
           echo "GODOT_BIN=$PWD/Godot_v4.7.2-stable_linux.x86_64" >> "$GITHUB_ENV"
-      - name: Signing key (persistent debug key if the secret exists, else a throw-away LAB key)
+      - name: Signing key (required persistent debug key)
         env:
           NITRO_DEBUG_KEYSTORE_B64: ${{ secrets.NITRO_DEBUG_KEYSTORE_B64 }}
         run: |
@@ -87,7 +89,6 @@ jobs:
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-setup"; mkdir -p "$PROFILE"
-          bash tools/track_intel/scope_check.sh
           XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
             --script res://tests/track_intel/nti_ref_vehicle_setup_test.gd > "$RUNNER_TEMP/ref-setup.log" 2>&1 || { cat "$RUNNER_TEMP/ref-setup.log"; exit 1; }
           cat "$RUNNER_TEMP/ref-setup.log" | tee -a "$GITHUB_STEP_SUMMARY"
