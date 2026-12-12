@@ -6,16 +6,16 @@
 name: NITRO REF LAB APK
 on:
   push:
-    branches: [claude/gracious-pascal-148eed]
+    branches: [agent/gpt-ref-lab-1-2]
     paths: ['.github/workflows/nti-ref-lab-apk.yml']
   workflow_dispatch:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: 44d8aee6536b49a5335b9d1adad28975ff0413b1
+        default: 07d1bcbeb10138d2eb8cfcdeb24f8608ece21d7a
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
-        default: '2'
+        default: '3'
 permissions:
   contents: read
 jobs:
@@ -23,8 +23,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || '44d8aee6536b49a5335b9d1adad28975ff0413b1' }}
-      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '2' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '07d1bcbeb10138d2eb8cfcdeb24f8608ece21d7a' }}
+      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '3' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,7 +69,7 @@ jobs:
             echo "LAB_KEY_PASS=android" >> "$GITHUB_ENV"
             echo "SIGNING: persistent debug key (same signer as the QA channel, different package)" | tee -a "$GITHUB_STEP_SUMMARY"
           else
-            echo "SIGNING: throw-away LAB key (uninstall an earlier NITRO REF LAB build before installing)" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "FAIL: persistent signer required for in-place REF LAB update" >&2; exit 1
           fi
       - name: Reference pack test (static + scripted LAB drives, production physics)
         run: |
@@ -83,6 +83,18 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-test.log" lab-out/reference_test.log
+      - name: REF 1.2 setup and scope tests
+        run: |
+          set -euo pipefail
+          PROFILE="$RUNNER_TEMP/ref-setup"; mkdir -p "$PROFILE"
+          bash tools/track_intel/scope_check.sh
+          XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
+            --script res://tests/track_intel/nti_ref_vehicle_setup_test.gd > "$RUNNER_TEMP/ref-setup.log" 2>&1 || { cat "$RUNNER_TEMP/ref-setup.log"; exit 1; }
+          cat "$RUNNER_TEMP/ref-setup.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "^PASS: nti_ref_vehicle_setup" "$RUNNER_TEMP/ref-setup.log"
+          ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-setup.log"
+          mkdir -p lab-out
+          cp "$RUNNER_TEMP/ref-setup.log" lab-out/ref_setup_test.log
       - name: Union collision test (Warsaw / Mondello physical union, real-input traversals)
         run: |
           set -euo pipefail
@@ -104,6 +116,8 @@ jobs:
           mkdir -p lab-out
           cp "$APK" lab-out/
           unzip -t "$APK" | tail -n 1
+          "$ANDROID_HOME/build-tools/35.0.1/apksigner" verify --print-certs "$APK" | tee lab-out/SIGNER.txt
+          grep -qi "cd1ae2a4a254191ae423bf23a6bcc60fa82d369d1396514bb1754e0c669b7be2" lab-out/SIGNER.txt
           python3 tools/apk_identity.py "$APK" --expect-package com.karllondor.nitrowheelz.lab.ref --min-version-code "$REF_LAB_VERSION_CODE" | tee lab-out/APK-IDENTITY.txt
           (cd lab-out && sha256sum NITRO-REF-LAB_*.apk | tee SHA256SUMS)
           echo "source commit: $SOURCE_COMMIT (workflow run on $GITHUB_SHA)" | tee -a lab-out/APK-IDENTITY.txt
