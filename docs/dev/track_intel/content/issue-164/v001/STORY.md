@@ -11,7 +11,7 @@
 - Pillar: Drift
 - Feature state: lab (NITRO REF LAB APK, own package, not a release)
 - Owner test: not_run (Owner Feasibility Gate pending)
-- Materials: WAITING_FOR_UPLOADER. 24 stills and data files are on Drive, verified by ID and size. The 12 video files (6 H.264 edit masters + 6 Movie Maker originals) exceed the connector's ~7.5 MB per-call limit and are staged.
+- Materials: WAITING_FOR_UPLOADER. 24 stills and data files are on Drive, verified by ID and size. The 12 video files (6 H.264 edit masters + 6 Movie Maker originals, 2.6 GB) follow the **central uploader** route (Owner decision 2026-12-12). They are kept unchanged in one package with SHA256SUMS and TRANSFER.md, but no retained artifact exists yet: see `transfer` in the manifest.
 - Manifest: [manifest.json](manifest.json)
 - Drive folder: 01_STORIES/2026-12-12_ISSUE-164_REF-DRIFT-PACK_460609d · `1NahyxWFgn0HmDub58I3cvHW_YCYr5M9R` · https://drive.google.com/drive/folders/1NahyxWFgn0HmDub58I3cvHW_YCYr5M9R
 - Supersedes: none

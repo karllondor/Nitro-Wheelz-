@@ -30,14 +30,14 @@
   "verdict_must_be_explicit": true
  },
  "material_status": "WAITING_FOR_UPLOADER",
- "material_status_detail": "24 stills / data files uploaded and verified on Drive; 6 video edit masters and 6 Movie Maker originals staged in the session container (over the connector's ~7.5 MB per-call limit)",
+ "material_status_detail": "24 stills / data files uploaded and verified on Drive; 12 video files (6 edit masters + 6 Movie Maker originals, 2.6 GB) consolidated unchanged in a central-uploader package in the session container, SHA-256 verified against this manifest; no retained artifact exists yet",
  "story_path": "STORY.md",
  "storage": {
   "provider": "google_drive",
   "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
   "story_folder_id": "1NahyxWFgn0HmDub58I3cvHW_YCYr5M9R",
-  "upload_route": "direct (Google Drive connector of this session) for files <= 7.5 MB",
-  "uploader_handoff_location": "session container /tmp/claude-0/s/030147162281/scratchpad/r164/{pkgv,cap,cap2} (ephemeral; videos are deterministic re-renders from 460609d)"
+  "upload_route": "direct Drive connector for files <= 7.5 MB; central uploader for the 12 video files (Owner decision 2026-12-12)",
+  "uploader_handoff_location": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001 (session container, ephemeral)"
  },
  "reuse": {
   "registry_checked_at": null,
@@ -2012,7 +2012,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF LAB hub tour: menu, pack selector, validator page of all seven tracks, runs list (3 s each). Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2030,6 +2030,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__hub-tour-1080x1920-60fps__v001.mov",
+    "sha256": "faef6c9bfaa403fc19c4c45ef8a1c9c7bf1501ee8f4db0575df7395eec76b28c",
+    "bytes": 10099690,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2096,7 +2105,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF-05 Warsaw, A86 KAIJU, genuine NWR in the production Replay Studio, overlay on: Graphic Overhead 7-15 s, Aerial Establishing 15-23 s, Rear Drone 23-31 s, Front Drone 31-39 s, Trackside 39-47 s of the run. Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2114,6 +2123,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__ref-05-replay-five-cameras-40s__v001.mov",
+    "sha256": "b2664532d14bd276628f1a9531bcf939de4c2f6e5d71bd97622233c5409bf5e0",
+    "bytes": 181588154,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2180,7 +2198,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF-01 Ferropolis, LADA RED, genuine NWR in the production Replay Studio, overlay on: same five cameras, 7-47 s of the run. Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2198,6 +2216,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__ref-01-replay-five-cameras-40s__v001.mov",
+    "sha256": "a3c87fd5902752bffba42b71722fa25a4e39d8161b278ea7372067e4444ccccd",
+    "bytes": 189393713,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2264,7 +2291,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF-05 Warsaw live drive, production CHASE camera, REF overlay + HUD + recorder, first 22 s of a run (then inputs released, 2.5 s hold). Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2282,6 +2309,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__ref-05-live-drive-overlay-hud-24s__v001.mov",
+    "sha256": "7b6671fe2af27800f9d6f22ad30d97e0b6fbb08876a2f3447e2ae4c9803c4b67",
+    "bytes": 100669975,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2348,7 +2384,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF-01 Ferropolis live drive, production CHASE camera, REF overlay + HUD + recorder, first 22 s. Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2366,6 +2402,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__ref-01-live-drive-overlay-hud-24s__v001.mov",
+    "sha256": "d0bbf0a0469c958cfb9611d1fe93481845093560525dc8221cfdf4c1d12d3311",
+    "bytes": 96456150,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2432,7 +2477,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "REF-05 five-camera sampler, 1 s per camera from 20 s (render smoke test of the replay path). Real rendering of the unchanged production race / replay path on the official layout.",
    "what_it_does_not_prove": "Owner driving (LAB scripted test driver), drifting skill, phone performance or FPS (offline software render, 2 % of real time).",
@@ -2450,6 +2495,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/edit_masters/issue164__after__ref-05-replay-five-camera-sampler__v001.mov",
+    "sha256": "dfa007534a487105bade06d87f2575bdba32cc79b223558a25e22578a59c6b23",
+    "bytes": 22988224,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2511,7 +2565,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot hub-tour.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2529,6 +2583,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/hub.avi",
+    "sha256": "8244d8e8e3dd7d9e6dfa47dd844d577008b68ea75d5f276efe7c8a0d7d41a93b",
+    "bytes": 469751228,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2590,7 +2653,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot ref-05-replay.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2608,6 +2671,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/replay5_REF-05.avi",
+    "sha256": "36b9d2612a2f4f9159d58d0a90e44629f449cc9c51f8ed2dc11064d19060b8ad",
+    "bytes": 432971668,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2669,7 +2741,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot ref-01-replay.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2687,6 +2759,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/replay5_REF-01.avi",
+    "sha256": "1c66ac7cf845205a04cd29180497ed250cdf2159283ef11450b996866ff4ab87",
+    "bytes": 460766992,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2748,7 +2829,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot ref-05-live.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2766,6 +2847,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/live_REF-05.avi",
+    "sha256": "6657b77b5f3f8fbb30a5ddc0a320c145660af3e476d058444da6902424a00948",
+    "bytes": 326857088,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2827,7 +2917,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot ref-01-live.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2845,6 +2935,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/live_REF-01.avi",
+    "sha256": "b881b64fb619361f94f4c7f6be5c5c8fb1e327684978f4ab6a9816c95fb8102a",
+    "bytes": 331258632,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   },
   {
@@ -2906,7 +3005,7 @@
     "method": null,
     "checked_at": null,
     "media_inspected": true,
-    "notes": "Not uploaded: the Drive connector refuses any call over ~7.5 MB of file data and says not to split or work around it; staged in the session container pending the Owner decision (split upload / previews / uploader). Deterministic re-render: same commands on 460609d (see STORY.md)."
+    "notes": "Not on Drive yet: central uploader route (Owner decision 2026-12-12). No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner."
    },
    "what_it_proves": "Untouched render original of shot ref-05-sampler.",
    "what_it_does_not_prove": "Phone performance or FPS.",
@@ -2924,6 +3023,15 @@
     "rejected_ranges": [],
     "lineage_sha256": [],
     "provenance_notes": null
+   },
+   "transfer": {
+    "route": "central_uploader",
+    "staged_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/movie_maker_originals/rtest.avi",
+    "sha256": "b373b255ff0fd2cf42c1abdfc9f3f959a93dbbd52f6c0a4de1d2b37c14306196",
+    "bytes": 65457992,
+    "retained_artifact_url": null,
+    "retained_artifact_expires_at": null,
+    "checksum_verified_at_staging": "2026-12-12"
    }
   }
  ],
@@ -2983,6 +3091,39 @@
     "issue164__after__ref-01-official-map-vs-digitised__v001",
     "issue164__after__ref-02-official-map-vs-digitised__v001"
    ]
+  }
+ ],
+ "transfer": {
+  "route": "central_uploader",
+  "decided_by": "owner",
+  "decided_at": "2026-12-12",
+  "package_path": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001",
+  "package_files": 12,
+  "package_bytes": 2688259506,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/r164/UPLOADER_PACKAGE_issue164_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-12",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "No supported retained-artifact or large-file route reachable from this session: GitHub Actions artifacts can only be created by a workflow run (no REST upload from outside a runner; a CI run would have to re-render, which the Owner ruled out); GitHub Releases refused (403) earlier in this task; Google Drive connector refuses > ~7.5 MB per call; Claude artifact assets max 32 MiB per file. Splitting into parts ruled out by the Owner.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after a period of inactivity (it was already restarted once during this task). The originals are not reproducible byte-for-byte elsewhere.",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "related_retained_artifacts": [
+  {
+   "what": "NITRO REF LAB APK (not media)",
+   "url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48905209603/artifacts/16586261246",
+   "name": "NITRO-REF-LAB-1-5e5d02e8896e50548e593a868aa204b89eec3660",
+   "file": "NITRO-REF-LAB_v0.1.70-lab-ref.1_code1_460609d.apk",
+   "bytes": 154096473,
+   "sha256": "ffe78142384a834d28bb93ba001805368d7e0c57d1897dc319a92305988bd88f",
+   "expires_at": "2027-01-11T00:24:18Z"
   }
  ]
 }
