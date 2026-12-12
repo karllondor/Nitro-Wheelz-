@@ -109,6 +109,7 @@ Portrait 1080 × 1920 stills: [v11/evidence/ui_portrait_sheet.jpg](v11/evidence/
 - DEBUG is off by default: `cfg.debug` is forced off unless the `nitro/ref_lab/debug_session` setting is set (asserted in `nti_reference_test`).
 - Toggling DEBUG in the drawer lasts only for that session.
 - Label3D text uses the Nitro bold font. Zone labels show only for the next two zones; the mark label only for the next mark inside the current window.
+- Content Lab clip (Warsaw, faster capture driver, up to 17 m/s): the car slides wide on the outside line into OZ1 and touches the visible outer wall at s 128 m (hard, 11 m/s, 52° slide), then lightly at IZ2 (s 237 m). The contact is with the real boundary wall behind the kerb, consistent with the sweeps. The slower test drivers make 0 contacts.
 - Known cosmetic issue: with DEBUG on, a world-space `LINE LIMITED` label can sit behind the open drawer.
 
 ## Tests at the final code (44d8aee6 unless stated)

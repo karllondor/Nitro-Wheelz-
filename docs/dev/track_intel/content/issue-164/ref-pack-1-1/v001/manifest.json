@@ -1,0 +1,2602 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "content-lab",
+ "record_kind": "story_package",
+ "story_id": "issue-164-reference-drift-pack-1-1",
+ "manifest_revision": "v001",
+ "supersedes_manifest": null,
+ "event_at": "2026-12-12T08:46:02Z/2026-12-12T10:55:00Z",
+ "recorded_at": "2026-12-12T10:55:00Z",
+ "timezone": "Europe/London",
+ "task_id": "issue-164",
+ "topic": "Owner QA failed the reference tracks; all seven rebuilt as constant-width Nitro circuits with one physical road at the shared asphalt and a compact LAB HUD",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "pull_request_url": null,
+  "observed_pr_head_sha": null,
+  "observed_at": null,
+  "work_branch": "claude/gracious-pascal-148eed",
+  "lab_code_commit": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+  "owner_qa_spec_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164#issuecomment-7648584640"
+ },
+ "feature_status": "lab",
+ "owner_test": {
+  "status": "not_run",
+  "source_url": null,
+  "notes": "Repeated Owner Feasibility Gate pending: the 1.0 build was failed by the Owner (spec 7648584640); 1.1 not yet driven by the Owner",
+  "verdict_must_be_explicit": true
+ },
+ "material_status": "WAITING_FOR_UPLOADER",
+ "material_status_detail": "26 stills + 1 review preview uploaded and verified on Drive (returned id, parent folder, title, fileSize = local bytes); 2 video files (Movie Maker original 279 MB, CRF 14 edit master 128 MB) consolidated unchanged in a central-uploader package in the session container, SHA-256 listed; no retained artifact exists yet",
+ "story_path": "STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+  "upload_route": "direct Drive connector for files <= 7.5 MB; central uploader for larger video files (Owner decision 2026-12-12)",
+  "uploader_handoff_location": "/tmp/claude-0/s/030147162281/scratchpad/r11/UPLOADER_PACKAGE_issue164_ref11_v001/ (session container, ephemeral)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "Owner driving footage on 1.1 (repeated gate not reached)",
+  "Owner phone screenshots of the 1.0 failure are on #164 (Owner's own material), not copied into this package"
+ ],
+ "next_capture": "Owner drives REF LAB 0.1.70-lab-ref.2 on the phone (Warsaw and Mondello crossings first); phone recording or Replay Studio export to 04_KARLL_TESTS",
+ "series": "Dev Log",
+ "producer": "agent",
+ "content_plan": "https://github.com/karllondor/Nitro-Wheelz-/issues/164#issuecomment-7648632445",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "quality_review_ref": null,
+ "quality_hold_registry": "content-lab:docs/content-lab/quality/holds.json",
+ "selected_supporting_media_require_individual_review": true,
+ "related_story": {
+  "story_id": "issue-164-reference-drift-pack-1-0",
+  "manifest_revision": "v001",
+  "path": "docs/dev/track_intel/content/issue-164/v001/manifest.json",
+  "relation": "previous build, rejected at Owner QA; not superseded (its V1 video masters stay WAITING_FOR_UPLOADER as diagnostics)"
+ },
+ "assets": [
+  {
+   "asset_id": "issue164-ref11__before-after__ref01-ferropolis-v1-vs-v11-topdown__v001",
+   "shot_id": "ref01-ferropolis-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref01-ferropolis-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref01_ferropolis.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref01_ferropolis_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 2062393,
+    "sha256": "a8eb1ae05a3012cccc8263e967a83996c6d51a49eb8e4cadeb3298794ca63399",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1_Zja7LfHEBUnVNV2DqblLM6ifK_L3yYj",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1_Zja7LfHEBUnVNV2DqblLM6ifK_L3yYj/view",
+    "uploaded_at": "2026-12-12T10:33:04Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref01-ferropolis-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:04Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Ferropolis: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref02-jarama-v1-vs-v11-topdown__v001",
+   "shot_id": "ref02-jarama-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref02-jarama-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref02_jarama.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref02_jarama_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1973412,
+    "sha256": "4b2de3677b3a4810f55a372b8399baad789954731f6e12a1fa8bbe5af105b4b6",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1OOtiXssLf6Nw3Ivmy2tUMvDVY3tijdHj",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1OOtiXssLf6Nw3Ivmy2tUMvDVY3tijdHj/view",
+    "uploaded_at": "2026-12-12T10:33:07Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref02-jarama-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:07Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Jarama: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref03-vallelunga-v1-vs-v11-topdown__v001",
+   "shot_id": "ref03-vallelunga-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref03-vallelunga-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref03_vallelunga.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref03_vallelunga_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1542835,
+    "sha256": "3f5ec499d0f6e3b4db187a771a713837b6971a9e2ebf2e2e112de00ca672fbc1",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1O74IkZb0gfgJ7qj7pgmMfv_1l8qIulIX",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1O74IkZb0gfgJ7qj7pgmMfv_1l8qIulIX/view",
+    "uploaded_at": "2026-12-12T10:33:08Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref03-vallelunga-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:08Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Vallelunga: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref04-mondello-v1-vs-v11-topdown__v001",
+   "shot_id": "ref04-mondello-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref04-mondello-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref04_mondello.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref04_mondello_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1924929,
+    "sha256": "954cd880c1c5f300d02331cd0d0d74b9cbbf964a1500485811e497c4a68f02bb",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "11Gh2d8Z3gHX98uKstGhbAf20txOc698H",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/11Gh2d8Z3gHX98uKstGhbAf20txOc698H/view",
+    "uploaded_at": "2026-12-12T10:33:11Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref04-mondello-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:11Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Mondello Park: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref05-warsaw-v1-vs-v11-topdown__v001",
+   "shot_id": "ref05-warsaw-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref05-warsaw-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref05_warsaw.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref05_warsaw_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1371671,
+    "sha256": "e6e32314d69925c63365a9bc461446e8ea1429607dcfeff83e305b1c2fb794fb",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1jSmZmuT0PefG1gvrRvDJFEGNG4lqW8ia",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1jSmZmuT0PefG1gvrRvDJFEGNG4lqW8ia/view",
+    "uploaded_at": "2026-12-12T10:33:13Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref05-warsaw-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:13Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw Narodowy: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref06-ahvenisto-v1-vs-v11-topdown__v001",
+   "shot_id": "ref06-ahvenisto-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref06-ahvenisto-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref06_ahvenisto.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref06_ahvenisto_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1600456,
+    "sha256": "88f332da4067471451c3392a850877476042681a16a481645d87e77122c18954",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1zmRaRdIdojcV1EeNxVG4RPD1Vo6xOHRT",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1zmRaRdIdojcV1EeNxVG4RPD1Vo6xOHRT/view",
+    "uploaded_at": "2026-12-12T10:33:15Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref06-ahvenisto-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:15Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Ahvenisto: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__before-after__ref07-bikernieki-v1-vs-v11-topdown__v001",
+   "shot_id": "ref07-bikernieki-v1-vs-v11",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__before-after__ref07-bikernieki-v1-vs-v11-topdown__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Two orthographic top-down renders of the real in-game venue (nti_reference_track build, production road/kerb/wall meshes), Owner-rejected V1 left and V1.1 right, same scale and framing, composed side by side with PIL",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [
+     {
+      "panel": "left",
+      "what": "V1 track (game/tracks/reference/ref07_bikernieki.json)"
+     },
+     {
+      "panel": "right",
+      "what": "1.1 track (game/tracks/reference/v11/ref07_bikernieki_v11.json)"
+     }
+    ],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1738313,
+    "sha256": "b769e7158853b61de914fbce07d27c48454df279873bf951cae9f2c51f0b3093",
+    "width": 2010,
+    "height": 1000,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "2010x1000",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1475yhf8gX7T3K25SWnznmWgRcRwBUdri",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1475yhf8gX7T3K25SWnznmWgRcRwBUdri/view",
+    "uploaded_at": "2026-12-12T10:33:17Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__before-after__ref07-bikernieki-v1-vs-v11-topdown__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:17Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Bikernieki: the rejected 1.0 road (varying width, short approach/runout, polyline kinks) next to the 1.1 rebuild (constant 24 m, kerbs before the walls, smooth edges) on the same official route.",
+   "what_it_does_not_prove": "Driving feel, phone rendering, or that the official map is reproduced 1:1 (scale is APPROXIMATE, +/-20 %).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref04-mondello-finish__v001",
+   "shot_id": "union-spot-ref04-mondello-finish",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref04-mondello-finish__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 339508,
+    "sha256": "2308a9c299a5ad73adb0056ad658274064d96415f887edec3ccea010f726d87a",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1Akm3ZZp3QbOCLBYpHlBzSLG4WwAr-nZS",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1Akm3ZZp3QbOCLBYpHlBzSLG4WwAr-nZS/view",
+    "uploaded_at": "2026-12-12T10:32:17Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref04-mondello-finish__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:17Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Mondello FINISH (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref04-mondello-oz3__v001",
+   "shot_id": "union-spot-ref04-mondello-oz3",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref04-mondello-oz3__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 342343,
+    "sha256": "3991d3eec2327caee7d0361590a9d52c009ff00146eb67e52df40b6c1ff9b591",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1hsGLbImAfKGGEWuc8_fndpshLG8q7xBu",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1hsGLbImAfKGGEWuc8_fndpshLG8q7xBu/view",
+    "uploaded_at": "2026-12-12T10:32:19Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref04-mondello-oz3__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:19Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Mondello OZ3 (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-finish__v001",
+   "shot_id": "union-spot-ref05-warsaw-finish",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-finish__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 399122,
+    "sha256": "42c68817c1471bce747dc839a7dbe97d93b9fafbfe64ad1c8f35db61e6079f2a",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1m1grzPi9NZkPsQoWl9eHOCl5H_W6LHh-",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1m1grzPi9NZkPsQoWl9eHOCl5H_W6LHh-/view",
+    "uploaded_at": "2026-12-12T10:32:20Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-finish__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:20Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw FINISH (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-iz2__v001",
+   "shot_id": "union-spot-ref05-warsaw-iz2",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-iz2__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 332823,
+    "sha256": "3672b4c9284f415860754f526345e88ccb2d79350db25825027938fda5ad0ab3",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1_OPBmqGSLmXoPL_NXO2_qW2YMWOdNld-",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1_OPBmqGSLmXoPL_NXO2_qW2YMWOdNld-/view",
+    "uploaded_at": "2026-12-12T10:32:54Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-iz2__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:54Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw IZ2 (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-oz1__v001",
+   "shot_id": "union-spot-ref05-warsaw-oz1",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz1__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 469977,
+    "sha256": "66a4e009a114f8a85617f5b8d355993792ef423492ffbb9457f31ac6e3063cb2",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1YRG_ImZSDLysGpIVNaYIJfMlulchGJ2n",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1YRG_ImZSDLysGpIVNaYIJfMlulchGJ2n/view",
+    "uploaded_at": "2026-12-12T10:32:56Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz1__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:56Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw OZ1 (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-oz6__v001",
+   "shot_id": "union-spot-ref05-warsaw-oz6",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz6__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 419416,
+    "sha256": "87427745e7155856604c4dfb6eb50a667afa8c48752c49581c88959778b555f9",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "185n41gFAC8u_r1gaoShTmWaJorQ2Br7h",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/185n41gFAC8u_r1gaoShTmWaJorQ2Br7h/view",
+    "uploaded_at": "2026-12-12T10:32:57Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz6__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:57Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw OZ6 (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-oz7__v001",
+   "shot_id": "union-spot-ref05-warsaw-oz7",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz7__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 475005,
+    "sha256": "b537236a6616bf2e1c3c6fb7a48a794053320e20849b7b1cec238196eefe4d8a",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1pjQu_LjQ0F1M1Eu2KDHgJkY4qg0XfNMJ",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1pjQu_LjQ0F1M1Eu2KDHgJkY4qg0XfNMJ/view",
+    "uploaded_at": "2026-12-12T10:32:59Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-oz7__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:59Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw OZ7 (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-scoring-start__v001",
+   "shot_id": "union-spot-ref05-warsaw-scoring-start",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-scoring-start__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 412381,
+    "sha256": "f9827c2b1711510a799f3c2c243c125caa4980ea014d2a7905c3f02288225de8",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1JtVZDm0OyljGC_iUiKKHMI8DsYH1Mhvf",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1JtVZDm0OyljGC_iUiKKHMI8DsYH1Mhvf/view",
+    "uploaded_at": "2026-12-12T10:33:01Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-scoring-start__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:01Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw SCORING START (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__union-spot-ref05-warsaw-start__v001",
+   "shot_id": "union-spot-ref05-warsaw-start",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__union-spot-ref05-warsaw-start__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Close orthographic top-down render of the 1.1 venue at the Owner screenshot spot (scratch spots.gd on nti_reference_track)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "63e675dc6c3c3bd6ed88d88336636cf4b9f5a365",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 473092,
+    "sha256": "899c4e41dc7d2fabf51455067ae8439782f76b9072e7dfdb6317cb6f53596f15",
+    "width": 700,
+    "height": 700,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "700x700",
+    "camera": "orthographic top-down (QA)"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1FOQjUhu3r4jlJAo2cmb0f6izQHLvi7YX",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1FOQjUhu3r4jlJAo2cmb0f6izQHLvi7YX/view",
+    "uploaded_at": "2026-12-12T10:33:02Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__union-spot-ref05-warsaw-start__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:33:02Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw START (one of the Owner QA screenshot spots): one continuous shared asphalt surface, walls only on the outer boundary, no wall inside the road.",
+   "what_it_does_not_prove": "Collision by itself (that is the union test report: sweeps, mesh parity, controls), or the in-race camera view.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Rendered at 63e675dc; the game tree differs from the final LAB code 44d8aee6 only in nti_ref_session.gd (overlay emphasis window), which this view does not use."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__hub-menu__v001",
+   "shot_id": "hub-menu",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__hub-menu__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the REF LAB 1.1 hub (scratch hubshot.gd) at 1080x1920 portrait under xvfb",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "f7aea416f3f272dedd806dfbd4d9f88f19942a8c",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 324795,
+    "sha256": "b2c342e7859d0ee7591c699c1277290e62edacbfbf37f956d607bb62375cec31",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "UI"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1PUAQWlB0IexBj9xqP5K0rX1kQrsBnVyi",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1PUAQWlB0IexBj9xqP5K0rX1kQrsBnVyi/view",
+    "uploaded_at": "2026-12-12T10:31:58Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__hub-menu__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:31:58Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "REF LAB 1.1 hub menu rebuilt with the Nitro Wheelz UI kit (NWTheme/NWUI), portrait.",
+   "what_it_does_not_prove": "Touch behaviour, Android BACK or phone rendering.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Captured at f7aea416; the hub code is identical in the final LAB code 44d8aee6."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__hub-pack__v001",
+   "shot_id": "hub-pack",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__hub-pack__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the REF LAB 1.1 hub (scratch hubshot.gd) at 1080x1920 portrait under xvfb",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "f7aea416f3f272dedd806dfbd4d9f88f19942a8c",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 390795,
+    "sha256": "04bde082824c6fe2652c6519f4cb21e2f774fa654cc821133d51cfef4139d8c9",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "UI"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1BQtVEPifg4t6iRb15Uebyo6ANWULj_6W",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1BQtVEPifg4t6iRb15Uebyo6ANWULj_6W/view",
+    "uploaded_at": "2026-12-12T10:32:01Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__hub-pack__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:01Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "REF LAB 1.1 hub DRIVE page: track cards rebuilt with the Nitro Wheelz UI kit (NWTheme/NWUI), portrait.",
+   "what_it_does_not_prove": "Touch behaviour, Android BACK or phone rendering.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Captured at f7aea416; the hub code is identical in the final LAB code 44d8aee6."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__hub-pack-bottom__v001",
+   "shot_id": "hub-pack-bottom",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__hub-pack-bottom__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the REF LAB 1.1 hub (scratch hubshot.gd) at 1080x1920 portrait under xvfb",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "f7aea416f3f272dedd806dfbd4d9f88f19942a8c",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 465671,
+    "sha256": "66724849ff707844308ee5c4532d54d94a4f61b386e8ce23d034277c36f38e0f",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "UI"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1YbAUZlN6H9k-qT2sSp7eiOKubUpXIFaQ",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1YbAUZlN6H9k-qT2sSp7eiOKubUpXIFaQ/view",
+    "uploaded_at": "2026-12-12T10:32:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__hub-pack-bottom__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:00Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "REF LAB 1.1 hub DRIVE page: car cards, mode, camera, toggles, DRIVE rebuilt with the Nitro Wheelz UI kit (NWTheme/NWUI), portrait.",
+   "what_it_does_not_prove": "Touch behaviour, Android BACK or phone rendering.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Captured at f7aea416; the hub code is identical in the final LAB code 44d8aee6."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__hub-runs__v001",
+   "shot_id": "hub-runs",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__hub-runs__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the REF LAB 1.1 hub (scratch hubshot.gd) at 1080x1920 portrait under xvfb",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "f7aea416f3f272dedd806dfbd4d9f88f19942a8c",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 100431,
+    "sha256": "a463c03e8a292983d6807c9ddf12ccd7e42394cfb309f959ad21ddf894f0ed0d",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "UI"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1wRL25lBSTUdB8Iyy5vnhvzkuI4qkHItH",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1wRL25lBSTUdB8Iyy5vnhvzkuI4qkHItH/view",
+    "uploaded_at": "2026-12-12T10:32:03Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__hub-runs__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:03Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "REF LAB 1.1 hub RUNS & EXPORT page rebuilt with the Nitro Wheelz UI kit (NWTheme/NWUI), portrait.",
+   "what_it_does_not_prove": "Touch behaviour, Android BACK or phone rendering.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Captured at f7aea416; the hub code is identical in the final LAB code 44d8aee6."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__hub-validator__v001",
+   "shot_id": "hub-validator",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__hub-validator__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the REF LAB 1.1 hub (scratch hubshot.gd) at 1080x1920 portrait under xvfb",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "f7aea416f3f272dedd806dfbd4d9f88f19942a8c",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 792729,
+    "sha256": "e475b36b5ff4d369652470e9daedb5af44258c12e895fd72ae5f72bf06ddc8a8",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "UI"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1cofDxPySLzq8c_Z6fAnq3vuYEGFCeHXv",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1cofDxPySLzq8c_Z6fAnq3vuYEGFCeHXv/view",
+    "uploaded_at": "2026-12-12T10:32:05Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__hub-validator__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:05Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "REF LAB 1.1 hub VALIDATOR page rebuilt with the Nitro Wheelz UI kit (NWTheme/NWUI), portrait.",
+   "what_it_does_not_prove": "Touch behaviour, Android BACK or phone rendering.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": false,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Captured at f7aea416; the hub code is identical in the final LAB code 44d8aee6."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__race-ref05-warsaw-4s-hud__v001",
+   "shot_id": "race-ref05-4s",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__race-ref05-warsaw-4s-hud__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the real LAB race scene (nti_ref_race.tscn, production physics, production TOP-DOWN camera, recorder on) at 1080x1920, scripted grip-only LAB test driver (scratch racestill.gd); not Owner driving",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1609488,
+    "sha256": "519b5caee7003bc6cb181d4c16e477f1ddc6414fa344a6eb5a7c9d3389e6ec6d",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "TOP-DOWN"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "149-qKAQzaSlCOdkpgY_u62nuBvotS54g",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/149-qKAQzaSlCOdkpgY_u62nuBvotS54g/view",
+    "uploaded_at": "2026-12-12T10:32:14Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__race-ref05-warsaw-4s-hud__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:14Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw 1.1 at 4 s: compact LAB card under the production header (next zone OZ1, PRO/CLASSIC, REC, legend), guide with route chevrons, faded other visit.",
+   "what_it_does_not_prove": "Owner driving, drifting, phone FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": null
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__race-ref05-warsaw-14s-hud__v001",
+   "shot_id": "race-ref05-14s",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__race-ref05-warsaw-14s-hud__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the real LAB race scene (nti_ref_race.tscn, production physics, production TOP-DOWN camera, recorder on) at 1080x1920, scripted grip-only LAB test driver (scratch racestill.gd); not Owner driving",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1877242,
+    "sha256": "f76b6a07881b2c152860c32f38bc730af9f94c035d45a031db1dd483ade8b851",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "TOP-DOWN"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "18OjvJqqAHf2wOJETaW4uNltqbxEc62ZY",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/18OjvJqqAHf2wOJETaW4uNltqbxEc62ZY/view",
+    "uploaded_at": "2026-12-12T10:32:11Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__race-ref05-warsaw-14s-hud__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:11Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw 1.1 at 14 s: next zone IZ2, kerbs before the walls, readable guide.",
+   "what_it_does_not_prove": "Owner driving, drifting, phone FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": null
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__race-ref04-mondello-4s-hud__v001",
+   "shot_id": "race-ref04-4s",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__race-ref04-mondello-4s-hud__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the real LAB race scene (nti_ref_race.tscn, production physics, production TOP-DOWN camera, recorder on) at 1080x1920, scripted grip-only LAB test driver (scratch racestill.gd); not Owner driving",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1831707,
+    "sha256": "d456008f3faca05dead51b8254f60ae7c3558468462dde357796cc06e547edb0",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "TOP-DOWN"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1HZ_DoVLAGYD-xDOA7qLP9EA9Ic7T16bB",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1HZ_DoVLAGYD-xDOA7qLP9EA9Ic7T16bB/view",
+    "uploaded_at": "2026-12-12T10:32:09Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__race-ref04-mondello-4s-hud__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:09Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Mondello 1.1 at 4 s: next zone IZ2, ACCEL/ADJUST/DECEL guide colours.",
+   "what_it_does_not_prove": "Owner driving, drifting, phone FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": null
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__race-ref04-mondello-14s-shared-straight__v001",
+   "shot_id": "race-ref04-14s",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__race-ref04-mondello-14s-shared-straight__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the real LAB race scene (nti_ref_race.tscn, production physics, production TOP-DOWN camera, recorder on) at 1080x1920, scripted grip-only LAB test driver (scratch racestill.gd); not Owner driving",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1691410,
+    "sha256": "93a07a5037187ac4eeb1034308dcaf2385862878a509d8ac20923400111747f3",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "TOP-DOWN"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1mQwRfrcbLVm9Rgkvm042V4o5W8c_WU67",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1mQwRfrcbLVm9Rgkvm042V4o5W8c_WU67/view",
+    "uploaded_at": "2026-12-12T10:32:07Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__race-ref04-mondello-14s-shared-straight__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:07Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Mondello 1.1 on the shared straight (first visit): the painted start/finish line on the asphalt, next zone OZ3 labelled, the LAB finish mark faded until the last visit.",
+   "what_it_does_not_prove": "Owner driving, drifting, phone FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": null
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__race-ref05-warsaw-lab-drawer-debug-on__v001",
+   "shot_id": "race-ref05-drawer",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-ref11__after__race-ref05-warsaw-lab-drawer-debug-on__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "Viewport screenshot of the real LAB race scene (nti_ref_race.tscn, production physics, production TOP-DOWN camera, recorder on) at 1080x1920, scripted grip-only LAB test driver (scratch racestill.gd); not Owner driving; LAB drawer opened and DEBUG switched on by the script",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1726423,
+    "sha256": "62ac5d42d81e708298cedd51a04b84cd158fe32381358c094c1a1ed3edd64fb0",
+    "width": 1080,
+    "height": 1920,
+    "fps": null,
+    "duration_seconds": null,
+    "audio_present": false,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "resolution": "1080x1920",
+    "camera": "TOP-DOWN"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": "1T_eR5BJ0weO-VLAPdX5-xiXZmSQAbsRc",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1T_eR5BJ0weO-VLAPdX5-xiXZmSQAbsRc/view",
+    "uploaded_at": "2026-12-12T10:32:16Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__race-ref05-warsaw-lab-drawer-debug-on__v001.png",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:32:16Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "The optional LAB drawer (LINE/ZONES/BANDS/SCORE/DEBUG) with DEBUG on: diagnostics, line-limited stretch, union info. DEBUG is off by default.",
+   "what_it_does_not_prove": "Owner driving, drifting, phone FPS (offline software render). Cosmetic issue visible: a world-space LINE LIMITED label behind the open drawer.",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": null
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__ref05-warsaw-live-topdown-movie-maker-original__v001",
+   "shot_id": "ref05-live-topdown",
+   "stage": "after",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue164-ref11__after__ref05-warsaw-live-topdown-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB 1.1 project: nti_reference_capture.gd --mode drive --track REF-05 --car a86_kaiju --seconds 16 --camera 0",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 278893778,
+    "sha256": "c3110b790cd11dda414f3b6f1b0745f00a45e247c15a7d4ed0f5230a8d26815f",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 18.533,
+    "audio_present": true,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (DEVELOPER render quality)",
+    "car": "A86 KAIJU",
+    "camera": "TOP-DOWN (production race camera)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music (LAB has no Music autoload); no gain change"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-ref11__after__ref05-warsaw-live-topdown-movie-maker-original__v001.avi",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "279 MB: over the Drive connector limit (~7.5 MB per call); central-uploader package (Owner decision 2026-12-12), no split, no re-encode"
+   },
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Run 20261212-103753_ref05-warsaw-v11_a86-kaiju_01 (ABORT at the 16 s capture limit; 3 contact events, 1 hard), staged REF LAB project of the final LAB code with override.cfg 1080x1920 and MJPEG q0.95. A first attempt without the override rendered 1280x720 CHASE without the portrait HUD and was discarded as a capture error."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__ref05-warsaw-live-topdown-18s__v001",
+   "shot_id": "ref05-live-topdown",
+   "stage": "after",
+   "kind": "video",
+   "role": "derived_edit_master",
+   "filename": "issue164-ref11__after__ref05-warsaw-live-topdown-18s__v001.mov",
+   "capture_origin": "new_capture",
+   "capture_method": "ffmpeg libx264 CRF 14 preset slow yuv420p from the Movie Maker original, PCM kept, starting at the CLIP_START marker (frame 2) to CLIP_END",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 127863163,
+    "sha256": "6cbf7f7b4e8ad436b997852404952f55f7316687865f6fb3c6f03006fc36563c",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 18.5,
+    "audio_present": true,
+    "source_quality": null,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (DEVELOPER render quality)",
+    "car": "A86 KAIJU",
+    "camera": "TOP-DOWN (production race camera)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music (LAB has no Music autoload); no gain change"
+   },
+   "derivation": {
+    "parent_asset_id": "issue164-ref11__after__ref05-warsaw-live-topdown-movie-maker-original__v001",
+    "source_time_in_seconds": 0.033,
+    "source_time_out_seconds": 18.533
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-ref11__after__ref05-warsaw-live-topdown-18s__v001.mov",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "128 MB: over the Drive connector limit (~7.5 MB per call); central-uploader package (Owner decision 2026-12-12)"
+   },
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Run 20261212-103753_ref05-warsaw-v11_a86-kaiju_01 (ABORT at the 16 s capture limit; 3 contact events, 1 hard), staged REF LAB project of the final LAB code with override.cfg 1080x1920 and MJPEG q0.95. A first attempt without the override rendered 1280x720 CHASE without the portrait HUD and was discarded as a capture error."
+   }
+  },
+  {
+   "asset_id": "issue164-ref11__after__ref05-warsaw-live-topdown-18s-preview__v001",
+   "shot_id": "ref05-live-topdown",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-ref11__after__ref05-warsaw-live-topdown-18s-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "capture_method": "ffmpeg libx264 CRF 32 preset slow + AAC 128k from the CRF 14 edit master (review preview, not a master)",
+   "captured_at": null,
+   "provenance": {
+    "source_repository_path": null,
+    "source_url": null,
+    "archive_commit_sha": null,
+    "depicted_code_sha": "44d8aee6536b49a5335b9d1adad28975ff0413b1",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "panel_provenance": [],
+    "build_version": "0.1.70-lab-ref.2 (code 2)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 5782498,
+    "sha256": "1df88d9f611bde86a34723cd50e352ce44bffd6acc2e85d3effb5862df13d021",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 18.5,
+    "audio_present": true,
+    "source_quality": null,
+    "transfer_reencoded": true
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (DEVELOPER render quality)",
+    "car": "A86 KAIJU",
+    "camera": "TOP-DOWN (production race camera)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music (LAB has no Music autoload); no gain change"
+   },
+   "derivation": {
+    "parent_asset_id": "issue164-ref11__after__ref05-warsaw-live-topdown-18s__v001",
+    "source_time_in_seconds": 0.0,
+    "source_time_out_seconds": 18.5
+   },
+   "drive": {
+    "file_id": "1p5zJUPiRnzyrWzQZSFanVIDJF13-FL-m",
+    "parent_folder_id": "1j62QJbQs3taH_TY4zIBuQNhX8rrYR_Op",
+    "web_view_link": "https://drive.google.com/file/d/1p5zJUPiRnzyrWzQZSFanVIDJF13-FL-m/view",
+    "uploaded_at": "2026-12-12T10:47:40Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-ref11__after__ref05-warsaw-live-topdown-18s-preview__v001.mp4",
+    "modified_at": null,
+    "detected_at": null,
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-12T10:47:40Z",
+    "media_inspected": true,
+    "notes": null
+   },
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
+   "usable_in_public_content": false,
+   "usage_scope_source": null,
+   "unknowns": [],
+   "origin": "agent",
+   "source_kind": "offline_render",
+   "editorial_quality": {
+    "verdict": "REVIEW_REQUIRED",
+    "purpose": null,
+    "contains_driving": true,
+    "report_ref": null,
+    "approved_ranges": [],
+    "rejected_ranges": [],
+    "lineage_sha256": [],
+    "provenance_notes": "Run 20261212-103753_ref05-warsaw-v11_a86-kaiju_01 (ABORT at the 16 s capture limit; 3 contact events, 1 hard), staged REF LAB project of the final LAB code with override.cfg 1080x1920 and MJPEG q0.95. A first attempt without the override rendered 1280x720 CHASE without the portrait HUD and was discarded as a capture error."
+   }
+  }
+ ],
+ "events": [
+  {
+   "event_id": "e1-before-owner-qa-fail",
+   "stage": "before",
+   "occurred_at": "2026-12-12T08:46:02Z",
+   "observation": "Owner QA FAIL of REF LAB 0.1.70-lab-ref.1: varying width (12-23 m), kinked polyline edges, ~14 m approach/runout, invisible walls inside the shared asphalt at Warsaw and Mondello, jagged reference line, oversized diagnostic HUD.",
+   "decision": "Rebuild all seven to the Nitro circuit standard; keep official zone order, map references and the five-zone NTI architecture",
+   "decision_source_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164#issuecomment-7648584640",
+   "asset_ids": [
+    "issue164-ref11__before-after__ref01-ferropolis-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref02-jarama-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref03-vallelunga-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref04-mondello-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref05-warsaw-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref06-ahvenisto-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref07-bikernieki-v1-vs-v11-topdown__v001"
+   ]
+  },
+  {
+   "event_id": "e2-attempt-geometry",
+   "stage": "attempt",
+   "occurred_at": "2026-12-12",
+   "observation": "Curvature-continuous fit at constant 24 m; the Warsaw V1 start stub lay 13.5 m beside the later pass over the same road.",
+   "decision": "Join the passes into one surface (0.0 m sample gap); keep zone order and sides (stations move 0-13 m on the longer route)",
+   "decision_source_url": null,
+   "asset_ids": []
+  },
+  {
+   "event_id": "e3-attempt-union-collision",
+   "stage": "attempt",
+   "occurred_at": "2026-12-12",
+   "observation": "First union build: uncovered wall bands 14 m2 (Warsaw) and 11 m2 (Mondello); a wall face inside Mondello's road behind the route start; poses missing the one-sided collision mesh.",
+   "decision": "Tie-tolerant earlier-pass wall ownership, route-end cut, corner posts, two-sided collision; re-test 0.25 m2 / 0.00 m2, 0 false hits or misses",
+   "decision_source_url": null,
+   "asset_ids": []
+  },
+  {
+   "event_id": "e4-attempt-overlay",
+   "stage": "attempt",
+   "occurred_at": "2026-12-12T10:11:11Z",
+   "observation": "On Mondello's first visit the finish mark on the shared straight read as the finish.",
+   "decision": "Lines, marks and labels follow the current visit window (10 m behind .. 150 m ahead), others faded",
+   "decision_source_url": null,
+   "asset_ids": [
+    "issue164-ref11__after__race-ref04-mondello-14s-shared-straight__v001"
+   ]
+  },
+  {
+   "event_id": "e5-finding-warsaw-iz3",
+   "stage": "evidence",
+   "occurred_at": "2026-12-12",
+   "observation": "Phase B validator: five V1 findings cleared; new REF-05 TURN_MISMATCH IZ3 (map right, smooth road bends gently left; V1 passed only via a 10 m digitising flick).",
+   "decision": "Report, keep the official zone placement; Owner decision requested",
+   "decision_source_url": null,
+   "asset_ids": []
+  },
+  {
+   "event_id": "e6-after",
+   "stage": "after",
+   "occurred_at": "2026-12-12T10:19:37Z",
+   "observation": "All seven 1.1 tracks; union collision verified (0 false hits/misses at every Owner spot, every visit); compact HUD with DEBUG off; full regression suite PASS; signed update APK 0.1.70-lab-ref.2 (CI run 48962061481).",
+   "decision": "Stop at the repeated Owner Feasibility Gate",
+   "decision_source_url": null,
+   "asset_ids": [
+    "issue164-ref11__before-after__ref01-ferropolis-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref02-jarama-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref03-vallelunga-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref04-mondello-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref05-warsaw-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref06-ahvenisto-v1-vs-v11-topdown__v001",
+    "issue164-ref11__before-after__ref07-bikernieki-v1-vs-v11-topdown__v001",
+    "issue164-ref11__after__union-spot-ref04-mondello-finish__v001",
+    "issue164-ref11__after__union-spot-ref04-mondello-oz3__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-finish__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-iz2__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-oz1__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-oz6__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-oz7__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-scoring-start__v001",
+    "issue164-ref11__after__union-spot-ref05-warsaw-start__v001",
+    "issue164-ref11__after__hub-menu__v001",
+    "issue164-ref11__after__hub-pack__v001",
+    "issue164-ref11__after__hub-pack-bottom__v001",
+    "issue164-ref11__after__hub-runs__v001",
+    "issue164-ref11__after__hub-validator__v001",
+    "issue164-ref11__after__race-ref05-warsaw-4s-hud__v001",
+    "issue164-ref11__after__race-ref05-warsaw-14s-hud__v001",
+    "issue164-ref11__after__race-ref04-mondello-4s-hud__v001",
+    "issue164-ref11__after__race-ref04-mondello-14s-shared-straight__v001",
+    "issue164-ref11__after__race-ref05-warsaw-lab-drawer-debug-on__v001",
+    "issue164-ref11__after__ref05-warsaw-live-topdown-movie-maker-original__v001",
+    "issue164-ref11__after__ref05-warsaw-live-topdown-18s__v001",
+    "issue164-ref11__after__ref05-warsaw-live-topdown-18s-preview__v001"
+   ]
+  }
+ ],
+ "transfer": {
+  "route": "central_uploader",
+  "decided_by": "owner",
+  "decided_at": "2026-12-12",
+  "package_path": "/tmp/claude-0/s/030147162281/scratchpad/r11/UPLOADER_PACKAGE_issue164_ref11_v001",
+  "package_files": 2,
+  "package_bytes": 406756941,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/r11/UPLOADER_PACKAGE_issue164_ref11_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/r11/UPLOADER_PACKAGE_issue164_ref11_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-12",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "Same as the 1.0 story: no supported retained-artifact or large-file route from this session (Actions artifacts need a workflow run that would re-render; Releases 403; Drive connector ~7.5 MB per call). No split by Owner decision.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after inactivity. The clip is deterministic and can be re-rendered from 44d8aee6 with the command in capture_method (not byte-identical).",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "related_retained_artifacts": [
+  {
+   "what": "NITRO REF LAB APK 1.1 (not media)",
+   "url": "https://github.com/karllondor/Nitro-Wheelz-/actions/runs/48962061481/artifacts/16610884029",
+   "name": "NITRO-REF-LAB-2-3b18c6944634539ce71ee4ffef28c5f835f05507",
+   "file": "NITRO-REF-LAB_v0.1.70-lab-ref.2_code2_44d8aee.apk",
+   "bytes": 154270217,
+   "sha256": "c8f5ad3260e3b40a97bdc28601c7a0597b37a3acd4e108fa2e7f40e4bee19360",
+   "expires_at": "2027-01-11T10:19:28Z"
+  }
+ ]
+}
