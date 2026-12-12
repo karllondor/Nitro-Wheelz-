@@ -1,0 +1,134 @@
+{
+ "alignment": "inputs.tick == telemetry.tick == Godot physics frame; run_tick counts this run's driven ticks from 0; inputs are sampled before the race tick, telemetry after it, both only on ticks where the race steps the car",
+ "build": {
+  "commit": "development tree",
+  "label": "development tree"
+ },
+ "car": {
+  "length_m": 4.305,
+  "name": "KAIJU",
+  "paint": "KAIJU GREY",
+  "profile": "res://cars/a86_kaiju.json",
+  "profile_bytes": 9582,
+  "profile_sha256": "9da03668710a8717f96f80bdc4eb07adf3093f0930abc5b610016f96d4225981",
+  "variant": "a86_kaiju",
+  "wheelbase_m": 2.4,
+  "width_m": 1.946
+ },
+ "completion": {
+  "finished": true,
+  "reference_status": "COMPLETE",
+  "status": "FINISHED",
+  "time_s": 44.008
+ },
+ "created": "2026-12-12T00:20:37Z",
+ "environment": {
+  "season": "summer",
+  "time_of_day": 1
+ },
+ "files": {
+  "events.json": {
+   "bytes": 2287,
+   "sha256": "67e7ff5f9b804c790124461016be89b483ab171c0521df2df12111577f27dfc8"
+  },
+  "inputs.csv.gz": {
+   "bytes": 66173,
+   "sha256": "da0777073730d4f867be434440ecc0f841ed506fc8c7035b96301abab770f08d"
+  },
+  "reference_layout.json": {
+   "bytes": 16568,
+   "sha256": "931cbaa4da70808e818489bb8aa8e8da03f895240ffcd4758462f99e9a3e4634"
+  },
+  "report.json": {
+   "bytes": 3878,
+   "sha256": "c11ef001282059cfa3f269d376fcef6b555bd2d5fa8baaeea4c1fafff4f415ce"
+  },
+  "run.nwr": {
+   "bytes": 133047,
+   "sha256": "7f3cc1619eddabc81aeb6683d65f23eea69ab6ea86841217d22b1dbdd1cddc27"
+  },
+  "telemetry.csv.gz": {
+   "bytes": 513570,
+   "sha256": "278d8323829ac9127607eb3b22549f9c4fd5de882d79f93d8d540bf4ce452d76"
+  },
+  "track.json": {
+   "bytes": 3180,
+   "sha256": "b76b241aa1a9bb2a990b405be49fe308ed383b9b2fe94960cbc82c64c99f5406"
+  }
+ },
+ "game_version": "0.1.70",
+ "initial_state": {
+  "heading_rad": -2.85169912266565,
+  "position_m": [
+   -4.4251012802124,
+   15.1991500854492
+  ],
+  "seed": 164,
+  "speed_mps": 0.0,
+  "start_index": 21
+ },
+ "input_source_last": "device",
+ "mode": "event",
+ "not_training": "Owner-driven reference data. No autonomous training was started by this LAB.",
+ "owner": {
+  "classification": "UNCLASSIFIED",
+  "note": ""
+ },
+ "physics_config": {
+  "body_half_length_m": 2.380375,
+  "body_half_width_m": 1.07095,
+  "car_profile_sha256": "9da03668710a8717f96f80bdc4eb07adf3093f0930abc5b610016f96d4225981",
+  "dev_physics": {
+   "banking": false,
+   "camera_pitch": true,
+   "grade_force": 0,
+   "grounding": "snap",
+   "suspension": false,
+   "telemetry": false
+  },
+  "model_substeps_per_tick": 2,
+  "physics_ticks_per_second": 120,
+  "race_car_scale": 1.15
+ },
+ "physics_config_sha256": "bc3e68b0607c7d46185f52771ab0019810ebb4e57fe413e43cfdf5f58dc649ea",
+ "replay": {
+  "file": "run.nwr",
+  "format": "production NWR (replay_store.gd VERSION 4)",
+  "note": ""
+ },
+ "replay_hz": 30,
+ "rows": {
+  "inputs": 5282,
+  "telemetry": 5282
+ },
+ "run_id": "20261212-002029_ref04-mondello_a86-kaiju_01",
+ "schema": "nitro.reference_run/1",
+ "scores": {
+  "nitro_classic": 0,
+  "reference_score": 10.3,
+  "reference_version": "nrs-0.1-experimental"
+ },
+ "tick_rate_hz": 120,
+ "track": {
+  "direction": "official (start -> finish as drawn)",
+  "dna": "SHARED_ASPHALT",
+  "geometry_hash": "d3a50a8b682ddb4416c260d7963539950d35ece11ee313102ea210df92a9ce5c",
+  "id": "ref04_mondello",
+  "layout_path": "res://tracks/reference/ref04_mondello.layout.json",
+  "layout_sha256": "931cbaa4da70808e818489bb8aa8e8da03f895240ffcd4758462f99e9a3e4634",
+  "length_m": 591.244660526514,
+  "name": "REF-04 MONDELLO PARK (IRL) - REFERENCE",
+  "path": "res://tracks/reference/ref04_mondello.json",
+  "ref_id": "REF-04",
+  "sha256": "b76b241aa1a9bb2a990b405be49fe308ed383b9b2fe94960cbc82c64c99f5406"
+ },
+ "units": {
+  "band": "Phase A five-zone band 1..5 (0/6 beyond the legal edge)",
+  "drift_angle": "deg, signed (drive_model.gd)",
+  "heading": "rad, 0 = facing -y, + clockwise (drive_model.gd)",
+  "inputs": "normalised 0..1 (steer -1..1, + = right)",
+  "lateral_d": "m, + = right of travel",
+  "position": "m (world x, world z as y)",
+  "route_s": "m along the reference route (ordered)"
+ }
+}

@@ -1,0 +1,2 @@
+run_id,ref_id,track,car,mode,end_reason,reference_status,nitro_classic,reference_score,time_s,classification,note,created
+20261212-002029_ref04-mondello_a86-kaiju_01,REF-04,REF-04 MONDELLO PARK (IRL) - REFERENCE,a86_kaiju,event,FINISHED,COMPLETE,0.0,10.3,44.008,UNCLASSIFIED,"LAB scripted test driver (pure pursuit on the official reference line, grip only): not Owner driving, not training data",2026-12-12T00:20:37Z

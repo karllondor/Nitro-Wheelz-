@@ -1,0 +1,60 @@
+{
+ "created": "2026-12-12T00:20:37Z",
+ "entries": [
+  {
+   "bytes": 2287,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/events.json",
+   "sha256": "67e7ff5f9b804c790124461016be89b483ab171c0521df2df12111577f27dfc8"
+  },
+  {
+   "bytes": 66173,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/inputs.csv.gz",
+   "sha256": "da0777073730d4f867be434440ecc0f841ed506fc8c7035b96301abab770f08d"
+  },
+  {
+   "bytes": 4069,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/manifest.json",
+   "sha256": "1eddb93cb18d48e76a046882da481b07118978ae1bf53f5ce93bbc7988d2ffc7"
+  },
+  {
+   "bytes": 232,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/owner.json",
+   "sha256": "0a8a793d07ddf9b54e33d115f55b6088cac2db5c59880714328674dcc0774d99"
+  },
+  {
+   "bytes": 16568,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/reference_layout.json",
+   "sha256": "931cbaa4da70808e818489bb8aa8e8da03f895240ffcd4758462f99e9a3e4634"
+  },
+  {
+   "bytes": 3878,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/report.json",
+   "sha256": "c11ef001282059cfa3f269d376fcef6b555bd2d5fa8baaeea4c1fafff4f415ce"
+  },
+  {
+   "bytes": 133047,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/run.nwr",
+   "sha256": "7f3cc1619eddabc81aeb6683d65f23eea69ab6ea86841217d22b1dbdd1cddc27"
+  },
+  {
+   "bytes": 513570,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/telemetry.csv.gz",
+   "sha256": "278d8323829ac9127607eb3b22549f9c4fd5de882d79f93d8d540bf4ce452d76"
+  },
+  {
+   "bytes": 3180,
+   "entry": "20261212-002029_ref04-mondello_a86-kaiju_01/track.json",
+   "sha256": "b76b241aa1a9bb2a990b405be49fe308ed383b9b2fe94960cbc82c64c99f5406"
+  },
+  {
+   "bytes": 418,
+   "entry": "index.csv",
+   "sha256": "a8d7feb27893bb4f1a783a1bcfb243104fa4ba817ce425ff99fc456ae708a639"
+  }
+ ],
+ "note": "Owner-driven reference runs exported from the NITRO REF LAB. Not uploaded by the app.",
+ "runs": [
+  "20261212-002029_ref04-mondello_a86-kaiju_01"
+ ],
+ "schema": "nitro.reference_export/1"
+}

@@ -1,0 +1,148 @@
+{
+ "nitro_classic": {
+  "banked": 0,
+  "best_chain": 0,
+  "chains_lost": 0,
+  "name": "NITRO CLASSIC (production scorer, unchanged)",
+  "time_s": 44.008,
+  "total": 0,
+  "transitions": 0
+ },
+ "reference_score": {
+  "angle": {
+   "formula": "20 x mean over the scoring distance of clamp((|angle|-10)/(45-10))",
+   "max": 20,
+   "max_angle_deg": 3.2,
+   "metres_below_5deg": 510.0,
+   "points": 0.0,
+   "samples_per_m": 1
+  },
+  "disclaimer": "Experimental diagnostic proxy of the published judging split; not the judges' score, not certification, not used by the game.",
+  "experimental": true,
+  "finished": true,
+  "line": {
+   "formula": "equal weight per official zone; OZ quality = mean over the zone length of clamp(1-(edge_gap-0.5)/2.5); IZ/TG quality = clamp(1-(closest anchor distance-0.5)/2.5); the anchor is the briefing's wheel/bumper, never the car centre",
+   "max": 60,
+   "points": 0.0,
+   "zones": [
+    {
+     "anchor": "wheel_rl",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ1"
+    },
+    {
+     "anchor": "wheel_fr",
+     "entered": true,
+     "kind": "IZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "IZ2"
+    },
+    {
+     "anchor": "wheel_rl",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ3"
+    },
+    {
+     "anchor": "wheel_rr",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ4"
+    },
+    {
+     "anchor": "rear",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ5"
+    },
+    {
+     "anchor": "rear",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ6"
+    },
+    {
+     "anchor": "wheel_rr",
+     "entered": true,
+     "kind": "OZ",
+     "length_estimated": true,
+     "points": 0.0,
+     "quality": 0.0,
+     "weight": 8.571,
+     "zone": "OZ7"
+    }
+   ]
+  },
+  "not_modelled": [
+   "judges' discretion and sector subdivision of long zones",
+   "exact zone box dimensions (OZ lengths without a readable box use 12 m, flagged per zone)",
+   "initiation cones / 'early' initiation reference",
+   "smoke, 'make it look dangerous', proximity in millimetres",
+   "corrections ('bobbles') other than steering-rate smoothness",
+   "three wheels off, opposite drift, hood/door rules",
+   "areas where the judges do not require high angle (not drawn on the maps)"
+  ],
+  "penalties": {
+   "contacts": 0,
+   "formula": "-2 per wall contact above 2 m/s",
+   "hard_contacts": 0,
+   "points": 0.0
+  },
+  "scoring_started": true,
+  "spin": false,
+  "status": "COMPLETE",
+  "style": {
+   "commitment": {
+    "formula": "2.5 x clamp(mean gas in GREEN / 0.8) + 2.5 x clamp((min speed / mean speed) / 0.6)",
+    "max": 5,
+    "pace_kept": 1.0,
+    "points": 2.86,
+    "throttle_in_green": 0.143
+   },
+   "fluidity": {
+    "accel_decel_adherence": 0.111,
+    "formula": "5 x clamp(1 - mean|dsteer/dt|/6) + 5 x share of coloured metres obeying the map (GREEN: gas>=0.6, no brake/handbrake; ORANGE: brake & handbrake < 0.3; RED: free)",
+    "max": 10,
+    "points": 5.42,
+    "steering_smoothness": 0.974
+   },
+   "initiation": {
+    "angle_at_scoring_line_deg": 0.4,
+    "formula": "5 x (0.6 clamp(angle/35) + 0.4 clamp(1-(rise-0.3)/1.2))",
+    "max": 5,
+    "points": 2.03,
+    "rise_s": 0.0
+   },
+   "max": 20,
+   "points": 10.31
+  },
+  "total": 10.3,
+  "total_before_status": 10.3,
+  "version": "nrs-0.1-experimental"
+ },
+ "run_id": "20261212-002029_ref04-mondello_a86-kaiju_01"
+}
