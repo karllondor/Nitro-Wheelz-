@@ -1,0 +1,1010 @@
+{
+ "ref01_ferropolis_v11": {
+  "track": "ref01_ferropolis_v11",
+  "deviation_from_v1": {
+   "max_m": 0.75,
+   "p95_m": 0.53,
+   "rms_m": 0.28,
+   "spans_over_2m": [],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref01_ferropolis",
+  "length_v1_m": 654.2,
+  "length_m": 675.9,
+  "knots": 81,
+  "knot_spacing_m": [
+   8.4,
+   8.45
+  ],
+  "width_v1_m": [
+   14.82,
+   23.19
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 0.73,
+   "rms_dev_m": 0.292,
+   "straights": 0,
+   "straight_m": 0.0,
+   "knot_radius_guard": []
+  },
+  "min_radius_m": 20.0,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01247,
+  "curvature_jump_max": 0.0066,
+  "curvature_jump_p99_v1": 0.0068,
+  "curvature_jump_p99": 0.00503,
+  "game_vs_fit_max_m": 0.027,
+  "approach_m": 25.19,
+  "runout_m": 38.72,
+  "approach_v1_m": 14.13,
+  "runout_v1_m": 14.16,
+  "shared_pairs": [],
+  "attach": {
+   "start": null,
+   "end": null
+  },
+  "zones": [
+   {
+    "id": "IZ1",
+    "s_v1": 107.53,
+    "s": 118.54,
+    "lat_v1": -6.61,
+    "lat": -11.0,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ2",
+    "s_v1": 208.5,
+    "s": 217.55,
+    "lat_v1": 6.29,
+    "lat": 10.67,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ3",
+    "s_v1": 258.45,
+    "s": 266.5,
+    "lat_v1": 7.09,
+    "lat": 10.67,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 303.28,
+    "s": 309.7,
+    "lat_v1": 7.22,
+    "lat": 10.67,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 374.29,
+    "s": 380.89,
+    "lat_v1": -6.27,
+    "lat": -10.67,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 532.18,
+    "s": 534.76,
+    "lat_v1": 6.53,
+    "lat": 10.67,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 580.85,
+    "s": 579.45,
+    "lat_v1": 7.78,
+    "lat": 10.67,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ8",
+    "s_v1": 636.89,
+    "s": 633.64,
+    "lat_v1": 6.27,
+    "lat": 10.67,
+    "side": "RIGHT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.84,
+   "raw_vs_guide_rms_m": 0.17,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 195.5,
+   "unresolved": 7,
+   "curv_rough_raw": 0.03513,
+   "curv_rough_line": 0.00786
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref01_ferropolis_v11.json",
+   "layout": "game/tracks/reference/v11/ref01_ferropolis_v11.layout.json",
+   "track_sha256": "6dff505f5d7d2c9b4a3ec2b6ccb63caf02ecf17b52c38d3f11702cceb22c8514",
+   "layout_sha256": "fb9d33dfe7fa31a4ae041fc61f386340a5e7357918fab3d0ba8780a634055e3c"
+  }
+ },
+ "ref02_jarama_v11": {
+  "track": "ref02_jarama_v11",
+  "deviation_from_v1": {
+   "max_m": 0.94,
+   "p95_m": 0.47,
+   "rms_m": 0.23,
+   "spans_over_2m": [],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref02_jarama",
+  "length_v1_m": 804.7,
+  "length_m": 827.1,
+  "knots": 98,
+  "knot_spacing_m": [
+   8.49,
+   8.53
+  ],
+  "width_v1_m": [
+   14.47,
+   17.51
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 0.932,
+   "rms_dev_m": 0.241,
+   "straights": 3,
+   "straight_m": 234.0,
+   "knot_radius_guard": []
+  },
+  "min_radius_m": 24.5,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01437,
+  "curvature_jump_max": 0.0074,
+  "curvature_jump_p99_v1": 0.009,
+  "curvature_jump_p99": 0.00399,
+  "game_vs_fit_max_m": 0.024,
+  "approach_m": 25.43,
+  "runout_m": 42.06,
+  "approach_v1_m": 13.94,
+  "runout_v1_m": 22.92,
+  "shared_pairs": [],
+  "attach": {
+   "start": null,
+   "end": null
+  },
+  "zones": [
+   {
+    "id": "TG1",
+    "s_v1": 170.65,
+    "s": 182.04,
+    "lat_v1": -4.82,
+    "lat": -7.99,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 232.52,
+    "s": 243.88,
+    "lat_v1": 6.63,
+    "lat": 11.05,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ3",
+    "s_v1": 312.01,
+    "s": 323.48,
+    "lat_v1": -7.02,
+    "lat": -10.73,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 471.81,
+    "s": 482.91,
+    "lat_v1": 6.75,
+    "lat": 10.73,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ5",
+    "s_v1": 566.11,
+    "s": 577.21,
+    "lat_v1": -7.38,
+    "lat": -11.05,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 604.47,
+    "s": 614.27,
+    "lat_v1": 6.93,
+    "lat": 10.73,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 695.0,
+    "s": 704.0,
+    "lat_v1": -7.23,
+    "lat": -10.73,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ8",
+    "s_v1": 737.95,
+    "s": 743.78,
+    "lat_v1": 7.64,
+    "lat": 11.05,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ9",
+    "s_v1": 778.72,
+    "s": 782.99,
+    "lat_v1": -6.73,
+    "lat": -10.73,
+    "side": "LEFT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.7,
+   "raw_vs_guide_rms_m": 0.12,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 13.5,
+   "unresolved": 1,
+   "curv_rough_raw": 0.03085,
+   "curv_rough_line": 0.00669
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref02_jarama_v11.json",
+   "layout": "game/tracks/reference/v11/ref02_jarama_v11.layout.json",
+   "track_sha256": "53642ed66dcb5f7ef1d3dbb42b1e4dce4cf986db83c6b58e4027a01fcfe9ff3b",
+   "layout_sha256": "0f44b9d29d5e05187a61caa248393c50e24017ff7567c156d5a17ae67be36b64"
+  }
+ },
+ "ref03_vallelunga_v11": {
+  "track": "ref03_vallelunga_v11",
+  "deviation_from_v1": {
+   "max_m": 1.15,
+   "p95_m": 0.41,
+   "rms_m": 0.22,
+   "spans_over_2m": [],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref03_vallelunga",
+  "length_v1_m": 1066.4,
+  "length_m": 1087.7,
+  "knots": 129,
+  "knot_spacing_m": [
+   8.44,
+   8.5
+  ],
+  "width_v1_m": [
+   13.28,
+   18.89
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 1.165,
+   "rms_dev_m": 0.236,
+   "straights": 3,
+   "straight_m": 228.5,
+   "knot_radius_guard": []
+  },
+  "min_radius_m": 18.9,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01653,
+  "curvature_jump_max": 0.00557,
+  "curvature_jump_p99_v1": 0.0083,
+  "curvature_jump_p99": 0.00412,
+  "game_vs_fit_max_m": 0.026,
+  "approach_m": 25.29,
+  "runout_m": 42.45,
+  "approach_v1_m": 15.72,
+  "runout_v1_m": 24.09,
+  "shared_pairs": [],
+  "attach": {
+   "start": null,
+   "end": null
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 224.64,
+    "s": 232.93,
+    "lat_v1": -6.31,
+    "lat": -10.73,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 354.36,
+    "s": 359.38,
+    "lat_v1": 6.34,
+    "lat": 11.05,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ3",
+    "s_v1": 421.5,
+    "s": 426.52,
+    "lat_v1": -5.94,
+    "lat": -10.73,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 523.02,
+    "s": 527.59,
+    "lat_v1": 7.46,
+    "lat": 10.73,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ5",
+    "s_v1": 582.47,
+    "s": 586.72,
+    "lat_v1": -6.54,
+    "lat": -11.05,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 636.54,
+    "s": 640.45,
+    "lat_v1": 6.27,
+    "lat": 10.73,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 724.3,
+    "s": 728.22,
+    "lat_v1": -6.0,
+    "lat": -10.73,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ8",
+    "s_v1": 848.26,
+    "s": 852.14,
+    "lat_v1": 7.01,
+    "lat": 10.73,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ9",
+    "s_v1": 1030.09,
+    "s": 1033.18,
+    "lat_v1": -7.04,
+    "lat": -10.73,
+    "side": "LEFT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.92,
+   "raw_vs_guide_rms_m": 0.15,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 40.0,
+   "unresolved": 3,
+   "curv_rough_raw": 0.03257,
+   "curv_rough_line": 0.00553
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref03_vallelunga_v11.json",
+   "layout": "game/tracks/reference/v11/ref03_vallelunga_v11.layout.json",
+   "track_sha256": "51e9d8286d9ceb198597193faaf52e65efd1f78b881e2c325b22dd5ef839577d",
+   "layout_sha256": "cbf23da5e7dafb8396c698ef8747e4127d949b25bc6f42c521a6a22561385ba6"
+  }
+ },
+ "ref04_mondello_v11": {
+  "track": "ref04_mondello_v11",
+  "deviation_from_v1": {
+   "max_m": 3.21,
+   "p95_m": 2.16,
+   "rms_m": 0.79,
+   "spans_over_2m": [
+    {
+     "from_v1_m": 126.0,
+     "to_v1_m": 144.0,
+     "max_m": 3.21
+    },
+    {
+     "from_v1_m": 504.0,
+     "to_v1_m": 514.0,
+     "max_m": 2.49
+    }
+   ],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref04_mondello",
+  "length_v1_m": 591.2,
+  "length_m": 615.4,
+  "knots": 73,
+  "knot_spacing_m": [
+   8.45,
+   8.63
+  ],
+  "width_v1_m": [
+   12.11,
+   17.63
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 8.625,
+   "rms_dev_m": 1.759,
+   "straights": 1,
+   "straight_m": 42.0,
+   "radius_guard_samples": 150,
+   "start_stub_join_max_m": 0.0,
+   "shared_note": "passes on one road fitted jointly onto one path (coupling 1e+09, 35 m tapers); the 1.0 start stub beside a later pass joins that pass",
+   "knot_radius_guard": [
+    8,
+    7,
+    7,
+    6,
+    4,
+    3,
+    3,
+    2
+   ]
+  },
+  "min_radius_m": 16.7,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.0123,
+  "curvature_jump_max": 0.00896,
+  "curvature_jump_p99_v1": 0.00831,
+  "curvature_jump_p99": 0.00759,
+  "game_vs_fit_max_m": 0.063,
+  "approach_m": 25.47,
+  "runout_m": 42.3,
+  "approach_v1_m": 15.93,
+  "runout_v1_m": 24.32,
+  "shared_pairs": [
+   {
+    "pass_a_m": [
+     155.3,
+     231.4
+    ],
+    "pass_b_m": [
+     539.3,
+     615.7
+    ],
+    "direction": "same",
+    "max_sample_gap_m": 0.0
+   }
+  ],
+  "attach": {
+   "start": null,
+   "end": {
+    "along_pass_station_m": 209.56,
+    "dir": 1
+   }
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 31.54,
+    "s": 41.43,
+    "lat_v1": -5.72,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 124.02,
+    "s": 129.74,
+    "lat_v1": 7.01,
+    "lat": 11.14,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ3",
+    "s_v1": 189.7,
+    "s": 197.96,
+    "lat_v1": -6.18,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 256.65,
+    "s": 264.45,
+    "lat_v1": 5.06,
+    "lat": 10.85,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 373.49,
+    "s": 378.58,
+    "lat_v1": -7.48,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 440.2,
+    "s": 445.93,
+    "lat_v1": 7.42,
+    "lat": 10.85,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 544.39,
+    "s": 550.8,
+    "lat_v1": 6.92,
+    "lat": 10.85,
+    "side": "RIGHT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 1.26,
+   "raw_vs_guide_rms_m": 0.22,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 42.0,
+   "unresolved": 2,
+   "curv_rough_raw": 0.0376,
+   "curv_rough_line": 0.01047
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref04_mondello_v11.json",
+   "layout": "game/tracks/reference/v11/ref04_mondello_v11.layout.json",
+   "track_sha256": "c0f0838b500869021e099e4e7838e05d568108f4ff6881b35dd427e321f79963",
+   "layout_sha256": "dd955db008d7a7264e5b938c42f8a5897bd38eb90e7fd49ce6dae419474c099d"
+  }
+ },
+ "ref05_warsaw_v11": {
+  "track": "ref05_warsaw_v11",
+  "deviation_from_v1": {
+   "max_m": 13.26,
+   "p95_m": 6.28,
+   "rms_m": 2.58,
+   "spans_over_2m": [
+    {
+     "from_v1_m": 0.0,
+     "to_v1_m": 18.0,
+     "max_m": 13.26
+    },
+    {
+     "from_v1_m": 176.0,
+     "to_v1_m": 224.0,
+     "max_m": 8.16
+    },
+    {
+     "from_v1_m": 406.0,
+     "to_v1_m": 432.0,
+     "max_m": 3.47
+    },
+    {
+     "from_v1_m": 498.0,
+     "to_v1_m": 544.0,
+     "max_m": 4.54
+    }
+   ],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref05_warsaw",
+  "length_v1_m": 643.0,
+  "length_m": 667.6,
+  "knots": 80,
+  "knot_spacing_m": [
+   8.23,
+   8.71
+  ],
+  "width_v1_m": [
+   16.52,
+   16.52
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 11.81,
+   "rms_dev_m": 3.482,
+   "straights": 0,
+   "straight_m": 0.0,
+   "radius_guard_samples": 685,
+   "start_stub_join_max_m": 13.26,
+   "shared_note": "passes on one road fitted jointly onto one path (coupling 1e+09, 35 m tapers); the 1.0 start stub beside a later pass joins that pass",
+   "knot_radius_guard": [
+    41,
+    34,
+    34,
+    29,
+    31,
+    25,
+    17,
+    13,
+    6,
+    6,
+    4,
+    4
+   ]
+  },
+  "min_radius_m": 16.5,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01137,
+  "curvature_jump_max": 0.01036,
+  "curvature_jump_p99_v1": 0.00905,
+  "curvature_jump_p99": 0.00757,
+  "game_vs_fit_max_m": 0.108,
+  "approach_m": 25.0,
+  "runout_m": 38.37,
+  "approach_v1_m": 16.72,
+  "runout_v1_m": 14.05,
+  "shared_pairs": [
+   {
+    "pass_a_m": [
+     0.0,
+     57.8
+    ],
+    "pass_b_m": [
+     361.6,
+     419.6
+    ],
+    "direction": "same",
+    "max_sample_gap_m": 0.0
+   },
+   {
+    "pass_a_m": [
+     92.1,
+     200.9
+    ],
+    "pass_b_m": [
+     559.1,
+     667.5
+    ],
+    "direction": "opposite",
+    "max_sample_gap_m": 0.0
+   }
+  ],
+  "attach": {
+   "start": {
+    "along_pass_station_m": 361.8,
+    "dir": 1
+   },
+   "end": {
+    "along_pass_station_m": 89.73,
+    "dir": -1
+   }
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 157.5,
+    "s": 163.13,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 223.48,
+    "s": 236.7,
+    "lat_v1": -7.35,
+    "lat": -11.09,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ3",
+    "s_v1": 262.07,
+    "s": 273.48,
+    "lat_v1": 7.35,
+    "lat": 11.09,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 322.46,
+    "s": 331.42,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 445.02,
+    "s": 454.14,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 534.19,
+    "s": 538.65,
+    "lat_v1": -7.05,
+    "lat": -10.79,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 600.11,
+    "s": 600.68,
+    "lat_v1": -7.05,
+    "lat": -10.79,
+    "side": "LEFT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.75,
+   "raw_vs_guide_rms_m": 0.17,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 220.5,
+   "unresolved": 10,
+   "curv_rough_raw": 0.04811,
+   "curv_rough_line": 0.00901
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref05_warsaw_v11.json",
+   "layout": "game/tracks/reference/v11/ref05_warsaw_v11.layout.json",
+   "track_sha256": "aad97e46486a3c5eb0b38332439ef58a5c55d3a7ac756fcdbdf5a07c6eea767f",
+   "layout_sha256": "0bab1ef73a551e2a797d2604f4ac02ca1b4933d0fa95b49b98e3329eb6a3031f"
+  }
+ },
+ "ref06_ahvenisto_v11": {
+  "track": "ref06_ahvenisto_v11",
+  "deviation_from_v1": {
+   "max_m": 0.68,
+   "p95_m": 0.41,
+   "rms_m": 0.21,
+   "spans_over_2m": [],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref06_ahvenisto",
+  "length_v1_m": 856.8,
+  "length_m": 883.7,
+  "knots": 105,
+  "knot_spacing_m": [
+   8.47,
+   8.5
+  ],
+  "width_v1_m": [
+   12.0,
+   17.31
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 0.67,
+   "rms_dev_m": 0.217,
+   "straights": 2,
+   "straight_m": 117.0,
+   "knot_radius_guard": []
+  },
+  "min_radius_m": 28.8,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01023,
+  "curvature_jump_max": 0.00484,
+  "curvature_jump_p99_v1": 0.00766,
+  "curvature_jump_p99": 0.00293,
+  "game_vs_fit_max_m": 0.018,
+  "approach_m": 25.0,
+  "runout_m": 42.39,
+  "approach_v1_m": 14.0,
+  "runout_v1_m": 25.22,
+  "shared_pairs": [],
+  "attach": {
+   "start": null,
+   "end": null
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 213.64,
+    "s": 224.52,
+    "lat_v1": -6.84,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 262.56,
+    "s": 273.49,
+    "lat_v1": 7.07,
+    "lat": 11.14,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ3",
+    "s_v1": 371.29,
+    "s": 382.02,
+    "lat_v1": -6.98,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ4",
+    "s_v1": 483.22,
+    "s": 493.9,
+    "lat_v1": 7.22,
+    "lat": 11.14,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 573.94,
+    "s": 583.98,
+    "lat_v1": -6.15,
+    "lat": -10.85,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 655.54,
+    "s": 666.01,
+    "lat_v1": 6.02,
+    "lat": 10.85,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ7",
+    "s_v1": 702.22,
+    "s": 712.33,
+    "lat_v1": -5.91,
+    "lat": -11.14,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ8",
+    "s_v1": 802.66,
+    "s": 812.33,
+    "lat_v1": -7.16,
+    "lat": -10.85,
+    "side": "LEFT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.47,
+   "raw_vs_guide_rms_m": 0.1,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 0.0,
+   "unresolved": 1,
+   "curv_rough_raw": 0.02994,
+   "curv_rough_line": 0.00262
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref06_ahvenisto_v11.json",
+   "layout": "game/tracks/reference/v11/ref06_ahvenisto_v11.layout.json",
+   "track_sha256": "6e147a629d479e7cb53b5c34c4aeead3b2b81bf20c87f4c62d424d074a3e05e2",
+   "layout_sha256": "8a5a0107a4d8dff9543dde2fe36f5ec4e6ad78d6f9be1b835dc9ce5e46c9598b"
+  }
+ },
+ "ref07_bikernieki_v11": {
+  "track": "ref07_bikernieki_v11",
+  "deviation_from_v1": {
+   "max_m": 0.52,
+   "p95_m": 0.36,
+   "rms_m": 0.17,
+   "spans_over_2m": [],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref07_bikernieki",
+  "length_v1_m": 650.1,
+  "length_m": 674.0,
+  "knots": 80,
+  "knot_spacing_m": [
+   8.49,
+   8.53
+  ],
+  "width_v1_m": [
+   12.64,
+   19.52
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 30000000.0,
+   "max_dev_m": 0.53,
+   "rms_dev_m": 0.178,
+   "straights": 1,
+   "straight_m": 37.0,
+   "knot_radius_guard": []
+  },
+  "min_radius_m": 23.0,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.00816,
+  "curvature_jump_max": 0.00516,
+  "curvature_jump_p99_v1": 0.00577,
+  "curvature_jump_p99": 0.00362,
+  "game_vs_fit_max_m": 0.018,
+  "approach_m": 25.2,
+  "runout_m": 42.23,
+  "approach_v1_m": 14.68,
+  "runout_v1_m": 22.1,
+  "shared_pairs": [],
+  "attach": {
+   "start": null,
+   "end": null
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 122.13,
+    "s": 132.02,
+    "lat_v1": -5.12,
+    "lat": -10.53,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ2",
+    "s_v1": 240.7,
+    "s": 250.67,
+    "lat_v1": 5.25,
+    "lat": 10.53,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ3",
+    "s_v1": 297.98,
+    "s": 308.7,
+    "lat_v1": -5.4,
+    "lat": -9.8,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 346.74,
+    "s": 357.5,
+    "lat_v1": 7.34,
+    "lat": 10.53,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 465.98,
+    "s": 476.18,
+    "lat_v1": -6.74,
+    "lat": -10.53,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 618.64,
+    "s": 623.24,
+    "lat_v1": 6.6,
+    "lat": 10.53,
+    "side": "RIGHT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.51,
+   "raw_vs_guide_rms_m": 0.1,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 74.0,
+   "unresolved": 1,
+   "curv_rough_raw": 0.02534,
+   "curv_rough_line": 0.00489
+  },
+  "files": {
+   "track": "game/tracks/reference/v11/ref07_bikernieki_v11.json",
+   "layout": "game/tracks/reference/v11/ref07_bikernieki_v11.layout.json",
+   "track_sha256": "bfb2b5806f611f12abdb80e46fe698571350bce15fafa1ac26e3a5e2fc9bdbb3",
+   "layout_sha256": "ebedddb3af76655efa33031ba2177d5a6f765cbf8068b43bc26b941433367067"
+  }
+ }
+}

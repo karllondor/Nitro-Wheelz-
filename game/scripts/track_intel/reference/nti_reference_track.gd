@@ -16,6 +16,17 @@ class_name NtiReferenceTrack
 ##  3. NO PHANTOM BARRIER. A wall contact is only real where no other part of the route covers the
 ##     asphalt; walls are drawn only there.
 ## Physics, car model, cameras, replay format and scoring code are the production ones.
+##
+## 1.1 (#164 Owner QA correction). Track files with nti_reference.version "1.1" (game/tracks/reference/
+## v11/, written by tools/track_intel/reference/fit_circuit_v11.py) are production circuits: smooth
+## fitted centreline, constant 24 m, road_style "circuit" (production kerbs, edge lines, walls). Where the
+## layout declares shared asphalt (Warsaw, Mondello) the 1.1 file sets nti_reference.physical_union and
+## the road is ONE PHYSICAL UNION of the route's corridors (the passes that drive one road use the same
+## knots, so they are one road): the asphalt is tiled without overlaps, kerbs / edge lines / barriers
+## exist only on the union's boundary, and wall contact is the signed distance to that same union
+## (the barrier mesh and the collision come from one definition). No collision is hidden, lowered or
+## forgiven: the 1.0 clearance suppression (other_road_clearance) is NOT used by 1.1 tracks. 1.0 track
+## files keep the 1.0 behaviour unchanged (old runs replay on the geometry they were driven on).
 
 const REF_LAYOUT = preload("res://scripts/track_intel/reference/nti_reference_layout.gd")
 const SEQ_BACK: int = 40         # samples searched behind the hint
@@ -33,6 +44,8 @@ var _seq_last: Vector2 = Vector2.INF
 var ordered_queries: int = 0
 var global_queries: int = 0
 var _marks: Dictionary = {}           # official start / scoring start / finish marks of the layout
+var ref_version: String = "1.0"
+var physical_union: bool = false      # 1.1 shared-asphalt union (see header)
 
 func build() -> void:
     var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(track_data_path)) if FileAccess.file_exists(track_data_path) else null
@@ -41,6 +54,9 @@ func build() -> void:
         validation_errors = PackedStringArray(["Reference track file missing or not JSON: " + track_data_path])
         return
     road_style = str(raw.get("road_style", "road"))
+    var nti: Dictionary = raw.get("nti_reference", {})
+    ref_version = str(nti.get("version", "1.0"))
+    physical_union = ref_version == "1.1" and bool(nti.get("physical_union", false))
     event_mode = ""            # production Club/Pro event judging stays off: the LAB judge is separate
     var lay_path: String = track_data_path.get_base_dir().path_join(str((raw.get("nti_reference", {}) as Dictionary).get("layout", "")))
     var lay_raw: Dictionary = REF_LAYOUT.read(lay_path)
@@ -229,6 +245,8 @@ func other_road_clearance(pos: Vector2, near: int, exclude_m: float = OTHER_EXCL
     return best
 
 func resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:
+    if physical_union:
+        return _u_resolve_wall(pos, travel_velocity)
     var r: Dictionary = super.resolve_wall(pos, travel_velocity)
     if bool(r["hit"]) and shared_asphalt:
         var near: int = int(sample_info(pos)["index"])
@@ -237,6 +255,9 @@ func resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:
     return r
 
 func _probe_penetration(q: Vector2, hint: int) -> Vector3:
+    if physical_union:
+        var u: Vector3 = union_sdn(q)
+        return Vector3(u.x, u.y, u.z - (0.10 - BODY_SKIN))
     var r: Vector3 = super._probe_penetration(q, hint)
     if r.z > 0.0 and shared_asphalt and other_road_clearance(q, hint) < -0.25:
         return Vector3(r.x, r.y, -1.0)
@@ -251,6 +272,12 @@ func wall_clearance(q: Vector2, hint: int) -> float:
 ## overlapping passes do not z-fight; edge lines across shared asphalt are not drawn.
 func _add_corridor(label: String, a: Array[Vector2], b: Array[Vector2], height: float, tint: Color,
         texture: Texture2D = null, tile_m: float = 7.0) -> void:
+    if physical_union:
+        if label.begins_with("White edge"):
+            _u_edge_line(label, a, b, height, tint, -1.0 if label.ends_with("left") else 1.0)
+        else:
+            _u_surface(label, a, b, height, tint, texture, tile_m)
+        return
     if not shared_asphalt:
         super._add_corridor(label, a, b, height, tint, texture, tile_m)
         return
@@ -280,6 +307,9 @@ func _add_corridor(label: String, a: Array[Vector2], b: Array[Vector2], height: 
 var walls_skipped: int = 0
 var walls_built: int = 0
 func _build_barriers() -> void:
+    if physical_union:
+        _u_barriers()
+        return
     if not shared_asphalt:
         super._build_barriers()
         return
@@ -351,3 +381,517 @@ func _build_barriers() -> void:
 ## Diagnostic counters of the ordered route sampling (Debug View, recorder manifest).
 func sequence_counters() -> Dictionary:
     return {"ordered": ordered_queries, "global": global_queries, "hint": _seq_hint}
+
+
+# ==================================================================================================
+# 1.1 PHYSICAL UNION (shared asphalt: Warsaw, Mondello)
+# Region R = union over route segments of {q : distance to the segment's axis <= half width}, with flat
+# ends at the two route ends (production open-route caps). Signed distance sd(q) = min over segments.
+# Everything is derived from R: asphalt / shoulder tiles (chunk polygons minus earlier chunks), edge
+# visibility (an edge point is boundary unless another part of the route covers it; where two passes
+# share a road exactly, the earlier pass owns the edge), kerbs and edge lines (boundary only), barriers
+# (boundary only, never inside R: inner face >= 0.09 m outside every other pass, later passes' barriers
+# also outside earlier passes' barriers - no overlapping barriers), wall contact = sd (car centre and
+# body probes, the production clearances 1.28 m / face +0.10 m - skin 0.05 m).
+# ==================================================================================================
+const U_CELL: float = 2.0
+const U_EXCL_M: float = 40.0          # route distance within which a segment is "own road"
+const U_SAFE: float = -3.0            # cell centre deeper than this: whole cell is safely inside R
+const U_CHUNK: int = 24               # samples per surface chunk
+var _u_origin := Vector2.ZERO
+var _u_nx: int = 0
+var _u_ny: int = 0
+var _u_far := PackedFloat32Array()
+var _u_lists: Dictionary = {}         # cell -> PackedInt32Array of segments that can be nearest there
+var union_stats: Dictionary = {}
+
+func _build_visuals() -> void:
+    if physical_union:
+        _u_build()
+    super._build_visuals()
+    if physical_union:
+        union_stats["kerb_pieces"] = _u_kerb_pieces
+        union_stats["line_pieces"] = _u_line_pieces
+
+func _build_barrier_ads() -> void:
+    if not physical_union:
+        super._build_barrier_ads()
+
+func _build_road_logos() -> void:
+    if not physical_union:
+        super._build_road_logos()
+
+## Signed distance (m, + outside) of q to segment i of the route, with the outward unit normal.
+func _seg_sdn(i: int, q: Vector2) -> Vector3:
+    var a: Vector2 = centerline[i]
+    var d: Vector2 = centerline[i + 1] - a
+    var l2: float = maxf(d.length_squared(), 0.000001)
+    var traw: float = (q - a).dot(d) / l2
+    var t: float = clampf(traw, 0.0, 1.0)
+    var hw: float = lerpf(halfwidths[i], halfwidths[i + 1], t)
+    var n: int = centerline.size()
+    if (i == 0 and traw < 0.0) or (i == n - 2 and traw > 1.0):
+        var u: Vector2 = d / sqrt(l2)
+        var nrm := Vector2(-u.y, u.x)
+        var base: Vector2 = a if traw < 0.0 else centerline[i + 1]
+        var along: float = (base - q).dot(u) if traw < 0.0 else (q - base).dot(u)
+        var latv: float = (q - base).dot(nrm)
+        var lat: float = absf(latv) - hw
+        var out_u: Vector2 = -u if traw < 0.0 else u
+        if lat > 0.0:
+            var dd: float = sqrt(along * along + lat * lat)
+            var g: Vector2 = (out_u * along + nrm * signf(latv) * lat) / maxf(dd, 0.000001)
+            return Vector3(g.x, g.y, dd)
+        return Vector3(out_u.x, out_u.y, along)
+    var p: Vector2 = a + d * t
+    var v: Vector2 = q - p
+    var dist: float = v.length()
+    var g2: Vector2 = v / dist if dist > 0.000001 else Vector2(-d.y, d.x).normalized()
+    return Vector3(g2.x, g2.y, dist - hw)
+
+func _u_cell_of(q: Vector2) -> int:
+    var cx: int = int(floor((q.x - _u_origin.x) / U_CELL))
+    var cy: int = int(floor((q.y - _u_origin.y) / U_CELL))
+    if cx < 0 or cy < 0 or cx >= _u_nx or cy >= _u_ny:
+        return -1
+    return cy * _u_nx + cx
+
+func _u_build() -> void:
+    var t0: int = Time.get_ticks_msec()
+    var n: int = centerline.size()
+    var lo := Vector2(INF, INF)
+    var hi := Vector2(-INF, -INF)
+    var hw_max: float = 0.0
+    for i in range(n):
+        for p in [left_edge[i], right_edge[i]]:
+            lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+            hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+        hw_max = maxf(hw_max, halfwidths[i])
+    _u_origin = lo - Vector2(12.0, 12.0)
+    _u_nx = int(ceil((hi.x - lo.x + 24.0) / U_CELL)) + 1
+    _u_ny = int(ceil((hi.y - lo.y + 24.0) / U_CELL)) + 1
+    _u_far = PackedFloat32Array()
+    _u_far.resize(_u_nx * _u_ny)
+    _u_far.fill(INF)
+    _u_lists.clear()
+    var reach: float = hw_max + 6.0
+    var cand := {}                       # cell -> PackedInt32Array (all segments within reach)
+    for i in range(n - 1):
+        var a: Vector2 = centerline[i]
+        var b: Vector2 = centerline[i + 1]
+        var c0 := Vector2i(int(floor((minf(a.x, b.x) - reach - _u_origin.x) / U_CELL)), int(floor((minf(a.y, b.y) - reach - _u_origin.y) / U_CELL)))
+        var c1 := Vector2i(int(floor((maxf(a.x, b.x) + reach - _u_origin.x) / U_CELL)), int(floor((maxf(a.y, b.y) + reach - _u_origin.y) / U_CELL)))
+        for cy in range(maxi(0, c0.y), mini(_u_ny - 1, c1.y) + 1):
+            for cx in range(maxi(0, c0.x), mini(_u_nx - 1, c1.x) + 1):
+                var cell: int = cy * _u_nx + cx
+                var c := _u_origin + Vector2((cx + 0.5) * U_CELL, (cy + 0.5) * U_CELL)
+                var sd: float = _seg_sdn(i, c).z
+                if sd > 4.5:
+                    continue
+                if sd < _u_far[cell]:
+                    _u_far[cell] = sd
+                if not cand.has(cell):
+                    cand[cell] = PackedInt32Array()
+                var lst: PackedInt32Array = cand[cell]
+                lst.append(i)
+                cand[cell] = lst
+    var listed: int = 0
+    for cell in cand:
+        if _u_far[cell] < U_SAFE:
+            continue
+        var cx: int = int(cell) % _u_nx
+        var cy: int = int(cell) / _u_nx
+        var c := _u_origin + Vector2((cx + 0.5) * U_CELL, (cy + 0.5) * U_CELL)
+        var keep := PackedInt32Array()
+        for i in cand[cell]:
+            if _seg_sdn(i, c).z <= _u_far[cell] + 3.0:
+                keep.append(i)
+        _u_lists[cell] = keep
+        listed += keep.size()
+    union_stats = {"cells": _u_nx * _u_ny, "boundary_cells": _u_lists.size(), "mean_list": float(listed) / maxf(1.0, float(_u_lists.size())),
+        "build_ms": Time.get_ticks_msec() - t0}
+
+## Signed distance of q to the union R (+ outside) with the outward normal (x, y, sd).
+func union_sdn(q: Vector2) -> Vector3:
+    var cell: int = _u_cell_of(q)
+    if cell < 0:
+        return _u_sdn_brute(q)
+    if _u_far[cell] < U_SAFE:
+        return Vector3(0.0, 0.0, U_SAFE)
+    if not _u_lists.has(cell):
+        return _u_sdn_brute(q) if _u_far[cell] < INF else Vector3(0.0, 0.0, 99.0)
+    var best := Vector3(0.0, 0.0, INF)
+    for i in _u_lists[cell]:
+        var r: Vector3 = _seg_sdn(i, q)
+        if r.z < best.z:
+            best = r
+    return best
+
+func _u_sdn_brute(q: Vector2) -> Vector3:
+    var best := Vector3(0.0, 0.0, INF)
+    for i in range(centerline.size() - 1):
+        var r: Vector3 = _seg_sdn(i, q)
+        if r.z < best.z:
+            best = r
+    return best
+
+## sd of q to the parts of the route MORE than U_EXCL_M (route distance) away from arc s:
+## x = min over earlier parts, y = min over later parts.
+func _u_other_sd(q: Vector2, s: float) -> Vector2:
+    var cell: int = _u_cell_of(q)
+    var lst: PackedInt32Array
+    if cell >= 0 and _u_lists.has(cell):
+        lst = _u_lists[cell]
+    else:
+        lst = PackedInt32Array()
+        for i in range(centerline.size() - 1):
+            lst.append(i)
+    var e: float = INF
+    var l: float = INF
+    for i in lst:
+        var si: float = arc_lengths[i]
+        if absf(si - s) <= U_EXCL_M:
+            continue
+        var d: float = _seg_sdn(i, q).z
+        if si < s:
+            e = minf(e, d)
+        else:
+            l = minf(l, d)
+    return Vector2(e, l)
+
+func _edge_point(i: int, side: float, t: float, offset: float = 0.0) -> Vector2:
+    var e0: Vector2 = left_edge[i] if side < 0.0 else right_edge[i]
+    var e1: Vector2 = left_edge[i + 1] if side < 0.0 else right_edge[i + 1]
+    var n0: Vector2 = (right_edge[i] - left_edge[i]).normalized() * side
+    var n1: Vector2 = (right_edge[i + 1] - left_edge[i + 1]).normalized() * side
+    return (e0 + n0 * offset).lerp(e1 + n1 * offset, t)
+
+## Is the road edge of segment i (side -1 left, +1 right) at t a boundary of the union? An edge point
+## covered by another part of the route is not; where two passes share one road exactly (their edges
+## coincide within 2 cm) the EARLIER pass owns the edge.
+func u_edge_visible(i: int, side: float, t: float) -> bool:
+    var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
+    var o: Vector2 = _u_other_sd(_edge_point(i, side, t), s)
+    return o.x > 0.02 and o.y > -0.02
+
+## Barrier at segment i / side / t: on the boundary, its inner face (+0.10) and outer face (+0.50) at
+## least 0.09 m outside every other pass, and a later pass's barrier also outside the earlier passes'
+## barriers (>= 0.59 m from their road) - never inside the driving area, never overlapping.
+func u_wall_visible(i: int, side: float, t: float) -> bool:
+    if not u_edge_visible(i, side, t):
+        return false
+    var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
+    for off in [0.10, 0.50]:
+        var o: Vector2 = _u_other_sd(_edge_point(i, side, t, off), s)
+        if o.x < 0.59 or o.y < 0.09:
+            return false
+    return true
+
+## Visible sub-intervals [t0, t1] of [lo, hi] for a visibility test f(t) (bisection, ~1 mm).
+func _u_intervals(lo: float, hi: float, f: Callable) -> Array:
+    var ts: Array[float] = [lo, (lo + hi) * 0.5, hi]
+    var vis: Array[bool] = [f.call(ts[0]), f.call(ts[1]), f.call(ts[2])]
+    var cuts: Array[float] = [lo]
+    var states: Array[bool] = [vis[0]]
+    for k in range(2):
+        if vis[k] != vis[k + 1]:
+            var a: float = ts[k]
+            var b: float = ts[k + 1]
+            for _it in range(10):
+                var m: float = (a + b) * 0.5
+                if f.call(m) == vis[k]:
+                    a = m
+                else:
+                    b = m
+            cuts.append((a + b) * 0.5)
+            states.append(vis[k + 1])
+    cuts.append(hi)
+    var out: Array = []
+    for k in range(states.size()):
+        if states[k] and cuts[k + 1] - cuts[k] > 0.0005:
+            out.append(Vector2(cuts[k], cuts[k + 1]))
+    return out
+
+var _u_kerb_pieces: int = 0
+var _u_line_pieces: int = 0
+
+## Union surface: the corridor between a and b in chunks of U_CHUNK samples, each chunk minus every
+## earlier chunk (Clipper), triangulated: one layer, no overlapping triangles (no z-fighting).
+func _u_surface(label: String, a: Array[Vector2], b: Array[Vector2], height: float, tint: Color,
+        texture: Texture2D, tile_m: float) -> void:
+    var n: int = centerline.size()
+    var chunks: Array[PackedVector2Array] = []
+    var boxes: Array[Rect2] = []
+    var k0: int = 0
+    while k0 < n - 1:
+        var k1: int = mini(k0 + U_CHUNK, n - 1)
+        var poly := PackedVector2Array()
+        for i in range(k0, k1 + 1):
+            poly.append(a[i])
+        for i in range(k1, k0 - 1, -1):
+            poly.append(b[i])
+        chunks.append(poly)
+        var r := Rect2(poly[0], Vector2.ZERO)
+        for p in poly:
+            r = r.expand(p)
+        boxes.append(r)
+        k0 = k1
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var tris: int = 0
+    var holes: int = 0
+    var failed: int = 0
+    var area: float = 0.0
+    for k in range(chunks.size()):
+        var pieces: Array = [chunks[k]]
+        for j in range(k):
+            if not boxes[j].intersects(boxes[k]):
+                continue
+            var next: Array = []
+            for pc in pieces:
+                var res_all: Array = Geometry2D.clip_polygons(pc, chunks[j])
+                # outer pieces share the orientation of the largest result; the opposite one is a hole
+                # (an earlier chunk strictly inside this one - not expected for 24 m strips, counted)
+                var big: float = 0.0
+                var big_cw: bool = false
+                for res in res_all:
+                    var ar: float = absf(_poly_area(res))
+                    if ar > big:
+                        big = ar
+                        big_cw = Geometry2D.is_polygon_clockwise(res)
+                for res in res_all:
+                    if Geometry2D.is_polygon_clockwise(res) != big_cw:
+                        holes += 1
+                        continue
+                    next.append(res)
+            pieces = next
+            if pieces.is_empty():
+                break
+        for pc in pieces:
+            var poly: PackedVector2Array = pc
+            if poly.size() < 3 or absf(_poly_area(poly)) < 0.0005:
+                continue
+            area += absf(_poly_area(poly))
+            var idx: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+            if idx.is_empty():
+                failed += 1
+                for cv in Geometry2D.decompose_polygon_in_convex(poly):
+                    for m in range(1, (cv as PackedVector2Array).size() - 1):
+                        _u_tri(st, cv[0], cv[m], cv[m + 1], height, tint, tile_m)
+                        tris += 1
+                continue
+            for m in range(0, idx.size(), 3):
+                _u_tri(st, poly[idx[m]], poly[idx[m + 1]], poly[idx[m + 2]], height, tint, tile_m)
+                tris += 1
+    var arr: ArrayMesh = st.commit()
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    if texture != null:
+        mat.albedo_texture = texture
+        mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+    if arr.get_surface_count() > 0:
+        arr.surface_set_material(0, mat)
+    var mesh := MeshInstance3D.new()
+    mesh.name = label + " (physical union, no overlaps)"
+    mesh.mesh = arr
+    add_child(mesh)
+    union_stats[label] = {"triangles": tris, "holes_dropped": holes, "triangulation_fallbacks": failed, "area_m2": snappedf(area, 0.1)}
+
+func _poly_area(p: PackedVector2Array) -> float:
+    var acc: float = 0.0
+    for i in range(p.size()):
+        acc += p[i].cross(p[(i + 1) % p.size()])
+    return acc * 0.5
+
+func _u_tri(st: SurfaceTool, a: Vector2, b: Vector2, c: Vector2, height: float, tint: Color, tile_m: float) -> void:
+    for p in [a, b, c]:
+        st.set_color(tint)
+        st.set_normal(Vector3.UP)
+        st.set_uv(Vector2(p.x, p.y) / tile_m)
+        st.add_vertex(Vector3(p.x, height, p.y))
+
+## White edge line (production inset / width) only where the road edge is a union boundary.
+func _u_edge_line(label: String, a: Array[Vector2], b: Array[Vector2], height: float, tint: Color, side: float) -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(_segment_count()):
+        for iv in _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t)):
+            var t0: float = iv.x
+            var t1: float = iv.y
+            var p0: Vector2 = a[i].lerp(a[i + 1], t0)
+            var p1: Vector2 = a[i].lerp(a[i + 1], t1)
+            var q0: Vector2 = b[i].lerp(b[i + 1], t0)
+            var q1: Vector2 = b[i].lerp(b[i + 1], t1)
+            _u_tri(st, p0, p1, q0, height, tint, 7.0)
+            _u_tri(st, q0, p1, q1, height, tint, 7.0)
+            _u_line_pieces += 1
+    var arr: ArrayMesh = st.commit()
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    if arr.get_surface_count() > 0:
+        arr.surface_set_material(0, mat)
+    var mesh := MeshInstance3D.new()
+    mesh.name = label + " (union boundary only)"
+    mesh.mesh = arr
+    add_child(mesh)
+
+## Production kerbs (1.25 m blue / white blocks, 0.42 m to the barrier) on the union boundary only.
+func _build_kerbs() -> void:
+    if not physical_union:
+        super._build_kerbs()
+        return
+    var n: int = centerline.size()
+    var blocks: int = maxi(2, int(round(length_metres / (KERB_BLOCK_M * 2.0))) * 2)
+    var block_len: float = length_metres / float(blocks)
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var top_y: float = 0.074
+    var low_y: float = 0.054
+    for side in [-1.0, 1.0]:
+        var edge: Array[Vector2] = left_edge if side < 0.0 else right_edge
+        var inward: float = 1.0 if side < 0.0 else -1.0
+        var outer: Array[Vector2] = _shift_edge(edge, inward * KERB_INSET)
+        var inner: Array[Vector2] = _shift_edge(edge, inward * (KERB_INSET + KERB_WIDTH))
+        var lip: Array[Vector2] = _shift_edge(edge, inward * (KERB_INSET + KERB_WIDTH + 0.16))
+        var back: Array[Vector2] = _shift_edge(edge, inward * (KERB_INSET - 0.10))
+        for i in range(_segment_count()):
+            var j: int = i + 1
+            var s0: float = arc_lengths[i]
+            var s1: float = arc_lengths[j]
+            var vis: Array = _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t))
+            if vis.is_empty():
+                continue
+            var cuts: Array[float] = [0.0]
+            var k: int = int(floor(s0 / block_len)) + 1
+            while float(k) * block_len < s1 - 0.0001:
+                cuts.append((float(k) * block_len - s0) / maxf(s1 - s0, 0.0001))
+                k += 1
+            cuts.append(1.0)
+            for c in range(cuts.size() - 1):
+                for iv in vis:
+                    var t0: float = maxf(cuts[c], iv.x)
+                    var t1: float = minf(cuts[c + 1], iv.y)
+                    if t1 - t0 < 0.0005:
+                        continue
+                    var mid_s: float = s0 + (s1 - s0) * (cuts[c] + cuts[c + 1]) * 0.5
+                    var colour: Color = kerb_a if int(floor(mid_s / block_len)) % 2 == 0 else kerb_b
+                    var o0: Vector2 = outer[i].lerp(outer[j], t0)
+                    var o1: Vector2 = outer[i].lerp(outer[j], t1)
+                    var i0: Vector2 = inner[i].lerp(inner[j], t0)
+                    var i1: Vector2 = inner[i].lerp(inner[j], t1)
+                    _kerb_quad(st, o0, o1, i0, i1, top_y, top_y, colour, 0.0, 0.0, road_lighting_normal(i, j, t0), road_lighting_normal(i, j, t1))
+                    _kerb_quad(st, i0, i1, lip[i].lerp(lip[j], t0), lip[i].lerp(lip[j], t1), top_y, low_y, colour.darkened(0.45), 0.0, 0.0)
+                    _kerb_quad(st, back[i].lerp(back[j], t0), back[i].lerp(back[j], t1), o0, o1, low_y, top_y, KERB_BEVEL, 0.0, 0.0)
+                    _u_kerb_pieces += 1
+    var mesh: ArrayMesh = st.commit()
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    if mesh.get_surface_count() > 0:
+        mesh.surface_set_material(0, mat)
+    var node := MeshInstance3D.new()
+    node.name = "Blue white kerbs (union boundary only)"
+    node.mesh = mesh
+    add_child(node)
+
+## Barriers on the union boundary (production section: face +0.10 m, 0.40 m thick, 1.30 m high), open
+## ends closed with an end face; the collision mesh is the same triangles.
+var wall_pieces: int = 0
+var wall_footprints: Array[PackedVector2Array] = []
+func _u_barriers() -> void:
+    var st := SurfaceTool.new()
+    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var triangles := PackedVector3Array()
+    wall_footprints.clear()
+    wall_pieces = 0
+    for i in range(_segment_count()):
+        var panel: bool = int(i / 3) % 2 == 0
+        var colour: Color = BARRIER_FACE_A if panel else BARRIER_FACE_B
+        var top_colour: Color = BARRIER_TOP_A if panel else BARRIER_TOP_B
+        for side in [-1.0, 1.0]:
+            for iv in _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_wall_visible(i, side, t)):
+                var p0: Vector2 = _edge_point(i, side, iv.x, 0.10)
+                var p1: Vector2 = _edge_point(i, side, iv.y, 0.10)
+                var o0: Vector2 = _edge_point(i, side, iv.x, 0.10 + WALL_THICKNESS)
+                var o1: Vector2 = _edge_point(i, side, iv.y, 0.10 + WALL_THICKNESS)
+                _u_wall_piece(st, triangles, p0, p1, o0, o1, colour, top_colour, iv.x > 0.0005, iv.y < 0.9995)
+    # open-route ends: a cap across the road, only where no other pass covers it
+    var count: int = centerline.size()
+    for end in [0, count - 1]:
+        var tan: Vector2 = (centerline[1] - centerline[0]).normalized() if end == 0 else (centerline[count - 1] - centerline[count - 2]).normalized()
+        var dir: float = -1.0 if end == 0 else 1.0
+        var l: Vector2 = left_edge[end] + (left_edge[end] - right_edge[end]).normalized() * 0.5 + tan * dir * 0.10
+        var r: Vector2 = right_edge[end] + (right_edge[end] - left_edge[end]).normalized() * 0.5 + tan * dir * 0.10
+        var s_end: float = arc_lengths[end]
+        var cap_ok := func(t: float) -> bool:
+            var p: Vector2 = l.lerp(r, t)
+            for off in [0.0, WALL_THICKNESS]:
+                var o: Vector2 = _u_other_sd(p + tan * dir * off, s_end)
+                if minf(o.x, o.y) < 0.09:
+                    return false
+            return true
+        for iv in _u_intervals(0.0, 1.0, cap_ok):
+            var a0: Vector2 = l.lerp(r, iv.x)
+            var a1: Vector2 = l.lerp(r, iv.y)
+            _u_wall_piece(st, triangles, a0, a1, a0 + tan * dir * WALL_THICKNESS, a1 + tan * dir * WALL_THICKNESS, KERB_BLUE, BARRIER_TOP_A, true, true)
+    var mesh: ArrayMesh = st.commit()
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    if mesh.get_surface_count() > 0:
+        mesh.surface_set_material(0, mat)
+    var visual := MeshInstance3D.new()
+    visual.name = "Walls on the physical union boundary"
+    visual.mesh = mesh
+    add_child(visual)
+    var body := StaticBody3D.new()
+    body.name = "Exactly matched wall triangle collision mesh"
+    var collider := CollisionShape3D.new()
+    var shape := ConcavePolygonShape3D.new()
+    shape.data = triangles
+    collider.shape = shape
+    body.add_child(collider)
+    add_child(body)
+    union_stats["wall_pieces"] = wall_pieces
+    union_stats["wall_triangles"] = triangles.size() / 3
+
+func _u_wall_piece(st: SurfaceTool, triangles: PackedVector3Array, p0: Vector2, p1: Vector2, o0: Vector2, o1: Vector2,
+        face: Color, top: Color, close_start: bool, close_end: bool) -> void:
+    var b0 := Vector3(p0.x, 0.055, p0.y)
+    var b1 := Vector3(p1.x, 0.055, p1.y)
+    var t0 := Vector3(p0.x, WALL_HEIGHT, p0.y)
+    var t1 := Vector3(p1.x, WALL_HEIGHT, p1.y)
+    var u0 := Vector3(o0.x, WALL_HEIGHT, o0.y)
+    var u1 := Vector3(o1.x, WALL_HEIGHT, o1.y)
+    _wall_tri(st, triangles, b0, b1, t0, face)
+    _wall_tri(st, triangles, t0, b1, t1, face)
+    _wall_tri(st, triangles, t0, t1, u0, top)
+    _wall_tri(st, triangles, u0, t1, u1, top)
+    var g0 := Vector3(o0.x, 0.055, o0.y)
+    var g1 := Vector3(o1.x, 0.055, o1.y)
+    if close_start:
+        _wall_tri(st, triangles, b0, t0, u0, face.darkened(0.15))
+        _wall_tri(st, triangles, b0, u0, g0, face.darkened(0.15))
+    if close_end:
+        _wall_tri(st, triangles, b1, t1, u1, face.darkened(0.15))
+        _wall_tri(st, triangles, b1, u1, g1, face.darkened(0.15))
+    wall_pieces += 1
+    wall_footprints.append(PackedVector2Array([p0, p1, o1, o0]))
+
+## Car centre against the union (production clearance 1.18 + 0.10 m, production reflection).
+func _u_resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:
+    var u: Vector3 = union_sdn(pos)
+    var penetration: float = u.z + CAR_WALL_CLEARANCE + 0.10
+    if penetration <= 0.0:
+        return {"hit": false, "position": pos, "velocity": travel_velocity, "impact_speed": 0.0, "normal": Vector2.ZERO}
+    var outward := Vector2(u.x, u.y)
+    var outward_speed: float = maxf(travel_velocity.dot(outward), 0.0)
+    var reflected: Vector2 = (travel_velocity - outward * (1.18 * outward_speed)) * 0.80
+    var corrected: Vector2 = pos - outward * (penetration + 0.005)
+    return {"hit": true, "position": corrected, "velocity": reflected, "impact_speed": outward_speed, "normal": outward}

@@ -1,0 +1,7 @@
+ref01_ferropolis_v11 L=676 knots=81 dev=0.75/p95 0.53 minR=20.0 dk_max 0.0125->0.0066 approach 25.2 runout 38.7 line constrained 196 m unresolved 7 shared []
+ref02_jarama_v11 L=827 knots=98 dev=0.94/p95 0.47 minR=24.5 dk_max 0.0144->0.0074 approach 25.4 runout 42.1 line constrained 14 m unresolved 1 shared []
+ref03_vallelunga_v11 L=1088 knots=129 dev=1.15/p95 0.41 minR=18.9 dk_max 0.0165->0.0056 approach 25.3 runout 42.5 line constrained 40 m unresolved 3 shared []
+ref04_mondello_v11 L=615 knots=73 dev=3.21/p95 2.16 minR=16.7 dk_max 0.0123->0.0090 approach 25.5 runout 42.3 line constrained 42 m unresolved 2 shared [{'pass_a_m': [np.float64(155.3), np.float64(231.4)], 'pass_b_m': [np.float64(539.3), np.float64(615.7)], 'direction': 'same', 'max_sample_gap_m': 0.0}]
+ref05_warsaw_v11 L=668 knots=80 dev=13.26/p95 6.28 minR=16.5 dk_max 0.0114->0.0104 approach 25.0 runout 38.4 line constrained 220 m unresolved 10 shared [{'pass_a_m': [np.float64(0.0), np.float64(57.8)], 'pass_b_m': [np.float64(361.6), np.float64(419.6)], 'direction': 'same', 'max_sample_gap_m': 0.0}, {'pass_a_m': [np.float64(92.1), np.float64(200.9)], 'pass_b_m': [np.float64(559.1), np.float64(667.5)], 'direction': 'opposite', 'max_sample_gap_m': 0.0}]
+ref06_ahvenisto_v11 L=884 knots=105 dev=0.68/p95 0.41 minR=28.8 dk_max 0.0102->0.0048 approach 25.0 runout 42.4 line constrained 0 m unresolved 1 shared []
+ref07_bikernieki_v11 L=674 knots=80 dev=0.52/p95 0.36 minR=23.0 dk_max 0.0082->0.0052 approach 25.2 runout 42.2 line constrained 74 m unresolved 1 shared []
