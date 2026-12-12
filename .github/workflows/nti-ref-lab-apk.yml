@@ -12,7 +12,7 @@ on:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: 07d1bcbeb10138d2eb8cfcdeb24f8608ece21d7a
+        default: 41fc85ec168aebfcb4b4ec8dc8aad93bcc05a15a
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
         default: '3'
@@ -23,7 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || '07d1bcbeb10138d2eb8cfcdeb24f8608ece21d7a' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '41fc85ec168aebfcb4b4ec8dc8aad93bcc05a15a' }}
       REF_LAB_VERSION_CODE: ${{ inputs.version_code || '3' }}
     steps:
       - uses: actions/checkout@v4
