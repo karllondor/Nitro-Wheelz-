@@ -20,6 +20,8 @@ const BUILD_FILE := "res://nti_lab_build.json"
 const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_track.gd")
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
+const STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -177,6 +179,7 @@ func _layout() -> void:
 func _rebuild_page() -> void:
     match page:
         "pack": show_pack()
+        "setup": show_setup()
         "runs": show_runs()
         "validator": show_validator(_validator_index)
         _: show_menu()
@@ -268,8 +271,8 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.1", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
-    _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Production cars, physics, cameras and scoring unchanged. Diagnostic LAB build: not a release, no autonomous training.", "NWMuted")
+    _heading("REF LAB 1.2", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. Diagnostic LAB only.", "NWMuted")
     for it in [["DRIVE", "drift", show_pack, "PackButton"], ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
             ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
             ["PHASE A · ZONES LAB", "map", open_zones, "ZonesButton"], ["PHASE B · EVENT LAB", "route", open_event, "EventButton"]]:
@@ -331,7 +334,7 @@ func show_pack() -> void:
     _text("ZONES  %s" % " › ".join(PackedStringArray(lay.get("zone_order", []))), "NWData", db)
     _text("1.1 circuit · width %s m · kerbs %s m · scale %s (%s)%s" % [str(lay.get("width", "?")), str(lay.get("kerb", "?")),
         str(lay.get("status", "")), str(lay.get("uncertainty", "")), " · shared asphalt: one physical union" if bool(lay.get("union", false)) else ""], "NWSmall", db)
-    _caption("CAR · PRODUCTION HANDLING")
+    _caption("CAR · SELECTABLE LAB SETUP")
     var cars := GridContainer.new()
     cars.name = "CarRow"
     cars.columns = 4 if mobile else 7
@@ -358,6 +361,7 @@ func show_pack() -> void:
         n.clip_text = true
         col.add_child(n)
         cars.add_child(b)
+    _button("CAR SETUP · STEERING / TYRES", show_setup, "CarSetupButton", "NWPrimary")
     _segments("MODE", ["REFERENCE EVENT", "PRACTICE"], 0 if cfg["mode"] == "event" else 1, func(i: int): cfg["mode"] = "event" if i == 0 else "practice", "ModeRow")
     _segments("CAMERA", CAMERA_NAMES, int(cfg["camera"]), func(i: int): cfg["camera"] = i, "CameraRow")
     _caption("ON TRACK")
@@ -424,8 +428,93 @@ func _layout_meta(track_path: String) -> Dictionary:
         "width": g.get("width_m", ""), "kerb": g.get("kerb_m", ""),
         "union": track_path.contains("mondello") or track_path.contains("warsaw")}
 
+func show_setup() -> void:
+    page = "setup"
+    _clear()
+    var v: String = str(cfg["car"])
+    var data: Dictionary = CARS.ref_stance_model(v)
+    var st: Dictionary = STANCE.current(v, data)
+    _heading("CAR SETUP", str(CARS.info(v)["name"]))
+    if CARS.baseline_physics_forced():
+        _text("BASELINE PHYSICS is ON; upgrades are inactive.", "NWError")
+        _button("USE CAR PHYSICS", func():
+            CARS.set_baseline_physics_forced(false)
+            show_setup(), "DisableBaseline", "NWPrimary")
+    _segments("STEERING ANGLE KIT", ["STANDARD", "ODESSA CNC", "WISEFAB"], maxi(0, STANCE.KIT_ORDER.find(str(st["steering_kit"]))), func(i: int):
+        st["steering_kit"] = STANCE.KIT_ORDER[i]
+        STANCE.save(v, st, data)
+        show_setup(), "RefKitRow")
+    var handling: Dictionary = CARS.handling(v, CARS.physics_mode())
+    var add: Dictionary = STANCE.kit_lock_add(str(st["steering_kit"]))
+    _text("Nominal max lock: %.1f° / %.1f° / %.1f° (0 / 72 / 162 km/h)" % [
+        float(handling.get("steer_lock_rest_deg", 35.5)) + float(add["rest"]),
+        float(handling.get("steer_lock_mid_deg", 22.0)) + float(add["mid"]),
+        float(handling.get("steer_lock_high_deg", 8.5)) + float(add["high"])], "NWData")
+    if v == "a86_kaiju":
+        _segments("KAIJU HANDLING", ["ORIGINAL", "REVISED #149"], 1 if REF_SETUP.handling_choice(v) == "revised" else 0, func(i: int):
+            REF_SETUP.set_handling(v, "revised" if i == 1 else "original")
+            show_setup(), "KaijuHandlingRow")
+        _button("WISEFAB + REVISED #149", func():
+            st["steering_kit"] = "wisefab_angle"
+            STANCE.save(v, st, data)
+            REF_SETUP.set_handling(v, "revised")
+            show_setup(), "KaijuProPreset", "NWPrimary")
+    _caption("WHEEL & TYRE SETUP")
+    var cp: Dictionary = CARS.cosmetic_profile(v)
+    var choice: Dictionary = CARS.COSMETICS.current(v, cp)
+    var choices: Array = CARS.COSMETICS.block(cp).get("wheels", [])
+    var picker := OptionButton.new()
+    picker.name = "RefWheelPicker"
+    var ids: Array[String] = []
+    for id in choices:
+        if CARS.COSMETICS.wheels().has(str(id)):
+            ids.append(str(id))
+            var item: Dictionary = choice.duplicate()
+            item["wheel_asset_id"] = str(id)
+            picker.add_item(CARS.COSMETICS.wheel_name(item))
+    if not ids.is_empty():
+        picker.select(maxi(0, ids.find(str(choice.get("wheel_asset_id", "")))))
+        picker.custom_minimum_size.y = 60.0 * float(L.u)
+        picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        picker.item_selected.connect(func(i: int):
+            choice["wheel_asset_id"] = ids[i]
+            CARS.COSMETICS.save(v, CARS.COSMETICS.sanitize(choice, cp)))
+        content.add_child(picker)
+    else:
+        picker.free()
+        _text("Fixed wheel appearance for this model.", "NWSmall")
+    var fit: Dictionary = data.get("wheel_fitment", {})
+    _text("TYRES · FRONT %s · REAR %s" % [str(fit.get("front", "model default")), str(fit.get("rear", "model default"))], "NWSmall")
+    _text("Wheel designs are cosmetic. Camber and spacers use the existing experimental axle grip factors. No new tyre compounds.", "NWSmall")
+    _setup_slider(v, data, st, "camber_front", "FRONT CAMBER", -9.0, 0.0, 0.5)
+    _setup_slider(v, data, st, "camber_rear", "REAR CAMBER", -9.0, 0.0, 0.5)
+    _setup_slider(v, data, st, "spacer_mm_front", "FRONT SPACER (mm)", 0.0, 40.0, 5.0)
+    _setup_slider(v, data, st, "spacer_mm_rear", "REAR SPACER (mm)", 0.0, 40.0, 5.0)
+    _button("RESET STOCK SETUP", func():
+        STANCE.reset(v)
+        REF_SETUP.set_handling(v, "original")
+        show_setup(), "ResetRefSetup", "NWGhost")
+    _button("BACK TO TRACKS", show_pack, "SetupBack", "NWPrimary", "back")
+
+func _setup_slider(v: String, data: Dictionary, st: Dictionary, key: String, title: String, lo: float, hi: float, step: float) -> void:
+    var label := _text("%s   %.1f" % [title, float(st[key])], "NWData")
+    var slider := HSlider.new()
+    slider.name = key
+    slider.min_value = lo
+    slider.max_value = hi
+    slider.step = step
+    slider.value = float(st[key])
+    slider.custom_minimum_size.y = 54.0 * float(L.u)
+    slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    slider.value_changed.connect(func(value: float):
+        st[key] = value
+        STANCE.save(v, st, data)
+        label.text = "%s   %.1f" % [title, value])
+    content.add_child(slider)
+
 func drive() -> void:
     _apply_cfg()
+    ProjectSettings.set_setting(REF_SETUP.ACTIVE, true)
     get_tree().change_scene_to_file(RACE_SCENE)
 
 func show_validator(index: int) -> void:
@@ -611,6 +700,9 @@ func back() -> String:
     if lab != null:
         close_lab()
         return "menu"
+    if page == "setup":
+        show_pack()
+        return "pack"
     if page != "menu":
         show_menu()
         return "menu"

@@ -2,6 +2,7 @@ extends RefCounted
 const Take = preload("replay_take.gd")
 const Store = preload("replay_store.gd")
 const Cars = preload("res://scripts/vehicles/car_catalog.gd")
+const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
 const Dev = preload("res://scripts/dev_settings.gd")
 var take: Take
 var next_frame := 0
@@ -35,6 +36,8 @@ func begin(race) -> void:
         "car_sha256":FileAccess.get_sha256(info.get("factory_model",info.profile) if kind == "factory" else info.profile),
         "preset":race.time_of_day, "game_version":ProjectSettings.get_setting("application/config/version"),
         "created":Time.get_datetime_string_from_system(), "scale":race.car_root.scale.x}
+    if REF_SETUP.active():
+        take.meta["ref_lab_setup"] = REF_SETUP.snapshot(race)
     take.meta["spin_radius"] = race.wheel_contact.radii[0] * (1.0 if kind == "factory" else -1.0)
     var atmosphere: Dictionary = race.race_environment.atmosphere_state()
     if not atmosphere.is_empty():

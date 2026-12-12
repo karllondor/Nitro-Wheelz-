@@ -668,6 +668,7 @@ func _update_hud() -> void:
         if not live_score.is_empty():
             lines.append("LINE %.1f/60 · ANGLE %.1f/20 · STYLE %.1f/20 (%s, experimental)" % [float(live_score["line"]["points"]),
                 float(live_score["angle"]["points"]), float(live_score["style"]["points"]), live_score["version"]])
+        lines.append("LOCK %.1f / %.1f / %.1f° · %s" % [race.model.steer_lock_rest_deg, race.model.steer_lock_mid_deg, race.model.steer_lock_high_deg, "REVISED #149" if race.model.slide_drive_accel_limit > 0.0 else "ORIGINAL"])
         lines.append("s %.1f m · d %+.2f m · hw %.1f · scoring %.0f..%.0f m · angle %.0f° · contacts %d (hard %d)" % [j.s, j.d,
             layout.half_width_at(j.s), layout.scoring_s, layout.finish_s, race.model.drift_angle, j.contacts, j.hard_contacts])
         if recorder.enabled:

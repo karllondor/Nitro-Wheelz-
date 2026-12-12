@@ -1,0 +1,5 @@
+# #164 REF LAB 1.2 — ChatGPT implementation candidate
+GPT-6.2, base 115a59134c9917a499c2da2ab715d00b3d853caf, branch agent/gpt-ref-lab-1-2. Source #109 9ba8139ffcf1e874c7344d011960612f1723aac6, exact #149 patch c848dcf1. Owner explicitly reassigned to ChatGPT. 
+Preserved V1/V1.1 tracks, all asset files, car profiles, scoring and existing package data. Added per-car steering/stance settings, selectable #149, existing wheel choices, actual effective configuration recorded in telemetry and optional NWR metadata. Existing tyre fitments retained; no new tyre compounds or unqualified stretched-tyre GLBs imported. Guard limits activation to reference track and explicit LAB selection. 
+Local Godot/SDK unavailable. Tests/CI NOT RUN until execution; no owner/phone/drift/visual clearance PASS. Need signed update and physical device QA. 
+CONTENT_PLAN: existing Owner feedback and 1.1 screenshots, no additional render jobs; no fabricated media. WORKFLOW_REF main MEDIA_WORKFLOW v2.2, read; new actual capture pending. No publication. No production merge.

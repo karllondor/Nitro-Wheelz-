@@ -22,6 +22,7 @@ const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const PHYS_DEV = preload("res://scripts/world/terrain/physics_dev.gd")
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const GEOM_ADAPTERS = preload("res://scripts/track_intel/nti_adapters.gd")
+const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
 const SCHEMA := "nitro.reference_run/1"
 const TICK_HZ := 120
 const MAX_TICKS := 600 * TICK_HZ           # same 10 min ceiling as the replay take
@@ -50,6 +51,7 @@ var _run_tick := 0
 var _take_ref = null
 var _wall_hits := 0
 var _initial := {}
+var _vehicle_setup: Dictionary = {}
 var _band_hint := 0.0
 var _pending := {}
 var _source := "device"
@@ -86,6 +88,7 @@ func _arm() -> void:
     _take_ref = race.replay_recorder.take if race.replay_recorder != null else null
     _wall_hits = int(race.wall_collision_count)
     _band_hint = 0.0
+    _vehicle_setup = REF_SETUP.snapshot(race)
     _initial = {"position_m": [race.model.position.x, race.model.position.y], "heading_rad": race.model.heading,
         "speed_mps": race.model.speed_mps(), "start_index": track.start_index, "seed": int(_track_raw().get("seed", 0))}
     run_index += 1
@@ -243,6 +246,7 @@ func _manifest(reason: String, report: Dictionary, classic: Dictionary, replay_n
         "dev_physics": PHYS_DEV.load_settings(), "physics_ticks_per_second": Engine.physics_ticks_per_second,
         "model_substeps_per_tick": 2, "race_car_scale": race.RACE_CAR_SCALE,
         "body_half_length_m": track.body_half_length, "body_half_width_m": track.body_half_width}
+    physics["vehicle_setup"] = _vehicle_setup.duplicate(true)
     var lay_path: String = track.track_data_path.get_basename() + ".layout.json"
     return {"schema": SCHEMA, "run_id": run_id, "created": Time.get_datetime_string_from_system(true) + "Z",
         "build": build, "game_version": str(ProjectSettings.get_setting("application/config/version", "")),

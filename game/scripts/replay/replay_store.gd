@@ -43,6 +43,8 @@ static func _meta_ok(meta: Dictionary) -> bool:
     for key in meta.cosmetics:
         if key not in Cars.COSMETICS.SAVE_FIELDS or not meta.cosmetics[key] is String:
             return false
+    if meta.has("ref_lab_setup") and not preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd").valid_snapshot(meta["ref_lab_setup"]):
+        return false
     if meta.has("conditions") and not preload("res://scripts/winter/season.gd").valid_snapshot(meta.conditions):
         return false
     if meta.has("smoke_edges_120") and not meta.smoke_edges_120 is String:

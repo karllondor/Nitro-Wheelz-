@@ -16,6 +16,7 @@ const FACTORY_CAR = preload("res://scripts/vehicles/glb_car.gd")
 const COSMETICS = preload("res://scripts/vehicles/car_cosmetics.gd")
 const DEV = preload("res://scripts/dev_settings.gd")
 const DRIVE = preload("res://scripts/driving/drive_model.gd")
+const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
 const COSMETIC_DATA_PATH: String = "res://cars/car_factory_cosmetics.json"
 
 const ORDER: Array[String] = ["red","white","blue","e30","flame","a86_kitsune","a86_kaiju"]
@@ -223,6 +224,18 @@ static func configure_model(model, variant: String, mode: String = "") -> void:
         var rp: Dictionary = real_power(variant)
         if not rp.is_empty():
             model.apply_real_power(rp)
+    if REF_SETUP.active():
+        REF_SETUP.apply(model, variant, ref_stance_model(variant), baseline_physics_forced())
+
+static func ref_stance_model(variant: String) -> Dictionary:
+    if uses_factory_test_model(variant):
+        return factory_model(variant).get("model", {})
+    return profile(variant).get("model", {})
+
+static func _ref_setup_car(car: Node3D, variant: String, remote_choice: Variant) -> Node3D:
+    if REF_SETUP.active() and remote_choice == null and car is NitroGlbCar and not baseline_physics_forced():
+        car.ref_lab_stance = REF_SETUP.STANCE.current(variant, ref_stance_model(variant))
+    return car
 
 static func engine(variant: String) -> Dictionary:
     return profile(variant).get("engine",{})
@@ -249,12 +262,12 @@ static func make(variant: String, remote_choice: Variant = null, park_parts := f
         var chosen: Dictionary = COSMETICS.current(v,cprof) if COSMETICS.supported(cprof) else (fm["look"] as Dictionary)
         if remote_choice is Dictionary and COSMETICS.supported(cprof):
             chosen = COSMETICS.sanitize(remote_choice,cprof)
-        return FACTORY_CAR.new().setup(v,{"model":fm["model"]},visual_choice(v,chosen))
+        return _ref_setup_car(FACTORY_CAR.new().setup(v,{"model":fm["model"]},visual_choice(v,chosen)),v,remote_choice)
     if v == "blue" or v == "flame":      # "flame" without its GLB falls back to the coupe
         return COUPE.new()
     if bool(info(v).get("factory",false)):
         var prof: Dictionary = profile(v)
-        return FACTORY_CAR.new().setup(v,prof,COSMETICS.sanitize(remote_choice,prof) if remote_choice is Dictionary else COSMETICS.current(v,prof))
+        return _ref_setup_car(FACTORY_CAR.new().setup(v,prof,COSMETICS.sanitize(remote_choice,prof) if remote_choice is Dictionary else COSMETICS.current(v,prof)),v,remote_choice)
     var lada: NitroLadaLowPoly = LADA.new()
     lada.paint_variant = v
     return lada

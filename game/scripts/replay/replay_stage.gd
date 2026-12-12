@@ -97,7 +97,13 @@ func _recorded_car() -> Node3D:
             var cosmetic := Cars.COSMETICS.sanitize(take.meta.cosmetics, Cars.cosmetic_profile(variant))
             if not Cars.COSMETICS.supported(Cars.cosmetic_profile(variant)):
                 cosmetic = model.get("look",{})
-            return Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
+            var made: NitroGlbCar = Cars.FACTORY_CAR.new().setup(variant,profile,Cars.visual_choice(variant,cosmetic))
+            var setup: Variant = take.meta.get("ref_lab_setup", {})
+            if preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd").valid_snapshot(setup):
+                var saved: Dictionary = setup.get("stance", {})
+                if not saved.is_empty():
+                    made.ref_lab_stance = preload("res://scripts/track_intel/reference/nti_ref_stance.gd").sanitize(saved, profile.get("model", {}))
+            return made
         "coupe":
             return Cars.COUPE.new()
         "lada":
@@ -129,8 +135,11 @@ func _pose(pose: PackedFloat32Array, seconds: float) -> void:
     row = pose
     car.position = Take.position_of(row)
     car.quaternion = Take.rotation_of(row)
-    for wheel in car.front_wheels:
-        wheel.rotation.y = row[Take.STEER]
+    if car is NitroGlbCar and not car.ref_lab_stance.is_empty():
+        car.show_ref_lab_steer(-row[Take.STEER])
+    else:
+        for wheel in car.front_wheels:
+            wheel.rotation.y = row[Take.STEER]
     var rear_spin := take.rear_angle(seconds,row[Take.SPIN])
     for i in ground.wheels.size():
         var angle := rear_spin if ground.wheels[i] in ground.rear else row[Take.SPIN]

@@ -89,6 +89,8 @@ static func showroom_hq_allowed(where: String = "") -> bool:
 var wheel_radius_front: float = 0.29
 var wheel_radius_rear: float = 0.29
 var wheel_fitment: Dictionary = {}
+var ref_lab_stance: Dictionary = {}
+const REF_STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
 ## Issue #109: lamp preset of a tagged car (profile model.lamps; see car_lamps.gd).
 var lamp_spec: Dictionary = {}
 ## Pop-up headlamps (KITSUNE): the GLB's Popup_<L|R>_hinge nodes turn about
@@ -139,6 +141,8 @@ func _ready() -> void:
     _find_popups(model.get("popups",{}))
     _install_body_shadow(model)
     _mount_wheels(model)
+    if not ref_lab_stance.is_empty():
+        _apply_ref_stance()
     _make_shadow(model)
 
 func _install_body_shadow(model: Dictionary) -> void:
@@ -516,9 +520,35 @@ func _update_lamp_mechanics(speed_mps: float, dt: float) -> void:
             set_popups(move_toward(popup_open,want,dt/_popup_seconds))
     lamp_controller.call("set_reverse",speed_mps < -0.5)
 
+## Existing #109 axle stance and caster, applied to the original hubs.
+func _apply_ref_stance() -> void:
+    for roll in rolling_wheels:
+        var tilt := roll.get_parent() as Node3D
+        var pivot := tilt.get_parent() as Node3D
+        var axle: String = "front" if bool(roll.get_meta("front")) else "rear"
+        var side: float = -1.0 if bool(roll.get_meta("left")) else 1.0
+        pivot.position.x = side * float(ref_lab_stance.get("spacer_mm_" + axle, 0)) * 0.001
+        tilt.rotation.z = side * deg_to_rad(-float(ref_lab_stance.get("camber_" + axle, 0.0)))
+        pivot.set_meta("ref_side", side)
+        pivot.set_meta("ref_base_camber", tilt.rotation.z)
+        pivot.set_meta("ref_tilt", tilt)
+
+func show_ref_lab_steer(shown: float) -> void:
+    var kit: Dictionary = REF_STANCE.kits().get(str(ref_lab_stance.get("steering_kit", "standard")), {})
+    var kingpin: float = deg_to_rad(float(kit.get("caster_deg", 0.0))) * sin(absf(shown))
+    for wheel in front_wheels:
+        wheel.rotation.y = -shown
+        if wheel.has_meta("ref_tilt"):
+            var side: float = float(wheel.get_meta("ref_side"))
+            var outside: bool = shown * side < 0.0
+            (wheel.get_meta("ref_tilt") as Node3D).rotation.z = float(wheel.get_meta("ref_base_camber")) + side * (kingpin if outside else -kingpin)
+
 func set_motion(steer_rad: float, speed_mps: float, dt: float) -> void:
     _update_lamp_mechanics(speed_mps,dt)
-    for wheel in front_wheels:
-        wheel.rotation.y = -steer_rad
+    if ref_lab_stance.is_empty():
+        for wheel in front_wheels:
+            wheel.rotation.y = -steer_rad
+    else:
+        show_ref_lab_steer(steer_rad)
     for roll in rolling_wheels:
         roll.rotation.x -= speed_mps*dt/float(roll.get_meta("radius",wheel_radius))
