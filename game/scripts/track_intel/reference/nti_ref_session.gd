@@ -363,14 +363,16 @@ func _build_overlay() -> void:
             mi.add_child(post)
         var l := _label(zholder, "%s · %s" % [z["id"], _kind_name(kind).to_upper()], label_at, colour)
         _zone_nodes.append({"mesh": mi, "label": l, "id": z["id"]})
-    # start / scoring start / finish: chequered lines; labels at the left road edge, one at a time (next mark)
-    var ms := SurfaceTool.new()
-    ms.begin(Mesh.PRIMITIVE_TRIANGLES)
+    # start / scoring start / finish: chequered lines (one mesh each, faded outside the current window, so
+    # a finish line on shared asphalt is not shown as "the finish" on the first pass); labels at the left
+    # road edge, only the next mark in order and only when it is on the stretch being driven
     var mholder := Node3D.new()
     mholder.name = "marks"
     overlay.add_child(mholder)
     parts["marks"] = mholder
     for m in [[layout.start_s, "START", Color("#ffffff")], [layout.scoring_s, "SCORING START", TG_COLOUR], [layout.finish_s, "FINISH", Color("#ffffff")]]:
+        var ms := SurfaceTool.new()
+        ms.begin(Mesh.PRIMITIVE_TRIANGLES)
         var s: float = m[0]
         var hw: float = layout.half_width_at(s)
         var cells := 8
@@ -379,13 +381,13 @@ func _build_overlay() -> void:
             var d1 := -hw + 2.0 * hw * float(i + 1) / cells
             var c: Color = m[2] if i % 2 == 0 else Color(0.05, 0.05, 0.05)
             _quad(ms, _y(_world(s - 0.4, d0), LIFT_ZONE), _y(_world(s + 0.4, d0), LIFT_ZONE), _y(_world(s + 0.4, d1), LIFT_ZONE), _y(_world(s - 0.4, d1), LIFT_ZONE), c)
+        var mm := MeshInstance3D.new()
+        mm.name = "mark %s" % m[1]
+        mm.mesh = ms.commit()
+        mm.material_override = _material(0.999)
+        mholder.add_child(mm)
         var l := _label(mholder, str(m[1]), _world(s, -(hw - 3.0)), m[2], 1.1, 3.4)
-        _mark_labels.append({"s": s, "label": l})
-    var mm := MeshInstance3D.new()
-    mm.name = "mark lines"
-    mm.mesh = ms.commit()
-    mm.material_override = _material()
-    mholder.add_child(mm)
+        _mark_labels.append({"s": s, "label": l, "mesh": mm})
     # Phase A five-zone bands (existing NTI overlay, unchanged)
     if recorder.geometry != null:
         bands = ZOVERLAY.new()
@@ -453,7 +455,10 @@ func _update_emphasis() -> void:
             next_mark = k
             break
     for k in range(_mark_labels.size()):
-        (_mark_labels[k]["label"] as Label3D).visible = k == next_mark
+        var ms_: float = float(_mark_labels[k]["s"])
+        var in_window: bool = ms_ >= s - BEHIND_M and ms_ <= s + AHEAD_M
+        (_mark_labels[k]["label"] as Label3D).visible = k == next_mark and in_window
+        ((_mark_labels[k]["mesh"] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a = 1.0 if in_window else FADED
 
 func _update_anchor() -> void:
     if anchor_marker == null:
