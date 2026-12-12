@@ -32,6 +32,7 @@ var _seq_hint: int = -1
 var _seq_last: Vector2 = Vector2.INF
 var ordered_queries: int = 0
 var global_queries: int = 0
+var _marks: Dictionary = {}           # official start / scoring start / finish marks of the layout
 
 func build() -> void:
     var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(track_data_path)) if FileAccess.file_exists(track_data_path) else null
@@ -43,6 +44,7 @@ func build() -> void:
     event_mode = ""            # production Club/Pro event judging stays off: the LAB judge is separate
     var lay_path: String = track_data_path.get_base_dir().path_join(str((raw.get("nti_reference", {}) as Dictionary).get("layout", "")))
     var lay_raw: Dictionary = REF_LAYOUT.read(lay_path)
+    _marks = lay_raw.get("marks", {})
     shared_asphalt = not (lay_raw.get("shared_asphalt", []) as Array).is_empty()
     var compiled: Dictionary = compile_reference(raw, shared_asphalt)
     dna_report = compiled.get("dna_report", {})
@@ -112,9 +114,38 @@ static func compile_reference(raw: Dictionary, allow_shared: bool) -> Dictionary
         "dna_report": {"dna": "SHARED_ASPHALT", "errors": dna_errors, "relaxed": true,
             "note": "DNA overlap/self-intersection accepted ONLY because the reference layout declares shared asphalt; all other DNA rules enforced"}}
 
+## Production places an open route's start 18 m after its first sample and its finish 30 m before its
+## last; the reference layout puts both lines on the OFFICIAL marks instead (the digitiser built the
+## route with those margins, so they normally agree within a sample; a bend in the last 30 m can shift
+## the production rule by a few metres). Visuals, race start pose, finish detection and the judge all
+## read start_index / finish_index / finish_progress, so they stay one consistent line.
 func _layout_ends() -> void:
     super._layout_ends()
+    var n: int = centerline.size()
+    if not _marks.is_empty() and not closed_loop and n > 8:
+        var st: int = _mark_index(_marks.get("start", {}), 5.0, 60.0)
+        var fi: int = _mark_index(_marks.get("finish", {}), length_metres - 60.0, length_metres - 5.0)
+        if st >= 1 and fi > st:
+            start_index = st
+            finish_index = fi
+            finish_progress = arc_lengths[finish_index] / maxf(length_metres, 1.0)
     reset_sequence()
+
+func _mark_index(mark: Dictionary, arc_lo: float, arc_hi: float) -> int:
+    var pr: Array = mark.get("position_m", [])
+    if pr.size() < 2:
+        return -1
+    var p := Vector2(float(pr[0]), float(pr[1]))
+    var best := -1
+    var best_d := INF
+    for i in range(centerline.size()):
+        if arc_lengths[i] < arc_lo or arc_lengths[i] > arc_hi:
+            continue
+        var d: float = centerline[i].distance_squared_to(p)
+        if d < best_d:
+            best_d = d
+            best = i
+    return best
 
 func reset_sequence() -> void:
     _seq_hint = start_index

@@ -18,6 +18,7 @@ var ref_id: String = ""
 var start_s: float = 0.0
 var scoring_s: float = 0.0
 var finish_s: float = 0.0
+var finish_map_s: float = 0.0    # the digitised official finish position (finish_s = in-game line)
 var zones: Array[Dictionary] = []
 var ref_s := PackedFloat32Array()      # station of every reference-line point on the route
 var ref_d := PackedFloat32Array()      # its lateral offset (+ = right of travel)
@@ -60,7 +61,13 @@ func bind(layout_raw: Dictionary, route) -> bool:
             "anchor": str(z.get("anchor", "")), "anchor_point": str(z.get("anchor_point", "rear")),
             "length_estimated": bool(z.get("length_estimated", false)),
             "instruction": str(z.get("instruction", "")), "world": point_at(s, lat)})
-    finish_s = _ordered_station(marks.get("finish", {}), prev)
+    finish_map_s = _ordered_station(marks.get("finish", {}), prev)
+    finish_s = finish_map_s
+    # The judge's finish gate is the in-game finish line the race itself uses (production finish sample,
+    # route_mode finish_progress), so the run, the replay and the judge end on the same crossing. The
+    # digitised map position is kept as finish_map_s (they differ by less than one road sample).
+    if track != null and "finish_index" in track and int(track.finish_index) > 0 and int(track.finish_index) < track.arc_lengths.size():
+        finish_s = float(track.arc_lengths[int(track.finish_index)])
     _bind_reference_line()
     if zones.size() != (raw.get("zone_order", []) as Array).size():
         errors.append("zone order list and zones differ")
