@@ -1,0 +1,209 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-12 00:23:18 APP START v0.1.70
+NTI reference pack test · drives=quick
+  ok LAB race _ready is a full copy of race.gd _ready (162 lines)
+  ok exactly one line differs: the track class ([[19, "    track = (PARK_TRACK if wanted_track == PARK_LAYOUT.TRACK_PATH else TRACK).new()", "    track = (PARK_TRACK if wanted_track == PARK_LAYOUT.TRACK_PATH else REF_TRACK).new()"]])
+  ok REF-03 VALLELUNGA compiles (DNA PASS, 1066 m)
+  ok REF-03 layout: layout bound in order (start 15.7 < scoring 177.6 < finish 1037.2 m)
+  ok REF-03 layout: official zone order (OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9)
+  ok REF-03 layout: zones on the road and inside scoring start..finish (±5 m) (9 zones)
+  ok REF-03 layout: reference line inside the road (±0.5 m) (99.1 % of 527 points)
+  ok REF-03 layout: reference line ordered along the route (527 points)
+  ok REF-03 layout: accel/decel colours read (RED 97 m, GREEN 789 m, UNKNOWN 73 m, ORANGE 39 m)
+  ok REF-03 official order OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9
+  ok REF-03 zones strictly increasing along the route
+  ok REF-03 start < scoring start < finish
+  ok REF-03 in-game finish line (judge + race) on the official finish mark (-0.31 m)
+  ok REF-03 every zone is judged on a body / wheel point, never the car centre
+  ok REF-03 production event judging off (LAB judge separate)
+  ok REF-03 scale marked APPROXIMATE (+/-20 %)
+  ok REF-03 Phase B validator: no structural FAIL beyond the reported official-placement items ()
+  ok REF-02 JARAMA compiles (DNA PASS, 805 m)
+  ok REF-02 layout: layout bound in order (start 13.9 < scoring 169.0 < finish 774.8 m)
+  ok REF-02 layout: official zone order (TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9)
+  ok REF-02 layout: zones on the road and inside scoring start..finish (±5 m) (9 zones)
+  ok REF-02 layout: reference line inside the road (±0.5 m) (100.0 % of 403 points)
+  ok REF-02 layout: reference line ordered along the route (403 points)
+  ok REF-02 layout: accel/decel colours read (GREEN 676 m, RED 76 m, ORANGE 8 m)
+  ok REF-02 official order TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9
+  ok REF-02 zones strictly increasing along the route
+  ok REF-02 start < scoring start < finish
+  ok REF-02 in-game finish line (judge + race) on the official finish mark (0.09 m)
+  ok REF-02 every zone is judged on a body / wheel point, never the car centre
+  ok REF-02 production event judging off (LAB judge separate)
+  ok REF-02 scale marked APPROXIMATE (+/-15 %)
+  ok REF-02 Phase B validator: no structural FAIL beyond the reported official-placement items (TURN_MISMATCH OZ6)
+  ok REF-04 MONDELLO PARK compiles (DNA SHARED_ASPHALT, 591 m)
+  ok REF-04 layout: layout bound in order (start 15.9 < scoring 22.4 < finish 561.1 m)
+  ok REF-04 layout: official zone order (OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7)
+  ok REF-04 layout: zones on the road and inside scoring start..finish (±5 m) (7 zones)
+  ok REF-04 layout: reference line inside the road (±0.5 m) (100.0 % of 288 points)
+  ok REF-04 layout: reference line ordered along the route (288 points)
+  ok REF-04 layout: accel/decel colours read (RED 53 m, ORANGE 11 m, GREEN 458 m, UNKNOWN 28 m)
+  ok REF-04 official order OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7
+  ok REF-04 zones strictly increasing along the route
+  ok REF-04 start < scoring start < finish
+  ok REF-04 in-game finish line (judge + race) on the official finish mark (-0.15 m)
+  ok REF-04 every zone is judged on a body / wheel point, never the car centre
+  ok REF-04 production event judging off (LAB judge separate)
+  ok REF-04 scale marked APPROXIMATE (+/-20 %)
+  ok REF-04 Phase B validator: no structural FAIL beyond the reported official-placement items (TURN_MISMATCH OZ1, BEYOND_HARD OZ3)
+  ok REF-06 AHVENISTO compiles (DNA PASS, 857 m)
+  ok REF-06 layout: layout bound in order (start 14.0 < scoring 200.7 < finish 831.2 m)
+  ok REF-06 layout: official zone order (OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8)
+  ok REF-06 layout: zones on the road and inside scoring start..finish (±5 m) (8 zones)
+  ok REF-06 layout: reference line inside the road (±0.5 m) (100.0 % of 416 points)
+  ok REF-06 layout: reference line ordered along the route (416 points)
+  ok REF-06 layout: accel/decel colours read (GREEN 702 m, RED 80 m, UNKNOWN 14 m)
+  ok REF-06 official order OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8
+  ok REF-06 zones strictly increasing along the route
+  ok REF-06 start < scoring start < finish
+  ok REF-06 in-game finish line (judge + race) on the official finish mark (-0.13 m)
+  ok REF-06 every zone is judged on a body / wheel point, never the car centre
+  ok REF-06 production event judging off (LAB judge separate)
+  ok REF-06 scale marked APPROXIMATE (+/-15 %)
+  ok REF-06 Phase B validator: no structural FAIL beyond the reported official-placement items (TURN_MISMATCH OZ5)
+  ok REF-07 BIKERNIEKI compiles (DNA PASS, 650 m)
+  ok REF-07 layout: layout bound in order (start 14.7 < scoring 60.4 < finish 621.6 m)
+  ok REF-07 layout: official zone order (OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6)
+  ok REF-07 layout: zones on the road and inside scoring start..finish (±5 m) (6 zones)
+  ok REF-07 layout: reference line inside the road (±0.5 m) (100.0 % of 322 points)
+  ok REF-07 layout: reference line ordered along the route (322 points)
+  ok REF-07 layout: accel/decel colours read (GREEN 535 m, ORANGE 40 m, RED 24 m)
+  ok REF-07 official order OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6
+  ok REF-07 zones strictly increasing along the route
+  ok REF-07 start < scoring start < finish
+  ok REF-07 in-game finish line (judge + race) on the official finish mark (-0.32 m)
+  ok REF-07 every zone is judged on a body / wheel point, never the car centre
+  ok REF-07 production event judging off (LAB judge separate)
+  ok REF-07 scale marked APPROXIMATE (+/-20 % (LOW confidence))
+  ok REF-07 Phase B validator: no structural FAIL beyond the reported official-placement items ()
+  ok REF-01 FERROPOLIS compiles (DNA PASS, 654 m)
+  ok REF-01 layout: layout bound in order (start 14.1 < scoring 104.4 < finish 624.0 m)
+  ok REF-01 layout: official zone order (IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8)
+  ok REF-01 layout: zones on the road and inside scoring start..finish (±5 m) (8 zones)
+  ok REF-01 layout: reference line inside the road (±0.5 m) (100.0 % of 342 points)
+  ok REF-01 layout: reference line ordered along the route (342 points)
+  ok REF-01 layout: accel/decel colours read (GREEN 426 m, RED 71 m, UNKNOWN 60 m, ORANGE 42 m)
+  ok REF-01 official order IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8
+  ok REF-01 zones strictly increasing along the route
+  ok REF-01 start < scoring start < finish
+  ok REF-01 in-game finish line (judge + race) on the official finish mark (-0.25 m)
+  ok REF-01 every zone is judged on a body / wheel point, never the car centre
+  ok REF-01 production event judging off (LAB judge separate)
+  ok REF-01 scale marked APPROXIMATE (+/-15 %)
+  ok REF-01 Phase B validator: no structural FAIL beyond the reported official-placement items (TURN_MISMATCH IZ1)
+  ok REF-05 WARSAW NARODOWY compiles (DNA SHARED_ASPHALT, 643 m)
+  ok REF-05 layout: layout bound in order (start 16.7 < scoring 126.7 < finish 613.0 m)
+  ok REF-05 layout: official zone order (OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7)
+  ok REF-05 layout: zones on the road and inside scoring start..finish (±5 m) (7 zones)
+  ok REF-05 layout: reference line inside the road (±0.5 m) (99.4 % of 346 points)
+  ok REF-05 layout: reference line ordered along the route (346 points)
+  ok REF-05 layout: accel/decel colours read (GREEN 405 m, ORANGE 52 m, UNKNOWN 89 m, RED 51 m)
+  ok REF-05 official order OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7
+  ok REF-05 zones strictly increasing along the route
+  ok REF-05 start < scoring start < finish
+  ok REF-05 in-game finish line (judge + race) on the official finish mark (-0.11 m)
+  ok REF-05 every zone is judged on a body / wheel point, never the car centre
+  ok REF-05 production event judging off (LAB judge separate)
+  ok REF-05 scale marked APPROXIMATE (+/-25 % (LOW confidence))
+  ok REF-05 Phase B validator: no structural FAIL beyond the reported official-placement items ()
+  ok REF-05 ordered sampling follows the route start -> finish (backward 0, off 0)
+  ok REF-05 shared asphalt exists: the global nearest query jumps strands at 233 samples (ordered does not)
+  ok REF-04 ordered sampling follows the route start -> finish (backward 0, off 0)
+  ok REF-04 shared asphalt exists: the global nearest query jumps strands at 82 samples (ordered does not)
+  ok REF-03 ordered sampling follows the route start -> finish (backward 0, off 0)
+  ok REF-05 walls inside shared asphalt are not built (540 skipped of 1753)
+  ok REF-05 no phantom barrier: driving the centre line start -> finish never hits a wall (408 samples)
+  ok REF-04 walls inside shared asphalt are not built (108 skipped of 1585)
+  ok REF-04 no phantom barrier: driving the centre line start -> finish never hits a wall (366 samples)
+  ok REF-03 synthetic drive: scoring start and finish fire exactly once
+  ok REF-03 zone results in official order (OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9)
+  ok REF-03 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-02 synthetic drive: scoring start and finish fire exactly once
+  ok REF-02 zone results in official order (TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9)
+  ok REF-02 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-04 synthetic drive: scoring start and finish fire exactly once
+  ok REF-04 zone results in official order (OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7)
+  ok REF-04 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-06 synthetic drive: scoring start and finish fire exactly once
+  ok REF-06 zone results in official order (OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8)
+  ok REF-06 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-07 synthetic drive: scoring start and finish fire exactly once
+  ok REF-07 zone results in official order (OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6)
+  ok REF-07 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-01 synthetic drive: scoring start and finish fire exactly once
+  ok REF-01 zone results in official order (IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8)
+  ok REF-01 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok REF-05 synthetic drive: scoring start and finish fire exactly once
+  ok REF-05 zone results in official order (OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7)
+  ok REF-05 reference score computed on a centre-line pass: 29.0 (COMPLETE)
+  ok score is 0 / NOT_STARTED before the scoring line
+  ok split LINE 60 / ANGLE 20 / STYLE 20
+  ok STYLE = initiation 5 + fluidity 10 + commitment 5
+  ok zone weights sum to 60 (60.003)
+  ok versioned, experimental, unknowns listed, not certification
+  ok reference score is independent of the production scorer (no import, no write)
+  ok run store writes a run (20261212-002320_ref05-warsaw_a86-kaiju_01)
+  ok an existing run is never overwritten
+  ok new run ids never reuse an existing folder
+  ok manifest hashes verify
+  ok owner classification + note stored apart from the manifest
+  ok only GOOD / RETRY / DIFFICULT / UNCLASSIFIED
+  ok EXPORT RUN builds a ZIP (3014 bytes)
+  ok ZIP holds the run folder, index.csv and EXPORT.json
+  ok gzip CSV readable from the ZIP
+  ok delete removes the run folder
+  ok hub menu: REFERENCE PACK, RUNS & EXPORT
+  ok hub offers all seven tracks
+  ok hub offers every existing car (7)
+  ok validator page opens
+  ok runs page opens
+  ok BACK on a page returns to the menu
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok REF-04 a86_kaiju: one run saved (FINISHED)
+  ok REF-04 scripted run labelled in owner.json (not Owner driving)
+  ok REF-04 run files match their manifest hashes
+  ok REF-04 manifest names track, layout and car with hashes
+  ok REF-04 manifest: physics config hash, build, initial state
+  ok REF-04 inputs and telemetry rows: 5282 / 5282
+  ok REF-04 tick alignment: inputs.tick == telemetry.tick, run_tick contiguous
+  ok REF-04 every input row is one 120 Hz tick (dt 1/120 s)
+  ok REF-04 genuine NWR replay saved (133047 bytes)
+  ok REF-04 inputs match the NWR replay frames (gas/brake/handbrake): {"compared":1321,"frames":1322,"matched":1321,"rate":1.0,"unmatched_time":1}
+  ok REF-04 scoring start and finish gates once each in a real drive
+  ok REF-04 real drive: zone results in official order
+  ok REF-04 report has NITRO CLASSIC and the reference score side by side
+DRIVE {"car":"a86_kaiju","classic":0,"end":"FINISHED","events":{"GATE_FINISH":1,"GATE_SCORING_START":1,"ZONE_ENTER":7,"ZONE_RESULT":7},"finished":true,"nwr_match":{"compared":1321,"frames":1322,"matched":1321,"rate":1.0,"unmatched_time":1},"ref":"REF-04","reference":10.3,"reference_status":"COMPLETE","rows":[5282,5282],"run_id":"20261212-002321_ref04-mondello_a86-kaiju_01","sim_s":44.03}
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok REF-05 a86_kaiju: one run saved (FINISHED)
+  ok REF-05 scripted run labelled in owner.json (not Owner driving)
+  ok REF-05 run files match their manifest hashes
+  ok REF-05 manifest names track, layout and car with hashes
+  ok REF-05 manifest: physics config hash, build, initial state
+  ok REF-05 inputs and telemetry rows: 6033 / 6033
+  ok REF-05 tick alignment: inputs.tick == telemetry.tick, run_tick contiguous
+  ok REF-05 every input row is one 120 Hz tick (dt 1/120 s)
+  ok REF-05 genuine NWR replay saved (151745 bytes)
+  ok REF-05 inputs match the NWR replay frames (gas/brake/handbrake): {"compared":1508,"frames":1509,"matched":1508,"rate":1.0,"unmatched_time":1}
+  ok REF-05 scoring start and finish gates once each in a real drive
+  ok REF-05 real drive: zone results in official order
+  ok REF-05 report has NITRO CLASSIC and the reference score side by side
+DRIVE {"car":"a86_kaiju","classic":0,"end":"FINISHED","events":{"GATE_FINISH":1,"GATE_SCORING_START":1,"ZONE_ENTER":7,"ZONE_RESULT":7},"finished":true,"nwr_match":{"compared":1508,"frames":1509,"matched":1508,"rate":1.0,"unmatched_time":1},"ref":"REF-05","reference":9.0,"reference_status":"COMPLETE","rows":[6033,6033],"run_id":"20261212-002327_ref05-warsaw_a86-kaiju_01","sim_s":50.28}
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car red drives REF-05 and the recorder keeps the partial run as ABORT (moved 52.7 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car white drives REF-05 and the recorder keeps the partial run as ABORT (moved 54.7 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car blue drives REF-05 and the recorder keeps the partial run as ABORT (moved 54.8 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car e30 drives REF-05 and the recorder keeps the partial run as ABORT (moved 49.5 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car flame drives REF-05 and the recorder keeps the partial run as ABORT (moved 54.8 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car a86_kitsune drives REF-05 and the recorder keeps the partial run as ABORT (moved 59.6 m)
+NITRO_RENDER {"adapter":"","anisotropic_level":2,"api":"","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":0,"atlas_live_viewport_max":[0,0],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"auto_fallback":{"last_median_ms":0.0,"settled":false,"steps":[]},"canvas_size":[1280.0,1280.0],"filter":4,"flat_casters_off":83,"gpu_kind":"unidentified","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":null,"viewport_x":null,"viewport_y":null},"image":{"adapter":"","api":"","applied":true,"auto":false,"canvas_size":[1280.0,1280.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[64,64],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":0.0,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"AUTO","os":"Linux","physical_memory":{"bytes":16759431168,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"AUTO","render_3d_px":[64,64],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":1,"tree_sun_shadows":false,"vendor":"","walls_repaired_triangles":0,"window_px":[64,64]}
+  ok car a86_kaiju drives REF-05 and the recorder keeps the partial run as ABORT (moved 62.0 m)
+NTI reference checks: 192, failed 0
+PASS: nti_reference_test

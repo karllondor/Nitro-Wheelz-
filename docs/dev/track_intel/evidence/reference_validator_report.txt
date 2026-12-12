@@ -1,0 +1,155 @@
+# NITRO REF LAB validator report (#164) · HUB.validate_track() on LAB code commit 460609d09b0998babc223d4dee14aca8ce4b687b · Godot 4.7.2.stable.official.ed1daf0bf headless · 2026-12-12
+# Same text the app shows on VALIDATOR & DEBUG. Phase B FAIL lines are findings on the OFFICIAL placements, reported, not tuned away.
+
+==== REF-03 · res://tracks/reference/ref03_vallelunga.json · ok=true
+REF-03 · REF-03 VALLELUNGA (ITA) - REFERENCE · 1066.4 m route · DNA PASS
+PASS  layout bound in order · start 15.7 < scoring 177.6 < finish 1037.2 m
+PASS  official zone order · OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9
+PASS  zones on the road and inside scoring start..finish (±5 m) · 9 zones
+PASS  reference line inside the road (±0.5 m) · 99.1 % of 527 points
+PASS  reference line ordered along the route · 527 points
+PASS  accel/decel colours read · RED 97 m, GREEN 789 m, UNKNOWN 73 m, ORANGE 39 m
+Phase B Event Validator (pro rules, structural): PASS · FAIL 0 · WARN 6 · INFO 10 · dynamic NOT RUN
+  WARN BEYOND_LEGAL OZ1 @ 218 m: Band reaches 0.10 m past the legal edge; only the part on the road counts.
+  WARN NO_CORNER OZ3 @ 412 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT OZ3 @ 412 m: Mean curvature 0.0012 1/m (R 849 m) over 411.8–423.8 m: the zone is on a straight.
+  WARN STRAIGHT OZ4 @ 513 m: Mean curvature 0.0008 1/m (R 1291 m) over 513.0–525.0 m: the zone is on a straight.
+  WARN NO_CORNER OZ7 @ 714 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN NO_CORNER OZ9 @ 1019 m: Judged zone is not inside any geometric corner window of its turn.
+walls: 0 built, 0 skipped inside shared asphalt
+OZ1 #1 OZ · s 223.5 m · lateral -6.31 m (LEFT) · anchor rear · length estimated
+IZ2 #2 IZ · s 350.7 m · lateral +6.34 m (RIGHT) · anchor wheel_fr · length estimated
+OZ3 #3 OZ · s 417.8 m · lateral -5.94 m (LEFT) · anchor rear · length estimated
+OZ4 #4 OZ · s 519.0 m · lateral +7.46 m (RIGHT) · anchor rear · length estimated
+IZ5 #5 IZ · s 578.4 m · lateral -6.54 m (LEFT) · anchor wheel_fl · length estimated
+OZ6 #6 OZ · s 632.6 m · lateral +6.27 m (RIGHT) · anchor rear · length estimated
+OZ7 #7 OZ · s 720.3 m · lateral -6.00 m (LEFT) · anchor rear · length estimated
+OZ8 #8 OZ · s 844.3 m · lateral +7.01 m (RIGHT) · anchor rear · length estimated
+OZ9 #9 OZ · s 1025.2 m · lateral -7.04 m (LEFT) · anchor rear · length estimated
+==== REF-02 · res://tracks/reference/ref02_jarama.json · ok=true
+REF-02 · REF-02 JARAMA (ESP) - REFERENCE · 804.7 m route · DNA PASS
+PASS  layout bound in order · start 13.9 < scoring 169.0 < finish 774.8 m
+PASS  official zone order · TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9
+PASS  zones on the road and inside scoring start..finish (±5 m) · 9 zones
+PASS  reference line inside the road (±0.5 m) · 100.0 % of 403 points
+PASS  reference line ordered along the route · 403 points
+PASS  accel/decel colours read · GREEN 676 m, RED 76 m, ORANGE 8 m
+Phase B Event Validator (pro rules, structural): FAIL · FAIL 1 · WARN 5 · INFO 6 · dynamic NOT RUN
+  FAIL TURN_MISMATCH OZ6 @ 598 m: Zone expects a left-hand bend but the road bends right (mean R 277 m).
+  WARN NO_CORNER TG1 @ 168 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT TG1 @ 168 m: Mean curvature -0.0029 1/m (R 341 m) over 167.6–173.6 m: the zone is on a straight.
+  WARN NO_CORNER OZ3 @ 306 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT OZ3 @ 306 m: Mean curvature 0.0025 1/m (R 397 m) over 305.6–318.4 m: the zone is on a straight.
+  WARN NO_CORNER OZ9 @ 771 m: Judged zone is not inside any geometric corner window of its turn.
+walls: 0 built, 0 skipped inside shared asphalt
+TG1 #1 TG · s 170.6 m · lateral -4.82 m (LEFT) · anchor wheel_rl · length estimated
+IZ2 #2 IZ · s 232.5 m · lateral +6.63 m (RIGHT) · anchor wheel_fr · length estimated
+OZ3 #3 OZ · s 312.0 m · lateral -7.02 m (LEFT) · anchor rear
+OZ4 #4 OZ · s 471.6 m · lateral +6.75 m (RIGHT) · anchor rear · length estimated
+IZ5 #5 IZ · s 566.0 m · lateral -7.38 m (LEFT) · anchor wheel_fl · length estimated
+OZ6 #6 OZ · s 603.9 m · lateral +6.93 m (RIGHT) · anchor rear · length estimated
+OZ7 #7 OZ · s 693.1 m · lateral -7.23 m (LEFT) · anchor rear · length estimated
+IZ8 #8 IZ · s 733.3 m · lateral +7.64 m (RIGHT) · anchor wheel_fr · length estimated
+OZ9 #9 OZ · s 772.4 m · lateral -6.73 m (LEFT) · anchor rear · length estimated
+==== REF-04 · res://tracks/reference/ref04_mondello.json · ok=true
+REF-04 · REF-04 MONDELLO PARK (IRL) - REFERENCE · 591.2 m route · DNA SHARED_ASPHALT (Self-intersecting road / wall ring at segments 225 and 737)
+PASS  layout bound in order · start 15.9 < scoring 22.4 < finish 561.1 m
+PASS  official zone order · OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7
+PASS  zones on the road and inside scoring start..finish (±5 m) · 7 zones
+PASS  reference line inside the road (±0.5 m) · 100.0 % of 288 points
+PASS  reference line ordered along the route · 288 points
+PASS  accel/decel colours read · RED 53 m, ORANGE 11 m, GREEN 458 m, UNKNOWN 28 m
+Phase B Event Validator (pro rules, structural): FAIL · FAIL 2 · WARN 3 · INFO 10 · dynamic NOT RUN
+  FAIL TURN_MISMATCH OZ1 @ 26 m: Zone expects a right-hand bend but the road bends left (mean R 80 m).
+  FAIL BEYOND_HARD OZ3 @ 181 m: Band reaches 0.05 m past the hard face (wall / barrier): that part can never be driven.
+  WARN NO_CORNER OZ3 @ 181 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN NO_CORNER OZ5 @ 362 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT OZ7 @ 533 m: Mean curvature 0.0029 1/m (R 344 m) over 532.9–544.9 m: the zone is on a straight.
+walls: 1477 built, 108 skipped inside shared asphalt
+OZ1 #1 OZ · s 32.2 m · lateral -5.72 m (LEFT) · anchor wheel_rl · length estimated
+IZ2 #2 IZ · s 121.7 m · lateral +7.01 m (RIGHT) · anchor wheel_fr · length estimated
+OZ3 #3 OZ · s 187.1 m · lateral -6.18 m (LEFT) · anchor wheel_rl · length estimated
+OZ4 #4 OZ · s 253.9 m · lateral +5.06 m (RIGHT) · anchor wheel_rr · length estimated
+OZ5 #5 OZ · s 368.1 m · lateral -7.48 m (LEFT) · anchor rear · length estimated
+OZ6 #6 OZ · s 435.1 m · lateral +7.42 m (RIGHT) · anchor rear · length estimated
+OZ7 #7 OZ · s 538.9 m · lateral +6.92 m (RIGHT) · anchor wheel_rr · length estimated
+==== REF-06 · res://tracks/reference/ref06_ahvenisto.json · ok=true
+REF-06 · REF-06 AHVENISTO (FIN) - REFERENCE · 856.8 m route · DNA PASS
+PASS  layout bound in order · start 14.0 < scoring 200.7 < finish 831.2 m
+PASS  official zone order · OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8
+PASS  zones on the road and inside scoring start..finish (±5 m) · 8 zones
+PASS  reference line inside the road (±0.5 m) · 100.0 % of 416 points
+PASS  reference line ordered along the route · 416 points
+PASS  accel/decel colours read · GREEN 702 m, RED 80 m, UNKNOWN 14 m
+Phase B Event Validator (pro rules, structural): FAIL · FAIL 1 · WARN 2 · INFO 7 · dynamic NOT RUN
+  FAIL TURN_MISMATCH OZ5 @ 568 m: Zone expects a right-hand bend but the road bends left (mean R 251 m).
+  WARN NO_CORNER OZ5 @ 568 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT OZ6 @ 649 m: Mean curvature 0.0003 1/m (R 3024 m) over 649.3–661.3 m: the zone is on a straight.
+walls: 0 built, 0 skipped inside shared asphalt
+OZ1 #1 OZ · s 213.6 m · lateral -6.84 m (LEFT) · anchor wheel_rl · length estimated
+IZ2 #2 IZ · s 262.6 m · lateral +7.07 m (RIGHT) · anchor wheel_fr · length estimated
+OZ3 #3 OZ · s 371.2 m · lateral -6.98 m (LEFT) · anchor rear · length estimated
+IZ4 #4 IZ · s 483.1 m · lateral +7.22 m (RIGHT) · anchor wheel_fr · length estimated
+OZ5 #5 OZ · s 573.8 m · lateral -6.15 m (LEFT) · anchor rear · length estimated
+OZ6 #6 OZ · s 655.3 m · lateral +6.02 m (RIGHT) · anchor rear · length estimated
+IZ7 #7 IZ · s 702.1 m · lateral -5.91 m (LEFT) · anchor wheel_fl · length estimated
+OZ8 #8 OZ · s 802.3 m · lateral -7.16 m (LEFT) · anchor rear · length estimated
+==== REF-07 · res://tracks/reference/ref07_bikernieki.json · ok=true
+REF-07 · REF-07 BIKERNIEKI (LAT) - REFERENCE · 650.1 m route · DNA PASS
+PASS  layout bound in order · start 14.7 < scoring 60.4 < finish 621.6 m
+PASS  official zone order · OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6
+PASS  zones on the road and inside scoring start..finish (±5 m) · 6 zones
+PASS  reference line inside the road (±0.5 m) · 100.0 % of 322 points
+PASS  reference line ordered along the route · 322 points
+PASS  accel/decel colours read · GREEN 535 m, ORANGE 40 m, RED 24 m
+Phase B Event Validator (pro rules, structural): PASS · FAIL 0 · WARN 2 · INFO 6 · dynamic NOT RUN
+  WARN STRAIGHT OZ4 @ 341 m: Mean curvature -0.0029 1/m (R 341 m) over 340.7–352.7 m: the zone is on a straight.
+  WARN NO_CORNER OZ6 @ 607 m: Judged zone is not inside any geometric corner window of its turn.
+walls: 0 built, 0 skipped inside shared asphalt
+OZ1 #1 OZ · s 122.2 m · lateral -5.12 m (LEFT) · anchor rear · length estimated
+OZ2 #2 OZ · s 240.7 m · lateral +5.25 m (RIGHT) · anchor wheel_rl · length estimated
+IZ3 #3 IZ · s 297.8 m · lateral -5.40 m (LEFT) · anchor wheel_fl · length estimated
+OZ4 #4 OZ · s 346.7 m · lateral +7.34 m (RIGHT) · anchor wheel_rr · length estimated
+OZ5 #5 OZ · s 465.4 m · lateral -6.74 m (LEFT) · anchor rear · length estimated
+OZ6 #6 OZ · s 613.3 m · lateral +6.60 m (RIGHT) · anchor rear · length estimated
+==== REF-01 · res://tracks/reference/ref01_ferropolis.json · ok=true
+REF-01 · REF-01 FERROPOLIS (GER) - REFERENCE · 654.2 m route · DNA PASS
+PASS  layout bound in order · start 14.1 < scoring 104.4 < finish 624.0 m
+PASS  official zone order · IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8
+PASS  zones on the road and inside scoring start..finish (±5 m) · 8 zones
+PASS  reference line inside the road (±0.5 m) · 100.0 % of 342 points
+PASS  reference line ordered along the route · 342 points
+PASS  accel/decel colours read · GREEN 426 m, RED 71 m, UNKNOWN 60 m, ORANGE 42 m
+Phase B Event Validator (pro rules, structural): FAIL · FAIL 1 · WARN 1 · INFO 9 · dynamic NOT RUN
+  FAIL TURN_MISMATCH IZ1 @ 104 m: Zone expects a left-hand bend but the road bends right (mean R 90 m).
+  WARN NO_CORNER OZ8 @ 620 m: Judged zone is not inside any geometric corner window of its turn.
+walls: 0 built, 0 skipped inside shared asphalt
+IZ1 #1 IZ · s 107.5 m · lateral -6.61 m (LEFT) · anchor wheel_fl · length estimated
+OZ2 #2 OZ · s 207.3 m · lateral +6.29 m (RIGHT) · anchor rear · length estimated
+OZ3 #3 OZ · s 256.2 m · lateral +7.09 m (RIGHT) · anchor rear · length estimated
+OZ4 #4 OZ · s 299.3 m · lateral +7.22 m (RIGHT) · anchor rear · length estimated
+OZ5 #5 OZ · s 370.6 m · lateral -6.27 m (LEFT) · anchor rear · length estimated
+OZ6 #6 OZ · s 525.4 m · lateral +6.53 m (RIGHT) · anchor rear · length estimated
+OZ7 #7 OZ · s 570.1 m · lateral +7.78 m (RIGHT) · anchor rear · length estimated
+OZ8 #8 OZ · s 621.2 m · lateral +6.27 m (RIGHT) · anchor rear · length estimated
+==== REF-05 · res://tracks/reference/ref05_warsaw.json · ok=true
+REF-05 · REF-05 WARSAW NARODOWY (POL) - REFERENCE · 643.0 m route · DNA SHARED_ASPHALT (Self-intersecting road / wall ring at segments 36 and 516)
+PASS  layout bound in order · start 16.7 < scoring 126.7 < finish 613.0 m
+PASS  official zone order · OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7
+PASS  zones on the road and inside scoring start..finish (±5 m) · 7 zones
+PASS  reference line inside the road (±0.5 m) · 99.4 % of 346 points
+PASS  reference line ordered along the route · 346 points
+PASS  accel/decel colours read · GREEN 405 m, ORANGE 52 m, UNKNOWN 89 m, RED 51 m
+Phase B Event Validator (pro rules, structural): PASS · FAIL 0 · WARN 3 · INFO 12 · dynamic NOT RUN
+  WARN STRAIGHT IZ2 @ 215 m: Mean curvature -0.0011 1/m (R 890 m) over 215.3–221.3 m: the zone is on a straight.
+  WARN NO_CORNER IZ3 @ 254 m: Judged zone is not inside any geometric corner window of its turn.
+  WARN STRAIGHT IZ3 @ 254 m: Mean curvature -0.0014 1/m (R 725 m) over 253.8–259.8 m: the zone is on a straight.
+walls: 1213 built, 540 skipped inside shared asphalt
+OZ1 #1 OZ · s 155.2 m · lateral +7.05 m (RIGHT) · anchor rear · length estimated
+IZ2 #2 IZ · s 218.3 m · lateral -7.35 m (LEFT) · anchor wheel_fl · length estimated
+IZ3 #3 IZ · s 256.8 m · lateral +7.35 m (RIGHT) · anchor front · length estimated
+OZ4 #4 OZ · s 314.9 m · lateral +7.05 m (RIGHT) · anchor rear · length estimated
+OZ5 #5 OZ · s 434.5 m · lateral +7.05 m (RIGHT) · anchor rear · length estimated
+OZ6 #6 OZ · s 520.3 m · lateral -7.05 m (LEFT) · anchor rear · length estimated
+OZ7 #7 OZ · s 583.6 m · lateral -7.05 m (LEFT) · anchor rear · length estimated
+NITRO_BACK 2026-12-12 00:26:28 APP START v0.1.70
