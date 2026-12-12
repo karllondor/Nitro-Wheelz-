@@ -17,7 +17,9 @@ const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const STORE = preload("res://scripts/replay/replay_store.gd")
 const STUDIO = preload("res://scripts/replay/replay_studio.gd")
 const DIRECTOR = preload("res://scripts/replay/replay_director.gd")
+const DEV = preload("res://scripts/dev_settings.gd")
 const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
+const HUB_SCENE := "res://scenes/labs/nti_ref_lab_hub.tscn"
 
 func _arg(n: String, fallback := "") -> String:
     var a := OS.get_cmdline_user_args()
@@ -38,6 +40,16 @@ func _mark(tag: String, extra := "") -> void:
 
 func _run() -> void:
     var mode := _arg("--mode", "drive")
+    # Offline Movie Maker frames are slow (software GL): AUTO would step down to LOW, so the capture pins
+    # the production profile chosen with --quality (default HIGH) through the DEVELOPER setting API.
+    var q := DEV.RENDER_QUALITY_NAMES.find(_arg("--quality", "HIGH"))
+    if q >= DEV.RENDER_PROFILE_BASE and q < DEV.RENDER_LAB_BASE:
+        DEV.set_render_quality(q)
+    print("CAPTURE quality option %d %s" % [DEV.render_quality(), DEV.RENDER_QUALITY_NAMES[DEV.render_quality()]])
+    if mode == "hub":
+        await _hub_tour()
+        quit(0)
+        return
     var ref := _arg("--track", "REF-05")
     ProjectSettings.set_setting("nitro/selected_track", _path_of(ref))
     ProjectSettings.set_setting("nitro/car_variant", _arg("--car", "a86_kaiju"))
@@ -124,6 +136,7 @@ func _drive(race, max_s: float) -> void:
     _mark("CLIP_END")
     var runs := RUNS.list_runs()
     if not runs.is_empty():
+        RUNS.set_owner(runs[0]["run_id"], "UNCLASSIFIED", "LAB scripted test driver for Content Lab capture (pure pursuit on the official reference line): not Owner driving, not training data")
         print("RUN %s" % JSON.stringify(runs[0]))
 
 func _replay(race) -> void:
@@ -169,4 +182,23 @@ func _replay(race) -> void:
         for i in frames:
             await process_frame
         t += per
+    _mark("CLIP_END")
+
+## The LAB hub as the Owner sees it: menu, pack selector, validator pages for every track, runs list.
+func _hub_tour() -> void:
+    change_scene_to_file(HUB_SCENE)
+    await scene_changed
+    var hub = current_scene
+    var hold := int(float(_arg("--per", "3")) * 60.0)
+    _mark("CLIP_START", "hub")
+    var steps: Array = [["menu", func(): hub.show_menu()], ["pack", func(): hub.show_pack()]]
+    for i in HUB.TRACKS.size():
+        steps.append(["validator %s" % HUB.TRACKS[i]["ref"], func(): hub.show_validator(i)])
+    steps.append(["runs", func(): hub.show_runs()])
+    steps.append(["menu", func(): hub.show_menu()])
+    for st in steps:
+        (st[1] as Callable).call()
+        _mark("PAGE", st[0])
+        for f in hold:
+            await process_frame
     _mark("CLIP_END")

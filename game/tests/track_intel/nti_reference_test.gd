@@ -11,6 +11,7 @@ extends SceneTree
 ##         -- [--drives all|quick|none] [--out /abs/dir]
 ## Writes only to the isolated user:// profile of the run (and --out when given).
 
+const LAB_DRIVER_NOTE := "LAB scripted test driver (pure pursuit on the official reference line, grip only): not Owner driving, not training data"
 const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_track.gd")
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
@@ -440,6 +441,7 @@ func _drive(ref: String, car: String, max_s: float) -> void:
     if runs.size() == before + 1:
         var id: String = runs[0]["run_id"]
         row["run_id"] = id
+        check(RUNS.set_owner(id, "UNCLASSIFIED", LAB_DRIVER_NOTE), "%s scripted run labelled in owner.json (not Owner driving)" % ref)
         var m: Dictionary = RUNS.manifest(id)
         row["end"] = m["completion"]["status"]
         row["reference"] = m["scores"]["reference_score"]
