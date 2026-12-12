@@ -1,0 +1,1085 @@
+{
+ "drives": [
+  {
+   "car": "a86_kitsune",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 9,
+    "ZONE_RESULT": 9
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 2215,
+    "frames": 2216,
+    "matched": 2215,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-03",
+   "reference": 10.4,
+   "reference_status": "COMPLETE",
+   "rows": [
+    8860,
+    8860
+   ],
+   "run_id": "20261212-095448_ref03-vallelunga-v11_a86-kitsune_01",
+   "sim_s": 73.84
+  },
+  {
+   "car": "red",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 9,
+    "ZONE_RESULT": 9
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1676,
+    "frames": 1677,
+    "matched": 1676,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-02",
+   "reference": 10.7,
+   "reference_status": "COMPLETE",
+   "rows": [
+    6705,
+    6705
+   ],
+   "run_id": "20261212-095507_ref02-jarama-v11_red_01",
+   "sim_s": 55.88
+  },
+  {
+   "car": "a86_kaiju",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 7,
+    "ZONE_RESULT": 7
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1288,
+    "frames": 1289,
+    "matched": 1288,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-04",
+   "reference": 8.4,
+   "reference_status": "COMPLETE",
+   "rows": [
+    5152,
+    5152
+   ],
+   "run_id": "20261212-095521_ref04-mondello-v11_a86-kaiju_01",
+   "sim_s": 42.94
+  },
+  {
+   "car": "e30",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 8,
+    "ZONE_RESULT": 8
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1753,
+    "frames": 1754,
+    "matched": 1753,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-06",
+   "reference": 8.7,
+   "reference_status": "COMPLETE",
+   "rows": [
+    7012,
+    7012
+   ],
+   "run_id": "20261212-095528_ref06-ahvenisto-v11_e30_01",
+   "sim_s": 58.44
+  },
+  {
+   "car": "a86_kitsune",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 6,
+    "ZONE_RESULT": 6
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1341,
+    "frames": 1342,
+    "matched": 1341,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-07",
+   "reference": 8.4,
+   "reference_status": "COMPLETE",
+   "rows": [
+    5364,
+    5364
+   ],
+   "run_id": "20261212-095540_ref07-bikernieki-v11_a86-kitsune_01",
+   "sim_s": 44.71
+  },
+  {
+   "car": "red",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 8,
+    "ZONE_RESULT": 8
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1528,
+    "frames": 1529,
+    "matched": 1528,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-01",
+   "reference": 11.1,
+   "reference_status": "COMPLETE",
+   "rows": [
+    6113,
+    6113
+   ],
+   "run_id": "20261212-095548_ref01-ferropolis-v11_red_01",
+   "sim_s": 50.95
+  },
+  {
+   "car": "a86_kaiju",
+   "classic": 0,
+   "end": "FINISHED",
+   "events": {
+    "GATE_FINISH": 1,
+    "GATE_SCORING_START": 1,
+    "ZONE_ENTER": 7,
+    "ZONE_RESULT": 7
+   },
+   "finished": true,
+   "nwr_match": {
+    "compared": 1520,
+    "frames": 1521,
+    "matched": 1520,
+    "rate": 1.0,
+    "unmatched_time": 1
+   },
+   "ref": "REF-05",
+   "reference": 9.0,
+   "reference_status": "COMPLETE",
+   "rows": [
+    6078,
+    6078
+   ],
+   "run_id": "20261212-095600_ref05-warsaw-v11_a86-kaiju_01",
+   "sim_s": 50.66
+  }
+ ],
+ "sample_run": {
+  "bytes": 1065170,
+  "run_id": "20261212-095448_ref03-vallelunga-v11_a86-kitsune_01",
+  "sha256": "109280742e17d7ecb36f7066738c0a7193ff84e32d292735cebddd7648c33490",
+  "zip": "sample_export_ref-03.zip"
+ },
+ "static": {
+  "ordered_REF-03": {
+   "backward": 0,
+   "global_jumps": 0,
+   "off": 0
+  },
+  "ordered_REF-04": {
+   "backward": 0,
+   "global_jumps": 82,
+   "off": 0
+  },
+  "ordered_REF-05": {
+   "backward": 0,
+   "global_jumps": 233,
+   "off": 0
+  },
+  "race_copy_diff": [
+   [
+    19,
+    "    track = (PARK_TRACK if wanted_track == PARK_LAYOUT.TRACK_PATH else TRACK).new()",
+    "    track = (PARK_TRACK if wanted_track == PARK_LAYOUT.TRACK_PATH else REF_TRACK).new()"
+   ]
+  ],
+  "tracks_1.0": {
+   "REF-01": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 14.1 < scoring 104.4 < finish 624.0 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "8 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 342 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "342 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 426 m, RED 71 m, UNKNOWN 60 m, ORANGE 42 m",
+      "pass": true
+     }
+    ],
+    "length_m": 654.2,
+    "name": "FERROPOLIS",
+    "path": "res://tracks/reference/ref01_ferropolis.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 1,
+      "INFO": 9,
+      "WARN": 1
+     },
+     "fails": [
+      "TURN_MISMATCH IZ1"
+     ],
+     "geometry_hash": "b1fe88457127e7b6535edee34301cb68f44f0f14199b89e67e84a3f307059f66",
+     "structural": "FAIL"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 8
+   },
+   "REF-02": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 13.9 < scoring 169.0 < finish 774.8 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "9 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 403 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "403 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 676 m, RED 76 m, ORANGE 8 m",
+      "pass": true
+     }
+    ],
+    "length_m": 804.7,
+    "name": "JARAMA",
+    "path": "res://tracks/reference/ref02_jarama.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 1,
+      "INFO": 6,
+      "WARN": 5
+     },
+     "fails": [
+      "TURN_MISMATCH OZ6"
+     ],
+     "geometry_hash": "5adda90d027b71324d091c56d4efb4f1fdbc7ac28dc4799adaa103ca0dc0e6aa",
+     "structural": "FAIL"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 9
+   },
+   "REF-03": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 15.7 < scoring 177.6 < finish 1037.2 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "9 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "99.1 % of 527 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "527 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "RED 97 m, GREEN 789 m, UNKNOWN 73 m, ORANGE 39 m",
+      "pass": true
+     }
+    ],
+    "length_m": 1066.4,
+    "name": "VALLELUNGA",
+    "path": "res://tracks/reference/ref03_vallelunga.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 10,
+      "WARN": 6
+     },
+     "fails": [],
+     "geometry_hash": "2113b49a2f63401bce8f14534352186dc30f63fe58b823810be586cb7f4e109b",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 9
+   },
+   "REF-04": {
+    "dna": {
+     "dna": "SHARED_ASPHALT",
+     "errors": [
+      "Self-intersecting road / wall ring at segments 225 and 737"
+     ],
+     "note": "DNA overlap/self-intersection accepted ONLY because the reference layout declares shared asphalt; all other DNA rules enforced",
+     "relaxed": true
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 15.9 < scoring 22.4 < finish 561.1 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "7 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 288 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "288 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "RED 53 m, ORANGE 11 m, GREEN 458 m, UNKNOWN 28 m",
+      "pass": true
+     }
+    ],
+    "length_m": 591.2,
+    "name": "MONDELLO PARK",
+    "path": "res://tracks/reference/ref04_mondello.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 2,
+      "INFO": 10,
+      "WARN": 3
+     },
+     "fails": [
+      "BEYOND_HARD OZ3",
+      "TURN_MISMATCH OZ1"
+     ],
+     "geometry_hash": "d3a50a8b682ddb4416c260d7963539950d35ece11ee313102ea210df92a9ce5c",
+     "structural": "FAIL"
+    },
+    "union": {},
+    "walls_built": 1477,
+    "walls_skipped": 108,
+    "zones": 7
+   },
+   "REF-05": {
+    "dna": {
+     "dna": "SHARED_ASPHALT",
+     "errors": [
+      "Self-intersecting road / wall ring at segments 36 and 516"
+     ],
+     "note": "DNA overlap/self-intersection accepted ONLY because the reference layout declares shared asphalt; all other DNA rules enforced",
+     "relaxed": true
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 16.7 < scoring 126.7 < finish 613.0 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "7 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "99.4 % of 346 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "346 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 405 m, ORANGE 52 m, UNKNOWN 89 m, RED 51 m",
+      "pass": true
+     }
+    ],
+    "length_m": 643.0,
+    "name": "WARSAW NARODOWY",
+    "path": "res://tracks/reference/ref05_warsaw.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 12,
+      "WARN": 3
+     },
+     "fails": [],
+     "geometry_hash": "ac58381f1d9116cbe95030daa01435ce157a648c64afa831848429a70277efd0",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 1213,
+    "walls_skipped": 540,
+    "zones": 7
+   },
+   "REF-06": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 14.0 < scoring 200.7 < finish 831.2 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "8 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 416 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "416 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 702 m, RED 80 m, UNKNOWN 14 m",
+      "pass": true
+     }
+    ],
+    "length_m": 856.8,
+    "name": "AHVENISTO",
+    "path": "res://tracks/reference/ref06_ahvenisto.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 1,
+      "INFO": 7,
+      "WARN": 2
+     },
+     "fails": [
+      "TURN_MISMATCH OZ5"
+     ],
+     "geometry_hash": "633be44cefeb99874079fb5f39c68491f73c88a22779ffd7defccb96fdf1c967",
+     "structural": "FAIL"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 8
+   },
+   "REF-07": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 14.7 < scoring 60.4 < finish 621.6 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "6 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 322 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "322 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 535 m, ORANGE 40 m, RED 24 m",
+      "pass": true
+     }
+    ],
+    "length_m": 650.1,
+    "name": "BIKERNIEKI",
+    "path": "res://tracks/reference/ref07_bikernieki.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 6,
+      "WARN": 2
+     },
+     "fails": [],
+     "geometry_hash": "3c0c19987cd62b8a38e12b2a4a719e9540848564ab625c588d24922bbf1eec12",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 6
+   }
+  },
+  "tracks_1.1": {
+   "REF-01": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.2 < scoring 115.4 < finish 637.2 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "IZ1 > OZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7 > OZ8",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "8 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 615 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "615 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 427 m, RED 73 m, UNKNOWN 60 m, ORANGE 41 m",
+      "pass": true
+     }
+    ],
+    "length_m": 675.9,
+    "name": "FERROPOLIS",
+    "path": "res://tracks/reference/v11/ref01_ferropolis_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 16,
+      "WARN": 0
+     },
+     "fails": [],
+     "geometry_hash": "94310dd10e59e1371faf2a7ae3b8d179cd33d5ba8b290822723cd36a286465ab",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 8
+   },
+   "REF-02": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.4 < scoring 180.4 < finish 785.1 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "TG1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > IZ8 > OZ9",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "9 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 772 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "772 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 677 m, RED 77 m, ORANGE 8 m",
+      "pass": true
+     }
+    ],
+    "length_m": 827.1,
+    "name": "JARAMA",
+    "path": "res://tracks/reference/v11/ref02_jarama_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 14,
+      "WARN": 8
+     },
+     "fails": [],
+     "geometry_hash": "f5b2d8b71e5fd691aa1a13c46a9834834bde447130d732c5aa532fc2334af9ee",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 9
+   },
+   "REF-03": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.3 < scoring 187.0 < finish 1045.2 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > OZ4 > IZ5 > OZ6 > OZ7 > OZ8 > OZ9",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "9 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 1018 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "1018 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "RED 101 m, GREEN 785 m, UNKNOWN 71 m, ORANGE 41 m",
+      "pass": true
+     }
+    ],
+    "length_m": 1087.7,
+    "name": "VALLELUNGA",
+    "path": "res://tracks/reference/v11/ref03_vallelunga_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 18,
+      "WARN": 6
+     },
+     "fails": [],
+     "geometry_hash": "a701ee273a546b9362e997f602ab59d258f021277f22ec2b61b18af6c25ca9c3",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 9
+   },
+   "REF-04": {
+    "dna": {
+     "dna": "SHARED_ASPHALT",
+     "errors": [
+      "Self-intersecting road / wall ring at segments 215 and 755"
+     ],
+     "note": "DNA overlap/self-intersection accepted ONLY because the reference layout declares shared asphalt; all other DNA rules enforced",
+     "relaxed": true
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.5 < scoring 31.9 < finish 573.1 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > OZ4 > OZ5 > OZ6 > OZ7",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "7 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 556 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "556 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "RED 53 m, ORANGE 11 m, GREEN 460 m, UNKNOWN 27 m",
+      "pass": true
+     }
+    ],
+    "length_m": 615.4,
+    "name": "MONDELLO PARK",
+    "path": "res://tracks/reference/v11/ref04_mondello_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 17,
+      "WARN": 5
+     },
+     "fails": [],
+     "geometry_hash": "10247feec65bb0008ed3685073b50c692d6213017f351bee8d320250841043fc",
+     "structural": "PASS"
+    },
+    "union": {
+     "Compacted shoulder": {
+      "area_m2": 16046.7,
+      "holes_dropped": 2,
+      "triangles": 1562,
+      "triangulation_fallbacks": 0
+     },
+     "Single continuous driving surface": {
+      "area_m2": 12427.5,
+      "holes_dropped": 0,
+      "triangles": 1543,
+      "triangulation_fallbacks": 0
+     },
+     "boundary_cells": 1923,
+     "build_ms": 240,
+     "cells": 14605,
+     "corner_joins": 4,
+     "kerb_pieces": 1788,
+     "line_pieces": 1446,
+     "mean_list": 26.5621424856994,
+     "wall_pieces": 1450,
+     "wall_triangles": 5887
+    },
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 7
+   },
+   "REF-05": {
+    "dna": {
+     "dna": "SHARED_ASPHALT",
+     "errors": [
+      "Self-intersecting road / wall ring at segments 0 and 515"
+     ],
+     "note": "DNA overlap/self-intersection accepted ONLY because the reference layout declares shared asphalt; all other DNA rules enforced",
+     "relaxed": true
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.0 < scoring 134.0 < finish 629.2 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > IZ3 > OZ4 > OZ5 > OZ6 > OZ7",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "7 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 608 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "608 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 411 m, ORANGE 53 m, UNKNOWN 88 m, RED 50 m",
+      "pass": true
+     }
+    ],
+    "length_m": 667.6,
+    "name": "WARSAW NARODOWY",
+    "path": "res://tracks/reference/v11/ref05_warsaw_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 1,
+      "INFO": 20,
+      "WARN": 4
+     },
+     "fails": [
+      "TURN_MISMATCH IZ3"
+     ],
+     "geometry_hash": "7b28960a0610d6998082536c65978a92b1369f9d6bfe91154c84814f7cb601dd",
+     "structural": "FAIL"
+    },
+    "union": {
+     "Compacted shoulder": {
+      "area_m2": 12723.1,
+      "holes_dropped": 2,
+      "triangles": 1515,
+      "triangulation_fallbacks": 0
+     },
+     "Single continuous driving surface": {
+      "area_m2": 9990.6,
+      "holes_dropped": 1,
+      "triangles": 1528,
+      "triangulation_fallbacks": 0
+     },
+     "boundary_cells": 1433,
+     "build_ms": 255,
+     "cells": 6080,
+     "corner_joins": 10,
+     "kerb_pieces": 1402,
+     "line_pieces": 1139,
+     "mean_list": 36.586182833217,
+     "wall_pieces": 1138,
+     "wall_triangles": 4742
+    },
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 7
+   },
+   "REF-06": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.0 < scoring 211.6 < finish 841.3 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > IZ2 > OZ3 > IZ4 > OZ5 > OZ6 > IZ7 > OZ8",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "8 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 811 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "811 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 707 m, RED 78 m, UNKNOWN 14 m",
+      "pass": true
+     }
+    ],
+    "length_m": 883.7,
+    "name": "AHVENISTO",
+    "path": "res://tracks/reference/v11/ref06_ahvenisto_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 13,
+      "WARN": 3
+     },
+     "fails": [],
+     "geometry_hash": "ef1556d380ce0ca797f7b80bef0557b1ac9aa458f109690ace7a4a77d8eb211a",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 8
+   },
+   "REF-07": {
+    "dna": {
+     "dna": "PASS",
+     "errors": [],
+     "relaxed": false
+    },
+    "layout_checks": [
+     {
+      "check": "layout bound in order",
+      "detail": "start 25.2 < scoring 70.9 < finish 632.0 m",
+      "pass": true
+     },
+     {
+      "check": "official zone order",
+      "detail": "OZ1 > OZ2 > IZ3 > OZ4 > OZ5 > OZ6",
+      "pass": true
+     },
+     {
+      "check": "zones on the road and inside scoring start..finish (±5 m)",
+      "detail": "6 zones",
+      "pass": true
+     },
+     {
+      "check": "reference line inside the road (±0.5 m)",
+      "detail": "100.0 % of 605 points",
+      "pass": true
+     },
+     {
+      "check": "reference line ordered along the route",
+      "detail": "605 points",
+      "pass": true
+     },
+     {
+      "check": "accel/decel colours read",
+      "detail": "GREEN 536 m, ORANGE 40 m, RED 25 m",
+      "pass": true
+     }
+    ],
+    "length_m": 674.0,
+    "name": "BIKERNIEKI",
+    "path": "res://tracks/reference/v11/ref07_bikernieki_v11.json",
+    "phase_b": {
+     "counts": {
+      "FAIL": 0,
+      "INFO": 12,
+      "WARN": 2
+     },
+     "fails": [],
+     "geometry_hash": "3bf6e006095934b254485ebec783d0b370f022866451e93cc1a1883070f01da2",
+     "structural": "PASS"
+    },
+    "union": {},
+    "walls_built": 0,
+    "walls_skipped": 0,
+    "zones": 6
+   }
+  }
+ }
+}

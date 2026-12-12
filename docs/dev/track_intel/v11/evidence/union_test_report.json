@@ -17,7 +17,7 @@
     "triangulation_fallbacks": 0
    },
    "boundary_cells": 1923,
-   "build_ms": 240,
+   "build_ms": 231,
    "cells": 14605,
    "corner_joins": 4,
    "kerb_pieces": 1788,
@@ -58,7 +58,7 @@
     "triangulation_fallbacks": 0
    },
    "boundary_cells": 1433,
-   "build_ms": 260,
+   "build_ms": 246,
    "cells": 6080,
    "corner_joins": 10,
    "kerb_pieces": 1402,
