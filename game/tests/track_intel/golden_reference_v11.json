@@ -1,0 +1,21 @@
+{
+ "note": "#164 golden geometry hashes (nti_adapters geometry_hash of the compiled track). 1.0: copied from the 1.0 evidence report (docs/dev/track_intel/evidence/reference_test_all_drives_report.json); must never change. 1.1: baseline of the Owner-QA circuit rebuild, set once by hand from the first run of this test. A mismatch is a FAIL: update only with a reviewed reason, never silently.",
+ "1.0": {
+  "REF-01": "b1fe88457127e7b6535edee34301cb68f44f0f14199b89e67e84a3f307059f66",
+  "REF-02": "5adda90d027b71324d091c56d4efb4f1fdbc7ac28dc4799adaa103ca0dc0e6aa",
+  "REF-03": "2113b49a2f63401bce8f14534352186dc30f63fe58b823810be586cb7f4e109b",
+  "REF-04": "d3a50a8b682ddb4416c260d7963539950d35ece11ee313102ea210df92a9ce5c",
+  "REF-05": "ac58381f1d9116cbe95030daa01435ce157a648c64afa831848429a70277efd0",
+  "REF-06": "633be44cefeb99874079fb5f39c68491f73c88a22779ffd7defccb96fdf1c967",
+  "REF-07": "3c0c19987cd62b8a38e12b2a4a719e9540848564ab625c588d24922bbf1eec12"
+ },
+ "1.1": {
+  "REF-01": "94310dd10e59e1371faf2a7ae3b8d179cd33d5ba8b290822723cd36a286465ab",
+  "REF-02": "f5b2d8b71e5fd691aa1a13c46a9834834bde447130d732c5aa532fc2334af9ee",
+  "REF-03": "a701ee273a546b9362e997f602ab59d258f021277f22ec2b61b18af6c25ca9c3",
+  "REF-04": "10247feec65bb0008ed3685073b50c692d6213017f351bee8d320250841043fc",
+  "REF-05": "7b28960a0610d6998082536c65978a92b1369f9d6bfe91154c84814f7cb601dd",
+  "REF-06": "ef1556d380ce0ca797f7b80bef0557b1ac9aa458f109690ace7a4a77d8eb211a",
+  "REF-07": "3bf6e006095934b254485ebec783d0b370f022866451e93cc1a1883070f01da2"
+ }
+}

@@ -1,5 +1,8 @@
 extends SceneTree
-## NITRO REFERENCE DRIFT PACK 1.0 (#164): reference pack test (R1 + R2).
+## NITRO REFERENCE DRIFT PACK 1.0 / 1.1 (#164): reference pack test (R1 + R2, 1.1 circuit rebuild).
+## 1.1: every static check runs on the 1.1 tracks (what the LAB drives) AND on the unchanged 1.0 tracks (old
+## runs keep their identity / replay); geometry hashes against golden_reference_v11.json (no silent refresh);
+## Phase B FAILs must be exactly the triaged list per set (no blanket bypass); an old 1.0 run stays readable.
 ##  STATIC  race copy diff · seven tracks compile + layout validator · official zone order · Phase B
 ##          validator on the official zones · ordered sampling across shared asphalt (Warsaw, Mondello)
 ##          · no phantom barrier on shared asphalt · ordered gates with a synthetic centre-line drive ·
@@ -39,6 +42,14 @@ const DRIVE_PLAN := [
     ["REF-07", "a86_kitsune"], ["REF-01", "red"], ["REF-05", "a86_kaiju"],
 ]
 
+## Phase B FAILs triaged per set (#164 1.1): the 1.1 rebuild clears all five 1.0 items; Warsaw IZ3 is a new
+## official-placement item (zone kept where the map puts it: the smooth road there bends gently left).
+const PHASE_B_KNOWN := {
+    "1.0": {"REF-01": ["TURN_MISMATCH IZ1"], "REF-02": ["TURN_MISMATCH OZ6"], "REF-04": ["BEYOND_HARD OZ3", "TURN_MISMATCH OZ1"], "REF-06": ["TURN_MISMATCH OZ5"]},
+    "1.1": {"REF-05": ["TURN_MISMATCH IZ3"]},
+}
+const GOLDEN := "res://tests/track_intel/golden_reference_v11.json"
+
 var checks := 0
 var failed := 0
 var out_dir := ""
@@ -67,10 +78,14 @@ func _run() -> void:
     var drives := _arg("--drives", "quick")
     print("NTI reference pack test · drives=%s" % drives)
     _race_copy()
-    var tracks := _tracks()
+    var tracks := _tracks("1.1")
+    var tracks_v1 := _tracks("1.0")
     _ordered_sampling(tracks)
-    _phantom_barrier(tracks)
+    _ordered_sampling(tracks_v1)
+    _phantom_barrier(tracks_v1)
     _synthetic_gates(tracks)
+    _synthetic_gates(tracks_v1)
+    _old_run_identity()
     _score_formula()
     _run_store()
     await _hub()
@@ -80,6 +95,8 @@ func _run() -> void:
             await _drive(str(p[0]), str(p[1]), 240.0)
         await _cars_smoke()
     for t in tracks.values():
+        t.free()
+    for t in tracks_v1.values():
         t.free()
     if out_dir != "":
         DirAccess.make_dir_recursive_absolute(out_dir)
@@ -125,59 +142,105 @@ func _race_copy() -> void:
         "exactly one line differs: the track class (%s)" % str(diff))
     report["static"]["race_copy_diff"] = diff
 
-func _tracks() -> Dictionary:
+func _tracks(version: String) -> Dictionary:
     var out := {}
     var rows := {}
+    var golden: Dictionary = {}
+    var gv: Variant = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN)) if FileAccess.file_exists(GOLDEN) else null
+    if gv is Dictionary:
+        golden = gv.get(version, {})
+    var tag := "[%s]" % version
     for t in HUB.TRACKS:
+        var path: String = t["path"] if version == "1.1" else t["v1"]
         var tr = REF_TRACK.new()
-        tr.track_data_path = t["path"]
+        tr.track_data_path = path
         tr.with_props = false
         tr.with_environment = false
         tr.build()
         out[t["ref"]] = tr
-        check(tr.track_valid and tr.layout != null, "%s %s compiles (DNA %s, %.0f m)" % [t["ref"], t["name"], tr.dna_report.get("dna", "?"), tr.length_metres])
+        check(tr.track_valid and tr.layout != null, "%s %s %s compiles (DNA %s, %.0f m)" % [tag, t["ref"], t["name"], tr.dna_report.get("dna", "?"), tr.length_metres])
         if not tr.track_valid:
             continue
         var checks_: Array[Dictionary] = tr.layout.validate()
         for c in checks_:
-            check(bool(c["pass"]), "%s layout: %s (%s)" % [t["ref"], c["check"], c["detail"]])
+            check(bool(c["pass"]), "%s %s layout: %s (%s)" % [tag, t["ref"], c["check"], c["detail"]])
         var ids: Array = []
         for z in tr.layout.zones:
             ids.append(z["id"])
-        check(ids == OFFICIAL_ORDER[t["ref"]], "%s official order %s" % [t["ref"], " > ".join(PackedStringArray(ids))])
+        check(ids == OFFICIAL_ORDER[t["ref"]], "%s %s official order %s" % [tag, t["ref"], " > ".join(PackedStringArray(ids))])
         var strictly := true
         for i in range(1, tr.layout.zones.size()):
             if float(tr.layout.zones[i]["s"]) <= float(tr.layout.zones[i - 1]["s"]):
                 strictly = false
-        check(strictly, "%s zones strictly increasing along the route" % t["ref"])
-        check(tr.layout.scoring_s > tr.layout.start_s and tr.layout.finish_s > tr.layout.scoring_s, "%s start < scoring start < finish" % t["ref"])
-        check(absf(tr.layout.finish_s - tr.layout.finish_map_s) < 1.0, "%s in-game finish line (judge + race) on the official finish mark (%.2f m)" % [t["ref"], tr.layout.finish_s - tr.layout.finish_map_s])
+        check(strictly, "%s %s zones strictly increasing along the route" % [tag, t["ref"]])
+        check(tr.layout.scoring_s > tr.layout.start_s and tr.layout.finish_s > tr.layout.scoring_s, "%s %s start < scoring start < finish" % [tag, t["ref"]])
+        check(absf(tr.layout.finish_s - tr.layout.finish_map_s) < 1.0, "%s %s in-game finish line (judge + race) on the official finish mark (%.2f m)" % [tag, t["ref"], tr.layout.finish_s - tr.layout.finish_map_s])
         var anchors_ok := true
         for z in tr.layout.zones:
             if str(z["anchor_point"]) in ["", "centre", "center"]:
                 anchors_ok = false
-        check(anchors_ok, "%s every zone is judged on a body / wheel point, never the car centre" % t["ref"])
-        check(tr.road_style == "road" and tr.event_mode == "", "%s production event judging off (LAB judge separate)" % t["ref"])
-        var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(tr.track_data_path.get_basename() + ".layout.json"))
-        check(raw is Dictionary and str(raw["scale"]["status"]).begins_with("APPROXIMATE"), "%s scale marked APPROXIMATE (%s)" % [t["ref"], raw["scale"]["uncertainty"]])
+        check(anchors_ok, "%s %s every zone is judged on a body / wheel point, never the car centre" % [tag, t["ref"]])
+        if version == "1.1":
+            var wmin := INF
+            var wmax := -INF
+            for h in tr.halfwidths:
+                wmin = minf(wmin, h)
+                wmax = maxf(wmax, h)
+            check(tr.road_style == "circuit" and tr.event_mode == "" and absf(wmin - 12.0) < 0.01 and absf(wmax - 12.0) < 0.01,
+                "%s %s Nitro circuit: constant 24 m (width %.2f..%.2f m), kerbs, production event judging off" % [tag, t["ref"], wmin * 2.0, wmax * 2.0])
+            check(tr.ref_version == "1.1" and tr.physical_union == (t["ref"] in ["REF-04", "REF-05"]),
+                "%s %s shared asphalt as one physical union only where the route shares asphalt (%s)" % [tag, t["ref"], tr.physical_union])
+            var raw11: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+            var nr: Dictionary = raw11.get("nti_reference", {}) if raw11 is Dictionary else {}
+            check(str(nr.get("v1_track", "")) == t["v1"] and FileAccess.get_sha256(t["v1"]) == str(nr.get("v1_track_sha256", "")) \
+                and FileAccess.get_sha256(t["v1"].get_basename() + ".layout.json") == str(nr.get("v1_layout_sha256", "")),
+                "%s %s the 1.0 track and layout it was rebuilt from are unchanged (sha256 match)" % [tag, t["ref"]])
+        else:
+            check(tr.road_style == "road" and tr.event_mode == "", "%s %s 1.0 track unchanged: road style, production event judging off" % [tag, t["ref"]])
+        var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path.get_basename() + ".layout.json"))
+        check(raw is Dictionary and str(raw["scale"]["status"]).begins_with("APPROXIMATE"), "%s %s scale marked APPROXIMATE (%s)" % [tag, t["ref"], raw["scale"]["uncertainty"]])
         var g = GEOM_ADAPTERS.from_track(tr)
         var pb: Dictionary = tr.layout.validate_phase_b(g)
-        var codes := {}
+        var codes: Array = []
         for it in pb["issues"]:
             if it["severity"] == "FAIL":
-                codes[str(it["code"]) + " " + str(it["zone_id"])] = true
-        # official placements the Phase B (steady-state bend) model flags; reported to the owner, not edited
-        var allowed := ["TURN_MISMATCH", "BEYOND_HARD"]
-        var only_known := true
-        for c in codes:
-            if not str(c).get_slice(" ", 0) in allowed:
-                only_known = false
-        check(only_known, "%s Phase B validator: no structural FAIL beyond the reported official-placement items (%s)" % [t["ref"], ", ".join(PackedStringArray(codes.keys()))])
-        rows[t["ref"]] = {"name": t["name"], "length_m": snappedf(tr.length_metres, 0.1), "dna": tr.dna_report, "layout_checks": checks_,
-            "phase_b": {"structural": pb["structural"], "counts": pb["counts"], "fails": codes.keys(), "geometry_hash": g.geometry_hash()},
-            "walls_built": tr.walls_built, "walls_skipped": tr.walls_skipped, "zones": tr.layout.zones.size()}
-    report["static"]["tracks"] = rows
+                codes.append(str(it["code"]) + " " + str(it["zone_id"]))
+        codes.sort()
+        var known: Array = (PHASE_B_KNOWN[version] as Dictionary).get(t["ref"], [])
+        check(codes == known, "%s %s Phase B validator: FAILs exactly the triaged list %s (got %s)" % [tag, t["ref"], str(known), str(codes)])
+        var gh: String = g.geometry_hash()
+        var want: String = str(golden.get(t["ref"], ""))
+        check(want != "" and gh == want, "%s %s geometry hash matches the golden (%s…%s)" % [tag, t["ref"], gh.substr(0, 12), "" if gh == want else " golden " + want.substr(0, 12)])
+        rows[t["ref"]] = {"name": t["name"], "path": path, "length_m": snappedf(tr.length_metres, 0.1), "dna": tr.dna_report, "layout_checks": checks_,
+            "phase_b": {"structural": pb["structural"], "counts": pb["counts"], "fails": codes, "geometry_hash": gh},
+            "walls_built": tr.walls_built, "walls_skipped": tr.walls_skipped, "zones": tr.layout.zones.size(),
+            "union": tr.union_stats if tr.physical_union else {}}
+    report["static"]["tracks_" + version] = rows
     return out
+
+## A 1.0 run recorded before the update stays listed, verifiable and exportable, and still names the 1.0
+## track whose file is unchanged (run identity is never rewritten).
+func _old_run_identity() -> void:
+    var v1: String = HUB.TRACKS[6]["v1"]
+    var id := RUNS.new_run_id("ref05_warsaw", "a86_kaiju")
+    var files := {"track.json": FileAccess.get_file_as_bytes(v1), "reference_layout.json": FileAccess.get_file_as_bytes(v1.get_basename() + ".layout.json"),
+        "inputs.csv.gz": "tick\n1\n".to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP),
+        "telemetry.csv.gz": "tick\n1\n".to_utf8_buffer().compress(FileAccess.COMPRESSION_GZIP),
+        "events.json": "{}".to_utf8_buffer(), "report.json": "{}".to_utf8_buffer()}
+    var manifest := {"schema": "nitro-ref-lab-run/1", "completion": {"status": "FINISHED"},
+        "track": {"ref_id": "REF-05", "path": v1, "sha256": FileAccess.get_sha256(v1), "layout_sha256": FileAccess.get_sha256(v1.get_basename() + ".layout.json")}}
+    var w := RUNS.write_run(id, manifest, files)
+    check(bool(w.get("ok", false)), "1.0-style run written (%s)" % id)
+    var listed := false
+    for r in RUNS.list_runs():
+        if r["run_id"] == id:
+            listed = true
+    var m: Dictionary = RUNS.manifest(id)
+    check(listed and RUNS.verify_run(id)["ok"], "old run listed and its files match their hashes after the 1.1 update")
+    check(str(m["track"]["path"]) == v1 and str(m["track"]["sha256"]) == FileAccess.get_sha256(v1), "old run still names the unchanged 1.0 track (identity not rewritten)")
+    var z := RUNS.export_zip([id])
+    check(bool(z.get("ok", false)), "old run exports as ZIP (%d bytes)" % int(z.get("bytes", 0)))
+    RUNS.delete_run(id)
 
 ## A follower that walks the centre line start -> finish: ordered sampling must never jump to the other
 ## strand of a shared-asphalt crossing; the production global query does (that is the point).
@@ -331,6 +394,12 @@ func _hub() -> void:
     var tr_row: Node = hub.content.get_node_or_null("TrackRow")
     var car_row: Node = hub.content.get_node_or_null("CarRow")
     check(tr_row != null and tr_row.get_child_count() == 7, "hub offers all seven tracks")
+    var all11 := true
+    for t in HUB.TRACKS:
+        if not str(t["path"]).begins_with("res://tracks/reference/v11/"):
+            all11 = false
+    check(all11, "hub DRIVE uses the 1.1 tracks; the 1.0 tracks stay only for old runs")
+    check(not bool(hub.cfg["debug"]), "DEBUG is off when the LAB starts")
     check(car_row != null and car_row.get_child_count() == CARS.ORDER.size(), "hub offers every existing car (%d)" % CARS.ORDER.size())
     hub.show_validator(6)
     await process_frame

@@ -1,14 +1,17 @@
 extends Node
-## NITRO REFERENCE DRIFT PACK 1.0 (#164) · in-race LAB session (child of scenes/labs/nti_ref_race.tscn).
+## NITRO REFERENCE DRIFT PACK 1.1 (#164) · in-race LAB session (child of scenes/labs/nti_ref_race.tscn).
 ##
 ## Adds, on top of the unchanged production race, everything the reference pack shows and records:
-##  * 3D guide overlay: the official reference line coloured by the map's accel / decel legend,
+##  * 3D guide overlay (1.1): a continuous smooth driving line (the feasible vehicle-centre trajectory of the
+##    official line) coloured by the map's accel / decel legend, route arrows, current / next visit shown in
+##    full and every other stretch faded (shared asphalt), labels only for the next marks / zones in order,
 ##    deceleration (red) and adjustment (orange) tints, Outer Zones, Inner Zones, Touch & Go targets,
 ##    start / scoring start / finish lines, zone labels, the Phase A five-zone bands, and a marker on
 ##    the BODY / WHEEL point the next zone is judged with (never the car centre).
 ##    Unshaded meshes, no collision: the road, the car and every score are untouched.
-##  * HUD: track / mode, next target and its error, live experimental NITRO PRO SCORE
-##    (LINE 60 / ANGLE 20 / STYLE 20), recorder state, toggles LINE / ZONES / BANDS / DEBUG.
+##  * Compact HUD (Nitro UI 2.0 kit): next zone + type, PRO + CLASSIC, REC, colour legend; a collapsible LAB
+##    drawer with independent toggles LINE / ZONES / BANDS / SCORE / DEBUG (DEBUG off by default) and the
+##    debug readout.
 ##  * OWNER TRAINING RECORDER (opt-in, nti_training_recorder.gd).
 ##  * Results panel over the production results: reference score breakdown, run id, owner
 ##    classification GOOD / RETRY / DIFFICULT + note, EXPORT RUN (ZIP, Android storage chooser).
@@ -19,6 +22,10 @@ const SCORE = preload("res://scripts/track_intel/reference/nti_reference_score.g
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const ZOVERLAY = preload("res://scripts/track_intel/nti_zone_overlay.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
+const STYLE = preload("res://scripts/ui/hud_style.gd")
 
 const LINE_COLOURS := {"GREEN": Color("#2bd46b"), "ORANGE": Color("#ff9d2e"), "RED": Color("#ff3b3b"), "UNKNOWN": Color("#a9b0bd")}
 const OZ_COLOUR := Color("#18e0ff")
@@ -58,7 +65,8 @@ static func setting(key: String, default_value: Variant) -> Variant:
 func _ready() -> void:
     settings = {"mode": str(setting("mode", "event")), "recorder": bool(setting("recorder", true)),
         "line": bool(setting("show_line", true)), "zones": bool(setting("show_zones", true)),
-        "bands": bool(setting("show_bands", false)), "debug": bool(setting("show_debug", false)),
+        "bands": bool(setting("show_bands", false)),
+        "debug": bool(setting("show_debug", false)) and bool(setting("debug_session", false)),
         "score": bool(setting("show_score", true))}
 
 func _process(delta: float) -> void:
@@ -171,52 +179,146 @@ func _disc(st: SurfaceTool, c: Vector2, r: float, lift: float, col: Color, ring 
                 st.set_color(col)
                 st.add_vertex(v)
 
-func _label(holder: Node3D, text: String, at: Vector2, col: Color, size := 1.0) -> void:
+func _label(holder: Node3D, text: String, at: Vector2, col: Color, size := 1.0, height := 2.2) -> Label3D:
     var l := Label3D.new()
     l.text = text
     l.modulate = col
     l.outline_modulate = Color(0, 0, 0, 0.9)
     l.outline_size = 12
+    l.font = T.FONT_BOLD
     l.font_size = 64
     l.pixel_size = 0.03 * size
     l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
     l.no_depth_test = true
-    l.position = Vector3(at.x, 2.2, at.y)
+    l.position = Vector3(at.x, height, at.y)
     holder.add_child(l)
+    return l
+
+## Overlay chunks along the route (station windows): the current and next visit are shown in full, every
+## other stretch is faded, so a shared-asphalt crossing shows only the pass being driven.
+const CHUNK_M := 12.0
+const AHEAD_M := 150.0
+const BEHIND_M := 10.0
+const FADED := 0.16
+const ARROW_EVERY_M := 18.0
+var _chunks: Array = []           # [{s0, s1, mats: Array[StandardMaterial3D], base: Array[float]}]
+var _zone_nodes: Array = []       # per zone: {mesh: MeshInstance3D, label: Label3D, base: float}
+var _mark_labels: Array = []      # [{s, label: Label3D}]
+var _debug_nodes: Node3D = null
+var guide_points := PackedVector2Array()   # smooth guide of the official line (layout reference_line.guide_points_m)
+var unresolved: Array = []                  # guide stretches the swept body cannot follow (layout)
+
+func _chunk_of(s: float) -> int:
+    return clampi(int(floor(s / CHUNK_M)), 0, _chunks.size() - 1)
+
+func _chunk_st(kind: String, s: float) -> SurfaceTool:
+    var c: Dictionary = _chunks[_chunk_of(s)]
+    if not c["st"].has(kind):
+        var st := SurfaceTool.new()
+        st.begin(Mesh.PRIMITIVE_TRIANGLES)
+        c["st"][kind] = st
+    return c["st"][kind]
+
+## A continuous ribbon: one normal per vertex (mean of the two segment normals, mitre-limited), so the line
+## has no steps or gaps between segments.
+func _strip(pts: PackedVector2Array, ss: PackedFloat32Array, cols: Array, width: float, lift: float, kind: String) -> void:
+    var n := pts.size()
+    if n < 2:
+        return
+    var normals: Array[Vector2] = []
+    for i in n:
+        var t0: Vector2 = (pts[i] - pts[maxi(i - 1, 0)]).normalized() if i > 0 else Vector2.ZERO
+        var t1: Vector2 = (pts[mini(i + 1, n - 1)] - pts[i]).normalized() if i < n - 1 else Vector2.ZERO
+        var t: Vector2 = (t0 + t1).normalized()
+        if t == Vector2.ZERO:
+            t = t0 if t0 != Vector2.ZERO else Vector2.RIGHT
+        var nrm := Vector2(-t.y, t.x)
+        var scale: float = 1.0
+        if t0 != Vector2.ZERO and t1 != Vector2.ZERO:
+            scale = 1.0 / maxf(0.5, nrm.dot(Vector2(-t0.y, t0.x)))
+        normals.append(nrm * width * 0.5 * scale)
+    for i in range(n - 1):
+        var st := _chunk_st(kind, ss[i])
+        _quad(st, _y(pts[i] - normals[i], lift), _y(pts[i + 1] - normals[i + 1], lift), _y(pts[i + 1] + normals[i + 1], lift),
+            _y(pts[i] + normals[i], lift), cols[i])
+
+## Chevron on the road pointing along the route (route guidance through crossings).
+func _arrow(st: SurfaceTool, at: Vector2, dir: Vector2, size: float, lift: float, col: Color) -> void:
+    var nrm := Vector2(-dir.y, dir.x)
+    var tip: Vector2 = at + dir * size * 0.5
+    var back: Vector2 = at - dir * size * 0.5
+    var w: float = size * 0.55
+    var th: float = size * 0.28
+    # two bars of a ">" shape
+    for sgn in [-1.0, 1.0]:
+        var o: Vector2 = back + nrm * sgn * w
+        _quad(st, _y(o, lift), _y(tip, lift), _y(tip - dir * th, lift), _y(o - dir * th, lift), col)
 
 func _build_overlay() -> void:
-    # reference line, coloured by the official accel / decel legend
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(track.track_data_path.get_basename() + ".layout.json"))
+    if raw is Dictionary:
+        var rl: Dictionary = raw.get("reference_line", {})
+        for q in rl.get("guide_points_m", []):
+            guide_points.append(Vector2(float(q[0]), float(q[1])))
+        unresolved = rl.get("unresolved_constraints", [])
+    var length: float = float(track.length_metres)
+    for i in range(int(ceil(length / CHUNK_M)) + 1):
+        _chunks.append({"s0": i * CHUNK_M, "s1": (i + 1) * CHUNK_M, "st": {}, "mats": []})
+    # the driving line (feasible vehicle-centre trajectory of the official line), coloured by the map's legend
     var cols: Array = []
     for k in range(layout.ref_world.size()):
         cols.append(LINE_COLOURS.get(layout.colour_at(layout.ref_s[k]), LINE_COLOURS["UNKNOWN"]))
-    _ribbon(st, layout.ref_world, cols, LINE_WIDTH, LIFT_LINE)
-    _part("line", st)
-    # deceleration (RED) and adjustment (ORANGE) zones as faint full-width road tints
-    var tint := SurfaceTool.new()
-    tint.begin(Mesh.PRIMITIVE_TRIANGLES)
+    _strip(layout.ref_world, layout.ref_s, cols, LINE_WIDTH, LIFT_LINE, "line")
+    # route arrows along the line
+    var next_arrow := float(layout.start_s) + 6.0
+    for k in range(1, layout.ref_world.size()):
+        var sk: float = layout.ref_s[k]
+        if sk >= next_arrow and sk <= float(layout.finish_s) + 20.0:
+            var dir: Vector2 = (layout.ref_world[k] - layout.ref_world[k - 1]).normalized()
+            if dir != Vector2.ZERO:
+                _arrow(_chunk_st("line", sk), layout.ref_world[k] + Vector2(-dir.y, dir.x) * 0.0, dir, 1.6, LIFT_LINE + 0.004, Color(1, 1, 1, 0.9))
+            next_arrow = sk + ARROW_EVERY_M
+    # deceleration (RED) and adjustment (ORANGE) stretches as faint full-width road tints
     for r in layout.colour_runs:
         var c: String = r["colour"]
         if c != "RED" and c != "ORANGE":
             continue
         var col: Color = LINE_COLOURS[c]
-        col.a = 0.22
+        col.a = 0.20
         var s := float(r["from_s"])
         while s < float(r["to_s"]) - 0.01:
             var s2 := minf(s + 2.0, float(r["to_s"]))
             var h1: float = layout.half_width_at(s)
             var h2: float = layout.half_width_at(s2)
-            _quad(tint, _y(_world(s, -h1), LIFT_TINT), _y(_world(s2, -h2), LIFT_TINT), _y(_world(s2, h2), LIFT_TINT), _y(_world(s, h1), LIFT_TINT), col)
+            _quad(_chunk_st("speed", s), _y(_world(s, -h1), LIFT_TINT), _y(_world(s2, -h2), LIFT_TINT), _y(_world(s2, h2), LIFT_TINT), _y(_world(s, h1), LIFT_TINT), col)
             s = s2
-    _part("speed", tint, 0.5)
-    # zones
-    var zs := SurfaceTool.new()
-    zs.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var labels := Node3D.new()
-    labels.name = "zone labels"
+    for kind in ["line", "speed"]:
+        var holder := Node3D.new()
+        holder.name = kind
+        overlay.add_child(holder)
+        parts[kind] = holder
+    for c in _chunks:
+        for kind in c["st"]:
+            var mi := MeshInstance3D.new()
+            mi.name = "%s %.0f-%.0f m" % [kind, c["s0"], c["s1"]]
+            mi.mesh = (c["st"][kind] as SurfaceTool).commit()
+            var m := _material(0.999)
+            mi.material_override = m
+            mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+            (parts[kind] as Node3D).add_child(mi)
+            c["mats"].append(m)
+        c.erase("st")
+    # zones: one mesh + one label per zone (faded unless current / next)
+    var zholder := Node3D.new()
+    zholder.name = "zones"
+    overlay.add_child(zholder)
+    parts["zones"] = zholder
     for z in layout.zones:
         var kind: String = z["kind"]
+        var zs := SurfaceTool.new()
+        zs.begin(Mesh.PRIMITIVE_TRIANGLES)
+        var colour: Color = OZ_COLOUR if kind == "OZ" else (IZ_COLOUR if kind == "IZ" else TG_COLOUR)
+        var label_at: Vector2 = z["world"]
         if kind == "OZ":
             var col := OZ_COLOUR
             col.a = 0.55
@@ -230,38 +332,44 @@ func _build_overlay() -> void:
                 var in2: float = side * maxf(0.0, h2 - 2.0)
                 _quad(zs, _y(_world(s, in1), LIFT_ZONE), _y(_world(s2, in2), LIFT_ZONE), _y(_world(s2, side * h2), LIFT_ZONE), _y(_world(s, side * h1), LIFT_ZONE), col)
                 s = s2
-            _label(labels, "%s  #%d" % [z["id"], int(z["order"])], _world(float(z["s"]), side * maxf(0.0, layout.half_width_at(float(z["s"])) - 1.0)), OZ_COLOUR)
+            label_at = _world(float(z["s"]), side * maxf(0.0, layout.half_width_at(float(z["s"])) - 1.0))
         else:
-            var col2 := IZ_COLOUR if kind == "IZ" else TG_COLOUR
             var w: Vector2 = z["world"]
             var r: float = maxf(0.6, float(z["radius"]))
-            var fill := col2
+            var fill := colour
             fill.a = 0.35
             _disc(zs, w, r, LIFT_ZONE, fill)
-            _disc(zs, w, r, LIFT_ZONE + 0.005, col2, true)
-            if kind == "TG":
-                # visual post only (no collider): the physical scene is unchanged
-                var post := MeshInstance3D.new()
-                var cyl := CylinderMesh.new()
-                cyl.top_radius = 0.12
-                cyl.bottom_radius = 0.12
-                cyl.height = 1.2
-                post.mesh = cyl
-                var pm := _material()
-                pm.vertex_color_use_as_albedo = false
-                pm.albedo_color = TG_COLOUR
-                post.material_override = pm
-                post.position = Vector3(w.x, 0.6, w.y)
-                post.name = "TG post %s" % z["id"]
-                labels.add_child(post)
-            _label(labels, "%s  #%d" % [z["id"], int(z["order"])], w, col2)
-    _part("zones", zs, 0.6)
-    (parts["zones"] as Node3D).add_child(labels)
-    # start / scoring start / finish
+            _disc(zs, w, r, LIFT_ZONE + 0.005, colour, true)
+        var mi := MeshInstance3D.new()
+        mi.name = "zone %s" % z["id"]
+        mi.mesh = zs.commit()
+        mi.material_override = _material(0.6)
+        mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        zholder.add_child(mi)
+        if kind == "TG":
+            # visual post only (no collider): the physical scene is unchanged
+            var post := MeshInstance3D.new()
+            var cyl := CylinderMesh.new()
+            cyl.top_radius = 0.12
+            cyl.bottom_radius = 0.12
+            cyl.height = 1.2
+            post.mesh = cyl
+            var pm := _material()
+            pm.vertex_color_use_as_albedo = false
+            pm.albedo_color = TG_COLOUR
+            post.material_override = pm
+            post.position = Vector3(label_at.x, 0.6, label_at.y)
+            post.name = "TG post %s" % z["id"]
+            mi.add_child(post)
+        var l := _label(zholder, "%s · %s" % [z["id"], _kind_name(kind).to_upper()], label_at, colour)
+        _zone_nodes.append({"mesh": mi, "label": l, "id": z["id"]})
+    # start / scoring start / finish: chequered lines; labels at the left road edge, one at a time (next mark)
     var ms := SurfaceTool.new()
     ms.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var marks := Node3D.new()
-    marks.name = "mark labels"
+    var mholder := Node3D.new()
+    mholder.name = "marks"
+    overlay.add_child(mholder)
+    parts["marks"] = mholder
     for m in [[layout.start_s, "START", Color("#ffffff")], [layout.scoring_s, "SCORING START", TG_COLOUR], [layout.finish_s, "FINISH", Color("#ffffff")]]:
         var s: float = m[0]
         var hw: float = layout.half_width_at(s)
@@ -271,15 +379,41 @@ func _build_overlay() -> void:
             var d1 := -hw + 2.0 * hw * float(i + 1) / cells
             var c: Color = m[2] if i % 2 == 0 else Color(0.05, 0.05, 0.05)
             _quad(ms, _y(_world(s - 0.4, d0), LIFT_ZONE), _y(_world(s + 0.4, d0), LIFT_ZONE), _y(_world(s + 0.4, d1), LIFT_ZONE), _y(_world(s - 0.4, d1), LIFT_ZONE), c)
-        _label(marks, str(m[1]), _world(s, 0.0), m[2], 1.2)
-    _part("marks", ms)
-    (parts["marks"] as Node3D).add_child(marks)
+        var l := _label(mholder, str(m[1]), _world(s, -(hw - 3.0)), m[2], 1.1, 3.4)
+        _mark_labels.append({"s": s, "label": l})
+    var mm := MeshInstance3D.new()
+    mm.name = "mark lines"
+    mm.mesh = ms.commit()
+    mm.material_override = _material()
+    mholder.add_child(mm)
     # Phase A five-zone bands (existing NTI overlay, unchanged)
     if recorder.geometry != null:
         bands = ZOVERLAY.new()
         bands.name = "Phase A five-zone bands"
         overlay.add_child(bands)
         bands.setup(recorder.geometry, {"band_alpha": 0.35, "labels": false})
+    # DEBUG only: the smooth guide of the official line where it differs from the drivable line, and the
+    # stretches the swept body cannot follow (flagged, not hidden)
+    _debug_nodes = Node3D.new()
+    _debug_nodes.name = "debug guide"
+    overlay.add_child(_debug_nodes)
+    if guide_points.size() >= 2:
+        var gs := SurfaceTool.new()
+        gs.begin(Mesh.PRIMITIVE_TRIANGLES)
+        for i in range(guide_points.size() - 1):
+            var a: Vector2 = guide_points[i]
+            var b2: Vector2 = guide_points[i + 1]
+            var t := (b2 - a).normalized()
+            var nn := Vector2(-t.y, t.x) * 0.06
+            _quad(gs, _y(a - nn, LIFT_LINE + 0.01), _y(b2 - nn, LIFT_LINE + 0.01), _y(b2 + nn, LIFT_LINE + 0.01), _y(a + nn, LIFT_LINE + 0.01), Color(1, 1, 1, 0.85))
+        var gm := MeshInstance3D.new()
+        gm.mesh = gs.commit()
+        gm.material_override = _material()
+        _debug_nodes.add_child(gm)
+    for u in unresolved:
+        var s0: float = float(u.get("from_s", 0.0))
+        var s1: float = float(u.get("to_s", s0))
+        _label(_debug_nodes, "LINE LIMITED %.0f-%.0f m" % [s0, s1], _world((s0 + s1) * 0.5, 0.0), LINE_COLOURS["ORANGE"], 0.45, 1.2)
     # body / wheel target marker of the next zone
     anchor_marker = MeshInstance3D.new()
     var sph := SphereMesh.new()
@@ -293,6 +427,33 @@ func _build_overlay() -> void:
     anchor_marker.material_override = am
     anchor_marker.name = "judged body point"
     overlay.add_child(anchor_marker)
+
+## Current-pass emphasis: chunks in [s - BEHIND, s + AHEAD] full, others faded; zone labels only for the next
+## two zones in order, mark labels only for the next mark; done zones faded.
+func _update_emphasis() -> void:
+    var s: float = float(recorder.judge.s)
+    for c in _chunks:
+        var on: bool = float(c["s1"]) >= s - BEHIND_M and float(c["s0"]) <= s + AHEAD_M
+        for m in c["mats"]:
+            (m as StandardMaterial3D).albedo_color.a = 1.0 if on else FADED
+    var j = recorder.judge
+    var shown := 0
+    for i in range(_zone_nodes.size()):
+        var zn: Dictionary = _zone_nodes[i]
+        var done: bool = bool(j.zone_state[i]["done"]) if i < j.zone_state.size() else false
+        var upcoming: bool = not done and shown < 2
+        if upcoming:
+            shown += 1
+        var mat := (zn["mesh"] as MeshInstance3D).material_override as StandardMaterial3D
+        mat.albedo_color.a = 1.0 if upcoming else FADED
+        (zn["label"] as Label3D).visible = upcoming
+    var next_mark := -1
+    for k in range(_mark_labels.size()):
+        if float(_mark_labels[k]["s"]) >= s - 3.0:
+            next_mark = k
+            break
+    for k in range(_mark_labels.size()):
+        (_mark_labels[k]["label"] as Label3D).visible = k == next_mark
 
 func _update_anchor() -> void:
     if anchor_marker == null:
@@ -316,6 +477,8 @@ func _next_zone() -> Dictionary:
 func set_toggle(key: String, on: bool) -> void:
     settings[key] = on
     ProjectSettings.set_setting("nitro/ref_lab/show_" + key, on)
+    if key == "debug":
+        ProjectSettings.set_setting("nitro/ref_lab/debug_session", on)
     _apply_toggles()
 
 func _apply_toggles() -> void:
@@ -327,61 +490,138 @@ func _apply_toggles() -> void:
             parts[k].visible = settings["zones"]
     if bands != null:
         bands.visible = settings["bands"]
-    if toggle_box != null:
-        for b in toggle_box.get_children():
-            if b is Button and b.has_meta("key"):
-                (b as Button).button_pressed = bool(settings.get(str(b.get_meta("key")), false))
+    if _debug_nodes != null:
+        _debug_nodes.visible = settings["debug"]
+    for b in _toggle_buttons:
+        UI.set_selected(b, bool(settings.get(str(b.get_meta("key")), false)), "NWSegment")
+    if debug_label != null:
+        debug_label.visible = settings["debug"] and drawer_open
+    if score_label != null:
+        score_label.visible = settings["score"] and settings["mode"] == "event"
+    _layout_hud()
 
-# ------------------------------------------------------------------ HUD
+# ------------------------------------------------------------------ HUD (compact, Nitro UI 2.0 kit)
 
+var L := {}
+var next_label: Label
+var next_kind: Label
+var score_label: Label
+var rec_label: Label
+var legend_box: HFlowContainer
+var drawer: VBoxContainer
+var drawer_button: Button
+var debug_label: Label
+var drawer_open := false
+var _toggle_buttons: Array[Button] = []
+
+## Compact LAB card beside the production HUD: next zone and type, PRO + CLASSIC, REC, colour legend, and a
+## collapsible LAB drawer with independent toggles (LINE / ZONES / BANDS / SCORE / DEBUG; DEBUG off by
+## default). Placed clear of the production header, minimap, score, pause / camera buttons, gauge and pedals.
 func _build_hud() -> void:
     hud_layer = CanvasLayer.new()
     hud_layer.layer = 21
     hud_layer.name = "Reference LAB HUD"
     add_child(hud_layer)
     hud_panel = PanelContainer.new()
-    var sb := StyleBoxFlat.new()
-    sb.bg_color = Color(0.03, 0.04, 0.06, 0.72)
-    sb.set_content_margin_all(8)
-    sb.corner_radius_bottom_left = 8
-    sb.corner_radius_bottom_right = 8
-    hud_panel.add_theme_stylebox_override("panel", sb)
+    hud_panel.name = "LAB card"
+    hud_panel.theme_type_variation = "NWGlass"
     hud_layer.add_child(hud_panel)
     var box := VBoxContainer.new()
+    box.name = "Box"
     hud_panel.add_child(box)
-    toggle_box = HBoxContainer.new()
-    toggle_box.add_theme_constant_override("separation", 6)
-    box.add_child(toggle_box)
-    for k in [["line", "LINE"], ["zones", "ZONES"], ["bands", "BANDS"], ["debug", "DEBUG"], ["score", "SCORE"]]:
+    next_label = UI.label("", "NWData")
+    next_label.name = "Next zone"
+    box.add_child(next_label)
+    next_kind = UI.label("", "NWCaps", true)
+    box.add_child(next_kind)
+    score_label = UI.label("", "NWSmall")
+    score_label.name = "Scores"
+    box.add_child(score_label)
+    var rec_row := HBoxContainer.new()
+    box.add_child(rec_row)
+    rec_label = UI.label("", "NWSmall")
+    rec_label.name = "Recorder"
+    rec_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    rec_row.add_child(rec_label)
+    drawer_button = Button.new()
+    drawer_button.name = "LAB drawer"
+    drawer_button.text = "LAB"
+    drawer_button.theme_type_variation = "NWSegment"
+    drawer_button.focus_mode = Control.FOCUS_NONE
+    drawer_button.pressed.connect(func():
+        drawer_open = not drawer_open
+        _apply_toggles())
+    rec_row.add_child(drawer_button)
+    legend_box = HFlowContainer.new()
+    legend_box.name = "Legend"
+    box.add_child(legend_box)
+    for it in [["GREEN", "ACCEL"], ["ORANGE", "ADJUST"], ["RED", "DECEL"]]:
+        var item := HBoxContainer.new()
+        legend_box.add_child(item)
+        var sw := ColorRect.new()
+        sw.color = LINE_COLOURS[it[0]]
+        sw.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        item.add_child(sw)
+        item.add_child(UI.label(str(it[1]), "NWSmall"))
+    drawer = VBoxContainer.new()
+    drawer.name = "Drawer"
+    box.add_child(drawer)
+    var flow := HFlowContainer.new()
+    flow.name = "Toggles"
+    drawer.add_child(flow)
+    toggle_box = HBoxContainer.new()   # kept for compatibility (empty)
+    for k in [["line", "LINE"], ["zones", "ZONES"], ["bands", "BANDS"], ["score", "SCORE"], ["debug", "DEBUG"]]:
         var b := Button.new()
         b.text = k[1]
-        b.toggle_mode = true
+        b.theme_type_variation = "NWSegment"
         b.focus_mode = Control.FOCUS_NONE
         b.set_meta("key", k[0])
         var key: String = k[0]
-        b.toggled.connect(func(on: bool): set_toggle(key, on))
-        toggle_box.add_child(b)
-    hud_label = Label.new()
-    hud_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    hud_label.add_theme_color_override("font_color", Color("#eef2f8"))
-    box.add_child(hud_label)
+        b.pressed.connect(func(): set_toggle(key, not bool(settings.get(key, false))))
+        flow.add_child(b)
+        _toggle_buttons.append(b)
+    debug_label = UI.label("", "NWSmall", true)
+    debug_label.name = "Debug"
+    drawer.add_child(debug_label)
+    hud_label = debug_label
     get_viewport().size_changed.connect(_layout_hud)
     _layout_hud()
 
 func _layout_hud() -> void:
     if hud_panel == null:
         return
-    var vp := get_viewport().get_visible_rect().size
-    var portrait := vp.y > vp.x
-    var fpx := clampi(int(vp.x / 40.0), 12, 30) if portrait else clampi(int(vp.y / 46.0), 12, 22)
-    var th := Theme.new()
-    th.default_font_size = fpx
-    hud_panel.theme = th
-    var w := vp.x * (0.62 if portrait else 0.34)
+    L = T.layout(get_viewport())
+    var u: float = float(L.u)
+    var vp: Vector2 = L.size
+    var portrait: bool = vp.y > vp.x
+    hud_panel.theme = THEME.build(u, bool(L.mobile))
+    # the production HUD's own live layout: the card sits under its header, left of the score / callout box
+    # (portrait) and above the minimap (landscape), never over the pause / camera buttons or the pedals
+    var m: Dictionary = STYLE.live_metrics(get_viewport())
+    var header: Rect2 = m["header"]
+    var score_r: Rect2 = m["score"]
+    var gap: float = float(L.gap)
+    var w: float = header.size.x
+    if portrait and score_r.position.x > header.position.x:
+        w = minf(w, score_r.position.x - header.position.x - gap)
+    var pos := Vector2(header.position.x, header.end.y + gap)
+    if drawer_open:
+        w = maxf(w, minf(vp.x - 2.0 * float(L.margin_l), 560.0 * u))
     hud_panel.custom_minimum_size = Vector2(w, 0)
     hud_panel.size = Vector2(w, 0)
-    # below the production HUD strip, right side
-    hud_panel.position = Vector2(vp.x - w - 6.0, vp.y * (0.13 if portrait else 0.16))
+    hud_panel.position = pos
+    var sw: float = 22.0 * u
+    for item in legend_box.get_children():
+        var c: Node = item.get_child(0)
+        if c is ColorRect:
+            (c as ColorRect).custom_minimum_size = Vector2(sw, sw * 0.5)
+            (c as ColorRect).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+    drawer_button.custom_minimum_size = Vector2(float(L.target) * 1.1, float(L.target))
+    for b in _toggle_buttons:
+        b.custom_minimum_size = Vector2(0, float(L.target))
+    drawer.visible = drawer_open
+    drawer_button.text = "LAB ▴" if drawer_open else "LAB ▾"
+    hud_panel.reset_size()
 
 func _hud_hit(p: Vector2) -> bool:
     if hud_panel != null and hud_panel.visible and hud_panel.get_global_rect().has_point(p):
@@ -389,33 +629,52 @@ func _hud_hit(p: Vector2) -> bool:
     return results_panel != null and results_panel.get_global_rect().has_point(p)
 
 func _update_hud() -> void:
+    _update_emphasis()
     var j = recorder.judge
-    var lines: PackedStringArray = []
-    lines.append("%s %s · %s" % [layout.ref_id, track.display_name.to_upper(), "REFERENCE EVENT" if settings["mode"] == "event" else "PRACTICE (not scored)"])
     var z := _next_zone()
-    var gate := "before scoring start" if not j.scoring_started else ("FINISHED" if j.finished else "scoring")
-    if not z.is_empty():
-        var tgt: Dictionary = j.target_info(race.model.position, race.model.heading)
-        lines.append("NEXT %s (%s, %s) · %s · err %.1f m · %s" % [z["id"], _kind_name(z["kind"]), str(z["anchor_point"]).replace("_", " "),
-            gate, float(tgt["error_m"]), layout.colour_at(j.s)])
+    if not j.scoring_started:
+        next_label.text = "NEXT  " + (str(z["id"]) if not z.is_empty() else "—")
+        next_kind.text = ("%s · SCORING AHEAD" % _kind_name(str(z["kind"])).to_upper()) if not z.is_empty() else "SCORING AHEAD"
+    elif j.finished:
+        next_label.text = "FINISHED"
+        next_kind.text = "ALL ZONES JUDGED"
+    elif z.is_empty():
+        next_label.text = "TO FINISH"
+        next_kind.text = "ALL ZONES VISITED"
     else:
-        lines.append("all zones visited · %s · %s" % [gate, layout.colour_at(j.s)])
-    if settings["score"] and settings["mode"] == "event" and not live_score.is_empty():
-        lines.append("PRO %.1f  LINE %.1f/60  ANGLE %.1f/20  STYLE %.1f/20  (%s, experimental)" % [float(live_score["total_before_status"]),
-            float(live_score["line"]["points"]), float(live_score["angle"]["points"]), float(live_score["style"]["points"]), live_score["version"]])
-        lines.append("CLASSIC %d (production scorer, unchanged)" % int(race.lap_score))
+        next_label.text = "NEXT  " + str(z["id"])
+        next_kind.text = "%s · %s" % [_kind_name(str(z["kind"])).to_upper(), str(z["anchor_point"]).replace("_", " ").to_upper()]
+    if settings["mode"] == "event":
+        score_label.text = "PRO %.1f  ·  CLASSIC %d" % [float(live_score.get("total_before_status", 0.0)), int(race.lap_score)] if not live_score.is_empty() else "PRO —  ·  CLASSIC %d" % int(race.lap_score)
+    else:
+        score_label.text = "PRACTICE · CLASSIC %d" % int(race.lap_score)
     if recorder.enabled:
-        lines.append("REC ● %s · %d ticks · %s" % [recorder.run_id, recorder._run_tick, "live" if recorder._armed else "idle"])
+        rec_label.text = "● REC" if recorder._armed else "○ REC READY"
+        rec_label.add_theme_color_override("font_color", LINE_COLOURS["RED"] if recorder._armed else T.MUTED)
     else:
-        lines.append("REC off" + (" · " + recorder.status_text if recorder.status_text != "" else ""))
-    if settings["debug"]:
+        rec_label.text = "REC OFF"
+        rec_label.add_theme_color_override("font_color", T.DISABLED)
+    if settings["debug"] and drawer_open:
+        var lines: PackedStringArray = []
+        lines.append("%s %s · %s" % [layout.ref_id, track.display_name.to_upper(), "REFERENCE EVENT" if settings["mode"] == "event" else "PRACTICE"])
+        if not z.is_empty():
+            var tgt: Dictionary = j.target_info(race.model.position, race.model.heading)
+            lines.append("target error %.1f m · %s" % [float(tgt["error_m"]), layout.colour_at(j.s)])
+        if not live_score.is_empty():
+            lines.append("LINE %.1f/60 · ANGLE %.1f/20 · STYLE %.1f/20 (%s, experimental)" % [float(live_score["line"]["points"]),
+                float(live_score["angle"]["points"]), float(live_score["style"]["points"]), live_score["version"]])
         lines.append("s %.1f m · d %+.2f m · hw %.1f · scoring %.0f..%.0f m · angle %.0f° · contacts %d (hard %d)" % [j.s, j.d,
             layout.half_width_at(j.s), layout.scoring_s, layout.finish_s, race.model.drift_angle, j.contacts, j.hard_contacts])
+        if recorder.enabled:
+            lines.append("run %s · %d ticks" % [recorder.run_id, recorder._run_tick])
         var c: Dictionary = track.sequence_counters() if track.has_method("sequence_counters") else {}
         if not c.is_empty():
             lines.append("ordered sampling: %s" % JSON.stringify(c))
-        lines.append("track DNA %s · walls %d built / %d skipped on shared asphalt" % [track.dna_report.get("dna", ""), int(track.get("walls_built")), int(track.get("walls_skipped"))])
-    hud_label.text = "\n".join(lines)
+        lines.append("DNA %s · %s" % [track.dna_report.get("dna", ""), ("physical union · %d wall pieces" % int(track.wall_pieces)) if track.physical_union else
+            ("walls %d built / %d skipped" % [int(track.get("walls_built")), int(track.get("walls_skipped"))])])
+        if not unresolved.is_empty():
+            lines.append("line limited by the swept body at %d stretches (white = official guide)" % unresolved.size())
+        debug_label.text = "\n".join(lines)
 
 static func _kind_name(k: String) -> String:
     return {"OZ": "Outer Zone", "IZ": "Inner Zone", "TG": "Touch & Go"}.get(k, k)

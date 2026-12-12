@@ -1,8 +1,10 @@
 extends Node
-## NITRO REFERENCE DRIFT PACK 1.0 (#164) · start screen of the standalone REFERENCE LAB app.
+## NITRO REFERENCE DRIFT PACK 1.1 (#164) · start screen of the standalone REFERENCE LAB app, built from the
+## Nitro Wheelz UI 2.0 kit (NWTokens / NWTheme / NWUI: Exo 2, slanted faces, track outlines, car thumbnails).
 ##
-##   REFERENCE PACK   choose one of the seven official 2026 layouts, any car, PRACTICE or REFERENCE EVENT,
-##                    guide toggles, recorder on/off, camera; DRIVE opens the unchanged production race on it
+##   DRIVE            choose one of the seven official 2026 layouts (1.1 circuit rebuild), any car, PRACTICE or
+##                    REFERENCE EVENT, guide toggles (DEBUG off by default), recorder on/off, camera; DRIVE
+##                    opens the unchanged production race on it
 ##   VALIDATOR        per track: layout validator (order, zones on road, reference line) + the existing
 ##                    Phase B Event Validator on the official zones against the Phase A five-zone geometry
 ##   RUNS & EXPORT    recorded runs, GOOD / RETRY / DIFFICULT + note, EXPORT RUN / EXPORT ALL (ZIP through
@@ -18,35 +20,42 @@ const BUILD_FILE := "res://nti_lab_build.json"
 const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_track.gd")
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const UI = preload("res://scripts/ui/v2/nw_ui.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
+const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
+const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const GEOM_ADAPTERS = preload("res://scripts/track_intel/nti_adapters.gd")
 const CAMERA_PATH := "user://nitro_camera.cfg"
 const CAMERA_NAMES := ["TOP-DOWN", "CHASE", "CHASE CLOSE"]   # race.gd CAMERA_NAMES (unchanged)
-## The seven official layouts in season order (Round 1..7).
+## The seven official layouts in season order (Round 1..7): the 1.1 circuit rebuild (constant 24 m, kerbs,
+## shared-asphalt union). `v1` is the 1.0 track, kept unchanged for the replay / identity of old runs.
 const TRACKS := [
-    {"ref": "REF-03", "round": 1, "name": "VALLELUNGA", "country": "ITALY", "path": "res://tracks/reference/ref03_vallelunga.json"},
-    {"ref": "REF-02", "round": 2, "name": "JARAMA", "country": "SPAIN", "path": "res://tracks/reference/ref02_jarama.json"},
-    {"ref": "REF-04", "round": 3, "name": "MONDELLO PARK", "country": "IRELAND", "path": "res://tracks/reference/ref04_mondello.json"},
-    {"ref": "REF-06", "round": 4, "name": "AHVENISTO", "country": "FINLAND", "path": "res://tracks/reference/ref06_ahvenisto.json"},
-    {"ref": "REF-07", "round": 5, "name": "BIKERNIEKI", "country": "LATVIA", "path": "res://tracks/reference/ref07_bikernieki.json"},
-    {"ref": "REF-01", "round": 6, "name": "FERROPOLIS", "country": "GERMANY", "path": "res://tracks/reference/ref01_ferropolis.json"},
-    {"ref": "REF-05", "round": 7, "name": "WARSAW NARODOWY", "country": "POLAND", "path": "res://tracks/reference/ref05_warsaw.json"},
+    {"ref": "REF-03", "round": 1, "name": "VALLELUNGA", "country": "ITALY", "path": "res://tracks/reference/v11/ref03_vallelunga_v11.json", "v1": "res://tracks/reference/ref03_vallelunga.json"},
+    {"ref": "REF-02", "round": 2, "name": "JARAMA", "country": "SPAIN", "path": "res://tracks/reference/v11/ref02_jarama_v11.json", "v1": "res://tracks/reference/ref02_jarama.json"},
+    {"ref": "REF-04", "round": 3, "name": "MONDELLO PARK", "country": "IRELAND", "path": "res://tracks/reference/v11/ref04_mondello_v11.json", "v1": "res://tracks/reference/ref04_mondello.json"},
+    {"ref": "REF-06", "round": 4, "name": "AHVENISTO", "country": "FINLAND", "path": "res://tracks/reference/v11/ref06_ahvenisto_v11.json", "v1": "res://tracks/reference/ref06_ahvenisto.json"},
+    {"ref": "REF-07", "round": 5, "name": "BIKERNIEKI", "country": "LATVIA", "path": "res://tracks/reference/v11/ref07_bikernieki_v11.json", "v1": "res://tracks/reference/ref07_bikernieki.json"},
+    {"ref": "REF-01", "round": 6, "name": "FERROPOLIS", "country": "GERMANY", "path": "res://tracks/reference/v11/ref01_ferropolis_v11.json", "v1": "res://tracks/reference/ref01_ferropolis.json"},
+    {"ref": "REF-05", "round": 7, "name": "WARSAW NARODOWY", "country": "POLAND", "path": "res://tracks/reference/v11/ref05_warsaw_v11.json", "v1": "res://tracks/reference/ref05_warsaw.json"},
 ]
 const BACK_DEBOUNCE_MS := 700
 const QUIT_CONFIRM_MS := 2000
 
 var build := {}
 var layer: CanvasLayer
+var root_ui: Control
 var panel: PanelContainer
 var scroll: ScrollContainer
 var content: VBoxContainer
 var page := "menu"
 var lab: Node = null
 var status: Label
+var L := {}
 var cfg := {"track": 0, "car": "a86_kitsune", "mode": "event", "recorder": true, "line": true, "zones": true,
     "bands": false, "debug": false, "score": true, "camera": 1}
 var _last_back_ms := -100000
 var _quit_armed_ms := -100000
-var _fpx := 18
+var _validator_index := 0
 
 func _ready() -> void:
     name = "NitroRefLabHub"
@@ -55,7 +64,7 @@ func _ready() -> void:
     build = _read_build()
     _load_cfg()
     _build_frame()
-    get_viewport().size_changed.connect(_layout)
+    get_viewport().size_changed.connect(_on_resize)
     show_menu()
     var a := OS.get_cmdline_user_args()
     var i := a.find("--page")
@@ -80,7 +89,9 @@ func _load_cfg() -> void:
         cfg[k] = ProjectSettings.get_setting("nitro/ref_lab/" + k, cfg[k])
     for k in ["line", "zones", "bands", "debug", "score"]:
         cfg[k] = ProjectSettings.get_setting("nitro/ref_lab/show_" + k, cfg[k])
-    cfg["track"] = int(ProjectSettings.get_setting("nitro/ref_lab/track_index", 0))
+    # 1.1: DEBUG starts OFF on every app start (owner QA); it is a per-session choice
+    cfg["debug"] = bool(ProjectSettings.get_setting("nitro/ref_lab/debug_session", false)) and bool(cfg["debug"])
+    cfg["track"] = clampi(int(ProjectSettings.get_setting("nitro/ref_lab/track_index", 0)), 0, TRACKS.size() - 1)
     var c := ConfigFile.new()
     if c.load(CAMERA_PATH) == OK:
         cfg["camera"] = clampi(int(c.get_value("camera", "mode", 1)), 0, 2)
@@ -94,168 +105,313 @@ func _apply_cfg() -> void:
         ProjectSettings.set_setting("nitro/ref_lab/" + k, cfg[k])
     for k in ["line", "zones", "bands", "debug", "score"]:
         ProjectSettings.set_setting("nitro/ref_lab/show_" + k, cfg[k])
+    ProjectSettings.set_setting("nitro/ref_lab/debug_session", bool(cfg["debug"]))
     var c := ConfigFile.new()
     c.set_value("camera", "mode", int(cfg["camera"]))
     c.save(CAMERA_PATH)
 
-# ------------------------------------------------------------------ frame
+# ------------------------------------------------------------------ frame (Nitro Wheelz UI 2.0 kit)
 
 func _build_frame() -> void:
     layer = CanvasLayer.new()
     layer.layer = 60
     add_child(layer)
+    root_ui = Control.new()
+    root_ui.name = "Ref LAB UI"
+    root_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    layer.add_child(root_ui)
     var bg := ColorRect.new()
-    bg.color = Color(0.04, 0.05, 0.07)
-    bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-    layer.add_child(bg)
+    bg.name = "Carbon"
+    bg.color = T.CARBON
+    bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root_ui.add_child(bg)
+    var glow := TextureRect.new()
+    glow.name = "Brand glow"
+    var g := Gradient.new()
+    g.set_color(0, Color(T.BRAND, 0.22))
+    g.set_color(1, Color(T.BRAND, 0.0))
+    var gt := GradientTexture2D.new()
+    gt.gradient = g
+    gt.fill = GradientTexture2D.FILL_RADIAL
+    gt.fill_from = Vector2(0.5, 0.0)
+    gt.fill_to = Vector2(0.5, 0.9)
+    glow.texture = gt
+    glow.stretch_mode = TextureRect.STRETCH_SCALE
+    glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    root_ui.add_child(glow)
     panel = PanelContainer.new()
-    var sb := StyleBoxFlat.new()
-    sb.bg_color = Color(0.07, 0.08, 0.10)
-    sb.set_content_margin_all(14)
-    panel.add_theme_stylebox_override("panel", sb)
-    layer.add_child(panel)
+    panel.name = "Page"
+    panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+    root_ui.add_child(panel)
     scroll = ScrollContainer.new()
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     panel.add_child(scroll)
     content = VBoxContainer.new()
     content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-    content.add_theme_constant_override("separation", 12)
     scroll.add_child(content)
     _layout()
+
+func _on_resize() -> void:
+    var before: bool = bool(L.get("mobile", false))
+    _layout()
+    if bool(L.get("mobile", false)) != before:
+        _rebuild_page()
 
 func _layout() -> void:
     if panel == null:
         return
-    var vp := get_viewport().get_visible_rect().size
-    var portrait := vp.y > vp.x
-    _fpx = clampi(int(vp.x / 30.0), 15, 42) if portrait else clampi(int(vp.y / 40.0), 15, 28)
-    var th := Theme.new()
-    th.default_font_size = _fpx
-    panel.theme = th
-    var w := vp.x if portrait else minf(vp.x, _fpx * 46.0)
-    panel.position = Vector2((vp.x - w) * 0.5, 0)
-    panel.custom_minimum_size = Vector2(w, vp.y)
-    panel.size = Vector2(w, vp.y)
-    scroll.custom_minimum_size = Vector2(w - 28, vp.y - 28)
+    L = T.layout(get_viewport())
+    var u: float = float(L.u)
+    root_ui.theme = THEME.build(u, bool(L.mobile))
+    content.add_theme_constant_override("separation", roundi(float(L.gap)))
+    var vp: Vector2 = L.size
+    var w: float = vp.x - float(L.margin_l) - float(L.margin_r)
+    if not bool(L.mobile):
+        w = minf(w, 1060.0 * u)
+    panel.position = Vector2((vp.x - w) * 0.5, float(L.margin_t))
+    panel.size = Vector2(w, vp.y - float(L.margin_t) - float(L.margin_b))
+    scroll.custom_minimum_size = panel.size
+
+func _rebuild_page() -> void:
+    match page:
+        "pack": show_pack()
+        "runs": show_runs()
+        "validator": show_validator(_validator_index)
+        _: show_menu()
 
 func _clear() -> void:
     for c in content.get_children():
         content.remove_child(c)
         c.queue_free()
     status = null
+    scroll.scroll_vertical = 0
 
-func _title(text: String, col := Color("#ffe14d")) -> Label:
-    var t := Label.new()
-    t.text = text
-    t.add_theme_color_override("font_color", col)
-    t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    content.add_child(t)
-    return t
+func _heading(title: String, subtitle: String) -> void:
+    var h := UI.heading(title, subtitle, L)
+    content.add_child(h)
 
-func _text(text: String, col := Color("#c9ced8"), parent: Node = null) -> Label:
-    var t := Label.new()
-    t.text = text
-    t.add_theme_color_override("font_color", col)
-    t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+func _text(text: String, variation := "NWBody", parent: Node = null) -> Label:
+    var t := UI.label(text, variation, true)
     (parent if parent != null else content).add_child(t)
     return t
 
-func _button(text: String, cb: Callable, nm := "", h := 2.4, parent: Node = null) -> Button:
-    var b := Button.new()
-    b.text = text
-    if nm != "":
-        b.name = nm
-    b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-    b.custom_minimum_size = Vector2(0, _fpx * h)
-    b.focus_mode = Control.FOCUS_NONE
-    b.pressed.connect(cb)
+func _caption(text: String, parent: Node = null) -> void:
+    (parent if parent != null else content).add_child(UI.caption(text, L))
+
+func _button(text: String, cb: Callable, nm := "", variation := "", icon_name := "", parent: Node = null) -> Button:
+    var b := UI.button(text, cb, L, variation, icon_name, nm)
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     (parent if parent != null else content).add_child(b)
     return b
 
-func _choice_row(label: String, options: Array, current: int, cb: Callable, nm: String) -> HFlowContainer:
-    _text(label, Color("#8d94a3"))
+func _back_button() -> void:
+    _button("MENU", show_menu, "BackButton", "NWGhost", "back")
+
+## Segment row (NWSegment / NWSegmentOn): one choice of `options`.
+func _segments(label: String, options: Array, current: int, cb: Callable, nm: String) -> HFlowContainer:
+    _caption(label)
     var row := HFlowContainer.new()
     row.name = nm
-    row.add_theme_constant_override("h_separation", 6)
-    row.add_theme_constant_override("v_separation", 6)
+    row.add_theme_constant_override("h_separation", roundi(float(L.gap)))
+    row.add_theme_constant_override("v_separation", roundi(float(L.gap)))
     content.add_child(row)
-    var group := ButtonGroup.new()
     for i in options.size():
-        var b := Button.new()
-        b.text = str(options[i])
-        b.toggle_mode = true
-        b.button_group = group
-        b.button_pressed = i == current
-        b.focus_mode = Control.FOCUS_NONE
-        b.custom_minimum_size = Vector2(0, _fpx * 2.1)
+        var b := UI.button(str(options[i]), func(): pass, L, "NWSegment", "", "%s %d" % [nm, i])
+        UI.set_selected(b, i == current, "NWSegment")
         var idx: int = i
-        b.pressed.connect(func(): cb.call(idx))
+        b.pressed.connect(func():
+            for k in row.get_child_count():
+                UI.set_selected(row.get_child(k) as Button, k == idx, "NWSegment")
+            cb.call(idx))
         row.add_child(b)
     return row
 
-func _toggle_row(items: Array) -> void:
+## On / off chips for the guides (independent toggles; DEBUG off by default).
+func _toggles(items: Array) -> HFlowContainer:
     var row := HFlowContainer.new()
     row.name = "Toggles"
-    row.add_theme_constant_override("h_separation", 6)
+    row.add_theme_constant_override("h_separation", roundi(float(L.gap)))
+    row.add_theme_constant_override("v_separation", roundi(float(L.gap)))
     content.add_child(row)
     for it in items:
-        var b := CheckButton.new()
-        b.text = it[1]
-        b.button_pressed = bool(cfg[it[0]])
-        b.focus_mode = Control.FOCUS_NONE
         var key: String = it[0]
-        b.toggled.connect(func(on: bool): cfg[key] = on)
+        var b := UI.button(str(it[1]), func(): pass, L, "NWSegment", "", "Toggle " + key)
+        UI.set_selected(b, bool(cfg[key]), "NWSegment")
+        b.pressed.connect(func():
+            cfg[key] = not bool(cfg[key])
+            UI.set_selected(b, bool(cfg[key]), "NWSegment"))
         row.add_child(b)
+    return row
+
+func _card_button(node_name: String, cb: Callable, selected: bool, h: float) -> Button:
+    var b := Button.new()
+    b.name = node_name
+    b.theme_type_variation = "NWCardSelected" if selected else "NWCardButton"
+    b.focus_mode = Control.FOCUS_ALL
+    b.custom_minimum_size = Vector2(0, h)
+    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    b.pressed.connect(cb)
+    return b
+
+func _card_body(b: Button, vertical := true) -> BoxContainer:
+    var col: BoxContainer = UI.vbox(4.0 * float(L.u)) if vertical else UI.hbox(10.0 * float(L.u))
+    col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    UI.pad_to_face(col, root_ui.theme, "NWCardButton", float(L.u))
+    col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    b.add_child(col)
+    return col
 
 # ------------------------------------------------------------------ pages
 
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _title("NITRO REFERENCE DRIFT PACK 1.0 · REF LAB")
-    _text("Owner feasibility build: the seven official Drift Masters 2026 layouts reconstructed from the technical maps (APPROXIMATE scale, no 1:1 claim), driven with the unchanged production cars, physics, cameras and scoring. Diagnostic only: not a game release, not a production PASS, no autonomous training.")
-    _button("1  REFERENCE PACK · DRIVE\nSeven tracks, all cars, PRACTICE or REFERENCE EVENT, reference line, zones, recorder.", show_pack, "PackButton", 4.2)
-    _button("2  RUNS & EXPORT\nRecorded runs, GOOD / RETRY / DIFFICULT, notes, EXPORT RUN / EXPORT ALL as ZIP.", show_runs, "RunsButton", 4.2)
-    _button("3  VALIDATOR & DEBUG\nLayout checks and the Phase B Event Validator on the official zones.", func(): show_validator(int(cfg["track"])), "ValidatorButton", 4.2)
-    _button("4  PHASE A · TRACK ZONES LAB\nFive lateral bands (read-only).", open_zones, "ZonesButton", 3.4)
-    _button("5  PHASE B · EVENT INTELLIGENCE LAB\nScored zones, candidates, validator (read-only).", open_event, "EventButton", 3.4)
+    _heading("REF LAB 1.1", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Production cars, physics, cameras and scoring unchanged. Diagnostic LAB build: not a release, no autonomous training.", "NWMuted")
+    for it in [["DRIVE", "drift", show_pack, "PackButton"], ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
+            ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
+            ["PHASE A · ZONES LAB", "map", open_zones, "ZonesButton"], ["PHASE B · EVENT LAB", "route", open_event, "EventButton"]]:
+        var b: Button = UI.nav(str(it[0]), str(it[1]), it[2], L, false, str(it[3]))
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        content.add_child(b)
     var q: Dictionary = RUNS.quota()
-    _text("Recorder storage: %.1f MB of %.0f MB%s" % [q["used_mb"], q["quota_mb"], " · EXPORT AND DELETE RUNS SOON" if bool(q["warn"]) else ""],
-        Color("#ff9d2e") if bool(q["warn"]) else Color("#8d94a3"))
-    _button("CLOSE APP", func(): get_tree().quit(), "QuitButton", 2.2)
-    _text("build %s · v%s (code %s)\n%s\nsource %s" % [str(build.get("label", "REF LAB")), str(build.get("version_name", "")), str(int(build.get("version_code", 0))),
-        str(build.get("package", "")), str(build.get("commit", ""))], Color("#8d94a3"))
+    _text("RECORDER STORAGE %.1f MB OF %.0f MB%s" % [q["used_mb"], q["quota_mb"], " · EXPORT AND DELETE RUNS SOON" if bool(q["warn"]) else ""],
+        "NWError" if bool(q["warn"]) else "NWCaps")
+    _button("CLOSE APP", func(): get_tree().quit(), "QuitButton", "NWGhost", "exit")
+    var info := _text("%s · v%s (code %s) · %s · source %s" % [str(build.get("label", "REF LAB")), str(build.get("version_name", "")),
+        str(int(build.get("version_code", 0))), str(build.get("package", "")), str(build.get("commit", "")).substr(0, 12)], "NWSmall")
+    info.name = "Build"
+    for c in content.get_children():
+        if c is Control:
+            UI.enter(c)
 
 func show_pack() -> void:
     page = "pack"
     _clear()
-    _title("REFERENCE PACK · choose and DRIVE")
-    var names: Array = []
-    for t in TRACKS:
-        names.append("R%d %s" % [t["round"], t["name"]])
-    _choice_row("TRACK (official 2026 layout, start → finish as drawn)", names, int(cfg["track"]), func(i: int):
-        cfg["track"] = i
-        show_pack(), "TrackRow")
+    _heading("DRIVE", "CHOOSE A TRACK, A CAR AND GO")
+    var u: float = float(L.u)
+    var mobile: bool = bool(L.mobile)
+    _caption("TRACK · OFFICIAL 2026 LAYOUT, START → FINISH")
+    var grid := GridContainer.new()
+    grid.name = "TrackRow"
+    grid.columns = 2 if mobile else 4
+    grid.add_theme_constant_override("h_separation", roundi(float(L.gap)))
+    grid.add_theme_constant_override("v_separation", roundi(float(L.gap)))
+    content.add_child(grid)
+    for i in TRACKS.size():
+        var t: Dictionary = TRACKS[i]
+        var idx: int = i
+        var b := _card_button("Track %s" % t["ref"], func():
+            cfg["track"] = idx
+            show_pack(), i == int(cfg["track"]), (210.0 if mobile else 170.0) * u)
+        var col := _card_body(b)
+        var map: Control = UI.track_map(str(t["path"]), L, 0.8)
+        if not map.has_shape():
+            # shared-asphalt routes (Mondello, Warsaw) are not a single DNA ring: outline from the layout's route
+            map = RouteMap.new(_route_points(str(t["path"])), 3.0 * u)
+        map.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        col.add_child(map)
+        var n := UI.label("R%d %s" % [t["round"], t["name"]], "NWBody")
+        n.add_theme_font_override("font", T.FONT_BOLD)
+        n.clip_text = true
+        n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        col.add_child(n)
+        var c := UI.label(str(t["country"]), "NWSmall")
+        c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        col.add_child(c)
+        grid.add_child(b)
     var t: Dictionary = TRACKS[int(cfg["track"])]
     var lay := _layout_meta(t["path"])
-    _text("%s · %s · %s\nscale %s, %s · zones %s · %s" % [t["ref"], t["name"], t["country"], str(lay.get("m_per_px", "?")),
-        str(lay.get("uncertainty", "")), " > ".join(PackedStringArray(lay.get("zone_order", []))), str(lay.get("status", ""))], Color("#c9ced8"))
-    var car_names: Array = []
-    var cur := 0
-    for i in CARS.ORDER.size():
-        var v: String = CARS.ORDER[i]
-        car_names.append(str(CARS.info(v).get("short", v)))
-        if v == cfg["car"]:
-            cur = i
-    _choice_row("CAR (production handling, unchanged)", car_names, cur, func(i: int): cfg["car"] = CARS.ORDER[i], "CarRow")
-    _choice_row("MODE", ["REFERENCE EVENT", "PRACTICE"], 0 if cfg["mode"] == "event" else 1, func(i: int): cfg["mode"] = "event" if i == 0 else "practice", "ModeRow")
-    _choice_row("CAMERA (production race cameras)", CAMERA_NAMES, int(cfg["camera"]), func(i: int): cfg["camera"] = i, "CameraRow")
-    _text("GUIDES AND RECORDER", Color("#8d94a3"))
-    _toggle_row([["line", "Reference line"], ["zones", "Zones & targets"], ["bands", "Phase A bands"], ["score", "Live score"], ["debug", "Debug view"], ["recorder", "Training recorder"]])
-    _text("The recorder arms itself on every run when on: inputs + telemetry at 120 Hz, the genuine NWR replay, zones, contacts and scores. FINISH, RETRY or leaving the race saves the run with its reason; nothing is overwritten or uploaded.", Color("#8d94a3"))
-    _button("DRIVE  ▶", drive, "DriveButton", 3.0)
-    _button("◀ MENU", show_menu, "BackButton", 2.2)
+    var detail := UI.card("", L, "", "NWInset", "Track detail")
+    content.add_child(detail)
+    var db := UI.body(detail)
+    _text("%s · %s · %s" % [t["ref"], t["name"], t["country"]], "NWSection", db)
+    _text("ZONES  %s" % " › ".join(PackedStringArray(lay.get("zone_order", []))), "NWData", db)
+    _text("1.1 circuit · width %s m · kerbs %s m · scale %s (%s)%s" % [str(lay.get("width", "?")), str(lay.get("kerb", "?")),
+        str(lay.get("status", "")), str(lay.get("uncertainty", "")), " · shared asphalt: one physical union" if bool(lay.get("union", false)) else ""], "NWSmall", db)
+    _caption("CAR · PRODUCTION HANDLING")
+    var cars := GridContainer.new()
+    cars.name = "CarRow"
+    cars.columns = 4 if mobile else 7
+    cars.add_theme_constant_override("h_separation", roundi(float(L.gap)))
+    cars.add_theme_constant_override("v_separation", roundi(float(L.gap)))
+    content.add_child(cars)
+    for v in CARS.ORDER:
+        var vv: String = v
+        var b := _card_button("Car " + v, func():
+            cfg["car"] = vv
+            for k in cars.get_child_count():
+                var cb := cars.get_child(k) as Button
+                cb.theme_type_variation = "NWCardSelected" if cb.name == "Car " + vv else "NWCardButton", v == cfg["car"], (150.0 if mobile else 120.0) * u)
+        var col := _card_body(b)
+        var art := TextureRect.new()
+        art.texture = DATA.car_thumb(v)
+        art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+        art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+        art.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+        col.add_child(art)
+        var n := UI.label(str(CARS.info(v).get("short", v)).replace(" • ", " "), "NWSmall")
+        n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+        n.clip_text = true
+        col.add_child(n)
+        cars.add_child(b)
+    _segments("MODE", ["REFERENCE EVENT", "PRACTICE"], 0 if cfg["mode"] == "event" else 1, func(i: int): cfg["mode"] = "event" if i == 0 else "practice", "ModeRow")
+    _segments("CAMERA", CAMERA_NAMES, int(cfg["camera"]), func(i: int): cfg["camera"] = i, "CameraRow")
+    _caption("ON TRACK")
+    _toggles([["line", "GUIDE LINE"], ["zones", "ZONES"], ["score", "LIVE SCORE"], ["recorder", "RECORDER"], ["bands", "PHASE A BANDS"], ["debug", "DEBUG"]])
+    _text("RECORDER on: inputs + telemetry at 120 Hz, the genuine NWR replay, zones, contacts and scores of every run; FINISH, RETRY or leaving saves it with its reason. Nothing is overwritten or uploaded. DEBUG shows the diagnostic readout in the race (off by default).", "NWSmall")
+    var go := UI.button("DRIVE", drive, L, "NWPrimary", "play", "DriveButton")
+    go.theme_type_variation = "NWPrimary"
+    go.custom_minimum_size.y = (120.0 if mobile else 76.0) * u
+    go.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    content.add_child(go)
+    _back_button()
+
+## The route (start -> finish) of a reference layout: its smooth guide line, for the card outline.
+static func _route_points(track_path: String) -> PackedVector2Array:
+    var out := PackedVector2Array()
+    var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(track_path.get_basename() + ".layout.json"))
+    if d is Dictionary:
+        var pts: Array = (d.get("reference_line", {}) as Dictionary).get("guide_points_m", [])
+        var step: int = maxi(1, pts.size() / 140)
+        for i in range(0, pts.size(), step):
+            out.append(Vector2(float(pts[i][0]), float(pts[i][1])))
+    return out
+
+## Open-route outline in the NWTrackMap style (brand halo, start dot, finish dot).
+class RouteMap extends Control:
+    var pts: PackedVector2Array
+    var line_width: float
+    func _init(p: PackedVector2Array, w: float) -> void:
+        pts = p
+        line_width = w
+        mouse_filter = Control.MOUSE_FILTER_IGNORE
+        resized.connect(queue_redraw)
+    func has_shape() -> bool:
+        return pts.size() >= 2
+    func _draw() -> void:
+        if pts.size() < 2:
+            return
+        var lo := Vector2(INF, INF)
+        var hi := Vector2(-INF, -INF)
+        for p in pts:
+            lo = lo.min(p)
+            hi = hi.max(p)
+        var ext: Vector2 = (hi - lo).max(Vector2(1.0, 1.0))
+        var pad: float = line_width * 3.0
+        var box: Vector2 = (size - Vector2(pad, pad) * 2.0).max(Vector2(4.0, 4.0))
+        var k: float = minf(box.x / ext.x, box.y / ext.y)
+        var off: Vector2 = (size - ext * k) * 0.5
+        var out := PackedVector2Array()
+        for p2 in pts:
+            out.append(off + (p2 - lo) * k)
+        draw_polyline(out, Color(T.BRAND, 0.45), line_width * 2.6, false)
+        draw_polyline(out, T.TEXT, line_width, true)
+        draw_circle(out[0], line_width * 1.9, T.ACTION)
+        draw_circle(out[out.size() - 1], line_width * 1.6, T.TEXT)
 
 func _layout_meta(track_path: String) -> Dictionary:
     var p := track_path.get_basename() + ".layout.json"
@@ -263,7 +419,10 @@ func _layout_meta(track_path: String) -> Dictionary:
     if not (d is Dictionary):
         return {}
     var s: Dictionary = d.get("scale", {})
-    return {"m_per_px": s.get("m_per_px"), "uncertainty": s.get("uncertainty", ""), "status": s.get("status", ""), "zone_order": d.get("zone_order", [])}
+    var g: Dictionary = d.get("geometry", {})
+    return {"m_per_px": s.get("m_per_px"), "uncertainty": s.get("uncertainty", ""), "status": s.get("status", ""), "zone_order": d.get("zone_order", []),
+        "width": g.get("width_m", ""), "kerb": g.get("kerb_m", ""),
+        "union": track_path.contains("mondello") or track_path.contains("warsaw")}
 
 func drive() -> void:
     _apply_cfg()
@@ -271,16 +430,25 @@ func drive() -> void:
 
 func show_validator(index: int) -> void:
     page = "validator"
+    _validator_index = index
     _clear()
-    _title("VALIDATOR & DEBUG")
+    _heading("VALIDATOR", "LAYOUT CHECKS · PHASE B EVENT VALIDATOR")
     var names: Array = []
     for t in TRACKS:
         names.append(str(t["ref"]))
-    _choice_row("TRACK", names, index, func(i: int): show_validator(i), "ValidatorTrackRow")
+    _segments("TRACK", names, index, func(i: int): show_validator(i), "ValidatorTrackRow")
     var t: Dictionary = TRACKS[index]
     var rep := validate_track(t["path"])
-    _text(rep["text"], Color("#eef2f8"))
-    _button("◀ MENU", show_menu, "BackButton", 2.2)
+    var box := UI.card("", L, "", "NWInset", "Validator report")
+    content.add_child(box)
+    for line in str(rep["text"]).split("\n"):
+        var v := "NWBody"
+        if line.begins_with("FAIL") or line.begins_with("  FAIL"):
+            v = "NWError"
+        elif line.begins_with("PASS"):
+            v = "NWSmall"
+        _text(line, v, UI.body(box))
+    _back_button()
 
 ## Build the reference track off-screen and run both validators. Returns {ok, text, layout_checks, phase_b}.
 static func validate_track(track_path: String) -> Dictionary:
@@ -296,7 +464,8 @@ static func validate_track(track_path: String) -> Dictionary:
         out["text"] = "\n".join(lines)
         tr.free()
         return out
-    lines.append("%s · %s · %.1f m route · DNA %s%s" % [tr.layout.ref_id, tr.display_name, tr.length_metres, tr.dna_report.get("dna", ""),
+    lines.append("%s · %s · %.1f m route · DNA %s · %s%s" % [tr.layout.ref_id, tr.display_name, tr.length_metres, tr.dna_report.get("dna", ""),
+        "1.1 circuit" + (" · physical union" if tr.physical_union else "") if tr.ref_version == "1.1" else "1.0 (kept for old runs)",
         (" (" + "; ".join(PackedStringArray(tr.dna_report.get("errors", []))) + ")") if not (tr.dna_report.get("errors", []) as Array).is_empty() else ""])
     var checks: Array[Dictionary] = tr.layout.validate()
     var all_ok := true
@@ -311,7 +480,9 @@ static func validate_track(track_path: String) -> Dictionary:
         for it in pb["issues"]:
             if it["severity"] != "INFO":
                 lines.append("  %s %s %s @ %.0f m: %s" % [it["severity"], it["code"], it["zone_id"], float(it["s_m"]), it["reason"]])
-    if tr.has_method("sequence_counters"):
+    if tr.physical_union:
+        lines.append("shared asphalt: one physical union · %d wall pieces · %d corner joins" % [int(tr.wall_pieces), int(tr.corner_joins)])
+    elif tr.has_method("sequence_counters"):
         lines.append("walls: %d built, %d skipped inside shared asphalt" % [int(tr.walls_built), int(tr.walls_skipped)])
     for z in tr.layout.zones:
         lines.append("%s #%d %s · s %.1f m · lateral %+.2f m (%s) · anchor %s%s" % [z["id"], int(z["order"]), z["kind"], float(z["s"]), float(z["lateral"]),
@@ -323,43 +494,45 @@ static func validate_track(track_path: String) -> Dictionary:
 func show_runs() -> void:
     page = "runs"
     _clear()
-    _title("RUNS & EXPORT")
+    _heading("RUNS & EXPORT", "RECORDED RUNS ON THIS PHONE")
     var runs := RUNS.list_runs()
     var q: Dictionary = RUNS.quota()
-    _text("%d runs · %.1f MB of %.0f MB" % [runs.size(), q["used_mb"], q["quota_mb"]], Color("#ff9d2e") if bool(q["warn"]) else Color("#8d94a3"))
-    status = _text("", Color("#ffe14d"))
+    _text("%d RUNS · %.1f MB OF %.0f MB" % [runs.size(), q["used_mb"], q["quota_mb"]], "NWError" if bool(q["warn"]) else "NWCaps")
+    status = _text("", "NWDataGold")
     status.name = "ExportStatus"
     if not runs.is_empty():
-        _button("EXPORT ALL (%d runs, ZIP)" % runs.size(), export_all, "ExportAllButton", 2.4)
+        _button("EXPORT ALL (%d RUNS, ZIP)" % runs.size(), export_all, "ExportAllButton", "NWSelected", "save")
+    var u: float = float(L.u)
     for r in runs:
-        var box := VBoxContainer.new()
-        box.add_theme_constant_override("separation", 4)
-        content.add_child(box)
-        _text("%s\n%s · %s · %s · end %s · ref %s · PRO %.1f · CLASSIC %d · %.1f s · [%s]%s" % [r["run_id"], r["ref_id"], r["car"], r["mode"],
-            r["status"], r["reference_status"], float(r["reference"]), int(r["classic"]), float(r["time_s"]), r["classification"],
-            (" · " + str(r["note"])) if str(r["note"]) != "" else ""], Color("#eef2f8"), box)
+        var card := UI.card("", L, "", "NWCard", "Run " + str(r["run_id"]))
+        content.add_child(card)
+        var box := UI.body(card)
+        _text("%s · %s · %s" % [r["ref_id"], str(CARS.info(str(r["car"])).get("short", r["car"])).get_slice(" • ", 0), "REFERENCE EVENT" if r["mode"] == "event" else "PRACTICE"], "NWSection", box)
+        _text("PRO %.1f · CLASSIC %d · %.1f s · %s" % [float(r["reference"]), int(r["classic"]), float(r["time_s"]), r["status"]], "NWData", box)
+        _text("%s · reference %s · [%s]%s" % [r["run_id"], r["reference_status"], r["classification"],
+            (" · " + str(r["note"])) if str(r["note"]) != "" else ""], "NWSmall", box)
         var row := HFlowContainer.new()
-        row.add_theme_constant_override("h_separation", 6)
+        row.add_theme_constant_override("h_separation", roundi(float(L.gap)))
+        row.add_theme_constant_override("v_separation", roundi(float(L.gap)))
         box.add_child(row)
         var note := LineEdit.new()
         note.text = str(r["note"])
         note.placeholder_text = "note"
-        note.custom_minimum_size = Vector2(_fpx * 14, _fpx * 2.0)
+        note.custom_minimum_size = Vector2(260.0 * u, float(L.target))
         var id: String = r["run_id"]
         for cls in ["GOOD", "RETRY", "DIFFICULT"]:
             var c: String = cls
-            var b := _button(cls, func():
+            var b := UI.button(cls, func():
                 RUNS.set_owner(id, c, note.text)
-                show_runs(), "", 2.0, row)
-            b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+                show_runs(), L, "NWSegment", "", "")
+            UI.set_selected(b, str(r["classification"]) == cls, "NWSegment")
+            row.add_child(b)
         row.add_child(note)
-        var ex := _button("EXPORT RUN", func(): export_runs([id]), "", 2.0, row)
-        ex.alignment = HORIZONTAL_ALIGNMENT_CENTER
-        var del := _button("DELETE", func(): _confirm_delete(id), "", 2.0, row)
-        del.alignment = HORIZONTAL_ALIGNMENT_CENTER
+        row.add_child(UI.button("EXPORT RUN", func(): export_runs([id]), L, "", "save", ""))
+        row.add_child(UI.button("DELETE", func(): _confirm_delete(id), L, "NWDanger", "erase", ""))
     if runs.is_empty():
-        _text("No runs yet. Turn the Training recorder on in REFERENCE PACK and drive.", Color("#8d94a3"))
-    _button("◀ MENU", show_menu, "BackButton", 2.2)
+        _text("No runs yet. Turn the RECORDER on in DRIVE and drive.", "NWMuted")
+    _back_button()
 
 func _confirm_delete(id: String) -> void:
     var d := ConfirmationDialog.new()
@@ -446,7 +619,7 @@ func back() -> String:
         return "quit"
     _quit_armed_ms = now
     if content != null:
-        _text("Press BACK again to close the app.", Color("#ff9d2e"))
+        _text("PRESS BACK AGAIN TO CLOSE THE APP.", "NWError")
     return "armed"
 
 func _unhandled_key_input(event: InputEvent) -> void:
