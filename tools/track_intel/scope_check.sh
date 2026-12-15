@@ -54,8 +54,15 @@ if [ -z "${1:-}" ]; then
     fi
     bad=$((bad | bad2 | bad3))
 fi
-if ! git diff --quiet "$REF12_BASE" -- game/tracks/reference game/assets game/cars; then
+# REF 1.3 (#164 Owner QA 2026-12-15): the accepted 1.0 / 1.1 track and layout files stay byte-identical
+# (old runs keep their geometry); the owner-approved Warsaw IZ3 correction is a NEW file pair in v13/.
+if ! git diff --quiet --diff-filter=MDRT "$REF12_BASE" -- game/tracks/reference game/assets game/cars; then
     echo "SCOPE FAIL: accepted reference tracks, assets or car profiles changed after REF 1.1"
+    bad=1
+fi
+added="$( { git diff --name-only --diff-filter=A "$REF12_BASE" -- game/tracks/reference game/assets game/cars; git ls-files --others --exclude-standard -- game/tracks/reference game/assets game/cars; } | grep -vE '^game/tracks/reference/v13/ref0[1-7]_[a-z]+_v13(\.layout)?\.json$' )"
+if [ -n "$added" ]; then
+    echo "SCOPE FAIL: new files outside game/tracks/reference/v13/: $added"
     bad=1
 fi
 exit $bad

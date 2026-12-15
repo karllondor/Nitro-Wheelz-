@@ -20,7 +20,9 @@ const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_tra
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
 const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
 const UNION := {
-    "REF-05": {"name": "WARSAW", "path": "res://tracks/reference/v11/ref05_warsaw_v11.json",
+    "REF-05": {"name": "WARSAW 1.3", "path": "res://tracks/reference/v13/ref05_warsaw_v13.json",
+        "spots": ["START", "SCORING START", "FINISH", "OZ1", "OZ7", "IZ2", "IZ3", "OZ6"]},
+    "REF-05/1.1": {"name": "WARSAW 1.1 (kept for old runs)", "path": "res://tracks/reference/v11/ref05_warsaw_v11.json",
         "spots": ["START", "SCORING START", "FINISH", "OZ1", "OZ7", "IZ2", "OZ6"]},
     "REF-04": {"name": "MONDELLO", "path": "res://tracks/reference/v11/ref04_mondello_v11.json",
         "spots": ["FINISH", "OZ3"]},
@@ -58,7 +60,7 @@ func _run() -> void:
         await _union_static(ref)
     _single_tracks()
     if drives != "none":
-        for ref in (UNION.keys() if drives == "all" else ["REF-05"]):
+        for ref in (["REF-05", "REF-04"] if drives == "all" else ["REF-05"]):
             for d in [-6.0, 0.0, 6.0]:
                 await _drive(ref, d, false)
         await _drive("REF-04" if drives == "all" else "REF-05", 0.0, true)
@@ -374,9 +376,13 @@ func _union_static(ref: String) -> void:
             # walk outward until the centre is past the union boundary by 0.3 m (the real outer edge)
             var c: Vector2 = tr.centerline[idx]
             var k := 0
-            while tr.union_sdn(c).z < -1.0 and k < 120:
+            while tr.union_true_sdn(c, 3.0).z < -1.0 and k < 120:
                 c += nrm * side * 0.5
                 k += 1
+            if k >= 120:
+                # open asphalt for 60 m on this side (e.g. Warsaw 1.3 IZ3: the waist road runs on south)
+                row["open_sides"] = int(row.get("open_sides", 0)) + 1
+                continue
             var heading := atan2(tg.x, -tg.y)
             var r: Dictionary = tr.resolve_body(c, heading, nrm * side * 8.0)
             pos_n += 1

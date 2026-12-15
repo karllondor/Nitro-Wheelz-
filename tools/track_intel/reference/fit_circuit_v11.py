@@ -63,6 +63,21 @@ DRIFT_DEG = 45.0
 WALL_FACE_M = 0.10 - 0.05  # barrier face 0.10 m outside the edge, body skin 0.05 m
 ENVELOPE_MARGIN_M = 0.30
 
+# 1.3 (#164 Owner QA 2026-12-15): --rev 1.3 writes NEW files game/tracks/reference/v13/<name>_v13 (the
+# accepted 1.1 files stay byte-identical; recorded runs keep their geometry). Two owner-approved changes:
+#  a) WALL_FACES: where the digitised official wall face lies inside the 1.1 road (Warsaw IZ3: the 1.0
+#     digitising ran the road along the wall, half of it behind the wall), the 1.0 path is moved
+#     sideways before the fit so the road's edge (barrier face +0.10 m) is on the official wall;
+#  b) --guide true: the official line keeps its TRUE map position (ordered projection of the raw map
+#     points onto the new road), the road width is only the upper limit (|d| <= feasible limit);
+#     --guide fraction is the 1.1 mapping (lateral fraction of the 1.0 half width x 12 m).
+REV = "1.1"
+GUIDE = "fraction"
+WALL_FACES = {"ref05_warsaw": "tools/track_intel/reference/maps/REF05_wall_iz3.json"}
+WALL_TAPER_M = 30.0
+ANCHOR_RAMP_M = 15.0
+LINE_BLEND_M = 45.0
+
 TRACKS = ["ref01_ferropolis", "ref02_jarama", "ref03_vallelunga", "ref04_mondello",
           "ref05_warsaw", "ref06_ahvenisto", "ref07_bikernieki"]
 
@@ -386,6 +401,39 @@ def extend(p, s_needed_before, s_needed_after, head_path=None, tail_path=None):
     return out
 
 
+def wall_correction(root, rel, p, sp):
+    """Move the dense 1.0 path sideways where the official wall face lies inside the 24 m road, so the
+    road edge (barrier face 0.10 m outside it) is on the wall; smooth shift, WALL_TAPER_M ramps."""
+    wf = json.load(open(os.path.join(root, rel)))
+    side = float(wf["side"])
+    w = np.array(wf["world_m"], float)
+    lo0, hi0 = None, None
+    # ordered window: the visit whose centreline is nearest to the wall's middle
+    mid = w[len(w) // 2]
+    st_mid, _, _ = project(p, sp, mid)
+    st, lat, _ = project_all(p, sp, w, [(st_mid - 90.0, st_mid + 90.0)] * len(w))
+    order = np.argsort(st)
+    st, lat = st[order], lat[order]
+    want = side * (lat * side - 0.10 - HW)          # shift (signed lateral) that puts the edge on the wall
+    want = np.where(side * want < 0.0, want, 0.0)    # only where the wall lies inside the road
+    a, b = float(st[0]), float(st[-1])
+    delta = np.zeros(len(sp))
+    inside = (sp >= a) & (sp <= b)
+    delta[inside] = np.interp(sp[inside], st, want)
+    # ramps from the end values to 0 over WALL_TAPER_M
+    for edge, val, sgn in ((a, float(want[0]), -1.0), (b, float(want[-1]), 1.0)):
+        ramp = (sp - edge) * sgn
+        m = (ramp > 0) & (ramp < WALL_TAPER_M)
+        delta[m] = val * (1.0 - smoothstep5(ramp[m] / WALL_TAPER_M))
+    delta = whittaker(delta, 2.0e4)
+    q = p + normals(p) * delta[:, None]
+    info = {"file": rel, "station_v1_m": [round(a, 1), round(b, 1)], "taper_m": WALL_TAPER_M, "window_v1_m": (a, b),
+            "max_shift_m": round(float(np.abs(delta).max()), 2),
+            "at_station_v1_m": round(float(sp[int(np.argmax(np.abs(delta)))]), 1),
+            "rule": "road edge (barrier face +0.10 m) on the digitised official wall face where the 1.1 road ran behind it"}
+    return q, info, delta
+
+
 def place_knots(r, s_r, cores):
     """Knots every 8.0-9.0 m. cores: list of (a-range, b-range, dir) index ranges on r that are the SAME
     road: knots are placed on the a-range and copied (reversed if dir < 0) into the b-range."""
@@ -450,11 +498,17 @@ def lateral_policy(kind, sign, hw, inset_k):
     return sign * (hw - inset_k)
 
 
-def smooth_lateral(sv, dv, lam, lim=None, iters=30):
-    """Whittaker fit of lateral d(s) on a uniform 0.5 m grid; optional |d| <= lim by reweighting."""
+def smooth_lateral(sv, dv, lam, lim=None, iters=30, anchor=None):
+    """Whittaker fit of lateral d(s) on a uniform 0.5 m grid; optional |d| <= lim by reweighting;
+    optional anchor(grid) -> (target, weight) overriding the data where weight > 0."""
     grid = np.arange(sv[0], sv[-1] + 1e-9, H)
     d = np.interp(grid, sv, dv)
     w = np.ones(len(grid))
+    if anchor is not None:
+        at, aw = anchor(grid)
+        d = np.where(aw > 0, at, d)
+        w = np.where(aw > 0, aw, w)
+    w_base = w.copy()
     y = d.copy()
     f = whittaker(y, lam, w=w)
     active = np.zeros(len(grid), bool)
@@ -465,7 +519,7 @@ def smooth_lateral(sv, dv, lam, lim=None, iters=30):
                 break
             active |= over
             y = np.where(active, np.sign(d) * np.minimum(np.abs(d), lim(grid) - 0.05), d)
-            w = np.where(active, 1.0e3, 1.0)
+            w = np.where(active, 1.0e3, w_base)
             f = whittaker(y, lam, w=w)
         f = np.clip(f, -lim(grid), lim(grid))
     return grid, f, active
@@ -502,6 +556,11 @@ def fit_track(root, name, report):
     s1 = arclen(c1)
     p, sp = resample(c1, H)
     marks1 = lay["marks"]
+    wall_fix = None
+    c1g = c1                      # 1.0 frame the official line is measured in (moved with the road)
+    if REV == "1.3" and name in WALL_FACES:
+        p, wall_fix, wall_delta = wall_correction(root, WALL_FACES[name], p, sp)
+        c1g = c1 + normals(c1) * np.interp(s1, sp, wall_delta)[:, None]
 
     pairs = []
     terms = []
@@ -739,7 +798,7 @@ def fit_track(root, name, report):
     prev1 = max(0.0, float(marks1["start"]["station_m"]) - 30.0)
     rs1, rd1 = [], []
     for pt in raw_pts:
-        st, lat, _ = project(c1, s1, pt, prev1 - 3.0, prev1 + 25.0)
+        st, lat, _ = project(c1g, s1, pt, prev1 - 3.0, prev1 + 25.0)
         prev1 = st
         rs1.append(st)
         rd1.append(lat)
@@ -747,14 +806,48 @@ def fit_track(root, name, report):
     frac = rd1 / np.interp(rs1, s1, hw1)
     rs2 = np.array([s1_to_s2(x) for x in rs1])
     rd2 = frac * HW
+    anchor = None
+    if wall_fix is not None:
+        # where the road was moved onto the official wall, the road is registered to the map there: the
+        # official line keeps its TRUE position (ordered projection onto the new road) inside the moved
+        # stretch, blended with the mapped line over the wall taper on both sides
+        wa, wb = (s1_to_s2(x) for x in wall_fix.pop("window_v1_m"))
+        st_t, d_t, _ = project_all(c2, s2, raw_pts, [(x - 15.0, x + 15.0) for x in rs2])
+        st_t = np.maximum.accumulate(st_t)
+        kt = np.r_[True, np.diff(st_t) > 0.05]
+        d_true_at = np.interp(rs2, st_t[kt], d_t[kt])
+        dist = np.maximum(np.maximum(wa - rs2, rs2 - wb), 0.0)
+        bl = 1.0 - smoothstep5(np.clip(dist / LINE_BLEND_M, 0.0, 1.0))
+        rd2 = rd2 * (1.0 - bl) + d_true_at * bl
+        wall_fix["line_true_scale_m"] = [round(wa, 1), round(wb, 1)]
+        wall_fix["line_blend_m"] = LINE_BLEND_M
+    if GUIDE in ("true", "anchored"):
+        # true map position: ordered projection of the raw official points onto the new road
+        rs2t, rd2t, _ = project_all(c2, s2, raw_pts, [(x - 15.0, x + 15.0) for x in rs2])
+        rs2t = np.maximum.accumulate(rs2t)
+        keep_f = np.r_[True, np.diff(rs2) > 0.05]
+        sv_f, dv_f = rs2[keep_f], rd2[keep_f]
+        rs2, rd2 = rs2t, rd2t
+        if GUIDE == "anchored":
+            # ... except over each zone (+-max(3 m, half its length), 15 m smooth weight ramps): there the
+            # line is the 1.1 mapped line (it reaches the zones exactly as 1.1), true scale in between
+            def anchor(g):
+                at = np.interp(g, sv_f, dv_f)
+                aw = np.zeros(len(g))
+                for z in zones2:
+                    half = max(3.0, 0.5 * float(z.get("length_m", 6.0)))
+                    dist = np.maximum(np.abs(g - float(z["station_m"])) - half, 0.0)
+                    aw = np.maximum(aw, np.where(dist < ANCHOR_RAMP_M, 1.0 + 199.0 * (1.0 - smoothstep5(dist / ANCHOR_RAMP_M)), 0.0))
+                at = np.where(aw > 0, at * np.clip((aw - 1.0) / 199.0, 0, 1) + np.interp(g, sv, dv) * (1.0 - np.clip((aw - 1.0) / 199.0, 0, 1)), at)
+                return at, aw
     # strictly increasing stations for the fit
     keep = np.r_[True, np.diff(rs2) > 0.05]
     sv, dv = rs2[keep], rd2[keep]
     lam_g = 4.0e4
-    grid, guide, _ = smooth_lateral(sv, dv, lam_g)
+    grid, guide, _ = smooth_lateral(sv, dv, lam_g, anchor=anchor)
     envelope = CAR_HALF_L * math.sin(math.radians(DRIFT_DEG)) + CAR_HALF_W * math.cos(math.radians(DRIFT_DEG))
     lim_val = HW + WALL_FACE_M - envelope - ENVELOPE_MARGIN_M
-    grid_f, feas, active = smooth_lateral(sv, dv, lam_g, lim=lambda g: np.full(len(g), lim_val))
+    grid_f, feas, active = smooth_lateral(sv, dv, lam_g, lim=lambda g: np.full(len(g), lim_val), anchor=anchor)
     raw_on_grid = np.interp(grid, sv, dv)
     dev_guide = guide - raw_on_grid
     unresolved = []
@@ -788,8 +881,9 @@ def fit_track(root, name, report):
     kf = curvature(resample(feas_pts, H)[0], H)
     kr = curvature(resample(raw_pts, H)[0], H)
 
-    new_id = name + "_v11"
-    out_dir = os.path.join(tdir, "v11")
+    sfx = "_v13" if REV == "1.3" else "_v11"
+    new_id = name + sfx
+    out_dir = os.path.join(tdir, "v13" if REV == "1.3" else "v11")
     os.makedirs(out_dir, exist_ok=True)
     track = {
         "schema_version": 1, "id": new_id, "name": v1["name"].replace("REFERENCE", "REFERENCE 1.1") if "REFERENCE" in v1["name"] else v1["name"] + " 1.1",
@@ -798,6 +892,9 @@ def fit_track(root, name, report):
         "start_index": 0, "theme": v1.get("theme", "night"), "seed": int(v1.get("seed", 164)),
         "road_style": "circuit",
         "nti_reference": {"layout": new_id + ".layout.json", "ref_id": lay["ref_id"], "version": "1.1",
+                          **({"revision": "1.3", "v11_track": "res://tracks/reference/v11/%s_v11.json" % name,
+                              "v11_track_sha256": sha(os.path.join(tdir, "v11", name + "_v11.json")),
+                              "v11_layout_sha256": sha(os.path.join(tdir, "v11", name + "_v11.layout.json"))} if REV == "1.3" else {}),
                           "v1_track": "res://tracks/reference/%s.json" % name,
                           "v1_track_sha256": sha(v1_path), "v1_layout_sha256": sha(lay_path),
                           "physical_union": shared,
@@ -807,6 +904,7 @@ def fit_track(root, name, report):
     lay2.update({
         "track_id": new_id, "name": lay["name"].replace("REFERENCE", "REFERENCE 1.1"),
         "layout_version": "1.1", "v1_layout": name + ".layout.json",
+        **({"revision": "1.3", "v11_layout": "v11/%s_v11.layout.json" % name, "wall_correction": wall_fix} if REV == "1.3" else {}),
         "geometry": {"width_m": WIDTH_M, "road_style": "circuit", "kerb_m": 1.25, "kerb_to_barrier_m": 0.42,
                      "legal_note": "main asphalt = 24 m between the painted edge lines' outer faces; legal drivable = asphalt incl. kerbs up to the edge (12 m each side of the centre); hard = barrier face 0.10 m outside the edge",
                      "fit": fit, "approach_m": None, "runout_m": None},
@@ -816,7 +914,10 @@ def fit_track(root, name, report):
                            "kind": "feasible vehicle-centre trajectory (1.1)",
                            "guide_points_m": [[round(float(x), 2), round(float(y), 2)] for x, y in guide_pts],
                            "raw_map_points_m": rl["points_m"], "raw_length_m": rl["length_m"], "raw_accel_decel": rl["accel_decel"],
-                           "mapping": "raw 1.0 line -> ordered (station, lateral fraction of the 1.0 half width) -> V1.1 station, fraction x 12 m -> Whittaker fit (guide) -> |d| <= %.2f m (feasible centre: %.0f deg drift static body envelope %.2f m, wall face +0.05 m, margin %.2f m)" % (lim_val, DRIFT_DEG, envelope, ENVELOPE_MARGIN_M),
+                           "mapping": (("raw 1.0 line -> ordered (station, lateral fraction of the 1.0 half width) -> V1.1 station, fraction x 12 m" if GUIDE == "fraction" else
+                                        "raw official map line at its TRUE position (ordered projection of the raw map points onto the road; the road width only limits it)" +
+                                        ("; over each zone (+-max(3 m, half its length), %.0f m weight ramps) the 1.1 mapped line, so the zones are reached as in 1.1" % ANCHOR_RAMP_M if GUIDE == "anchored" else "")) +
+                                       " -> Whittaker fit (guide) -> |d| <= %.2f m (feasible centre: %.0f deg drift static body envelope %.2f m, wall face +0.05 m, margin %.2f m)" % (lim_val, DRIFT_DEG, envelope, ENVELOPE_MARGIN_M)),
                            "unresolved_constraints": unresolved},
     })
     if shared:
@@ -874,7 +975,8 @@ def fit_track(root, name, report):
            "line": {"raw_vs_guide_max_m": round(float(np.abs(dev_guide).max()), 2), "raw_vs_guide_rms_m": round(float(np.sqrt((dev_guide ** 2).mean())), 2),
                     "feasible_limit_m": round(lim_val, 2), "constrained_m": round(float(active.sum() * H), 1),
                     "unresolved": len(unresolved),
-                    "curv_rough_raw": round(float(np.std(np.diff(kr))), 5), "curv_rough_line": round(float(np.std(np.diff(kf))), 5)},
+                    "curv_rough_raw": round(float(np.std(np.diff(kr))), 5), "curv_rough_line": round(float(np.std(np.diff(kf))), 5),
+                    **line_metrics(grid_f, feas, kf, zones2, lim_val)},
            "files": {"track": os.path.relpath(tpath, root), "layout": os.path.relpath(lpath, root),
                      "track_sha256": sha(tpath), "layout_sha256": sha(lpath)}}
     report[new_id] = rep
@@ -882,6 +984,22 @@ def fit_track(root, name, report):
              "feas": feas_pts, "grid": grid, "raw_d": raw_on_grid, "guide_d": guide, "feas_d": feas, "lim": lim_val,
              "zones": zones2, "marks": marks2}
     return rep, plots
+
+
+def line_metrics(grid, feas, kf, zones, lim):
+    """Driving-quality numbers of the bound line (1.3 guide-mapping test)."""
+    w = int(round(10.0 / H))
+    sweep = np.abs(feas[w:] - feas[:-w]) / 10.0           # lateral metres per metre over 10 m
+    w30 = int(round(30.0 / H))
+    sweep30 = np.abs(feas[w30:] - feas[:-w30])
+    zone_gap = []
+    for z in zones:
+        d = float(np.interp(z["station_m"], grid, feas))
+        zone_gap.append({"id": z["id"], "line_m": round(d, 2), "zone_m": z["lateral_m"], "gap_m": round(abs(d - z["lateral_m"]), 2)})
+    return {"sweep_max_per_m_10m": round(float(sweep.max()), 3), "lateral_max_over_30m_m": round(float(sweep30.max()), 2),
+            "line_curv_max": round(float(np.abs(kf[4:-4]).max()), 4), "line_radius_min_m": round(1.0 / max(float(np.abs(kf[4:-4]).max()), 1e-6), 1),
+            "at_limit_m": round(float((np.abs(feas) >= lim - 0.01).sum() * H), 1), "zone_gap": zone_gap,
+            "zone_gap_mean_m": round(float(np.mean([z["gap_m"] for z in zone_gap])), 2)}
 
 
 def draw_plots(name, pl, out_dir):
@@ -952,9 +1070,20 @@ def main():
     if "--report" in sys.argv:
         rep_dir = sys.argv[sys.argv.index("--report") + 1]
     only = [a for a in sys.argv[2:] if a.startswith("ref0")]
+    global REV, GUIDE
+    if "--rev" in sys.argv:
+        REV = sys.argv[sys.argv.index("--rev") + 1]
+    if "--guide" in sys.argv:
+        GUIDE = sys.argv[sys.argv.index("--guide") + 1]
+    if REV == "1.1" and GUIDE != "fraction":
+        sys.exit("1.1 output is fixed (accepted files): --guide applies to --rev 1.3 only")
     report = {}
     for name in TRACKS:
         if only and name not in only:
+            continue
+        if REV == "1.3" and GUIDE == "fraction" and name not in WALL_FACES:
+            # 1.3 changes only the tracks with a wall correction; the others keep their accepted 1.1 files
+            # (the true-scale line test, --guide true, is written only when asked for)
             continue
         rep, pl = fit_track(root, name, report)
         print("%s L=%.0f knots=%d dev=%.2f/p95 %.2f minR=%.1f dk_max %.4f->%.4f approach %.1f runout %.1f line constrained %.0f m unresolved %d shared %s" % (

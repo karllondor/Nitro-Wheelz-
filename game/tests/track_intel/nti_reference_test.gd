@@ -44,9 +44,12 @@ const DRIVE_PLAN := [
 
 ## Phase B FAILs triaged per set (#164 1.1): the 1.1 rebuild clears all five 1.0 items; Warsaw IZ3 is a new
 ## official-placement item (zone kept where the map puts it: the smooth road there bends gently left).
+## 1.3 (#164 Owner QA 2026-12-15): Warsaw's road is moved onto the official wall at IZ3 (v13 file), where the
+## 1.1 road ran with half its width behind the wall; the accepted 1.1 files stay byte-identical (old runs).
 const PHASE_B_KNOWN := {
     "1.0": {"REF-01": ["TURN_MISMATCH IZ1"], "REF-02": ["TURN_MISMATCH OZ6"], "REF-04": ["BEYOND_HARD OZ3", "TURN_MISMATCH OZ1"], "REF-06": ["TURN_MISMATCH OZ5"]},
     "1.1": {"REF-05": ["TURN_MISMATCH IZ3"]},
+    "1.3": {},
 }
 const GOLDEN := "res://tests/track_intel/golden_reference_v11.json"
 
@@ -78,7 +81,8 @@ func _run() -> void:
     var drives := _arg("--drives", "quick")
     print("NTI reference pack test · drives=%s" % drives)
     _race_copy()
-    var tracks := _tracks("1.1")
+    var tracks := _tracks("1.3")
+    var tracks_v11 := _tracks("1.1")
     var tracks_v1 := _tracks("1.0")
     _ordered_sampling(tracks)
     _ordered_sampling(tracks_v1)
@@ -97,6 +101,8 @@ func _run() -> void:
     for t in tracks.values():
         t.free()
     for t in tracks_v1.values():
+        t.free()
+    for t in tracks_v11.values():
         t.free()
     if out_dir != "":
         DirAccess.make_dir_recursive_absolute(out_dir)
@@ -151,7 +157,10 @@ func _tracks(version: String) -> Dictionary:
         golden = gv.get(version, {})
     var tag := "[%s]" % version
     for t in HUB.TRACKS:
-        var path: String = t["path"] if version == "1.1" else t["v1"]
+        # 1.3 = what the hub drives; 1.1 = the accepted 1.1 files (kept for old runs); 1.0 = the 1.0 files
+        var path: String = t["path"] if version == "1.3" else (str(t.get("v11", t["path"])) if version == "1.1" else t["v1"])
+        if version == "1.1" and not path.contains("/v11/"):
+            path = t["path"]
         var tr = REF_TRACK.new()
         tr.track_data_path = path
         tr.with_props = false
@@ -180,7 +189,7 @@ func _tracks(version: String) -> Dictionary:
             if str(z["anchor_point"]) in ["", "centre", "center"]:
                 anchors_ok = false
         check(anchors_ok, "%s %s every zone is judged on a body / wheel point, never the car centre" % [tag, t["ref"]])
-        if version == "1.1":
+        if version != "1.0":
             var wmin := INF
             var wmax := -INF
             for h in tr.halfwidths:
@@ -195,6 +204,11 @@ func _tracks(version: String) -> Dictionary:
             check(str(nr.get("v1_track", "")) == t["v1"] and FileAccess.get_sha256(t["v1"]) == str(nr.get("v1_track_sha256", "")) \
                 and FileAccess.get_sha256(t["v1"].get_basename() + ".layout.json") == str(nr.get("v1_layout_sha256", "")),
                 "%s %s the 1.0 track and layout it was rebuilt from are unchanged (sha256 match)" % [tag, t["ref"]])
+            if path.contains("/v13/"):
+                var v11: String = str(t.get("v11", ""))
+                check(str(nr.get("revision", "")) == "1.3" and str(nr.get("v11_track", "")) == v11 and FileAccess.get_sha256(v11) == str(nr.get("v11_track_sha256", "")) \
+                    and FileAccess.get_sha256(v11.get_basename() + ".layout.json") == str(nr.get("v11_layout_sha256", "")),
+                    "%s %s 1.3 file; the accepted 1.1 track and layout are unchanged beside it (sha256 match)" % [tag, t["ref"]])
         else:
             check(tr.road_style == "road" and tr.event_mode == "", "%s %s 1.0 track unchanged: road style, production event judging off" % [tag, t["ref"]])
         var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(path.get_basename() + ".layout.json"))
@@ -396,9 +410,10 @@ func _hub() -> void:
     check(tr_row != null and tr_row.get_child_count() == 7, "hub offers all seven tracks")
     var all11 := true
     for t in HUB.TRACKS:
-        if not str(t["path"]).begins_with("res://tracks/reference/v11/"):
+        var pth := str(t["path"])
+        if not (pth.begins_with("res://tracks/reference/v11/") or (pth.begins_with("res://tracks/reference/v13/") and t.has("v11"))):
             all11 = false
-    check(all11, "hub DRIVE uses the 1.1 tracks; the 1.0 tracks stay only for old runs")
+    check(all11, "hub DRIVE uses the 1.1 circuits (Warsaw: its 1.3 file, the 1.1 file kept); the 1.0 tracks stay only for old runs")
     check(not bool(hub.cfg["debug"]), "DEBUG is off when the LAB starts")
     check(car_row != null and car_row.get_child_count() == CARS.ORDER.size(), "hub offers every existing car (%d)" % CARS.ORDER.size())
     hub.show_validator(6)
