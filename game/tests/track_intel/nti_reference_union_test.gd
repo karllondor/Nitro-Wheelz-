@@ -67,6 +67,8 @@ func _run() -> void:
     for ref in UNION:
         await _union_static(ref)
     _single_tracks()
+    for ref in ["REF-05", "REF-04"]:
+        await _ref15(ref)
     if drives != "none":
         for ref in (["REF-05", "REF-04"] if drives == "all" else ["REF-05"]):
             for d in [-6.0, 0.0, 6.0]:
@@ -404,6 +406,69 @@ func _union_static(ref: String) -> void:
                 fails.append([st[0], snappedf(tr.arc_lengths[idx], 0.1), side, "positive control", r["hit"], mh, snappedf(Vector2(r["position"]).distance_to(c), 0.01), [snappedf(c.x, 0.1), snappedf(c.y, 0.1)]])
     check(pos_n > 0 and pos_ok == pos_n, "%s positive control: a body pushed into the outer wall is stopped by resolve_body and the mesh, no teleport (%d/%d)" % [ref, pos_ok, pos_n])
     report[ref] = row
+    tr.queue_free()
+    await process_frame
+
+# ------------------------------------------------------------------ 1.5 stutter fix + zone rule
+
+## REF LAB 1.5 (owner: "przycina klatka po klatce" on Warsaw / Mondello). The recorder's per-tick body
+## clearance (wall_clearance_min, distance to the union boundary) against the 1.4 per-probe 48-ray search:
+## the contact flag (clearance <= 0.03 m) never differs, values near the walls (< 1 m) agree within 3 cm
+## (the 1.4 search overshoots far from walls: deep-cell steps skip boundaries), and it is at least 5x
+## faster. Then the 1.5 outer-zone corner rule on the same track.
+func _ref15(ref: String) -> void:
+    var tr = _build(UNION[ref]["path"])
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 15
+    var n: int = tr.centerline.size()
+    var flips := 0
+    var near_n := 0
+    var near_bad := 0
+    var old_us := 0
+    var new_us := 0
+    for k in 600:
+        var j: int = rng.randi_range(0, n - 2)
+        var c: Vector2 = tr.centerline[j]
+        var tan: Vector2 = (tr.centerline[j + 1] - c).normalized()
+        var pos: Vector2 = c + Vector2(-tan.y, tan.x) * rng.randf_range(-1.1, 1.1) * float(tr.halfwidths[j])
+        var h: float = rng.randf_range(-PI, PI)
+        var pts := PackedVector2Array(_probes(tr, pos, h))
+        var t0 := Time.get_ticks_usec()
+        var old := INF
+        for q in pts:
+            old = minf(old, tr.wall_clearance(q, j))
+        var t1 := Time.get_ticks_usec()
+        var nw: float = tr.wall_clearance_min(pts, j)
+        new_us += Time.get_ticks_usec() - t1
+        old_us += t1 - t0
+        if (old <= 0.03) != (nw <= 0.03):
+            flips += 1
+        if old < 1.0:
+            near_n += 1
+            if absf(old - nw) > 0.03:
+                near_bad += 1
+    check(flips == 0, "%s 1.5 recorder clearance: contact flag identical to the 1.4 search in 600 poses (%d flips)" % [ref, flips])
+    check(near_n > 50 and near_bad == 0, "%s 1.5 recorder clearance within 3 cm of the 1.4 search near the walls (%d poses, %d off)" % [ref, near_n, near_bad])
+    check(new_us * 5 < old_us, "%s 1.5 recorder clearance at least 5x faster (1.4 %.3f ms, 1.5 %.3f ms per tick)" % [ref, old_us / 600000.0, new_us / 600000.0])
+    check(int(tr.union_stats.get("boundary_pieces", 0)) > 500, "%s union boundary pieces built with the track (%d pieces, %d ms)" % [ref,
+        int(tr.union_stats.get("boundary_pieces", 0)), int(tr.union_stats.get("boundary_build_ms", -1))])
+    var L = tr.layout
+    var file := {}
+    for z in L.zones:
+        file[z["id"]] = [float(z["s0"]), float(z["s1"])]
+    var ch: Array = L.apply_corner_spans()
+    check(not ch.is_empty() and L.apply_corner_spans().is_empty(), "%s 1.5 corner rule extends %d outer zones, once (a second call changes nothing)" % [ref, ch.size()])
+    var ok := true
+    var prev_end := -INF
+    for z in L.zones:
+        var a: float = float(z["s0"]) if z["kind"] == "OZ" else float(z["s"])
+        var b: float = float(z["s1"]) if z["kind"] == "OZ" else float(z["s"])
+        if z["kind"] == "OZ" and (a > file[z["id"]][0] + 0.001 or b < file[z["id"]][1] - 0.001 or b - a > 12.0 + 70.0 + 0.01 or a > float(z["s"]) or b < float(z["s"])):
+            ok = false
+        if a < prev_end + 1.99:
+            ok = false
+        prev_end = b
+    check(ok, "%s 1.5 outer zones: never shorter than the file, hold the zone point, at most 82 m, 2 m clear of neighbours" % ref)
     tr.queue_free()
     await process_frame
 

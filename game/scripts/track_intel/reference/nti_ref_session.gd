@@ -58,6 +58,7 @@ var _score_clock := 0.0
 var _hud_clock := 0.0
 var export_status := ""
 var _results_saved: Dictionary = {}
+var zone_changes: Array = []
 
 static func setting(key: String, default_value: Variant) -> Variant:
     return ProjectSettings.get_setting("nitro/ref_lab/" + key, default_value)
@@ -97,6 +98,8 @@ func _build() -> void:
     track = race.track
     layout = track.layout
     track.follow = race.model     # ordered route sampling follows the car (shared asphalt)
+    # 1.5: outer zones span their whole corner (layout.apply_corner_spans), before anything judges them
+    zone_changes = layout.apply_corner_spans()
     recorder = RECORDER.new()
     recorder.name = "Owner training recorder"
     add_child(recorder)
@@ -178,6 +181,56 @@ func _disc(st: SurfaceTool, c: Vector2, r: float, lift: float, col: Color, ring 
             for v in [_y(c, lift), _y(p0, lift), _y(p1, lift)]:
                 st.set_color(col)
                 st.add_vertex(v)
+
+## Is the road edge on `side` (+1 right / -1 left of travel) at station s a real boundary (kerb, wall)?
+## Always on a single-pass track; on shared asphalt only the visible union edge intervals.
+func _edge_real(s: float, side: float) -> bool:
+    if not bool(track.get("physical_union")):
+        return true
+    var f: Dictionary = layout.frame_at(s)
+    var i: int = int(f["index"])
+    var arc: PackedFloat32Array = track.arc_lengths
+    var t: float = clampf((s - arc[i]) / maxf(arc[i + 1] - arc[i], 0.000001), 0.0, 1.0)
+    for iv in track.u_edge_intervals(i, side):
+        if t >= iv.x - 0.0001 and t <= iv.y + 0.0001:
+            return true
+    return false
+
+## A disc (or ring) clipped to the asphalt of the route around station s (+-r + 4 m), so a zone on the
+## road edge never paints the kerb or the verge.
+func _disc_on_road(st: SurfaceTool, c: Vector2, r: float, s: float, lift: float, col: Color, ring := false) -> void:
+    var left := PackedVector2Array()
+    var right := PackedVector2Array()
+    var sa: float = s - r - 4.0
+    while sa <= s + r + 4.0:
+        var hw: float = layout.half_width_at(sa)
+        left.append(_world(sa, -hw))
+        right.append(_world(sa, hw))
+        sa += 0.5
+    right.reverse()
+    var road: PackedVector2Array = left + right
+    var shapes: Array = []
+    var n := 48
+    if ring:
+        for k in n:
+            var a0 := TAU * float(k) / float(n)
+            var a1 := TAU * float(k + 1) / float(n)
+            var quad := PackedVector2Array([c + Vector2.from_angle(a0) * r * 0.78, c + Vector2.from_angle(a0) * r,
+                c + Vector2.from_angle(a1) * r, c + Vector2.from_angle(a1) * r * 0.78])
+            shapes.append_array(Geometry2D.intersect_polygons(quad, road))
+    else:
+        var circle := PackedVector2Array()
+        for k in n:
+            circle.append(c + Vector2.from_angle(TAU * float(k) / float(n)) * r)
+        shapes = Geometry2D.intersect_polygons(circle, road)
+    for poly in shapes:
+        if Geometry2D.is_polygon_clockwise(poly):
+            poly.reverse()
+        var tri: PackedInt32Array = Geometry2D.triangulate_polygon(poly)
+        for k in range(0, tri.size(), 3):
+            for v in [poly[tri[k]], poly[tri[k + 1]], poly[tri[k + 2]]]:
+                st.set_color(col)
+                st.add_vertex(_y(v, lift))
 
 func _label(holder: Node3D, text: String, at: Vector2, col: Color, size := 1.0, height := 2.2) -> Label3D:
     var l := Label3D.new()
@@ -325,12 +378,16 @@ func _build_overlay() -> void:
             var side: float = float(z["side"])
             var s := float(z["s0"])
             while s < float(z["s1"]) - 0.01:
-                var s2 := minf(s + 1.0, float(z["s1"]))
-                var h1: float = layout.half_width_at(s)
-                var h2: float = layout.half_width_at(s2)
-                var in1: float = side * maxf(0.0, h1 - 2.0)
-                var in2: float = side * maxf(0.0, h2 - 2.0)
-                _quad(zs, _y(_world(s, in1), LIFT_ZONE), _y(_world(s2, in2), LIFT_ZONE), _y(_world(s2, side * h2), LIFT_ZONE), _y(_world(s, side * h1), LIFT_ZONE), col)
+                var s2 := minf(s + 0.5, float(z["s1"]))
+                # 1.5 (owner: "ta żona wystaje z poza tarki"): only along the real outer boundary - where
+                # another pass's asphalt continues past this road's edge there is no kerb and no wall, and
+                # the band is not drawn into that open asphalt
+                if _edge_real(s, side) and _edge_real(s2, side):
+                    var h1: float = layout.half_width_at(s)
+                    var h2: float = layout.half_width_at(s2)
+                    var in1: float = side * maxf(0.0, h1 - 2.0)
+                    var in2: float = side * maxf(0.0, h2 - 2.0)
+                    _quad(zs, _y(_world(s, in1), LIFT_ZONE), _y(_world(s2, in2), LIFT_ZONE), _y(_world(s2, side * h2), LIFT_ZONE), _y(_world(s, side * h1), LIFT_ZONE), col)
                 s = s2
             label_at = _world(float(z["s"]), side * maxf(0.0, layout.half_width_at(float(z["s"])) - 1.0))
         else:
@@ -338,8 +395,9 @@ func _build_overlay() -> void:
             var r: float = maxf(0.6, float(z["radius"]))
             var fill := colour
             fill.a = 0.35
-            _disc(zs, w, r, LIFT_ZONE, fill)
-            _disc(zs, w, r, LIFT_ZONE + 0.005, colour, true)
+            # 1.5: the disc is cut to the asphalt (an apex point on the road edge drew half of it on the kerb)
+            _disc_on_road(zs, w, r, float(z["s"]), LIFT_ZONE, fill)
+            _disc_on_road(zs, w, r, float(z["s"]), LIFT_ZONE + 0.005, colour, true)
         var mi := MeshInstance3D.new()
         mi.name = "zone %s" % z["id"]
         mi.mesh = zs.commit()

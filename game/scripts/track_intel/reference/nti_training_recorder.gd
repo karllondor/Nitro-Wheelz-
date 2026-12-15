@@ -148,12 +148,13 @@ func _post_tick(_delta: float) -> void:
     _wall_hits = hits_now
     var pts: Dictionary = judge.body_points(pos, m.heading)
     var hint: int = int(track.sample_info(pos)["index"])
-    var clearance := INF
+    var fwd := Vector2(sin(m.heading), -cos(m.heading))
+    var rgt := Vector2(cos(m.heading), sin(m.heading))
+    var probes := PackedVector2Array()
     for o in track.BODY_PROBES:
-        var fwd := Vector2(sin(m.heading), -cos(m.heading))
-        var rgt := Vector2(cos(m.heading), sin(m.heading))
-        var q: Vector2 = pos + fwd * (o.x * track.body_half_length) + rgt * (o.y * track.body_half_width)
-        clearance = minf(clearance, track.wall_clearance(q, hint))
+        probes.append(pos + fwd * (o.x * track.body_half_length) + rgt * (o.y * track.body_half_width))
+    # 1.5: same value as the minimum of wall_clearance() over the probes, searched only where it can matter
+    var clearance: float = track.wall_clearance_min(probes, hint)
     var contact: bool = clearance <= CONTACT_CLEARANCE_M
     var tick := {"t": race.time_elapsed, "pos": pos, "heading": m.heading, "speed": m.speed_mps(), "angle": m.drift_angle,
         "gas": _pending.get("gas", 0.0), "brake": _pending.get("brake", 0.0), "hand": _pending.get("hand", 0.0),
@@ -233,6 +234,16 @@ func _finish_run(reason: String) -> Dictionary:
         on_run_saved.call(saved)
     return saved
 
+## The zones exactly as this run judged them (1.5: outer zones may span their whole corner, see
+## nti_reference_layout.apply_corner_spans; the layout file itself is unchanged).
+func _zones_bound() -> Dictionary:
+    var out := []
+    for z in track.layout.zones:
+        out.append({"id": z["id"], "kind": z["kind"], "s_m": snappedf(float(z["s"]), 0.01), "s0_m": snappedf(float(z["s0"]), 0.01),
+            "s1_m": snappedf(float(z["s1"]), 0.01), "length_m": snappedf(float(z["length"]), 0.01),
+            "length_source": str(z.get("length_source", "layout file"))})
+    return {"rule": str(track.layout.get("zone_rule")), "zones": out}
+
 func _manifest(reason: String, report: Dictionary, classic: Dictionary, replay_note: String) -> Dictionary:
     var variant: String = CARS.selected()
     var info: Dictionary = CARS.info(variant)
@@ -258,6 +269,7 @@ func _manifest(reason: String, report: Dictionary, classic: Dictionary, replay_n
             "sha256": FileAccess.get_sha256(track.track_data_path), "layout_path": lay_path, "layout_sha256": FileAccess.get_sha256(lay_path),
             "ref_id": track.layout.ref_id, "dna": track.dna_report.get("dna", ""), "length_m": track.length_metres,
             "geometry_hash": geometry.geometry_hash() if geometry != null else "", "direction": "official (start -> finish as drawn)"},
+        "zones_bound": _zones_bound(),
         "environment": {"season": "summer" if race.season == 0 else str(race.season), "time_of_day": race.time_of_day},
         "mode": mode, "input_source_last": _source, "tick_rate_hz": TICK_HZ, "replay_hz": 30,
         "rows": {"inputs": _inputs.size(), "telemetry": _telemetry.size()},

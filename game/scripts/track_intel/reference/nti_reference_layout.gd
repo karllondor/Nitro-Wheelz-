@@ -79,6 +79,79 @@ func bind(layout_raw: Dictionary, route) -> bool:
     ok = errors.is_empty()
     return ok
 
+## REF LAB 1.5 zone rule (owner 2026-12-15: "żony na zakręcie to powinny być na całej długości zakrętu a
+## nie na początku, bo tam to dopiero wpadasz w drift"). The official maps give each OUTER ZONE a point;
+## its 12 m length was a digitiser estimate (length_estimated). In the LAB race an estimated OUTER ZONE now
+## runs through the corner it sits on, to the corner exit: the corner is where the road turns away from the
+## zone's side (radius under 120 m to start, over 160 m to end), found from the zone point up to 25 m ahead
+## (10 m behind); the zone starts at most 10 m earlier than the file's start and ends at the corner exit, at
+## most 60 m past the file's end; never shorter than the file's span, never within 2 m of the neighbouring
+## zones, inside scoring start .. finish. Files are unchanged:
+## tests and tools that bind a layout get the file's spans; the race applies this rule before judging and
+## the run manifest records it with every zone's span. Returns [{id, s0, s1, from, to}] of the changes.
+const CORNER_ON_PER_M := 1.0 / 120.0
+const CORNER_OFF_PER_M := 1.0 / 160.0
+const CORNER_SEARCH_M := 25.0
+const CORNER_BEHIND_M := 10.0
+const CORNER_AHEAD_M := 60.0
+var zone_rule := "file"
+func apply_corner_spans() -> Array:
+    var changes: Array = []
+    if zone_rule == "corner" or zones.is_empty():
+        return changes
+    zone_rule = "corner"
+    for i in range(zones.size()):
+        var z: Dictionary = zones[i]
+        if z["kind"] != "OZ" or not bool(z["length_estimated"]):
+            continue
+        var turn: float = -float(z["side"])          # an outer zone sits outside a turn the other way
+        var sc: float = float(z["s"])
+        var start := INF
+        for k in range(0, int(CORNER_SEARCH_M) + 1):
+            for q in [sc + float(k), sc - float(k)]:
+                if start == INF and (q >= sc or sc - q <= CORNER_BEHIND_M) and curvature_at(q) * turn >= CORNER_ON_PER_M:
+                    start = q
+            if start != INF:
+                break
+        if start == INF:
+            continue                         # no corner at this zone (a straight-line zone keeps its span)
+        var a: float = start
+        while a > float(z["s0"]) - CORNER_BEHIND_M and curvature_at(a - 1.0) * turn >= CORNER_OFF_PER_M:
+            a -= 1.0
+        var b: float = start
+        while b < float(z["s1"]) + CORNER_AHEAD_M and curvature_at(b + 1.0) * turn >= CORNER_OFF_PER_M:
+            b += 1.0
+        var lo: float = minf(float(z["s0"]), maxf(a, float(z["s0"]) - CORNER_BEHIND_M))
+        var hi: float = maxf(float(z["s1"]), minf(b, float(z["s1"]) + CORNER_AHEAD_M))
+        if i > 0:
+            var p: Dictionary = zones[i - 1]
+            lo = maxf(lo, (float(p["s1"]) if p["kind"] == "OZ" else float(p["s"])) + 2.0)
+        if i + 1 < zones.size():
+            var nx: Dictionary = zones[i + 1]
+            hi = minf(hi, (float(nx["s0"]) if nx["kind"] == "OZ" else float(nx["s"])) - 2.0)
+        lo = maxf(lo, scoring_s)
+        hi = minf(hi, finish_s)
+        lo = minf(lo, float(z["s0"]))       # never shorter than the file's span
+        hi = maxf(hi, float(z["s1"]))
+        if lo < float(z["s0"]) - 0.01 or hi > float(z["s1"]) + 0.01:
+            changes.append({"id": z["id"], "s0": snappedf(float(z["s0"]), 0.01), "s1": snappedf(float(z["s1"]), 0.01),
+                "from": snappedf(lo, 0.01), "to": snappedf(hi, 0.01)})
+            z["s0"] = lo
+            z["s1"] = hi
+            z["length"] = hi - lo
+            z["length_source"] = "1.5 corner span"
+    return changes
+
+## Signed curvature (1/m, + = turning right) of the route at station s, over a 10 m chord window.
+func curvature_at(s: float) -> float:
+    var lo: float = clampf(s - 5.0, 0.0, track.length_metres)
+    var hi: float = clampf(s + 5.0, 0.0, track.length_metres)
+    if hi - lo < 1.0:
+        return 0.0
+    var t0: Vector2 = frame_at(lo)["t"]
+    var t1: Vector2 = frame_at(hi)["t"]
+    return atan2(t0.x * t1.y - t0.y * t1.x, t0.dot(t1)) / (hi - lo)
+
 ## Ordered projection of an item that carries position_m + station_m (digitiser estimate).
 func _ordered_station(item: Dictionary, after: float) -> float:
     var pos_raw: Array = item.get("position_m", [0, 0])

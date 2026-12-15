@@ -12,6 +12,7 @@ extends Node
 ##   PHASE A / B      the existing read-only TRACK ZONES and EVENT INTELLIGENCE labs
 ##   DRIVER ACADEMY   (1.4, #160) five practice exercises on the real Drift Park, each in its own space, drawn as
 ##                    a LAB overlay (one active at a time, virtual boundary, no collision, nothing painted)
+## 1.5: the track cards draw the road centre line of each file as one smooth stroke (RouteMap).
 ## Android BACK: a page returns to the menu; on the menu a second BACK within 2 s closes the app.
 ## Every production "back to menu" lands here (the LAB build redirects res://scenes/boot.tscn).
 
@@ -32,6 +33,7 @@ const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
 const DATA = preload("res://scripts/ui/v2/nw_data.gd")
 const GEOM_ADAPTERS = preload("res://scripts/track_intel/nti_adapters.gd")
+const DNA = preload("res://scripts/world/track_dna.gd")
 const CAMERA_PATH := "user://nitro_camera.cfg"
 const CAMERA_NAMES := ["TOP-DOWN", "CHASE", "CHASE CLOSE"]   # race.gd CAMERA_NAMES (unchanged)
 ## The seven official layouts in season order (Round 1..7): the 1.1 circuit rebuild (constant 24 m, kerbs,
@@ -278,7 +280,7 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.4", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _heading("REF LAB 1.5", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
     _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. DRIVER ACADEMY: five practice exercises on the Drift Park (overlay only). Diagnostic LAB only.", "NWMuted")
     for it in [["DRIVE", "drift", show_pack, "PackButton"], ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
             ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
@@ -318,10 +320,11 @@ func show_pack() -> void:
             cfg["track"] = idx
             show_pack(), i == int(cfg["track"]), (210.0 if mobile else 170.0) * u)
         var col := _card_body(b)
-        var map: Control = UI.track_map(str(t["path"]), L, 0.8)
-        if not map.has_shape():
-            # shared-asphalt routes (Mondello, Warsaw) are not a single DNA ring: outline from the layout's route
-            map = RouteMap.new(_route_points(str(t["path"])), 3.0 * u)
+        # 1.5 (owner: "wyglądają jak by kura pazurem je narysowała"): every card draws the ROAD centre line of
+        # the track file (the same Catmull-Rom the race compiles), one smooth stroke with round joins,
+        # never the racing guide line (on shared asphalt its passes ran side by side: double strands)
+        var rp: Dictionary = _route_points(str(t["path"]))
+        var map: Control = RouteMap.new(rp["points"], 3.0 * u, bool(rp["closed"]))
         map.size_flags_vertical = Control.SIZE_EXPAND_FILL
         col.add_child(map)
         var n := UI.label("R%d %s" % [t["round"], t["name"]], "NWBody")
@@ -382,31 +385,47 @@ func show_pack() -> void:
     content.add_child(go)
     _back_button()
 
-## The route (start -> finish) of a reference layout: its smooth guide line, for the card outline.
-static func _route_points(track_path: String) -> PackedVector2Array:
-    var out := PackedVector2Array()
-    var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(track_path.get_basename() + ".layout.json"))
+## The road centre line of a track file, start -> finish, sampled exactly like the race compiles it
+## (track_dna Catmull-Rom, closed or open), for the card outline. Cached per path.
+static var _route_cache: Dictionary = {}
+static func _route_points(track_path: String) -> Dictionary:
+    if _route_cache.has(track_path):
+        return _route_cache[track_path]
+    var out := {"points": PackedVector2Array(), "closed": false}
+    var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(track_path))
     if d is Dictionary:
-        var pts: Array = (d.get("reference_line", {}) as Dictionary).get("guide_points_m", [])
-        var step: int = maxi(1, pts.size() / 140)
-        for i in range(0, pts.size(), step):
-            out.append(Vector2(float(pts[i][0]), float(pts[i][1])))
+        var knots: Array[Vector2] = []
+        for c in (d.get("control_points", []) as Array):
+            knots.append(Vector2(float(c[0]), float(c[1])))
+        var widths := PackedFloat32Array()
+        for k in knots.size():
+            widths.append(24.0)
+        if knots.size() >= 4:
+            var closed: bool = bool(d.get("closed", false))
+            var c2: Dictionary = DNA.sample_curve(knots, widths) if closed else DNA.sample_curve_open(knots, widths)
+            out = {"points": PackedVector2Array(c2["centerline"]), "closed": closed}
+    _route_cache[track_path] = out
     return out
 
-## Open-route outline in the NWTrackMap style (brand halo, start dot, finish dot).
+## Card outline of a route: a smooth single stroke (brand casing under a light core, both opaque so the
+## shared-asphalt stretches and crossings do not darken), round joins and caps, start dot (orange) and,
+## on open routes, a finish dot. Points closer than 1.5 px on screen are merged (no jagged micro-steps).
 class RouteMap extends Control:
     var pts: PackedVector2Array
     var line_width: float
-    func _init(p: PackedVector2Array, w: float) -> void:
+    var closed: bool
+    func _init(p: PackedVector2Array, w: float, is_closed: bool = false) -> void:
         pts = p
         line_width = w
+        closed = is_closed
         mouse_filter = Control.MOUSE_FILTER_IGNORE
         resized.connect(queue_redraw)
     func has_shape() -> bool:
         return pts.size() >= 2
-    func _draw() -> void:
+    func screen_points() -> PackedVector2Array:
+        var out := PackedVector2Array()
         if pts.size() < 2:
-            return
+            return out
         var lo := Vector2(INF, INF)
         var hi := Vector2(-INF, -INF)
         for p in pts:
@@ -417,13 +436,29 @@ class RouteMap extends Control:
         var box: Vector2 = (size - Vector2(pad, pad) * 2.0).max(Vector2(4.0, 4.0))
         var k: float = minf(box.x / ext.x, box.y / ext.y)
         var off: Vector2 = (size - ext * k) * 0.5
-        var out := PackedVector2Array()
-        for p2 in pts:
-            out.append(off + (p2 - lo) * k)
-        draw_polyline(out, Color(T.BRAND, 0.45), line_width * 2.6, false)
-        draw_polyline(out, T.TEXT, line_width, true)
-        draw_circle(out[0], line_width * 1.9, T.ACTION)
-        draw_circle(out[out.size() - 1], line_width * 1.6, T.TEXT)
+        for i in pts.size():
+            var q: Vector2 = off + (pts[i] - lo) * k
+            if out.is_empty() or q.distance_to(out[out.size() - 1]) >= 1.5 or i == pts.size() - 1:
+                out.append(q)
+        if closed:
+            out.append(out[0])
+        return out
+    func _stroke(out: PackedVector2Array, colour: Color, width: float) -> void:
+        draw_polyline(out, colour, width, true)
+        for q in out:                   # round joins and caps
+            draw_circle(q, width * 0.5, colour, true, -1.0, true)
+    func _draw() -> void:
+        var out := screen_points()
+        if out.size() < 2:
+            return
+        var core: float = maxf(line_width * 1.15, 2.5)
+        _stroke(out, T.BRAND, core * 2.3)
+        _stroke(out, T.TEXT, core)
+        draw_circle(out[0], core * 1.45, T.CARBON, true, -1.0, true)
+        draw_circle(out[0], core * 1.1, T.ACTION, true, -1.0, true)
+        if not closed:
+            draw_circle(out[out.size() - 1], core * 1.3, T.BRAND, true, -1.0, true)
+            draw_circle(out[out.size() - 1], core * 0.85, T.TEXT, true, -1.0, true)
 
 func _layout_meta(track_path: String) -> Dictionary:
     var p := track_path.get_basename() + ".layout.json"

@@ -271,6 +271,114 @@ func wall_clearance(q: Vector2, hint: int) -> float:
     var r: Vector3 = _probe_penetration(q, hint)
     return -r.z
 
+## REF LAB 1.5 (owner: "przycina klatka po klatce" on Warsaw / Mondello): the minimum body clearance over
+## several points to the walls that are really there, for the recorder (telemetry + contact) every tick.
+## 1.4 asked the 48-ray sphere-traced true-depth search (union_true_sdn, up to 6 m) for all ten body
+## probes every tick, everywhere on a union route: 2-4 ms a tick on a desktop, 100 ms spikes, far over a
+## phone's 8.3 ms tick. 1.5 measures inside R the distance to the union boundary itself, built once with
+## the track from the SAME visible-edge intervals that draw the edge lines, kerbs and walls (plus the
+## junction noses and the open-route end caps), in a 2 m grid: a few segment distances per point. Outside
+## R and on single-pass tracks nothing changes. Car physics (resolve_body / _u_resolve_wall) is untouched.
+func wall_clearance_min(points: PackedVector2Array, hint: int) -> float:
+    var best: float = INF
+    if not physical_union or _u_bcells.is_empty():
+        for q in points:
+            best = minf(best, wall_clearance(q, hint))
+        return best
+    var c0: float = 0.10 - BODY_SKIN
+    for q in points:
+        var u: Vector3 = union_sdn(q)
+        if u.z >= 0.0 or u.z <= -6.0:
+            best = minf(best, -(u.z - c0))      # outside R, or deeper than the 6 m search: as in 1.4
+        elif -u.z + c0 < best:                   # the deepest single pass is a lower bound of the true depth
+            best = minf(best, maxf(union_boundary_depth(q, 6.0), -u.z) + c0)
+    return best
+
+## Inside R: distance (m) from q to the union boundary, searched to rmax (returns rmax + 0.01 beyond).
+func union_boundary_depth(q: Vector2, rmax: float) -> float:
+    var cell: int = _u_cell_of(q)
+    if cell < 0 or _u_bcells.is_empty():
+        return -union_true_sdn(q, rmax).z
+    var best_sq: float = (rmax + 0.01) * (rmax + 0.01)
+    var best: float = rmax + 0.01
+    var lst: PackedInt32Array = _u_bcells[cell]
+    for k in lst:
+        var p: Vector2 = Geometry2D.get_closest_point_to_segment(q, _u_ba[k], _u_bb[k])
+        var dsq: float = p.distance_squared_to(q)
+        if dsq < best_sq:
+            best_sq = dsq
+    if best_sq < (rmax + 0.01) * (rmax + 0.01):
+        best = sqrt(best_sq)
+    return best
+
+## Visible sub-intervals of the road edge of segment i / side (after the junction noses), cached: the
+## edge lines, the kerbs and the boundary below all read the same intervals.
+var _u_vis: Dictionary = {}
+func u_edge_intervals(i: int, side: float) -> Array:
+    var key := Vector2i(i, int(side))
+    if not _u_vis.has(key):
+        _u_vis[key] = _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t))
+    return _u_vis[key]
+
+## The union boundary as straight pieces: visible road-edge intervals, the junction nose arcs and the
+## open-route end lines where no other pass covers them; each 2 m cell lists the pieces within
+## 6 m + the cell's half diagonal of its centre (any piece within 6 m of a point of the cell).
+const U_BND_REACH: float = 6.0 + 1.4143
+var _u_ba := PackedVector2Array()
+var _u_bb := PackedVector2Array()
+var _u_bcells: Array = []
+func _u_boundary_build() -> void:
+    var t0: int = Time.get_ticks_msec()
+    _u_ba = PackedVector2Array()
+    _u_bb = PackedVector2Array()
+    for i in range(_segment_count()):
+        for side in [-1.0, 1.0]:
+            for iv in u_edge_intervals(i, side):
+                _u_ba.append(_edge_point(i, side, iv.x))
+                _u_bb.append(_edge_point(i, side, iv.y))
+    for f in u_fillets:
+        var arc: PackedVector2Array = f.arc
+        for k in range(arc.size() - 1):
+            _u_ba.append(arc[k])
+            _u_bb.append(arc[k + 1])
+    var count: int = centerline.size()
+    for end in [0, count - 1]:
+        var tan: Vector2 = (centerline[1] - centerline[0]).normalized() if end == 0 else (centerline[count - 1] - centerline[count - 2]).normalized()
+        var dir: float = -1.0 if end == 0 else 1.0
+        var l: Vector2 = left_edge[end]
+        var r: Vector2 = right_edge[end]
+        var s_end: float = arc_lengths[end]
+        var open_end := func(t: float) -> bool:
+            var o: Vector2 = _u_other_sd(l.lerp(r, t) + tan * dir * 0.01, s_end)
+            return minf(o.x, o.y) > 0.0
+        for iv in _u_intervals(0.0, 1.0, open_end):
+            _u_ba.append(l.lerp(r, iv.x))
+            _u_bb.append(l.lerp(r, iv.y))
+    _u_bcells = []
+    _u_bcells.resize(_u_nx * _u_ny)
+    for c in range(_u_bcells.size()):
+        _u_bcells[c] = PackedInt32Array()
+    var entries: int = 0
+    for k in range(_u_ba.size()):
+        var a: Vector2 = _u_ba[k]
+        var b: Vector2 = _u_bb[k]
+        var cx0: int = maxi(0, int(floor((minf(a.x, b.x) - U_BND_REACH - _u_origin.x) / U_CELL)))
+        var cy0: int = maxi(0, int(floor((minf(a.y, b.y) - U_BND_REACH - _u_origin.y) / U_CELL)))
+        var cx1: int = mini(_u_nx - 1, int(floor((maxf(a.x, b.x) + U_BND_REACH - _u_origin.x) / U_CELL)))
+        var cy1: int = mini(_u_ny - 1, int(floor((maxf(a.y, b.y) + U_BND_REACH - _u_origin.y) / U_CELL)))
+        for cy in range(cy0, cy1 + 1):
+            for cx in range(cx0, cx1 + 1):
+                var c := _u_origin + Vector2((cx + 0.5) * U_CELL, (cy + 0.5) * U_CELL)
+                if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) <= U_BND_REACH:
+                    var cell: int = cy * _u_nx + cx
+                    var lst: PackedInt32Array = _u_bcells[cell]
+                    lst.append(k)
+                    _u_bcells[cell] = lst
+                    entries += 1
+    union_stats["boundary_pieces"] = _u_ba.size()
+    union_stats["boundary_cell_entries"] = entries
+    union_stats["boundary_build_ms"] = Time.get_ticks_msec() - t0
+
 ## Shared asphalt: the driving surface is split in stretches at slightly different heights (mm) so
 ## overlapping passes do not z-fight; edge lines across shared asphalt are not drawn.
 func _add_corridor(label: String, a: Array[Vector2], b: Array[Vector2], height: float, tint: Color,
@@ -416,6 +524,7 @@ func _build_visuals() -> void:
         _u_find_fillets()
     super._build_visuals()
     if physical_union:
+        _u_boundary_build()
         union_stats["kerb_pieces"] = _u_kerb_pieces
         union_stats["line_pieces"] = _u_line_pieces
 
@@ -795,7 +904,7 @@ func _u_edge_line(label: String, a: Array[Vector2], b: Array[Vector2], height: f
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in range(_segment_count()):
-        for iv in _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t)):
+        for iv in u_edge_intervals(i, side):
             var t0: float = iv.x
             var t1: float = iv.y
             var p0: Vector2 = a[i].lerp(a[i + 1], t0)
@@ -849,7 +958,7 @@ func _build_kerbs() -> void:
             var j: int = i + 1
             var s0: float = arc_lengths[i]
             var s1: float = arc_lengths[j]
-            var vis: Array = _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t))
+            var vis: Array = u_edge_intervals(i, side)
             if vis.is_empty():
                 continue
             var cuts: Array[float] = [0.0]
@@ -1177,6 +1286,7 @@ func _u_find_fillets() -> void:
             used[a] = true
             used[b] = true
     union_stats["junction_fillets"] = u_fillets.size()
+    _u_vis.clear()            # visibility changes with the noses: recompute after them
 
 ## Edge stations walked from (i, t) along the route (dir +1 / -1) for length_m: [[seg, t], ...] and their points.
 func _u_edge_stations(i: int, side: float, t: float, dir: int, length_m: float) -> Array:

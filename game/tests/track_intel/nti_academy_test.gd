@@ -7,7 +7,7 @@ extends SceneTree
 ##      collision object, the Park's own exercises are still there, TO START uses the Park recovery pattern
 ##   3. judging with the real car state: centre run VALID, edge run INVALID (breach reported, car never pushed),
 ##      virtual-wall clip window measured
-##   4. the hub: DRIVER ACADEMY button, one entry per exercise, heading REF LAB 1.4
+##   4. the hub: DRIVER ACADEMY button, one entry per exercise, heading REF LAB 1.5 (1.4 until the 1.5 update)
 ## Run: godot --headless --path game --script res://tests/track_intel/nti_academy_test.gd
 
 const LAYOUT = preload("res://scripts/park/park_layout.gd")
@@ -188,9 +188,9 @@ func _hub_checks() -> void:
     var hub = current_scene
     var heading_ok := false
     for l in hub.find_children("*", "Label", true, false):
-        if (l as Label).text.contains("REF LAB 1.4"):
+        if (l as Label).text.contains("REF LAB 1.5"):
             heading_ok = true
-    check(heading_ok, "hub heading REF LAB 1.4")
+    check(heading_ok, "hub heading REF LAB 1.5")
     check(hub.find_child("AcademyButton", true, false) != null, "hub: DRIVER ACADEMY button")
     hub.show_academy()
     await process_frame
