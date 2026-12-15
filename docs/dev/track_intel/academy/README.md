@@ -1,6 +1,10 @@
 # NITRO DRIVER ACADEMY — Phase C (#160), step 1: survey, layout PROPOSAL, calibration v1, boundary logic
 
-**Status: PROPOSAL, awaiting the owner's layout decision.** Nothing is painted or placed. `game/` is unchanged; everything here runs read-only from `tools/track_intel/academy/` against the real game scripts. Branch `claude/gracious-pascal-148eed`, based on REF LAB 1.3 (`baf69daa`).
+> **2026-12-15 update (REF LAB 1.4):** the owner approved the five exercise types and the 10 m / 6 m margins but rejected the
+> v1 placement below. Layout v2 (own space each, R56 placed), the LAB overlay in the app and Phase C step 2 (closed-loop
+> controller, full maps, exercise drives) are in **`GATE_C_STEP2.md`**. The step-1 text below is kept as written.
+
+**Status (step 1, superseded by GATE_C_STEP2.md): PROPOSAL, awaiting the owner's layout decision.** Nothing is painted or placed. `game/` is unchanged; everything here runs read-only from `tools/track_intel/academy/` against the real game scripts. Branch `claude/gracious-pascal-148eed`, based on REF LAB 1.3 (`baf69daa`).
 
 ## 1. What is on the pad now (survey)
 `park_survey.gd` loads the real Park (race scene, free mode) and exports `park_footprint_survey.json`:
