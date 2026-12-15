@@ -57,6 +57,7 @@ func build() -> void:
     var nti: Dictionary = raw.get("nti_reference", {})
     ref_version = str(nti.get("version", "1.0"))
     physical_union = ref_version == "1.1" and bool(nti.get("physical_union", false))
+    junction_fillet_spec = (nti.get("junction_fillets", []) as Array).duplicate(true) if physical_union else []
     event_mode = ""            # production Club/Pro event judging stays off: the LAB judge is separate
     var lay_path: String = track_data_path.get_base_dir().path_join(str((raw.get("nti_reference", {}) as Dictionary).get("layout", "")))
     var lay_raw: Dictionary = REF_LAYOUT.read(lay_path)
@@ -412,6 +413,7 @@ var union_stats: Dictionary = {}
 func _build_visuals() -> void:
     if physical_union:
         _u_build()
+        _u_find_fillets()
     super._build_visuals()
     if physical_union:
         union_stats["kerb_pieces"] = _u_kerb_pieces
@@ -529,7 +531,18 @@ func _u_build() -> void:
         "build_ms": Time.get_ticks_msec() - t0}
 
 ## Signed distance of q to the union R (+ outside) with the outward normal (x, y, sd).
+## 1.4: R also holds the junction fillets (rounded infield noses), so visuals and collision agree.
 func union_sdn(q: Vector2) -> Vector3:
+    var u: Vector3 = _union_sdn_passes(q)
+    if u_fillets.is_empty() or u.z <= U_SAFE:
+        return u
+    for f in u_fillets:
+        var w: Vector3 = _u_fillet_sdn(f, q)
+        if w.z < u.z:
+            u = w
+    return u
+
+func _union_sdn_passes(q: Vector2) -> Vector3:
     var cell: int = _u_cell_of(q)
     if cell < 0:
         return _u_sdn_brute(q)
@@ -587,6 +600,8 @@ func _edge_point(i: int, side: float, t: float, offset: float = 0.0) -> Vector2:
 ## covered by another part of the route is not; where two passes share one road exactly (their edges
 ## coincide within 2 cm) the EARLIER pass owns the edge.
 func u_edge_visible(i: int, side: float, t: float) -> bool:
+    if not u_fillets.is_empty() and _u_fillet_cover(_edge_point(i, side, t)) < -0.01:
+        return false          # 1.4: this edge stretch now lies inside a rounded junction nose (asphalt)
     var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
     var o: Vector2 = _u_other_sd(_edge_point(i, side, t), s)
     return o.x > U_TIE_M and o.y > -U_TIE_M
@@ -601,6 +616,8 @@ func u_wall_visible(i: int, side: float, t: float) -> bool:
     var s: float = lerpf(arc_lengths[i], arc_lengths[i + 1], t)
     for off in [0.10, 0.50]:
         var q: Vector2 = _edge_point(i, side, t, off)
+        if not u_fillets.is_empty() and _u_fillet_cover(q) < off - 0.005:
+            return false
         var o: Vector2 = _u_other_sd(q, s)
         if o.x < off - U_TIE_M - 0.005 or o.y < off - U_TIE_M - 0.005:
             return false
@@ -684,6 +701,19 @@ func _u_surface(label: String, a: Array[Vector2], b: Array[Vector2], height: flo
             r = r.expand(p)
         boxes.append(r)
         k0 = k1
+    if label == "Single continuous driving surface":
+        for f in u_fillets:            # 1.4: the rounded junction noses are asphalt (clipped like any chunk)
+            chunks.append(f.poly)
+            boxes.append(f.box)
+    elif label == "Compacted shoulder":
+        for f in u_fillets:            # 1.4: ... and the verge behind them follows the same round nose
+            var sp: PackedVector2Array = f.shoulder_poly
+            if sp.size() >= 3:
+                chunks.append(sp)
+                var sb := Rect2(sp[0], Vector2.ZERO)
+                for p in sp:
+                    sb = sb.expand(p)
+                boxes.append(sb)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     var tris: int = 0
@@ -775,6 +805,15 @@ func _u_edge_line(label: String, a: Array[Vector2], b: Array[Vector2], height: f
             _u_tri(st, p0, p1, q0, height, tint, 7.0)
             _u_tri(st, q0, p1, q1, height, tint, 7.0)
             _u_line_pieces += 1
+    if side > 0.0:
+        var inset: float = 0.32 if road_style == "road" else LINE_INSET
+        for f in u_fillets:
+            var la: PackedVector2Array = _u_arc_offset(f, inset)
+            var lb: PackedVector2Array = _u_arc_offset(f, inset + LINE_WIDTH)
+            for k in range(la.size() - 1):
+                _u_tri(st, la[k], la[k + 1], lb[k], height, tint, 7.0)
+                _u_tri(st, lb[k], la[k + 1], lb[k + 1], height, tint, 7.0)
+                _u_line_pieces += 1
     var arr: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -835,6 +874,19 @@ func _build_kerbs() -> void:
                     _kerb_quad(st, i0, i1, lip[i].lerp(lip[j], t0), lip[i].lerp(lip[j], t1), top_y, low_y, colour.darkened(0.45), 0.0, 0.0)
                     _kerb_quad(st, back[i].lerp(back[j], t0), back[i].lerp(back[j], t1), o0, o1, low_y, top_y, KERB_BEVEL, 0.0, 0.0)
                     _u_kerb_pieces += 1
+    for f in u_fillets:
+        var ko: PackedVector2Array = _u_arc_offset(f, KERB_INSET)
+        var ki: PackedVector2Array = _u_arc_offset(f, KERB_INSET + KERB_WIDTH)
+        var kl: PackedVector2Array = _u_arc_offset(f, KERB_INSET + KERB_WIDTH + 0.16)
+        var kb: PackedVector2Array = _u_arc_offset(f, KERB_INSET - 0.10)
+        var along: float = 0.0
+        for k in range(ko.size() - 1):
+            var colour: Color = kerb_a if int(floor(along / block_len)) % 2 == 0 else kerb_b
+            along += ko[k].distance_to(ko[k + 1])
+            _kerb_quad(st, ko[k], ko[k + 1], ki[k], ki[k + 1], top_y, top_y, colour, 0.0, 0.0)
+            _kerb_quad(st, ki[k], ki[k + 1], kl[k], kl[k + 1], top_y, low_y, colour.darkened(0.45), 0.0, 0.0)
+            _kerb_quad(st, kb[k], kb[k + 1], ko[k], ko[k + 1], low_y, top_y, KERB_BEVEL, 0.0, 0.0)
+            _u_kerb_pieces += 1
     var mesh: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -873,6 +925,12 @@ func _u_barriers() -> void:
                     open_ends.append([p0, o0])
                 if iv.y < 0.9995:
                     open_ends.append([p1, o1])
+    for f in u_fillets:
+        var inner: PackedVector2Array = _u_arc_offset(f, -0.10)
+        var outer: PackedVector2Array = _u_arc_offset(f, -0.10 - WALL_THICKNESS)
+        for k in range(inner.size() - 1):
+            _u_wall_piece(st, triangles, inner[k], inner[k + 1], outer[k], outer[k + 1], BARRIER_FACE_A if k % 6 < 3 else BARRIER_FACE_B,
+                BARRIER_TOP_A, false, false)
     _u_corner_joins(st, triangles, open_ends)
     # open-route ends: a cap across the road, only where no other pass covers it
     var count: int = centerline.size()
@@ -1071,3 +1129,227 @@ func _u_resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:
     var reflected: Vector2 = (travel_velocity - outward * (1.18 * outward_speed)) * 0.80
     var corrected: Vector2 = pos - outward * (penetration + 0.005)
     return {"hit": true, "position": corrected, "velocity": reflected, "impact_speed": outward_speed, "normal": outward}
+
+
+# ------------------------------------------------------------------ 1.4 junction fillets
+## #164 REF LAB 1.4 (Owner: "round the protruding tip at ~(80, 9) like the original track"). Where two
+## passes' road edges meet at a sharp infield tip, the tip is replaced by a circular nose of the radius
+## the official map shows, tangent to both edges. The asphalt between the old tip and the nose becomes
+## part of R (union_sdn), so the surface, kerbs, edge line, walls and the car collision all follow the
+## same nose. Only files that list junction_fillets get them (earlier files and recordings unchanged).
+var junction_fillet_spec: Array = []
+var u_fillets: Array = []
+
+func _u_find_fillets() -> void:
+    u_fillets.clear()
+    if junction_fillet_spec.is_empty():
+        return
+    var ends: Array = []
+    for i in range(_segment_count()):
+        for side in [-1.0, 1.0]:
+            for iv in _u_intervals(0.0, 1.0, func(t: float) -> bool: return u_edge_visible(i, side, t)):
+                if iv.x > 0.0005:
+                    ends.append([_edge_point(i, side, iv.x), i, side, iv.x, 1])
+                if iv.y < 0.9995:
+                    ends.append([_edge_point(i, side, iv.y), i, side, iv.y, -1])
+    var used := {}
+    for a in range(ends.size()):
+        for b in range(a + 1, ends.size()):
+            if used.has(a) or used.has(b):
+                continue
+            if Vector2(ends[a][0]).distance_to(ends[b][0]) > 0.5:
+                continue
+            if absf(arc_lengths[int(ends[a][1])] - arc_lengths[int(ends[b][1])]) < U_EXCL_M:
+                continue
+            var tip: Vector2 = (Vector2(ends[a][0]) + Vector2(ends[b][0])) * 0.5
+            var spec: Dictionary = {}
+            for sp in junction_fillet_spec:
+                var near := Vector2(float(sp["near"][0]), float(sp["near"][1]))
+                if near.distance_to(tip) < float(sp.get("match_m", 12.0)):
+                    spec = sp
+            if spec.is_empty():
+                continue
+            var f: Dictionary = _u_make_fillet(tip, ends[a], ends[b], float(spec["radius_m"]))
+            if f.is_empty():
+                continue
+            f["spec"] = spec
+            u_fillets.append(f)
+            used[a] = true
+            used[b] = true
+    union_stats["junction_fillets"] = u_fillets.size()
+
+## Edge stations walked from (i, t) along the route (dir +1 / -1) for length_m: [[seg, t], ...] and their points.
+func _u_edge_stations(i: int, side: float, t: float, dir: int, length_m: float) -> Array:
+    var st: Array = [[i, t]]
+    var pts := PackedVector2Array([_edge_point(i, side, t)])
+    var acc: float = 0.0
+    var k: int = i
+    var tt: float = t
+    while acc < length_m:
+        var nt: float = tt + 0.1 * float(dir)
+        if nt > 1.0 or nt < 0.0:
+            k += dir
+            if k < 0 or k >= _segment_count():
+                break
+            tt = 0.0 if dir > 0 else 1.0
+            continue
+        tt = nt
+        var p: Vector2 = _edge_point(k, side, tt)
+        acc += p.distance_to(pts[pts.size() - 1])
+        st.append([k, tt])
+        pts.append(p)
+    return [st, pts]
+
+func _u_offset_line(st: Array, side: float, off: float) -> PackedVector2Array:
+    var out := PackedVector2Array()
+    for s in st:
+        out.append(_edge_point(int(s[0]), side, float(s[1]), off))
+    return out
+
+## First crossing of two polylines (smallest index along a): [ia, ua, ib, ub, point] or [].
+func _u_first_crossing(a: PackedVector2Array, b: PackedVector2Array) -> Array:
+    for ia in range(a.size() - 1):
+        for ib in range(b.size() - 1):
+            var x: Variant = Geometry2D.segment_intersects_segment(a[ia], a[ia + 1], b[ib], b[ib + 1])
+            if x != null:
+                var p: Vector2 = x
+                var la: float = maxf(a[ia].distance_to(a[ia + 1]), 1e-6)
+                var lb: float = maxf(b[ib].distance_to(b[ib + 1]), 1e-6)
+                return [ia, a[ia].distance_to(p) / la, ib, b[ib].distance_to(p) / lb, p]
+    return []
+
+func _u_arc_points(c: Vector2, r: float, a1: float, da: float) -> PackedVector2Array:
+    var n: int = maxi(8, int(ceil(absf(da) * maxf(r, 0.5) / 0.5)))
+    var arc := PackedVector2Array()
+    for k in range(n + 1):
+        arc.append(c + Vector2.from_angle(a1 + da * float(k) / float(n)) * r)
+    return arc
+
+## The circle of `radius` tangent to both road edges that meet at `tip`: its centre is where the two
+## edges, each offset `radius` into the infield, cross (exact tangency on curved edges too).
+func _u_make_fillet(tip: Vector2, ea: Array, eb: Array, radius: float) -> Dictionary:
+    var ia: int = int(ea[1])
+    var ib: int = int(eb[1])
+    var sa: float = float(ea[2])
+    var sb: float = float(eb[2])
+    var short_a: Array = _u_edge_stations(ia, sa, float(ea[3]), int(ea[4]), 3.0)
+    var short_b: Array = _u_edge_stations(ib, sb, float(eb[3]), int(eb[4]), 3.0)
+    var pa3: PackedVector2Array = short_a[1]
+    var pb3: PackedVector2Array = short_b[1]
+    if pa3.size() < 3 or pb3.size() < 3:
+        return {}
+    var d1: Vector2 = (pa3[pa3.size() - 1] - tip).normalized()
+    var d2: Vector2 = (pb3[pb3.size() - 1] - tip).normalized()
+    var theta: float = acos(clampf(d1.dot(d2), -1.0, 1.0))
+    if theta < deg_to_rad(5.0) or theta > deg_to_rad(160.0):
+        return {}
+    var walk: float = radius / tan(theta * 0.5) * 2.5 + 8.0
+    var wa: Array = _u_edge_stations(ia, sa, float(ea[3]), int(ea[4]), walk)
+    var wb: Array = _u_edge_stations(ib, sb, float(eb[3]), int(eb[4]), walk)
+    var x: Array = _u_first_crossing(_u_offset_line(wa[0], sa, radius), _u_offset_line(wb[0], sb, radius))
+    if x.is_empty():
+        return {}
+    var c: Vector2 = x[4]
+    var ea_pts: PackedVector2Array = wa[1]
+    var eb_pts: PackedVector2Array = wb[1]
+    var ka: int = int(x[0])
+    var kb: int = int(x[2])
+    var t1: Vector2 = ea_pts[ka].lerp(ea_pts[ka + 1], float(x[1]))
+    var t2: Vector2 = eb_pts[kb].lerp(eb_pts[kb + 1], float(x[3]))
+    var a1: float = (t1 - c).angle()
+    var a2: float = (t2 - c).angle()
+    var da: float = wrapf(a2 - a1, -PI, PI)
+    if (c + Vector2.from_angle(a1 + da * 0.5) * radius).distance_to(tip) > c.distance_to(tip):
+        da = da - TAU * signf(da)
+    var arc: PackedVector2Array = _u_arc_points(c, radius, a1, da)
+    arc[0] = t1
+    arc[arc.size() - 1] = t2
+    # the filled region (core): old tip -> edge a -> nose arc -> edge b, a simple polygon on the exact
+    # road edges. The asphalt tile is the core grown 5 cm (no hairline cracks against the road tiles).
+    var core := PackedVector2Array([tip])
+    for k in range(1, ka + 1):
+        core.append(ea_pts[k])
+    core.append_array(arc)
+    for k in range(kb, 0, -1):
+        core.append(eb_pts[k])
+    if Geometry2D.is_polygon_clockwise(core):
+        core.reverse()
+    var poly := core
+    var big: float = 0.0
+    for g in Geometry2D.offset_polygon(core, 0.05):
+        if absf(_poly_area(g)) > big:
+            big = absf(_poly_area(g))
+            poly = g
+    if Geometry2D.is_polygon_clockwise(poly):
+        poly.reverse()
+    var box := Rect2(poly[0], Vector2.ZERO)
+    for p in poly:
+        box = box.expand(p)
+    # the shoulder (verge) behind the nose follows the same centre: grass corner rounded at radius - verge
+    var spoly := PackedVector2Array()
+    var oa: PackedVector2Array = _u_offset_line(wa[0], sa, VERGE_WIDTH)
+    var ob: PackedVector2Array = _u_offset_line(wb[0], sb, VERGE_WIDTH)
+    var xs: Array = _u_first_crossing(oa, ob)
+    if not xs.is_empty() and int(xs[0]) < ka and int(xs[2]) < kb:
+        spoly.append(xs[4])
+        for k in range(int(xs[0]) + 1, ka + 1):
+            spoly.append(oa[k])
+        spoly.append_array(_u_arc_points(c, maxf(radius - VERGE_WIDTH, 0.05), a1, da))
+        for k in range(kb, int(xs[2]), -1):
+            spoly.append(ob[k])
+        if Geometry2D.is_polygon_clockwise(spoly):
+            spoly.reverse()
+    return {"tip": tip, "c": c, "r": radius, "a1": a1, "da": da, "arc": arc, "core": core, "poly": poly, "box": box, "shoulder_poly": spoly,
+        "tangent_m": t1.distance_to(tip), "tangent_b_m": t2.distance_to(tip), "angle_deg": rad_to_deg(theta),
+        "retreat_m": c.distance_to(tip) - radius, "tangent_error_m": absf(c.distance_to(t1) - radius) + absf(c.distance_to(t2) - radius)}
+
+## Signed distance (+ outside) of q to one fillet region, with the outward normal. Inside, only the
+## nose arc is a boundary (the core's other sides border the road it was cut from), so the depth is the
+## distance to the arc; a point counts as inside when it is in the grown tile and not inside the circle.
+func _u_fillet_sdn(f: Dictionary, q: Vector2) -> Vector3:
+    if not Rect2(f.box).grow(8.0).has_point(q):
+        return Vector3(0.0, 0.0, 99.0)
+    var c: Vector2 = f.c
+    var inside: bool = q.distance_to(c) >= float(f.r) and _u_in_poly(q, f.poly)
+    var ring: PackedVector2Array = f.arc if inside else f.core
+    var best: float = INF
+    var bp := q
+    var nseg: int = ring.size() - 1 if inside else ring.size()
+    for k in range(nseg):
+        var p: Vector2 = Geometry2D.get_closest_point_to_segment(q, ring[k], ring[(k + 1) % ring.size()])
+        var d: float = p.distance_squared_to(q)
+        if d < best:
+            best = d
+            bp = p
+    var dist: float = sqrt(best)
+    var nrm: Vector2 = (q - bp) / dist if dist > 1e-6 else Vector2.ZERO
+    if inside:
+        return Vector3(-nrm.x, -nrm.y, -dist)
+    return Vector3(nrm.x, nrm.y, dist)
+
+## Point in polygon, half-open crossing rule (PNPOLY): exact on vertex-dense arcs, where a ray through a
+## shared vertex must count once.
+func _u_in_poly(q: Vector2, poly: PackedVector2Array) -> bool:
+    var inside := false
+    var j: int = poly.size() - 1
+    for i in range(poly.size()):
+        var a: Vector2 = poly[i]
+        var b: Vector2 = poly[j]
+        if (a.y > q.y) != (b.y > q.y) and q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x:
+            inside = not inside
+        j = i
+    return inside
+
+func _u_fillet_cover(q: Vector2) -> float:
+    var m: float = 99.0
+    for f in u_fillets:
+        m = minf(m, _u_fillet_sdn(f, q).z)
+    return m
+
+## The nose arc moved `off` metres into the asphalt (negative: into the infield).
+func _u_arc_offset(f: Dictionary, off: float) -> PackedVector2Array:
+    var out := PackedVector2Array()
+    var c: Vector2 = f.c
+    for p in f.arc:
+        out.append(c + (p - c).normalized() * (float(f.r) + off))
+    return out

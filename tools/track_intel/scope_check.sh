@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 A_BASE="9cc9dd83f65990c1d1f831d803e5e27a95ba9576"
 B_BASE="cd4a658021551a4ce3e632619b92f6d27ea5fcb9"
 C_BASE="de72c28f17ac3c23860ae1d6f9897b39419b58d6"
-ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub|nti_ref_[a-z_]+)\.tscn$|game/tracks/reference/|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-(15[89]|164)-|\.github/workflows/nti-(ref-)?lab-apk\.yml$)'
+ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub|nti_ref_[a-z_]+)\.tscn$|game/tracks/reference/|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-(15[89]|16[04])-|\.github/workflows/nti-(ref-)?lab-apk\.yml$)'
 B_MAY_CHANGE='^(tools/track_intel/)'
 # Owner-authorized isolated REF 1.2 hooks only; all other shared code stays protected.
 REF12_SHARED='^game/scripts/(driving/drive_model|vehicles/car_catalog|vehicles/glb_car|replay/replay_recorder|replay/replay_store|replay/replay_stage)\.gd$'
@@ -55,14 +55,15 @@ if [ -z "${1:-}" ]; then
     bad=$((bad | bad2 | bad3))
 fi
 # REF 1.3 (#164 Owner QA 2026-12-15): the accepted 1.0 / 1.1 track and layout files stay byte-identical
-# (old runs keep their geometry); the owner-approved Warsaw IZ3 correction is a NEW file pair in v13/.
+# (old runs keep their geometry); the owner-approved Warsaw IZ3 correction is a NEW file pair in v13/,
+# and the 1.4 rounded junction noses (Warsaw, Mondello; #164 owner feedback) are NEW file pairs in v14/.
 if ! git diff --quiet --diff-filter=MDRT "$REF12_BASE" -- game/tracks/reference game/assets game/cars; then
     echo "SCOPE FAIL: accepted reference tracks, assets or car profiles changed after REF 1.1"
     bad=1
 fi
-added="$( { git diff --name-only --diff-filter=A "$REF12_BASE" -- game/tracks/reference game/assets game/cars; git ls-files --others --exclude-standard -- game/tracks/reference game/assets game/cars; } | grep -vE '^game/tracks/reference/v13/ref0[1-7]_[a-z]+_v13(\.layout)?\.json$' )"
+added="$( { git diff --name-only --diff-filter=A "$REF12_BASE" -- game/tracks/reference game/assets game/cars; git ls-files --others --exclude-standard -- game/tracks/reference game/assets game/cars; } | grep -vE '^game/tracks/reference/v1[34]/ref0[1-7]_[a-z]+_v1[34](\.layout)?\.json$' )"
 if [ -n "$added" ]; then
-    echo "SCOPE FAIL: new files outside game/tracks/reference/v13/: $added"
+    echo "SCOPE FAIL: new files outside game/tracks/reference/v13/ and v14/: $added"
     bad=1
 fi
 exit $bad

@@ -8,6 +8,10 @@ extends SceneTree
 ##  CONTROL   negative: the production walls of each visit kept across the shared asphalt (the 1.0
 ##            failure mode) report phantom hits at the same clear poses; positive:
 ##            a body pushed past the boundary is stopped by resolve_body and by the mesh
+##  NOSES     (1.4) every sharp junction tip of Warsaw / Mondello is a rounded nose: radius from the
+##            v14 spec, arc tangent to both edges; union_sdn, asphalt mesh, verge, kerb and wall mesh
+##            (= wall collision) follow the arc; 14 m/s bodies driven at the nose never touch an
+##            invisible wall. The 1.3 / 1.1 files (old runs) are still audited unchanged.
 ##  OTHERS    the five single-road tracks: no part of the route overlaps another (walls never overlap)
 ##  DRIVE     (--drives) the real LAB race scene, production physics, scripted LAB inputs following the
 ##            route at lateral offsets -6 / 0 / +6 m through the crossings: zero wall contacts, no
@@ -20,11 +24,15 @@ const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_tra
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
 const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
 const UNION := {
-    "REF-05": {"name": "WARSAW 1.3", "path": "res://tracks/reference/v13/ref05_warsaw_v13.json",
+    "REF-05": {"name": "WARSAW 1.4", "path": "res://tracks/reference/v14/ref05_warsaw_v14.json",
+        "spots": ["START", "SCORING START", "FINISH", "OZ1", "OZ7", "IZ2", "IZ3", "OZ6"], "fillets": 2},
+    "REF-05/1.3": {"name": "WARSAW 1.3 (kept for old runs)", "path": "res://tracks/reference/v13/ref05_warsaw_v13.json",
         "spots": ["START", "SCORING START", "FINISH", "OZ1", "OZ7", "IZ2", "IZ3", "OZ6"]},
     "REF-05/1.1": {"name": "WARSAW 1.1 (kept for old runs)", "path": "res://tracks/reference/v11/ref05_warsaw_v11.json",
         "spots": ["START", "SCORING START", "FINISH", "OZ1", "OZ7", "IZ2", "OZ6"]},
-    "REF-04": {"name": "MONDELLO", "path": "res://tracks/reference/v11/ref04_mondello_v11.json",
+    "REF-04": {"name": "MONDELLO 1.4", "path": "res://tracks/reference/v14/ref04_mondello_v14.json",
+        "spots": ["FINISH", "OZ3"], "fillets": 1},
+    "REF-04/1.1": {"name": "MONDELLO 1.1 (kept for old runs)", "path": "res://tracks/reference/v11/ref04_mondello_v11.json",
         "spots": ["FINISH", "OZ3"]},
 }
 const SINGLE := ["ref01_ferropolis", "ref02_jarama", "ref03_vallelunga", "ref06_ahvenisto", "ref07_bikernieki"]
@@ -293,7 +301,10 @@ func _union_static(ref: String) -> void:
         cy += 0.5
     check(still == 0, "%s centre clearance to the real union boundary: %.2f m2 where the 1.1 single-pass measure stopped the car at a covered edge (invisible wall), %d still hit" % [ref, phantom * 0.25, still])
     check(real_ok == real_n and real_n > 1000, "%s centre clearance still stops the car at every real boundary (%d / %d)" % [ref, real_ok, real_n])
-    check(int(tr.union_stats.get("tip_posts", 0)) >= 1, "%s sharp infield tips closed by tip posts (%d)" % [ref, tr.union_stats.get("tip_posts", 0)])
+    if int(spec.get("fillets", 0)) == 0:
+        check(int(tr.union_stats.get("tip_posts", 0)) >= 1, "%s sharp infield tips closed by tip posts (%d)" % [ref, tr.union_stats.get("tip_posts", 0)])
+    else:
+        await _fillets(ref, tr, int(spec["fillets"]), row)
     row["phantom_centre_m2_v11_measure"] = phantom * 0.25
     row["tip_posts"] = tr.union_stats.get("tip_posts", 0)
     # SWEEP: named spots, every visit, then every shared station
@@ -395,6 +406,123 @@ func _union_static(ref: String) -> void:
     report[ref] = row
     tr.queue_free()
     await process_frame
+
+# ------------------------------------------------------------------ 1.4 junction noses
+
+func _faces_2d(node: MeshInstance3D) -> PackedVector2Array:
+    var out := PackedVector2Array()
+    if node == null or node.mesh == null:
+        return out
+    for v in node.mesh.get_faces():
+        var w: Vector3 = node.global_transform * v
+        out.append(Vector2(w.x, w.z))
+    return out
+
+func _covered(tris: PackedVector2Array, q: Vector2) -> bool:
+    for k in range(0, tris.size() - 2, 3):
+        if Geometry2D.point_is_inside_triangle(q, tris[k], tris[k + 1], tris[k + 2]):
+            return true
+    return false
+
+func _wall_mesh_at(space: PhysicsDirectSpaceState3D, q: Vector2, size: float) -> bool:
+    _box.size = Vector3(size, 0.8, size)
+    _query.shape = _box
+    _query.collide_with_bodies = true
+    _query.transform = Transform3D(Basis.IDENTITY, Vector3(q.x, 0.6, q.y))
+    return not space.intersect_shape(_query, 1).is_empty()
+
+func _grown_mesh_hit(space: PhysicsDirectSpaceState3D, tr, c: Vector2, heading: float, grow: float) -> bool:
+    _box.size = Vector3(tr.body_half_width * 2.0 + grow * 2.0, 0.8, tr.body_half_length * 2.0 + grow * 2.0)
+    _query.shape = _box
+    _query.collide_with_bodies = true
+    _query.transform = Transform3D(Basis(Vector3.UP, -heading), Vector3(c.x, 0.6, c.y))
+    return not space.intersect_shape(_query, 1).is_empty()
+
+## REF LAB 1.4 (#164 owner feedback): every sharp infield tip where two passes meet is a rounded nose,
+## and the asphalt mesh, kerb mesh, wall mesh (= wall collision) and resolve_body all follow one arc.
+## Dynamic: a body driven at 14 m/s at each nose from 36 starts x 3 headings never stops without a
+## visible wall within 0.35 m (no invisible wall), and does hit the nose (it is real).
+func _fillets(ref: String, tr, want: int, row: Dictionary) -> void:
+    var space: PhysicsDirectSpaceState3D = tr.get_world_3d().direct_space_state
+    check(tr.u_fillets.size() == want and int(tr.union_stats.get("tip_posts", 0)) == 0,
+        "%s every sharp junction tip is a rounded nose (%d noses, %d tip posts left)" % [ref, tr.u_fillets.size(), tr.union_stats.get("tip_posts", 0)])
+    var asphalt := _faces_2d(tr.find_child("Single continuous driving surface*", false, false) as MeshInstance3D)
+    var verge := _faces_2d(tr.find_child("Compacted shoulder*", false, false) as MeshInstance3D)
+    var kerbs := _faces_2d(tr.find_child("Blue white kerbs*", false, false) as MeshInstance3D)
+    check(asphalt.size() > 0 and verge.size() > 0 and kerbs.size() > 0, "%s asphalt, verge and kerb meshes found for the nose audit" % ref)
+    var rows: Array = []
+    for f in tr.u_fillets:
+        var c: Vector2 = f.c
+        var r: float = f.r
+        var spec_r: float = float(f.spec["radius_m"])
+        var n := 0
+        var coll_bad := 0
+        var vis_bad := 0
+        var kerb_bad := 0
+        var wall_bad := 0
+        var verge_bad := 0
+        var arc: PackedVector2Array = f.arc
+        for k in range(1, arc.size() - 1):
+            var d: Vector2 = (arc[k] - c).normalized()
+            n += 1
+            var s0: float = tr.union_sdn(arc[k]).z
+            var s_in: float = tr.union_sdn(c + d * (r + 0.3)).z
+            var s_out: float = tr.union_sdn(c + d * (r - 0.3)).z
+            # 0.3 m out on the asphalt side (near the tangent points the road edge is nearer than 0.3 m)
+            if absf(s0) > 0.03 or s_in > -0.03 or s_out < 0.25:
+                coll_bad += 1
+            if not _covered(asphalt, c + d * (r + 0.3)) or _covered(asphalt, c + d * (r - 0.3)):
+                vis_bad += 1
+            if not _covered(kerbs, c + d * (r + tr.KERB_INSET + tr.KERB_WIDTH * 0.5)):
+                kerb_bad += 1
+            # a 0.7 m probe across the wall line touches the wall shell; a 0.2 m probe 0.3 m out on the asphalt does not
+            if not _wall_mesh_at(space, c + d * (r - 0.10 - tr.WALL_THICKNESS * 0.5), 0.7) or _wall_mesh_at(space, c + d * (r + 0.3), 0.2):
+                wall_bad += 1
+            if r - tr.VERGE_WIDTH > 0.6 and not _covered(verge, c + d * (r - tr.VERGE_WIDTH + 0.3)):
+                verge_bad += 1
+        var tag := "%s nose at (%.1f, %.1f) R %.1f m" % [ref, f.tip.x, f.tip.y, r]
+        check(absf(r - spec_r) < 0.001 and float(f.tangent_error_m) < 0.01, "%s: radius from the official-map spec (%.1f m), arc tangent to both road edges (error %.3f m)" % [tag, spec_r, f.tangent_error_m])
+        check(n >= 8 and coll_bad == 0, "%s: collision boundary is the arc (%d arc samples, %d off)" % [tag, n, coll_bad])
+        check(vis_bad == 0, "%s: asphalt mesh = collision (asphalt 0.3 m outside the arc, none 0.3 m inside; %d off)" % [tag, vis_bad])
+        check(kerb_bad == 0, "%s: kerb follows the arc (%d gaps)" % [tag, kerb_bad])
+        check(wall_bad == 0, "%s: visible wall (= wall collision mesh) on the arc, none on the asphalt (%d off)" % [tag, wall_bad])
+        check(verge_bad == 0, "%s: verge rounded behind the nose (%d gaps)" % [tag, verge_bad])
+        # dynamic: 36 starts on a ring 16 m out, 3 headings each, 14 m/s, resolve_body at 240 Hz
+        var contacts := 0
+        var invisible := 0
+        var runs := 0
+        var bad_pts: Array = []
+        for a in range(36):
+            var start: Vector2 = c + Vector2.from_angle(TAU * float(a) / 36.0) * (r + 16.0)
+            if tr.union_sdn(start).z > -3.0:
+                continue
+            var to_c: Vector2 = (c - start).normalized()
+            for dh in [-25.0, 0.0, 25.0]:
+                var dir: Vector2 = to_c.rotated(deg_to_rad(dh))
+                var heading: float = atan2(dir.x, -dir.y)
+                var p: Vector2 = start
+                var v: Vector2 = dir * 14.0
+                runs += 1
+                for step in range(480):
+                    var nxt: Vector2 = p + v / 240.0
+                    var res: Dictionary = tr.resolve_body(nxt, heading, v)
+                    if bool(res["hit"]):
+                        contacts += 1
+                        if not _grown_mesh_hit(space, tr, nxt, heading, 0.35):
+                            invisible += 1
+                            if bad_pts.size() < 6:
+                                bad_pts.append([snappedf(nxt.x, 0.01), snappedf(nxt.y, 0.01), snappedf(rad_to_deg(heading), 1)])
+                        break
+                    p = nxt
+                    if p.distance_to(c) > r + 40.0:
+                        break
+            await process_frame
+        check(runs >= 30 and contacts >= runs / 3 and invisible == 0,
+            "%s: %d drives at 14 m/s at the nose, %d wall contacts, %d without a visible wall within 0.35 m %s" % [tag, runs, contacts, invisible, str(bad_pts)])
+        rows.append({"tip": [snappedf(f.tip.x, 0.01), snappedf(f.tip.y, 0.01)], "centre": [snappedf(c.x, 0.01), snappedf(c.y, 0.01)], "radius_m": r,
+            "angle_deg": snappedf(float(f.angle_deg), 0.1), "tangent_m": [snappedf(float(f.tangent_m), 0.01), snappedf(float(f.tangent_b_m), 0.01)],
+            "arc_samples": n, "drives": runs, "contacts": contacts, "invisible_contacts": invisible})
+    row["junction_noses"] = rows
 
 # ------------------------------------------------------------------ single-road tracks
 

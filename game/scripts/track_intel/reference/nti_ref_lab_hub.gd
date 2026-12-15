@@ -34,11 +34,11 @@ const CAMERA_NAMES := ["TOP-DOWN", "CHASE", "CHASE CLOSE"]   # race.gd CAMERA_NA
 const TRACKS := [
     {"ref": "REF-03", "round": 1, "name": "VALLELUNGA", "country": "ITALY", "path": "res://tracks/reference/v11/ref03_vallelunga_v11.json", "v1": "res://tracks/reference/ref03_vallelunga.json"},
     {"ref": "REF-02", "round": 2, "name": "JARAMA", "country": "SPAIN", "path": "res://tracks/reference/v11/ref02_jarama_v11.json", "v1": "res://tracks/reference/ref02_jarama.json"},
-    {"ref": "REF-04", "round": 3, "name": "MONDELLO PARK", "country": "IRELAND", "path": "res://tracks/reference/v11/ref04_mondello_v11.json", "v1": "res://tracks/reference/ref04_mondello.json"},
+    {"ref": "REF-04", "round": 3, "name": "MONDELLO PARK", "country": "IRELAND", "path": "res://tracks/reference/v14/ref04_mondello_v14.json", "v1": "res://tracks/reference/ref04_mondello.json", "v11": "res://tracks/reference/v11/ref04_mondello_v11.json"},
     {"ref": "REF-06", "round": 4, "name": "AHVENISTO", "country": "FINLAND", "path": "res://tracks/reference/v11/ref06_ahvenisto_v11.json", "v1": "res://tracks/reference/ref06_ahvenisto.json"},
     {"ref": "REF-07", "round": 5, "name": "BIKERNIEKI", "country": "LATVIA", "path": "res://tracks/reference/v11/ref07_bikernieki_v11.json", "v1": "res://tracks/reference/ref07_bikernieki.json"},
     {"ref": "REF-01", "round": 6, "name": "FERROPOLIS", "country": "GERMANY", "path": "res://tracks/reference/v11/ref01_ferropolis_v11.json", "v1": "res://tracks/reference/ref01_ferropolis.json"},
-    {"ref": "REF-05", "round": 7, "name": "WARSAW NARODOWY", "country": "POLAND", "path": "res://tracks/reference/v13/ref05_warsaw_v13.json", "v1": "res://tracks/reference/ref05_warsaw.json", "v11": "res://tracks/reference/v11/ref05_warsaw_v11.json"},
+    {"ref": "REF-05", "round": 7, "name": "WARSAW NARODOWY", "country": "POLAND", "path": "res://tracks/reference/v14/ref05_warsaw_v14.json", "v1": "res://tracks/reference/ref05_warsaw.json", "v11": "res://tracks/reference/v11/ref05_warsaw_v11.json", "v13": "res://tracks/reference/v13/ref05_warsaw_v13.json"},
 ]
 const BACK_DEBOUNCE_MS := 700
 const QUIT_CONFIRM_MS := 2000
@@ -554,7 +554,7 @@ static func validate_track(track_path: String) -> Dictionary:
         tr.free()
         return out
     lines.append("%s · %s · %.1f m route · DNA %s · %s%s" % [tr.layout.ref_id, tr.display_name, tr.length_metres, tr.dna_report.get("dna", ""),
-        ("1.3 circuit" if tr.track_data_path.contains("/v13/") else "1.1 circuit") + (" · physical union" if tr.physical_union else "") if tr.ref_version == "1.1" else "1.0 (kept for old runs)",
+        ("1.4 circuit" if tr.track_data_path.contains("/v14/") else ("1.3 circuit" if tr.track_data_path.contains("/v13/") else "1.1 circuit")) + (" · physical union" if tr.physical_union else "") if tr.ref_version == "1.1" else "1.0 (kept for old runs)",
         (" (" + "; ".join(PackedStringArray(tr.dna_report.get("errors", []))) + ")") if not (tr.dna_report.get("errors", []) as Array).is_empty() else ""])
     var checks: Array[Dictionary] = tr.layout.validate()
     var all_ok := true
