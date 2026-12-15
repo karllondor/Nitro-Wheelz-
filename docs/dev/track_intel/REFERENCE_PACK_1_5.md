@@ -121,4 +121,8 @@ Evidence: `evidence/hub_cards_1_4_vs_1_5.jpg`, a 1080×2340 render of the real h
 
 Perf probe: section 1 table. Clearance sweep, 20 000 poses: 0 contact flips, PASS (`ref_lab_1_5/clearance_sweep.txt`).
 
+CI run 49580156955 on a20fe5d9 (APK source a4461a5f): SUCCESS. Source commit check, scope, reference, setup, union (with the 1.5 checks), academy, APK build, signer and APK identity all passed.
+
+APK: `NITRO-REF-LAB_v0.1.70-lab-ref.6_code6_a4461a5.apk`, package `com.karllondor.nitrowheelz.lab.ref`, versionCode 6, signer SHA-256 `cd1ae2a4…7be2` (installs as an update over versionCode 5), APK SHA-256 `967ce483bff027d48eaafa2bac3c69a9345c9b2a4748dc53bd7ddc749af14282`. Artifact 16899608700, expires 2027-01-14: https://github.com/karllondor/Nitro-Wheelz-/actions/runs/49580156955
+
 Owner phone check of 1.5: NOT RUN.
