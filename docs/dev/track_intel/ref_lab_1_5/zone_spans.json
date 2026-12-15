@@ -1,0 +1,871 @@
+{
+  "rule": "REF LAB 1.5 outer zone = corner span (nti_reference_layout.apply_corner_spans)",
+  "tracks": [
+    {
+      "changed": 5,
+      "name": "VALLELUNGA",
+      "path": "res://tracks/reference/v11/ref03_vallelunga_v11.json",
+      "ref": "REF-03",
+      "zones": [
+        {
+          "file": [
+            226.9,
+            238.9
+          ],
+          "id": "OZ1",
+          "kind": "OZ",
+          "lab_1_5": [
+            216.9,
+            298.9
+          ],
+          "length_m": 82.0,
+          "s": 232.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            359.4,
+            359.4
+          ],
+          "id": "IZ2",
+          "kind": "IZ",
+          "lab_1_5": [
+            359.4,
+            359.4
+          ],
+          "length_m": 0.0,
+          "s": 359.4,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            420.5,
+            432.5
+          ],
+          "id": "OZ3",
+          "kind": "OZ",
+          "lab_1_5": [
+            420.5,
+            432.5
+          ],
+          "length_m": 12.0,
+          "s": 426.5,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            521.6,
+            533.6
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            521.6,
+            584.7
+          ],
+          "length_m": 63.1,
+          "s": 527.6,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            586.7,
+            586.7
+          ],
+          "id": "IZ5",
+          "kind": "IZ",
+          "lab_1_5": [
+            586.7,
+            586.7
+          ],
+          "length_m": 0.0,
+          "s": 586.7,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            634.5,
+            646.5
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            624.5,
+            646.5
+          ],
+          "length_m": 22.0,
+          "s": 640.5,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            722.2,
+            734.2
+          ],
+          "id": "OZ7",
+          "kind": "OZ",
+          "lab_1_5": [
+            722.2,
+            734.2
+          ],
+          "length_m": 12.0,
+          "s": 728.2,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            846.1,
+            858.1
+          ],
+          "id": "OZ8",
+          "kind": "OZ",
+          "lab_1_5": [
+            836.1,
+            907.1
+          ],
+          "length_m": 71.0,
+          "s": 852.1,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            1027.2,
+            1039.2
+          ],
+          "id": "OZ9",
+          "kind": "OZ",
+          "lab_1_5": [
+            1017.2,
+            1042.2
+          ],
+          "length_m": 25.0,
+          "s": 1033.2,
+          "source": "1.5 corner span"
+        }
+      ]
+    },
+    {
+      "changed": 4,
+      "name": "JARAMA",
+      "path": "res://tracks/reference/v11/ref02_jarama_v11.json",
+      "ref": "REF-02",
+      "zones": [
+        {
+          "file": [
+            182.0,
+            182.0
+          ],
+          "id": "TG1",
+          "kind": "TG",
+          "lab_1_5": [
+            182.0,
+            182.0
+          ],
+          "length_m": 0.0,
+          "s": 182.0,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            243.9,
+            243.9
+          ],
+          "id": "IZ2",
+          "kind": "IZ",
+          "lab_1_5": [
+            243.9,
+            243.9
+          ],
+          "length_m": 0.0,
+          "s": 243.9,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            317.1,
+            329.9
+          ],
+          "id": "OZ3",
+          "kind": "OZ",
+          "lab_1_5": [
+            317.1,
+            329.9
+          ],
+          "length_m": 12.8,
+          "s": 323.5,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            476.9,
+            488.9
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            471.9,
+            548.9
+          ],
+          "length_m": 77.0,
+          "s": 482.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            577.2,
+            577.2
+          ],
+          "id": "IZ5",
+          "kind": "IZ",
+          "lab_1_5": [
+            577.2,
+            577.2
+          ],
+          "length_m": 0.0,
+          "s": 577.2,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            608.3,
+            620.3
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            598.3,
+            620.3
+          ],
+          "length_m": 22.0,
+          "s": 614.3,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            698.0,
+            710.0
+          ],
+          "id": "OZ7",
+          "kind": "OZ",
+          "lab_1_5": [
+            688.0,
+            741.8
+          ],
+          "length_m": 53.8,
+          "s": 704.0,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            743.8,
+            743.8
+          ],
+          "id": "IZ8",
+          "kind": "IZ",
+          "lab_1_5": [
+            743.8,
+            743.8
+          ],
+          "length_m": 0.0,
+          "s": 743.8,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            781.5,
+            784.5
+          ],
+          "id": "OZ9",
+          "kind": "OZ",
+          "lab_1_5": [
+            771.5,
+            785.1
+          ],
+          "length_m": 13.7,
+          "s": 783.0,
+          "source": "1.5 corner span"
+        }
+      ]
+    },
+    {
+      "changed": 4,
+      "name": "MONDELLO PARK",
+      "path": "res://tracks/reference/v14/ref04_mondello_v14.json",
+      "ref": "REF-04",
+      "zones": [
+        {
+          "file": [
+            35.4,
+            47.4
+          ],
+          "id": "OZ1",
+          "kind": "OZ",
+          "lab_1_5": [
+            35.4,
+            77.4
+          ],
+          "length_m": 42.0,
+          "s": 41.4,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            129.7,
+            129.7
+          ],
+          "id": "IZ2",
+          "kind": "IZ",
+          "lab_1_5": [
+            129.7,
+            129.7
+          ],
+          "length_m": 0.0,
+          "s": 129.7,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            192.0,
+            204.0
+          ],
+          "id": "OZ3",
+          "kind": "OZ",
+          "lab_1_5": [
+            192.0,
+            204.0
+          ],
+          "length_m": 12.0,
+          "s": 198.0,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            258.4,
+            270.4
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            248.4,
+            330.4
+          ],
+          "length_m": 82.0,
+          "s": 264.4,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            372.6,
+            384.6
+          ],
+          "id": "OZ5",
+          "kind": "OZ",
+          "lab_1_5": [
+            372.6,
+            384.6
+          ],
+          "length_m": 12.0,
+          "s": 378.6,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            439.9,
+            451.9
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            429.9,
+            511.9
+          ],
+          "length_m": 82.0,
+          "s": 445.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            544.8,
+            556.8
+          ],
+          "id": "OZ7",
+          "kind": "OZ",
+          "lab_1_5": [
+            534.8,
+            556.8
+          ],
+          "length_m": 22.0,
+          "s": 550.8,
+          "source": "1.5 corner span"
+        }
+      ]
+    },
+    {
+      "changed": 4,
+      "name": "AHVENISTO",
+      "path": "res://tracks/reference/v11/ref06_ahvenisto_v11.json",
+      "ref": "REF-06",
+      "zones": [
+        {
+          "file": [
+            218.5,
+            230.5
+          ],
+          "id": "OZ1",
+          "kind": "OZ",
+          "lab_1_5": [
+            218.5,
+            271.5
+          ],
+          "length_m": 53.0,
+          "s": 224.5,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            273.5,
+            273.5
+          ],
+          "id": "IZ2",
+          "kind": "IZ",
+          "lab_1_5": [
+            273.5,
+            273.5
+          ],
+          "length_m": 0.0,
+          "s": 273.5,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            376.0,
+            388.0
+          ],
+          "id": "OZ3",
+          "kind": "OZ",
+          "lab_1_5": [
+            366.0,
+            396.0
+          ],
+          "length_m": 30.0,
+          "s": 382.0,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            493.9,
+            493.9
+          ],
+          "id": "IZ4",
+          "kind": "IZ",
+          "lab_1_5": [
+            493.9,
+            493.9
+          ],
+          "length_m": 0.0,
+          "s": 493.9,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            578.0,
+            590.0
+          ],
+          "id": "OZ5",
+          "kind": "OZ",
+          "lab_1_5": [
+            578.0,
+            590.0
+          ],
+          "length_m": 12.0,
+          "s": 584.0,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            660.0,
+            672.0
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            660.0,
+            710.3
+          ],
+          "length_m": 50.3,
+          "s": 666.0,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            712.3,
+            712.3
+          ],
+          "id": "IZ7",
+          "kind": "IZ",
+          "lab_1_5": [
+            712.3,
+            712.3
+          ],
+          "length_m": 0.0,
+          "s": 712.3,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            806.3,
+            818.3
+          ],
+          "id": "OZ8",
+          "kind": "OZ",
+          "lab_1_5": [
+            796.3,
+            835.3
+          ],
+          "length_m": 39.0,
+          "s": 812.3,
+          "source": "1.5 corner span"
+        }
+      ]
+    },
+    {
+      "changed": 4,
+      "name": "BIKERNIEKI",
+      "path": "res://tracks/reference/v11/ref07_bikernieki_v11.json",
+      "ref": "REF-07",
+      "zones": [
+        {
+          "file": [
+            126.0,
+            138.0
+          ],
+          "id": "OZ1",
+          "kind": "OZ",
+          "lab_1_5": [
+            116.0,
+            168.0
+          ],
+          "length_m": 52.0,
+          "s": 132.0,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            244.7,
+            256.7
+          ],
+          "id": "OZ2",
+          "kind": "OZ",
+          "lab_1_5": [
+            244.7,
+            306.7
+          ],
+          "length_m": 62.0,
+          "s": 250.7,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            308.7,
+            308.7
+          ],
+          "id": "IZ3",
+          "kind": "IZ",
+          "lab_1_5": [
+            308.7,
+            308.7
+          ],
+          "length_m": 0.0,
+          "s": 308.7,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            351.5,
+            363.5
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            351.5,
+            363.5
+          ],
+          "length_m": 12.0,
+          "s": 357.5,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            470.2,
+            482.2
+          ],
+          "id": "OZ5",
+          "kind": "OZ",
+          "lab_1_5": [
+            460.2,
+            488.2
+          ],
+          "length_m": 28.0,
+          "s": 476.2,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            617.2,
+            629.2
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            607.2,
+            632.0
+          ],
+          "length_m": 24.8,
+          "s": 623.2,
+          "source": "1.5 corner span"
+        }
+      ]
+    },
+    {
+      "changed": 6,
+      "name": "FERROPOLIS",
+      "path": "res://tracks/reference/v11/ref01_ferropolis_v11.json",
+      "ref": "REF-01",
+      "zones": [
+        {
+          "file": [
+            118.5,
+            118.5
+          ],
+          "id": "IZ1",
+          "kind": "IZ",
+          "lab_1_5": [
+            118.5,
+            118.5
+          ],
+          "length_m": 0.0,
+          "s": 118.5,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            211.5,
+            223.5
+          ],
+          "id": "OZ2",
+          "kind": "OZ",
+          "lab_1_5": [
+            211.5,
+            258.5
+          ],
+          "length_m": 47.0,
+          "s": 217.5,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            260.5,
+            272.5
+          ],
+          "id": "OZ3",
+          "kind": "OZ",
+          "lab_1_5": [
+            260.5,
+            301.7
+          ],
+          "length_m": 41.2,
+          "s": 266.5,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            303.7,
+            315.7
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            303.7,
+            329.7
+          ],
+          "length_m": 26.0,
+          "s": 309.7,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            374.9,
+            386.9
+          ],
+          "id": "OZ5",
+          "kind": "OZ",
+          "lab_1_5": [
+            364.9,
+            446.9
+          ],
+          "length_m": 82.0,
+          "s": 380.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            528.8,
+            540.8
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            518.8,
+            571.4
+          ],
+          "length_m": 52.7,
+          "s": 534.8,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            573.4,
+            585.4
+          ],
+          "id": "OZ7",
+          "kind": "OZ",
+          "lab_1_5": [
+            573.4,
+            630.1
+          ],
+          "length_m": 56.7,
+          "s": 579.4,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            632.1,
+            635.1
+          ],
+          "id": "OZ8",
+          "kind": "OZ",
+          "lab_1_5": [
+            632.1,
+            635.1
+          ],
+          "length_m": 3.0,
+          "s": 633.6,
+          "source": "layout file"
+        }
+      ]
+    },
+    {
+      "changed": 5,
+      "name": "WARSAW NARODOWY",
+      "path": "res://tracks/reference/v14/ref05_warsaw_v14.json",
+      "ref": "REF-05",
+      "zones": [
+        {
+          "file": [
+            157.1,
+            169.1
+          ],
+          "id": "OZ1",
+          "kind": "OZ",
+          "lab_1_5": [
+            147.1,
+            229.1
+          ],
+          "length_m": 82.0,
+          "s": 163.1,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            240.0,
+            240.0
+          ],
+          "id": "IZ2",
+          "kind": "IZ",
+          "lab_1_5": [
+            240.0,
+            240.0
+          ],
+          "length_m": 0.0,
+          "s": 240.0,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            279.0,
+            279.0
+          ],
+          "id": "IZ3",
+          "kind": "IZ",
+          "lab_1_5": [
+            279.0,
+            279.0
+          ],
+          "length_m": 0.0,
+          "s": 279.0,
+          "source": "layout file"
+        },
+        {
+          "file": [
+            327.9,
+            339.9
+          ],
+          "id": "OZ4",
+          "kind": "OZ",
+          "lab_1_5": [
+            317.9,
+            399.9
+          ],
+          "length_m": 82.0,
+          "s": 333.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            446.9,
+            458.9
+          ],
+          "id": "OZ5",
+          "kind": "OZ",
+          "lab_1_5": [
+            436.9,
+            467.9
+          ],
+          "length_m": 31.0,
+          "s": 452.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            532.9,
+            544.9
+          ],
+          "id": "OZ6",
+          "kind": "OZ",
+          "lab_1_5": [
+            522.9,
+            594.2
+          ],
+          "length_m": 71.3,
+          "s": 538.9,
+          "source": "1.5 corner span"
+        },
+        {
+          "file": [
+            596.2,
+            608.2
+          ],
+          "id": "OZ7",
+          "kind": "OZ",
+          "lab_1_5": [
+            596.2,
+            630.0
+          ],
+          "length_m": 33.8,
+          "s": 602.2,
+          "source": "1.5 corner span"
+        }
+      ]
+    }
+  ]
+}

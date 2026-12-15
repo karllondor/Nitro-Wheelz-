@@ -1,0 +1,31 @@
+SWEEP REF-03 path  union=false poses=2000 contact_flips=0 diff>1cm=0 max_diff=0.0000  old mean 0.099 ms max 0.17 ms | new mean 0.100 ms max 0.21 ms
+SWEEP REF-02 path  union=false poses=2000 contact_flips=0 diff>1cm=0 max_diff=0.0000  old mean 0.104 ms max 0.25 ms | new mean 0.106 ms max 0.25 ms
+  DIFF>1cm REF-04 pose 160 at (-70.17, 120.79) old 6.0500 new 5.5768 referee 5.5811 -> NEW closer, new off by 0.0043
+  DIFF>1cm REF-04 pose 227 at (-146.97, 111.62) old 6.0500 new 5.5591 referee 5.5591 -> NEW closer, new off by 0.0000
+  DIFF>1cm REF-04 pose 310 at (-43.98, 114.18) old 4.7049 new 4.6838 referee 4.6838 -> NEW closer, new off by 0.0000
+  DIFF>1cm REF-04 pose 330 at (-27.83, 72.56) old 6.0227 new 5.9503 referee 5.9503 -> NEW closer, new off by 0.0000
+SWEEP REF-04 path  union=true poses=2000 contact_flips=0 diff>1cm=41 max_diff=0.7515  old mean 2.441 ms max 23.21 ms | new mean 0.082 ms max 1.33 ms
+  DIFF>1cm REF-04 pose 160 at (-70.17, 120.79) old 6.0500 new 5.5768 referee 5.5811 -> NEW closer, new off by 0.0043
+  DIFF>1cm REF-04 pose 189 at (-46.83, 116.29) old 5.8818 new 5.7313 referee 5.7404 -> NEW closer, new off by 0.0092
+  DIFF>1cm REF-04 pose 227 at (-146.97, 111.62) old 6.0500 new 5.5591 referee 5.5591 -> NEW closer, new off by 0.0000
+  DIFF>1cm REF-04 pose 310 at (-43.98, 114.18) old 3.2034 new 3.0930 referee 3.1006 -> NEW closer, new off by 0.0075
+SWEEP REF-04 v11   union=true poses=2000 contact_flips=0 diff>1cm=51 max_diff=0.7515  old mean 2.263 ms max 13.04 ms | new mean 0.077 ms max 0.54 ms
+SWEEP REF-06 path  union=false poses=2000 contact_flips=0 diff>1cm=0 max_diff=0.0000  old mean 0.100 ms max 0.22 ms | new mean 0.102 ms max 0.21 ms
+SWEEP REF-07 path  union=false poses=2000 contact_flips=0 diff>1cm=0 max_diff=0.0000  old mean 0.100 ms max 0.59 ms | new mean 0.101 ms max 0.80 ms
+SWEEP REF-01 path  union=false poses=2000 contact_flips=0 diff>1cm=0 max_diff=0.0000  old mean 0.117 ms max 2.73 ms | new mean 0.113 ms max 1.07 ms
+  DIFF>1cm REF-05 pose 45 at (139.21, -4.46) old 5.9357 new 5.9230 referee 5.9239 -> NEW closer, new off by 0.0009
+  DIFF>1cm REF-05 pose 66 at (105.11, -55.90) old 5.8113 new 5.7922 referee 5.8113 -> OLD closer, new off by 0.0191
+  DIFF>1cm REF-05 pose 131 at (55.67, 10.78) old 5.8489 new 5.8325 referee 5.8339 -> NEW closer, new off by 0.0014
+  DIFF>1cm REF-05 pose 148 at (59.40, -41.09) old 2.6990 new 2.6859 referee 2.6908 -> NEW closer, new off by 0.0049
+SWEEP REF-05 path  union=true poses=2000 contact_flips=0 diff>1cm=48 max_diff=0.9322  old mean 4.659 ms max 166.87 ms | new mean 0.123 ms max 1.28 ms
+  DIFF>1cm REF-05 pose 15 at (80.23, -43.04) old 2.1566 new 2.0669 referee 2.0892 -> NEW closer, new off by 0.0223
+  DIFF>1cm REF-05 pose 22 at (95.42, 14.99) old 6.0325 new 5.3890 referee 5.3890 -> NEW closer, new off by 0.0000
+  DIFF>1cm REF-05 pose 26 at (61.97, -52.72) old 6.0500 new 5.7005 referee 5.7005 -> NEW closer, new off by 0.0000
+  DIFF>1cm REF-05 pose 63 at (14.46, -28.88) old 5.3291 new 5.3163 referee 5.3168 -> NEW closer, new off by 0.0005
+SWEEP REF-05 v11   union=true poses=2000 contact_flips=0 diff>1cm=71 max_diff=0.6435  old mean 2.995 ms max 28.25 ms | new mean 0.094 ms max 0.66 ms
+  DIFF>1cm REF-05 pose 45 at (139.21, -4.46) old 5.9357 new 5.9230 referee 5.9239 -> NEW closer, new off by 0.0009
+  DIFF>1cm REF-05 pose 66 at (105.11, -55.90) old 5.8113 new 5.7922 referee 5.8113 -> OLD closer, new off by 0.0191
+  DIFF>1cm REF-05 pose 131 at (55.67, 10.78) old 5.8489 new 5.8325 referee 5.8339 -> NEW closer, new off by 0.0014
+  DIFF>1cm REF-05 pose 210 at (37.55, -54.97) old 5.3908 new 5.3535 referee 5.3541 -> NEW closer, new off by 0.0006
+SWEEP REF-05 v13   union=true poses=2000 contact_flips=0 diff>1cm=65 max_diff=0.9322  old mean 2.901 ms max 17.87 ms | new mean 0.098 ms max 1.70 ms
+SWEEP RESULT PASS (0 contact flips; 0 checked differences where 1.5 is off the exact referee by more than 2.5 cm)

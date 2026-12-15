@@ -1,0 +1,271 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "story_id": "2026-12-15_ISSUE-164_REF-LAB-1-5",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-15",
+ "recorded_at": "2026-12-15",
+ "timezone": "Europe/London",
+ "task_id": "#164 REF LAB 1.5",
+ "topic": "Stutter on Warsaw / Mondello fixed, clean track cards, zones inside the asphalt and through the whole corner",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "CODE_READY (REF LAB 1.5, versionCode 6); owner phone NOT RUN",
+ "owner_test": "NOT RUN",
+ "material_status": "UPLOADED",
+ "story_path": "docs/dev/track_intel/content/issue-164/ref-lab-1-5/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+  "upload_route": "direct Drive connector"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "No phone video of 1.5 on Warsaw / Mondello (owner phone NOT RUN); the stutter itself can only be shown on the phone"
+ ],
+ "next_capture": "owner phone drive on Warsaw and Mondello with 1.5 (screen recording: smooth vs the 1.4 stutter)",
+ "producer": "agent",
+ "content_plan": "this session's #164 report comment (CONTENT_PLAN section)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue164-ref15__hub-cards-1-4",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "hub-cards-1-4__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.4 LAB code fa55a9fb",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 553581,
+    "sha256": "135237a60ebae4af64f92a16e54c2bc18124f51af37a41b46b6021674cbf4afb"
+   },
+   "drive": {
+    "file_id": "18OKkvF38ivPz2BVDKkrWBhwOfMPxs38D",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/18OKkvF38ivPz2BVDKkrWBhwOfMPxs38D/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "hub-cards-1-4__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "1.4 DRIVE cards: thin wobbly strands, double strands on Warsaw / Mondello (racing guide line of both passes)."
+  },
+  {
+   "asset_id": "issue164-ref15__hub-cards-1-5",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "hub-cards-1-5__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.5 LAB code (this branch)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 249629,
+    "sha256": "0af19bd67ac496298e98dff42dc8e9e44da315690e0264247ef0397f35ab24ea"
+   },
+   "drive": {
+    "file_id": "1Mx8UsZgYORznQBaE-oj56gCkHrU2fGVI",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/1Mx8UsZgYORznQBaE-oj56gCkHrU2fGVI/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "hub-cards-1-5__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "1.5 DRIVE cards: one smooth road centre line per track, round joins, single strand on shared asphalt."
+  },
+  {
+   "asset_id": "issue164-ref15__zones-warsaw-oz5-1-4",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "zones-warsaw-oz5-1-4__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.4 LAB code fa55a9fb",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 629767,
+    "sha256": "8dcc876989d07d15dfe978c934dd66691d803df0b879817d6ec31ce43cfa3753"
+   },
+   "drive": {
+    "file_id": "1Ji3zq_c12yzUzov3Fm3n4IHD6JfQoB4V",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/1Ji3zq_c12yzUzov3Fm3n4IHD6JfQoB4V/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "zones-warsaw-oz5-1-4__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Warsaw OZ5 band runs into open shared asphalt past the end of the kerb (owner: zone sticks out)."
+  },
+  {
+   "asset_id": "issue164-ref15__zones-warsaw-oz5-1-5",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "zones-warsaw-oz5-1-5__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.5 LAB code (this branch)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 901523,
+    "sha256": "3d1c1ce03d4636e91edc1365f2317ffc416eae7639224417a1ca73062a33844c"
+   },
+   "drive": {
+    "file_id": "1rbCnMfK22lRvDPauFTwZ_eut41c0vwvy",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/1rbCnMfK22lRvDPauFTwZ_eut41c0vwvy/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "zones-warsaw-oz5-1-5__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Warsaw OZ5 band drawn only along the real kerb / wall."
+  },
+  {
+   "asset_id": "issue164-ref15__zones-warsaw-oz1-1-4",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "zones-warsaw-oz1-1-4__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.4 LAB code fa55a9fb",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 755867,
+    "sha256": "389fd6d0147066a46b682e080fc0762f8ec2d941a600d3253e8de52d4738260f"
+   },
+   "drive": {
+    "file_id": "1KAJwWEHphVLQwa6c3trnf3nmAqsPMnjT",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/1KAJwWEHphVLQwa6c3trnf3nmAqsPMnjT/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "zones-warsaw-oz1-1-4__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Warsaw OZ1: 12 m at the corner entry."
+  },
+  {
+   "asset_id": "issue164-ref15__zones-warsaw-oz1-1-5",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "zones-warsaw-oz1-1-5__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "in-game render (xvfb, opengl3) of the real LAB hub / race scene: tools/track_intel/hub/hub_cards_capture.gd, tools/track_intel/zones/zone_capture.gd",
+   "provenance": {
+    "depicted_code_sha": "REF LAB 1.5 LAB code (this branch)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 953406,
+    "sha256": "c3ff42ba4ad07a68f1870a9928b09972d105974cddf035acd8aa8a5bc5fd0b45"
+   },
+   "drive": {
+    "file_id": "1wfca5Lz85PbQdgtDM1NbaVjPvsE5V6HQ",
+    "parent_folder_id": "1KEcYaOt_YfMixIVRgXn6Nbgb9HiUPi1i",
+    "web_view_link": "https://drive.google.com/file/d/1wfca5Lz85PbQdgtDM1NbaVjPvsE5V6HQ/view",
+    "uploaded_at": "2026-12-15T15:26:00Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "zones-warsaw-oz1-1-5__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T15:26:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Warsaw OZ1 runs through the corner to its exit (147-229 m)."
+  }
+ ],
+ "material_status_detail": "6 files on private Drive verified by id and size; 2 small previews in Git"
+}
