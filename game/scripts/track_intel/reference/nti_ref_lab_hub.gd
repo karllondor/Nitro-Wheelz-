@@ -271,7 +271,7 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.2", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _heading("REF LAB 1.3", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
     _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. Diagnostic LAB only.", "NWMuted")
     for it in [["DRIVE", "drift", show_pack, "PackButton"], ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
             ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
