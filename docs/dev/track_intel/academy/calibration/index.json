@@ -1,0 +1,34 @@
+{
+ "cars": {
+  "kaiju_after_149": {
+   "fingerprint": "0d11f8bf469fb35007c4c3ba2ee4e3f0b9f0eaa030660b0d38e21047ea656569",
+   "ms": 2650,
+   "probes": 64,
+   "repeat_identical": true,
+   "traces_sha256": "8384d32023aeb9258298115ab62ade02ad3c4fafd226316b4fa3d2d31d3100b4"
+  },
+  "kaiju_before": {
+   "fingerprint": "44566b7efe21132b07ef18a85eddf1233736451b9b63d2d4a30e20d24aaf5c6d",
+   "ms": 2756,
+   "probes": 64,
+   "repeat_identical": true,
+   "traces_sha256": "938f8eb8510c4bd894337daee342776b1b82289f1cd8daba7173de540e38b0f8"
+  },
+  "kitsune": {
+   "fingerprint": "db9e2ecc68d7fcd3b6b2146dbeae7adeeb7d98c6781ae924f82b842afbb87dfe",
+   "ms": 2586,
+   "probes": 64,
+   "repeat_identical": true,
+   "traces_sha256": "8b884328898dc650a56b3891250019a1aa7a97fc3e88c3da00a93b20718c7a58"
+  },
+  "lada_red": {
+   "fingerprint": "185933a472e92baa2a5e4a97d51251f8aa1d513ec93dc411defea278a334b24f",
+   "ms": 2522,
+   "probes": 64,
+   "repeat_identical": true,
+   "traces_sha256": "ca543788411513817eb30b4bbe0083edbaa3aef9c81cc1db7415b860e2faa9fd"
+  }
+ },
+ "quick": false,
+ "version": "academy-calibration-1"
+}
