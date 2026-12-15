@@ -80,7 +80,8 @@ Fit tool: `tools/track_intel/reference/fit_circuit_v11.py` (deterministic penali
 
 REF-05 IZ3 explained:
 - The official map expects a right-hand turn here; the 1.1 road bends left with R ≈ 151 m.
-- V1 passed only because its digitised road had a ~10 m right flick (curvature +0.018 at s ≈ 272 m), which the smooth fit removes.
+- ~~V1 passed only because its digitised road had a ~10 m right flick (curvature +0.018 at s ≈ 272 m), which the smooth fit removes.~~
+  **Correction 2026-12-15 (this explanation was wrong):** the 1.1 road at the IZ3 box ran with about half its width behind the official wall (the 1.0 digitising put the centreline along the wall, and 1.1 kept it). V1 did not pass because of a flick: its road over the IZ3 window (s 253.8–259.8 m) was nearly straight (mean curvature −0.00138, R ≈ 725 m, left), under the validator's straight limit (1/300), so it got only a STRAIGHT WARN; its right kink lies 14–19 m after the window. 1.1 bends left more firmly there (R ≈ 151 m), so it FAILs. Fixed in REF LAB 1.3 (`REFERENCE_PACK_1_3.md`): the Warsaw road is moved onto the official wall at IZ3 (new v13 file), and the finding is gone.
 - The zone stays where the map puts it: it was not moved to make the validator pass.
 - The test asserts the exact list of known findings per track (`PHASE_B_KNOWN`). Any new or missing finding fails.
 - **Owner decision needed:** accept it, or move or re-side IZ3.
@@ -109,7 +110,8 @@ Portrait 1080 × 1920 stills: [v11/evidence/ui_portrait_sheet.jpg](v11/evidence/
 - DEBUG is off by default: `cfg.debug` is forced off unless the `nitro/ref_lab/debug_session` setting is set (asserted in `nti_reference_test`).
 - Toggling DEBUG in the drawer lasts only for that session.
 - Label3D text uses the Nitro bold font. Zone labels show only for the next two zones; the mark label only for the next mark inside the current window.
-- Content Lab clip (Warsaw, faster capture driver, up to 17 m/s): the car slides wide on the outside line into OZ1 and touches the visible outer wall at s 128 m (hard, 11 m/s, 52° slide), then lightly at IZ2 (s 237 m). The contact is with the real boundary wall behind the kerb, consistent with the sweeps. The slower test drivers make 0 contacts.
+- ~~Content Lab clip (Warsaw, faster capture driver, up to 17 m/s): the car slides wide on the outside line into OZ1 and touches the visible outer wall at s 128 m (hard, 11 m/s, 52° slide), then lightly at IZ2 (s 237 m). The contact is with the real boundary wall behind the kerb, consistent with the sweeps. The slower test drivers make 0 contacts.~~
+  **Correction 2026-12-15 (this explanation was wrong):** in the Content Lab clip (faster capture driver, up to 17 m/s) there was no slide: the drift angle at impact was about 2°. The car crossed the road at 45–68° to it and hit the visible outer wall nose-first at s 128 m (52 km/h, impact 11 m/s); the 52° on the HUD is the spin after the hit. Cause: the 1.1 guide crosses the road too steeply there (−5.3 → +9.3 m in about 30 m, because the 1.1 mapping stretches the official line with the road width; the official line moves 7 m, V1 11 m), and the capture's pure-pursuit driver cut that crossing even more. The second, light contact (t 18.05 s) is not driving: the capture releases every input at its 16 s limit and the car coasts into the right wall. The wall is the real, visible boundary wall. The slower test drivers make 0 contacts.
 - Known cosmetic issue: with DEBUG on, a world-space `LINE LIMITED` label can sit behind the open drawer.
 
 ## Tests at the final code (44d8aee6 unless stated)

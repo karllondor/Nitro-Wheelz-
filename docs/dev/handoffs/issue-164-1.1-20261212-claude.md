@@ -46,7 +46,7 @@ TESTS: PASS / FAIL / NOT RUN
   - PASS tools/track_intel/run_tests.sh: scope PASS, nti_contract_test 399/0, nti_event_test 519/0.
   - PASS tools/track_intel/lab_app_test.sh (Phase B NTI LAB app): 70 checks, 0 failed.
   - PASS layout validators on all 14 tracks (1.0 + 1.1).
-  - Phase B triage: 5 V1 findings cleared. New on 1.1: REF-05 TURN_MISMATCH IZ3 (smooth road removes a V1 digitising flick; zone kept where the map puts it) — asserted exactly, Owner decision needed.
+  - Phase B triage: 5 V1 findings cleared. New on 1.1: REF-05 TURN_MISMATCH IZ3 (~~smooth road removes a V1 digitising flick~~ — **corrected 2026-12-15:** the 1.1 road ran with half its width behind the official wall at IZ3, and V1 only got a STRAIGHT WARN there (R ≈ 725 m), not a pass via a flick; fixed in REF LAB 1.3, see `docs/dev/handoffs/issue-164-1.3-20261215-claude.md`; zone kept where the map puts it) — asserted exactly, Owner decision needed.
   - NOT RUN: drifting test (would need a driver model, out of scope; all drives are labelled grip-only scripted); phone install/update, touch, Android BACK, device FPS; Owner driving.
 ANDROID / WEB / DESKTOP DEVICE PROOF: NOT RUN on a phone (no device in this cloud container). Desktop: xvfb renders only. APK identity verified locally (aapt2 badging, apksigner v2+v3).
 APP VERSION / ARTIFACT LINK: NITRO REF LAB 0.1.70-lab-ref.2 (versionCode 2), package com.karllondor.nitrowheelz.lab.ref, label NITRO REF LAB, targetSdk 36.
@@ -65,7 +65,7 @@ REGRESSION RISKS / APPROVED LOOK & CONTROLS PRESERVED:
     (4) scale is still APPROXIMATE;
     (5) with DEBUG on, a world-space LINE LIMITED label can sit behind the open drawer (cosmetic);
     (6) update-in-place behaviour on the Owner's phone not yet observed;
-    (7) the faster Content Lab capture driver (≤ 17 m/s) slides wide into Warsaw OZ1 and touches the visible outer wall (s 128 m, hard) — the slower test drivers make 0 contacts; this is the real boundary wall, not a phantom, but the reference line runs close to the wall there.
+    (7) the faster Content Lab capture driver (≤ 17 m/s) ~~slides wide into Warsaw OZ1 and~~ touches the visible outer wall (s 128 m, hard) — **corrected 2026-12-15:** no slide (drift ≈ 2° at impact); the car crossed the road at 45–68° and hit nose-first because the 1.1 guide crosses there too steeply (stretched with the road width); the second light touch is the car coasting after the capture released all inputs at 16 s — the slower test drivers make 0 contacts; this is the real boundary wall, not a phantom, but the reference line runs close to the wall there.
 WHAT REMAINS / WHY: the repeated Owner Feasibility Gate (mandatory, next) — install the update over 0.1.70-lab-ref.1, check the old runs, drive all seven (Warsaw and Mondello crossings first), and decide on Warsaw IZ3. Autonomous training, Driver Academy work and any production merge are NOT started.
 NEXT SAFE ACTION FOR THE NEXT AGENT:
   - Wait for the Owner verdict on #164.

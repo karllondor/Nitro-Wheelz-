@@ -1,0 +1,261 @@
+{
+ "ref05_warsaw_v13": {
+  "track": "ref05_warsaw_v13",
+  "deviation_from_v1": {
+   "max_m": 13.25,
+   "p95_m": 9.12,
+   "rms_m": 3.72,
+   "spans_over_2m": [
+    {
+     "from_v1_m": 0.0,
+     "to_v1_m": 18.0,
+     "max_m": 13.25
+    },
+    {
+     "from_v1_m": 70.0,
+     "to_v1_m": 78.0,
+     "max_m": 2.41
+    },
+    {
+     "from_v1_m": 174.0,
+     "to_v1_m": 220.0,
+     "max_m": 9.28
+    },
+    {
+     "from_v1_m": 230.0,
+     "to_v1_m": 320.0,
+     "max_m": 10.99
+    },
+    {
+     "from_v1_m": 408.0,
+     "to_v1_m": 424.0,
+     "max_m": 2.71
+    },
+    {
+     "from_v1_m": 456.0,
+     "to_v1_m": 472.0,
+     "max_m": 3.62
+    },
+    {
+     "from_v1_m": 492.0,
+     "to_v1_m": 534.0,
+     "max_m": 3.63
+    }
+   ],
+   "basis": "ordered lateral distance of the 1.0 in-game centreline (every 2 m) from the V1.1 in-game centreline"
+  },
+  "v1": "ref05_warsaw",
+  "length_v1_m": 643.0,
+  "length_m": 668.9,
+  "knots": 81,
+  "knot_spacing_m": [
+   8.14,
+   8.76
+  ],
+  "width_v1_m": [
+   16.52,
+   16.52
+  ],
+  "width_m": [
+   24.0,
+   24.0
+  ],
+  "fit": {
+   "lambda": 1875000.0,
+   "max_dev_m": 11.702,
+   "rms_dev_m": 2.998,
+   "straights": 0,
+   "straight_m": 0.0,
+   "radius_guard_samples": 712,
+   "start_stub_join_max_m": 13.26,
+   "shared_note": "passes on one road fitted jointly onto one path (coupling 1e+09, 35 m tapers); the 1.0 start stub beside a later pass joins that pass",
+   "knot_radius_guard": [
+    44,
+    42,
+    38,
+    29,
+    34,
+    32,
+    32,
+    23,
+    11,
+    34,
+    28,
+    7,
+    6,
+    5,
+    3
+   ]
+  },
+  "min_radius_m": 16.8,
+  "dna_min_radius_m": 16.0,
+  "curvature_jump_max_v1": 0.01137,
+  "curvature_jump_max": 0.01092,
+  "curvature_jump_p99_v1": 0.00905,
+  "curvature_jump_p99": 0.00722,
+  "game_vs_fit_max_m": 0.12,
+  "approach_m": 25.09,
+  "runout_m": 38.95,
+  "approach_v1_m": 16.72,
+  "runout_v1_m": 14.05,
+  "shared_pairs": [
+   {
+    "pass_a_m": [
+     0.0,
+     57.1
+    ],
+    "pass_b_m": [
+     361.2,
+     418.5
+    ],
+    "direction": "same",
+    "max_sample_gap_m": 0.0
+   },
+   {
+    "pass_a_m": [
+     92.2,
+     200.7
+    ],
+    "pass_b_m": [
+     560.8,
+     669.3
+    ],
+    "direction": "opposite",
+    "max_sample_gap_m": 0.0
+   }
+  ],
+  "attach": {
+   "start": {
+    "along_pass_station_m": 361.46,
+    "dir": 1
+   },
+   "end": {
+    "along_pass_station_m": 90.47,
+    "dir": -1
+   }
+  },
+  "zones": [
+   {
+    "id": "OZ1",
+    "s_v1": 157.5,
+    "s": 163.14,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "IZ2",
+    "s_v1": 223.48,
+    "s": 240.02,
+    "lat_v1": -7.35,
+    "lat": -11.09,
+    "side": "LEFT"
+   },
+   {
+    "id": "IZ3",
+    "s_v1": 262.07,
+    "s": 279.01,
+    "lat_v1": 7.35,
+    "lat": 11.09,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ4",
+    "s_v1": 322.46,
+    "s": 333.92,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ5",
+    "s_v1": 445.02,
+    "s": 452.9,
+    "lat_v1": 7.05,
+    "lat": 10.79,
+    "side": "RIGHT"
+   },
+   {
+    "id": "OZ6",
+    "s_v1": 534.19,
+    "s": 538.86,
+    "lat_v1": -7.05,
+    "lat": -10.79,
+    "side": "LEFT"
+   },
+   {
+    "id": "OZ7",
+    "s_v1": 600.11,
+    "s": 602.16,
+    "lat_v1": -7.05,
+    "lat": -10.79,
+    "side": "LEFT"
+   }
+  ],
+  "line": {
+   "raw_vs_guide_max_m": 0.77,
+   "raw_vs_guide_rms_m": 0.15,
+   "feasible_limit_m": 9.38,
+   "constrained_m": 211.0,
+   "unresolved": 9,
+   "curv_rough_raw": 0.04811,
+   "curv_rough_line": 0.01085,
+   "sweep_max_per_m_10m": 0.809,
+   "lateral_max_over_30m_m": 14.61,
+   "line_curv_max": 0.138,
+   "line_radius_min_m": 7.2,
+   "at_limit_m": 0.0,
+   "zone_gap": [
+    {
+     "id": "OZ1",
+     "line_m": 9.27,
+     "zone_m": 10.79,
+     "gap_m": 1.52
+    },
+    {
+     "id": "IZ2",
+     "line_m": -0.03,
+     "zone_m": -11.09,
+     "gap_m": 11.06
+    },
+    {
+     "id": "IZ3",
+     "line_m": 6.01,
+     "zone_m": 11.09,
+     "gap_m": 5.08
+    },
+    {
+     "id": "OZ4",
+     "line_m": 9.33,
+     "zone_m": 10.79,
+     "gap_m": 1.46
+    },
+    {
+     "id": "OZ5",
+     "line_m": 7.37,
+     "zone_m": 10.79,
+     "gap_m": 3.42
+    },
+    {
+     "id": "OZ6",
+     "line_m": -9.33,
+     "zone_m": -10.79,
+     "gap_m": 1.46
+    },
+    {
+     "id": "OZ7",
+     "line_m": -8.43,
+     "zone_m": -10.79,
+     "gap_m": 2.36
+    }
+   ],
+   "zone_gap_mean_m": 3.77
+  },
+  "files": {
+   "track": "game/tracks/reference/v13/ref05_warsaw_v13.json",
+   "layout": "game/tracks/reference/v13/ref05_warsaw_v13.layout.json",
+   "track_sha256": "e639d0cdf83d655f05f290ae3f4a74f539d0844e6df0dc9fd9672a235e9d9126",
+   "layout_sha256": "c7bb4d6e5e400fc0efe843fc892c8b5d537a2b5f36c030384181e6a06de26f77"
+  }
+ }
+}

@@ -2281,7 +2281,7 @@
     "media_inspected": true,
     "notes": "279 MB: over the Drive connector limit (~7.5 MB per call); central-uploader package (Owner decision 2026-12-12), no split, no re-encode"
    },
-   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice. [Corrected 2026-12-15] s 128 m: no slide (drift about 2 deg at impact); the car crossed the road at 45-68 deg and hit nose-first at 11 m/s because the 1.1 guide crosses the road too steeply there (stretched with the road width); the 52 deg on the HUD is the spin after the hit. t 18.05 s: light touch after the capture released all inputs at 16 s (coasting). The wall is the real boundary wall.",
    "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
    "usable_in_public_content": false,
    "usage_scope_source": null,
@@ -2366,7 +2366,7 @@
     "media_inspected": true,
     "notes": "128 MB: over the Drive connector limit (~7.5 MB per call); central-uploader package (Owner decision 2026-12-12)"
    },
-   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice. [Corrected 2026-12-15] s 128 m: no slide (drift about 2 deg at impact); the car crossed the road at 45-68 deg and hit nose-first at 11 m/s because the 1.1 guide crosses the road too steeply there (stretched with the road width); the 52 deg on the HUD is the spin after the hit. t 18.05 s: light touch after the capture released all inputs at 16 s (coasting). The wall is the real boundary wall.",
    "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
    "usable_in_public_content": false,
    "usage_scope_source": null,
@@ -2451,7 +2451,7 @@
     "media_inspected": true,
     "notes": null
    },
-   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice (s 128 m hard at 11 m/s, after a 52 deg slide on the outside line into OZ1; s 237 m light at IZ2): the contact is with the real boundary wall behind the kerb, as the union sweeps predict.",
+   "what_it_proves": "Warsaw 1.1 live from the start through the shared asphalt (start approach, scoring start, OZ1, IZ2 entry): real rendering of the unchanged production race path with the compact LAB card, guide with route chevrons and the faded other visit. The car touches the visible outer wall twice. [Corrected 2026-12-15] s 128 m: no slide (drift about 2 deg at impact); the car crossed the road at 45-68 deg and hit nose-first at 11 m/s because the 1.1 guide crosses the road too steeply there (stretched with the road width); the 52 deg on the HUD is the spin after the hit. t 18.05 s: light touch after the capture released all inputs at 16 s (coasting). The wall is the real boundary wall.",
    "what_it_does_not_prove": "Owner driving (LAB scripted capture driver, grip only, speed cap up to 17 m/s - faster than the test drivers, which finish Warsaw with 0 contacts), drifting skill, phone performance or FPS (offline software render).",
    "usable_in_public_content": false,
    "usage_scope_source": null,
@@ -2521,8 +2521,8 @@
    "event_id": "e5-finding-warsaw-iz3",
    "stage": "evidence",
    "occurred_at": "2026-12-12",
-   "observation": "Phase B validator: five V1 findings cleared; new REF-05 TURN_MISMATCH IZ3 (map right, smooth road bends gently left; V1 passed only via a 10 m digitising flick).",
-   "decision": "Report, keep the official zone placement; Owner decision requested",
+   "observation": "Phase B validator: five V1 findings cleared; new REF-05 TURN_MISMATCH IZ3. [Corrected 2026-12-15: the earlier cause \"V1 passed only via a 10 m digitising flick\" was wrong. The 1.1 road ran with half its width behind the official wall at IZ3 (1.0 digitising kept by 1.1); V1 got only a STRAIGHT WARN there (R about 725 m).]",
+   "decision": "Report, keep the official zone placement; Owner decision requested. Owner 2026-12-15: fix the geometry; done in REF LAB 1.3 (road moved onto the official wall, v13 file).",
    "decision_source_url": null,
    "asset_ids": []
   },
@@ -2597,6 +2597,14 @@
    "bytes": 154270217,
    "sha256": "c8f5ad3260e3b40a97bdc28601c7a0597b37a3acd4e108fa2e7f40e4bee19360",
    "expires_at": "2027-01-11T10:19:28Z"
+  }
+ ],
+ "corrections": [
+  {
+   "recorded_at": "2026-12-15",
+   "by": "Claude Code (cloud session)",
+   "what": "Two explanations in this package were wrong: the cause of the Warsaw IZ3 finding (e5) and the cause of the wall contacts in the Warsaw clip (clip asset what_it_proves). Corrected in place; the original text is in git history (commit 115a5913).",
+   "evidence": "docs/dev/track_intel/REFERENCE_PACK_1_3.md"
   }
  ]
 }
