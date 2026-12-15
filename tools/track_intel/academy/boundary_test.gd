@@ -9,7 +9,7 @@ var checks := 0
 var fails := 0
 
 func _initialize() -> void:
-    BOUNDARY = load((get_script() as Script).resource_path.get_base_dir() + "/nti_academy_boundary.gd")
+    BOUNDARY = load("res://scripts/track_intel/academy/nti_academy_boundary.gd")
     _run.call_deferred()
 
 func ok(cond: bool, what: String) -> void:

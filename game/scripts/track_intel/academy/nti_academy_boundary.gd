@@ -1,5 +1,5 @@
 extends RefCounted
-## #160 Phase C - Academy VIRTUAL boundary logic (LAB prototype, not wired into the Park yet).
+## #160 Phase C - Academy VIRTUAL boundary logic (REF LAB 1.4: used by nti_academy_session.gd as a LAB overlay).
 ## A breach never pushes the car: it only marks the practice run INVALID with where/why.
 ## Progress is tracked with a windowed, forward-biased projection so a figure-eight
 ## crossing (or two strands close together) can never make the station jump.

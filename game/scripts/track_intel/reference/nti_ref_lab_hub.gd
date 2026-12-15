@@ -10,10 +10,15 @@ extends Node
 ##   RUNS & EXPORT    recorded runs, GOOD / RETRY / DIFFICULT + note, EXPORT RUN / EXPORT ALL (ZIP through
 ##                    the Android storage chooser), delete
 ##   PHASE A / B      the existing read-only TRACK ZONES and EVENT INTELLIGENCE labs
+##   DRIVER ACADEMY   (1.4, #160) five practice exercises on the real Drift Park, each in its own space, drawn as
+##                    a LAB overlay (one active at a time, virtual boundary, no collision, nothing painted)
 ## Android BACK: a page returns to the menu; on the menu a second BACK within 2 s closes the app.
 ## Every production "back to menu" lands here (the LAB build redirects res://scenes/boot.tscn).
 
 const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
+const ACADEMY_SCENE := "res://scenes/labs/nti_ref_academy.tscn"
+const ACADEMY = preload("res://scripts/track_intel/academy/nti_academy_session.gd")
+const PARK_TRACK_PATH := "res://tracks/nitro_wheelz_park.json"   # park_layout.gd TRACK_PATH
 const EVENT_SCENE := "res://scenes/labs/event_intel_lab.tscn"
 const ZONES_MOBILE := "res://scripts/track_intel/lab/nti_zones_lab_mobile.gd"
 const BUILD_FILE := "res://nti_lab_build.json"
@@ -74,6 +79,7 @@ func _ready() -> void:
         match a[i + 1]:
             "pack": show_pack()
             "runs": show_runs()
+            "academy": show_academy()
             "validator": show_validator(0)
 
 func _read_build() -> Dictionary:
@@ -181,6 +187,7 @@ func _rebuild_page() -> void:
         "pack": show_pack()
         "setup": show_setup()
         "runs": show_runs()
+        "academy": show_academy()
         "validator": show_validator(_validator_index)
         _: show_menu()
 
@@ -271,9 +278,10 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.3", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _heading("REF LAB 1.4", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
     _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. Diagnostic LAB only.", "NWMuted")
-    for it in [["DRIVE", "drift", show_pack, "PackButton"], ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
+    for it in [["DRIVE", "drift", show_pack, "PackButton"], ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
+            ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
             ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
             ["PHASE A · ZONES LAB", "map", open_zones, "ZonesButton"], ["PHASE B · EVENT LAB", "route", open_event, "EventButton"]]:
         var b: Button = UI.nav(str(it[0]), str(it[1]), it[2], L, false, str(it[3]))
@@ -516,6 +524,34 @@ func drive() -> void:
     _apply_cfg()
     ProjectSettings.set_setting(REF_SETUP.ACTIVE, true)
     get_tree().change_scene_to_file(RACE_SCENE)
+
+## 1.4 (#160): DRIVER ACADEMY - pick one exercise; it opens on the real Drift Park (free drive) with only
+## that exercise drawn. The car is the one chosen in DRIVE (CAR SETUP applies).
+func show_academy() -> void:
+    page = "academy"
+    _clear()
+    _heading("DRIVER ACADEMY", "ONE EXERCISE AT A TIME · ON THE DRIFT PARK")
+    var d: Dictionary = ACADEMY.load_layout()
+    _text("Each exercise has its own space on the Park (>= %s m from the donuts, eights, route, logo and every other exercise; >= %s m from the pad edge). It is drawn as a LAB overlay only: crossing an edge marks the run INVALID, nothing blocks or pushes the car. Donuts, eights and the route stay as they are." % [str(d.get("runoff_target_m", 10)), str(d.get("pad_edge_target_m", 6))], "NWMuted")
+    _caption("CAR · %s (CHANGE IN DRIVE)" % str(cfg["car"]).to_upper().replace("_", " "))
+    for e in d.get("exercises", []):
+        var id: String = str(e.get("id", ""))
+        var b: Button = UI.nav("%s · %s" % [str(e.get("title", "")), str(e.get("label", "")).get_slice("·", 1).strip_edges()], "route",
+            func(): drive_academy(id), L, false, "Academy " + id)
+        b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        content.add_child(b)
+        _text(str(e.get("goal", "")), "NWSmall")
+    for n in d.get("not_placed", []):
+        _text("NOT PLACED: %s - no space with the approved margins (the same R28 corner is the HAIRPIN at road width)." % str(n.get("label", "")), "NWSmall")
+    _back_button()
+
+func drive_academy(exercise_id: String) -> void:
+    _apply_cfg()
+    ProjectSettings.set_setting("nitro/selected_track", PARK_TRACK_PATH)
+    ProjectSettings.set_setting("nitro/park_mode", "free")
+    ProjectSettings.set_setting(ACADEMY.SETTING_EXERCISE, exercise_id)
+    ProjectSettings.set_setting(REF_SETUP.ACTIVE, true)
+    get_tree().change_scene_to_file(ACADEMY_SCENE)
 
 func show_validator(index: int) -> void:
     page = "validator"

@@ -103,7 +103,11 @@ def main():
     ap.add_argument('footprint'); ap.add_argument('--render'); ap.add_argument('--out', default='.')
     ap.add_argument('--render-m-per-px', type=float, default=380.0 / 1900.0)
     ap.add_argument('--order', default=",".join(ORDER), help="placement order (largest first by default)")
+    ap.add_argument('--redraw', help="re-report and re-draw a saved academy_layout_v2.json (no search)")
+    ap.add_argument('--note', action='append', default=[], help="extra search-log note (repeatable)")
     a = ap.parse_args()
+    if a.redraw:
+        return redraw(a)
     t0 = time.time()
     order = a.order.split(",")
     fp = json.load(open(a.footprint)); F = v1.features(fp)
@@ -158,6 +162,26 @@ def main():
         draw(a, fp, placed, spec, result)
 
 
+def redraw(a):
+    old = json.load(open(a.redraw))
+    fp = json.load(open(a.footprint)); F = v1.features(fp)
+    spec = {e[0]: e for e in EXERCISES}
+    placed = [(r['id'], (0.0, r['rotation_deg'], tuple(r['origin']), None, None, 1 if r['hand'] == 'as designed' else -1))
+              for r in old['exercises'] if r.get('origin') is not None]
+    result = report(placed, spec, F, fp)
+    for e in EXERCISES:
+        if e[0] not in [p[0] for p in placed]:
+            result.append({"id": e[0], "label": e[1], "status": "DOES NOT FIT", "note": e[4]})
+    old['exercises'] = result
+    old['search_log'] = old.get('search_log', []) + [{"note": n} for n in a.note]
+    os.makedirs(a.out, exist_ok=True)
+    json.dump(old, open(os.path.join(a.out, "academy_layout_v2.json"), "w"), indent=1)
+    if a.render:
+        draw(a, fp, placed, spec, result)
+    for r in result:
+        print(r['id'], r['status'], r.get('min_clearance_m'), r.get('pad_edge_line_clearance_m'))
+
+
 def geometry(e, o):
     _, _, segs, width, _ = e
     _, rot, at, _, _, hand = o
@@ -209,7 +233,8 @@ def draw(a, fp, placed, spec, result):
     im = np.asarray(Image.open(a.render).convert('RGB'))
     H, W = im.shape[:2]; m = a.render_m_per_px
     ext = [-W * m / 2, W * m / 2, H * m / 2, -H * m / 2]
-    fig, ax = plt.subplots(figsize=(19, 13.6), dpi=100)
+    fig = plt.figure(figsize=(19, 16.2), dpi=100)
+    ax = fig.add_axes([0.05, 0.2, 0.93, 0.74]); lax = fig.add_axes([0.05, 0.01, 0.93, 0.15]); lax.axis('off')
     ax.imshow(im, extent=ext, alpha=0.9)
     lines = []
     for i, (ex, o) in enumerate(placed):
@@ -237,10 +262,9 @@ def draw(a, fp, placed, spec, result):
     ax.set_title("NITRO DRIVER ACADEMY - layout v2: every exercise in its own space (LAB overlay, one active at a time, nothing painted)\n"
                  f"background = in-game top-down render; filled band = exercise corridor; >= {RUNOFF:g} m to every existing feature and every other exercise, >= {PAD_EDGE:g} m to the pad edge line",
                  fontsize=11)
-    ax.text(0.01, 0.01, "\n".join(lines), transform=ax.transAxes, fontsize=9, color='white', va='bottom',
-            bbox=dict(fc='black', alpha=0.72, ec='none'), family='monospace')
+    lax.text(0.0, 1.0, "\n".join(lines), transform=lax.transAxes, fontsize=11, color='black', va='top', family='monospace')
     ax.set_xlim(ext[0], ext[1]); ax.set_ylim(ext[2], ext[3]); ax.set_xlabel('x east (m)'); ax.set_ylabel('z south (m)')
-    fig.tight_layout(); fig.savefig(os.path.join(a.out, "academy_layout_v2.png"))
+    fig.savefig(os.path.join(a.out, "academy_layout_v2.png"))
 
 
 if __name__ == '__main__':
