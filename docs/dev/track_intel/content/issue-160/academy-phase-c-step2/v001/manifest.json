@@ -1,0 +1,487 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "story_id": "2026-12-15_ISSUE-160_ACADEMY-PHASE-C-STEP2",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-15",
+ "recorded_at": "2026-12-15",
+ "timezone": "Europe/London",
+ "task_id": "#160 Phase C step 2 (REF LAB 1.4)",
+ "topic": "Driver Academy: own space per exercise, LAB overlay in the app, closed-loop drift driver",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/160",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "CODE_READY (REF LAB 1.4); owner phone NOT RUN",
+ "owner_test": "NOT RUN",
+ "material_status": "UPLOADED",
+ "story_path": "docs/dev/track_intel/content/issue-160/academy-phase-c-step2/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+  "upload_route": "direct Drive connector"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "No driving video of the AI driver in the real scene: drives are simulated in the drive model (same physics, no rendering); in-game captures are stills"
+ ],
+ "next_capture": "owner phone drive of each exercise; rendered replay of the controller driving the clip exercise",
+ "producer": "agent",
+ "content_plan": "this session's #160 report comment (CONTENT_PLAN section)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue160-academy-c2__academy-layout-v1-vs-v2",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "academy-layout-v1-vs-v2__v001.jpg",
+   "capture_origin": "new_capture",
+   "capture_method": "Side by side: v1 proposal figure vs v2 plan_layout_v2.py figure on the in-game render",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 292605,
+    "sha256": "b6f7921eed9ebd3ca803adc86bc8aac77c18ca29ab3691b453242f5368e13126"
+   },
+   "drive": {
+    "file_id": "1Q8683y0j9AeIPrcIhVrnyiS0pjvjm_b5",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1Q8683y0j9AeIPrcIhVrnyiS0pjvjm_b5/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "academy-layout-v1-vs-v2__v001.jpg",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Before/after top-down: the three overlapping NE turns are gone; each exercise has its own space."
+  },
+  {
+   "asset_id": "issue160-academy-c2__academy-layout-v2",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "academy-layout-v2__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "plan_layout_v2.py --redraw on the in-game top-down render (5 px/m)",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1886357,
+    "sha256": "762b59e321f9439c892a87a98c79d5cf8f9d1fa4be3a886d4bc7ca6d8b928d92"
+   },
+   "drive": {
+    "file_id": "1rQO8HOVBDkLwSIhSuTY9Y_jRvaOaQl4n",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1rQO8HOVBDkLwSIhSuTY9Y_jRvaOaQl4n/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "academy-layout-v2__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Layout v2 with clearances; R56 fits; arc R28 TRACK does not."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-1-sweeper-r56-track-top",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-1-sweeper-r56-track-top__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "In-game orthographic capture, academy_capture.gd, Godot 4.7.2 opengl3 xvfb 1600x900",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1322672,
+    "sha256": "76eeae4cc64cb0e0abc3c3faf31ca7a8011724c15345156c7f2778bdb84fad8f"
+   },
+   "drive": {
+    "file_id": "1N9qo-F8LfkfcLRVjPbl8ipYm14NtXRLo",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1N9qo-F8LfkfcLRVjPbl8ipYm14NtXRLo/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-1-sweeper-r56-track-top__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "The LAB overlay drawn in the real Park (sweeper)."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-2-s-r28-road-top",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-2-s-r28-road-top__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "same",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1285460,
+    "sha256": "fcf12ed8ca9ce5227ed6afa9f35eafb962224094cd7038456e78676a41eb5feb"
+   },
+   "drive": {
+    "file_id": "1TpR7ctIxtzt2I6DOD50Dj8iNdy2KhZAg",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1TpR7ctIxtzt2I6DOD50Dj8iNdy2KhZAg/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-2-s-r28-road-top__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Overlay in the Park (S)."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-3-tighten-r40-r16-top",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-3-tighten-r40-r16-top__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "same",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1474018,
+    "sha256": "1a7ee4a33f463122d1a5d3a61a2ea9e22e7c7dd94f45fb47f84665596f7b0f23"
+   },
+   "drive": {
+    "file_id": "1HRgTbPcHafZvsp_AfVY2OVzo0mreAGAc",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1HRgTbPcHafZvsp_AfVY2OVzo0mreAGAc/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-3-tighten-r40-r16-top__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Overlay in the Park (decreasing radius)."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-4-hairpin-r28-road-top",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-4-hairpin-r28-road-top__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "same",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1518110,
+    "sha256": "7c853f706b02eacc01c120bc96198b4cc2e17f16e7a96b7ef00786d0e64844d2"
+   },
+   "drive": {
+    "file_id": "1xVMdO5uQKFI5HAMkHbR0rlL1Dmqvf0rm",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1xVMdO5uQKFI5HAMkHbR0rlL1Dmqvf0rm/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-4-hairpin-r28-road-top__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Overlay in the Park (hairpin)."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-5-clip-r20-wall-top",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-5-clip-r20-wall-top__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "same",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1477348,
+    "sha256": "ee139c4a92e230030c61b42e0aa11ec0a96718f6626df15eb0ebd672e1975ada"
+   },
+   "drive": {
+    "file_id": "1P8yuPIUjTNJ4Ws31Q6Cbq-ihxdiF1Qxi",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1P8yuPIUjTNJ4Ws31Q6Cbq-ihxdiF1Qxi/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-5-clip-r20-wall-top__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Virtual wall (red/white, no collision) and clip window."
+  },
+  {
+   "asset_id": "issue160-academy-c2__ingame-academy-5-clip-r20-wall-chase",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ingame-academy-5-clip-r20-wall-chase__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "In-game capture, production camera, start line",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1215996,
+    "sha256": "f8a5ba6fcc1d5c41745d8b2e28cbf20b6e022529a4ebef72c75a24aa7c5fc3a5"
+   },
+   "drive": {
+    "file_id": "1d6-lZ5zQlsjehpGK0hNXP2Mj0LP4SOTm",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1d6-lZ5zQlsjehpGK0hNXP2Mj0LP4SOTm/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ingame-academy-5-clip-r20-wall-chase__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "What the driver sees at the start, with the Academy HUD."
+  },
+  {
+   "asset_id": "issue160-academy-c2__drift-maps-phase-c",
+   "stage": "attempt",
+   "kind": "image",
+   "role": "source",
+   "filename": "drift-maps-phase-c__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "matplotlib small multiples of drift_maps.gd results",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 206364,
+    "sha256": "50609cf4bae25b4f170c88b25280765471737792cb743c336a3cd88ec0cccc55"
+   },
+   "drive": {
+    "file_id": "1jniBwBwBlEzItg6Gbzny44aRUC2SZM8n",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1jniBwBwBlEzItg6Gbzny44aRUC2SZM8n/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "drift-maps-phase-c__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Speed/angle/radius maps per car x setup (1440 circles, 0 spins)."
+  },
+  {
+   "asset_id": "issue160-academy-c2__academy-drive-kaiju-after-pro",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "academy-drive-kaiju-after-pro__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "academy_drive.gd traces over the layout",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 1296201,
+    "sha256": "6573a0f71f40bd2e798bc35b979f21fbd684381ceb14b9b284de2639be95df24"
+   },
+   "drive": {
+    "file_id": "1ISjsadLNiNFiU7GhKVLbtAFq_kl61XTS",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1ISjsadLNiNFiU7GhKVLbtAFq_kl61XTS/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "academy-drive-kaiju-after-pro__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "The controller drives all five exercises with real inputs; clip 0.73 m, no contact."
+  },
+  {
+   "asset_id": "issue160-academy-c2__academy-drive-traces",
+   "stage": "after",
+   "kind": "data",
+   "role": "source",
+   "filename": "academy-drive-traces__v001.json",
+   "capture_origin": "new_capture",
+   "capture_method": "academy_drive.gd per-run traces (360 runs)",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 2739702,
+    "sha256": "773118c967b4d23a06446673a8e5423d4ac5bfa4e98898104678093fa39c1339"
+   },
+   "drive": {
+    "file_id": "1mwt67R9d11HooFLg-hLTZ7v6szq6pO8a",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1mwt67R9d11HooFLg-hLTZ7v6szq6pO8a/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "academy-drive-traces__v001.json",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Raw evidence for the exercise drives."
+  },
+  {
+   "asset_id": "issue160-academy-c2__drift-maps-full-with-eight-traces",
+   "stage": "attempt",
+   "kind": "data",
+   "role": "source",
+   "filename": "drift-maps-full-with-eight-traces__v001.zip",
+   "capture_origin": "new_capture",
+   "capture_method": "drift_maps.gd full outputs incl. figure-eight traces",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/160"
+   },
+   "media": {
+    "bytes": 4580460,
+    "sha256": "c5435e720a00df824e8ea0975ab6129ed9c3874796e9fbcf8de3920ac9386f1f"
+   },
+   "drive": {
+    "file_id": "1ojVBcss7xBOIFVRe1IG4neTBXQZe9loY",
+    "parent_folder_id": "1olyFMfDeiCu8RIN6RUw3x0XUmZq7Qiqr",
+    "web_view_link": "https://drive.google.com/file/d/1ojVBcss7xBOIFVRe1IG4neTBXQZe9loY/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "drift-maps-full-with-eight-traces__v001.zip",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Raw evidence for the maps and transitions."
+  }
+ ],
+ "material_status_detail": "12 files on private Drive verified by id and size; small previews in Git"
+}

@@ -1,0 +1,127 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "story_id": "2026-12-15_ISSUE-164_REF-LAB-1-4",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-15",
+ "recorded_at": "2026-12-15",
+ "timezone": "Europe/London",
+ "task_id": "#164 REF LAB 1.4",
+ "topic": "Warsaw / Mondello junction tips rounded: one arc for asphalt, kerb, wall and collision",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "CODE_READY (REF LAB 1.4, versionCode 5); owner phone NOT RUN",
+ "owner_test": "NOT RUN",
+ "material_status": "UPLOADED",
+ "story_path": "docs/dev/track_intel/content/issue-164/ref-lab-1-4/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1v5vVGva6-aoG84Vk585DG2EMLzzQgLB1",
+  "upload_route": "direct Drive connector"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "No phone video through the rounded junctions (owner phone NOT RUN)"
+ ],
+ "next_capture": "owner phone drive through Warsaw (80, 9) and the Mondello junction",
+ "producer": "agent",
+ "content_plan": "this session's #164 report comment (CONTENT_PLAN section)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue164-ref14__junction-noses-1-3-vs-1-4-map",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "junction-noses-1-3-vs-1-4-map__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "1.3 vs 1.4 edges over the official map (official imagery: Drive only, never Git)",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1317364,
+    "sha256": "44dbd4227dc64a778278f117679f49d5cfbdd4e19a88629b5901ec91f07e36f5"
+   },
+   "drive": {
+    "file_id": "1Imp36eDQGDbP9dtqpoqrQW6hJ3cUjWT_",
+    "parent_folder_id": "1v5vVGva6-aoG84Vk585DG2EMLzzQgLB1",
+    "web_view_link": "https://drive.google.com/file/d/1Imp36eDQGDbP9dtqpoqrQW6hJ3cUjWT_/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "junction-noses-1-3-vs-1-4-map__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "The rounded tip follows the original track better (overlap mismatch 107.8 -> 83.9 m2 at Warsaw (80, 9))."
+  },
+  {
+   "asset_id": "issue164-ref14__junction-noses-1-3-vs-1-4",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "junction-noses-1-3-vs-1-4__v001.jpg",
+   "capture_origin": "new_capture",
+   "capture_method": "1.3 vs 1.4 geometry figure without map imagery",
+   "provenance": {
+    "depicted_code_sha": "fa55a9fb (game/ = REF LAB 1.4 LAB code)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 173371,
+    "sha256": "35b603a6b0d452c849ee1cccc5cea2cbd971e9084a82baf3a0f9fa98ef167071"
+   },
+   "drive": {
+    "file_id": "197fgdcQyKVYTF5JQ767RMIaab0JVBq1k",
+    "parent_folder_id": "1v5vVGva6-aoG84Vk585DG2EMLzzQgLB1",
+    "web_view_link": "https://drive.google.com/file/d/197fgdcQyKVYTF5JQ767RMIaab0JVBq1k/view",
+    "uploaded_at": "2026-12-15T12:27:12Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "junction-noses-1-3-vs-1-4__v001.jpg",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-15T12:27:12Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Spike replaced by one tangent arc used by asphalt, kerb, wall and collision."
+  }
+ ],
+ "material_status_detail": "2 files on private Drive verified by id and size; the no-map preview in Git"
+}
