@@ -1,0 +1,218 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "story_id": "2026-12-15_ISSUE-164_REF-LAB-1-3_11839b6",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-15",
+ "recorded_at": "2026-12-15",
+ "timezone": "Europe/London",
+ "task_id": "#164 REF LAB 1.3",
+ "topic": "Invisible wall fix and Warsaw IZ3 road on the official wall",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "work_branch": "claude/gracious-pascal-148eed",
+  "lab_code_commit": "11839b6ebb6f0070176cdc4ffabd664640772383"
+ },
+ "feature_status": "CODE_READY; CI_PASS/APK_DELIVERED see handoff",
+ "owner_test": "NOT RUN (OWNER_PHONE_PASS pending)",
+ "material_status": "UPLOADED",
+ "material_status_detail": "3 full-quality stills on the private Drive, verified by id and size; small map-free previews in Git",
+ "story_path": "docs/dev/track_intel/content/issue-164/ref-lab-1-3/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1ez0tKNNcI92qoLGD9iDnZhHZsgQiS8Eg",
+  "upload_route": "direct Drive connector (files <= 7.5 MB)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "No new video: 1.3 changes geometry and collision only; an Owner phone drive through the junction and IZ3 is the useful clip and needs the APK on the phone."
+ ],
+ "next_capture": "Owner phone recording of Warsaw (junction + IZ3) on REF LAB 1.3",
+ "producer": "agent",
+ "content_plan": "#164 comment 7725483189",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "related_story": "docs/dev/track_intel/content/issue-164/ref-pack-1-1/v001/",
+ "assets": [
+  {
+   "asset_id": "issue164-ref13__warsaw-junction-1-1-vs-1-3__v001",
+   "stage": "before",
+   "kind": "image",
+   "role": "source",
+   "filename": "warsaw_junction_1_1_vs_1_3.png",
+   "capture_origin": "new_capture",
+   "capture_method": "matplotlib top-down plot of the 1.1 Warsaw union (road, solid band, drawn wall footprints dumped from the game) with the 9 real-scene car stops that had no drawn wall within 0.35 m (Godot drive test, 37 starts x 12 headings, 14 m/s)",
+   "provenance": {
+    "depicted_code_sha": "11839b6ebb6f0070176cdc4ffabd664640772383",
+    "depicted_code_state": "committed",
+    "build_version": "0.1.70-lab-ref.4 (code 4)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 108106,
+    "sha256": "068130a17eacc1fbb9362ef3f8dfe337b78e62717e59b2f849c292913459b9d9",
+    "width": 990,
+    "height": 990,
+    "audio_present": false,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "matplotlib (Agg) from game-exported data",
+    "resolution": "990x990"
+   },
+   "drive": {
+    "file_id": "1A5HeT4xNrfHyeoFv5CH06CRjuHNksgDG",
+    "parent_folder_id": "1ez0tKNNcI92qoLGD9iDnZhHZsgQiS8Eg",
+    "web_view_link": "https://drive.google.com/file/d/1A5HeT4xNrfHyeoFv5CH06CRjuHNksgDG/view",
+    "uploaded_at": "2026-12-15T07:14:24Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "warsaw_junction_1_1_vs_1_3.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-15T07:14:24Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "The owner-marked invisible wall: in 1.1 the car centre was stopped in open asphalt about 2 m short of the wedge tip, with no wall drawn (9 of 258 contacts). After the 1.3 fix the same test gives 0 of 255.",
+   "git_preview": "docs/dev/track_intel/v13/evidence/warsaw_junction_1_1_vs_1_3.jpg"
+  },
+  {
+   "asset_id": "issue164-ref13__warsaw-iz3-v11-vs-v13__v001",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "warsaw_iz3_v11_vs_v13.png",
+   "capture_origin": "new_capture",
+   "capture_method": "matplotlib plot of the 1.1 and 1.3 Warsaw road edges and IZ3 targets over the registered official briefing map (p.6); official map imagery, private Drive only",
+   "provenance": {
+    "depicted_code_sha": "11839b6ebb6f0070176cdc4ffabd664640772383",
+    "depicted_code_state": "committed",
+    "build_version": "0.1.70-lab-ref.4 (code 4)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 1277410,
+    "sha256": "9036bdd999c4dacc591b3941d04705cee40be5709ae011d33b3ffb744a0c86b3",
+    "width": 1980,
+    "height": 836,
+    "audio_present": false,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "matplotlib (Agg) from game-exported data",
+    "resolution": "1980x836"
+   },
+   "drive": {
+    "file_id": "1ubxVfhajkzf27eHK-rHuXl7PuIx7DnQM",
+    "parent_folder_id": "1ez0tKNNcI92qoLGD9iDnZhHZsgQiS8Eg",
+    "web_view_link": "https://drive.google.com/file/d/1ubxVfhajkzf27eHK-rHuXl7PuIx7DnQM/view",
+    "uploaded_at": "2026-12-15T07:14:26Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "warsaw_iz3_v11_vs_v13.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-15T07:14:26Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Warsaw IZ3: 1.1 road ran half its width behind the official wall (target 9.6 m from the official box); 1.3 road edge sits on the traced wall (0.5 m).",
+   "git_preview": "docs/dev/track_intel/v13/evidence/warsaw_iz3_v11_vs_v13.jpg (map removed)"
+  },
+  {
+   "asset_id": "issue164-ref13__guide-true-scale-test__v001",
+   "stage": "attempt",
+   "kind": "image",
+   "role": "source",
+   "filename": "guide_true_scale_test.png",
+   "capture_origin": "new_capture",
+   "capture_method": "matplotlib comparison sheet of the 1.1 fraction guide vs the true-scale guide on all seven tracks (fit_circuit_v11.py --guide true)",
+   "provenance": {
+    "depicted_code_sha": "11839b6ebb6f0070176cdc4ffabd664640772383",
+    "depicted_code_state": "committed",
+    "build_version": "0.1.70-lab-ref.4 (code 4)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 122567,
+    "sha256": "6fd89fab63634581bf5cfdcd7d291ce568b9586557672e271b172c1ade35aaeb",
+    "width": 1760,
+    "height": 682,
+    "audio_present": false,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "matplotlib (Agg) from game-exported data",
+    "resolution": "1760x682"
+   },
+   "drive": {
+    "file_id": "1R9EBl2mWIJBC-okperx2b3B3lAWrpG2B",
+    "parent_folder_id": "1ez0tKNNcI92qoLGD9iDnZhHZsgQiS8Eg",
+    "web_view_link": "https://drive.google.com/file/d/1R9EBl2mWIJBC-okperx2b3B3lAWrpG2B/view",
+    "uploaded_at": "2026-12-15T07:14:28Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "guide_true_scale_test.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: returned id, parent folder, title and fileSize equal to the local byte count",
+    "checked_at": "2026-12-15T07:14:28Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "True-scale mapping smooths the sideways moves on all 7 tracks but moves the line further from the zone targets on 6 of 7, so it was tested and not adopted (except the Warsaw wall stretch).",
+   "git_preview": "docs/dev/track_intel/v13/evidence/guide_true_scale_test.jpg"
+  }
+ ],
+ "events": [
+  {
+   "id": "e1",
+   "observation": "Owner marked an invisible wall at the Warsaw waist corner",
+   "decision": "fix union distance + tip posts"
+  },
+  {
+   "id": "e2",
+   "observation": "Warsaw 1.1 road half behind the official wall at IZ3",
+   "decision": "new v13 file with the road edge on the traced wall; 1.1 files kept"
+  },
+  {
+   "id": "e3",
+   "observation": "true-scale guide smoother but further from zone targets on 6/7 tracks",
+   "decision": "not adopted outside the Warsaw wall stretch"
+  }
+ ]
+}
