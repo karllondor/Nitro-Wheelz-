@@ -265,6 +265,8 @@ func _probe_penetration(q: Vector2, hint: int) -> Vector3:
 
 ## Body clearance (m) of a world point to the walls that are really there (union of the route).
 func wall_clearance(q: Vector2, hint: int) -> float:
+    if physical_union:
+        return -(union_true_sdn(q, 6.0).z - (0.10 - BODY_SKIN))   # exact to 6 m (contact needs < 0.3 m)
     var r: Vector3 = _probe_penetration(q, hint)
     return -r.z
 
@@ -952,8 +954,10 @@ func _u_wall_piece(st: SurfaceTool, triangles: PackedVector3Array, p0: Vector2, 
 ## begins; the small wedge between their end faces is closed by a joint post (convex hull of the two end
 ## faces and the barrier-face contour between them), built only when it stays outside the driving area.
 var corner_joins: int = 0
+var tip_posts: int = 0
 func _u_corner_joins(st: SurfaceTool, triangles: PackedVector3Array, ends: Array) -> void:
     corner_joins = 0
+    tip_posts = 0
     var used := {}
     for a in range(ends.size()):
         if used.has(a):
@@ -977,6 +981,21 @@ func _u_corner_joins(st: SurfaceTool, triangles: PackedVector3Array, ends: Array
                 var u: Vector3 = union_sdn(c)
                 c -= Vector2(u.x, u.y) * (u.z - 0.10)
             pts.append(c)
+        # 1.3: where the two barriers converge on a sharp tip of the infield (the union's reflex corner at
+        # a junction, e.g. Warsaw's waist), the solid tip runs on past both wall ends: the post follows the
+        # face contour out to the tip (sd 0.085 m), so no part of the tip is solid without a visible wall.
+        var tip_dir: Vector2 = (Vector2(ends[a][0]) - Vector2(ends[a][1])).normalized() + (Vector2(ends[best][0]) - Vector2(ends[best][1])).normalized()
+        if tip_dir.length() > 0.2:
+            tip_dir = tip_dir.normalized()
+            var m0: Vector2 = (Vector2(ends[a][0]) + Vector2(ends[best][0])) * 0.5
+            var tip := Vector2.INF
+            var r := 0.0
+            while r < 3.0 and union_sdn(m0 + tip_dir * r).z >= 0.085:
+                tip = m0 + tip_dir * r
+                r += 0.01
+            if tip != Vector2.INF and r > 0.02:
+                pts.append(tip)
+                tip_posts += 1
         var hull: PackedVector2Array = Geometry2D.convex_hull(pts)
         if hull.size() < 4:
             continue
@@ -1006,10 +1025,44 @@ func _u_corner_joins(st: SurfaceTool, triangles: PackedVector3Array, ends: Array
         wall_footprints.append(hull.slice(0, hull.size() - 1))
         corner_joins += 1
     union_stats["corner_joins"] = corner_joins
+    union_stats["tip_posts"] = tip_posts
 
-## Car centre against the union (production clearance 1.18 + 0.10 m, production reflection).
+## 1.3 (#164 Owner QA, Warsaw waist junction): inside R, min over segments of the segment signed
+## distance is only the depth inside the DEEPEST single pass - where two passes' edges cross inside the
+## shared asphalt it reports an edge that another pass covers (no wall there: an invisible wall for the
+## car-centre clearance). True signed distance (+ outside, - inside) to the boundary of R, exact to
+## 5 mm, searched up to rmax; outside R union_sdn is already exact.
+const U_DEPTH_RAYS: int = 48
+func union_true_sdn(q: Vector2, rmax: float) -> Vector3:
+    var u: Vector3 = union_sdn(q)
+    if u.z >= 0.0 or u.z <= -rmax:
+        return u
+    # the nearest single-pass edge is a real boundary when just past it lies outside R
+    var n := Vector2(u.x, u.y)
+    if n != Vector2.ZERO and union_sdn(q + n * (-u.z + 0.01)).z > 0.0:
+        return u
+    true_depth_queries += 1
+    var best := rmax + 0.01
+    var best_dir := Vector2.ZERO
+    for k in range(U_DEPTH_RAYS):
+        var dir := Vector2.from_angle(TAU * float(k) / float(U_DEPTH_RAYS))
+        var r: float = -u.z               # every point closer than the deepest pass's depth is inside R
+        while r < best:
+            var z: float = union_sdn(q + dir * r).z
+            if z >= -0.005:
+                best = r
+                best_dir = dir
+                break
+            r += maxf(-z, 0.005)          # sphere tracing: -z is a safe step inside R
+    if best_dir == Vector2.ZERO:
+        return Vector3(0.0, 0.0, -best)
+    return Vector3(best_dir.x, best_dir.y, -best)
+var true_depth_queries: int = 0
+
+## Car centre against the union (production clearance 1.18 + 0.10 m, production reflection), measured
+## to the real boundary of R (union_true_sdn), never to an edge covered by another pass.
 func _u_resolve_wall(pos: Vector2, travel_velocity: Vector2) -> Dictionary:
-    var u: Vector3 = union_sdn(pos)
+    var u: Vector3 = union_true_sdn(pos, CAR_WALL_CLEARANCE + 0.10)
     var penetration: float = u.z + CAR_WALL_CLEARANCE + 0.10
     if penetration <= 0.0:
         return {"hit": false, "position": pos, "velocity": travel_velocity, "impact_speed": 0.0, "normal": Vector2.ZERO}

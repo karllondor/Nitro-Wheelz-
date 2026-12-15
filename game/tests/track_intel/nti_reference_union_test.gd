@@ -244,7 +244,7 @@ func _union_static(ref: String) -> void:
         while x < bb.end.x:
             var q := Vector2(x, y)
             var sd: float = tr.union_sdn(q).z
-            if sd >= 0.16 and sd <= 0.44:
+            if sd >= 0.11 and sd <= 0.44:
                 band += 1
                 var covered := false
                 for k in hash.get(Vector2i(floori(x / 4.0), floori(y / 4.0)), []):
@@ -263,6 +263,37 @@ func _union_static(ref: String) -> void:
     row["band_m2"] = band * 0.25
     row["invisible_collision_m2"] = area
     row["uncovered_sample"] = uncovered_pts
+    # CENTRE (1.3, owner-reported Warsaw waist-junction invisible wall): the car-centre clearance is
+    # measured to the real boundary of R. Negative control: the 1.1 measure (min over single passes)
+    # stops the car centre at edges that another pass covers; positive: the 1.3 resolve_wall does not.
+    var phantom := 0
+    var still := 0
+    var real_ok := 0
+    var real_n := 0
+    var cy := bb.position.y
+    while cy < bb.end.y:
+        var cx := bb.position.x
+        while cx < bb.end.x:
+            var q := Vector2(cx, cy)
+            var u: float = tr.union_sdn(q).z
+            if u < 0.0 and u > -(tr.CAR_WALL_CLEARANCE + 0.10):
+                var t: float = tr.union_true_sdn(q, tr.CAR_WALL_CLEARANCE + 0.10).z
+                var hit: bool = bool(tr.resolve_wall(q, Vector2.ZERO)["hit"])
+                if t < -(tr.CAR_WALL_CLEARANCE + 0.10):
+                    phantom += 1
+                    if hit:
+                        still += 1
+                else:
+                    real_n += 1
+                    if hit:
+                        real_ok += 1
+            cx += 0.5
+        cy += 0.5
+    check(still == 0, "%s centre clearance to the real union boundary: %.2f m2 where the 1.1 single-pass measure stopped the car at a covered edge (invisible wall), %d still hit" % [ref, phantom * 0.25, still])
+    check(real_ok == real_n and real_n > 1000, "%s centre clearance still stops the car at every real boundary (%d / %d)" % [ref, real_ok, real_n])
+    check(int(tr.union_stats.get("tip_posts", 0)) >= 1, "%s sharp infield tips closed by tip posts (%d)" % [ref, tr.union_stats.get("tip_posts", 0)])
+    row["phantom_centre_m2_v11_measure"] = phantom * 0.25
+    row["tip_posts"] = tr.union_stats.get("tip_posts", 0)
     # SWEEP: named spots, every visit, then every shared station
     var space: PhysicsDirectSpaceState3D = tr.get_world_3d().direct_space_state
     var stations: Array = []   # [label, index]
