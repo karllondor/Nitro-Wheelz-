@@ -1,0 +1,91 @@
+name: QA70 iOS unsigned
+on:
+  push:
+    branches: [agent/qa70-ios-unsigned]
+    paths: [.github/workflows/qa70-ios.yml]
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fbde76f4fc6caa185086f651c07773963959dcf7
+          persist-credentials: false
+      - shell: bash
+        run: |
+          #!/bin/bash
+          set -euo pipefail
+          [[ $(uname -s) == Darwin ]] || { echo 'Requires macOS + Xcode'; exit 1; }
+          xcodebuild -version
+          base=fbde76f4fc6caa185086f651c07773963959dcf7
+          git cat-file -e "$base:game/project.godot"
+          dest="$PWD/NitroWheelz-QA70-unsigned.ipa"
+          [[ ! -e "$dest" ]] || { echo "Output already exists"; exit 1; }
+          work=$(mktemp -d)
+          trap 'rm -rf "$work"' EXIT
+          git archive "$base" game | tar -xf - -C "$work"
+          cd "$work"
+          url=https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable
+          for suffix in macos.universal.zip export_templates.tpz; do
+            filename="Godot_v4.7.2-stable_$suffix"
+            curl -fL --retry 3 "$url/$filename" -o "$filename"
+          done
+          curl -fL --retry 3 "$url/SHA512-SUMS.txt" -o checksums
+          for f in Godot_v*; do
+            grep -F "$f" checksums | shasum -a 512 -c -
+          done
+          ditto -xk Godot_v*.zip .
+          mkdir -p "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable"
+          mkdir -p templates-local out Payload
+          unzip -q Godot_v*.tpz templates/ios.zip -d templates-local
+          template="$PWD/templates-local/templates/ios.zip"
+          cp "$template" "$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable/ios.zip"
+          sed -i '' 's/renderer\/rendering_method.mobile="gl_compatibility"/renderer\/rendering_method.mobile="mobile"/' game/project.godot
+          cat >game/export_presets.cfg <<EOF
+          [preset.0]
+          name="QA70iOS"
+          platform="iOS"
+          runnable=true
+          export_filter="all_resources"
+          include_filter="*.json"
+          exclude_filter=""
+          export_path=""
+          script_export_mode=2
+          
+          [preset.0.options]
+          custom_template/release="$template"
+          application/app_store_team_id="0000000000"
+          application/bundle_identifier="com.karllondor.nitrowheelz.lab.qa70"
+          application/name="Nitro Wheelz QA"
+          application/short_version="0.1.70"
+          application/version="70"
+          application/export_project_only=true
+          architectures/arm64=true
+          EOF
+          gd="$PWD/Godot.app/Contents/MacOS/Godot"
+          "$gd" --version | grep '4.7.2.stable'
+          "$gd" --headless --editor --path game --import
+          "$gd" --headless --path game --export-release QA70iOS "$work/out/NitroQA70.ipa"
+          xcodebuild -project out/NitroQA70.xcodeproj -scheme NitroQA70 -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO DEVELOPMENT_TEAM="" ARCHS=arm64 build
+          app=build/Build/Products/Release-iphoneos/NitroQA70.app
+          plutil -lint "$app/Info.plist"
+          exe=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$app/Info.plist")
+          lipo -verify_arch arm64 "$app/$exe"
+          test -n "$(find "$app" -name '*.pck' -size +1048576c -print | head -1)"
+          plutil -p "$app/Info.plist" | grep -E 'CFBundleIdentifier|CFBundleShortVersionString|CFBundleVersion'
+          ditto "$app" Payload/NitroQA70.app
+          zip -qry "$work/test.ipa" Payload
+          unzip -tq test.ipa
+          mv test.ipa "$dest"
+          stat -f %z "$dest"
+          shasum -a 256 "$dest"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NitroWheelz-QA70-unsigned
+          path: NitroWheelz-QA70-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7
+
