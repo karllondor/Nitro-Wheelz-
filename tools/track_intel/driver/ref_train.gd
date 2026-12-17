@@ -1,0 +1,391 @@
+extends SceneTree
+## #161 Phase D (REF LAB 1.6) · PRO driver practice and assessment on a reference track, in the REAL race scene.
+## Every run: the hub's settings, the real nti_ref_race scene (normal start placement, walls, judge), the driver
+## node pressing the InputMap actions (nti_ref_driver.gd). After each tick a post node reads what happened (car
+## pose, angle, speed, body clearance to the walls with the track's own geometry, the reference judge).
+## Practice = repeat runs; after each run the plan's line moves by the measured target errors (ILC), the official
+## targets never move. The old Pro Driver (#157, ba68540, pro_session.gd) can drive the same scene for comparison.
+##
+##   godot --headless --fixed-fps 120 --audio-driver Dummy --path game --script <abs>/tools/track_intel/driver/ref_train.gd -- \
+##       --track REF-01 --cars red,a86_kitsune --mode baseline|practice|assess|old [--runs 12] [--beta 38] [--out dir]
+const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
+const DRIVER = preload("res://scripts/track_intel/driver/nti_ref_driver.gd")
+const PLAN = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
+const SCORE = preload("res://scripts/track_intel/reference/nti_reference_score.gd")
+const CTRL = preload("res://scripts/track_intel/academy/nti_drift_controller.gd")
+const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
+const MAPS := "res://../docs/dev/track_intel/academy/phase_c/drift_maps.json"
+const CAR_KEYS := {"red": "lada_red", "a86_kitsune": "kitsune", "a86_kaiju": "kaiju_before"}
+const SPIN_DEG := 115.0
+const C_SAFE := 0.20          # body clearance the practice keeps from any wall (m)
+const OZ_GAP := 0.45          # rear-bumper gap to the zone edge the practice aims at (judge: <= 0.5 m = full quality)
+
+var out_dir := ""
+
+func _arg(n: String, fallback := "") -> String:
+	var a := OS.get_cmdline_user_args()
+	var i := a.find(n)
+	return a[i + 1] if i >= 0 and i + 1 < a.size() else fallback
+
+func _initialize() -> void:
+	_go.call_deferred()
+
+func _track(ref: String) -> Dictionary:
+	for t in HUB.TRACKS:
+		if str(t["ref"]) == ref:
+			return t
+	return {}
+
+func _gains(car: String, setup := "stock") -> Dictionary:
+	var p := ProjectSettings.globalize_path("res://").path_join("../docs/dev/track_intel/academy/phase_c/drift_maps.json")
+	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(p))
+	var key := "%s__%s" % [CAR_KEYS.get(car, car), setup]
+	if d is Dictionary and d.get("configs", {}).has(key):
+		return (d["configs"][key]["gains"] as Dictionary).duplicate()
+	return CTRL.DEFAULT_GAINS.duplicate()
+
+func _load(track: Dictionary, car: String) -> Node:
+	ProjectSettings.set_setting("nitro/selected_track", track["path"])
+	ProjectSettings.set_setting("nitro/car_variant", car)
+	ProjectSettings.set_setting("nitro/ref_lab/recorder", false)
+	ProjectSettings.set_setting("nitro/ref_lab/mode", "event")
+	change_scene_to_file(RACE_SCENE)
+	await scene_changed
+	var race = current_scene
+	var session = race.get_node("NTI reference session")
+	var t0 := Time.get_ticks_msec()
+	while not session.built and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	return race
+
+## One run with a driver already attached (or the old session). Returns the measured result.
+func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false) -> Dictionary:
+	var session = race.get_node("NTI reference session")
+	var judge = session.recorder.judge
+	var track = race.track
+	var layout = track.layout
+	var m = race.model
+	var rows := []               # per tick (post-state): s, d, beta, v, clearance, anchor gaps
+	var min_clear := INF
+	var min_clear_s := 0.0
+	var spin := false
+	var stuck_t := 0.0
+	var t := 0.0
+	var wall0: int = int(race.wall_collision_count)
+	var hash_rows := []
+	var tick := 0
+	var contact_end := false
+	var started_ms := Time.get_ticks_msec()
+	while t < timeout_s:
+		await physics_frame
+		if not race.is_physics_processing():
+			continue
+		t += 1.0 / 120.0
+		tick += 1
+		var pos: Vector2 = m.position
+		var probes := PackedVector2Array()
+		var fwd := Vector2(sin(m.heading), -cos(m.heading))
+		var rgt := Vector2(cos(m.heading), sin(m.heading))
+		for o in track.BODY_PROBES:
+			probes.append(pos + fwd * (o.x * track.body_half_length) + rgt * (o.y * track.body_half_width))
+		var hint: int = int(track.sample_info(pos)["index"])
+		var clear: float = track.wall_clearance_min(probes, hint)
+		var s: float = judge.s
+		if clear < min_clear:
+			min_clear = clear
+			min_clear_s = s
+		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading])
+		if tick % 12 == 0:
+			hash_rows.append([snappedf(pos.x, 0.001), snappedf(pos.y, 0.001), snappedf(m.drift_angle, 0.01)])
+		if absf(m.drift_angle) >= SPIN_DEG:
+			spin = true
+			break
+		stuck_t = stuck_t + 1.0 / 120.0 if m.speed_mps() < 1.0 and race.race_started else 0.0
+		if stuck_t > 3.0 or race.finished:
+			break
+		if stop_on_contact and (clear <= 0.03 or int(race.wall_collision_count) > wall0):
+			contact_end = true
+			break
+	var rep: Dictionary = SCORE.compute(judge)
+	var zones := []
+	for i in range(judge.zone_state.size()):
+		var st: Dictionary = judge.zone_state[i]
+		var z: Dictionary = layout.zones[i]
+		zones.append({"id": z["id"], "kind": z["kind"], "entered": st["entered"], "quality": snappedf(float(st["score"]), 0.001),
+			"min_edge_m": snappedf(float(st["min_edge_m"]), 0.01) if float(st["min_edge_m"]) < INF else null,
+			"min_dist_m": snappedf(float(st["min_dist_m"]), 0.01) if float(st["min_dist_m"]) < INF else null,
+			"angle_mean_deg": _zone_angle(rows, z)})
+	var r := {"label": label, "finished": bool(race.finished) and judge.finished, "spin": spin, "stuck": stuck_t > 3.0, "contact_end": contact_end,
+		"sim_s": snappedf(t, 0.01), "wall_s": snappedf((Time.get_ticks_msec() - started_ms) / 1000.0, 0.01),
+		"wall_contacts": int(race.wall_collision_count) - wall0, "judge_contacts": int(judge.contacts),
+		"min_clearance_m": snappedf(min_clear, 0.01), "min_clearance_s": snappedf(min_clear_s, 0.1),
+		"score": rep.get("total", 0.0), "score_status": rep.get("status", ""), "line_pts": rep["line"]["points"],
+		"angle_pts": rep["angle"]["points"], "style_pts": rep["style"]["points"], "max_angle_deg": rep["angle"]["max_angle_deg"],
+		"scoring_angle_mean_deg": _mean_angle(rows, layout.scoring_s, layout.finish_s),
+		"mean_speed_kmh": _mean_speed(rows, layout.scoring_s, layout.finish_s), "zones": zones,
+		"hash": JSON.stringify(hash_rows).sha256_text()}
+	r["rows"] = rows
+	return r
+
+func _zone_angle(rows: Array, z: Dictionary) -> float:
+	var a := 0.0
+	var n := 0
+	var lo: float = float(z["s0"]) if z["kind"] == "OZ" else float(z["s"]) - 6.0
+	var hi: float = float(z["s1"]) if z["kind"] == "OZ" else float(z["s"]) + 6.0
+	for r in rows:
+		if float(r[0]) >= lo and float(r[0]) <= hi:
+			a += absf(float(r[2]))
+			n += 1
+	return snappedf(a / maxf(1.0, n), 0.1)
+
+func _mean_angle(rows: Array, lo: float, hi: float) -> float:
+	var a := 0.0
+	var n := 0
+	for r in rows:
+		if float(r[0]) >= lo and float(r[0]) <= hi:
+			a += absf(float(r[2]))
+			n += 1
+	return snappedf(a / maxf(1.0, n), 0.1)
+
+func _mean_speed(rows: Array, lo: float, hi: float) -> float:
+	var a := 0.0
+	var n := 0
+	for r in rows:
+		if float(r[0]) >= lo and float(r[0]) <= hi:
+			a += float(r[3])
+			n += 1
+	return snappedf(a / maxf(1.0, n) * 3.6, 0.1)
+
+func _run_new(track: Dictionary, car: String, plan: Dictionary, label: String, stop_on_contact := false) -> Dictionary:
+	var race = await _load(track, car)
+	var drv = DRIVER.new()
+	race.add_child(drv)
+	if plan.is_empty():
+		pass
+	var layout = race.track.layout
+	drv.setup(race, PLAN.drive_plan(plan, layout))
+	var r: Dictionary = await _measure(race, label, 150.0, stop_on_contact)
+	r["race"] = race
+	drv.active = false
+	drv.release()
+	return r
+
+func _run_old(track: Dictionary, car: String, profile: String, strategy: String) -> Dictionary:
+	var race = await _load(track, car)
+	var s = load("res://scripts/labs/pro_driver/pro_session.gd").new()
+	s.attach(race, profile, 1, strategy)
+	var r: Dictionary = await _measure(race, "old %s %s" % [profile, strategy])
+	s.detach()
+	return r
+
+func _print(r: Dictionary) -> void:
+	var z := []
+	for q in r["zones"]:
+		z.append("%s %.2f%s a%.0f" % [q["id"], q["quality"], "" if q["entered"] else "!", q["angle_mean_deg"]])
+	print("RUN %-34s %s t=%.1fs wall=%.1fs contacts %d/%d minclr %.2f@%.0f score %.1f (%s) line %.1f angle %.1f style %.1f | mean angle %.1f max %.1f | %.0f km/h | %s" % [
+		r["label"], "FIN" if r["finished"] else ("SPIN" if r["spin"] else ("STUCK" if r["stuck"] else "DNF")), r["sim_s"], r["wall_s"],
+		r["wall_contacts"], r["judge_contacts"], r["min_clearance_m"], r["min_clearance_s"], r["score"], r["score_status"], r["line_pts"],
+		r["angle_pts"], r["style_pts"], r["scoring_angle_mean_deg"], r["max_angle_deg"], r["mean_speed_kmh"], ", ".join(z)])
+
+
+## ---------------------------------------------------------------- practice (iterative learning of the line)
+const LEAD_M := 4.0
+const SMOOTH_M := 4.0
+const GAIN := 0.6
+
+func _anchor_sd(layout, judge, pos: Vector2, heading: float, name: String, s_hint: float) -> Vector2:
+	var a: Vector2 = judge.body_point(pos, heading, name)
+	var sa: float = layout.project_window(a, s_hint - 10.0, s_hint + 10.0)
+	var f: Dictionary = layout.frame_at(sa)
+	return Vector2(sa, (a - Vector2(f["p"])).dot(Vector2(f["n"])))
+
+## The lateral correction per plan station measured in one run (+ = move the car right). NAN = no data.
+func _corrections(plan: Dictionary, race, rows: Array) -> PackedFloat32Array:
+	var layout = race.track.layout
+	var judge = race.get_node("NTI reference session").recorder.judge
+	var n: int = (plan["offsets"] as PackedFloat32Array).size()
+	var step: float = float(plan["step_m"])
+	var from_s: float = float(plan["from_s"])
+	var corr := PackedFloat32Array()
+	corr.resize(n)
+	corr.fill(NAN)
+	var wcount := PackedFloat32Array()
+	wcount.resize(n)
+	wcount.fill(0.0)
+	var csum := PackedFloat32Array()
+	csum.resize(n)
+	csum.fill(0.0)
+	var last_k := -1
+	for r in rows:
+		var s: float = float(r[0])
+		var k: int = int(round((s - from_s) / step))
+		if k < 0 or k >= n:
+			continue
+		last_k = maxi(last_k, k)
+		var d: float = float(r[1])
+		var clear: float = float(r[4])
+		var pos := Vector2(float(r[5]), float(r[6]))
+		var heading: float = float(r[7])
+		var want := 0.0
+		var w := 0.0
+		# Outer Zones: the briefing's anchor (rear bumper) to OZ_GAP from the zone edge
+		for z in layout.zones:
+			if z["kind"] != "OZ":
+				continue
+			var sa: Vector2 = _anchor_sd(layout, judge, pos, heading, str(z["anchor_point"]), s)
+			if sa.x < float(z["s0"]) or sa.x > float(z["s1"]):
+				continue
+			var side: float = float(z["side"])
+			var gap: float = layout.half_width_at(sa.x) - sa.y * side
+			want += side * (gap - OZ_GAP)
+			w += 1.0
+		# Inner Zone / Touch and Go points: the anchor onto the point (lateral part of the error)
+		for z in layout.zones:
+			if z["kind"] == "OZ":
+				continue
+			var sa2: Vector2 = _anchor_sd(layout, judge, pos, heading, str(z["anchor_point"]), s)
+			if absf(sa2.x - float(z["s"])) > 5.0:
+				continue
+			var f: Dictionary = layout.frame_at(float(z["s"]))
+			var tgt_d: float = (Vector2(z["world"]) - Vector2(f["p"])).dot(Vector2(f["n"]))
+			var wt: float = 1.0 - absf(sa2.x - float(z["s"])) / 5.0
+			want += (tgt_d - sa2.y) * wt
+			w += wt
+		var c: float = 0.0
+		if w > 0.0:
+			c = want / w
+		# walls first: keep C_SAFE of body clearance (push away from the nearer side)
+		if clear < C_SAFE + 0.15:
+			var away: float = -signf(d) if absf(d) > 0.3 else 0.0
+			var need: float = (C_SAFE + 0.25 - clear)
+			if signf(c) == -away or w == 0.0:
+				c = away * need
+			else:
+				c = c + away * need
+		csum[k] += c
+		wcount[k] += 1.0
+	for k in range(n):
+		if wcount[k] > 0.0:
+			corr[k] = csum[k] / wcount[k]
+	return corr
+
+## Smooth (gaussian over SMOOTH_M), apply LEAD_M earlier, gain; stations without data keep their offset.
+func _learn(plan: Dictionary, corr: PackedFloat32Array) -> float:
+	var offs: PackedFloat32Array = plan["offsets"]
+	var n: int = offs.size()
+	var step: float = float(plan["step_m"])
+	var rad: int = int(ceil(2.5 * SMOOTH_M / step))
+	var lead: int = int(round(LEAD_M / step))
+	var sm := PackedFloat32Array()
+	sm.resize(n)
+	for k in range(n):
+		var acc := 0.0
+		var ws := 0.0
+		for j in range(maxi(0, k - rad), mini(n, k + rad + 1)):
+			if is_nan(corr[j]):
+				continue
+			var x: float = float(j - k) * step / SMOOTH_M
+			var w: float = exp(-0.5 * x * x)
+			acc += corr[j] * w
+			ws += w
+		sm[k] = acc / ws if ws > 0.2 else NAN
+	var moved := 0.0
+	for k in range(n):
+		var src: int = mini(n - 1, k + lead)
+		if is_nan(sm[src]):
+			continue
+		var dlt: float = GAIN * sm[src]
+		offs[k] = clampf(offs[k] + dlt, -10.0, 10.0)
+		moved = maxf(moved, absf(dlt))
+	plan["offsets"] = offs
+	return moved
+
+func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: String) -> Dictionary:
+	var race0 = await _load(track, car)
+	var plan: Dictionary = PLAN.blank(race0.track.layout, race0.track, car, setup, "PRO", beta, _gains(car, setup))
+	var runs := []
+	var best := {}
+	var clean := {}
+	for k in range(budget):
+		var r: Dictionary = await _run_new(track, car, plan, "practice %02d %s" % [k + 1, car], true)
+		var race = r["race"]
+		r["car"] = car
+		r["practice"] = k + 1
+		r["reach_s"] = snappedf(float(r["rows"].back()[0]) if not r["rows"].is_empty() else 0.0, 0.1)
+		var clean_run: bool = r["finished"] and int(r["wall_contacts"]) == 0 and int(r["judge_contacts"]) == 0 and not r["spin"]
+		_print(r)
+		print("  reach %.0f m%s" % [r["reach_s"], "  CLEAN" if clean_run else ""])
+		if best.is_empty() or float(r["reach_s"]) > float(best.get("reach_s", 0.0)) or (clean_run and float(r["score"]) > float(best.get("score", -1.0))):
+			best = {"reach_s": r["reach_s"], "score": r["score"], "practice": k + 1, "plan": PLAN.to_json(plan)}
+		if r["spin"] or r["contact_end"] or r["stuck"]:
+			# slow down before where it went wrong (the 40 m before it), 6 % per failure
+			var s_bad: float = float(r["reach_s"])
+			var sc: PackedFloat32Array = plan["speed_scale"]
+			for j in range(sc.size()):
+				var sj: float = PLAN.station(plan, j)
+				if sj > s_bad - 40.0 and sj <= s_bad + 3.0:
+					sc[j] = maxf(0.55, sc[j] * 0.94)
+			plan["speed_scale"] = sc
+		var corr := _corrections(plan, race, r["rows"])
+		var moved := _learn(plan, corr)
+		print("  learned: max move %.2f m, speed scale min %.2f" % [moved, Array(plan["speed_scale"]).min()])
+		r.erase("rows")
+		r.erase("race")
+		runs.append(r)
+		if clean_run and clean.is_empty():
+			clean = {"practice": k + 1, "plan": best["plan"] if best["practice"] == k + 1 else PLAN.to_json(plan)}
+		if clean_run and moved < 0.05:
+			break
+	var frozen: String = clean.get("plan", best.get("plan", ""))
+	if out_dir != "":
+		var f := FileAccess.open(out_dir.path_join("plan_%s_%s_%s.json" % [track["ref"], car, setup]), FileAccess.WRITE)
+		f.store_string(frozen)
+		f.close()
+	return {"runs": runs, "frozen": frozen}
+
+func _go() -> void:
+	out_dir = _arg("--out", "")
+	if out_dir != "":
+		DirAccess.make_dir_recursive_absolute(out_dir)
+	var track := _track(_arg("--track", "REF-01"))
+	var mode := _arg("--mode", "baseline")
+	var cars := _arg("--cars", "red").split(",")
+	var results := []
+	for car in cars:
+		match mode:
+			"old":
+				for prof in _arg("--profiles", "PRO").split(","):
+					var r: Dictionary = await _run_old(track, car, prof, _arg("--strategy", "mpc"))
+					r["car"] = car
+					_print(r)
+					results.append(r)
+			"practice":
+				var res: Dictionary = await _practice(track, car, int(_arg("--runs", "40")), float(_arg("--beta", "38")), _arg("--setup", "stock"))
+				results.append_array(res["runs"])
+			"assess":
+				var plan_path := _arg("--plan", "")
+				var plan: Dictionary = PLAN.from_json(FileAccess.get_file_as_string(plan_path))
+				for k in 3:
+					var r: Dictionary = await _run_new(track, car, plan, "assess %d %s" % [k + 1, car])
+					r.erase("race")
+					r["car"] = car
+					_print(r)
+					results.append(r)
+			"baseline":
+				var race = await _load(track, car)
+				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))
+				var r: Dictionary = await _run_new(track, car, plan, "new PRO base %s" % car)
+				r["car"] = car
+				_print(r)
+				results.append(r)
+	if out_dir != "":
+		var slim := []
+		for r in results:
+			var s: Dictionary = r.duplicate()
+			s.erase("rows")
+			slim.append(s)
+		var f := FileAccess.open(out_dir.path_join("ref_train_%s.json" % mode), FileAccess.WRITE)
+		f.store_string(JSON.stringify(slim, " "))
+		f.close()
+	print("REF TRAIN DONE")
+	quit(0)
