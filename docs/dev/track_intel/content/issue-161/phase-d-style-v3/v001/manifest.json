@@ -1,0 +1,1249 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "series": "Dev Log",
+ "story_id": "2026-12-17_ISSUE-161_PHASE-D-DRIVING-STYLE-V3",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-17",
+ "recorded_at": "2026-12-17",
+ "timezone": "Europe/London",
+ "task_id": "#161 Phase D driving style V3 (owner phone QA 'DRIVING STYLE FEEDBACK'), REF LAB 1.8",
+ "topic": "Teaching the AI to drift, part 3: more committed changes of direction, same corners before and after",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/161",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "LAB (REF LAB 1.8, versionCode 9): V3 checkpoints CODE_READY, CI PASS (run 50145092420); no driver profile ACCEPTED",
+ "owner_test": "NOT RUN (REF LAB 1.8 phone check pending)",
+ "material_status": "WAITING_FOR_UPLOADER",
+ "story_path": "docs/dev/track_intel/content/issue-161/phase-d-style-v3/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+  "upload_route": "direct Drive connector (chart, panels, previews) + central uploader (Movie Maker originals and CRF 14 masters)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "12 full-quality video files (6 Movie Maker originals + 6 CRF 14 masters) not yet on Drive: central uploader",
+  "No phone recording of REF LAB 1.8 (owner phone check pending)",
+  "No before / after footage for KITSUNE or LADA (KAIJU only, as planned)"
+ ],
+ "next_capture": "owner phone recording of REF LAB 1.8 AI DRIVER (KAIJU SAFE / PRO); an accepted profile once one passes",
+ "producer": "agent",
+ "content_plan": "#161 comment 7813915344 (CONTENT_PLAN)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue161-phased-v3__ref01-style-v3-before-after-chart__v001",
+   "shot_id": "ref01-style-v3-chart",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-style-v3-before-after-chart__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "matplotlib small multiples (8 measures) of the v2 checkpoint re-driven (before) and the final V3 checkpoint (after), Ferropolis seed 1, from nti_style_metrics.gd per-tick telemetry (runs/REF-01-v3 histories); rows where the after run is collision-free",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 266522,
+    "sha256": "a288a49867631c58cf45d0934e8efb8f047978ef10f63764e4deebacfd271888",
+    "width": 2560,
+    "height": 1312
+   },
+   "drive": {
+    "file_id": "1egd5y_BGwrtIUYFhvdolPLcTB8jxfnYA",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1egd5y_BGwrtIUYFhvdolPLcTB8jxfnYA/view",
+    "uploaded_at": "2026-12-17T20:07:23Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-style-v3-before-after-chart__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:07:23Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-style-v3/v001/thumb__ref01-style-v3-before-after-chart__v001.jpg",
+   "what_it_proves": "Per checkpoint, the owner's measures before and after V3: shorter changes of direction in 5 of 6 A86 checkpoints, lower RPM drop in 5 of 6, less braking in 5 of 6; KITSUNE CONTENT's trade (more handbrake and steering reversals, less throttle).",
+   "what_it_does_not_prove": "That any profile is accepted (none is), or that the gains hold off the training seed (KAIJU's do not)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-pro-before-after-side-by-side__preview__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-pro-before-after-side-by-side__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 side-by-side master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 2654995,
+    "sha256": "d60da01799ba2d508f4934ee0110d8e83a69ab3f0602c1e7bfd0bcfc61fae916",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 14.101,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "1t8qm2NG-7PXJA5ZWhqdtYrpIwIhtjBO0",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1t8qm2NG-7PXJA5ZWhqdtYrpIwIhtjBO0/view",
+    "uploaded_at": "2026-12-17T19:20:07Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-pro-before-after-side-by-side__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T19:20:07Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU PRO, before | after side by side, cut at the same judge stations (Ferropolis 300-575 m), metrics panel below: 300-575 m in 14.09 -> 14.10 s; below 10 deg 1.38 -> 1.23 s; OZ4->OZ5 change 1.26 s -> 0.99 s; OZ5->OZ6 change 1.26 s -> 0.87 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-style-v3/v001/thumb__ref01-kaiju-pro-before-after-side-by-side__v001.jpg"
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-pro-before-after-sequential__preview__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-pro-before-after-sequential__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 sequential master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 5331482,
+    "sha256": "2bf26655099ae833f98fc68819fcaaa972544ce42d87a40ab520ac4e033cd4ca",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 28.222,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "177y8IWnYoQ0ApNyQxs_v3W0Ypgi5ttkz",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/177y8IWnYoQ0ApNyQxs_v3W0Ypgi5ttkz/view",
+    "uploaded_at": "2026-12-17T19:20:10Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-pro-before-after-sequential__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T19:20:10Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU PRO, before then after, each labelled, cut at the same judge stations (Ferropolis 300-575 m): 300-575 m in 14.09 -> 14.10 s; below 10 deg 1.38 -> 1.23 s; OZ4->OZ5 change 1.26 s -> 0.99 s; OZ5->OZ6 change 1.26 s -> 0.87 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-pro-before-after-panel__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-pro-before-after-panel__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "PIL panel from footage_kaiju_pro.json (per-tick telemetry rows of both runs, sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 150148,
+    "sha256": "f8e553d48f1ea5df42643f132d759c0095a9f7633053fea0aadd7a9b7278d79d",
+    "width": 1080,
+    "height": 960
+   },
+   "drive": {
+    "file_id": "1_DGkZ-1gEMf6I1ni6jrj2OOpZqJTSs8o",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1_DGkZ-1gEMf6I1ni6jrj2OOpZqJTSs8o/view",
+    "uploaded_at": "2026-12-17T19:20:11Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-pro-before-after-panel__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T19:20:11Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU PRO, metrics panel of the cut: sequence time, speed, time below 10 deg, slide share, throttle / braking, handbrake pulls, both changes of direction: 300-575 m in 14.09 -> 14.10 s; below 10 deg 1.38 -> 1.23 s; OZ4->OZ5 change 1.26 s -> 0.99 s; OZ5->OZ6 change 1.26 s -> 0.87 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks."
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-safe-before-after-side-by-side__preview__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-safe-before-after-side-by-side__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 side-by-side master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 2863437,
+    "sha256": "6c26b28ddc2e0ebc21194d9249e7acc50993d1b026e1f02914e21f95e5c1b411",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 15.317,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "1G1YZPVl751L0pyJc-4RwslgVmPE1lgC5",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1G1YZPVl751L0pyJc-4RwslgVmPE1lgC5/view",
+    "uploaded_at": "2026-12-17T20:20:42Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-safe-before-after-side-by-side__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:20:42Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU SAFE, before | after side by side, cut at the same judge stations (Ferropolis 300-575 m), metrics panel below: 300-575 m in 15.31 -> 13.60 s; below 10 deg 3.23 -> 1.77 s; OZ4->OZ5 change 1.33 s -> 1.16 s; OZ5->OZ6 change 2.25 s -> 1.59 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-style-v3/v001/thumb__ref01-kaiju-safe-before-after-side-by-side__v001.jpg"
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-safe-before-after-sequential__preview__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-safe-before-after-sequential__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 sequential master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 5460658,
+    "sha256": "7a64f8368ab6c03b3632d0513bbdc1b7a4eeded3590c502417fc8367dffa794f",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 28.932,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "1MrEyWX6GoEpjJ7Fq50AWguVaaV26WZF_",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1MrEyWX6GoEpjJ7Fq50AWguVaaV26WZF_/view",
+    "uploaded_at": "2026-12-17T20:20:45Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-safe-before-after-sequential__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:20:45Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU SAFE, before then after, each labelled, cut at the same judge stations (Ferropolis 300-575 m): 300-575 m in 15.31 -> 13.60 s; below 10 deg 3.23 -> 1.77 s; OZ4->OZ5 change 1.33 s -> 1.16 s; OZ5->OZ6 change 2.25 s -> 1.59 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-safe-before-after-panel__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-safe-before-after-panel__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "PIL panel from footage_kaiju_safe.json (per-tick telemetry rows of both runs, sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 148544,
+    "sha256": "ed194588869f2fc261d5332a129488869df6529caffb8cc3cb0f268f8291ef4e",
+    "width": 1080,
+    "height": 960
+   },
+   "drive": {
+    "file_id": "1IjbZH2qhXY3vN_ZlLNfcFf4wUYS_5JkC",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1IjbZH2qhXY3vN_ZlLNfcFf4wUYS_5JkC/view",
+    "uploaded_at": "2026-12-17T20:20:46Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-safe-before-after-panel__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:20:46Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU SAFE, metrics panel of the cut: sequence time, speed, time below 10 deg, slide share, throttle / braking, handbrake pulls, both changes of direction: 300-575 m in 15.31 -> 13.60 s; below 10 deg 3.23 -> 1.77 s; OZ4->OZ5 change 1.33 s -> 1.16 s; OZ5->OZ6 change 2.25 s -> 1.59 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks."
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-content-before-after-side-by-side__preview__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-content-before-after-side-by-side__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 side-by-side master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 2690272,
+    "sha256": "ede25f7cf411ad6cd1a715c66a8bc2c8814383ac101236b5c55add9e22f021b4",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 14.25,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "16ie2-Zjg2OX7KVz_R_2taJ1Hrinm75mI",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/16ie2-Zjg2OX7KVz_R_2taJ1Hrinm75mI/view",
+    "uploaded_at": "2026-12-17T20:25:30Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-content-before-after-side-by-side__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:25:30Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU CONTENT, before | after side by side, cut at the same judge stations (Ferropolis 300-575 m), metrics panel below: 300-575 m in 13.98 -> 14.23 s; below 10 deg 3.89 -> 3.92 s; OZ4->OZ5 change not linked -> not linked; OZ5->OZ6 change 1.29 s -> 1.35 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-content-before-after-sequential__preview__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "review_preview",
+   "filename": "ref01-kaiju-content-before-after-sequential__preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg 2-pass 720x1280 1400k H.264 + AAC 96k preview of the CRF 14 sequential master (sp/v3_footage.py); masters cut from the Movie Maker originals at the STATION frames",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 5337727,
+    "sha256": "6a68742ce08fc37ccb3d4abc434ab2bfcb436e628fb0999244be34c0d2959a65",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 28.255,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": "1vjVBdYGPHnYpMsh3BEJPSpszMlqXj7-x",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1vjVBdYGPHnYpMsh3BEJPSpszMlqXj7-x/view",
+    "uploaded_at": "2026-12-17T20:25:33Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-content-before-after-sequential__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:25:33Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU CONTENT, before then after, each labelled, cut at the same judge stations (Ferropolis 300-575 m): 300-575 m in 13.98 -> 14.23 s; below 10 deg 3.89 -> 3.92 s; OZ4->OZ5 change not linked -> not linked; OZ5->OZ6 change 1.29 s -> 1.35 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks.",
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; BEFORE = v2 checkpoint, AFTER = V3 checkpoint; telemetry on, recorder off"
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v3__ref01-kaiju-content-before-after-panel__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-content-before-after-panel__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "PIL panel from footage_kaiju_content.json (per-tick telemetry rows of both runs, sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 128228,
+    "sha256": "4dc09784fef5939c2cc8fdeb56d73e59a4cbe6a8aa7f037c01613676bdb144d5",
+    "width": 1080,
+    "height": 960
+   },
+   "drive": {
+    "file_id": "1o_j2yRPxp_YboCYgZ5fcAB1L6B9k9pZt",
+    "parent_folder_id": "1DvrZZavpatI12LUaqtV4Aw1xFfOQOkpy",
+    "web_view_link": "https://drive.google.com/file/d/1o_j2yRPxp_YboCYgZ5fcAB1L6B9k9pZt/view",
+    "uploaded_at": "2026-12-17T20:25:34Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-content-before-after-panel__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T20:25:34Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "KAIJU CONTENT, metrics panel of the cut: sequence time, speed, time below 10 deg, slide share, throttle / braking, handbrake pulls, both changes of direction: 300-575 m in 13.98 -> 14.23 s; below 10 deg 3.89 -> 3.92 s; OZ4->OZ5 change not linked -> not linked; OZ5->OZ6 change 1.29 s -> 1.35 s. Both runs collision-free; each render repeats its training run (lap time within 0.02 s).",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none); seed 2 / 3 or other tracks."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-content-before-after-sequential-master__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-content-before-after-sequential-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: before then after, each with a 120 px label strip (game scaled to 1012x1800, padded to 1080x1920); cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 28.255,
+    "audio_present": true,
+    "bytes": 106140298,
+    "sha256": "d18ffd6e642225acf03bdc7c2b88f139292a92e2d6359b74a2bc4c4c580293a2",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-content-before-after-sequential-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "106 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU CONTENT before / after of the same track positions: 300-575 m in 13.98 -> 14.23 s; below 10 deg 3.89 -> 3.92 s; OZ4->OZ5 change not linked -> not linked; OZ5->OZ6 change 1.29 s -> 1.35 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-content-before-after-side-by-side-master__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-content-before-after-side-by-side-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: two 540x960 halves (before | after) above the 1080x960 metrics panel; audio = the AFTER clip; cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 14.233,
+    "audio_present": true,
+    "bytes": 29877291,
+    "sha256": "f5916c8629f177d0460a1927955719ad3f71d49a2300162bafba30de5ebe303a",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-content-before-after-side-by-side-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "30 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU CONTENT before / after of the same track positions: 300-575 m in 13.98 -> 14.23 s; below 10 deg 3.89 -> 3.92 s; OZ4->OZ5 change not linked -> not linked; OZ5->OZ6 change 1.29 s -> 1.35 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-content-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-content-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile CONTENT --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 35.067,
+    "audio_present": true,
+    "bytes": 504451990,
+    "sha256": "e62c4ef03b07ee5a664e2659c5b4d640f4495a44c1223bb56b5b641bd230702c",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-content-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "504 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full V3 KAIJU CONTENT AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-sequential-master__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-sequential-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: before then after, each with a 120 px label strip (game scaled to 1012x1800, padded to 1080x1920); cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 28.222,
+    "audio_present": true,
+    "bytes": 108345602,
+    "sha256": "ff7d6ddd096bc6945dc4375961c191b4fea77d6dd4c741bd1219860ef3e954d3",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-sequential-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "108 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU PRO before / after of the same track positions: 300-575 m in 14.09 -> 14.10 s; below 10 deg 1.38 -> 1.23 s; OZ4->OZ5 change 1.26 s -> 0.99 s; OZ5->OZ6 change 1.26 s -> 0.87 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-side-by-side-master__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-side-by-side-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: two 540x960 halves (before | after) above the 1080x960 metrics panel; audio = the AFTER clip; cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 14.1,
+    "audio_present": true,
+    "bytes": 31273083,
+    "sha256": "e7f71273c832a8d01853780bfc5a788771786e5e80b8dca052d1de3b1e2967d4",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-pro-before-after-side-by-side-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "31 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU PRO before / after of the same track positions: 300-575 m in 14.09 -> 14.10 s; below 10 deg 1.38 -> 1.23 s; OZ4->OZ5 change 1.26 s -> 0.99 s; OZ5->OZ6 change 1.26 s -> 0.87 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-pro-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-pro-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile PRO --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.967,
+    "audio_present": true,
+    "bytes": 494537470,
+    "sha256": "565afed2def74d8ce19bfbd6be96cfa05ee0e86f8eae4e2250b647637002e456",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-pro-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "495 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full V3 KAIJU PRO AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-sequential-master__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-sequential-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: before then after, each with a 120 px label strip (game scaled to 1012x1800, padded to 1080x1920); cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 28.932,
+    "audio_present": true,
+    "bytes": 108329088,
+    "sha256": "0d0feb8b919054abc790e865134cbd4b7fbefa9ae09519fc5c2c136d09b1a2f2",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-sequential-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "108 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU SAFE before / after of the same track positions: 300-575 m in 15.31 -> 13.60 s; below 10 deg 3.23 -> 1.77 s; OZ4->OZ5 change 1.33 s -> 1.16 s; OZ5->OZ6 change 2.25 s -> 1.59 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-side-by-side-master__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "edit_master",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-side-by-side-master__v001.mov",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 60 fps, AAC 192k: two 540x960 halves (before | after) above the 1080x960 metrics panel; audio = the AFTER clip; cut from the Movie Maker originals at the STATION frames of s = 300 and 575 m (sp/v3_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 15.3,
+    "audio_present": true,
+    "bytes": 30961202,
+    "sha256": "e59e1664952ad843d85bdecc6dcb8ccce33c92b30744ec2059ff09e3abf42fbc",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-safe-before-after-side-by-side-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "31 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "KAIJU SAFE before / after of the same track positions: 300-575 m in 15.31 -> 13.60 s; below 10 deg 3.23 -> 1.77 s; OZ4->OZ5 change 1.33 s -> 1.16 s; OZ5->OZ6 change 2.25 s -> 1.59 s.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__after__ref01-kaiju-safe-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "after",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__after__ref01-kaiju-safe-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile SAFE --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.433,
+    "audio_present": true,
+    "bytes": 485551402,
+    "sha256": "fa639d5473837f799890445290c5a30cdbf52e7c121e30bd60aa002e5428c012",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__after__ref01-kaiju-safe-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "486 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full V3 KAIJU SAFE AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__before__ref01-kaiju-content-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-content-before-after",
+   "stage": "before",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__before__ref01-kaiju-content-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile CONTENT --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile CONTENT, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 34.967,
+    "audio_present": true,
+    "bytes": 499265044,
+    "sha256": "49f65a8de1aef2456927a6fb31ccac16718a979ed93b89b2c94fc8d17e8607db",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__before__ref01-kaiju-content-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "499 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full v2 KAIJU CONTENT AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__before__ref01-kaiju-pro-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-before-after",
+   "stage": "before",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__before__ref01-kaiju-pro-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile PRO --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.75,
+    "audio_present": true,
+    "bytes": 488912888,
+    "sha256": "c674e6af4ab940f9d323f84da115255ef05f4fe1698d759d8b5d47f4fb5fde3a",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__before__ref01-kaiju-pro-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "489 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full v2 KAIJU PRO AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  },
+  {
+   "asset_id": "issue161-phased-v3__before__ref01-kaiju-safe-chase-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-safe-before-after",
+   "stage": "before",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased-v3__before__ref01-kaiju-safe-chase-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile SAFE --camera 1 --telemetry 1 --quality HIGH --stations 250,...,625 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only). BEFORE stage = v2 checkpoints, AFTER stage = V3 checkpoints.",
+   "provenance": {
+    "depicted_code_sha": "AFTER: KAIJU V3 checkpoint files byte-identical to game tree 7e84af0a (REF LAB 1.8; sha256 checked); BEFORE: the v2 checkpoints of game tree 84db487f (REF LAB 1.7)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis; telemetry on, recorder off"
+   },
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 34.833,
+    "audio_present": true,
+    "bytes": 506326454,
+    "sha256": "442fc1abd940822d3ddd98dd828aaa44c51d571fc7cf037a5917c1718b9714a7",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v3__before__ref01-kaiju-safe-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "506 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "The full v2 KAIJU SAFE AI DRIVER run on Ferropolis from the LAB hub, as rendered (no re-encode): the source of the before / after cuts.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a style acceptance (none)."
+  }
+ ],
+ "transfer": {
+  "route": "central_uploader",
+  "decided_by": "owner",
+  "decided_at": "2026-12-12",
+  "package_path": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v3_v001",
+  "package_files": 12,
+  "package_bytes": 3393971812,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v3_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v3_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-17",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "No supported large-file route from this session (Drive connector ~7.5 MB per call). No split by Owner decision.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after inactivity. The runs are deterministic (trace hash) and can be re-rendered with the capture_method command from the committed checkpoints (not byte-identical).",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "material_status_detail": "10 files on private Drive verified by id and size; 12 full-quality video files staged for the central uploader; 3 small previews in Git"
+}
