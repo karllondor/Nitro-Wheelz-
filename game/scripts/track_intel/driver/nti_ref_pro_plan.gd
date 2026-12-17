@@ -73,6 +73,24 @@ func _drift_reference() -> void:
             var mag := maxf(absf(beta_ref[k]), hold)
             beta_ref[k] = want_new * mag * clampf((s - ts) / tl, -1.0, 1.0)
             zone[k] = ZONE_TRANSITION
+    # amendment 2 (V3, θ trans_hold_m): a linked change of direction keeps the slide - the old direction's hold angle
+    # up to the crossover and the new direction's right after it, for trans_hold_m on each side, instead of a grip
+    # gap where the car would straighten and re-initiate (never over another crossover; 0 = #157 / amendment 1)
+    var th := float(ref_plan.get("trans_hold_m", 0.0))
+    if th <= 0.0:
+        return
+    for t in ref_dir["transitions"]:
+        var ts2: float = float(t[0])
+        var want2: float = -float(t[1])
+        for k in route.n:
+            var d := route.s_of(k) - ts2
+            if absf(d) < tl or absf(d) > tl + th or _ref_k(k) < 0 or zone[k] == ZONE_TRANSITION:
+                continue
+            var sg := want2 if d > 0.0 else -want2
+            if signf(beta_ref[k]) == sg and absf(beta_ref[k]) >= hold:
+                continue
+            beta_ref[k] = sg * hold
+            zone[k] = ZONE_DRIFT
 
 ## amendment 1a: the skill table's bin of every route station (road shape around it, see nti_driver_theta.gd)
 var _bins := PackedInt32Array()

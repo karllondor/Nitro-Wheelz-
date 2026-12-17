@@ -90,6 +90,10 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 	var tick := 0
 	var contact_end := false
 	var started_ms := Time.get_ticks_msec()
+	# amendment 2 (V3 style): the game's own engine model (engine_synth.gd: gear table, revs from speed, throttle and
+	# tyre slip - the numbers the HUD tachometer and the stock engine sound use) fed with the real inputs, read only
+	var eng := NitroEngineSynth.new()
+	eng.apply_profile(CARS_T.engine(str(ProjectSettings.get_setting("nitro/car_variant", "red"))))
 	while t < timeout_s:
 		await physics_frame
 		if not race.is_physics_processing():
@@ -126,7 +130,12 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 		if _diag_sess != null and is_instance_valid(_diag_sess) and _diag_sess.plan != null:
 			var rk: int = _diag_sess.route.index_of_s(s)
 			pl = [_diag_sess.plan.line_n[rk], _diag_sess.plan.beta_ref[rk], _diag_sess.plan.v_ref[rk]]
-		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading, rc_r, rc_l, pl[0], pl[1], pl[2]])
+		# amendment 2: the inputs the race reads (InputMap, as NitroProInput.read() / race.gd), yaw rate, engine revs
+		var u_in: Vector4 = NitroProInput.read()
+		eng.set_state(m.speed_kmh(), u_in.y, NitroDriveAudio.tyre_slip_from(m.speed_kmh(), m.drift_angle, u_in.w), 1.0 / 120.0)
+		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading, rc_r, rc_l, pl[0], pl[1], pl[2],
+			snappedf(u_in.x, 0.001), snappedf(u_in.y, 0.001), snappedf(u_in.z, 0.001), snappedf(u_in.w, 0.001),
+			rad_to_deg(m.yaw_rate), eng.rpm, eng.gear, t, _yaw_ceiling_dps(m)])
 		if tick % 12 == 0:
 			hash_rows.append([snappedf(pos.x, 0.001), snappedf(pos.y, 0.001), snappedf(m.drift_angle, 0.01)])
 		if absf(m.drift_angle) >= SPIN_DEG:
@@ -481,6 +490,8 @@ func _dump_rows(name: String, rows: Array) -> void:
 ## acceptance check (seeds 2, 3 and seed 1 again from fresh loads); passing it stops that profile early.
 const THETA = preload("res://scripts/track_intel/driver/nti_driver_theta.gd")
 const RPLAN_T = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
+const CARS_T = preload("res://scripts/vehicles/car_catalog.gd")
+const STYLE = preload("res://scripts/track_intel/driver/nti_style_metrics.gd")
 const CONT_DEG := 15.0
 var _last_transitions := []
 var _diag_sess = null          # the driver session of the run being measured (planned line / angle / speed per tick)
@@ -509,9 +520,23 @@ func _run_theta(track: Dictionary, car: String, theta: Dictionary, profile: Stri
 	r["skill"] = skill.duplicate(true)
 	r["track"] = track["ref"]
 	_metrics_v2(r, layout)
+	r["style"] = STYLE.compute(r["rows"], layout)
 	r["gates_v2"] = _gates_v2(r, profile)
-	r["fitness"] = _fitness(r, profile)
+	r["style_eval"] = STYLE.evaluate(r["style"], profile, float(r["angle_rate_rms"]))
+	r["fitness_v2"] = _fitness(r, profile)
+	r["fitness"] = _fitness_v3(r, profile)
 	return r
+
+## Amendment 2 (V3): lexicographic. A collision-free run (S1-S3) always ranks above any run with a contact, spin or
+## DNF; among collision-free runs amendment 1's quality terms minus the personality's weighted style penalty.
+## Invalid runs keep amendment 1's fitness (at most about -50).
+func _fitness_v3(r: Dictionary, profile: String) -> float:
+	if not _valid(r["gates_v2"]):
+		return float(r["fitness_v2"])
+	return snappedf(1000.0 + float(r["fitness_v2"]) - float(STYLE.STYLE_WEIGHT[profile]) * float(r["style_eval"]["penalty"]), 0.01)
+
+func _style_all(r: Dictionary) -> bool:
+	return bool(r.get("style_eval", {}).get("all", false))
 
 ## Amendment-1 measures from the per-tick rows: rear-corner wall gap per OZ (option B), OZ entry / exit speed,
 ## drift continuity, angle-rate RMS, progress through the scoring section.
@@ -658,12 +683,14 @@ func _fitness(r: Dictionary, profile: String) -> float:
 	f += 0.1 * float(r["mean_speed_kmh"]) + 0.3 * float(r["score"])
 	return snappedf(f, 0.01)
 
-func _mutate(rng: RandomNumberGenerator, t: Dictionary, mult: float) -> Dictionary:
+func _mutate(rng: RandomNumberGenerator, t: Dictionary, mult: float, style_focus := false) -> Dictionary:
 	var keys: Array = THETA.DIMS.keys()
 	var o: Dictionary = t.duplicate()
 	var changed := 0
 	for k in keys:
-		if rng.randf() < 0.35:
+		# amendment 2: the style dimensions mutate with p 0.20, amendment 1's with p 0.07
+		var pm: float = (0.20 if k in THETA.STYLE_DIMS else 0.07) if style_focus else 0.35
+		if rng.randf() < pm:
 			o[k] = float(o[k]) + rng.randfn(0.0, float(THETA.DIMS[k][2]) * mult)
 			changed += 1
 	if changed == 0:
@@ -694,7 +721,15 @@ func _slim(r: Dictionary) -> Dictionary:
 		"max_abs_angle_deg": r["max_abs_angle_deg"], "continuity": r["continuity"], "angle_rate_rms": r["angle_rate_rms"],
 		"mean_speed_kmh": r["mean_speed_kmh"], "oz_entry_kmh_mean": r["oz_entry_kmh_mean"], "oz_exit_kmh_mean": r["oz_exit_kmh_mean"],
 		"score": r["score"], "sim_s": r["sim_s"], "wall_s": r["wall_s"], "zones": zs, "hash": r["hash"],
-		"contact_s": r.get("contact_s", 0.0), "events": r.get("events", []), "skill": r.get("skill", {}), "stage": _stage}
+		"contact_s": r.get("contact_s", 0.0), "events": r.get("events", []), "skill": r.get("skill", {}), "stage": _stage,
+		"style": r.get("style", {}), "fitness_v2": r.get("fitness_v2", null), "style_penalty": r.get("style_eval", {}).get("penalty"),
+		"style_all": r.get("style_eval", {}).get("all", false), "style_gates": _gate_bools(r.get("style_eval", {}).get("gates", {}))}
+
+func _gate_bools(g: Dictionary) -> Dictionary:
+	var o := {}
+	for k in g:
+		o[k] = bool(g[k]["pass"])
+	return o
 
 func _log(r: Dictionary, kind: String, decision: String) -> Dictionary:
 	var e := _slim(r)
@@ -718,7 +753,31 @@ func _log(r: Dictionary, kind: String, decision: String) -> Dictionary:
 		r["wall_contacts"], r["judge_contacts"], r["reach_s"], r["oz_angle_mean_deg"], r["max_abs_angle_deg"], " ".join(rw),
 		r["continuity"], r["angle_rate_rms"], r["mean_speed_kmh"], r["oz_entry_kmh_mean"], r["oz_exit_kmh_mean"], r["score"],
 		",".join(fails) if not fails.is_empty() else "none", decision])
+	var st: Dictionary = r.get("style", {})
+	if r.has("style_eval"):
+		var sf := []
+		for k in r["style_eval"]["gates"]:
+			if not bool(r["style_eval"]["gates"][k]["pass"]):
+				sf.append(k)
+		print("     v3 | fitness_v2 %.2f style penalty %.2f | style %s" % [float(r["fitness_v2"]), float(r["style_eval"]["penalty"]),
+			"ALL PASS" if sf.is_empty() else "miss " + ",".join(sf)])
+	if bool(st.get("available", false)) and st.has("trans_linked"):
+		print("     style | trans %d/%d dur %s s yaw pk %s mean %s dps <10deg %s s rpm drop %s | straight %.2f s (%d) gas %.2f on %.2f coast %.2f brake %.2f | rpm %.0f min %.0f | init1 %s m reinit %d | hb %d (%.2f s) rev/min %.1f flips %d" % [
+			st["trans_linked"], st["trans_count"], _f(st.get("trans_dur_s_mean")), _f(st.get("trans_yaw_peak_dps_mean")),
+			_f(st.get("trans_yaw_mean_dps_mean")), _f(st.get("trans_below10_s_mean")), _f(st.get("trans_rpm_drop_mean")),
+			st["straight_s"], st["straight_episodes"], st["gas_mean"], st["on_throttle_share"], st["coast_share"], st["brake_share"],
+			st["rpm_mean"], st["rpm_min"], _f(st.get("first_init_m")), st["reinitiations"], st["hand_pulls"], st["hand_s"],
+			st["steer_rev_per_min"], st["unplanned_flips"]])
 	return e
+
+## amendment 2: the production model's own yaw-rate ceiling at this speed and slide (drive_model.gd _yaw_rate_limit,
+## a pure function; read only), deg/s
+func _yaw_ceiling_dps(m) -> float:
+	var sf: float = clampf((1.0 - float(m.rear_traction)) / maxf(1e-3, 1.0 - float(m.rear_slide_grip)), 0.0, 1.0)
+	return rad_to_deg(float(m._yaw_rate_limit(m.speed_mps(), sf)))
+
+func _f(v) -> String:
+	return "-" if v == null else "%.2f" % float(v)
 
 ## the gates of a history entry (name -> bool)
 func _gates_all_slim(g: Dictionary) -> bool:
@@ -731,7 +790,7 @@ func _save_ckpt(track: Dictionary, car: String, profile: String, best: Dictionar
 	if out_dir == "":
 		return
 	var d := {"version": THETA.VERSION, "car": car, "profile": profile, "label": THETA.LABELS[profile], "trained_on": track["ref"],
-		"setup": "stock", "controller": "#157 MPC + briefing zone line (nti_ref_pro_session.gd)", "theta": best["theta"],
+		"setup": "stock", "controller": "#157 MPC policy + V3 style numbers (nti_style_controller.gd) + briefing zone line (nti_ref_pro_session.gd)", "theta": best["theta"],
 		"skill": best.get("skill", {}), "fitness": best["fitness"], "verdict": verdict, "checkpoint_run": best["run"],
 		"seed": best["seed"], "hash": best["hash"], "metrics": best, "acceptance": acc}
 	var f := FileAccess.open(out_dir.path_join("theta_%s_%s_%s.json" % [track["ref"], car, profile]), FileAccess.WRITE)
@@ -746,6 +805,30 @@ func _save_ckpt(track: Dictionary, car: String, profile: String, best: Dictionar
 ##          goes back to SKILL from the checkpoint.
 const SKILL_MAX := 20
 const ES_STALL := 10
+## amendment 2: the style probes, run once per profile right after its first collision-free run (the v2 checkpoint),
+## one family of the owner's V3 objectives each, then one run combining every probe that raised the fitness; ES after.
+## "+key" adds to the current value, "key" sets it.
+const PROBES := [
+	{"trans_lead_m": 8.0, "trans_len_m": 4.0, "trans_hold_m": 12.0, "trans_speed": 1.0, "st_swing": 1.0}, # early swing, slide held
+	{"trans_hold_m": 12.0, "trans_speed": 1.0},                                 # keep the slide through a change of direction
+	{"st_trans_gas": 0.7},                                                      # throttle in the swing
+	{"+entry_s": 0.25, "st_entry_lead_s": 0.2},                                 # earlier initiation
+	{"link_s": 2.5, "exit_lead_s": 0.3},                                        # link the corners
+	{"st_hold_gas": 0.86, "st_gas_floor": 0.66, "st_brake": 0.5, "w_speed": 0.5}, # throttle commitment, no needless braking
+	{"+beta_deg": 5.0, "st_hold_gas": 0.84},                                    # more angle, held on the throttle
+	{"st_flick_s": 0.25, "st_flick_amp": 0.5},                                  # Scandinavian flick available
+	{"st_init_gas": 0.6},                                                       # throttle with the DRIFT pull
+]
+
+func _apply_probe(t: Dictionary, pr: Dictionary) -> Dictionary:
+	var o: Dictionary = t.duplicate()
+	for k in pr:
+		if str(k).begins_with("+"):
+			var kk: String = str(k).substr(1)
+			o[kk] = float(o[kk]) + float(pr[k])
+		else:
+			o[k] = float(pr[k])
+	return THETA.clamp_theta(o)
 
 func _train(track: Dictionary, car: String) -> Array:
 	var profiles: PackedStringArray = _arg("--profiles", "PRO,SAFE,CONTENT").split(",")
@@ -757,15 +840,23 @@ func _train(track: Dictionary, car: String) -> Array:
 	var carry := 0
 	var best_by := {}
 	var summary := []
+	var amend2 := _arg("--amend", "1") == "2"
 	for pi in range(profiles.size()):
 		var prof: String = profiles[pi]
 		var allowed: int = mini(int(shares[pi]) + carry, budget_total - used)
 		var start: Dictionary = THETA.defaults(prof)
 		var skill: Dictionary = THETA.skill_default()
-		if _arg("--theta0", "") != "" and pi == 0:
+		if amend2 and _arg("--start-dir", "") != "":
+			# amendment 2: every profile starts from its own v2 checkpoint (the BEFORE), neutral style numbers
+			var ck2: Dictionary = THETA.load_checkpoint(_arg("--start-dir", "").path_join("theta_%s_%s_%s.json" % [track["ref"], car, prof]))
+			start = ck2.get("theta", start)
+			skill = (ck2.get("skill", skill) as Dictionary).duplicate(true)
+			if skill.is_empty():
+				skill = THETA.skill_default()
+		elif _arg("--theta0", "") != "" and pi == 0:
 			var ck0: Dictionary = THETA.load_checkpoint(_arg("--theta0", ""))
 			start = ck0.get("theta", start)
-		elif best_by.has("PRO") and prof != "PRO" and not (best_by["PRO"] as Dictionary).is_empty():
+		elif not amend2 and best_by.has("PRO") and prof != "PRO" and not (best_by["PRO"] as Dictionary).is_empty():
 			# warm start: the best PRO θ and its skill table, with this profile's own angle and wall targets
 			start = (best_by["PRO"]["theta"] as Dictionary).duplicate()
 			skill = (best_by["PRO"]["skill"] as Dictionary).duplicate(true)
@@ -780,10 +871,19 @@ func _train(track: Dictionary, car: String) -> Array:
 		var accepted := false
 		var acc_log := []
 		var tried_accept := {}
+		var acc_best := {}            # amendment 2: the best run that passed the acceptance check (style + S1-S3)
+		var acc_best_fit := -INF
+		var acc_best_log := []
+		var acc_best_verdict := ""
 		var stage := "ES" if _arg("--no-skill", "") == "1" else "SKILL"
 		var stage_n := 0
 		var stall := 0
 		var cur_theta: Dictionary = start
+		var probe_i := -1             # amendment 2: -1 = not started, 0..PROBES.size() = next probe, then the combination
+		var probe_base := {}
+		var probe_base_fit := 0.0
+		var probe_gain := []
+		var cur_probe := -1
 		print("PROFILE %s %s: up to %d runs (car total used %d / %d)" % [car, prof, allowed, used, budget_total])
 		while n < allowed and not accepted:
 			var cand: Dictionary
@@ -794,8 +894,30 @@ func _train(track: Dictionary, car: String) -> Array:
 			elif best.is_empty():
 				cand = cur_theta
 				cand_skill = skill.duplicate(true)
+			elif amend2 and probe_i >= 0 and probe_i <= PROBES.size():
+				cand_skill = (probe_base["skill"] as Dictionary).duplicate(true)
+				if probe_i < PROBES.size():
+					cand = _apply_probe(probe_base["theta"], PROBES[probe_i])
+					cur_probe = probe_i
+				else:
+					cand = (probe_base["theta"] as Dictionary).duplicate()
+					var used_p := []
+					for pi2 in range(probe_gain.size()):
+						if float(probe_gain[pi2]) > 0.0:
+							cand = _apply_probe(cand, PROBES[pi2])
+							used_p.append(pi2 + 1)
+					cur_probe = 100
+					if used_p.size() < 2:
+						# nothing to combine (0 or 1 improving probe): straight to ES
+						probe_i = PROBES.size() + 1
+						cand = _mutate(rng, best["theta"], mult, true)
+						cand_skill = (best["skill"] as Dictionary).duplicate(true)
+						cur_probe = -1
+					else:
+						print("  probes combined: %s" % str(used_p))
+				probe_i += 1
 			else:
-				cand = _mutate(rng, best["theta"], mult)
+				cand = _mutate(rng, best["theta"], mult, amend2)
 				cand_skill = (best["skill"] as Dictionary).duplicate(true)
 			_stage = stage
 			_run_no += 1
@@ -803,7 +925,13 @@ func _train(track: Dictionary, car: String) -> Array:
 			stage_n += 1
 			var r: Dictionary = await _run_theta(track, car, cand, prof, 1, "train %s %s" % [car, prof], cand_skill)
 			var better: bool = float(r["fitness"]) >= best_fit if stage == "ES" else float(r["fitness"]) > best_fit
-			var e: Dictionary = _log(r, stage.to_lower(), "NEW BEST" if better else "rejected (regression)")
+			var kind: String = stage.to_lower()
+			if cur_probe >= 0:
+				kind = "probe%d" % (cur_probe + 1) if cur_probe < 100 else "probe+"
+				if cur_probe < 100:
+					probe_gain.append(float(r["fitness"]) - probe_base_fit)
+				cur_probe = -1
+			var e: Dictionary = _log(r, kind, "NEW BEST" if better else "rejected (regression)")
 			if better:
 				_dump_rows("rows_best_%s_%s.json" % [car, prof], r["rows"])
 			if better:
@@ -815,6 +943,11 @@ func _train(track: Dictionary, car: String) -> Array:
 			elif stage == "ES":
 				mult = maxf(0.2, mult * 0.946)
 			var valid: bool = _valid(r["gates_v2"])
+			if amend2 and probe_i < 0 and valid and not best.is_empty():
+				# the first collision-free run of this profile: the probes start from it
+				probe_i = 0
+				probe_base = best.duplicate(true)
+				probe_base_fit = best_fit
 			if stage == "SKILL":
 				if valid:
 					stage = "ES"
@@ -840,9 +973,11 @@ func _train(track: Dictionary, car: String) -> Array:
 					skill = (best["skill"] as Dictionary).duplicate(true)
 			# amendment 1e: every run that passes all gates of its profile goes to the acceptance check, best or
 			# not (acceptance is decided by the gates, never by the fitness)
-			if _gates_all(r["gates_v2"]) and not tried_accept.has(e["hash"]) and n + 3 <= allowed:
+			var trigger: bool = (_valid(r["gates_v2"]) and _style_all(r)) if amend2 else _gates_all(r["gates_v2"])
+			if trigger and not tried_accept.has(e["hash"]) and n + 3 <= allowed:
 				tried_accept[e["hash"]] = true
 				var all_ok := true
+				var prof_ok: bool = _gates_all(r["gates_v2"])
 				var fits := [float(r["fitness"])]
 				acc_log = [{"seed": 1, "run": e["run"], "pass": true, "hash": e["hash"], "fitness": e["fitness"]}]
 				_stage = "ACCEPT"
@@ -850,7 +985,8 @@ func _train(track: Dictionary, car: String) -> Array:
 					_run_no += 1
 					n += 1
 					var ra: Dictionary = await _run_theta(track, car, cand, prof, sd, "accept %s %s s%d" % [car, prof, sd], cand_skill)
-					var ok: bool = _gates_all(ra["gates_v2"])
+					var ok: bool = (_valid(ra["gates_v2"]) and _style_all(ra)) if amend2 else _gates_all(ra["gates_v2"])
+					prof_ok = prof_ok and _gates_all(ra["gates_v2"])
 					if sd == 1:
 						ok = ok and ra["hash"] == r["hash"]
 					all_ok = all_ok and ok
@@ -858,12 +994,25 @@ func _train(track: Dictionary, car: String) -> Array:
 					var ea: Dictionary = _log(ra, "accept", "PASS" if ok else "FAIL")
 					acc_log.append({"seed": sd, "run": ea["run"], "pass": ok, "hash": ea["hash"], "fitness": ea["fitness"],
 						"gates": ea["gates"]})
-				if all_ok:
+				if all_ok and amend2:
+					# amendment 2: style + zero collisions held on seeds 1-3; the profile stops only when the profile
+					# gates (A1, A2, R, Z) held as well; the checkpoint is the best accepted run by its worst seed
+					var vd: String = ("ACCEPTED " + prof) if prof_ok else ("%s STYLE, NOT %s" % [prof, prof])
+					if fits.min() > acc_best_fit:
+						acc_best = e.duplicate(true)
+						acc_best_fit = fits.min()
+						acc_best["fitness"] = snappedf(acc_best_fit, 0.01)
+						acc_best_log = acc_log.duplicate(true)
+						acc_best_verdict = vd
+						_save_ckpt(track, car, prof, acc_best, vd, acc_best_log)
+					print("%s %s %s at car run %d (worst-seed fitness %.2f)" % [vd, car, prof, _run_no, fits.min()])
+					accepted = prof_ok
+				elif all_ok:
 					accepted = true
 					best = e
 					_save_ckpt(track, car, prof, best, "ACCEPTED " + prof, acc_log)
 					print("ACCEPTED %s %s at car run %d" % [car, prof, _run_no])
-				elif better:
+				if not all_ok and better:
 					# robust fitness: the checkpoint is only as good as its worst seed
 					best_fit = fits.min()
 					best["fitness"] = snappedf(best_fit, 0.01)
@@ -871,8 +1020,19 @@ func _train(track: Dictionary, car: String) -> Array:
 		used += n
 		carry = allowed - n
 		best_by[prof] = best
-		var verdict: String = "ACCEPTED " + prof if accepted else ("CLEAN, NOT " + prof if not best.is_empty() and bool(best["gates"]["S1"]) and bool(best["gates"]["S2"]) and bool(best["gates"]["S3"]) else "FAIL")
-		if not best.is_empty() and not accepted:
+		var clean: bool = not best.is_empty() and bool(best["gates"]["S1"]) and bool(best["gates"]["S2"]) and bool(best["gates"]["S3"])
+		var verdict: String = "ACCEPTED " + prof if accepted else ("CLEAN, NOT " + prof if clean else "FAIL")
+		if amend2:
+			if not acc_best.is_empty():
+				verdict = acc_best_verdict
+				best = acc_best
+				best_fit = acc_best_fit
+				_save_ckpt(track, car, prof, best, verdict, acc_best_log)
+			else:
+				verdict = ("CLEAN, NOT %s STYLE" % prof) if clean else "FAIL"
+				if not best.is_empty():
+					_save_ckpt(track, car, prof, best, verdict, acc_log)
+		elif not best.is_empty() and not accepted:
 			_save_ckpt(track, car, prof, best, verdict, acc_log)
 		print("PROFILE DONE %s %s: %s after %d runs, best fitness %.2f (run %s)" % [car, prof, verdict, n, best_fit, str(best.get("run", "-"))])
 		summary.append({"car": car, "profile": prof, "runs": n, "verdict": verdict, "best": best, "acceptance": acc_log})

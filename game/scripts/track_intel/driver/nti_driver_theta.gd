@@ -7,7 +7,7 @@ extends RefCounted
 ## The same θ drives any reference track.
 
 const PLAN = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
-const VERSION := "nti-driver-theta-1"
+const VERSION := "nti-driver-theta-2"      # 2: amendment 2 style dimensions (theta-1 files load, neutral style)
 
 ## name: [lo, hi, initial mutation step]
 const DIMS := {
@@ -20,13 +20,37 @@ const DIMS := {
 	"entry_s": [0.2, 1.0, 0.1],             # drift build-up time before a corner
 	"trans_lead_m": [0.0, 20.0, 3.0],       # direction change this much earlier than the geometric switch
 	"trans_len_m": [3.0, 20.0, 2.0],        # half-length of the angle crossover through zero
-	"trans_speed": [0.75, 1.05, 0.04],      # speed factor through a direction change (throttle management)
+	"trans_speed": [0.75, 1.3, 0.04],       # speed factor through a direction change (amendment 2: upper bound 1.05 -> 1.3)
 	"w_beta": [1.0, 6.0, 0.5],              # controller weight on the angle
 	"w_clear": [40.0, 250.0, 20.0],         # controller weight on wall clearance
 	"iz_inset_m": [0.3, 1.5, 0.15],         # inner-target aim (wheel this far from the point toward the centre)
 	"horizon_s": [0.8, 2.4, 0.2],           # amendment 1c: how far ahead the controller simulates (s)
 	"drift_acc_id": [0.0, 1.0, 0.15],       # amendment 1d: 0 = #157's in-drift drive assumption, 1 = the car's identified one
+	# amendment 2 (V3 driving style, PHASE_D_PREREG_AMENDMENT_2.md): commitment numbers of the controller
+	# (nti_style_controller.gd) and the #157 planner's linking; every default is the #157 value (neutral)
+	"st_trans_gas": [0.35, 1.0, 0.08],      # throttle while swinging through a change of direction (#157 0.35)
+	"st_init_gas": [0.0, 1.0, 0.12],        # throttle with the DRIFT pull at initiation (#157 0)
+	"st_hold_gas": [0.7, 1.0, 0.04],        # base throttle of a held slide (#157 0.78)
+	"st_gas_floor": [0.45, 0.9, 0.05],      # lowest throttle of a held slide (#157 0.56)
+	"st_v_init": [0.6, 0.92, 0.03],         # drift starts above this share of the planned speed (#157 0.88)
+	"st_v_hold": [0.55, 0.85, 0.03],        # a slide is held above this share, else the car straightens (#157 0.78)
+	"st_brake": [0.2, 1.0, 0.1],            # scale of the in-slide speed brake (#157 1)
+	"st_entry_lead_s": [0.0, 0.6, 0.06],    # initiation looks this much further ahead (s) (#157 0)
+	"st_flick_s": [0.0, 0.5, 0.06],         # Scandinavian flick length before the initiation point (s), 0 = never
+	"st_flick_amp": [0.2, 0.9, 0.08],       # the feint's steering
+	"link_s": [0.8, 4.0, 0.3],              # #157 planner: drift corners closer than this (s) are linked (#157 PRO 1.1)
+	"exit_lead_s": [0.1, 0.9, 0.08],        # #157 planner: the hold ends this long before the bend does (#157 0.6)
+	"trans_hold_m": [0.0, 30.0, 3.0],       # plan: slide held this far on each side of a crossover (0 = none)
+	"st_swing": [0.0, 1.0, 0.35],           # > 0.5: the search may pick a power or DRIFT-tap swing (0 = #157 swing only)
+	"st_tap_deg": [4.0, 30.0, 3.0],         # DRIFT-tap swing: handbrake while the new-way angle is below -this
+	"w_speed": [0.2, 1.2, 0.1],             # #157 controller weight on the planned speed (PRO 0.8; lower = keeps momentum)
 }
+## amendment 2: the dimensions the V3 style search adds (the rest are amendment 1's)
+const STYLE_DIMS := ["st_trans_gas", "st_init_gas", "st_hold_gas", "st_gas_floor", "st_v_init", "st_v_hold", "st_brake",
+	"st_entry_lead_s", "st_flick_s", "st_flick_amp", "link_s", "exit_lead_s", "trans_hold_m", "st_swing", "st_tap_deg", "w_speed"]
+const STYLE_NEUTRAL := {"st_trans_gas": 0.35, "st_init_gas": 0.0, "st_hold_gas": 0.78, "st_gas_floor": 0.56, "st_v_init": 0.88,
+	"st_v_hold": 0.78, "st_brake": 1.0, "st_entry_lead_s": 0.0, "st_flick_s": 0.0, "st_flick_amp": 0.5, "link_s": 1.1,
+	"exit_lead_s": 0.6, "trans_hold_m": 0.0, "st_swing": 0.0, "st_tap_deg": 12.0, "w_speed": 0.8}
 
 ## Profile gates (PHASE_D_PREREG_AMENDMENT_1.md, section B).
 const GATES := {
@@ -41,6 +65,7 @@ static func defaults(profile: String) -> Dictionary:
 	var t := {"beta_deg": 38.0, "rear_gap_m": 0.45, "clearance_m": 0.35, "line_pull": 0.05, "a_lat_scale": 0.92,
 		"a_brake_scale": 0.8, "entry_s": 0.45, "trans_lead_m": 0.0, "trans_len_m": 8.0, "trans_speed": 1.0,
 		"w_beta": 2.5, "w_clear": 110.0, "iz_inset_m": 0.9, "horizon_s": 1.2, "drift_acc_id": 0.0}
+	t.merge(STYLE_NEUTRAL)
 	match profile:
 		"SAFE":
 			t["beta_deg"] = 25.0
@@ -62,15 +87,26 @@ static func clamp_theta(t: Dictionary) -> Dictionary:
 ## The #157 profile numbers this θ sets (the session applies them on top of the #157 PRO table).
 static func overrides(t: Dictionary) -> Dictionary:
 	var b := float(t["beta_deg"])
-	return {"clearance_m": float(t["clearance_m"]), "line_pull": float(t["line_pull"]), "a_lat_scale": float(t["a_lat_scale"]),
+	var o := {"clearance_m": float(t["clearance_m"]), "line_pull": float(t["line_pull"]), "a_lat_scale": float(t["a_lat_scale"]),
 		"a_brake_scale": float(t["a_brake_scale"]), "entry_s": float(t["entry_s"]), "w_beta": float(t["w_beta"]),
 		"w_clear": float(t["w_clear"]), "horizon_s": float(t["horizon_s"]), "beta_base": b, "beta_max": b + 5.0, "beta_extra": 60.0, "beta_abort": maxf(68.0, b + 22.0)}
+	o.merge(style_overrides(t))
+	return o
+
+## amendment 2: the style numbers (controller st_* keys and the #157 planner's link_s / exit_lead_s); neutral when
+## a θ has none (a v2 checkpoint drives exactly as before).
+static func style_overrides(t: Dictionary) -> Dictionary:
+	var o := {}
+	for k in STYLE_DIMS:
+		o[k] = float(t.get(k, STYLE_NEUTRAL[k]))
+	return o
 
 ## The plan for one run, computed from the track (geometry + briefing) and θ. dims: the judge's car_dims.
 static func plan_for(t: Dictionary, layout, track, car: String, profile: String, dims: Dictionary) -> Dictionary:
 	var plan: Dictionary = PLAN.blank(layout, track, car, "stock", profile, float(t["beta_deg"]), {})
 	for k in ["rear_gap_m", "iz_inset_m", "trans_lead_m", "trans_len_m", "trans_speed"]:
 		plan[k] = float(t[k])
+	plan["trans_hold_m"] = float(t.get("trans_hold_m", 0.0))
 	plan["drift_acc_id"] = float(t.get("drift_acc_id", 0.0))
 	PLAN.apply_zone_line(plan, layout, dims)
 	return plan
@@ -80,7 +116,7 @@ static func load_checkpoint(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return {}
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not (d is Dictionary) or str(d.get("version", "")) != VERSION:
+	if not (d is Dictionary) or not (str(d.get("version", "")) in [VERSION, "nti-driver-theta-1"]):
 		return {}
 	d["theta"] = clamp_theta(d.get("theta", {}))
 	return d

@@ -4,6 +4,8 @@ extends "res://scripts/labs/pro_driver/pro_session.gd"
 ## controller are #157's; only the plan it tracks and a few profile numbers (passed in, reported) differ.
 
 const REF_PRO_PLAN = preload("res://scripts/track_intel/driver/nti_ref_pro_plan.gd")
+## amendment 2 (V3): the #157 policy with θ's style numbers (neutral = #157 exactly)
+const STYLE_CTRL = preload("res://scripts/track_intel/driver/nti_style_controller.gd")
 
 var profile_overrides := {}
 
@@ -16,7 +18,7 @@ func attach_reference(race_node: Node, profile_id: String, seed_v: int, strat: S
     var p = REF_PRO_PLAN.new()
     p.use_reference(layout, plan_dict)
     plan = p.build(route, variant, profile)
-    ctrl = NitroProController.new()
+    ctrl = STYLE_CTRL.new()
     ctrl.setup(route, plan, variant, profile, seed_value, strategy, race.model)
     if overrides.has("horizon_s"):
         # amendment 1c: the prediction length is a learned general number (the #157 default is 36 x 1/30 s)

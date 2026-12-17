@@ -1,6 +1,6 @@
 extends SceneTree
 ## REF LAB 1.7 (#161 Phase D, amendment 1) · AI DRIVER mode and the zero-score overlay fix.
-##   1. θ is general: 15 numbers, no array, no track or station data; profile gates = the amendment's bands;
+##   1. θ is general: 31 numbers (amendment 2 adds 16 style numbers), no array, no track or station data; profile gates = the amendment's bands;
 ##      the bundled checkpoints (3 cars x SAFE / PRO / CONTENT, Ferropolis) parse and stay inside θ's bounds;
 ##   2. the plan is rebuilt from each track's own geometry (Ferropolis and Vallelunga give different lines);
 ##   3. overlay: with a #157 driver attached (its results_open isolation) no result panel appears before the finish;
@@ -9,6 +9,8 @@ extends SceneTree
 ##   5. hub: the AI DRIVER page offers car / profile / camera / telemetry and never offers the held-out tracks.
 ##   godot --headless --fixed-fps 120 --audio-driver Dummy --path game --script res://tests/track_intel/nti_ai_driver_test.gd
 const THETA = preload("res://scripts/track_intel/driver/nti_driver_theta.gd")
+const STYLE = preload("res://scripts/track_intel/driver/nti_style_metrics.gd")
+const STYLE_CTRL = preload("res://scripts/track_intel/driver/nti_style_controller.gd")
 const AI = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
 const REF_SESSION = preload("res://scripts/track_intel/driver/nti_ref_pro_session.gd")
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
@@ -54,13 +56,36 @@ func _load(ref: String, car: String, ai: bool, profile := "PRO") -> Node:
 	return race
 
 func _theta_checks() -> void:
-	check(THETA.DIMS.size() == 15, "θ has 15 general numbers (%d)" % THETA.DIMS.size())
+	# amendment 1: 15 numbers; amendment 2 (driving style V3): + 16 style numbers = 31, still general numbers only
+	check(THETA.DIMS.size() == 31, "θ has 31 general numbers (15 + 16 style, amendment 2) (%d)" % THETA.DIMS.size())
 	for prof in ["SAFE", "PRO", "CONTENT"]:
 		var t: Dictionary = THETA.clamp_theta(THETA.defaults(prof))
 		var only_numbers := true
 		for k in t:
 			only_numbers = only_numbers and typeof(t[k]) == TYPE_FLOAT
-		check(only_numbers and t.size() == 15, "%s θ: numbers only (no station / track / per-corner data)" % prof)
+		check(only_numbers and t.size() == 31, "%s θ: numbers only (no station / track / per-corner data)" % prof)
+	var style_ok := true
+	for k in THETA.STYLE_DIMS:
+		style_ok = style_ok and THETA.DIMS.has(k) and THETA.STYLE_NEUTRAL.has(k)
+		if str(k).begins_with("st_"):
+			style_ok = style_ok and is_equal_approx(float(THETA.STYLE_NEUTRAL[k]), float(STYLE_CTRL.STYLE_KEYS[k]))
+	check(style_ok, "amendment 2: every style number is a θ dimension and its neutral value is the #157 behaviour")
+	var empty: Dictionary = STYLE.evaluate({}, "PRO", 0.0)
+	check(float(empty["penalty"]) > 0.0 and not bool(empty["all"]), "amendment 2: a run with no style data passes no style gate")
+	# a run that meets every PRO style target, then the same run with handbrake pulls, held handbrake and flips
+	var good := {"available": true, "trans_count": 2, "trans_linked": 2, "hand_pulls": 1, "hand_s": 0.3, "unplanned_flips": 0,
+		"reinitiations": 0, "trans_dur_s_mean": 0.8, "trans_below10_s_mean": 0.4, "straight_s": 0.5, "trans_rpm_drop_mean": 500.0,
+		"on_throttle_share": 0.8, "coast_share": 0.0, "brake_share": 0.0, "first_init_m": 8.0, "continuity_drift": 0.95,
+		"trans_yaw_util_peak_mean": 0.95, "steer_rev_per_min": 6.0}
+	var ev_good: Dictionary = STYLE.evaluate(good, "PRO", 0.0)
+	var cheat := good.duplicate()
+	cheat["hand_pulls"] = 12
+	cheat["hand_s"] = 6.0
+	cheat["unplanned_flips"] = 2
+	var ev_cheat: Dictionary = STYLE.evaluate(cheat, "PRO", 0.0)
+	check(bool(ev_good["all"]) and is_zero_approx(float(ev_good["penalty"])), "amendment 2: a run meeting every PRO style target has no style penalty")
+	check(not bool(ev_cheat["all"]) and float(ev_cheat["penalty"]) > 100.0,
+		"amendment 2 anti-cheat: extra handbrake pulls / held handbrake / unplanned flips fail the style gate (penalty %.0f)" % float(ev_cheat["penalty"]))
 	check(THETA.GATES["SAFE"]["angle"] == [20.0, 30.0] and THETA.GATES["SAFE"]["rear"] == [1.0, 2.0], "SAFE gates 20-30 deg, 1-2 m")
 	check(THETA.GATES["PRO"]["angle"] == [32.0, 45.0] and THETA.GATES["PRO"]["rear"] == [0.3, 0.6], "PRO gates 32-45 deg, 0.3-0.6 m")
 	check(THETA.GATES["CONTENT"]["angle"] == [40.0, 55.0] and THETA.GATES["CONTENT"]["rear"] == [0.1, 0.3], "CONTENT gates 40-55 deg, 0.1-0.3 m")
