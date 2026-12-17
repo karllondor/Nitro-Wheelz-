@@ -184,6 +184,15 @@ numbers in place of the constants; every change is marked V3 in the code.
   The v2 checkpoint stays the checkpoint unless a V3 run beats it under this fitness, so regressions are rejected.
 - **History.** One JSONL line per run, with θ, gates, style measures, style gates, fitness, fitness_v2 and the
   decision. Runs are numbered per car from 1.
+- **Transfer evaluation (clarification, added after the counted training started and before any transfer run).**
+  Section A says transfer is checked "as in v2"; the 200 runs above are all allocated to training, so the
+  transfer runs are not inside them.
+  - Each car's final V3 checkpoints are driven unchanged on REF-03 Vallelunga and REF-02 Jarama, seeds 1 and 2:
+    12 runs per car (3 profiles × 2 tracks × 2 seeds), the same matrix as v2.
+  - These are evaluation runs only. Nothing is tuned on these tracks and no checkpoint is chosen by them.
+  - They are counted and reported separately: 200 training + 12 transfer = at most 212 V3 runs per car.
+  - A profile whose checkpoint is still the v2 checkpoint is not re-driven. Its v2 transfer result stands, and its
+    runs are not used.
 
 ## G. Measured before this amendment (disclosed)
 - **Baseline.** 27 runs: the nine v2 checkpoints × seeds 1, 2, 3, re-driven with the new measures. Eight of nine
