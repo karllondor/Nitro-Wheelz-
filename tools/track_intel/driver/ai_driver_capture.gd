@@ -5,7 +5,9 @@ extends SceneTree
 ## presses the InputMap actions only. Godot Movie Maker, real rendering, the game's own engine and tyre audio.
 ##   xvfb-run -a -s "-screen 0 1200x2000x24" godot --path <staged LAB tree> --write-movie <out>.avi --fixed-fps 60 \
 ##       --script <abs>/tools/track_intel/driver/ai_driver_capture.gd -- --track REF-01 --car a86_kaiju \
-##       --profile PRO [--camera 1] [--telemetry 1] [--quality HIGH] [--tail 4] [--max-s 150]
+##       --profile PRO [--camera 1] [--telemetry 1] [--quality HIGH] [--tail 4] [--max-s 150] [--stations 300,575]
+## --stations (V3 before/after footage): prints "STATION s=<m> frame=<n>" when the judge's station first reaches each
+## value, so two runs are cut at the same track positions (read only; nothing is written to the race).
 const HUB_SCENE := "res://scenes/labs/nti_ref_lab_hub.tscn"
 const DEV = preload("res://scripts/dev_settings.gd")
 
@@ -56,10 +58,17 @@ func _run() -> void:
 	_mark("CLIP_START", "AI DRIVER %s" % JSON.stringify(race.get_meta("nti_ai_driver", {})))
 	var t := 0.0
 	var max_s := float(_arg("--max-s", "150"))
+	var stations: Array = []
+	for v in _arg("--stations", "").split(",", false):
+		stations.append(float(v))
+	var judge = session.recorder.judge
 	while t < max_s and not race.finished:
 		await physics_frame
 		if race.is_physics_processing():
 			t += 1.0 / 120.0
+			while not stations.is_empty() and float(judge.s) >= float(stations[0]):
+				_mark("STATION", "s=%.0f judge_s=%.2f sim=%.3f" % [float(stations[0]), float(judge.s), t])
+				stations.pop_front()
 	_mark("FINISH" if race.finished else "TIMEOUT", "sim %.2f s" % t)
 	var tail := float(_arg("--tail", "4"))
 	var w := 0.0
