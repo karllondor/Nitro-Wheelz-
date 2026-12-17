@@ -1,10 +1,12 @@
-# NITRO REFERENCE DRIFT PACK REF LAB 1.7 (#164 + #160 + #161; versionCode 8, based on 1.6 = versionCode 7): a retained
+# NITRO REFERENCE DRIFT PACK REF LAB 1.8 (#164 + #160 + #161; versionCode 9, based on 1.7 = versionCode 8): a retained
 # Actions artifact of the standalone REFERENCE LAB app (package com.karllondor.nitrowheelz.lab.ref, separate from QA70 /
-# STABLE / the NTI LAB). 1.7 = 1.6 + the AI DRIVER mode (#161 Phase D, owner 2026-12-17: watch the trained driver; car,
-# profile SAFE / PRO / CONTENT, camera, optional telemetry; held-out tracks Mondello / Warsaw locked; recorder off) and
-# the zero-score overlay fix (no reference result panel while a driver is attached, until the finish; AI result
-# labelled). The driver presses the InputMap actions only; production physics and scoring unchanged.
-# 1.6 = 1.5 + the track is fully built and warm before the first drive. 1.5 = 1.4 + the Warsaw / Mondello stutter fix.
+# STABLE / the NTI LAB). 1.8 = 1.7 + the driving style V3 checkpoints (#161 Phase D, owner phone QA 2026-12-17: more
+# committed initiation, faster transitions, throttle and revs kept between corners; pre-registered amendment 2). The AI
+# DRIVER mode bundles the V3 checkpoints for KAIJU and KITSUNE (all profiles) and LADA SAFE / CONTENT; LADA PRO keeps its
+# 1.7 checkpoint. The driver presses the InputMap actions only; production physics and scoring unchanged.
+# 1.7 = 1.6 + the AI DRIVER mode (watch the trained driver; held-out tracks Mondello / Warsaw locked; recorder off) and
+# the zero-score overlay fix. 1.6 = 1.5 + the track is fully built and warm before the first drive. 1.5 = 1.4 + the
+# Warsaw / Mondello stutter fix.
 # Runs only for the LAB branch or by hand. It runs the reference pack, setup, union, academy and driver tests and builds
 # the game/ tree of SOURCE_COMMIT with tools/track_intel/build_ref_lab_apk.sh in a staging copy; production
 # project.godot / export_presets.cfg are not modified. No release, no merge, not QA / STABLE.
@@ -17,10 +19,10 @@ on:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: 84db487f10b61faad3c215b196010813998b73b9
+        default: 7e84af0ae4736fbbfd070c25d5a3f37f5ccd7a2a
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
-        default: '8'
+        default: '9'
 permissions:
   contents: read
 jobs:
@@ -28,8 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || '84db487f10b61faad3c215b196010813998b73b9' }}
-      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '8' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '7e84af0ae4736fbbfd070c25d5a3f37f5ccd7a2a' }}
+      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '9' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +42,7 @@ jobs:
           git cat-file -e "$SOURCE_COMMIT^{commit}"
           git diff --quiet "$SOURCE_COMMIT" HEAD -- game tools/track_intel/build_ref_lab_apk.sh || { echo "FAIL: game/ differs from $SOURCE_COMMIT"; git diff --stat "$SOURCE_COMMIT" HEAD -- game; exit 1; }
           echo "game/ tree identical to $SOURCE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Verify REF 1.7 scope before generating build files
+      - name: Verify REF 1.8 scope before generating build files
         run: bash tools/track_intel/scope_check.sh
       - uses: actions/setup-java@v4
         with:
@@ -90,7 +92,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-test.log" lab-out/reference_test.log
-      - name: REF 1.2 setup tests (kept in 1.7)
+      - name: REF 1.2 setup tests (kept in 1.8)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-setup"; mkdir -p "$PROFILE"
@@ -101,7 +103,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-setup.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-setup.log" lab-out/ref_setup_test.log
-      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.7)
+      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.8)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/union-test"; mkdir -p "$PROFILE"
@@ -123,7 +125,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/academy-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/academy-test.log" lab-out/academy_test.log
-      - name: AI DRIVER + driver tests (1.7 - AI DRIVER mode, overlay fix, input-only scan, determinism)
+      - name: AI DRIVER + driver tests (1.8 - V3 style checkpoints, theta-2, style gates; 1.7 AI DRIVER mode, overlay fix, input-only scan, determinism)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-ai"; mkdir -p "$PROFILE"
