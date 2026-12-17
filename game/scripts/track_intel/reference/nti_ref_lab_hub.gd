@@ -286,7 +286,7 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.7", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _heading("REF LAB 1.8", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
     _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. DRIVER ACADEMY: five practice exercises on the Drift Park (overlay only). Diagnostic LAB only.", "NWMuted")
     for it in [["DRIVE", "drift", show_pack, "PackButton"], ["AI DRIVER", "drift", show_ai, "AIDriverButton"],
             ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
@@ -562,6 +562,8 @@ func _setup_slider(v: String, data: Dictionary, st: Dictionary, key: String, tit
         label.text = "%s   %.1f" % [title, value])
     content.add_child(slider)
 
+## 1.8 (#161 Phase D V3, owner phone QA "DRIVING STYLE FEEDBACK"): the bundled checkpoints are the V3 ones (31 general
+## numbers, amendment 2); the page and the driver are otherwise the 1.7 ones.
 ## 1.7 (#161 Phase D, owner: "a selectable AI DRIVER mode so I can watch the trained driver in the LAB"):
 ## car, profile, camera, optional telemetry. The trained driver's θ was learned on Ferropolis (REF-01) with the
 ## stock setup; other tracks are a generalisation test; Mondello and Warsaw are held-out tests (locked).
@@ -574,7 +576,7 @@ func show_ai() -> void:
     page = "ai"
     _clear()
     _heading("AI DRIVER", "WATCH THE TRAINED DRIVER · LAB ONLY")
-    _text("The driver presses the same controls you do (no teleport, no physics change). Its few general numbers (angle, wall gap, speed, transitions) were trained on FERROPOLIS with the stock setup; every run it reads this track's layout and briefing again. On other tracks it is a generalisation test. MONDELLO and WARSAW stay locked: they are the held-out tests. Recorder off; the result panel appears at the finish, labelled AI. A key, a pad button or TAKE OVER gives you the car.", "NWMuted")
+    _text("The driver presses the same controls you do (no teleport, no physics change). Its few general numbers (angle, wall gap, speed, transitions) were trained on FERROPOLIS with the stock setup; every run it reads this track's layout and briefing again. On other tracks it is a generalisation test. MONDELLO and WARSAW stay locked: they are the held-out tests. Recorder off; the result panel appears at the finish, labelled AI. A key, a pad button or TAKE OVER gives you the car. 1.8: driving style V3 (faster changes of direction, throttle and revs kept between corners; each driver's verdict is shown on its run).", "NWMuted")
     if str(TRACKS[int(cfg["track"])]["ref"]) in AI_HOLDOUT:
         cfg["track"] = TRACKS.size() - 2      # REF-01 Ferropolis (the trained track)
     var names := []

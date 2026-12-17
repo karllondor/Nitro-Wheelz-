@@ -1,5 +1,5 @@
 extends SceneTree
-## REF LAB 1.7 (#161 Phase D, amendment 1) · AI DRIVER mode and the zero-score overlay fix.
+## REF LAB 1.7 / 1.8 (#161 Phase D, amendments 1 and 2) · AI DRIVER mode and the zero-score overlay fix.
 ##   1. θ is general: 31 numbers (amendment 2 adds 16 style numbers), no array, no track or station data; profile gates = the amendment's bands;
 ##      the bundled checkpoints (3 cars x SAFE / PRO / CONTENT, Ferropolis) parse and stay inside θ's bounds;
 ##   2. the plan is rebuilt from each track's own geometry (Ferropolis and Vallelunga give different lines);
@@ -201,7 +201,7 @@ func _hub_checks() -> void:
 	hub.queue_free()
 
 func _run() -> void:
-	print("NTI AI driver test (REF LAB 1.7)")
+	print("NTI AI driver test (REF LAB 1.8)")
 	_theta_checks()
 	_checkpoint_checks()
 	await _overlay_checks()

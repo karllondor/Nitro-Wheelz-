@@ -1,0 +1,535 @@
+{
+ "note": "#161 Phase D V3 development runs (before the amendment 2 pre-registration, 3527b7b7). KAIJU PRO, Ferropolis seed 1, the v2 checkpoint theta plus the listed changes. Never checkpoint candidates; not counted in the 200-run budget. 'train_dry_run' = one 12-run dry run of ref_train.gd --amend 2 with an earlier probe list. fitness_v3 here was computed with the draft style targets in force at the time (before the yaw-utilisation target replaced the yaw-peak target); the same drive scores 1036.75 under the registered targets (neutral / N2 = training run 1, same trace hash b7ee63981d96).",
+ "runs": [
+  {
+   "id": "neutral",
+   "changes_vs_v2": {},
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1034.28,
+   "hash": "b7ee63981d96",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.26,
+     "v_min_kmh": 49.1,
+     "rpm_drop": 2363.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.26,
+     "v_min_kmh": 65.2,
+     "rpm_drop": 0.0
+    }
+   ]
+  },
+  {
+   "id": "N2",
+   "changes_vs_v2": {},
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1034.28,
+   "hash": "b7ee63981d96",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.26,
+     "v_min_kmh": 49.1,
+     "rpm_drop": 2363.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.26,
+     "v_min_kmh": 65.2,
+     "rpm_drop": 0.0
+    }
+   ]
+  },
+  {
+   "id": "A",
+   "changes_vs_v2": {
+    "st_trans_gas": 0.9,
+    "st_init_gas": 0.7,
+    "st_hold_gas": 0.85,
+    "st_gas_floor": 0.7,
+    "st_v_init": 0.78,
+    "st_v_hold": 0.68,
+    "st_brake": 0.5,
+    "st_entry_lead_s": 0.25,
+    "st_flick_s": 0.25,
+    "link_s": 2.0,
+    "exit_lead_s": 0.3
+   },
+   "wall_contacts": 3,
+   "judge_contacts": 2,
+   "fitness_v3": -74.4,
+   "hash": "a890f4c6b0a4",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 3.91,
+     "v_min_kmh": 41.4,
+     "rpm_drop": 3000.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.65,
+     "v_min_kmh": 44.3,
+     "rpm_drop": 1334.0
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "changes_vs_v2": {
+    "st_trans_gas": 0.9,
+    "st_v_hold": 0.68,
+    "st_v_init": 0.8
+   },
+   "wall_contacts": 1,
+   "judge_contacts": 1,
+   "fitness_v3": -56.6,
+   "hash": "2e142e00d704",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 2.32,
+     "v_min_kmh": 47.0,
+     "rpm_drop": 2450.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.09,
+     "v_min_kmh": 49.7,
+     "rpm_drop": 732.0
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "changes_vs_v2": {
+    "st_entry_lead_s": 0.3,
+    "st_flick_s": 0.3,
+    "st_flick_amp": 0.6,
+    "st_init_gas": 0.7
+   },
+   "wall_contacts": 1,
+   "judge_contacts": 1,
+   "fitness_v3": -56.6,
+   "hash": "73d3a8021024",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 2.92,
+     "v_min_kmh": 45.1,
+     "rpm_drop": 2320.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 2.36,
+     "v_min_kmh": 45.1,
+     "rpm_drop": 1208.0
+    }
+   ]
+  },
+  {
+   "id": "D1",
+   "changes_vs_v2": {
+    "link_s": 3.0,
+    "exit_lead_s": 0.2
+   },
+   "wall_contacts": 2,
+   "judge_contacts": 3,
+   "fitness_v3": -68.6,
+   "hash": "5ff529154a06",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 0.9,
+     "v_min_kmh": 63.2,
+     "rpm_drop": 664.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 3.12,
+     "v_min_kmh": 46.9,
+     "rpm_drop": 1423.0
+    }
+   ]
+  },
+  {
+   "id": "D2",
+   "changes_vs_v2": {
+    "trans_speed": 1.0,
+    "trans_hold_m": 15.0
+   },
+   "wall_contacts": 2,
+   "judge_contacts": 0,
+   "fitness_v3": -56.0,
+   "hash": "cd1d7b23c27c",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 2.97,
+     "v_min_kmh": 44.0,
+     "rpm_drop": 1660.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 2.43,
+     "v_min_kmh": 45.8,
+     "rpm_drop": 1325.0
+    }
+   ]
+  },
+  {
+   "id": "D3",
+   "changes_vs_v2": {
+    "trans_speed": 1.0,
+    "link_s": 3.0,
+    "exit_lead_s": 0.2,
+    "trans_hold_m": 15.0,
+    "st_trans_gas": 0.7,
+    "st_v_hold": 0.7
+   },
+   "wall_contacts": 4,
+   "judge_contacts": 5,
+   "fitness_v3": -81.6,
+   "hash": "1a9cfd2acd34",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": false,
+     "dur_s": null,
+     "v_min_kmh": null,
+     "rpm_drop": null
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.21,
+     "v_min_kmh": 41.1,
+     "rpm_drop": 1156.0
+    }
+   ]
+  },
+  {
+   "id": "E1",
+   "changes_vs_v2": {
+    "trans_speed": 1.0,
+    "trans_hold_m": 15.0,
+    "st_swing": 1.0
+   },
+   "wall_contacts": 2,
+   "judge_contacts": 2,
+   "fitness_v3": -63.0,
+   "hash": "0ccd113ff8b7",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.02,
+     "v_min_kmh": 56.6,
+     "rpm_drop": 798.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.25,
+     "v_min_kmh": 55.0,
+     "rpm_drop": 1090.0
+    }
+   ]
+  },
+  {
+   "id": "E2",
+   "changes_vs_v2": {
+    "trans_len_m": 5.0,
+    "trans_speed": 1.0,
+    "trans_hold_m": 15.0,
+    "st_swing": 1.0,
+    "st_trans_gas": 0.6
+   },
+   "wall_contacts": 2,
+   "judge_contacts": 2,
+   "fitness_v3": -63.0,
+   "hash": "e6500a69ba0c",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.07,
+     "v_min_kmh": 68.6,
+     "rpm_drop": 918.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.12,
+     "v_min_kmh": 49.3,
+     "rpm_drop": 1356.0
+    }
+   ]
+  },
+  {
+   "id": "E3",
+   "changes_vs_v2": {
+    "trans_speed": 1.0,
+    "trans_hold_m": 15.0,
+    "st_swing": 1.0,
+    "st_v_hold": 0.7,
+    "st_brake": 0.5,
+    "st_hold_gas": 0.85
+   },
+   "wall_contacts": 1,
+   "judge_contacts": 3,
+   "fitness_v3": -77.4,
+   "hash": "e827b2fe7af3",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 2.02,
+     "v_min_kmh": 79.0,
+     "rpm_drop": 3682.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.1,
+     "v_min_kmh": 38.0,
+     "rpm_drop": 685.0
+    }
+   ]
+  },
+  {
+   "id": "F1",
+   "changes_vs_v2": {
+    "trans_lead_m": 8.0,
+    "trans_len_m": 4.0,
+    "trans_speed": 1.0,
+    "trans_hold_m": 12.0,
+    "st_swing": 1.0
+   },
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1017.84,
+   "hash": "092fa3853280",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 0.98,
+     "v_min_kmh": 66.4,
+     "rpm_drop": 1415.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.5,
+     "v_min_kmh": 62.1,
+     "rpm_drop": 0.0
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "changes_vs_v2": {
+    "trans_lead_m": 14.0,
+    "trans_len_m": 4.0,
+    "trans_speed": 1.0,
+    "trans_hold_m": 12.0,
+    "st_swing": 1.0
+   },
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1011.08,
+   "hash": "9aa76ed8dcc0",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.12,
+     "v_min_kmh": 69.0,
+     "rpm_drop": 1348.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.71,
+     "v_min_kmh": 63.4,
+     "rpm_drop": 0.0
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "changes_vs_v2": {
+    "trans_lead_m": 8.0,
+    "trans_len_m": 4.0,
+    "trans_speed": 1.0,
+    "trans_hold_m": 12.0,
+    "st_trans_gas": 0.6
+   },
+   "wall_contacts": 1,
+   "judge_contacts": 2,
+   "fitness_v3": -61.8,
+   "hash": "49401530459b",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 1.1,
+     "v_min_kmh": 61.3,
+     "rpm_drop": 1251.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.46,
+     "v_min_kmh": 47.9,
+     "rpm_drop": 1631.0
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "changes_vs_v2": {
+    "trans_lead_m": 8.0,
+    "trans_len_m": 4.0
+   },
+   "wall_contacts": 1,
+   "judge_contacts": 2,
+   "fitness_v3": -62.2,
+   "hash": "b9d4b63071e0",
+   "transitions": [
+    {
+     "s": 339.7,
+     "linked": true,
+     "dur_s": 3.27,
+     "v_min_kmh": 45.1,
+     "rpm_drop": 2406.0
+    },
+    {
+     "s": 492.9,
+     "linked": true,
+     "dur_s": 1.96,
+     "v_min_kmh": 46.6,
+     "rpm_drop": 1053.0
+    }
+   ]
+  }
+ ],
+ "train_dry_run": [
+  {
+   "run": 1,
+   "kind": "skill",
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1036.75,
+   "hash": "b7ee63981d96"
+  },
+  {
+   "run": 2,
+   "kind": "probe1",
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1036.75,
+   "hash": "b7ee63981d96"
+  },
+  {
+   "run": 3,
+   "kind": "probe2",
+   "wall_contacts": 2,
+   "judge_contacts": 0,
+   "fitness_v3": -56.0,
+   "hash": "cd1d7b23c27c"
+  },
+  {
+   "run": 4,
+   "kind": "probe3",
+   "wall_contacts": 1,
+   "judge_contacts": 1,
+   "fitness_v3": -56.4,
+   "hash": "5079c3971b49"
+  },
+  {
+   "run": 5,
+   "kind": "probe4",
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1019.6,
+   "hash": "c82d23c23c0f"
+  },
+  {
+   "run": 6,
+   "kind": "probe5",
+   "wall_contacts": 2,
+   "judge_contacts": 2,
+   "fitness_v3": -62.6,
+   "hash": "3f2aba0c16cf"
+  },
+  {
+   "run": 7,
+   "kind": "probe6",
+   "wall_contacts": 2,
+   "judge_contacts": 3,
+   "fitness_v3": -71.0,
+   "hash": "48c3ba62e62e"
+  },
+  {
+   "run": 8,
+   "kind": "probe7",
+   "wall_contacts": 0,
+   "judge_contacts": 0,
+   "fitness_v3": 1036.75,
+   "hash": "b7ee63981d96"
+  },
+  {
+   "run": 9,
+   "kind": "probe8",
+   "wall_contacts": 2,
+   "judge_contacts": 1,
+   "fitness_v3": -59.6,
+   "hash": "cd5c253165fe"
+  },
+  {
+   "run": 10,
+   "kind": "es",
+   "wall_contacts": 0,
+   "judge_contacts": 1,
+   "fitness_v3": -73.4,
+   "hash": "59a518240c7b"
+  },
+  {
+   "run": 11,
+   "kind": "es",
+   "wall_contacts": 2,
+   "judge_contacts": 1,
+   "fitness_v3": -59.2,
+   "hash": "d05dcdd22a2f"
+  },
+  {
+   "run": 12,
+   "kind": "es",
+   "wall_contacts": 1,
+   "judge_contacts": 1,
+   "fitness_v3": -56.2,
+   "hash": "81ad4e20b82b"
+  }
+ ]
+}
