@@ -387,6 +387,12 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 	var race0 = await _load(track, car)
 	var plan: Dictionary = PLAN.blank(race0.track.layout, race0.track, car, setup, "PRO", beta, _gains(car, setup))
 	PLAN.apply_zone_line(plan, race0.track.layout, _dims(race0))
+	# --start-plan: continue an earlier practice series from its saved plan; --first numbers the runs on
+	# (the 40-run budget counts every practice run of the car + setup)
+	var first: int = int(_arg("--first", "1"))
+	if _arg("--start-plan", "") != "":
+		plan = PLAN.from_json(FileAccess.get_file_as_string(_arg("--start-plan", "")))
+		budget = mini(budget, 40 - (first - 1))
 	var runs := []
 	var best := {}
 	var clean := {}
@@ -394,10 +400,11 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 		# drive exactly what would be saved: the plan goes through its JSON form (offsets rounded to 1 mm)
 		# before every run, so a frozen plan file reproduces its practice run bit for bit
 		plan = PLAN.from_json(PLAN.to_json(plan))
-		var r: Dictionary = await _run_new(track, car, plan, "practice %02d %s" % [k + 1, car], true)
+		var driven: String = PLAN.to_json(plan)      # the plan this run drives (saved before learning changes it)
+		var r: Dictionary = await _run_new(track, car, plan, "practice %02d %s" % [first + k, car], true)
 		var race = r["race"]
 		r["car"] = car
-		r["practice"] = k + 1
+		r["practice"] = first + k
 		r["reach_s"] = snappedf(float(r["rows"].back()[0]) if not r["rows"].is_empty() else 0.0, 0.1)
 		# clean = the safety gates S1-S3 of the pre-registration (finish, all zones, no contact, no spin/stop/reverse)
 		var g: Dictionary = _gates(r)
@@ -405,7 +412,7 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 		_print(r)
 		print("  reach %.0f m%s  hash %s" % [r["reach_s"], "  CLEAN" if clean_run else "", str(r.get("hash", "")).substr(0, 12)])
 		if best.is_empty() or float(r["reach_s"]) > float(best.get("reach_s", 0.0)) or (clean_run and float(r["score"]) > float(best.get("score", -1.0))):
-			best = {"reach_s": r["reach_s"], "score": r["score"], "practice": k + 1, "plan": PLAN.to_json(plan)}
+			best = {"reach_s": r["reach_s"], "score": r["score"], "practice": first + k, "plan": driven}
 		if r["spin"] or r["contact_end"] or r["stuck"]:
 			# slow down before where it went wrong (the 40 m before it), 6 % per failure
 			var s_bad: float = float(r["reach_s"])
@@ -422,7 +429,7 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 		r.erase("race")
 		runs.append(r)
 		if clean_run and clean.is_empty():
-			clean = {"practice": k + 1, "plan": best["plan"] if best["practice"] == k + 1 else PLAN.to_json(plan)}
+			clean = {"practice": first + k, "plan": driven}
 			break                     # protocol: the plan is frozen after the first clean full run
 	var frozen: String = clean.get("plan", best.get("plan", ""))
 	if out_dir != "":
