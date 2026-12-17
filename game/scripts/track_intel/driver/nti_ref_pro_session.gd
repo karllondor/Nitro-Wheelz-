@@ -18,6 +18,9 @@ func attach_reference(race_node: Node, profile_id: String, seed_v: int, strat: S
     plan = p.build(route, variant, profile)
     ctrl = NitroProController.new()
     ctrl.setup(route, plan, variant, profile, seed_value, strategy, race.model)
+    if overrides.has("horizon_s"):
+        # amendment 1c: the prediction length is a learned general number (the #157 default is 36 x 1/30 s)
+        ctrl.horizon = clampi(int(round(float(overrides["horizon_s"]) / ctrl.dt_pred)), 12, 96)
     ctrl.reset_hint(race.model)
 
 ## REF LAB 1.7 AI DRIVER: screen touches (camera / pause buttons, the telemetry panel) are not a takeover there;

@@ -242,3 +242,41 @@ worse: more spins and reverses, and as many contacts as before.
 | LADA | 15 | 85 | 40 | 40 |
 
 All 180 Ferropolis runs per car are counted. Gates unchanged.
+
+## Amendment 1c — written after 103 runs, before the final series (2026-12-17)
+**What happened under 1b.** The lateral bias learning diverged.
+
+| car | runs under 1b | fitness under 1b | fitness under 1 |
+|---|---|---|---|
+| KAIJU | 12 | −92 to −199 | best −70 |
+| KITSUNE | 12 | — | — |
+| LADA | 7 | — | — |
+
+In runs with spins the mean "outside" error per bin was −5 to −9 m. That is noise from the slides, not a
+systematic offset. The bias ran to its −1 m limit and pushed the line toward the walls.
+
+**SAFE defaults hit the walls too.** One SAFE run per car, counted: 2–6 contacts each, even aiming 1.5 m from
+the wall.
+
+**Root cause.** The controller does not establish the planned angle, so the car's path is wider than the plan by
+more than any margin set so far. This is the #157 controller's tracking, not the targets.
+
+**Final series for this iteration:**
+1. **SKILL stage switched off** (`--no-skill 1`). The skill table code stays and is reported. Checkpoints of this
+   series carry an empty table.
+2. **θ gets one more general number:** `horizon_s`, how far ahead the #157 controller simulates its candidates.
+   - The default is 1.2 s (#157: 36 × 1/30 s). The range is 0.8–2.4 s.
+   - A drift at 75 km/h covers 25 m in 1.2 s, about one Outer Zone. Seeing further ahead is a general driving
+     principle, not a track fact. θ now has 14 numbers.
+3. **ES as in section C**, with equal fitness accepted as a neutral move and the 1a fitness for invalid runs.
+4. **Remaining budget.** Every run so far counts, the diagnostics included:
+
+   | car | runs used | PRO | SAFE | CONTENT |
+   |---|---|---|---|---|
+   | KAIJU | 46 | 54 | 40 | 40 |
+   | KITSUNE | 37 | 63 | 40 | 40 |
+   | LADA | 23 | 77 | 40 | 40 |
+
+   180 Ferropolis runs per car in total.
+
+Gates unchanged.

@@ -764,7 +764,7 @@ func _train(track: Dictionary, car: String) -> Array:
 		var accepted := false
 		var acc_log := []
 		var tried_accept := {}
-		var stage := "SKILL"
+		var stage := "ES" if _arg("--no-skill", "") == "1" else "SKILL"
 		var stage_n := 0
 		var stall := 0
 		var cur_theta: Dictionary = start
@@ -773,6 +773,9 @@ func _train(track: Dictionary, car: String) -> Array:
 			var cand: Dictionary
 			var cand_skill: Dictionary
 			if stage == "SKILL":
+				cand = cur_theta
+				cand_skill = skill.duplicate(true)
+			elif best.is_empty():
 				cand = cur_theta
 				cand_skill = skill.duplicate(true)
 			else:
@@ -814,7 +817,7 @@ func _train(track: Dictionary, car: String) -> Array:
 						stall = 0
 			else:
 				stall = 0 if valid else stall + 1
-				if stall >= ES_STALL:
+				if stall >= ES_STALL and _arg("--no-skill", "") != "1":
 					stage = "SKILL"
 					stage_n = 0
 					cur_theta = best["theta"]

@@ -24,6 +24,7 @@ const DIMS := {
 	"w_beta": [1.0, 6.0, 0.5],              # controller weight on the angle
 	"w_clear": [40.0, 250.0, 20.0],         # controller weight on wall clearance
 	"iz_inset_m": [0.3, 1.5, 0.15],         # inner-target aim (wheel this far from the point toward the centre)
+	"horizon_s": [0.8, 2.4, 0.2],           # amendment 1c: how far ahead the controller simulates (s)
 }
 
 ## Profile gates (PHASE_D_PREREG_AMENDMENT_1.md, section B).
@@ -38,7 +39,7 @@ const LABELS := {"SAFE": "SAFE DRIVER", "PRO": "PRO DRIFTER", "CONTENT": "CONTEN
 static func defaults(profile: String) -> Dictionary:
 	var t := {"beta_deg": 38.0, "rear_gap_m": 0.45, "clearance_m": 0.35, "line_pull": 0.05, "a_lat_scale": 0.92,
 		"a_brake_scale": 0.8, "entry_s": 0.45, "trans_lead_m": 0.0, "trans_len_m": 8.0, "trans_speed": 1.0,
-		"w_beta": 2.5, "w_clear": 110.0, "iz_inset_m": 0.9}
+		"w_beta": 2.5, "w_clear": 110.0, "iz_inset_m": 0.9, "horizon_s": 1.2}
 	match profile:
 		"SAFE":
 			t["beta_deg"] = 25.0
@@ -62,7 +63,7 @@ static func overrides(t: Dictionary) -> Dictionary:
 	var b := float(t["beta_deg"])
 	return {"clearance_m": float(t["clearance_m"]), "line_pull": float(t["line_pull"]), "a_lat_scale": float(t["a_lat_scale"]),
 		"a_brake_scale": float(t["a_brake_scale"]), "entry_s": float(t["entry_s"]), "w_beta": float(t["w_beta"]),
-		"w_clear": float(t["w_clear"]), "beta_base": b, "beta_max": b + 5.0, "beta_extra": 60.0, "beta_abort": maxf(68.0, b + 22.0)}
+		"w_clear": float(t["w_clear"]), "horizon_s": float(t["horizon_s"]), "beta_base": b, "beta_max": b + 5.0, "beta_extra": 60.0, "beta_abort": maxf(68.0, b + 22.0)}
 
 ## The plan for one run, computed from the track (geometry + briefing) and θ. dims: the judge's car_dims.
 static func plan_for(t: Dictionary, layout, track, car: String, profile: String, dims: Dictionary) -> Dictionary:
