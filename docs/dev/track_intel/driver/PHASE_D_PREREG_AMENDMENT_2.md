@@ -193,6 +193,13 @@ numbers in place of the constants; every change is marked V3 in the code.
   - They are counted and reported separately: 200 training + 12 transfer = at most 212 V3 runs per car.
   - A profile whose checkpoint is still the v2 checkpoint is not re-driven. Its v2 transfer result stands, and its
     runs are not used.
+- **Final measurement (clarification, added after the counted training started and before any such run).**
+  Like the baseline (section G), every final V3 checkpoint that differs from its v2 checkpoint is re-driven on
+  Ferropolis seeds 1, 2 and 3.
+  - These runs are measurement only. They choose nothing and change no verdict; the verdicts stay those of the
+    search above.
+  - They show the before/after comparison on the same seeds, including whether the result holds off seed 1.
+  - At most 9 runs per car, reported separately from the 200 training and the 12 transfer runs.
 
 ## G. Measured before this amendment (disclosed)
 - **Baseline.** 27 runs: the nine v2 checkpoints × seeds 1, 2, 3, re-driven with the new measures. Eight of nine
