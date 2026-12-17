@@ -1,0 +1,307 @@
+{
+ "schema": "nti-phase-d-v3-runs-1",
+ "pre_registration": "docs/dev/track_intel/driver/PHASE_D_PREREG_AMENDMENT_2.md (3527b7b7; clarifications 23959ad3, 215a9ab9)",
+ "track": "REF-01 Ferropolis (training, final measurement); REF-03 Vallelunga, REF-02 Jarama (transfer only)",
+ "es_seed": 162,
+ "holdouts": "REF-04 Mondello, REF-05 Warsaw: no runs",
+ "budget_per_car": {
+  "training": 200,
+  "transfer_max": 12,
+  "final_measurement_max": 9
+ },
+ "profiles": {
+  "a86_kaiju_PRO": {
+   "verdict": "CLEAN, NOT PRO STYLE",
+   "training_runs": 70,
+   "collision_free_runs": 24,
+   "before_run": 1,
+   "before_hash": "b7ee63981d96",
+   "before_fitness": 1036.75,
+   "best_v3_run": 52,
+   "best_v3_fitness": 1064.78,
+   "bundled_checkpoint": "V3 run 52",
+   "style_gates_passed": "7 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "2/2",
+    "s3": "1/2"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "2/0",
+    "s3": "0/0"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "6/6",
+     "s2": "4/3"
+    },
+    "REF-02": {
+     "s1": "4/4",
+     "s2": "4/5"
+    }
+   }
+  },
+  "a86_kaiju_CONTENT": {
+   "verdict": "CLEAN, NOT CONTENT STYLE",
+   "training_runs": 70,
+   "collision_free_runs": 14,
+   "before_run": 71,
+   "before_hash": "e3765f6dde04",
+   "before_fitness": 737.27,
+   "best_v3_run": 123,
+   "best_v3_fitness": 831.6,
+   "bundled_checkpoint": "V3 run 123",
+   "style_gates_passed": "4 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "1/1",
+    "s3": "2/2"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "2/3",
+    "s3": "2/2"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "3/2",
+     "s2": "6/7"
+    },
+    "REF-02": {
+     "s1": "4/5",
+     "s2": "4/3"
+    }
+   }
+  },
+  "a86_kaiju_SAFE": {
+   "verdict": "CLEAN, NOT SAFE STYLE",
+   "training_runs": 60,
+   "collision_free_runs": 18,
+   "before_run": 141,
+   "before_hash": "d3d0e47c1cc7",
+   "before_fitness": 1033.98,
+   "best_v3_run": 189,
+   "best_v3_fitness": 1070.67,
+   "bundled_checkpoint": "V3 run 189",
+   "style_gates_passed": "10 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "1/1",
+    "s3": "0/1"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "0/0",
+    "s3": "0/0"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "4/5",
+     "s2": "4/3"
+    },
+    "REF-02": {
+     "s1": "1/1",
+     "s2": "5/4"
+    }
+   }
+  },
+  "a86_kitsune_PRO": {
+   "verdict": "CLEAN, NOT PRO STYLE",
+   "training_runs": 70,
+   "collision_free_runs": 16,
+   "before_run": 1,
+   "before_hash": "0f67231fe672",
+   "before_fitness": 1009.74,
+   "best_v3_run": 66,
+   "best_v3_fitness": 1052.22,
+   "bundled_checkpoint": "V3 run 66",
+   "style_gates_passed": "9 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "2/4",
+    "s3": "1/0"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "3/2",
+    "s3": "3/5"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "3/1",
+     "s2": "7/6"
+    },
+    "REF-02": {
+     "s1": "3/3",
+     "s2": "4/3"
+    }
+   }
+  },
+  "a86_kitsune_CONTENT": {
+   "verdict": "CLEAN, NOT CONTENT STYLE",
+   "training_runs": 70,
+   "collision_free_runs": 4,
+   "before_run": 71,
+   "before_hash": "1c6c507c8cd5",
+   "before_fitness": -53.0,
+   "best_v3_run": 127,
+   "best_v3_fitness": 509.51,
+   "bundled_checkpoint": "V3 run 127",
+   "style_gates_passed": "4 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "6/5",
+    "s3": "7/7"
+   },
+   "v2_baseline_REF01": {
+    "s1": "1/0",
+    "s2": "2/2",
+    "s3": "1/2"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "6/6",
+     "s2": "6/4"
+    },
+    "REF-02": {
+     "s1": "0/0",
+     "s2": "2/3"
+    }
+   }
+  },
+  "a86_kitsune_SAFE": {
+   "verdict": "CLEAN, NOT SAFE STYLE",
+   "training_runs": 60,
+   "collision_free_runs": 60,
+   "before_run": 141,
+   "before_hash": "9bf5dc2f72f8",
+   "before_fitness": 1055.86,
+   "best_v3_run": 171,
+   "best_v3_fitness": 1090.27,
+   "bundled_checkpoint": "V3 run 171",
+   "style_gates_passed": "13 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "0/0",
+    "s3": "0/0"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "0/0",
+    "s3": "0/0"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "0/0",
+     "s2": "1/0"
+    },
+    "REF-02": {
+     "s1": "1/1",
+     "s2": "1/0"
+    }
+   }
+  },
+  "red_PRO": {
+   "verdict": "FAIL",
+   "training_runs": 70,
+   "collision_free_runs": 0,
+   "before_run": 1,
+   "before_hash": "fe493b3536d3",
+   "before_fitness": -78.6,
+   "best_v3_run": 59,
+   "best_v3_fitness": -78.6,
+   "bundled_checkpoint": "v2 (run 28): the best V3 run tied, did not beat it",
+   "style_gates_passed": "3 of 15",
+   "final_measurement_REF01": {},
+   "v2_baseline_REF01": {
+    "s1": "5/4",
+    "s2": "9/10",
+    "s3": "8/8"
+   },
+   "transfer": {
+    "REF-03": {},
+    "REF-02": {}
+   }
+  },
+  "red_CONTENT": {
+   "verdict": "FAIL",
+   "training_runs": 70,
+   "collision_free_runs": 0,
+   "before_run": 71,
+   "before_hash": "a2bd5cb28327",
+   "before_fitness": -76.0,
+   "best_v3_run": 126,
+   "best_v3_fitness": -75.6,
+   "bundled_checkpoint": "V3 run 126",
+   "style_gates_passed": "3 of 15",
+   "final_measurement_REF01": {
+    "s1": "3/4",
+    "s2": "6/5",
+    "s3": "5/5"
+   },
+   "v2_baseline_REF01": {
+    "s1": "3/4",
+    "s2": "5/4",
+    "s3": "5/5"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "8/10",
+     "s2": "11/11"
+    },
+    "REF-02": {
+     "s1": "3/4",
+     "s2": "3/5"
+    }
+   }
+  },
+  "red_SAFE": {
+   "verdict": "CLEAN, NOT SAFE STYLE",
+   "training_runs": 60,
+   "collision_free_runs": 60,
+   "before_run": 141,
+   "before_hash": "948cd83bcce2",
+   "before_fitness": 1033.19,
+   "best_v3_run": 183,
+   "best_v3_fitness": 1068.75,
+   "bundled_checkpoint": "V3 run 183",
+   "style_gates_passed": "9 of 15",
+   "final_measurement_REF01": {
+    "s1": "0/0",
+    "s2": "0/0",
+    "s3": "0/0"
+   },
+   "v2_baseline_REF01": {
+    "s1": "0/0",
+    "s2": "0/0",
+    "s3": "0/0"
+   },
+   "transfer": {
+    "REF-03": {
+     "s1": "0/0",
+     "s2": "0/1"
+    },
+    "REF-02": {
+     "s1": "1/1",
+     "s2": "0/0"
+    }
+   }
+  }
+ },
+ "eval_runs": {
+  "a86_kaiju": {
+   "REF-01": 9,
+   "transfer": 12
+  },
+  "a86_kitsune": {
+   "REF-01": 9,
+   "transfer": 12
+  },
+  "red": {
+   "REF-01": 6,
+   "transfer": 8
+  }
+ },
+ "contacts_format": "wall/judge contacts per run"
+}
