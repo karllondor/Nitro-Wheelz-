@@ -196,6 +196,9 @@ The gate is not lowered. The owner can choose one of these:
   - a real-scene drive with pressed actions;
   - repeatability across two fresh loads.
 - Godot 4.7.2.stable.official, headless, `--fixed-fps 120`, Dummy audio, a fresh user-data directory per process.
+- Video: the assessed KAIJU run, rendered with Movie Maker by `tools/track_intel/driver/ref_driver_capture.gd`
+  (1080×1920, 60 fps). The render prints the trace hash `7914f7cb6a1b`, the same as the assessment. It is filed in
+  the Dev Log package `docs/dev/track_intel/content/issue-161/phase-d-ref01/v001/`.
 
 ```
 cd game

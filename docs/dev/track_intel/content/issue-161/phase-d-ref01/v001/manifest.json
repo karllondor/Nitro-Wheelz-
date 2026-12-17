@@ -1,0 +1,332 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "series": "Dev Log",
+ "story_id": "2026-12-17_ISSUE-161_PHASE-D-REF01-PRO-DRIVER",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-17",
+ "recorded_at": "2026-12-17",
+ "timezone": "Europe/London",
+ "task_id": "#161 Phase D (REF-01 Ferropolis)",
+ "topic": "Teaching the AI to drift Ferropolis: first PRO driver training (KITSUNE / KAIJU clean, not yet PRO; LADA fail)",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/161",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "RESEARCH (not in the app): KITSUNE and KAIJU CLEAN, NOT PRO; LADA FAIL; PRO HOLD pending owner decision on P2",
+ "owner_test": "NOT APPLICABLE (no app change)",
+ "material_status": "WAITING_FOR_UPLOADER",
+ "story_path": "docs/dev/track_intel/content/issue-161/phase-d-ref01/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1AWOCTXo7ZO24IFNds0imr4Vaky_avB18",
+  "upload_route": "direct Drive connector (stills, preview) + central uploader (video original and master)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "Full-quality video original (576 MB) and edit master (248 MB) not yet on Drive: central uploader",
+  "No video of the old driver or of the untuned run (traces only)"
+ ],
+ "next_capture": "after the owner's P2 decision and the next driver step: a render of a PRO-accepted run; an in-app AI DRIVER view once the result-panel interaction is fixed",
+ "producer": "agent",
+ "content_plan": "#161 Phase D claim comment 7789897812 (CONTENT_PLAN section)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue161-phased__ref01-kaiju-traces-before-after__v001",
+   "shot_id": "ref01-traces",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-traces-before-after__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "matplotlib top-down plot of per-tick telemetry from ref_train.gd (old PRO / baseline / assess, KAIJU) over the REF-01 layout geometry (layout.frame_at, zones) dumped from the race scene",
+   "provenance": {
+    "depicted_code_sha": "985c419d (driver, plans); capture script 3586df8d; APK-staged LAB project of the same game tree",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 364376,
+    "sha256": "1abccde78b98d18649d2e4a408eab7c8a7b0f281a9eed052bcbd9d74e4288340",
+    "width": 1080,
+    "height": 1917
+   },
+   "drive": {
+    "file_id": "1S_DROD041fa4hruXqgpNaN600IQs2ysb",
+    "parent_folder_id": "1AWOCTXo7ZO24IFNds0imr4Vaky_avB18",
+    "web_view_link": "https://drive.google.com/file/d/1S_DROD041fa4hruXqgpNaN600IQs2ysb/view",
+    "uploaded_at": "2026-12-17T00:59:25Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-traces-before-after__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T00:59:30Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-ref01/v001/thumb__ref01-kaiju-traces-before-after__v001.jpg",
+   "what_it_proves": "Before/after on the same car and track: old #157 PRO (3 race / 2 judge contacts, IZ1 missed by 12.6 m), new driver before practice (12 judge contacts at OZ2-OZ4), new driver after 18 practice runs (0 contacts, assessed x3 identical).",
+   "what_it_does_not_prove": "PRO acceptance (P1 angle and P2 gap fail); phone behaviour; anything about LADA."
+  },
+  {
+   "asset_id": "issue161-phased__ref01-practice-progression__v001",
+   "shot_id": "ref01-practice",
+   "stage": "attempt",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-practice-progression__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "matplotlib chart of the metres reached per practice run (runs/REF-01/*_practice.log)",
+   "provenance": {
+    "depicted_code_sha": "985c419d (driver, plans); capture script 3586df8d; APK-staged LAB project of the same game tree",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 192999,
+    "sha256": "3d4d2f0fbedd34de0c08abac8ce73d0a0fc7d70a416b2d293e42430ff13813b6",
+    "width": 1417,
+    "height": 783
+   },
+   "drive": {
+    "file_id": "1C_TP-bFKSps7bvwQcDaaI6nH8J0Uj_SX",
+    "parent_folder_id": "1AWOCTXo7ZO24IFNds0imr4Vaky_avB18",
+    "web_view_link": "https://drive.google.com/file/d/1C_TP-bFKSps7bvwQcDaaI6nH8J0Uj_SX/view",
+    "uploaded_at": "2026-12-17T00:59:27Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-practice-progression__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T00:59:30Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-ref01/v001/thumb__ref01-practice-progression__v001.jpg",
+   "what_it_proves": "How far each practice run got for KITSUNE (26), LADA (40) and KAIJU (18); where the first clean runs came; that LADA never passed 375 m.",
+   "what_it_does_not_prove": "Assessed results (see the results doc); the development runs of the superseded controller are not in the chart."
+  },
+  {
+   "asset_id": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-movie-maker-original__v002",
+   "shot_id": "ref01-kaiju-ai-run",
+   "stage": "after",
+   "kind": "video",
+   "role": "source_original",
+   "filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-movie-maker-original__v002.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920): tools/track_intel/driver/ref_driver_capture.gd --track REF-01 --car a86_kaiju --plan docs/dev/track_intel/driver/plans/plan_REF-01_a86_kaiju_stock.json --camera 0 (result panel hidden like its HIDE button)",
+   "provenance": {
+    "depicted_code_sha": "985c419d (driver, plans); capture script 3586df8d; APK-staged LAB project of the same game tree",
+    "depicted_code_state": "committed",
+    "working_tree_dirty": false,
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161",
+    "run_identity": "trace hash 7914f7cb6a1b231550ddcfd85cbdf9730418e445e94d55ba7c68852e0caf0848 printed by the capture = the assessed KAIJU run (3/3)"
+   },
+   "media": {
+    "bytes": 576359326,
+    "sha256": "b6a7715c666c58b79752078ceca4d69b580f59c7c851530af81801d9d6d1b51e",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.483,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (DEVELOPER render quality)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "TOP-DOWN (production race camera, mode 0)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI driver (#157 MPC session + briefing plan), frozen plan plan_REF-01_a86_kaiju_stock.json, inputs only"
+   },
+   "derivation": {
+    "parent_asset_id": null
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-movie-maker-original__v002.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "576 MB: over the Drive connector limit (~7.5 MB per call); central-uploader package, no split, no re-encode"
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-ref01/v001/thumb__ref01-kaiju-ai-pro-assessed-topdown__v001.jpg",
+   "markers": "CLIP_START frame 8, PANEL_HIDDEN frame 9, FINISH frame 1859 (sim 30.84 s), CLIP_END frame 2008",
+   "what_it_proves": "The AI driver drives the real REF LAB scene through all 8 zones of Ferropolis with 0 wall contacts, drifting through the hairpin and the S, to the LAB's own judge result (PRO 35.9, all zones judged) - the same run as the assessment (same trace hash).",
+   "what_it_does_not_prove": "PRO acceptance (angle and Outer Zone gaps short of the gates), phone FPS (offline software render), anything about LADA or KITSUNE.",
+   "notes": "Take v001 of the same run (vid2, same hash) showed the LAB REFERENCE RESULT panel frozen at NOT_STARTED / 0.0 over the run, opened by the #157 isolation flag; not packaged (diagnostic only, kept in session staging until the container is reclaimed). Re-render with --result-panel show reproduces it.",
+   "usable_in_public_content": false
+  },
+  {
+   "asset_id": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s__v001",
+   "shot_id": "ref01-kaiju-ai-run",
+   "stage": "after",
+   "kind": "video",
+   "role": "derived_edit_master",
+   "filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s__v001.mov",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 1080x1920, 60 fps, PCM kept; trimmed to CLIP_START..CLIP_END (0.133-33.467 s)",
+   "provenance": {
+    "depicted_code_sha": "985c419d (driver, plans); capture script 3586df8d; APK-staged LAB project of the same game tree",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 247790976,
+    "sha256": "bdf80f4c4cd08642f0f26541c73058317e5fa627e6e01c4dfcbaf38b12dac19a",
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.333,
+    "audio_present": true,
+    "transfer_reencoded": false
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-movie-maker-original__v002",
+    "source_time_in_seconds": 0.133,
+    "source_time_out_seconds": 33.467
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "248 MB: over the Drive connector limit; central-uploader package"
+   },
+   "what_it_proves": "Same as the original, trimmed and edit-ready.",
+   "what_it_does_not_prove": "Same as the original.",
+   "usable_in_public_content": false
+  },
+  {
+   "asset_id": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s-preview__v001",
+   "shot_id": "ref01-kaiju-ai-run",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s-preview__v001.mp4",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "capture_method": "ffmpeg two-pass libx264 1550 kb/s, 720x1280 lanczos, 60 fps, AAC 96 kb/s, faststart; same trim as the edit master (review copy under the connector limit)",
+   "provenance": {
+    "depicted_code_sha": "985c419d (driver, plans); capture script 3586df8d; APK-staged LAB project of the same game tree",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 7007315,
+    "sha256": "009872f1eb8f6a0faccda7a7b42f71c6ace9d5ef652d33ebf3a62b31d0c152c1",
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 33.333,
+    "audio_present": true,
+    "transfer_reencoded": true
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-movie-maker-original__v002",
+    "source_time_in_seconds": 0.133,
+    "source_time_out_seconds": 33.467
+   },
+   "drive": {
+    "file_id": "1r6R3dxTuUXHWiQqxbxky5AtrVJzKC4Ol",
+    "parent_folder_id": "1AWOCTXo7ZO24IFNds0imr4Vaky_avB18",
+    "web_view_link": "https://drive.google.com/file/d/1r6R3dxTuUXHWiQqxbxky5AtrVJzKC4Ol/view",
+    "uploaded_at": "2026-12-17T01:21:20Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue161-phased__after__ref01-kaiju-ai-pro-assessed-topdown-33s-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T01:21:30Z",
+    "media_inspected": true
+   },
+   "what_it_proves": "Review copy of the assessed KAIJU run.",
+   "what_it_does_not_prove": "Full quality (reduced resolution and bitrate).",
+   "usable_in_public_content": false
+  }
+ ],
+ "transfer": {
+  "route": "central_uploader",
+  "decided_by": "owner",
+  "decided_at": "2026-12-12",
+  "package_path": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v001",
+  "package_files": 2,
+  "package_bytes": 824150302,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-17",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "No supported large-file route from this session (Drive connector ~7.5 MB per call). No split by Owner decision.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after inactivity. The run is deterministic (trace hash) and can be re-rendered with the capture_method command (not byte-identical).",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "material_status_detail": "3 files on private Drive verified by id and size (2 charts, 1 review preview); 2 full-quality video files staged for the central uploader; 4 small previews in Git"
+}
