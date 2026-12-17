@@ -200,3 +200,45 @@ These 51 runs stay in the history and **count against the 180 Ferropolis runs** 
    Unused runs carry over.
 
 The checkpoint now holds θ and the skill table (`theta_REF-01_<car>_<profile>.json`).
+
+## Amendment 1b — written after 72 runs, before the next restart (2026-12-17)
+**What happened under 1a.** The SKILL stage only slowed the car down and widened its margin. That made things
+worse: more spins and reverses, and as many contacts as before.
+
+| car | runs under 1a |
+|---|---|
+| KAIJU | 7 |
+| KITSUNE | 7 |
+| LADA | 4 |
+
+**Diagnosis on KAIJU.** I ran three diagnostic runs with planned-line telemetry; they count in KAIJU's budget.
+- **The controller does not track the plan.**
+  - In the scoring section the median lateral error to the planned line is 1.44 m (p90 6.65 m), and the median
+    angle error is 22.6°.
+  - In OZ3–OZ4 the car held 9–13° against a 43° plan. It ran 1.4–1.6 m wide and touched the outer wall.
+- **The drift does not start.** The #157 controller only initiates a drift above 0.88 × the planned speed, and
+  the car was below that.
+- **Speed in a slide runs away.** KAIJU went 20 km/h over the planned speed in OZ7, because the car accelerates
+  in a slide.
+- **Slowing down alone does not help.** Two diagnostic runs at `a_lat_scale` 0.74 and 0.66 still had 6 contacts
+  each.
+
+**Change.** The skill table also learns a **lateral bias** per road-shape bin:
+- **The signal.** Over a run, the mean distance the car ran **outside** its planned drift line in that bin.
+  Outside is the side the tail points to.
+- **The update.** bias += 0.6 × that mean, limited to −1…3 m. The next plan moves the drift line inside by the
+  bias wherever that road shape occurs.
+- **Why this is not a replay.** It is the step-1 practice idea (aim where the car actually goes), indexed by road
+  shape instead of by station. It is a correction of the car-and-controller system that transfers to any track.
+- **Gentler speed rule.** The speed factor from a contact is now −3 % (was −5 %).
+- **Longer SKILL stage.** At most 20 runs in a row.
+
+**Budget.** The diagnostic runs count:
+
+| car | runs used | PRO share now | SAFE | CONTENT |
+|---|---|---|---|---|
+| KAIJU | 33 | 67 | 40 | 40 |
+| KITSUNE | 24 | 76 | 40 | 40 |
+| LADA | 15 | 85 | 40 | 40 |
+
+All 180 Ferropolis runs per car are counted. Gates unchanged.
