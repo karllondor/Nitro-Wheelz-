@@ -1,0 +1,19 @@
+RUN practice 21 a86_kitsune            DNF t=13.6s wall=5.2s contacts 0/1 minclr 0.03@301 score 0.0 (NOT_FINISHED) line 8.6 angle 4.6 style 12.2 | mean angle 16.9 max 34.8 | 79 km/h | IZ1 0.82 a2, OZ2 0.32 a17, OZ3 0.00 a33, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 301 m  hash ad9354feb907
+  learned: max move 1.50 m, speed scale min 0.55
+RUN practice 22 a86_kitsune            DNF t=8.7s wall=2.9s contacts 1/0 minclr 0.06@220 score 0.0 (NOT_FINISHED) line 6.3 angle 0.8 style 12.0 | mean angle 7.3 max 16.5 | 80 km/h | IZ1 0.83 a2, OZ2 0.00 a6, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m  hash f561f86c666e
+  learned: max move 0.54 m, speed scale min 0.55
+RUN practice 23 a86_kitsune            DNF t=8.8s wall=3.1s contacts 0/1 minclr 0.02@222 score 0.0 (NOT_FINISHED) line 6.4 angle 0.8 style 12.9 | mean angle 7.4 max 17.0 | 80 km/h | IZ1 0.85 a1, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 222 m  hash 227251d34c01
+  learned: max move 0.59 m, speed scale min 0.55
+RUN practice 24 a86_kitsune            DNF t=9.0s wall=3.0s contacts 0/1 minclr 0.02@224 score 0.0 (NOT_FINISHED) line 6.3 angle 1.0 style 10.0 | mean angle 8.0 max 17.5 | 78 km/h | IZ1 0.84 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 63c5deddcb2b
+  learned: max move 0.96 m, speed scale min 0.55
+RUN practice 25 a86_kitsune            DNF t=8.7s wall=3.1s contacts 1/0 minclr 0.07@219 score 0.0 (NOT_FINISHED) line 6.3 angle 0.8 style 10.2 | mean angle 7.6 max 17.1 | 79 km/h | IZ1 0.84 a2, OZ2 0.00 a4, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 219 m  hash e2327148df4c
+  learned: max move 0.43 m, speed scale min 0.55
+RUN practice 26 a86_kitsune            FIN t=31.5s wall=12.0s contacts 0/0 minclr 0.10@222 score 31.9 (COMPLETE) line 12.4 angle 6.3 style 13.2 | mean angle 19.5 max 37.2 | 75 km/h | IZ1 0.84 a1, OZ2 0.22 a16, OZ3 0.29 a30, OZ4 0.01 a7, OZ5 0.00 a28, OZ6 0.12 a31, OZ7 0.17 a23, OZ8 0.00 a16
+  reach 637 m  CLEAN  hash f88ba2eb86bf
+  learned: max move 11.32 m, speed scale min 0.55
+REF TRAIN DONE

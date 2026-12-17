@@ -1,0 +1,107 @@
+[
+ {
+  "angle_pts": 4.58,
+  "car": "a86_kaiju",
+  "contact_end": false,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": true,
+  "hash": "7064732c88e489d4bf1fbf07ed8e6bee0dbd6918029673341703d416d96c527c",
+  "judge_contacts": 12,
+  "label": "new PRO base a86_kaiju",
+  "line_pts": 28.0,
+  "max_abs_angle_deg": 38.8,
+  "max_angle_deg": 38.8,
+  "mean_speed_kmh": 70.1,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 262.5,
+  "oz_angle_mean_deg": 15.5,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reversed": false,
+  "score": 44.4,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 14.3,
+  "sim_s": 34.93,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.86,
+  "wall_contacts": 2,
+  "wall_s": 12.08,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.91,
+    "min_edge_m": null,
+    "quality": 0.835
+   },
+   {
+    "angle_mean_deg": 6.9,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.0,
+    "quality": 0.6
+   },
+   {
+    "angle_mean_deg": 3.5,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.18,
+    "quality": 0.798
+   },
+   {
+    "angle_mean_deg": 2.6,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.18,
+    "quality": 0.684
+   },
+   {
+    "angle_mean_deg": 21.9,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.63,
+    "quality": 0.073
+   },
+   {
+    "angle_mean_deg": 22.0,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.74,
+    "quality": 0.24
+   },
+   {
+    "angle_mean_deg": 35.2,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.02,
+    "quality": 0.504
+   },
+   {
+    "angle_mean_deg": 32.2,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 3.13,
+    "quality": 0.0
+   }
+  ]
+ }
+]

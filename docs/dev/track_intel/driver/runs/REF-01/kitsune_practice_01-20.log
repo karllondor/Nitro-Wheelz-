@@ -1,0 +1,41 @@
+RUN practice 01 a86_kitsune            DNF t=8.5s wall=2.8s contacts 0/1 minclr 0.03@230 score 0.0 (NOT_FINISHED) line 6.5 angle 0.6 style 10.6 | mean angle 7.1 max 16.6 | 91 km/h | IZ1 0.86 a0, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 230 m
+RUN practice 02 a86_kitsune            DNF t=8.1s wall=2.6s contacts 0/1 minclr 0.01@224 score 0.0 (NOT_FINISHED) line 6.8 angle 0.7 style 11.1 | mean angle 7.1 max 16.2 | 93 km/h | IZ1 0.90 a0, OZ2 0.00 a10, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m
+RUN practice 03 a86_kitsune            DNF t=8.2s wall=2.7s contacts 0/1 minclr 0.01@224 score 0.0 (NOT_FINISHED) line 6.7 angle 0.6 style 11.0 | mean angle 6.9 max 15.9 | 90 km/h | IZ1 0.89 a1, OZ2 0.00 a10, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m
+RUN practice 04 a86_kitsune            DNF t=8.8s wall=3.0s contacts 0/1 minclr 0.03@229 score 0.0 (NOT_FINISHED) line 6.5 angle 0.6 style 11.3 | mean angle 7.1 max 16.2 | 84 km/h | IZ1 0.86 a1, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 229 m
+RUN practice 05 a86_kitsune            DNF t=8.6s wall=2.8s contacts 0/1 minclr 0.03@223 score 0.0 (NOT_FINISHED) line 6.2 angle 0.7 style 10.7 | mean angle 6.8 max 16.7 | 83 km/h | IZ1 0.82 a1, OZ2 0.00 a4, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m
+RUN practice 06 a86_kitsune            DNF t=8.4s wall=2.7s contacts 1/0 minclr 0.10@219 score 0.0 (NOT_FINISHED) line 6.1 angle 0.7 style 12.8 | mean angle 7.3 max 16.4 | 83 km/h | IZ1 0.81 a1, OZ2 0.00 a3, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 219 m
+RUN practice 07 a86_kitsune            DNF t=12.3s wall=4.2s contacts 0/1 minclr 0.02@285 score 0.0 (NOT_FINISHED) line 10.1 angle 3.8 style 14.9 | mean angle 15.3 max 32.3 | 82 km/h | IZ1 0.81 a1, OZ2 0.54 a16, OZ3 0.00 a32, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 285 m
+RUN practice 08 a86_kitsune            DNF t=8.9s wall=3.0s contacts 0/1 minclr 0.01@222 score 0.0 (NOT_FINISHED) line 6.2 angle 0.7 style 11.9 | mean angle 7.3 max 16.0 | 78 km/h | IZ1 0.82 a1, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 222 m
+RUN practice 09 a86_kitsune            DNF t=8.6s wall=2.9s contacts 0/1 minclr 0.03@220 score 0.0 (NOT_FINISHED) line 6.1 angle 0.6 style 12.2 | mean angle 6.9 max 15.9 | 80 km/h | IZ1 0.82 a2, OZ2 0.00 a7, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m
+RUN practice 10 a86_kitsune            DNF t=8.7s wall=3.2s contacts 0/1 minclr 0.02@220 score 0.0 (NOT_FINISHED) line 6.2 angle 0.7 style 12.2 | mean angle 7.7 max 16.7 | 79 km/h | IZ1 0.83 a1, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m
+RUN practice 11 a86_kitsune            DNF t=13.0s wall=4.8s contacts 0/1 minclr 0.03@292 score 0.0 (NOT_FINISHED) line 9.5 angle 4.4 style 14.5 | mean angle 16.5 max 33.5 | 80 km/h | IZ1 0.81 a2, OZ2 0.47 a16, OZ3 0.00 a33, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 292 m
+RUN practice 12 a86_kitsune            DNF t=8.8s wall=3.0s contacts 0/1 minclr 0.02@221 score 0.0 (NOT_FINISHED) line 6.1 angle 0.7 style 12.2 | mean angle 7.2 max 16.7 | 79 km/h | IZ1 0.81 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 221 m
+RUN practice 13 a86_kitsune            DNF t=27.7s wall=10.4s contacts 0/1 minclr 0.03@566 score 0.0 (NOT_FINISHED) line 11.6 angle 6.8 style 13.3 | mean angle 20.9 max 37.0 | 76 km/h | IZ1 0.81 a1, OZ2 0.20 a23, OZ3 0.35 a28, OZ4 0.03 a25, OZ5 0.16 a27, OZ6 0.00 a32, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 566 m
+RUN practice 14 a86_kitsune            DNF t=8.8s wall=3.2s contacts 0/1 minclr 0.03@220 score 0.0 (NOT_FINISHED) line 6.1 angle 0.8 style 12.0 | mean angle 7.5 max 17.2 | 78 km/h | IZ1 0.81 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m
+RUN practice 15 a86_kitsune            DNF t=8.8s wall=3.2s contacts 0/1 minclr 0.03@223 score 0.0 (NOT_FINISHED) line 6.4 angle 0.6 style 10.5 | mean angle 6.7 max 15.9 | 80 km/h | IZ1 0.85 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m
+RUN practice 16 a86_kitsune            DNF t=8.9s wall=3.2s contacts 0/1 minclr 0.02@222 score 0.0 (NOT_FINISHED) line 6.3 angle 0.6 style 11.9 | mean angle 7.1 max 17.0 | 78 km/h | IZ1 0.84 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 222 m
+RUN practice 17 a86_kitsune            DNF t=9.2s wall=3.3s contacts 0/1 minclr 0.03@227 score 0.0 (NOT_FINISHED) line 6.3 angle 0.9 style 12.1 | mean angle 8.0 max 17.3 | 78 km/h | IZ1 0.84 a2, OZ2 0.00 a6, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 227 m
+RUN practice 18 a86_kitsune            DNF t=13.0s wall=4.5s contacts 0/1 minclr 0.02@301 score 0.0 (NOT_FINISHED) line 7.9 angle 5.5 style 14.4 | mean angle 18.6 max 37.1 | 84 km/h | IZ1 0.84 a2, OZ2 0.21 a23, OZ3 0.00 a36, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 301 m
+RUN practice 19 a86_kitsune            FIN t=31.4s wall=11.8s contacts 0/0 minclr 0.15@364 score 34.2 (COMPLETE) line 14.9 angle 7.4 style 11.9 | mean angle 21.6 max 39.4 | 76 km/h | IZ1 0.84 a2, OZ2 0.18 a22, OZ3 0.21 a34, OZ4 0.39 a33, OZ5 0.04 a27, OZ6 0.21 a31, OZ7 0.12 a22, OZ8 0.00 a1
+  reach 637 m  CLEAN
+RUN practice 20 a86_kitsune            DNF t=8.8s wall=3.1s contacts 0/1 minclr 0.03@220 score 0.0 (NOT_FINISHED) line 6.3 angle 0.7 style 12.0 | mean angle 7.4 max 16.2 | 78 km/h | IZ1 0.84 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m
+REF TRAIN DONE

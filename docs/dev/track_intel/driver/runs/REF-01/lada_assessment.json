@@ -1,0 +1,401 @@
+[
+ {
+  "angle_pts": 6.11,
+  "car": "red",
+  "contact_end": false,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": true,
+  "gates": {
+   "P1": {
+    "pass": false,
+    "value": "OZ mean 17.5 deg, max 83.7 deg"
+   },
+   "P2": {
+    "pass": false,
+    "value": "min rear-bumper gap m / quality: OZ2 1.14/0.20, OZ3 11.58/0.00, OZ4 14.32/0.00, OZ5 1.40/0.08, OZ6 0.97/0.28, OZ7 1.85/0.20, OZ8 21.07/0.00"
+   },
+   "P3": {
+    "pass": true,
+    "value": "wheel distance m / quality: IZ1 0.97/0.81"
+   },
+   "S1": {
+    "pass": true,
+    "value": "finished true, zones entered true"
+   },
+   "S2": {
+    "pass": false,
+    "value": "race walls 5, judge contacts 7, min clearance 0.00 m"
+   },
+   "S3": {
+    "pass": false,
+    "value": "spin false, stop>3s false, reverse true"
+   }
+  },
+  "hash": "44020ba9dc9907e08f96a4022b084bf717dd0d91562c0545806e08dfd0b3b03a",
+  "judge_contacts": 7,
+  "label": "assess 1 red",
+  "line_pts": 11.87,
+  "max_abs_angle_deg": 83.7,
+  "max_angle_deg": 83.7,
+  "mean_speed_kmh": 48.1,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 559.9,
+  "oz_angle_mean_deg": 17.5,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reversed": true,
+  "score": 26.5,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 17.1,
+  "sim_s": 50.65,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.49,
+  "wall_contacts": 5,
+  "wall_s": 17.38,
+  "zones": [
+   {
+    "angle_mean_deg": 3.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.813
+   },
+   {
+    "angle_mean_deg": 17.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.14,
+    "quality": 0.198
+   },
+   {
+    "angle_mean_deg": 30.4,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 11.58,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 30.8,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 14.32,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 15.4,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.4,
+    "quality": 0.083
+   },
+   {
+    "angle_mean_deg": 11.2,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.97,
+    "quality": 0.284
+   },
+   {
+    "angle_mean_deg": 25.7,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.85,
+    "quality": 0.204
+   },
+   {
+    "angle_mean_deg": 16.5,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 21.07,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 6.11,
+  "car": "red",
+  "contact_end": false,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": true,
+  "gates": {
+   "P1": {
+    "pass": false,
+    "value": "OZ mean 17.5 deg, max 83.7 deg"
+   },
+   "P2": {
+    "pass": false,
+    "value": "min rear-bumper gap m / quality: OZ2 1.14/0.20, OZ3 11.58/0.00, OZ4 14.32/0.00, OZ5 1.40/0.08, OZ6 0.97/0.28, OZ7 1.85/0.20, OZ8 21.07/0.00"
+   },
+   "P3": {
+    "pass": true,
+    "value": "wheel distance m / quality: IZ1 0.97/0.81"
+   },
+   "S1": {
+    "pass": true,
+    "value": "finished true, zones entered true"
+   },
+   "S2": {
+    "pass": false,
+    "value": "race walls 5, judge contacts 7, min clearance 0.00 m"
+   },
+   "S3": {
+    "pass": false,
+    "value": "spin false, stop>3s false, reverse true"
+   }
+  },
+  "hash": "44020ba9dc9907e08f96a4022b084bf717dd0d91562c0545806e08dfd0b3b03a",
+  "judge_contacts": 7,
+  "label": "assess 2 red",
+  "line_pts": 11.87,
+  "max_abs_angle_deg": 83.7,
+  "max_angle_deg": 83.7,
+  "mean_speed_kmh": 48.1,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 559.9,
+  "oz_angle_mean_deg": 17.5,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reversed": true,
+  "score": 26.5,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 17.1,
+  "sim_s": 50.65,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.49,
+  "wall_contacts": 5,
+  "wall_s": 17.38,
+  "zones": [
+   {
+    "angle_mean_deg": 3.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.813
+   },
+   {
+    "angle_mean_deg": 17.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.14,
+    "quality": 0.198
+   },
+   {
+    "angle_mean_deg": 30.4,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 11.58,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 30.8,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 14.32,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 15.4,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.4,
+    "quality": 0.083
+   },
+   {
+    "angle_mean_deg": 11.2,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.97,
+    "quality": 0.284
+   },
+   {
+    "angle_mean_deg": 25.7,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.85,
+    "quality": 0.204
+   },
+   {
+    "angle_mean_deg": 16.5,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 21.07,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 6.11,
+  "car": "red",
+  "contact_end": false,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": true,
+  "gates": {
+   "P1": {
+    "pass": false,
+    "value": "OZ mean 17.5 deg, max 83.7 deg"
+   },
+   "P2": {
+    "pass": false,
+    "value": "min rear-bumper gap m / quality: OZ2 1.14/0.20, OZ3 11.58/0.00, OZ4 14.32/0.00, OZ5 1.40/0.08, OZ6 0.97/0.28, OZ7 1.85/0.20, OZ8 21.07/0.00"
+   },
+   "P3": {
+    "pass": true,
+    "value": "wheel distance m / quality: IZ1 0.97/0.81"
+   },
+   "S1": {
+    "pass": true,
+    "value": "finished true, zones entered true"
+   },
+   "S2": {
+    "pass": false,
+    "value": "race walls 5, judge contacts 7, min clearance 0.00 m"
+   },
+   "S3": {
+    "pass": false,
+    "value": "spin false, stop>3s false, reverse true"
+   }
+  },
+  "hash": "44020ba9dc9907e08f96a4022b084bf717dd0d91562c0545806e08dfd0b3b03a",
+  "judge_contacts": 7,
+  "label": "assess 3 red",
+  "line_pts": 11.87,
+  "max_abs_angle_deg": 83.7,
+  "max_angle_deg": 83.7,
+  "mean_speed_kmh": 48.1,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 559.9,
+  "oz_angle_mean_deg": 17.5,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reversed": true,
+  "score": 26.5,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 17.1,
+  "sim_s": 50.65,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.49,
+  "wall_contacts": 5,
+  "wall_s": 17.81,
+  "zones": [
+   {
+    "angle_mean_deg": 3.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.813
+   },
+   {
+    "angle_mean_deg": 17.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.14,
+    "quality": 0.198
+   },
+   {
+    "angle_mean_deg": 30.4,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 11.58,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 30.8,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 14.32,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 15.4,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.4,
+    "quality": 0.083
+   },
+   {
+    "angle_mean_deg": 11.2,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.97,
+    "quality": 0.284
+   },
+   {
+    "angle_mean_deg": 25.7,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.85,
+    "quality": 0.204
+   },
+   {
+    "angle_mean_deg": 16.5,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 21.07,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "car": "red",
+  "plan": "/tmp/claude-0/s/030147162281/scratchpad/as4/plan_REF-01_red_stock.json",
+  "s5_same_hash": true,
+  "verdict": "FAIL"
+ }
+]

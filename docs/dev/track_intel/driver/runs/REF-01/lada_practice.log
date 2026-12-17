@@ -1,0 +1,121 @@
+RUN practice 01 red                    DNF t=9.3s wall=3.4s contacts 0/1 minclr 0.03@215 score 0.0 (NOT_FINISHED) line 6.7 angle 1.3 style 13.3 | mean angle 8.9 max 20.2 | 79 km/h | IZ1 0.89 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 215 m  hash 519edb16f159
+  learned: max move 0.38 m, speed scale min 0.94
+RUN practice 02 red                    DNF t=9.7s wall=3.5s contacts 1/1 minclr 0.03@219 score 0.0 (NOT_FINISHED) line 7.4 angle 1.2 style 13.6 | mean angle 8.4 max 19.9 | 76 km/h | IZ1 0.99 a2, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 219 m  hash 15b3891a4dae
+  learned: max move 0.53 m, speed scale min 0.88
+RUN practice 03 red                    DNF t=9.5s wall=3.4s contacts 1/0 minclr 0.19@216 score 0.0 (NOT_FINISHED) line 7.5 angle 1.1 style 13.4 | mean angle 8.0 max 19.7 | 76 km/h | IZ1 1.00 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 216 m  hash 56aa6cf52bff
+  learned: max move 0.24 m, speed scale min 0.83
+RUN practice 04 red                    DNF t=9.6s wall=3.4s contacts 1/0 minclr 0.13@216 score 0.0 (NOT_FINISHED) line 7.5 angle 1.0 style 13.1 | mean angle 8.1 max 19.8 | 76 km/h | IZ1 1.00 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 216 m  hash 1a48d4c3f9f2
+  learned: max move 0.25 m, speed scale min 0.78
+RUN practice 05 red                    DNF t=9.7s wall=3.5s contacts 0/1 minclr 0.02@218 score 0.0 (NOT_FINISHED) line 7.5 angle 1.0 style 13.7 | mean angle 8.1 max 19.6 | 75 km/h | IZ1 1.00 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 218 m  hash 4daba90f73bf
+  learned: max move 0.25 m, speed scale min 0.73
+RUN practice 06 red                    DNF t=10.0s wall=3.8s contacts 0/1 minclr 0.02@220 score 0.0 (NOT_FINISHED) line 7.5 angle 1.2 style 11.8 | mean angle 8.7 max 20.2 | 73 km/h | IZ1 1.00 a2, OZ2 0.00 a10, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m  hash bc571f177f6d
+  learned: max move 0.45 m, speed scale min 0.69
+RUN practice 07 red                    DNF t=10.2s wall=3.8s contacts 0/1 minclr 0.03@226 score 0.0 (NOT_FINISHED) line 7.5 angle 1.1 style 14.3 | mean angle 8.6 max 19.6 | 73 km/h | IZ1 1.00 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 226 m  hash b994da644b83
+  learned: max move 0.89 m, speed scale min 0.65
+RUN practice 08 red                    DNF t=16.8s wall=6.5s contacts 0/1 minclr 0.02@337 score 0.0 (NOT_FINISHED) line 9.6 angle 6.2 style 15.3 | mean angle 20.0 max 34.8 | 67 km/h | IZ1 0.97 a2, OZ2 0.31 a22, OZ3 0.00 a32, OZ4 0.00 a32, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 337 m  hash 78491d17f620
+  learned: max move 9.51 m, speed scale min 0.65
+RUN practice 09 red                    DNF t=18.3s wall=7.1s contacts 0/1 minclr 0.01@335 score 0.0 (NOT_FINISHED) line 8.1 angle 5.7 style 12.9 | mean angle 19.6 max 39.3 | 64 km/h | IZ1 0.92 a2, OZ2 0.17 a12, OZ3 0.00 a32, OZ4 0.00 a34, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 335 m  hash 4bcc1166952f
+  learned: max move 6.29 m, speed scale min 0.65
+RUN practice 10 red                    DNF t=10.5s wall=3.6s contacts 0/1 minclr 0.03@224 score 0.0 (NOT_FINISHED) line 6.8 angle 1.5 style 14.3 | mean angle 9.1 max 22.0 | 69 km/h | IZ1 0.91 a2, OZ2 0.00 a7, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 0b4213f544c5
+  learned: max move 0.76 m, speed scale min 0.61
+RUN practice 11 red                    DNF t=10.3s wall=3.8s contacts 0/1 minclr 0.02@223 score 0.0 (NOT_FINISHED) line 6.6 angle 1.3 style 14.3 | mean angle 9.0 max 20.9 | 70 km/h | IZ1 0.88 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m  hash 208544592318
+  learned: max move 0.73 m, speed scale min 0.57
+RUN practice 12 red                    DNF t=10.5s wall=3.8s contacts 0/1 minclr 0.02@224 score 0.0 (NOT_FINISHED) line 6.7 angle 1.6 style 14.3 | mean angle 9.4 max 22.7 | 69 km/h | IZ1 0.90 a2, OZ2 0.00 a7, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 45828e633060
+  learned: max move 0.95 m, speed scale min 0.55
+RUN practice 13 red                    DNF t=21.6s wall=7.9s contacts 0/1 minclr 0.01@372 score 0.0 (NOT_FINISHED) line 7.9 angle 5.3 style 14.6 | mean angle 18.5 max 40.3 | 61 km/h | IZ1 0.90 a2, OZ2 0.16 a12, OZ3 0.00 a33, OZ4 0.00 a30, OZ5 0.00 a36, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 372 m  hash 0e52ec4f47b4
+  learned: max move 9.20 m, speed scale min 0.55
+RUN practice 14 red                    DNF t=17.2s wall=6.2s contacts 0/1 minclr 0.01@335 score 0.0 (NOT_FINISHED) line 8.4 angle 5.6 style 15.3 | mean angle 18.1 max 35.9 | 64 km/h | IZ1 0.90 a2, OZ2 0.22 a15, OZ3 0.00 a34, OZ4 0.00 a27, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 335 m  hash 0e3e7cf3d47f
+  learned: max move 10.52 m, speed scale min 0.55
+RUN practice 15 red                    DNF t=14.8s wall=5.0s contacts 1/1 minclr 0.01@279 score 0.0 (NOT_FINISHED) line 8.3 angle 2.6 style 13.0 | mean angle 13.0 max 36.1 | 62 km/h | IZ1 0.89 a2, OZ2 0.21 a21, OZ3 0.00 a7, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 279 m  hash dcb2dfda6d84
+  learned: max move 10.11 m, speed scale min 0.55
+RUN practice 16 red                    DNF t=17.5s wall=6.5s contacts 0/1 minclr 0.03@341 score 0.0 (NOT_FINISHED) line 8.1 angle 6.0 style 14.9 | mean angle 18.9 max 35.1 | 64 km/h | IZ1 0.89 a2, OZ2 0.19 a19, OZ3 0.00 a32, OZ4 0.00 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 341 m  hash 290adde97d04
+  learned: max move 9.60 m, speed scale min 0.55
+RUN practice 17 red                    DNF t=20.3s wall=8.2s contacts 1/1 minclr 0.00@369 score 0.0 (NOT_FINISHED) line 8.4 angle 6.4 style 14.3 | mean angle 20.3 max 39.9 | 60 km/h | IZ1 0.89 a2, OZ2 0.23 a24, OZ3 0.00 a32, OZ4 0.00 a31, OZ5 0.00 a33, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 369 m  hash 1e6efd7e85dc
+  learned: max move 11.52 m, speed scale min 0.55
+RUN practice 18 red                    DNF t=13.0s wall=4.9s contacts 1/1 minclr 0.00@256 score 0.0 (NOT_FINISHED) line 5.9 angle 4.6 style 13.9 | mean angle 18.6 max 37.9 | 65 km/h | IZ1 0.79 a4, OZ2 0.00 a30, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 256 m  hash bd47284a0093
+  learned: max move 10.89 m, speed scale min 0.55
+RUN practice 19 red                    DNF t=17.6s wall=6.6s contacts 0/1 minclr 0.03@329 score 0.0 (NOT_FINISHED) line 9.2 angle 5.8 style 15.1 | mean angle 19.1 max 37.0 | 65 km/h | IZ1 0.90 a2, OZ2 0.33 a14, OZ3 0.00 a32, OZ4 0.00 a34, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 329 m  hash 5eb6b3c2b22f
+  learned: max move 11.02 m, speed scale min 0.55
+RUN practice 20 red                    DNF t=12.9s wall=4.4s contacts 1/1 minclr 0.01@247 score 0.0 (NOT_FINISHED) line 6.0 angle 3.8 style 13.6 | mean angle 17.2 max 39.4 | 62 km/h | IZ1 0.80 a4, OZ2 0.00 a29, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 247 m  hash 538e41816ee9
+  learned: max move 10.84 m, speed scale min 0.55
+RUN practice 21 red                    DNF t=10.6s wall=3.5s contacts 0/1 minclr 0.02@225 score 0.0 (NOT_FINISHED) line 6.5 angle 1.5 style 14.0 | mean angle 9.1 max 21.8 | 69 km/h | IZ1 0.87 a2, OZ2 0.00 a6, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 225 m  hash 886aaf83bfc1
+  learned: max move 1.23 m, speed scale min 0.55
+RUN practice 22 red                    DNF t=12.8s wall=4.9s contacts 1/1 minclr 0.00@248 score 0.0 (NOT_FINISHED) line 6.1 angle 4.2 style 13.0 | mean angle 18.1 max 43.6 | 63 km/h | IZ1 0.81 a4, OZ2 0.00 a32, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 248 m  hash f2c8efef13aa
+  learned: max move 10.51 m, speed scale min 0.55
+RUN practice 23 red                    DNF t=10.2s wall=3.3s contacts 0/1 minclr 0.03@221 score 0.0 (NOT_FINISHED) line 6.1 angle 1.4 style 13.5 | mean angle 9.1 max 20.3 | 71 km/h | IZ1 0.81 a4, OZ2 0.00 a11, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 221 m  hash e273d701e7e2
+  learned: max move 0.47 m, speed scale min 0.55
+RUN practice 24 red                    DNF t=14.6s wall=5.6s contacts 0/1 minclr 0.03@290 score 0.0 (NOT_FINISHED) line 7.6 angle 4.7 style 14.0 | mean angle 17.0 max 34.9 | 64 km/h | IZ1 0.81 a4, OZ2 0.20 a20, OZ3 0.00 a30, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 290 m  hash e8eae52f0ac9
+  learned: max move 12.10 m, speed scale min 0.55
+RUN practice 25 red                    DNF t=16.8s wall=6.4s contacts 0/1 minclr 0.02@337 score 0.0 (NOT_FINISHED) line 7.9 angle 6.5 style 15.1 | mean angle 19.9 max 35.7 | 65 km/h | IZ1 0.81 a4, OZ2 0.24 a24, OZ3 0.00 a31, OZ4 0.00 a30, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 337 m  hash e3f95ab4cc1b
+  learned: max move 11.49 m, speed scale min 0.55
+RUN practice 26 red                    DNF t=20.8s wall=8.4s contacts 0/1 minclr 0.03@375 score 0.0 (NOT_FINISHED) line 7.6 angle 5.9 style 14.7 | mean angle 19.9 max 40.3 | 61 km/h | IZ1 0.81 a4, OZ2 0.20 a18, OZ3 0.00 a30, OZ4 0.00 a31, OZ5 0.00 a34, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 375 m  hash eac295823623
+  learned: max move 10.17 m, speed scale min 0.55
+RUN practice 27 red                    DNF t=16.9s wall=6.6s contacts 0/1 minclr 0.02@337 score 0.0 (NOT_FINISHED) line 7.6 angle 5.9 style 15.2 | mean angle 18.7 max 35.5 | 64 km/h | IZ1 0.80 a4, OZ2 0.21 a18, OZ3 0.00 a31, OZ4 0.00 a32, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 337 m  hash 205d2a7ab637
+  learned: max move 11.28 m, speed scale min 0.55
+RUN practice 28 red                    DNF t=13.0s wall=4.8s contacts 1/1 minclr 0.01@257 score 0.0 (NOT_FINISHED) line 6.1 angle 4.7 style 13.9 | mean angle 18.6 max 37.1 | 65 km/h | IZ1 0.82 a4, OZ2 0.00 a30, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 257 m  hash daf23fe62937
+  learned: max move 10.98 m, speed scale min 0.55
+RUN practice 29 red                    DNF t=10.3s wall=3.4s contacts 0/1 minclr 0.03@223 score 0.0 (NOT_FINISHED) line 7.3 angle 1.1 style 11.5 | mean angle 8.7 max 19.7 | 70 km/h | IZ1 0.98 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m  hash b6c0d0a77231
+  learned: max move 0.65 m, speed scale min 0.55
+RUN practice 30 red                    DNF t=17.4s wall=6.2s contacts 0/1 minclr 0.01@329 score 0.0 (NOT_FINISHED) line 8.4 angle 5.5 style 14.8 | mean angle 18.6 max 37.7 | 65 km/h | IZ1 0.93 a2, OZ2 0.20 a12, OZ3 0.00 a34, OZ4 0.00 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 329 m  hash 081c6d639cce
+  learned: max move 11.02 m, speed scale min 0.55
+RUN practice 31 red                    DNF t=16.8s wall=6.1s contacts 1/1 minclr 0.01@333 score 0.0 (NOT_FINISHED) line 7.9 angle 6.4 style 12.8 | mean angle 19.7 max 37.3 | 64 km/h | IZ1 0.88 a4, OZ2 0.18 a16, OZ3 0.00 a36, OZ4 0.00 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 333 m  hash 10e32076ee30
+  learned: max move 9.54 m, speed scale min 0.55
+RUN practice 32 red                    DNF t=17.7s wall=6.6s contacts 1/1 minclr 0.01@332 score 0.0 (NOT_FINISHED) line 9.6 angle 5.6 style 15.1 | mean angle 18.4 max 35.2 | 65 km/h | IZ1 0.93 a2, OZ2 0.35 a14, OZ3 0.00 a33, OZ4 0.00 a30, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 332 m  hash 0f569f3c2252
+  learned: max move 9.52 m, speed scale min 0.55
+RUN practice 33 red                    DNF t=20.1s wall=7.7s contacts 1/1 minclr 0.00@373 score 0.0 (NOT_FINISHED) line 8.7 angle 6.3 style 14.2 | mean angle 20.5 max 42.8 | 62 km/h | IZ1 0.93 a2, OZ2 0.23 a25, OZ3 0.00 a31, OZ4 0.00 a29, OZ5 0.00 a37, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 373 m  hash aa5a5685ae43
+  learned: max move 10.16 m, speed scale min 0.55
+RUN practice 34 red                    DNF t=10.3s wall=3.7s contacts 0/1 minclr 0.03@223 score 0.0 (NOT_FINISHED) line 7.0 angle 1.2 style 13.5 | mean angle 8.8 max 20.1 | 70 km/h | IZ1 0.93 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m  hash 4d1b41d90be1
+  learned: max move 0.79 m, speed scale min 0.55
+RUN practice 35 red                    DNF t=10.5s wall=3.7s contacts 0/1 minclr 0.03@224 score 0.0 (NOT_FINISHED) line 7.0 angle 1.3 style 13.1 | mean angle 9.0 max 20.3 | 68 km/h | IZ1 0.93 a2, OZ2 0.00 a9, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 8c8a23970538
+  learned: max move 0.65 m, speed scale min 0.55
+RUN practice 36 red                    DNF t=16.7s wall=6.0s contacts 0/1 minclr 0.00@327 score 0.0 (NOT_FINISHED) line 9.0 angle 5.7 style 12.9 | mean angle 18.6 max 36.2 | 64 km/h | IZ1 0.93 a2, OZ2 0.28 a18, OZ3 0.00 a32, OZ4 0.00 a28, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 327 m  hash 780eb3e5f4e6
+  learned: max move 12.11 m, speed scale min 0.55
+RUN practice 37 red                    DNF t=10.5s wall=3.8s contacts 0/1 minclr 0.03@224 score 0.0 (NOT_FINISHED) line 7.0 angle 1.3 style 13.2 | mean angle 9.0 max 20.4 | 68 km/h | IZ1 0.93 a2, OZ2 0.00 a9, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 4941a2f15c3c
+  learned: max move 0.67 m, speed scale min 0.55
+RUN practice 38 red                    DNF t=17.9s wall=7.0s contacts 1/1 minclr 0.01@331 score 0.0 (NOT_FINISHED) line 8.4 angle 5.9 style 12.9 | mean angle 19.4 max 41.2 | 63 km/h | IZ1 0.93 a2, OZ2 0.19 a13, OZ3 0.00 a34, OZ4 0.00 a36, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 331 m  hash 6b9d16e98ed6
+  learned: max move 8.11 m, speed scale min 0.55
+RUN practice 39 red                    DNF t=17.3s wall=6.0s contacts 0/1 minclr 0.00@340 score 0.0 (NOT_FINISHED) line 8.8 angle 6.1 style 12.9 | mean angle 19.2 max 34.7 | 65 km/h | IZ1 0.93 a2, OZ2 0.25 a20, OZ3 0.00 a31, OZ4 0.00 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 340 m  hash b90b13c5573e
+  learned: max move 9.53 m, speed scale min 0.55
+RUN practice 40 red                    DNF t=10.4s wall=3.5s contacts 0/1 minclr 0.03@223 score 0.0 (NOT_FINISHED) line 7.0 angle 1.2 style 11.6 | mean angle 8.9 max 20.4 | 69 km/h | IZ1 0.93 a2, OZ2 0.00 a8, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 223 m  hash 52b019c7939b
+  learned: max move 0.61 m, speed scale min 0.55
+REF TRAIN DONE

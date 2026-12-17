@@ -438,6 +438,14 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 		f.close()
 	return {"runs": runs, "frozen": frozen}
 
+## Per-tick telemetry of a run (s, d, angle, speed, body clearance, x, y, heading) for the trace figures.
+func _dump_rows(name: String, rows: Array) -> void:
+	if out_dir == "":
+		return
+	var f := FileAccess.open(out_dir.path_join(name), FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows))
+	f.close()
+
 func _go() -> void:
 	out_dir = _arg("--out", "")
 	if out_dir != "":
@@ -452,6 +460,7 @@ func _go() -> void:
 				for prof in _arg("--profiles", "PRO").split(","):
 					var r: Dictionary = await _run_old(track, car, prof, _arg("--strategy", "mpc"))
 					r["car"] = car
+					_dump_rows("rows_%s_%s_old_%s.json" % [track["ref"], car, prof], r["rows"])
 					_print(r)
 					results.append(r)
 			"practice":
@@ -465,6 +474,8 @@ func _go() -> void:
 				for k in 3:
 					var r: Dictionary = await _run_new(track, car, plan, "assess %d %s" % [k + 1, car])
 					r.erase("race")
+					if k == 0:
+						_dump_rows("rows_%s_%s.json" % [track["ref"], car], r["rows"])
 					r["car"] = car
 					r["gates"] = _gates(r)
 					_print(r)
@@ -489,7 +500,9 @@ func _go() -> void:
 				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))
 				PLAN.apply_zone_line(plan, race.track.layout, _dims(race))
 				var r: Dictionary = await _run_new(track, car, plan, "new PRO base %s" % car)
+				r.erase("race")
 				r["car"] = car
+				_dump_rows("rows_%s_%s_baseline.json" % [track["ref"], car], r["rows"])
 				_print(r)
 				results.append(r)
 	if out_dir != "":

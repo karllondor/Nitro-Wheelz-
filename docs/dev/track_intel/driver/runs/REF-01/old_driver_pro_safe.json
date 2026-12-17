@@ -1,0 +1,602 @@
+[
+ {
+  "angle_pts": 4.14,
+  "car": "a86_kitsune",
+  "contact_end": false,
+  "finished": true,
+  "hash": "d01459a4eec7e7445767c2f186f682285a25b0f3748d4d89074e1f1ec49cebb8",
+  "judge_contacts": 1,
+  "label": "old PRO mpc",
+  "line_pts": 0.0,
+  "max_abs_angle_deg": 41.1,
+  "max_angle_deg": 41.1,
+  "mean_speed_kmh": 59.1,
+  "min_clearance_m": 0.01,
+  "min_clearance_s": 396.0,
+  "oz_angle_mean_deg": 17.8,
+  "reversed": true,
+  "score": 10.8,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 15.3,
+  "sim_s": 34.32,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 8.69,
+  "wall_contacts": 1,
+  "wall_s": 12.02,
+  "zones": [
+   {
+    "angle_mean_deg": 2.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 15.23,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 24.2,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 7.17,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 9.7,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 14.97,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 17.0,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 12.43,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 15.7,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 8.01,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 22.4,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.91,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 18.6,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 11.26,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 5.6,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 11.41,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.01,
+  "car": "a86_kitsune",
+  "contact_end": false,
+  "finished": true,
+  "hash": "9fb48a847b62e43c0d790420f4c8db783eece9a1417fb4dcb6760c8caa4bc1fd",
+  "judge_contacts": 0,
+  "label": "old SAFE mpc",
+  "line_pts": 0.0,
+  "max_abs_angle_deg": 10.7,
+  "max_angle_deg": 10.7,
+  "mean_speed_kmh": 59.1,
+  "min_clearance_m": 1.1,
+  "min_clearance_s": 397.5,
+  "oz_angle_mean_deg": 3.4,
+  "reversed": false,
+  "score": 11.4,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 3.2,
+  "sim_s": 30.6,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.4,
+  "wall_contacts": 0,
+  "wall_s": 10.35,
+  "zones": [
+   {
+    "angle_mean_deg": 10.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 7.29,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 1.9,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 15.23,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 5.8,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 20.29,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 2.7,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.98,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.4,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.73,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.7,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 19.92,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.4,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 18.22,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.3,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.84,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 3.91,
+  "car": "red",
+  "contact_end": false,
+  "finished": true,
+  "hash": "9ab78d1427b8404a756c4ff1aa2c9f4240457d632e5fc2e06abd2b4ec911cc61",
+  "judge_contacts": 1,
+  "label": "old PRO mpc",
+  "line_pts": 1.18,
+  "max_abs_angle_deg": 37.0,
+  "max_angle_deg": 37.0,
+  "mean_speed_kmh": 57.0,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 263.1,
+  "oz_angle_mean_deg": 19.8,
+  "reversed": false,
+  "score": 18.2,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 15.5,
+  "sim_s": 36.73,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 13.1,
+  "wall_contacts": 0,
+  "wall_s": 14.09,
+  "zones": [
+   {
+    "angle_mean_deg": 9.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 15.49,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 22.9,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.65,
+    "quality": 0.157
+   },
+   {
+    "angle_mean_deg": 15.9,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 12.29,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 15.2,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 15.0,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 20.0,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 15.17,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 24.3,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.61,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 18.5,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 15.33,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 1.0,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 14.25,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.0,
+  "car": "red",
+  "contact_end": false,
+  "finished": true,
+  "hash": "b000f56bcfa5b1bc3923412817e8c9691e5f7c92e1c46ff6fbc37992da3c8130",
+  "judge_contacts": 0,
+  "label": "old SAFE mpc",
+  "line_pts": 0.0,
+  "max_abs_angle_deg": 10.7,
+  "max_angle_deg": 10.7,
+  "mean_speed_kmh": 57.0,
+  "min_clearance_m": 1.23,
+  "min_clearance_s": 399.0,
+  "oz_angle_mean_deg": 3.2,
+  "reversed": false,
+  "score": 9.7,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 3.0,
+  "sim_s": 32.67,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 9.67,
+  "wall_contacts": 0,
+  "wall_s": 10.24,
+  "zones": [
+   {
+    "angle_mean_deg": 2.1,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 6.37,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 2.1,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.22,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 4.9,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 20.55,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 1.7,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.15,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.2,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.71,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 2.8,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 19.21,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 4.5,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 18.52,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.9,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.24,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 3.1,
+  "car": "a86_kaiju",
+  "contact_end": false,
+  "finished": true,
+  "hash": "7d5269432bb92fc7cf8f61dae49ef85e6cae1ac133551845ca3765d9a6d9167f",
+  "judge_contacts": 2,
+  "label": "old PRO mpc",
+  "line_pts": 2.84,
+  "max_abs_angle_deg": 88.3,
+  "max_angle_deg": 88.3,
+  "mean_speed_kmh": 67.8,
+  "min_clearance_m": 0.0,
+  "min_clearance_s": 413.1,
+  "oz_angle_mean_deg": 15.1,
+  "reversed": true,
+  "score": 13.3,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 13.5,
+  "sim_s": 32.18,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 9.31,
+  "wall_contacts": 3,
+  "wall_s": 11.52,
+  "zones": [
+   {
+    "angle_mean_deg": 4.8,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 12.59,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 11.7,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.12,
+    "quality": 0.204
+   },
+   {
+    "angle_mean_deg": 16.3,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.19,
+    "quality": 0.175
+   },
+   {
+    "angle_mean_deg": 14.0,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 7.52,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 13.4,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 3.45,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 19.6,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 16.95,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 18.3,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 5.32,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 12.8,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 5.33,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.01,
+  "car": "a86_kaiju",
+  "contact_end": false,
+  "finished": true,
+  "hash": "97fbd060a6af82e87c5ac928cf017d0c1f0d1beaec7bcdfd130483da9f5e85ae",
+  "judge_contacts": 0,
+  "label": "old SAFE mpc",
+  "line_pts": 0.0,
+  "max_abs_angle_deg": 11.8,
+  "max_angle_deg": 11.8,
+  "mean_speed_kmh": 59.3,
+  "min_clearance_m": 1.11,
+  "min_clearance_s": 401.1,
+  "oz_angle_mean_deg": 3.4,
+  "reversed": false,
+  "score": 11.4,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 3.1,
+  "sim_s": 30.03,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.34,
+  "wall_contacts": 0,
+  "wall_s": 9.86,
+  "zones": [
+   {
+    "angle_mean_deg": 8.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 7.08,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 1.9,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 15.64,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 4.6,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 20.69,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 2.6,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.34,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.0,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.23,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 3.3,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 19.4,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 4.8,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 18.18,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.1,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 17.0,
+    "quality": 0.0
+   }
+  ]
+ }
+]

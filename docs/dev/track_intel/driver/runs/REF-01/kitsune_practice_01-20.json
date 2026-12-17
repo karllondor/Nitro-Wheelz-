@@ -1,0 +1,2082 @@
+[
+ {
+  "angle_pts": 0.62,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "c34e3539d91fed140bea36d82fda39f01b153b15a37fdcba6a4a95b50d0367cd",
+  "judge_contacts": 1,
+  "label": "practice 01 a86_kitsune",
+  "line_pts": 6.49,
+  "max_angle_deg": 16.6,
+  "mean_speed_kmh": 91.1,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 229.8,
+  "practice": 1,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 229.8,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.1,
+  "sim_s": 8.48,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 10.6,
+  "wall_contacts": 0,
+  "wall_s": 2.76,
+  "zones": [
+   {
+    "angle_mean_deg": 0.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.84,
+    "min_edge_m": null,
+    "quality": 0.865
+   },
+   {
+    "angle_mean_deg": 8.3,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.06,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.68,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "d56eb5887bb8bc470dcfda7e1704e89310af94701b1a6c0c0de0d1c7d1458218",
+  "judge_contacts": 1,
+  "label": "practice 02 a86_kitsune",
+  "line_pts": 6.75,
+  "max_angle_deg": 16.2,
+  "mean_speed_kmh": 93.2,
+  "min_clearance_m": 0.01,
+  "min_clearance_s": 224.3,
+  "practice": 2,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 224.3,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.1,
+  "sim_s": 8.09,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.05,
+  "wall_contacts": 0,
+  "wall_s": 2.65,
+  "zones": [
+   {
+    "angle_mean_deg": 0.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.75,
+    "min_edge_m": null,
+    "quality": 0.901
+   },
+   {
+    "angle_mean_deg": 9.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.04,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.63,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "d296147cabb069e288c096035789f60271cdf15804b97881e4523330f182071c",
+  "judge_contacts": 1,
+  "label": "practice 03 a86_kitsune",
+  "line_pts": 6.68,
+  "max_angle_deg": 15.9,
+  "mean_speed_kmh": 90.2,
+  "min_clearance_m": 0.01,
+  "min_clearance_s": 224.0,
+  "practice": 3,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 224.0,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 6.9,
+  "sim_s": 8.23,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 10.98,
+  "wall_contacts": 0,
+  "wall_s": 2.71,
+  "zones": [
+   {
+    "angle_mean_deg": 0.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.77,
+    "min_edge_m": null,
+    "quality": 0.891
+   },
+   {
+    "angle_mean_deg": 9.5,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.04,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.61,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "9a43731c9493ffb4d328fedf15a23c2c334823efe7afe2db92b0ecb57892e3f3",
+  "judge_contacts": 1,
+  "label": "practice 04 a86_kitsune",
+  "line_pts": 6.45,
+  "max_angle_deg": 16.2,
+  "mean_speed_kmh": 83.9,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 229.4,
+  "practice": 4,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 229.4,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.1,
+  "sim_s": 8.84,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.29,
+  "wall_contacts": 0,
+  "wall_s": 2.95,
+  "zones": [
+   {
+    "angle_mean_deg": 0.7,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.85,
+    "min_edge_m": null,
+    "quality": 0.86
+   },
+   {
+    "angle_mean_deg": 7.7,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.05,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.67,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "e2f71cdce3a3330d456dbfe64f1ceecb061933be90c93b2a8c7e315905727bd4",
+  "judge_contacts": 1,
+  "label": "practice 05 a86_kitsune",
+  "line_pts": 6.15,
+  "max_angle_deg": 16.7,
+  "mean_speed_kmh": 83.0,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 222.6,
+  "practice": 5,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 222.6,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 6.8,
+  "sim_s": 8.56,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 10.72,
+  "wall_contacts": 0,
+  "wall_s": 2.84,
+  "zones": [
+   {
+    "angle_mean_deg": 0.8,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.95,
+    "min_edge_m": null,
+    "quality": 0.82
+   },
+   {
+    "angle_mean_deg": 4.3,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.06,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.68,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "cbd8965f140ee42fc9221838b2fb96236f55f938d86e75cbd2df06d15784447d",
+  "judge_contacts": 0,
+  "label": "practice 06 a86_kitsune",
+  "line_pts": 6.09,
+  "max_angle_deg": 16.4,
+  "mean_speed_kmh": 83.0,
+  "min_clearance_m": 0.1,
+  "min_clearance_s": 219.3,
+  "practice": 6,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 219.4,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.3,
+  "sim_s": 8.43,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.79,
+  "wall_contacts": 1,
+  "wall_s": 2.71,
+  "zones": [
+   {
+    "angle_mean_deg": 1.1,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.813
+   },
+   {
+    "angle_mean_deg": 3.4,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.38,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 3.8,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "5bc16ac174e5d4af01d02640bdc9fe6338462d845d9c351d4a51cb851a5b294e",
+  "judge_contacts": 1,
+  "label": "practice 07 a86_kitsune",
+  "line_pts": 10.14,
+  "max_angle_deg": 32.3,
+  "mean_speed_kmh": 82.2,
+  "min_clearance_m": 0.02,
+  "min_clearance_s": 285.2,
+  "practice": 7,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 285.2,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 15.3,
+  "sim_s": 12.26,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 14.93,
+  "wall_contacts": 0,
+  "wall_s": 4.25,
+  "zones": [
+   {
+    "angle_mean_deg": 1.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.98,
+    "min_edge_m": null,
+    "quality": 0.809
+   },
+   {
+    "angle_mean_deg": 16.4,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.12,
+    "quality": 0.543
+   },
+   {
+    "angle_mean_deg": 31.7,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.9,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.65,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "a09112f2b8a8b86ab7b33b5612797bc2f0a162560da9fdea031739edf150f854",
+  "judge_contacts": 1,
+  "label": "practice 08 a86_kitsune",
+  "line_pts": 6.16,
+  "max_angle_deg": 16.0,
+  "mean_speed_kmh": 77.7,
+  "min_clearance_m": 0.01,
+  "min_clearance_s": 222.1,
+  "practice": 8,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 222.1,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.3,
+  "sim_s": 8.89,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.94,
+  "wall_contacts": 0,
+  "wall_s": 3.02,
+  "zones": [
+   {
+    "angle_mean_deg": 1.3,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.95,
+    "min_edge_m": null,
+    "quality": 0.822
+   },
+   {
+    "angle_mean_deg": 4.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.05,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.57,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "d13794b9fb26dc1a0680b7d3ab4b045ecd5fb3a9331ff9a2d4ae75d693f2015d",
+  "judge_contacts": 1,
+  "label": "practice 09 a86_kitsune",
+  "line_pts": 6.14,
+  "max_angle_deg": 15.9,
+  "mean_speed_kmh": 80.1,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 219.8,
+  "practice": 9,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 219.8,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 6.9,
+  "sim_s": 8.63,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.15,
+  "wall_contacts": 0,
+  "wall_s": 2.88,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.95,
+    "min_edge_m": null,
+    "quality": 0.819
+   },
+   {
+    "angle_mean_deg": 6.6,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.07,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.74,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "3ed8511ef4862a7d6b928d0aed3560da5eeee41a276b7c029785a09ae868fd2b",
+  "judge_contacts": 1,
+  "label": "practice 10 a86_kitsune",
+  "line_pts": 6.2,
+  "max_angle_deg": 16.7,
+  "mean_speed_kmh": 79.2,
+  "min_clearance_m": 0.02,
+  "min_clearance_s": 220.0,
+  "practice": 10,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 220.0,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.7,
+  "sim_s": 8.7,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.19,
+  "wall_contacts": 0,
+  "wall_s": 3.21,
+  "zones": [
+   {
+    "angle_mean_deg": 1.2,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.93,
+    "min_edge_m": null,
+    "quality": 0.827
+   },
+   {
+    "angle_mean_deg": 8.4,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.05,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 4.42,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "0662a05876ae528fe3fe20bde440e8f9620d9632f2340f2112038cde7a30d780",
+  "judge_contacts": 1,
+  "label": "practice 11 a86_kitsune",
+  "line_pts": 9.53,
+  "max_angle_deg": 33.5,
+  "mean_speed_kmh": 79.5,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 291.8,
+  "practice": 11,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 291.8,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 16.5,
+  "sim_s": 12.95,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 14.46,
+  "wall_contacts": 0,
+  "wall_s": 4.82,
+  "zones": [
+   {
+    "angle_mean_deg": 1.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.99,
+    "min_edge_m": null,
+    "quality": 0.805
+   },
+   {
+    "angle_mean_deg": 16.4,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.28,
+    "quality": 0.465
+   },
+   {
+    "angle_mean_deg": 33.1,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.91,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.71,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "c984474f164d48ae9afba96d7a3169511ac8f1aca8dc34d891f75886ec5cbb61",
+  "judge_contacts": 1,
+  "label": "practice 12 a86_kitsune",
+  "line_pts": 6.09,
+  "max_angle_deg": 16.7,
+  "mean_speed_kmh": 78.8,
+  "min_clearance_m": 0.02,
+  "min_clearance_s": 221.3,
+  "practice": 12,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 221.3,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.2,
+  "sim_s": 8.78,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.21,
+  "wall_contacts": 0,
+  "wall_s": 3.02,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.812
+   },
+   {
+    "angle_mean_deg": 5.1,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.05,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 6.75,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "4859f87231845ec8037ea161d4e25963417afc062eba5ca33205ae11598e5778",
+  "judge_contacts": 1,
+  "label": "practice 13 a86_kitsune",
+  "line_pts": 11.61,
+  "max_angle_deg": 37.0,
+  "mean_speed_kmh": 76.1,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 566.4,
+  "practice": 13,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 566.4,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 20.9,
+  "sim_s": 27.65,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 13.35,
+  "wall_contacts": 0,
+  "wall_s": 10.38,
+  "zones": [
+   {
+    "angle_mean_deg": 1.4,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.811
+   },
+   {
+    "angle_mean_deg": 23.3,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.16,
+    "quality": 0.195
+   },
+   {
+    "angle_mean_deg": 28.4,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.17,
+    "quality": 0.354
+   },
+   {
+    "angle_mean_deg": 25.3,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 2.38,
+    "quality": 0.03
+   },
+   {
+    "angle_mean_deg": 27.0,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.17,
+    "quality": 0.157
+   },
+   {
+    "angle_mean_deg": 32.5,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 4.89,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.81,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "22bbddf210369348c855f604f435aa34766363d999694805b8b018453210e5f8",
+  "judge_contacts": 1,
+  "label": "practice 14 a86_kitsune",
+  "line_pts": 6.1,
+  "max_angle_deg": 17.2,
+  "mean_speed_kmh": 78.3,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 220.3,
+  "practice": 14,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 220.3,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.5,
+  "sim_s": 8.78,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.02,
+  "wall_contacts": 0,
+  "wall_s": 3.19,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.97,
+    "min_edge_m": null,
+    "quality": 0.814
+   },
+   {
+    "angle_mean_deg": 4.7,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.06,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.56,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "e5cd011d52057e72c5ffdd2f2f6316e7502fce9985064df6870cf05de8168cfd",
+  "judge_contacts": 1,
+  "label": "practice 15 a86_kitsune",
+  "line_pts": 6.39,
+  "max_angle_deg": 15.9,
+  "mean_speed_kmh": 80.5,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 222.7,
+  "practice": 15,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 222.7,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 6.7,
+  "sim_s": 8.76,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 10.45,
+  "wall_contacts": 0,
+  "wall_s": 3.17,
+  "zones": [
+   {
+    "angle_mean_deg": 1.6,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.87,
+    "min_edge_m": null,
+    "quality": 0.852
+   },
+   {
+    "angle_mean_deg": 7.9,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.04,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.62,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "35d237e432d2883f6d3c290afcdb793453647860e447551847a615d7b1e4cb65",
+  "judge_contacts": 1,
+  "label": "practice 16 a86_kitsune",
+  "line_pts": 6.34,
+  "max_angle_deg": 17.0,
+  "mean_speed_kmh": 78.2,
+  "min_clearance_m": 0.02,
+  "min_clearance_s": 222.5,
+  "practice": 16,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 222.5,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.1,
+  "sim_s": 8.89,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.87,
+  "wall_contacts": 0,
+  "wall_s": 3.19,
+  "zones": [
+   {
+    "angle_mean_deg": 1.8,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.89,
+    "min_edge_m": null,
+    "quality": 0.845
+   },
+   {
+    "angle_mean_deg": 7.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.03,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.93,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "52b09f4593aaaf079cf87499fa865ca6aa20ebc2b13675a26e7c1f14c4bcd32a",
+  "judge_contacts": 1,
+  "label": "practice 17 a86_kitsune",
+  "line_pts": 6.28,
+  "max_angle_deg": 17.3,
+  "mean_speed_kmh": 78.3,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 227.3,
+  "practice": 17,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 227.3,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 8.0,
+  "sim_s": 9.15,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.08,
+  "wall_contacts": 0,
+  "wall_s": 3.26,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.91,
+    "min_edge_m": null,
+    "quality": 0.837
+   },
+   {
+    "angle_mean_deg": 6.2,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.04,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 5.51,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "fa572c04d7991f87a6f541d49562774438253af6ccb0bb4ba7c7d4079e0583d7",
+  "judge_contacts": 1,
+  "label": "practice 18 a86_kitsune",
+  "line_pts": 7.86,
+  "max_angle_deg": 37.1,
+  "mean_speed_kmh": 83.5,
+  "min_clearance_m": 0.02,
+  "min_clearance_s": 300.6,
+  "practice": 18,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 300.6,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 18.6,
+  "sim_s": 12.97,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 14.4,
+  "wall_contacts": 0,
+  "wall_s": 4.49,
+  "zones": [
+   {
+    "angle_mean_deg": 2.0,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.9,
+    "min_edge_m": null,
+    "quality": 0.841
+   },
+   {
+    "angle_mean_deg": 23.1,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.32,
+    "quality": 0.206
+   },
+   {
+    "angle_mean_deg": 36.1,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 0.87,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 7.42,
+  "car": "a86_kitsune",
+  "contact_end": false,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": true,
+  "hash": "dbc29587ec3cd98befe566303d7a2953091f2b5b8e08a1c2ff30649b95676427",
+  "judge_contacts": 0,
+  "label": "practice 19 a86_kitsune",
+  "line_pts": 14.93,
+  "max_angle_deg": 39.4,
+  "mean_speed_kmh": 75.8,
+  "min_clearance_m": 0.15,
+  "min_clearance_s": 363.9,
+  "practice": 19,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 637.2,
+  "score": 34.2,
+  "score_status": "COMPLETE",
+  "scoring_angle_mean_deg": 21.6,
+  "sim_s": 31.39,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 11.87,
+  "wall_contacts": 0,
+  "wall_s": 11.75,
+  "zones": [
+   {
+    "angle_mean_deg": 2.0,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.9,
+    "min_edge_m": null,
+    "quality": 0.841
+   },
+   {
+    "angle_mean_deg": 22.1,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.31,
+    "quality": 0.183
+   },
+   {
+    "angle_mean_deg": 34.4,
+    "entered": true,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.04,
+    "quality": 0.214
+   },
+   {
+    "angle_mean_deg": 33.3,
+    "entered": true,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.07,
+    "quality": 0.39
+   },
+   {
+    "angle_mean_deg": 26.7,
+    "entered": true,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.28,
+    "quality": 0.041
+   },
+   {
+    "angle_mean_deg": 30.7,
+    "entered": true,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.23,
+    "quality": 0.206
+   },
+   {
+    "angle_mean_deg": 22.3,
+    "entered": true,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.84,
+    "quality": 0.116
+   },
+   {
+    "angle_mean_deg": 1.1,
+    "entered": true,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 6.1,
+    "quality": 0.0
+   }
+  ]
+ },
+ {
+  "angle_pts": 0.73,
+  "car": "a86_kitsune",
+  "contact_end": true,
+  "controller": "mpc (#157) + briefing plan",
+  "finished": false,
+  "hash": "56a9d6d76b2f4aaea03fbabfed089b90276565a67f7dc65b15eccc707029a68c",
+  "judge_contacts": 1,
+  "label": "practice 20 a86_kitsune",
+  "line_pts": 6.34,
+  "max_angle_deg": 16.2,
+  "mean_speed_kmh": 78.3,
+  "min_clearance_m": 0.03,
+  "min_clearance_s": 220.5,
+  "practice": 20,
+  "profile_overrides": {
+   "clearance_m": 0.35,
+   "line_pull": 0.05
+  },
+  "reach_s": 220.5,
+  "score": 0.0,
+  "score_status": "NOT_FINISHED",
+  "scoring_angle_mean_deg": 7.4,
+  "sim_s": 8.81,
+  "spin": false,
+  "stuck": false,
+  "style_pts": 12.03,
+  "wall_contacts": 0,
+  "wall_s": 3.14,
+  "zones": [
+   {
+    "angle_mean_deg": 1.5,
+    "entered": true,
+    "id": "IZ1",
+    "kind": "IZ",
+    "min_dist_m": 0.89,
+    "min_edge_m": null,
+    "quality": 0.845
+   },
+   {
+    "angle_mean_deg": 4.8,
+    "entered": true,
+    "id": "OZ2",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": 1.06,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ3",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ4",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ5",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ6",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ7",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   },
+   {
+    "angle_mean_deg": 0.0,
+    "entered": false,
+    "id": "OZ8",
+    "kind": "OZ",
+    "min_dist_m": null,
+    "min_edge_m": null,
+    "quality": 0.0
+   }
+  ]
+ }
+]

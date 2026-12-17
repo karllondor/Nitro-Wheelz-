@@ -1,0 +1,55 @@
+RUN practice 01 a86_kaiju              DNF t=8.4s wall=3.2s contacts 0/1 minclr 0.01@238 score 0.0 (NOT_FINISHED) line 6.3 angle 0.7 style 12.0 | mean angle 7.3 max 17.9 | 95 km/h | IZ1 0.83 a2, OZ2 0.00 a12, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 238 m  hash e3512289d6a7
+  learned: max move 1.44 m, speed scale min 0.94
+RUN practice 02 a86_kaiju              DNF t=13.2s wall=5.3s contacts 0/1 minclr 0.03@322 score 0.0 (NOT_FINISHED) line 16.0 angle 5.7 style 10.9 | mean angle 19.6 max 35.8 | 88 km/h | IZ1 0.95 a1, OZ2 0.33 a23, OZ3 0.86 a33, OZ4 0.00 a28, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 322 m  hash de4e68a2147d
+  learned: max move 1.46 m, speed scale min 0.94
+RUN practice 03 a86_kaiju              DNF t=8.4s wall=3.1s contacts 0/1 minclr 0.02@232 score 0.0 (NOT_FINISHED) line 6.5 angle 0.8 style 9.8 | mean angle 7.5 max 16.6 | 89 km/h | IZ1 0.86 a1, OZ2 0.00 a10, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 232 m  hash a2e62d63dd6f
+  learned: max move 1.63 m, speed scale min 0.88
+RUN practice 04 a86_kaiju              DNF t=12.9s wall=5.0s contacts 0/1 minclr 0.02@313 score 0.0 (NOT_FINISHED) line 14.5 angle 5.5 style 11.3 | mean angle 19.3 max 34.4 | 88 km/h | IZ1 0.86 a0, OZ2 0.50 a25, OZ3 0.57 a33, OZ4 0.00 a28, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 313 m  hash 6a9dfce0bdd9
+  learned: max move 1.14 m, speed scale min 0.88
+RUN practice 05 a86_kaiju              DNF t=8.4s wall=3.0s contacts 1/0 minclr 0.12@224 score 0.0 (NOT_FINISHED) line 6.4 angle 0.6 style 9.7 | mean angle 6.6 max 15.1 | 81 km/h | IZ1 0.86 a0, OZ2 0.00 a4, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 224 m  hash 9faefa3ba6b7
+  learned: max move 1.09 m, speed scale min 0.83
+RUN practice 06 a86_kaiju              DNF t=13.6s wall=5.6s contacts 0/1 minclr 0.02@316 score 0.0 (NOT_FINISHED) line 15.9 angle 4.9 style 13.6 | mean angle 17.2 max 38.1 | 84 km/h | IZ1 0.83 a0, OZ2 0.57 a15, OZ3 0.72 a34, OZ4 0.00 a29, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 316 m  hash 5e9bd00c864e
+  learned: max move 1.42 m, speed scale min 0.83
+RUN practice 07 a86_kaiju              DNF t=16.9s wall=6.7s contacts 1/0 minclr 0.18@358 score 0.0 (NOT_FINISHED) line 14.3 angle 5.0 style 10.0 | mean angle 17.6 max 37.7 | 76 km/h | IZ1 0.82 a1, OZ2 0.42 a16, OZ3 0.39 a33, OZ4 0.27 a31, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 358 m  hash 0c3c19b21dbe
+  learned: max move 1.34 m, speed scale min 0.83
+RUN practice 08 a86_kaiju              DNF t=8.5s wall=2.8s contacts 1/0 minclr 0.15@226 score 0.0 (NOT_FINISHED) line 6.3 angle 0.5 style 12.0 | mean angle 6.3 max 14.3 | 83 km/h | IZ1 0.85 a1, OZ2 0.00 a4, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 226 m  hash 08a7f4e01dde
+  learned: max move 1.61 m, speed scale min 0.78
+RUN practice 09 a86_kaiju              DNF t=8.6s wall=3.0s contacts 1/0 minclr 0.08@227 score 0.0 (NOT_FINISHED) line 6.3 angle 0.5 style 12.3 | mean angle 6.5 max 14.8 | 82 km/h | IZ1 0.83 a1, OZ2 0.00 a5, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 227 m  hash 95a6b40244e2
+  learned: max move 1.43 m, speed scale min 0.73
+RUN practice 10 a86_kaiju              DNF t=8.2s wall=3.0s contacts 0/1 minclr 0.02@220 score 0.0 (NOT_FINISHED) line 6.2 angle 0.7 style 11.6 | mean angle 7.0 max 15.3 | 82 km/h | IZ1 0.83 a1, OZ2 0.00 a3, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 220 m  hash c9a916e41529
+  learned: max move 1.22 m, speed scale min 0.69
+RUN practice 11 a86_kaiju              DNF t=16.7s wall=6.5s contacts 1/0 minclr 0.18@369 score 0.0 (NOT_FINISHED) line 21.4 angle 5.2 style 12.4 | mean angle 17.9 max 36.6 | 81 km/h | IZ1 0.82 a1, OZ2 0.57 a17, OZ3 0.72 a33, OZ4 0.74 a29, OZ5 0.00 a20, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 369 m  hash 9b16e50bb4bc
+  learned: max move 1.21 m, speed scale min 0.69
+RUN practice 12 a86_kaiju              DNF t=16.7s wall=6.4s contacts 1/0 minclr 0.24@361 score 0.0 (NOT_FINISHED) line 15.2 angle 5.6 style 10.8 | mean angle 18.2 max 36.9 | 77 km/h | IZ1 0.84 a1, OZ2 0.45 a16, OZ3 0.04 a34, OZ4 0.68 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 361 m  hash 7ecebc4f6b2e
+  learned: max move 2.14 m, speed scale min 0.69
+RUN practice 13 a86_kaiju              DNF t=17.5s wall=6.7s contacts 1/0 minclr 0.07@365 score 0.0 (NOT_FINISHED) line 20.5 angle 1.1 style 10.9 | mean angle 9.6 max 20.7 | 76 km/h | IZ1 0.86 a1, OZ2 0.50 a10, OZ3 0.70 a9, OZ4 0.67 a15, OZ5 0.00! a20, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 365 m  hash 7854f4f9ac3f
+  learned: max move 1.12 m, speed scale min 0.69
+RUN practice 14 a86_kaiju              DNF t=12.4s wall=4.9s contacts 0/1 minclr 0.03@295 score 0.0 (NOT_FINISHED) line 7.8 angle 4.9 style 13.5 | mean angle 17.8 max 35.8 | 84 km/h | IZ1 1.00 a5, OZ2 0.04 a21, OZ3 0.00 a34, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 295 m  hash 2a0e5b3474d2
+  learned: max move 2.06 m, speed scale min 0.69
+RUN practice 15 a86_kaiju              DNF t=16.5s wall=6.4s contacts 0/1 minclr 0.02@364 score 0.0 (NOT_FINISHED) line 16.8 angle 5.9 style 12.8 | mean angle 19.3 max 34.4 | 81 km/h | IZ1 1.00 a4, OZ2 0.40 a24, OZ3 0.19 a29, OZ4 0.65 a33, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 364 m  hash ef703363b2c4
+  learned: max move 1.75 m, speed scale min 0.69
+RUN practice 16 a86_kaiju              DNF t=8.8s wall=3.2s contacts 0/1 minclr 0.03@230 score 0.0 (NOT_FINISHED) line 7.2 angle 0.4 style 12.2 | mean angle 6.1 max 14.2 | 81 km/h | IZ1 0.96 a1, OZ2 0.00 a4, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 230 m  hash ddf068c50bc6
+  learned: max move 1.56 m, speed scale min 0.65
+RUN practice 17 a86_kaiju              DNF t=8.9s wall=3.3s contacts 0/1 minclr 0.03@233 score 0.0 (NOT_FINISHED) line 6.3 angle 0.6 style 12.5 | mean angle 6.8 max 15.0 | 82 km/h | IZ1 0.84 a1, OZ2 0.00 a7, OZ3 0.00! a0, OZ4 0.00! a0, OZ5 0.00! a0, OZ6 0.00! a0, OZ7 0.00! a0, OZ8 0.00! a0
+  reach 233 m  hash e07c5f00df34
+  learned: max move 1.24 m, speed scale min 0.61
+RUN practice 18 a86_kaiju              FIN t=30.8s wall=12.2s contacts 0/0 minclr 0.27@368 score 35.9 (COMPLETE) line 17.7 angle 7.6 style 10.6 | mean angle 22.5 max 40.9 | 78 km/h | IZ1 1.00 a2, OZ2 0.19 a25, OZ3 0.26 a36, OZ4 0.61 a32, OZ5 0.13 a27, OZ6 0.04 a30, OZ7 0.13 a31, OZ8 0.00 a17
+  reach 637 m  CLEAN  hash 7914f7cb6a1b
+  learned: max move 7.10 m, speed scale min 0.61
+REF TRAIN DONE
