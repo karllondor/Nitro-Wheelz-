@@ -186,11 +186,13 @@ func _hub_checks() -> void:
     await process_frame
     await process_frame
     var hub = current_scene
+    # the REF LAB hub's heading, whatever 1.x release this is (1.6 still read "REF LAB 1.5"; 1.7 names itself)
     var heading_ok := false
+    var heading_re := RegEx.create_from_string("REF LAB 1\\.\\d+")
     for l in hub.find_children("*", "Label", true, false):
-        if (l as Label).text.contains("REF LAB 1.5"):
+        if heading_re.search((l as Label).text) != null:
             heading_ok = true
-    check(heading_ok, "hub heading REF LAB 1.5")
+    check(heading_ok, "hub heading REF LAB 1.x")
     check(hub.find_child("AcademyButton", true, false) != null, "hub: DRIVER ACADEMY button")
     hub.show_academy()
     await process_frame
