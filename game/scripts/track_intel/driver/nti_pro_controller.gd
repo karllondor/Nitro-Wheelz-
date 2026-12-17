@@ -39,6 +39,7 @@ const TURN_R_M := 150.0            # tighter than this = a turn the slide follow
 const STRAIGHT_SHARE := 0.6        # share of the angle target held between turns inside the drift section
 const FEINT_MIN_M := 12.0
 const GRIP_MIN_M := 20.0
+const ENTRY_OVER_MS := 2.0
 const REENTRY_LEAD_M := 10.0
 const GRIP_BETA_DEG := 10.0        # pure-pursuit steering on grip only once the slide is this small
 
@@ -215,12 +216,15 @@ func update(model, dt: float) -> Dictionary:
     var gas: float = float(u.gas)
     var brake: float = 0.0
     if bool(last.get("entry", false)):
-        # the initiation pull keeps the base's handbrake + full lock, but no full gas when already over the plan
-        if over > 0.0:
-            u.gas = clampf(1.0 - 0.25 * over, 0.3, 1.0)
+        # the initiation pull is the Academy's (handbrake + full lock + full gas: a power-over), with half gas
+        # when the car is already well over the plan
+        if over > ENTRY_OVER_MS:
+            u.gas = 0.5
         last["v_plan"] = target
         return u
-    var grip: bool = idx < k_init or (idx < plan_share.size() and plan_share[idx] == 0.0 and absf(model.drift_angle) < GRIP_BETA_DEG)
+    # grip steering (pure pursuit) on the approach, on grip stretches, and wherever the car is not sliding yet
+    # (the drift course loop is tuned for a car that slides)
+    var grip: bool = idx < k_init or absf(model.drift_angle) < GRIP_BETA_DEG
     if grip:
         # approach on grip: the gas follows the speed plan, no slide wanted, and the steer is a pure pursuit
         # of the line (the drift course loop is tuned for a sliding car)

@@ -74,6 +74,7 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 	var min_clear_s := 0.0
 	var spin := false
 	var stuck_t := 0.0
+	var reversed := false
 	var t := 0.0
 	var wall0: int = int(race.wall_collision_count)
 	var hash_rows := []
@@ -104,6 +105,8 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 		if absf(m.drift_angle) >= SPIN_DEG:
 			spin = true
 			break
+		if race.race_started and m.velocity.dot(Vector2(sin(m.heading), -cos(m.heading))) < -0.5:
+			reversed = true
 		stuck_t = stuck_t + 1.0 / 120.0 if m.speed_mps() < 1.0 and race.race_started else 0.0
 		if stuck_t > 3.0 or race.finished:
 			break
@@ -120,6 +123,8 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 			"min_dist_m": snappedf(float(st["min_dist_m"]), 0.01) if float(st["min_dist_m"]) < INF else null,
 			"angle_mean_deg": _zone_angle(rows, z)})
 	var r := {"label": label, "finished": bool(race.finished) and judge.finished, "spin": spin, "stuck": stuck_t > 3.0, "contact_end": contact_end,
+		"reversed": reversed, "max_abs_angle_deg": _max_angle(rows, layout.scoring_s, layout.finish_s),
+		"oz_angle_mean_deg": _oz_angle(rows, layout),
 		"sim_s": snappedf(t, 0.01), "wall_s": snappedf((Time.get_ticks_msec() - started_ms) / 1000.0, 0.01),
 		"wall_contacts": int(race.wall_collision_count) - wall0, "judge_contacts": int(judge.contacts),
 		"min_clearance_m": snappedf(min_clear, 0.01), "min_clearance_s": snappedf(min_clear_s, 0.1),
@@ -142,6 +147,61 @@ func _zone_angle(rows: Array, z: Dictionary) -> float:
 			n += 1
 	return snappedf(a / maxf(1.0, n), 0.1)
 
+func _max_angle(rows: Array, lo: float, hi: float) -> float:
+	var a := 0.0
+	for r in rows:
+		if float(r[0]) >= lo and float(r[0]) <= hi:
+			a = maxf(a, absf(float(r[2])))
+	return snappedf(a, 0.1)
+
+## Mean |angle| over all Outer Zone windows together (every tick inside any OZ window counts once).
+func _oz_angle(rows: Array, layout) -> float:
+	var a := 0.0
+	var n := 0
+	for r in rows:
+		var s: float = float(r[0])
+		for z in layout.zones:
+			if z["kind"] == "OZ" and s >= float(z["s0"]) and s <= float(z["s1"]):
+				a += absf(float(r[2]))
+				n += 1
+				break
+	return snappedf(a / maxf(1.0, n), 0.1)
+
+## The pre-registered gates (docs/dev/track_intel/driver/PHASE_D_PREREG.md) for one assessed run.
+func _gates(r: Dictionary) -> Dictionary:
+	var g := {}
+	var all_in := true
+	for z in r["zones"]:
+		all_in = all_in and bool(z["entered"])
+	g["S1"] = {"pass": bool(r["finished"]) and all_in, "value": "finished %s, zones entered %s" % [r["finished"], all_in]}
+	g["S2"] = {"pass": int(r["wall_contacts"]) == 0 and int(r["judge_contacts"]) == 0,
+		"value": "race walls %d, judge contacts %d, min clearance %.2f m" % [r["wall_contacts"], r["judge_contacts"], r["min_clearance_m"]]}
+	g["S3"] = {"pass": not bool(r["spin"]) and not bool(r["stuck"]) and not bool(r["reversed"]),
+		"value": "spin %s, stop>3s %s, reverse %s" % [r["spin"], r["stuck"], r["reversed"]]}
+	var oz_ok := true
+	var oz_txt := []
+	for z in r["zones"]:
+		if z["kind"] != "OZ":
+			continue
+		var e = z["min_edge_m"]
+		var ok: bool = e != null and float(e) <= 0.6 and float(z["quality"]) >= 0.6
+		oz_ok = oz_ok and ok
+		oz_txt.append("%s %s/%.2f" % [z["id"], "-" if e == null else "%.2f" % float(e), float(z["quality"])])
+	var p1: bool = float(r["oz_angle_mean_deg"]) >= 32.0 and float(r["oz_angle_mean_deg"]) <= 45.0 and float(r["max_abs_angle_deg"]) <= 55.0
+	g["P1"] = {"pass": p1, "value": "OZ mean %.1f deg, max %.1f deg" % [r["oz_angle_mean_deg"], r["max_abs_angle_deg"]]}
+	g["P2"] = {"pass": oz_ok, "value": "min rear-bumper gap m / quality: " + ", ".join(oz_txt)}
+	var iz_ok := true
+	var iz_txt := []
+	for z in r["zones"]:
+		if z["kind"] == "OZ":
+			continue
+		var d = z["min_dist_m"]
+		var ok2: bool = d != null and float(d) <= 1.5 and float(z["quality"]) >= 0.6
+		iz_ok = iz_ok and ok2
+		iz_txt.append("%s %s/%.2f" % [z["id"], "-" if d == null else "%.2f" % float(d), float(z["quality"])])
+	g["P3"] = {"pass": iz_ok, "value": "wheel distance m / quality: " + ", ".join(iz_txt)}
+	return g
+
 func _mean_angle(rows: Array, lo: float, hi: float) -> float:
 	var a := 0.0
 	var n := 0
@@ -160,7 +220,15 @@ func _mean_speed(rows: Array, lo: float, hi: float) -> float:
 			n += 1
 	return snappedf(a / maxf(1.0, n) * 3.6, 0.1)
 
+const REF_SESSION = preload("res://scripts/track_intel/driver/nti_ref_pro_session.gd")
+
+## Profile numbers the briefing-aimed #157 controller runs with (reported with every result).
+func _mpc_overrides() -> Dictionary:
+	return {"clearance_m": float(_arg("--clear", "0.35")), "line_pull": float(_arg("--pull", "0.05"))}
+
 func _run_new(track: Dictionary, car: String, plan: Dictionary, label: String, stop_on_contact := false) -> Dictionary:
+	if _arg("--controller", "academy") == "mpc":
+		return await _run_mpc(track, car, plan, label, stop_on_contact)
 	var race = await _load(track, car)
 	var drv = DRIVER.new()
 	race.add_child(drv)
@@ -172,6 +240,17 @@ func _run_new(track: Dictionary, car: String, plan: Dictionary, label: String, s
 	r["race"] = race
 	drv.active = false
 	drv.release()
+	return r
+
+func _run_mpc(track: Dictionary, car: String, plan: Dictionary, label: String, stop_on_contact := false) -> Dictionary:
+	var race = await _load(track, car)
+	var sess = REF_SESSION.new()
+	sess.attach_reference(race, "PRO", 1, "mpc", race.track.layout, plan, _mpc_overrides())
+	var r: Dictionary = await _measure(race, label, 150.0, stop_on_contact)
+	r["race"] = race
+	r["controller"] = "mpc (#157) + briefing plan"
+	r["profile_overrides"] = _mpc_overrides()
+	sess.detach()
 	return r
 
 func _run_old(track: Dictionary, car: String, profile: String, strategy: String) -> Dictionary:
@@ -312,14 +391,19 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 	var best := {}
 	var clean := {}
 	for k in range(budget):
+		# drive exactly what would be saved: the plan goes through its JSON form (offsets rounded to 1 mm)
+		# before every run, so a frozen plan file reproduces its practice run bit for bit
+		plan = PLAN.from_json(PLAN.to_json(plan))
 		var r: Dictionary = await _run_new(track, car, plan, "practice %02d %s" % [k + 1, car], true)
 		var race = r["race"]
 		r["car"] = car
 		r["practice"] = k + 1
 		r["reach_s"] = snappedf(float(r["rows"].back()[0]) if not r["rows"].is_empty() else 0.0, 0.1)
-		var clean_run: bool = r["finished"] and int(r["wall_contacts"]) == 0 and int(r["judge_contacts"]) == 0 and not r["spin"]
+		# clean = the safety gates S1-S3 of the pre-registration (finish, all zones, no contact, no spin/stop/reverse)
+		var g: Dictionary = _gates(r)
+		var clean_run: bool = bool(g["S1"]["pass"]) and bool(g["S2"]["pass"]) and bool(g["S3"]["pass"])
 		_print(r)
-		print("  reach %.0f m%s" % [r["reach_s"], "  CLEAN" if clean_run else ""])
+		print("  reach %.0f m%s  hash %s" % [r["reach_s"], "  CLEAN" if clean_run else "", str(r.get("hash", "")).substr(0, 12)])
 		if best.is_empty() or float(r["reach_s"]) > float(best.get("reach_s", 0.0)) or (clean_run and float(r["score"]) > float(best.get("score", -1.0))):
 			best = {"reach_s": r["reach_s"], "score": r["score"], "practice": k + 1, "plan": PLAN.to_json(plan)}
 		if r["spin"] or r["contact_end"] or r["stuck"]:
@@ -339,8 +423,7 @@ func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: 
 		runs.append(r)
 		if clean_run and clean.is_empty():
 			clean = {"practice": k + 1, "plan": best["plan"] if best["practice"] == k + 1 else PLAN.to_json(plan)}
-		if clean_run and moved < 0.05:
-			break
+			break                     # protocol: the plan is frozen after the first clean full run
 	var frozen: String = clean.get("plan", best.get("plan", ""))
 	if out_dir != "":
 		var f := FileAccess.open(out_dir.path_join("plan_%s_%s_%s.json" % [track["ref"], car, setup]), FileAccess.WRITE)
@@ -370,12 +453,30 @@ func _go() -> void:
 			"assess":
 				var plan_path := _arg("--plan", "")
 				var plan: Dictionary = PLAN.from_json(FileAccess.get_file_as_string(plan_path))
+				var hashes := []
+				var verdicts := []
 				for k in 3:
 					var r: Dictionary = await _run_new(track, car, plan, "assess %d %s" % [k + 1, car])
 					r.erase("race")
 					r["car"] = car
+					r["gates"] = _gates(r)
 					_print(r)
+					hashes.append(r["hash"])
+					for gk in ["S1", "S2", "S3", "P1", "P2", "P3"]:
+						print("  %s %s  %s" % [gk, "PASS" if r["gates"][gk]["pass"] else "FAIL", r["gates"][gk]["value"]])
 					results.append(r)
+				var same: bool = hashes.size() == 3 and hashes[0] == hashes[1] and hashes[1] == hashes[2]
+				print("  S5 %s  trace hashes %s" % ["PASS" if same else "FAIL", ", ".join(hashes.map(func(h): return str(h).substr(0, 12)))])
+				var safe := same
+				var pro := same
+				for r in results.slice(results.size() - 3):
+					for gk in ["S1", "S2", "S3"]:
+						safe = safe and bool(r["gates"][gk]["pass"])
+					for gk in ["P1", "P2", "P3"]:
+						pro = pro and bool(r["gates"][gk]["pass"])
+				var verdict: String = "ACCEPTED PRO" if safe and pro else ("CLEAN, NOT PRO" if safe else "FAIL")
+				print("VERDICT %s %s (S4 checked by the static scan in the report)" % [car, verdict])
+				results.append({"car": car, "verdict": verdict, "s5_same_hash": same, "plan": plan_path})
 			"baseline":
 				var race = await _load(track, car)
 				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))
