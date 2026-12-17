@@ -30,6 +30,7 @@ var status := "waiting"
 var label_text := ""
 var _tele: Label
 var _layer: CanvasLayer
+var _box: VBoxContainer
 var _takeover: Button
 
 static func requested() -> bool:
@@ -98,10 +99,11 @@ func _build_ui() -> void:
 	var vp := get_viewport().get_visible_rect().size
 	var fpx := clampi(int(minf(vp.x, vp.y) / 40.0), 11, 26)
 	var box := VBoxContainer.new()
-	box.offset_left = 8.0              # UI placement (left edge, 30 % down)
+	box.offset_left = 8.0              # UI placement (left edge, under the LAB zone card: _place_box)
 	box.offset_top = vp.y * 0.30
 	box.custom_minimum_size = Vector2(minf(vp.x * 0.62, fpx * 30.0), 0)
 	_layer.add_child(box)
+	_box = box
 	var bg := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.04, 0.05, 0.08, 0.72)
@@ -126,6 +128,23 @@ func _build_ui() -> void:
 func _process(_dt: float) -> void:
 	if _tele != null:
 		_update_text()
+	_place_box()
+
+## 1.7: the AI panel sits under the LAB's NEXT-zone card (its height depends on the HUD scale and the zone text),
+## never over it; at least 30 % down the screen.
+func _place_box() -> void:
+	if _box == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var top := vp.y * 0.30
+	var n = session.get("next_label") if session != null else null
+	if n != null and is_instance_valid(n):
+		var c: Node = n
+		while c != null and c is Control:
+			if c is PanelContainer or c is Panel:
+				top = maxf(top, (c as Control).get_global_rect().end.y + 10.0)
+			c = c.get_parent()
+	_box.offset_top = minf(top, vp.y * 0.55)
 
 ## Body clearance of the rear corners and the rear bumper centre to the real wall (amendment 1, option B).
 func rear_clearance() -> float:

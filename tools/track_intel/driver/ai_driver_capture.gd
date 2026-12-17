@@ -5,7 +5,7 @@ extends SceneTree
 ## presses the InputMap actions only. Godot Movie Maker, real rendering, the game's own engine and tyre audio.
 ##   xvfb-run -a -s "-screen 0 1200x2000x24" godot --path <staged LAB tree> --write-movie <out>.avi --fixed-fps 60 \
 ##       --script <abs>/tools/track_intel/driver/ai_driver_capture.gd -- --track REF-01 --car a86_kaiju \
-##       --profile PRO [--camera 1] [--telemetry 1] [--quality HIGH] [--tail 4]
+##       --profile PRO [--camera 1] [--telemetry 1] [--quality HIGH] [--tail 4] [--max-s 150]
 const HUB_SCENE := "res://scenes/labs/nti_ref_lab_hub.tscn"
 const DEV = preload("res://scripts/dev_settings.gd")
 
@@ -55,7 +55,8 @@ func _run() -> void:
 		await process_frame
 	_mark("CLIP_START", "AI DRIVER %s" % JSON.stringify(race.get_meta("nti_ai_driver", {})))
 	var t := 0.0
-	while t < 150.0 and not race.finished:
+	var max_s := float(_arg("--max-s", "150"))
+	while t < max_s and not race.finished:
 		await physics_frame
 		if race.is_physics_processing():
 			t += 1.0 / 120.0
