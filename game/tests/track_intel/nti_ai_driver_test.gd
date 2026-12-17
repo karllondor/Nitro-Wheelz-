@@ -1,6 +1,7 @@
 extends SceneTree
 ## REF LAB 1.7 (#161 Phase D, amendment 1) · AI DRIVER mode and the zero-score overlay fix.
-##   1. θ is general: 13 numbers, no array, no track or station data; profile gates = the amendment's bands;
+##   1. θ is general: 15 numbers, no array, no track or station data; profile gates = the amendment's bands;
+##      the bundled checkpoints (3 cars x SAFE / PRO / CONTENT, Ferropolis) parse and stay inside θ's bounds;
 ##   2. the plan is rebuilt from each track's own geometry (Ferropolis and Vallelunga give different lines);
 ##   3. overlay: with a #157 driver attached (its results_open isolation) no result panel appears before the finish;
 ##   4. AI DRIVER on Ferropolis: the driver attaches through the hub settings, presses the actions, the car drives,
@@ -11,6 +12,7 @@ const THETA = preload("res://scripts/track_intel/driver/nti_driver_theta.gd")
 const AI = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
 const REF_SESSION = preload("res://scripts/track_intel/driver/nti_ref_pro_session.gd")
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
+const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
 const ACTIONS := ["steer_left", "steer_right", "throttle", "brake", "handbrake"]
 
@@ -63,6 +65,40 @@ func _theta_checks() -> void:
 	check(THETA.GATES["PRO"]["angle"] == [32.0, 45.0] and THETA.GATES["PRO"]["rear"] == [0.3, 0.6], "PRO gates 32-45 deg, 0.3-0.6 m")
 	check(THETA.GATES["CONTENT"]["angle"] == [40.0, 55.0] and THETA.GATES["CONTENT"]["rear"] == [0.1, 0.3], "CONTENT gates 40-55 deg, 0.1-0.3 m")
 	check(AI.HOLDOUT == ["REF-04", "REF-05"], "Mondello and Warsaw are the AI DRIVER's held-out tracks")
+
+## The bundled checkpoints the AI DRIVER mode loads: one per trained car and profile, named after them, from
+## Ferropolis (REF-01), θ inside the trainer's bounds (general numbers only), verdict stated.
+func _checkpoint_checks() -> void:
+	var names: Array = []
+	var dir := DirAccess.open(AI.CKPT_DIR)
+	if dir != null:
+		for f in dir.get_files():
+			if f.ends_with(".json"):
+				names.append(f)
+	var bad: Array = []
+	for f in names:
+		var parts: PackedStringArray = f.trim_suffix(".json").split("_", false)
+		var prof: String = parts[parts.size() - 1]
+		var car := "_".join(parts.slice(2, parts.size() - 1))
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(AI.CKPT_DIR.path_join(f)))
+		var d: Dictionary = THETA.load_checkpoint(AI.CKPT_DIR.path_join(f))
+		var ok := raw is Dictionary and not d.is_empty() and parts[0] == "theta" and parts[1] == AI.TRAINED_ON
+		ok = ok and car in CARS.ORDER and prof in ["SAFE", "PRO", "CONTENT"]
+		ok = ok and str(d.get("car", "")) == car and str(d.get("profile", "")) == prof
+		ok = ok and str(d.get("trained_on", "")) == AI.TRAINED_ON and str(d.get("verdict", "")) != ""
+		if ok:
+			var t: Dictionary = (raw as Dictionary).get("theta", {})
+			for k in t:
+				ok = ok and THETA.DIMS.has(k) and typeof(t[k]) == TYPE_FLOAT and is_equal_approx(float(t[k]), float(d["theta"][k]))
+		if not ok:
+			bad.append(f)
+	check(names.size() == 9 and bad.is_empty(), "bundled checkpoints: %d files, name = car + profile, REF-01, θ in bounds, verdict set %s" % [names.size(), str(bad)])
+	var missing: Array = []
+	for car in ["red", "a86_kitsune", "a86_kaiju"]:
+		for prof in ["SAFE", "PRO", "CONTENT"]:
+			if not FileAccess.file_exists(AI.checkpoint_path(car, prof)):
+				missing.append(car + " " + prof)
+	check(missing.is_empty(), "LADA, KITSUNE and KAIJU each have a SAFE, PRO and CONTENT checkpoint %s" % str(missing))
 
 func _overlay_checks() -> void:
 	var race = await _load("REF-01", "a86_kaiju", false)
@@ -142,6 +178,7 @@ func _hub_checks() -> void:
 func _run() -> void:
 	print("NTI AI driver test (REF LAB 1.7)")
 	_theta_checks()
+	_checkpoint_checks()
 	await _overlay_checks()
 	await _ai_checks()
 	await _hub_checks()

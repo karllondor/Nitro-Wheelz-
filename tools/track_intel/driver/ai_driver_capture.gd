@@ -1,7 +1,7 @@
 extends SceneTree
 ## #161 Phase D · REF LAB 1.7 content capture of the AI DRIVER mode, the way the owner starts it: the LAB hub
 ## (nti_ref_lab_hub.tscn) with track / car / profile / camera / telemetry set as on the AI DRIVER page, then the hub's
-## own drive_ai() (stock setup, recorder off, the trained checkpoint from res://tracks/reference/driver). The driver
+## own drive_ai() (stock setup, recorder off, the trained checkpoint from res://scripts/track_intel/driver/checkpoints). The driver
 ## presses the InputMap actions only. Godot Movie Maker, real rendering, the game's own engine and tyre audio.
 ##   xvfb-run -a -s "-screen 0 1200x2000x24" godot --path <staged LAB tree> --write-movie <out>.avi --fixed-fps 60 \
 ##       --script <abs>/tools/track_intel/driver/ai_driver_capture.gd -- --track REF-01 --car a86_kaiju \

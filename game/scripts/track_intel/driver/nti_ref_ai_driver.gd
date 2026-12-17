@@ -1,7 +1,7 @@
 extends Node
 ## REF LAB 1.7 (#161 Phase D, owner: "Prepare a selectable AI DRIVER mode so I can watch the trained driver in
 ## the LAB"). Added to the reference race by nti_ref_session.gd when the hub started an AI DRIVER run.
-##   * the trained θ of the chosen car + profile (bundled checkpoint, res://tracks/reference/driver/), or the
+##   * the trained θ of the chosen car + profile (bundled checkpoint, res://scripts/track_intel/driver/checkpoints/), or the
 ##     profile's untrained starting values when there is none (said on screen);
 ##   * the plan is built HERE, from this track's geometry and briefing + θ (no replay, any non-holdout track);
 ##   * the #157 Pro Driver session drives through the InputMap actions only (nti_ref_pro_session.gd), seed 1;
@@ -16,7 +16,7 @@ const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const SETTING := "nitro/ref_lab/ai_driver"
 const SETTING_PROFILE := "nitro/ref_lab/ai_profile"
 const SETTING_TELEMETRY := "nitro/ref_lab/ai_telemetry"
-const CKPT_DIR := "res://tracks/reference/driver"
+const CKPT_DIR := "res://scripts/track_intel/driver/checkpoints"
 const HOLDOUT := ["REF-04", "REF-05"]
 const TRAINED_ON := "REF-01"
 
