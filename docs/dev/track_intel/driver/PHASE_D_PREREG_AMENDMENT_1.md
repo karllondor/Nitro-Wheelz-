@@ -327,3 +327,24 @@ crossed it wall to wall. That is what added the angle cap. All five runs are cou
 - LADA PRO starts again from the 1c best θ with `drift_acc_id = 1` (`--used 59 --shares 41,40,40`, ES seed 164).
 - SAFE and CONTENT follow with warm starts as in section C. ES can move `drift_acc_id` like any other number.
 - Gates unchanged. 180 Ferropolis runs per car in total.
+
+## Amendment 1e — acceptance by gates, not by fitness; written before any acceptance run (2026-12-17)
+**What happened.** Two KITSUNE SAFE runs passed every SAFE gate on seed 1: run 128 (fitness 102.92) and run 134
+(104.45).
+- Neither was the checkpoint. Run 121 (105.41) had a higher fitness and misses R in one Outer Zone (0.96 m
+  against the 1–2 m band).
+- Section C started the acceptance check only for a new checkpoint, so these two runs were never checked.
+- That conflicts with section C's own rule: *acceptance is decided by the gates, never by the fitness.*
+
+**Change.**
+1. **From now on**, every run that passes all gates of its profile goes to the acceptance check, whether or not it
+   is the checkpoint. The check is seeds 2, 3, 1, and seed 1 must repeat the trace hash.
+   - If the check passes, that θ becomes the profile's checkpoint with verdict ACCEPTED.
+   - The fitness checkpoint is kept in the history.
+   - This is in `ref_train.gd`. The three training processes already running keep the section C rule until they
+     end.
+2. **Runs before this amendment.** Each all-gates run that was not checked gets the same check afterwards
+   (`ref_train.gd --mode accept --history … --run N`), highest fitness first, until one passes or the car's budget
+   is spent. Every check run counts against the 200-run cap of that car. Once Ferropolis training has used its 180,
+   the check runs come out of the 20-run transfer allowance.
+3. Gates, fitness and the profile budgets are unchanged.

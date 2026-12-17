@@ -30,7 +30,16 @@ func _arg(n: String, fallback := "") -> String:
 func _initialize() -> void:
 	_go.call_deferred()
 
+## Amendment 1 section D: REF-04 Mondello and REF-05 Warsaw are unseen holdouts. No run, no tuning, no
+## evaluation on them in this iteration: the trainer refuses them outright.
+const HOLDOUT := ["REF-04", "REF-05"]
+
 func _track(ref: String) -> Dictionary:
+	if ref in HOLDOUT:
+		push_error("%s is a holdout track (amendment 1, section D): refused" % ref)
+		print("HOLDOUT REFUSED %s" % ref)
+		quit(2)
+		return {}
 	for t in HUB.TRACKS:
 		if str(t["ref"]) == ref:
 			return t
@@ -711,6 +720,13 @@ func _log(r: Dictionary, kind: String, decision: String) -> Dictionary:
 		",".join(fails) if not fails.is_empty() else "none", decision])
 	return e
 
+## the gates of a history entry (name -> bool)
+func _gates_all_slim(g: Dictionary) -> bool:
+	for k in g:
+		if not bool(g[k]):
+			return false
+	return true
+
 func _save_ckpt(track: Dictionary, car: String, profile: String, best: Dictionary, verdict: String, acc: Array) -> void:
 	if out_dir == "":
 		return
@@ -822,7 +838,9 @@ func _train(track: Dictionary, car: String) -> Array:
 					stage_n = 0
 					cur_theta = best["theta"]
 					skill = (best["skill"] as Dictionary).duplicate(true)
-			if better and _gates_all(r["gates_v2"]) and not tried_accept.has(e["hash"]) and n + 3 <= allowed:
+			# amendment 1e: every run that passes all gates of its profile goes to the acceptance check, best or
+			# not (acceptance is decided by the gates, never by the fitness)
+			if _gates_all(r["gates_v2"]) and not tried_accept.has(e["hash"]) and n + 3 <= allowed:
 				tried_accept[e["hash"]] = true
 				var all_ok := true
 				var fits := [float(r["fitness"])]
@@ -842,9 +860,10 @@ func _train(track: Dictionary, car: String) -> Array:
 						"gates": ea["gates"]})
 				if all_ok:
 					accepted = true
+					best = e
 					_save_ckpt(track, car, prof, best, "ACCEPTED " + prof, acc_log)
 					print("ACCEPTED %s %s at car run %d" % [car, prof, _run_no])
-				else:
+				elif better:
 					# robust fitness: the checkpoint is only as good as its worst seed
 					best_fit = fits.min()
 					best["fitness"] = snappedf(best_fit, 0.01)
@@ -924,6 +943,40 @@ func _go() -> void:
 					_dump_rows("rows_%s_%s_%s_s%s.json" % [track["ref"], car, prof2, sd], r2["rows"])
 					var e2: Dictionary = _log(r2, "eval", "verdict " + ("PASS" if _gates_all(r2["gates_v2"]) else ("CLEAN" if _valid(r2["gates_v2"]) else "FAIL")))
 					results.append(e2)
+			"accept":
+				# amendment 1e: the acceptance check (seeds 2, 3, 1; the seed-1 trace hash must repeat) for one run of
+				# the history that passed every gate of its profile but was not the checkpoint. Counted runs.
+				var hist: String = _arg("--history", "")
+				var want: int = int(_arg("--run", "0"))
+				var src := {}
+				for line in FileAccess.get_file_as_string(hist).split("\n"):
+					if line.strip_edges() == "":
+						continue
+					var he: Variant = JSON.parse_string(line)
+					if he is Dictionary and int(he.get("run", -1)) == want:
+						src = he
+				if src.is_empty() or not _gates_all_slim(src["gates"]):
+					print("ACCEPT REFUSED: run %d not found or not all gates" % want)
+					continue
+				var prof3: String = str(src["profile"])
+				_hist_path = out_dir.path_join("history_%s_%s.jsonl" % [track["ref"], car]) if out_dir != "" else ""
+				_run_no = int(_arg("--first", "0"))
+				_stage = "ACCEPT"
+				var all_ok := true
+				var acc_log := [{"seed": 1, "run": want, "pass": true, "hash": src["hash"], "fitness": src["fitness"]}]
+				for sd in [2, 3, 1]:
+					_run_no += 1
+					var ra: Dictionary = await _run_theta(track, car, THETA.clamp_theta(src["theta"]), prof3, sd, "accept %s %s s%d" % [car, prof3, sd], src.get("skill", {}))
+					var ok: bool = _gates_all(ra["gates_v2"])
+					if sd == 1:
+						ok = ok and ra["hash"] == src["hash"]
+					all_ok = all_ok and ok
+					var ea: Dictionary = _log(ra, "accept", "PASS" if ok else "FAIL")
+					acc_log.append({"seed": sd, "run": ea["run"], "pass": ok, "hash": ea["hash"], "fitness": ea["fitness"], "gates": ea["gates"]})
+				print("%s %s %s run %d: %s" % ["ACCEPTED" if all_ok else "ACCEPTANCE FAILED", car, prof3, want, JSON.stringify(acc_log)])
+				var keep := src.duplicate(true)
+				keep["theta"] = THETA.clamp_theta(src["theta"])
+				_save_ckpt(track, car, prof3, keep, ("ACCEPTED " + prof3) if all_ok else "CANDIDATE (acceptance failed)", acc_log)
 			"baseline":
 				var race = await _load(track, car)
 				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))
