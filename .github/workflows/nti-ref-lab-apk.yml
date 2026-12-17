@@ -1,13 +1,13 @@
-# NITRO REFERENCE DRIFT PACK REF LAB 1.6 (#164 + #160 + #161; versionCode 7, based on 1.5 = versionCode 6): a retained
+# NITRO REFERENCE DRIFT PACK REF LAB 1.7 (#164 + #160 + #161; versionCode 8, based on 1.6 = versionCode 7): a retained
 # Actions artifact of the standalone REFERENCE LAB app (package com.karllondor.nitrowheelz.lab.ref, separate from QA70 /
-# STABLE / the NTI LAB). 1.6 = 1.5 + the track is fully built and warm before the first drive (owner 2026-12-16: "powinna
-# się trasa załadować zanim skończymy ładowanie"): the overlay, HUD and recorder are built under the LOADING TRACK screen,
-# every part, guide band and camera is drawn once there and the AUTO render quality decides before the car can move.
-# The #161 Phase D driver scripts (game/scripts/track_intel/driver, work in progress) are in the tree but nothing in the
-# app loads them. 1.5 = 1.4 + the Warsaw / Mondello stutter fix + smooth hub track cards + corner-long outer zones.
-# Runs only for the LAB branch or by hand. It runs the reference pack, setup, union and academy tests and builds the
-# game/ tree of SOURCE_COMMIT with tools/track_intel/build_ref_lab_apk.sh in a staging copy; production project.godot /
-# export_presets.cfg are not modified. No release, no merge, not QA / STABLE.
+# STABLE / the NTI LAB). 1.7 = 1.6 + the AI DRIVER mode (#161 Phase D, owner 2026-12-17: watch the trained driver; car,
+# profile SAFE / PRO / CONTENT, camera, optional telemetry; held-out tracks Mondello / Warsaw locked; recorder off) and
+# the zero-score overlay fix (no reference result panel while a driver is attached, until the finish; AI result
+# labelled). The driver presses the InputMap actions only; production physics and scoring unchanged.
+# 1.6 = 1.5 + the track is fully built and warm before the first drive. 1.5 = 1.4 + the Warsaw / Mondello stutter fix.
+# Runs only for the LAB branch or by hand. It runs the reference pack, setup, union, academy and driver tests and builds
+# the game/ tree of SOURCE_COMMIT with tools/track_intel/build_ref_lab_apk.sh in a staging copy; production
+# project.godot / export_presets.cfg are not modified. No release, no merge, not QA / STABLE.
 name: NITRO REF LAB APK
 on:
   push:
@@ -17,10 +17,10 @@ on:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: a320f85f5ebe88813aac5bcd74e33ac8b2dff482
+        default: 8a9ae7028b6db27540f521ae1a864da3f592b404
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
-        default: '7'
+        default: '8'
 permissions:
   contents: read
 jobs:
@@ -28,8 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || 'a320f85f5ebe88813aac5bcd74e33ac8b2dff482' }}
-      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '7' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '8a9ae7028b6db27540f521ae1a864da3f592b404' }}
+      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '8' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +40,7 @@ jobs:
           git cat-file -e "$SOURCE_COMMIT^{commit}"
           git diff --quiet "$SOURCE_COMMIT" HEAD -- game tools/track_intel/build_ref_lab_apk.sh || { echo "FAIL: game/ differs from $SOURCE_COMMIT"; git diff --stat "$SOURCE_COMMIT" HEAD -- game; exit 1; }
           echo "game/ tree identical to $SOURCE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Verify REF 1.6 scope before generating build files
+      - name: Verify REF 1.7 scope before generating build files
         run: bash tools/track_intel/scope_check.sh
       - uses: actions/setup-java@v4
         with:
@@ -90,7 +90,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-test.log" lab-out/reference_test.log
-      - name: REF 1.2 setup tests (kept in 1.6)
+      - name: REF 1.2 setup tests (kept in 1.7)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-setup"; mkdir -p "$PROFILE"
@@ -101,7 +101,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-setup.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-setup.log" lab-out/ref_setup_test.log
-      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.6)
+      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.7)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/union-test"; mkdir -p "$PROFILE"
@@ -123,6 +123,22 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/academy-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/academy-test.log" lab-out/academy_test.log
+      - name: AI DRIVER + driver tests (1.7 - AI DRIVER mode, overlay fix, input-only scan, determinism)
+        run: |
+          set -euo pipefail
+          PROFILE="$RUNNER_TEMP/ref-ai"; mkdir -p "$PROFILE"
+          XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
+            --script res://tests/track_intel/nti_ai_driver_test.gd > "$RUNNER_TEMP/ai-test.log" 2>&1 || true
+          grep -E "^NTI checks|^PASS:|^FAIL:|CHECK FAILED|SCRIPT ERROR" "$RUNNER_TEMP/ai-test.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "^PASS: nti_ai_driver_test" "$RUNNER_TEMP/ai-test.log"
+          XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
+            --script res://tests/track_intel/nti_driver_test.gd > "$RUNNER_TEMP/driver-test.log" 2>&1 || true
+          grep -E "^NTI checks|^PASS:|^FAIL:|CHECK FAILED|SCRIPT ERROR" "$RUNNER_TEMP/driver-test.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "^PASS: nti_driver_test" "$RUNNER_TEMP/driver-test.log"
+          ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ai-test.log" "$RUNNER_TEMP/driver-test.log"
+          mkdir -p lab-out
+          cp "$RUNNER_TEMP/ai-test.log" lab-out/ai_driver_test.log
+          cp "$RUNNER_TEMP/driver-test.log" lab-out/driver_test.log
       - name: Build the LAB APK
         id: build
         run: |
