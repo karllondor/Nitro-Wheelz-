@@ -1,0 +1,110 @@
+{
+ "gpu": "llvmpipe (LLVM 20.1.2, 256 bits)",
+ "probe": "ref-lab-startup-1",
+ "renderer": "opengl3",
+ "seconds": 20.0,
+ "tracks": [
+  {
+   "car_moved_m": 179.2,
+   "first_12_frames_ms": [
+    37.8,
+    36.2,
+    41.5,
+    38.6,
+    37.6,
+    43.3,
+    39.1,
+    39.2,
+    39.8,
+    36.3,
+    39.9,
+    40.0
+   ],
+   "frames": 527,
+   "handoff_left_open": false,
+   "load_ms": 26260.0,
+   "max_at_frame": 464,
+   "max_at_s": 17.12,
+   "max_loading_frame_ms": 9526.4,
+   "max_ms": 256.2,
+   "mean_ms": 37.97,
+   "median_ms": 37.51,
+   "over_100ms": 1,
+   "over_50ms": 8,
+   "ref": "REF-01",
+   "warmup": {
+    "auto_quality": {
+     "auto": true,
+     "done": false,
+     "frames": 106,
+     "medians_ms": [
+      97.4,
+      44.2
+     ],
+     "steps": 2,
+     "to": [
+      "MEDIUM",
+      "LOW"
+     ]
+    },
+    "build_ms": 99.4,
+    "overview_draw_calls": 289,
+    "overview_span_m": 269.0,
+    "ready_ms": 22143.1,
+    "warm_frames": 116,
+    "warm_ms": 22038.8
+   }
+  },
+  {
+   "car_moved_m": 65.9,
+   "first_12_frames_ms": [
+    28.2,
+    29.4,
+    38.5,
+    33.0,
+    32.9,
+    34.3,
+    34.7,
+    33.4,
+    34.6,
+    33.1,
+    31.4,
+    31.7
+   ],
+   "frames": 623,
+   "handoff_left_open": false,
+   "load_ms": 12929.0,
+   "max_at_frame": 453,
+   "max_at_s": 13.93,
+   "max_loading_frame_ms": 3346.7,
+   "max_ms": 136.9,
+   "mean_ms": 32.11,
+   "median_ms": 31.12,
+   "over_100ms": 1,
+   "over_50ms": 1,
+   "ref": "REF-05",
+   "warmup": {
+    "auto_quality": {
+     "auto": true,
+     "done": false,
+     "frames": 106,
+     "medians_ms": [
+      68.6,
+      37.8
+     ],
+     "steps": 2,
+     "to": [
+      "MEDIUM",
+      "LOW"
+     ]
+    },
+    "build_ms": 89.5,
+    "overview_draw_calls": 311,
+    "overview_span_m": 218.5,
+    "ready_ms": 11553.1,
+    "warm_frames": 116,
+    "warm_ms": 11457.9
+   }
+  }
+ ]
+}

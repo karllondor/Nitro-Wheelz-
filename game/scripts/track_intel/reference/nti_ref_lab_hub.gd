@@ -27,6 +27,7 @@ const REF_TRACK = preload("res://scripts/track_intel/reference/nti_reference_tra
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
+const SESSION = preload("res://scripts/track_intel/reference/nti_ref_session.gd")
 const STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
@@ -68,6 +69,10 @@ var _validator_index := 0
 
 func _ready() -> void:
     name = "NitroRefLabHub"
+    # 1.6: a LOADING TRACK screen left over from a run that never reached its start (never stays over the hub)
+    var stale := get_tree().root.get_node_or_null(SESSION.HANDOFF)
+    if stale != null:
+        stale.queue_free()
     add_to_group("own_go_back")
     get_tree().set_auto_accept_quit(false)
     build = _read_build()
@@ -558,6 +563,14 @@ func _setup_slider(v: String, data: Dictionary, st: Dictionary, key: String, tit
 func drive() -> void:
     _apply_cfg()
     ProjectSettings.set_setting(REF_SETUP.ACTIVE, true)
+    # 1.6: the LOADING TRACK screen opens here and stays up (on the root, across the scene change) until the
+    # race session has built the track, the guide and the HUD and drawn every material once (nti_ref_session.gd)
+    if DisplayServer.get_name() != "headless" and get_tree().root.get_node_or_null(SESSION.HANDOFF) == null:
+        var screen: NitroBusy = NitroBusy.open(get_tree().root, "LOADING TRACK", false, true)
+        screen.name = SESSION.HANDOFF
+        screen.set_text("LOADING TRACK", "%s · %s" % [str(TRACKS[int(cfg["track"])]["name"]), str(cfg["car"]).to_upper().replace("_", " ")])
+        await RenderingServer.frame_post_draw
+        await RenderingServer.frame_post_draw
     get_tree().change_scene_to_file(RACE_SCENE)
 
 ## 1.4 (#160): DRIVER ACADEMY - pick one exercise; it opens on the real Drift Park (free drive) with only

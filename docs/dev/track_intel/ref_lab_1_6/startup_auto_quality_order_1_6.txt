@@ -1,0 +1,10 @@
+STARTUP_MARK load REF-01
+NITRO_RENDER AUTO fallback to MEDIUM (median frame 97.4 ms)
+NITRO_RENDER AUTO fallback to LOW (median frame 44.2 ms)
+STARTUP_MARK drivable REF-01
+STARTUP_MARK end REF-01
+STARTUP_MARK load REF-05
+NITRO_RENDER AUTO fallback to MEDIUM (median frame 68.6 ms)
+NITRO_RENDER AUTO fallback to LOW (median frame 37.8 ms)
+STARTUP_MARK drivable REF-05
+STARTUP_MARK end REF-05

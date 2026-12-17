@@ -16,6 +16,14 @@ extends Node
 ##  * Results panel over the production results: reference score breakdown, run id, owner
 ##    classification GOOD / RETRY / DIFFICULT + note, EXPORT RUN (ZIP, Android storage chooser).
 ## Settings come from the reference LAB menu through ProjectSettings nitro/ref_lab/*.
+##
+## 1.6 (owner 2026-12-16: "trochę przycina na początku ... trasa powinna się załadować zanim skończymy ładowanie"):
+## nothing drives before the track is warm. The race's physics is held from this node's _ready (no tick runs);
+## when the venue is ready the overlay, HUD and recorder are built under the LOADING TRACK screen (the hub's
+## handoff, or our own), then every material the run will draw is drawn once while the screen still covers it:
+## the whole track from above (road, kerbs, walls, props, every overlay part, five bands, debug guide, labels),
+## a skid-mark strip and both race cameras at the start. Only then the screen closes, the touch pedals and the
+## race tick come back and `built` turns true. Headless (tests, tools) does the same build in one frame.
 
 const RECORDER = preload("res://scripts/track_intel/reference/nti_training_recorder.gd")
 const SCORE = preload("res://scripts/track_intel/reference/nti_reference_score.gd")
@@ -36,6 +44,10 @@ const LIFT_LINE := 0.15
 const LIFT_ZONE := 0.14
 const LIFT_TINT := 0.135
 const LINE_WIDTH := 0.4
+const HANDOFF := "Ref LAB loading handoff"     # the hub's LOADING TRACK screen, kept on the root across the scene change
+const SKID_SHADER = preload("res://assets/shaders/skid_marks.gdshader")
+const RQ = preload("res://scripts/lighting/render_quality.gd")
+const SETTLE_FRAMES := 45                      # frames measured per AUTO decision under the loading screen
 
 var race: Node = null
 var track = null
@@ -52,7 +64,9 @@ var hud_label: Label
 var toggle_box: HBoxContainer
 var results_layer: CanvasLayer = null
 var results_panel: PanelContainer = null
-var built := false
+var built := false                # 1.6: true only once the track is built AND warm and the car may move
+var _building := false
+var warmup := {}                  # 1.6 measurements: build / warm-up times, frames drawn, draw calls of the overview
 var live_score := {}
 var _score_clock := 0.0
 var _hud_clock := 0.0
@@ -69,12 +83,23 @@ func _ready() -> void:
         "bands": bool(setting("show_bands", false)),
         "debug": bool(setting("show_debug", false)) and bool(setting("debug_session", false)),
         "score": bool(setting("show_score", true))}
+    # 1.6: hold the race tick until the track is warm (children are ready before the race builds its track)
+    race = get_parent()
+    if race != null and race.get("venue_ready") != null:
+        race.set_physics_process(false)
+        # build as soon as the race's _ready returns: before the first frame is drawn, so the first frame
+        # is already the covered warm-up (and the AUTO governor never times a compile frame as driving)
+        race.ready.connect(_on_race_ready, CONNECT_ONE_SHOT)
+
+func _on_race_ready() -> void:
+    if not built and not _building and race.venue_ready and race.track != null and race.track.get("layout") != null:
+        _build()
 
 func _process(delta: float) -> void:
     if race == null:
         race = get_parent()
     if not built:
-        if race != null and race.venue_ready and race.track != null and race.track.get("layout") != null:
+        if not _building and race != null and race.venue_ready and race.track != null and race.track.get("layout") != null:
             _build()
         return
     _score_clock += delta
@@ -94,7 +119,16 @@ func _process(delta: float) -> void:
         results_panel = null
 
 func _build() -> void:
-    built = true
+    _building = true
+    var t0 := Time.get_ticks_usec()
+    var headless := DisplayServer.get_name() == "headless"
+    var screen: NitroBusy = get_tree().root.get_node_or_null(HANDOFF) as NitroBusy
+    if screen == null and not headless:
+        screen = NitroBusy.open(self, "LOADING TRACK", false, true)
+    if screen != null:
+        screen.set_text("LOADING TRACK", str(race.track.get("display_name")).to_upper())
+    if race.touch != null:
+        race.touch.set_process_input(false)
     track = race.track
     layout = track.layout
     track.follow = race.model     # ordered route sampling follows the car (shared asphalt)
@@ -108,14 +142,184 @@ func _build() -> void:
     overlay = Node3D.new()
     overlay.name = "Reference guide overlay"
     race.add_child(overlay)
+    # the recorder's tick hooks wait with the race (no recorded tick without a race tick)
+    recorder.process_mode = Node.PROCESS_MODE_DISABLED
     _build_overlay()
     _build_hud()
-    _apply_toggles()
     # touches on the LAB HUD must never press the touch pedals underneath
     if race.touch != null:
         var prev: Callable = race.touch.panel_hit
         race.touch.panel_hit = func(p: Vector2) -> bool:
             return _hud_hit(p) or (prev.is_valid() and bool(prev.call(p)))
+    warmup["build_ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+    if not headless:
+        await _warm_up()
+    _apply_toggles()
+    recorder.process_mode = Node.PROCESS_MODE_INHERIT
+    if race.touch != null:
+        race.touch.release_all()
+        race.touch.set_process_input(true)
+    race.set_physics_process(true)
+    if screen != null:
+        screen.close()
+    warmup["ready_ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
+    built = true
+    _building = false
+
+## 1.6: draw every material of the run once while the loading screen covers it (OpenGL compiles a shader
+## the first time something with it is drawn; on a phone that was the stutter after the start).
+func _warm_up() -> void:
+    var t0 := Time.get_ticks_usec()
+    var frames := 0
+    # the AUTO governor must not judge the compile frames of the warm-up (it would step the quality down
+    # for frames that are not driving): hold its window while the screen is up, _settle_auto_quality decides
+    var env = race.get("race_environment")
+    var gov = env.get("_gov") if env != null else null
+    if gov is Dictionary and bool(gov.get("auto", false)) and not bool(gov.get("done", false)):
+        gov["skip_until"] = Time.get_ticks_usec() + 600000000
+    # every overlay part on, whatever the owner's toggles (they are applied after the warm-up)
+    for k in parts:
+        (parts[k] as Node3D).visible = true
+    if bands != null:
+        bands.visible = true
+    if _debug_nodes != null:
+        _debug_nodes.visible = true
+    # a skid-mark strip in front of the car (the ribbons' own shader and vertex format)
+    var skid := MeshInstance3D.new()
+    skid.name = "warm-up skid strip"
+    var im := ImmediateMesh.new()
+    im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+    var p0: Vector2 = race.model.position
+    var f: Vector2 = race.model.forward()
+    var r := Vector2(-f.y, f.x)
+    var y: float = float(race.road_y) + 0.1
+    var quad := [p0 + f * 4.0 - r * 0.3, p0 + f * 4.0 + r * 0.3, p0 + f * 8.0 + r * 0.3, p0 + f * 4.0 - r * 0.3, p0 + f * 8.0 + r * 0.3, p0 + f * 8.0 - r * 0.3]
+    for k in range(quad.size()):
+        im.surface_set_normal(Vector3.UP)
+        im.surface_set_uv(Vector2(float(k % 2), 0.0))
+        im.surface_set_color(Color.WHITE)
+        im.surface_add_vertex(Vector3(quad[k].x, y, quad[k].y))
+    im.surface_end()
+    skid.mesh = im
+    var sm := ShaderMaterial.new()
+    sm.shader = SKID_SHADER
+    skid.material_override = sm
+    race.add_child(skid)
+    # the whole track from above: one camera that sees every chunk of road, kerb, wall, prop and overlay
+    var lo := Vector2(INF, INF)
+    var hi := Vector2(-INF, -INF)
+    for q in track.centerline:
+        lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.y))
+        hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.y))
+    var mid: Vector2 = (lo + hi) * 0.5
+    var span: float = maxf(hi.x - lo.x, hi.y - lo.y) + 80.0
+    var cams: Array[Camera3D] = []
+    for c in [race.get("overhead"), race.get("chase")]:
+        if c is Camera3D:
+            cams.append(c)
+    var was: Camera3D = get_viewport().get_camera_3d()
+    var eye := Camera3D.new()
+    eye.name = "warm-up overview"
+    eye.fov = 60.0
+    eye.far = span * 3.0
+    race.add_child(eye)
+    eye.global_position = Vector3(mid.x, span * 0.95, mid.y + span * 0.12)
+    eye.look_at(Vector3(mid.x, 0.0, mid.y), Vector3.FORWARD)
+    eye.current = true
+    var calls := 0
+    for k in 2:
+        await RenderingServer.frame_post_draw
+        frames += 1
+        calls = maxi(calls, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+    # both race cameras at the start (the player's view of the first metres)
+    for c in cams:
+        c.current = true
+        await RenderingServer.frame_post_draw
+        frames += 1
+    if was != null and is_instance_valid(was) and was != eye:
+        was.current = true
+    # AUTO render quality: the production governor (race_environment.gd) measures the first seconds of DRIVING
+    # and may step the quality down twice; each step compiles new shader variants = a stutter a few seconds
+    # into the run. 1.6 takes the same decisions here, under the loading screen, from frames of the start view:
+    # our measured frame times go into the governor's own window and its own _govern() decides and applies.
+    var auto := await _settle_auto_quality()
+    if int(auto.get("steps", 0)) > 0:
+        # new shadow / quality variants: draw the overview and both cameras again while still covered
+        eye.current = true
+        await RenderingServer.frame_post_draw
+        frames += 1
+        for c in cams:
+            c.current = true
+            await RenderingServer.frame_post_draw
+            frames += 1
+        if was != null and is_instance_valid(was) and was != eye:
+            was.current = true
+    warmup["auto_quality"] = auto
+    eye.queue_free()
+    skid.queue_free()
+    # settle: the start view again until two frames in a row are quick (max 30 frames)
+    var quick := 0
+    var prev_dt := 1
+    var last := Time.get_ticks_usec()
+    for k in 30:
+        await RenderingServer.frame_post_draw
+        frames += 1
+        var now := Time.get_ticks_usec()
+        var dt := now - last
+        quick = quick + 1 if dt < 40000 or absf(float(dt - prev_dt)) < 0.2 * float(prev_dt) else 0
+        prev_dt = dt
+        last = now
+        if quick >= 3:
+            break
+    warmup.merge({"warm_ms": snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1), "warm_frames": frames + int(warmup.get("auto_quality", {}).get("frames", 0)),
+        "overview_draw_calls": calls, "overview_span_m": snappedf(span, 0.1)}, true)
+
+## 1.6: AUTO quality decided under the loading screen (at most the governor's own two steps). Returns
+## {auto, steps, medians_ms, frames, done}. Fixed quality profiles: nothing to do.
+func _settle_auto_quality() -> Dictionary:
+    var env = race.get("race_environment")
+    var gov = env.get("_gov") if env != null else null
+    if not (gov is Dictionary) or not bool(gov.get("auto", false)) or bool(gov.get("done", false)):
+        return {"auto": gov is Dictionary and bool(gov.get("auto", false)), "steps": 0, "frames": 0}
+    var out := {"auto": true, "steps": 0, "medians_ms": [], "frames": 0, "to": []}
+    for decision in 2:
+        var samples := PackedFloat32Array()
+        var last := Time.get_ticks_usec()
+        for k in SETTLE_FRAMES + 5:
+            await RenderingServer.frame_post_draw
+            out["frames"] = int(out["frames"]) + 1
+            var now := Time.get_ticks_usec()
+            if k >= 5:
+                samples.append(float(now - last) / 1000.0)
+            last = now
+        var before: int = (gov["steps"] as Array).size()
+        var med := samples.duplicate()
+        med.sort()
+        (out["medians_ms"] as Array).append(snappedf(med[med.size() / 2], 0.1))
+        # the governor's own window, filled with our samples; its next call decides and applies (or settles)
+        gov["samples"] = samples
+        gov["window_us"] = int(RQ.AUTO_WINDOW_S * 1000000.0)
+        gov["skip_until"] = 0
+        gov["last"] = Time.get_ticks_usec() - int(med[med.size() / 2] * 1000.0)
+        env._govern()
+        if not bool(gov.get("done", false)):
+            gov["skip_until"] = Time.get_ticks_usec() + 600000000     # hold again: only this loop decides here
+        if (gov["steps"] as Array).size() == before:
+            break
+        out["steps"] = int(out["steps"]) + 1
+        (out["to"] as Array).append(str((gov["steps"] as Array).back().get("to", "")))
+        # the switch compiles its variants on the next frames: let them pass before measuring again
+        for k in 3:
+            await RenderingServer.frame_post_draw
+            out["frames"] = int(out["frames"]) + 1
+    out["done"] = bool(gov.get("done", false))
+    if not bool(gov.get("done", false)):
+        # still undecided after two steps: the governor restarts its own warm-up when the car starts
+        gov["last"] = 0
+        gov["skip_until"] = 0
+        gov["samples"] = PackedFloat32Array()
+        gov["window_us"] = 0
+    return out
 
 # ------------------------------------------------------------------ overlay
 
