@@ -30,6 +30,7 @@ const SCORE = preload("res://scripts/track_intel/reference/nti_reference_score.g
 const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const ZOVERLAY = preload("res://scripts/track_intel/nti_zone_overlay.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
+const AI_DRIVER = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -64,6 +65,7 @@ var hud_label: Label
 var toggle_box: HBoxContainer
 var results_layer: CanvasLayer = null
 var results_panel: PanelContainer = null
+var ai_driver = null              # 1.7: the LAB's AI DRIVER (nti_ref_ai_driver.gd) when the hub asked for one
 var built := false                # 1.6: true only once the track is built AND warm and the car may move
 var _building := false
 var warmup := {}                  # 1.6 measurements: build / warm-up times, frames drawn, draw calls of the overview
@@ -111,9 +113,15 @@ func _process(delta: float) -> void:
         _hud_clock = 0.0
         _update_hud()
     _update_anchor()
-    if race.results_open and results_layer == null:
+    # 1.7 (owner: "Fix the persistent zero-score overlay"): a driver attached by the LAB (AI DRIVER, training,
+    # capture) keeps the race's results flag set as its isolation (#157); that is not a result. While such a
+    # driver is in the race the reference result appears only at the finish, labelled as the AI's run.
+    var want_results: bool = race.results_open
+    if want_results and race.get_node_or_null("Nitro Pro Driver") != null and not race.finished:
+        want_results = false
+    if want_results and results_layer == null:
         _show_results()
-    elif not race.results_open and results_layer != null:
+    elif not want_results and results_layer != null:
         results_layer.queue_free()
         results_layer = null
         results_panel = null
@@ -165,6 +173,11 @@ func _build() -> void:
     warmup["ready_ms"] = snappedf((Time.get_ticks_usec() - t0) / 1000.0, 0.1)
     built = true
     _building = false
+    # 1.7: the hub's AI DRIVER mode (nti_ref_ai_driver.gd) takes the wheel once the track is ready
+    if AI_DRIVER.requested() and ai_driver == null:
+        ai_driver = AI_DRIVER.new()
+        ai_driver.setup(race, self)
+        add_child(ai_driver)
 
 ## 1.6: draw every material of the run once while the loading screen covers it (OpenGL compiles a shader
 ## the first time something with it is drawn; on a phone that was the stutter after the start).
@@ -977,6 +990,9 @@ func _show_results() -> void:
     var rep: Dictionary = recorder.reference_report()
     var t: PackedStringArray = []
     t.append("REFERENCE RESULT · %s %s · %s" % [layout.ref_id, track.display_name, CARS.info(CARS.selected()).get("name", CARS.selected())])
+    if race.has_meta("nti_ai_driver"):
+        var ai: Dictionary = race.get_meta("nti_ai_driver")
+        t.append("AI DRIVER RUN · %s · θ %s (trained on %s) · not the player's run, not recorded" % [ai.get("profile", ""), ai.get("verdict", ""), ai.get("trained_on", "-")])
     if settings["mode"] == "event":
         t.append("NITRO PRO SCORE %.1f / 100 (%s) · status %s" % [float(rep["total"]), rep["version"], rep["status"]])
         t.append("LINE %.1f/60 · ANGLE %.1f/20 · STYLE %.1f/20 (init %.1f, fluidity %.1f, commitment %.1f) · penalties %.0f" % [

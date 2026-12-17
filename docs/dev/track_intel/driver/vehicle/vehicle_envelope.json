@@ -1,0 +1,3696 @@
+{
+ "bands_kmh": [
+  [
+   30.0,
+   40.0
+  ],
+  [
+   40.0,
+   50.0
+  ],
+  [
+   50.0,
+   60.0
+  ],
+  [
+   60.0,
+   70.0
+  ],
+  [
+   70.0,
+   85.0
+  ]
+ ],
+ "cars": {
+  "a86_kaiju": {
+   "after_149": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 25.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": null,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.6,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 34.9
+     }
+    ],
+    "config": "after_149",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": 29.1,
+      "max_on_lock": false,
+      "settled": 50
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": 28.7,
+      "max_on_lock": false,
+      "settled": 23
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": 21.1,
+      "max_on_lock": false,
+      "settled": 11
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": true,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 36.0,
+     "20": 32.1,
+     "40": 28.2,
+     "50": 26.3,
+     "60": 24.3,
+     "72": 22.0,
+     "90": 19.2
+    },
+    "params": {
+     "brake_accel": 16.4,
+     "countersteer_assist": 0.56,
+     "drive_accel": 27.23,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.45,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.56,
+     "slide_drive_accel_limit": 4.6,
+     "slide_yaw_bonus": 2.6,
+     "slide_yaw_damping": 2.35,
+     "steer_lock_high_deg": 8.0,
+     "steer_lock_mid_deg": 22.0,
+     "steer_lock_rest_deg": 36.0,
+     "top_speed_mps": 85.7778,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.16,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 111,
+    "settled_on_lock_fraction": 0.05,
+    "spin_cases": 0,
+    "stance_override": {}
+   },
+   "after_149_wisefab": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 25.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": null,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.6,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 34.0
+     }
+    ],
+    "config": "after_149_wisefab",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": 29.1,
+      "max_on_lock": false,
+      "settled": 49
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": 28.9,
+      "max_on_lock": false,
+      "settled": 22
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": 21.7,
+      "max_on_lock": false,
+      "settled": 6
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": true,
+    "kit": "wisefab_angle",
+    "lock_deg_at_kmh": {
+     "0": 52.5,
+     "20": 46.5,
+     "40": 40.6,
+     "50": 37.6,
+     "60": 34.6,
+     "72": 31.0,
+     "90": 27.1
+    },
+    "params": {
+     "brake_accel": 16.4,
+     "countersteer_assist": 0.56,
+     "drive_accel": 27.23,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.45,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.56,
+     "slide_drive_accel_limit": 4.6,
+     "slide_yaw_bonus": 2.6,
+     "slide_yaw_damping": 2.35,
+     "steer_lock_high_deg": 11.5,
+     "steer_lock_mid_deg": 31.0,
+     "steer_lock_rest_deg": 52.5,
+     "top_speed_mps": 85.7778,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.16,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 107,
+    "settled_on_lock_fraction": 0.05,
+    "spin_cases": 0,
+    "stance_override": {}
+   },
+   "loose_rear": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.4
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 45.1
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 45.1
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 66.6
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 66.6
+     },
+     {
+      "err_deg": 1.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 77.5
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 77.5
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 77.3
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.6,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 77.4
+     }
+    ],
+    "config": "loose_rear",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 36.0,
+     "20": 32.1,
+     "40": 28.2,
+     "50": 26.3,
+     "60": 24.3,
+     "72": 22.0,
+     "90": 19.2
+    },
+    "params": {
+     "brake_accel": 16.4,
+     "countersteer_assist": 0.56,
+     "drive_accel": 27.23,
+     "front_grip": 6.2546,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.6228,
+     "rear_slide_grip": 0.5292,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.6,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 8.0,
+     "steer_lock_mid_deg": 22.0,
+     "steer_lock_rest_deg": 36.0,
+     "top_speed_mps": 85.7778,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.16,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 120,
+    "settled_on_lock_fraction": 0.04,
+    "spin_cases": 0,
+    "stance_override": {
+     "camber_front": -3.0,
+     "camber_rear": -7.0,
+     "spacer_mm_front": 20
+    }
+   },
+   "stock": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.4
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 45.1
+     },
+     {
+      "err_deg": 1.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.9
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 77.6
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 77.5
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 77.4
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 77.6
+     }
+    ],
+    "config": "stock",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 36.0,
+     "20": 32.1,
+     "40": 28.2,
+     "50": 26.3,
+     "60": 24.3,
+     "72": 22.0,
+     "90": 19.2
+    },
+    "params": {
+     "brake_accel": 16.4,
+     "countersteer_assist": 0.56,
+     "drive_accel": 27.23,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.56,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.6,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 8.0,
+     "steer_lock_mid_deg": 22.0,
+     "steer_lock_rest_deg": 36.0,
+     "top_speed_mps": 85.7778,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.16,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 115,
+    "settled_on_lock_fraction": 0.04,
+    "spin_cases": 0,
+    "stance_override": {}
+   },
+   "wisefab": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.4
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 45.1
+     },
+     {
+      "err_deg": 1.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 56.1
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 55.9
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 77.6
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 77.5
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 77.4
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 77.5
+     }
+    ],
+    "config": "wisefab",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "wisefab_angle",
+    "lock_deg_at_kmh": {
+     "0": 52.5,
+     "20": 46.5,
+     "40": 40.6,
+     "50": 37.6,
+     "60": 34.6,
+     "72": 31.0,
+     "90": 27.1
+    },
+    "params": {
+     "brake_accel": 16.4,
+     "countersteer_assist": 0.56,
+     "drive_accel": 27.23,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.56,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.6,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 11.5,
+     "steer_lock_mid_deg": 31.0,
+     "steer_lock_rest_deg": 52.5,
+     "top_speed_mps": 85.7778,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.16,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 116,
+    "settled_on_lock_fraction": 0.04,
+    "spin_cases": 0,
+    "stance_override": {}
+   }
+  },
+  "a86_kitsune": {
+   "loose_rear": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 25.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 39.9
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 42.9
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 41.2
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 40.3
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 53.9
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 50.0
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 47.8
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 46.4
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 45.5
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 45.7
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.7
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 60.7
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 58.1
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 57.0
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 57.5
+     },
+     {
+      "err_deg": 2.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 57.7
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 71.6
+     },
+     {
+      "err_deg": 2.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 68.3
+     },
+     {
+      "err_deg": 2.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 67.1
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 67.7
+     },
+     {
+      "err_deg": 2.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 68.7
+     }
+    ],
+    "config": "loose_rear",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": 20.5,
+      "max_on_lock": false,
+      "settled": 5
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": 38.2,
+      "max_on_lock": false,
+      "settled": 28
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 37.0,
+     "20": 33.1,
+     "40": 29.2,
+     "50": 27.3,
+     "60": 25.3,
+     "72": 23.0,
+     "90": 20.2
+    },
+    "params": {
+     "brake_accel": 17.6,
+     "countersteer_assist": 0.7,
+     "drive_accel": 20.13,
+     "front_grip": 6.579,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.7173,
+     "rear_slide_grip": 0.5953,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 9.0,
+     "steer_lock_mid_deg": 23.0,
+     "steer_lock_rest_deg": 37.0,
+     "top_speed_mps": 77.4444,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.26,
+     "yaw_lateral_budget": 13.8
+    },
+    "settled_cases": 92,
+    "settled_on_lock_fraction": 0.05,
+    "spin_cases": 0,
+    "stance_override": {
+     "camber_front": -3.0,
+     "camber_rear": -7.0,
+     "spacer_mm_front": 20
+    }
+   },
+   "stock": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 25.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 44.9
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 43.2
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 41.5
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 40.8
+     },
+     {
+      "err_deg": 0.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 51.0
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 48.3
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 47.2
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 45.7
+     },
+     {
+      "err_deg": 2.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 46.4
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 62.1
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 59.0
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 57.7
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 57.0
+     },
+     {
+      "err_deg": 3.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 58.4
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 73.3
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 69.4
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 68.0
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 68.6
+     },
+     {
+      "err_deg": 3.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 69.3
+     }
+    ],
+    "config": "stock",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": 37.4,
+      "max_on_lock": false,
+      "settled": 35
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 37.0,
+     "20": 33.1,
+     "40": 29.2,
+     "50": 27.3,
+     "60": 25.3,
+     "72": 23.0,
+     "90": 20.2
+    },
+    "params": {
+     "brake_accel": 17.6,
+     "countersteer_assist": 0.7,
+     "drive_accel": 20.13,
+     "front_grip": 6.45,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 6.05,
+     "rear_slide_grip": 0.63,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 9.0,
+     "steer_lock_mid_deg": 23.0,
+     "steer_lock_rest_deg": 37.0,
+     "top_speed_mps": 77.4444,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.26,
+     "yaw_lateral_budget": 13.8
+    },
+    "settled_cases": 94,
+    "settled_on_lock_fraction": 0.05,
+    "spin_cases": 0,
+    "stance_override": {}
+   },
+   "wisefab": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": null,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 55.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": 30.0,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.3
+     },
+     {
+      "err_deg": 0.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 44.1
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 42.1
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 41.0
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 56.0
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 51.2
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 49.6
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 52.7
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 46.2
+     },
+     {
+      "err_deg": 2.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 55.0,
+      "v_kmh": 46.6
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 66.8
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 62.5
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 59.7
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 58.4
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 57.5
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 73.0
+     },
+     {
+      "err_deg": 0.7,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 70.2
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 69.1
+     },
+     {
+      "err_deg": 1.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 68.2
+     }
+    ],
+    "config": "wisefab",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": 18.0,
+      "max_on_lock": true,
+      "settled": 2
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": 37.5,
+      "max_on_lock": false,
+      "settled": 30
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "wisefab_angle",
+    "lock_deg_at_kmh": {
+     "0": 53.5,
+     "20": 47.5,
+     "40": 41.6,
+     "50": 38.6,
+     "60": 35.6,
+     "72": 32.0,
+     "90": 28.1
+    },
+    "params": {
+     "brake_accel": 17.6,
+     "countersteer_assist": 0.7,
+     "drive_accel": 20.13,
+     "front_grip": 6.45,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 6.05,
+     "rear_slide_grip": 0.63,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 12.5,
+     "steer_lock_mid_deg": 32.0,
+     "steer_lock_rest_deg": 53.5,
+     "top_speed_mps": 77.4444,
+     "wheelbase": 2.4,
+     "yaw_damping": 1.26,
+     "yaw_lateral_budget": 13.8
+    },
+    "settled_cases": 89,
+    "settled_on_lock_fraction": 0.06,
+    "spin_cases": 0,
+    "stance_override": {}
+   }
+  },
+  "red": {
+   "loose_rear": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 30.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": null,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 40.2
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 37.7
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 35.4
+     },
+     {
+      "err_deg": 2.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 35.7
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 34.8
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 47.8
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 43.6
+     },
+     {
+      "err_deg": 4.0,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 43.0
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.3
+     },
+     {
+      "err_deg": 2.1,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 53.0
+     },
+     {
+      "err_deg": 2.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 63.4
+     },
+     {
+      "err_deg": 3.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 61.2
+     },
+     {
+      "err_deg": 2.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 62.2
+     },
+     {
+      "err_deg": 3.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 61.2
+     }
+    ],
+    "config": "loose_rear",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": 19.5,
+      "max_on_lock": true,
+      "settled": 20
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": 13.9,
+      "max_on_lock": false,
+      "settled": 4
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": 22.4,
+      "max_on_lock": false,
+      "settled": 8
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 35.5,
+     "20": 31.8,
+     "40": 28.0,
+     "50": 26.1,
+     "60": 24.3,
+     "72": 22.0,
+     "90": 19.3
+    },
+    "params": {
+     "brake_accel": 17.0,
+     "countersteer_assist": 0.66,
+     "drive_accel": 11.8,
+     "front_grip": 6.3038,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.6644,
+     "rear_slide_grip": 0.5712,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 8.5,
+     "steer_lock_mid_deg": 22.0,
+     "steer_lock_rest_deg": 35.5,
+     "top_speed_mps": 63.5556,
+     "wheelbase": 2.424,
+     "yaw_damping": 1.22,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 33,
+    "settled_on_lock_fraction": 0.15,
+    "spin_cases": 0,
+    "stance_override": {
+     "camber_front": -3.0,
+     "camber_rear": -7.0,
+     "spacer_mm_front": 20
+    }
+   },
+   "stock": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 40.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": null,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 45.2
+     },
+     {
+      "err_deg": 0.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 42.8
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 36.3
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 33.7
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 34.7
+     },
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 48.4
+     },
+     {
+      "err_deg": 0.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 46.4
+     },
+     {
+      "err_deg": 1.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 43.9
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 46.4
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.7
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 53.8
+     },
+     {
+      "err_deg": 1.7,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 52.2
+     },
+     {
+      "err_deg": 1.7,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 53.6
+     },
+     {
+      "err_deg": 1.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 52.2
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 52.3
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 64.5
+     },
+     {
+      "err_deg": 2.0,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 61.8
+     },
+     {
+      "err_deg": 2.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 63.3
+     },
+     {
+      "err_deg": 2.1,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 62.4
+     },
+     {
+      "err_deg": 1.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 61.5
+     }
+    ],
+    "config": "stock",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": 25.6,
+      "max_on_lock": false,
+      "settled": 13
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": 13.7,
+      "max_on_lock": true,
+      "settled": 10
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "standard",
+    "lock_deg_at_kmh": {
+     "0": 35.5,
+     "20": 31.8,
+     "40": 28.0,
+     "50": 26.1,
+     "60": 24.3,
+     "72": 22.0,
+     "90": 19.3
+    },
+    "params": {
+     "brake_accel": 17.0,
+     "countersteer_assist": 0.66,
+     "drive_accel": 11.8,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.6,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 8.5,
+     "steer_lock_mid_deg": 22.0,
+     "steer_lock_rest_deg": 35.5,
+     "top_speed_mps": 63.5556,
+     "wheelbase": 2.424,
+     "yaw_damping": 1.22,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 27,
+    "settled_on_lock_fraction": 0.19,
+    "spin_cases": 0,
+    "stance_override": {}
+   },
+   "wisefab": {
+    "closed_loop_envelope": [
+     {
+      "band": "30-40",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "40-50",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "50-60",
+      "max_held_target_deg": 50.0,
+      "on_lock": false
+     },
+     {
+      "band": "60-70",
+      "max_held_target_deg": 45.0,
+      "on_lock": false
+     },
+     {
+      "band": "70-85",
+      "max_held_target_deg": null,
+      "on_lock": false
+     }
+    ],
+    "closed_loop_held": [
+     {
+      "err_deg": 0.3,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 39.9
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 38.0
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 36.0
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 34.1
+     },
+     {
+      "err_deg": 1.5,
+      "gains": [
+       0.3,
+       0.85,
+       0.3,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 35.8
+     },
+     {
+      "err_deg": 0.5,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 47.7
+     },
+     {
+      "err_deg": 0.8,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 46.3
+     },
+     {
+      "err_deg": 0.9,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 44.5
+     },
+     {
+      "err_deg": 1.3,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 47.2
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 43.7
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 56.2
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 54.4
+     },
+     {
+      "err_deg": 1.2,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 52.8
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 54.6
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 52.2
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 50.0,
+      "v_kmh": 53.0
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 25.0,
+      "v_kmh": 65.5
+     },
+     {
+      "err_deg": 1.4,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 30.0,
+      "v_kmh": 63.0
+     },
+     {
+      "err_deg": 1.6,
+      "gains": [
+       0.3,
+       0.55,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 35.0,
+      "v_kmh": 61.3
+     },
+     {
+      "err_deg": 1.9,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.6
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 40.0,
+      "v_kmh": 63.3
+     },
+     {
+      "err_deg": 1.8,
+      "gains": [
+       0.3,
+       0.85,
+       0.8,
+       0.2
+      ],
+      "held": true,
+      "on_lock": false,
+      "target_deg": 45.0,
+      "v_kmh": 62.3
+     }
+    ],
+    "config": "wisefab",
+    "envelope": [
+     {
+      "band": "30-40",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "40-50",
+      "max_beta_deg": null,
+      "max_on_lock": false,
+      "settled": 0
+     },
+     {
+      "band": "50-60",
+      "max_beta_deg": 13.3,
+      "max_on_lock": true,
+      "settled": 13
+     },
+     {
+      "band": "60-70",
+      "max_beta_deg": 14.3,
+      "max_on_lock": true,
+      "settled": 8
+     },
+     {
+      "band": "70-85",
+      "max_beta_deg": 23.4,
+      "max_on_lock": false,
+      "settled": 11
+     }
+    ],
+    "kaiju_149_revised": false,
+    "kit": "wisefab_angle",
+    "lock_deg_at_kmh": {
+     "0": 52.0,
+     "20": 46.2,
+     "40": 40.3,
+     "50": 37.4,
+     "60": 34.5,
+     "72": 31.0,
+     "90": 27.2
+    },
+    "params": {
+     "brake_accel": 17.0,
+     "countersteer_assist": 0.66,
+     "drive_accel": 11.8,
+     "front_grip": 6.15,
+     "handbrake_grip": 0.1,
+     "powered_handbrake_grip": 0.0,
+     "rear_grip": 5.95,
+     "rear_slide_grip": 0.6,
+     "slide_drive_accel_limit": 0.0,
+     "slide_yaw_bonus": 2.4,
+     "slide_yaw_damping": 0.0,
+     "steer_lock_high_deg": 12.0,
+     "steer_lock_mid_deg": 31.0,
+     "steer_lock_rest_deg": 52.0,
+     "top_speed_mps": 63.5556,
+     "wheelbase": 2.424,
+     "yaw_damping": 1.22,
+     "yaw_lateral_budget": 13.5
+    },
+    "settled_cases": 34,
+    "settled_on_lock_fraction": 0.15,
+    "spin_cases": 0,
+    "stance_override": {}
+   }
+  }
+ },
+ "dt": 0.0166666666666667,
+ "version": "nti-vehicle-envelope-1"
+}

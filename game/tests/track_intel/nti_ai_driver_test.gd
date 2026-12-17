@@ -1,0 +1,151 @@
+extends SceneTree
+## REF LAB 1.7 (#161 Phase D, amendment 1) · AI DRIVER mode and the zero-score overlay fix.
+##   1. θ is general: 13 numbers, no array, no track or station data; profile gates = the amendment's bands;
+##   2. the plan is rebuilt from each track's own geometry (Ferropolis and Vallelunga give different lines);
+##   3. overlay: with a #157 driver attached (its results_open isolation) no result panel appears before the finish;
+##   4. AI DRIVER on Ferropolis: the driver attaches through the hub settings, presses the actions, the car drives,
+##      the recorder stays off, no panel, the run is labelled AI;
+##   5. hub: the AI DRIVER page offers car / profile / camera / telemetry and never offers the held-out tracks.
+##   godot --headless --fixed-fps 120 --audio-driver Dummy --path game --script res://tests/track_intel/nti_ai_driver_test.gd
+const THETA = preload("res://scripts/track_intel/driver/nti_driver_theta.gd")
+const AI = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
+const REF_SESSION = preload("res://scripts/track_intel/driver/nti_ref_pro_session.gd")
+const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
+const RACE_SCENE := "res://scenes/labs/nti_ref_race.tscn"
+const ACTIONS := ["steer_left", "steer_right", "throttle", "brake", "handbrake"]
+
+var checks := 0
+var failed := 0
+
+func check(ok: bool, msg: String) -> void:
+	checks += 1
+	if ok:
+		print("  ok ", msg)
+	else:
+		failed += 1
+		print("CHECK FAILED: ", msg)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _track(ref: String) -> Dictionary:
+	for t in HUB.TRACKS:
+		if str(t["ref"]) == ref:
+			return t
+	return {}
+
+func _load(ref: String, car: String, ai: bool, profile := "PRO") -> Node:
+	ProjectSettings.set_setting("nitro/selected_track", _track(ref)["path"])
+	ProjectSettings.set_setting("nitro/car_variant", car)
+	ProjectSettings.set_setting("nitro/ref_lab/recorder", false)
+	ProjectSettings.set_setting("nitro/ref_lab/mode", "event")
+	ProjectSettings.set_setting(AI.SETTING, ai)
+	ProjectSettings.set_setting(AI.SETTING_PROFILE, profile)
+	ProjectSettings.set_setting(AI.SETTING_TELEMETRY, true)
+	change_scene_to_file(RACE_SCENE)
+	await scene_changed
+	var race = current_scene
+	var session = race.get_node("NTI reference session")
+	var t0 := Time.get_ticks_msec()
+	while not session.built and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	return race
+
+func _theta_checks() -> void:
+	check(THETA.DIMS.size() == 13, "θ has 13 general numbers (%d)" % THETA.DIMS.size())
+	for prof in ["SAFE", "PRO", "CONTENT"]:
+		var t: Dictionary = THETA.clamp_theta(THETA.defaults(prof))
+		var only_numbers := true
+		for k in t:
+			only_numbers = only_numbers and typeof(t[k]) == TYPE_FLOAT
+		check(only_numbers and t.size() == 13, "%s θ: numbers only (no station / track / per-corner data)" % prof)
+	check(THETA.GATES["SAFE"]["angle"] == [20.0, 30.0] and THETA.GATES["SAFE"]["rear"] == [1.0, 2.0], "SAFE gates 20-30 deg, 1-2 m")
+	check(THETA.GATES["PRO"]["angle"] == [32.0, 45.0] and THETA.GATES["PRO"]["rear"] == [0.3, 0.6], "PRO gates 32-45 deg, 0.3-0.6 m")
+	check(THETA.GATES["CONTENT"]["angle"] == [40.0, 55.0] and THETA.GATES["CONTENT"]["rear"] == [0.1, 0.3], "CONTENT gates 40-55 deg, 0.1-0.3 m")
+	check(AI.HOLDOUT == ["REF-04", "REF-05"], "Mondello and Warsaw are the AI DRIVER's held-out tracks")
+
+func _overlay_checks() -> void:
+	var race = await _load("REF-01", "a86_kaiju", false)
+	var session = race.get_node("NTI reference session")
+	var t: Dictionary = THETA.defaults("PRO")
+	var plan: Dictionary = THETA.plan_for(t, race.track.layout, race.track, "a86_kaiju", "PRO", session.recorder.judge.car_dims)
+	var sess = REF_SESSION.new()
+	sess.attach_reference(race, "PRO", 1, "mpc", race.track.layout, plan, THETA.overrides(t))
+	var shown := false
+	for i in 240:
+		await physics_frame
+		await process_frame
+		shown = shown or session.results_layer != null
+	check(bool(race.results_open), "the #157 isolation flag is set during the AI run")
+	check(not shown, "overlay fix: no REFERENCE RESULT panel before the finish while a driver is attached")
+	sess.detach()
+
+func _ai_checks() -> void:
+	var race = await _load("REF-01", "a86_kaiju", true, "PRO")
+	var session = race.get_node("NTI reference session")
+	await process_frame
+	var ai = session.get_node_or_null("NTI AI driver")
+	check(ai != null and session.ai_driver == ai, "AI DRIVER attached by the hub setting")
+	check(race.get_node_or_null("Nitro Pro Driver") != null, "the #157 driver session is in the race")
+	check(race.has_meta("nti_ai_driver") and str(race.get_meta("nti_ai_driver")["profile"]) == "PRO", "the run is labelled AI (profile PRO)")
+	var m = race.model
+	var start: Vector2 = m.position
+	var pressed := {}
+	var tick := 0
+	var shown := false
+	while tick < 600:
+		await physics_frame
+		if not race.is_physics_processing():
+			continue
+		tick += 1
+		for a in ACTIONS:
+			if Input.get_action_strength(a) > 0.0:
+				pressed[a] = true
+		shown = shown or session.results_layer != null
+	check(m.position.distance_to(start) > 40.0, "the car drives under the AI's pressed actions (%.0f m in 5 s)" % m.position.distance_to(start))
+	check("throttle" in pressed.keys(), "throttle pressed through the InputMap %s" % [pressed.keys()])
+	check(not bool(session.recorder.enabled), "recorder off for the AI run")
+	check(not shown, "no result panel during the AI run")
+	if ai != null:
+		check(ai._tele != null and ai._tele.text.begins_with("AI DRIVER"), "telemetry panel shows the AI label")
+		check(ai.rear_clearance() > 0.0, "telemetry measures the rear-corner wall clearance (%.2f m)" % ai.rear_clearance())
+		ai.take_over()
+		await physics_frame
+		check(not bool(race.get_node("Nitro Pro Driver").engaged) if race.get_node_or_null("Nitro Pro Driver") != null else true,
+			"TAKE OVER hands the car back")
+	ProjectSettings.set_setting(AI.SETTING, false)
+
+func _hub_checks() -> void:
+	var hub = load("res://scenes/labs/nti_ref_lab_hub.tscn").instantiate()
+	root.add_child(hub)
+	await process_frame
+	hub.show_menu()
+	await process_frame
+	check(hub.content.find_child("AIDriverButton", true, false) != null, "hub menu has AI DRIVER")
+	for i in HUB.TRACKS.size():
+		if str(HUB.TRACKS[i]["ref"]) == "REF-04":
+			hub.cfg["track"] = i
+	hub.show_ai()
+	await process_frame
+	check(str(HUB.TRACKS[int(hub.cfg["track"])]["ref"]) == "REF-01", "a held-out track selection falls back to Ferropolis")
+	for nm in ["AITrack", "AICar", "AIProfile", "AICamera", "AIStart"]:
+		check(hub.content.find_child(nm, true, false) != null, "AI DRIVER page: %s" % nm)
+	var row: Node = hub.content.find_child("AITrack", true, false)
+	var names := []
+	if row != null:
+		for b in row.get_children():
+			names.append((b as Button).text)
+	check(names.size() == 5 and not str(names).contains("MONDELLO") and not str(names).contains("WARSAW"),
+		"AI DRIVER tracks exclude the holdouts %s" % [names])
+	hub.queue_free()
+
+func _run() -> void:
+	print("NTI AI driver test (REF LAB 1.7)")
+	_theta_checks()
+	await _overlay_checks()
+	await _ai_checks()
+	await _hub_checks()
+	ProjectSettings.set_setting(AI.SETTING, false)
+	print("NTI checks: %d, failed: %d" % [checks, failed])
+	print("PASS: nti_ai_driver_test" if failed == 0 else "FAIL: nti_ai_driver_test")
+	quit(0 if failed == 0 else 1)

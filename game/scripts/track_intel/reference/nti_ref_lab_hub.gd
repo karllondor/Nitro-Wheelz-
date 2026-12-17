@@ -28,6 +28,7 @@ const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd")
 const SESSION = preload("res://scripts/track_intel/reference/nti_ref_session.gd")
+const AI_DRIVER = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
 const STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
@@ -285,9 +286,10 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.5", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _heading("REF LAB 1.7", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
     _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. DRIVER ACADEMY: five practice exercises on the Drift Park (overlay only). Diagnostic LAB only.", "NWMuted")
-    for it in [["DRIVE", "drift", show_pack, "PackButton"], ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
+    for it in [["DRIVE", "drift", show_pack, "PackButton"], ["AI DRIVER", "drift", show_ai, "AIDriverButton"],
+            ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
             ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
             ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
             ["PHASE A · ZONES LAB", "map", open_zones, "ZonesButton"], ["PHASE B · EVENT LAB", "route", open_event, "EventButton"]]:
@@ -560,9 +562,73 @@ func _setup_slider(v: String, data: Dictionary, st: Dictionary, key: String, tit
         label.text = "%s   %.1f" % [title, value])
     content.add_child(slider)
 
+## 1.7 (#161 Phase D, owner: "a selectable AI DRIVER mode so I can watch the trained driver in the LAB"):
+## car, profile, camera, optional telemetry. The trained driver's θ was learned on Ferropolis (REF-01) with the
+## stock setup; other tracks are a generalisation test; Mondello and Warsaw are held-out tests (locked).
+const AI_CARS := ["a86_kitsune", "red", "a86_kaiju"]
+const AI_CAR_NAMES := ["KITSUNE", "LADA", "KAIJU"]
+const AI_PROFILES := ["SAFE", "PRO", "CONTENT"]
+const AI_HOLDOUT := ["REF-04", "REF-05"]
+
+func show_ai() -> void:
+    page = "ai"
+    _clear()
+    _heading("AI DRIVER", "WATCH THE TRAINED DRIVER · LAB ONLY")
+    _text("The driver presses the same controls you do (no teleport, no physics change). Its few general numbers (angle, wall gap, speed, transitions) were trained on FERROPOLIS with the stock setup; every run it reads this track's layout and briefing again. On other tracks it is a generalisation test. MONDELLO and WARSAW stay locked: they are the held-out tests. Recorder off; the result panel appears at the finish, labelled AI. A key, a pad button or TAKE OVER gives you the car.", "NWMuted")
+    if str(TRACKS[int(cfg["track"])]["ref"]) in AI_HOLDOUT:
+        cfg["track"] = TRACKS.size() - 2      # REF-01 Ferropolis (the trained track)
+    var names := []
+    var idx_map := []
+    var cur := 0
+    for i in TRACKS.size():
+        var t: Dictionary = TRACKS[i]
+        if str(t["ref"]) in AI_HOLDOUT:
+            continue
+        if i == int(cfg["track"]):
+            cur = names.size()
+        names.append("%s%s" % [t["name"], " ★" if str(t["ref"]) == "REF-01" else ""])
+        idx_map.append(i)
+    _segments("TRACK · ★ = TRAINED HERE", names, cur, func(k: int): cfg["track"] = int(idx_map[k]), "AITrack")
+    var ci: int = maxi(0, AI_CARS.find(str(cfg["car"])))
+    cfg["car"] = AI_CARS[ci]
+    _segments("CAR", AI_CAR_NAMES, ci, func(k: int):
+        cfg["car"] = AI_CARS[k]
+        show_ai(), "AICar")
+    var pi: int = maxi(0, AI_PROFILES.find(str(cfg.get("ai_profile", "PRO"))))
+    _segments("PROFILE", AI_PROFILES, pi, func(k: int):
+        cfg["ai_profile"] = AI_PROFILES[k]
+        show_ai(), "AIProfile")
+    var lines := []
+    for k in AI_PROFILES.size():
+        var v: String = AI_DRIVER.checkpoint_verdict(str(cfg["car"]), AI_PROFILES[k])
+        lines.append("%s: %s" % [AI_PROFILES[k], v if v != "" else "no checkpoint (untrained starting values)"])
+    _text("TRAINED θ · " + " · ".join(lines), "NWSmall")
+    _segments("CAMERA", CAMERA_NAMES, int(cfg["camera"]), func(k: int): cfg["camera"] = k, "AICamera")
+    if not cfg.has("ai_telemetry"):
+        cfg["ai_telemetry"] = true
+    _toggles([["ai_telemetry", "TELEMETRY"]])
+    _button("START AI RUN", drive_ai, "AIStart", "NWPrimary", "drift")
+    _back_button()
+
+func drive_ai() -> void:
+    if str(TRACKS[int(cfg["track"])]["ref"]) in AI_HOLDOUT:
+        return
+    _apply_cfg()
+    ProjectSettings.set_setting(REF_SETUP.ACTIVE, false)          # the setup the driver was trained with: stock
+    ProjectSettings.set_setting("nitro/ref_lab/recorder", false)  # an AI run is never stored as the owner's run
+    ProjectSettings.set_setting("nitro/ref_lab/mode", "event")
+    ProjectSettings.set_setting(AI_DRIVER.SETTING, true)
+    ProjectSettings.set_setting(AI_DRIVER.SETTING_PROFILE, str(cfg.get("ai_profile", "PRO")))
+    ProjectSettings.set_setting(AI_DRIVER.SETTING_TELEMETRY, bool(cfg.get("ai_telemetry", true)))
+    await _open_race()
+
 func drive() -> void:
+    ProjectSettings.set_setting(AI_DRIVER.SETTING, false)
     _apply_cfg()
     ProjectSettings.set_setting(REF_SETUP.ACTIVE, true)
+    await _open_race()
+
+func _open_race() -> void:
     # 1.6: the LOADING TRACK screen opens here and stays up (on the root, across the scene change) until the
     # race session has built the track, the guide and the HUD and drawn every material once (nti_ref_session.gd)
     if DisplayServer.get_name() != "headless" and get_tree().root.get_node_or_null(SESSION.HANDOFF) == null:
@@ -594,6 +660,7 @@ func show_academy() -> void:
     _back_button()
 
 func drive_academy(exercise_id: String) -> void:
+    ProjectSettings.set_setting(AI_DRIVER.SETTING, false)
     _apply_cfg()
     ProjectSettings.set_setting("nitro/selected_track", PARK_TRACK_PATH)
     ProjectSettings.set_setting("nitro/park_mode", "free")

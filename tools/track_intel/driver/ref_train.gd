@@ -96,10 +96,28 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 		var hint: int = int(track.sample_info(pos)["index"])
 		var clear: float = track.wall_clearance_min(probes, hint)
 		var s: float = judge.s
+		# amendment 1 (option B): the rear corners and the rear bumper centre to the real wall, per road side
+		var fr: Dictionary = layout.frame_at(s)
+		var rc_r := 99.0
+		var rc_l := 99.0
+		for pi in range(probes.size()):
+			if track.BODY_PROBES[pi].x > -0.99:
+				continue
+			var q: Vector2 = probes[pi]
+			var qd: float = (q - Vector2(fr["p"])).dot(Vector2(fr["n"]))
+			var qc: float = track.wall_clearance_min(PackedVector2Array([q]), hint)
+			if qd >= 0.0:
+				rc_r = minf(rc_r, qc)
+			else:
+				rc_l = minf(rc_l, qc)
 		if clear < min_clear:
 			min_clear = clear
 			min_clear_s = s
-		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading])
+		var pl := [0.0, 0.0, 0.0]
+		if _diag_sess != null and is_instance_valid(_diag_sess) and _diag_sess.plan != null:
+			var rk: int = _diag_sess.route.index_of_s(s)
+			pl = [_diag_sess.plan.line_n[rk], _diag_sess.plan.beta_ref[rk], _diag_sess.plan.v_ref[rk]]
+		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading, rc_r, rc_l, pl[0], pl[1], pl[2]])
 		if tick % 12 == 0:
 			hash_rows.append([snappedf(pos.x, 0.001), snappedf(pos.y, 0.001), snappedf(m.drift_angle, 0.01)])
 		if absf(m.drift_angle) >= SPIN_DEG:
@@ -446,6 +464,398 @@ func _dump_rows(name: String, rows: Array) -> void:
 	f.store_string(JSON.stringify(rows))
 	f.close()
 
+
+## ---------------------------------------------------------------- amendment 1: general training (θ)
+## PHASE_D_PREREG_AMENDMENT_1.md: no per-station memory; a (1+1)-ES over the 13 general numbers of
+## nti_driver_theta.gd; every candidate is one full run (seed 1, no stop at contact); the best checkpoint is
+## kept, regressions rejected, every run logged; a checkpoint that passes every gate of its profile gets the
+## acceptance check (seeds 2, 3 and seed 1 again from fresh loads); passing it stops that profile early.
+const THETA = preload("res://scripts/track_intel/driver/nti_driver_theta.gd")
+const RPLAN_T = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
+const CONT_DEG := 15.0
+var _last_transitions := []
+var _diag_sess = null          # the driver session of the run being measured (planned line / angle / speed per tick)
+var _last_layout = null
+
+var _hist_path := ""
+var _run_no := 0
+var _stage := ""
+
+func _run_theta(track: Dictionary, car: String, theta: Dictionary, profile: String, seed_v: int, label: String, skill := {}) -> Dictionary:
+	var race = await _load(track, car)
+	var layout = race.track.layout
+	var plan: Dictionary = THETA.plan_with_skill(theta, skill, layout, race.track, car, profile, _dims(race))
+	_last_transitions = RPLAN_T.direction(plan, layout, float(layout.scoring_s), float(layout.finish_s))["transitions"]
+	_last_layout = layout
+	var sess = REF_SESSION.new()
+	sess.attach_reference(race, "PRO", seed_v, "mpc", layout, plan, THETA.overrides(theta))
+	_diag_sess = sess
+	var r: Dictionary = await _measure(race, label, 150.0, false)
+	_diag_sess = null
+	sess.detach()
+	r["car"] = car
+	r["seed"] = seed_v
+	r["profile"] = profile
+	r["theta"] = theta.duplicate()
+	r["skill"] = skill.duplicate(true)
+	r["track"] = track["ref"]
+	_metrics_v2(r, layout)
+	r["gates_v2"] = _gates_v2(r, profile)
+	r["fitness"] = _fitness(r, profile)
+	return r
+
+## Amendment-1 measures from the per-tick rows: rear-corner wall gap per OZ (option B), OZ entry / exit speed,
+## drift continuity, angle-rate RMS, progress through the scoring section.
+func _metrics_v2(r: Dictionary, layout) -> void:
+	var rows: Array = r["rows"]
+	var s0: float = float(layout.scoring_s)
+	var s1: float = float(layout.finish_s)
+	var reach := 0.0
+	var cont := 0
+	var nsc := 0
+	var rate2 := 0.0
+	var prev_b = null
+	for row in rows:
+		var s: float = float(row[0])
+		reach = maxf(reach, s)
+		if s >= s0 and s <= s1:
+			nsc += 1
+			if absf(float(row[2])) >= CONT_DEG:
+				cont += 1
+			if prev_b != null:
+				var db: float = (float(row[2]) - float(prev_b)) * 120.0
+				rate2 += db * db
+			prev_b = row[2]
+	# contact / near-miss episodes (amendment 1a): first tick of each run of ticks with clearance <= 0.03 / < 0.10
+	var events := []
+	var in_c := false
+	var in_n := false
+	var c_ticks := 0
+	for row in rows:
+		var cl: float = float(row[4])
+		if cl <= 0.03:
+			c_ticks += 1
+			if not in_c:
+				events.append([float(row[0]), "contact"])
+			in_c = true
+		else:
+			in_c = false
+		if cl < 0.10 and cl > 0.03:
+			if not in_n and not in_c:
+				events.append([float(row[0]), "near"])
+			in_n = true
+		elif cl >= 0.10:
+			in_n = false
+	r["events"] = events
+	r["contact_s"] = snappedf(float(c_ticks) / 120.0, 0.01)
+	r["reach_s"] = snappedf(reach, 0.1)
+	r["progress"] = snappedf(clampf((reach - s0) / maxf(1.0, s1 - s0), 0.0, 1.0), 0.001)
+	r["continuity"] = snappedf(float(cont) / maxf(1.0, nsc), 0.001)
+	r["angle_rate_rms"] = snappedf(sqrt(rate2 / maxf(1.0, nsc)), 0.1)
+	var ent := []
+	var ext := []
+	for z in r["zones"]:
+		if z["kind"] != "OZ":
+			continue
+		var lz: Dictionary = {}
+		for q in layout.zones:
+			if q["id"] == z["id"]:
+				lz = q
+		var side: float = float(lz["side"])
+		var gap := INF
+		var v_in = null
+		var v_out = null
+		for row in rows:
+			var s: float = float(row[0])
+			if s < float(lz["s0"]) or s > float(lz["s1"]):
+				continue
+			gap = minf(gap, float(row[8]) if side > 0.0 else float(row[9]))
+			if v_in == null:
+				v_in = float(row[3]) * 3.6
+			v_out = float(row[3]) * 3.6
+		z["rear_wall_m"] = snappedf(gap, 0.01) if gap < 90.0 else null
+		z["entry_kmh"] = snappedf(v_in, 0.1) if v_in != null else null
+		z["exit_kmh"] = snappedf(v_out, 0.1) if v_out != null else null
+		if v_in != null:
+			ent.append(v_in)
+			ext.append(v_out)
+	r["oz_entry_kmh_mean"] = snappedf(_avg(ent), 0.1)
+	r["oz_exit_kmh_mean"] = snappedf(_avg(ext), 0.1)
+
+func _avg(a: Array) -> float:
+	var t := 0.0
+	for v in a:
+		t += float(v)
+	return t / maxf(1.0, a.size())
+
+## Amendment-1 gates of one run for a profile (section B).
+func _gates_v2(r: Dictionary, profile: String) -> Dictionary:
+	var gp: Dictionary = THETA.GATES[profile]
+	var g := _gates(r)
+	var out := {"S1": g["S1"], "S2": g["S2"], "S3": g["S3"]}
+	var a: float = float(r["oz_angle_mean_deg"])
+	out["A1"] = {"pass": a >= float(gp["angle"][0]) and a <= float(gp["angle"][1]), "value": "OZ mean %.1f deg (band %s)" % [a, str(gp["angle"])]}
+	out["A2"] = {"pass": float(r["max_abs_angle_deg"]) <= float(gp["max_angle"]), "value": "max %.1f deg (cap %.0f)" % [r["max_abs_angle_deg"], gp["max_angle"]]}
+	var rok := true
+	var rt := []
+	for z in r["zones"]:
+		if z["kind"] != "OZ":
+			continue
+		var w = z.get("rear_wall_m")
+		var ok: bool = w != null and float(w) >= float(gp["rear"][0]) and float(w) <= float(gp["rear"][1])
+		rok = rok and ok
+		rt.append("%s %s" % [z["id"], "-" if w == null else "%.2f" % float(w)])
+	out["R"] = {"pass": rok, "value": "rear corner to wall m (band %s): %s" % [str(gp["rear"]), ", ".join(rt)]}
+	out["Z"] = g["P3"]
+	return out
+
+func _gates_all(gv: Dictionary) -> bool:
+	for k in gv:
+		if not bool(gv[k]["pass"]):
+			return false
+	return true
+
+func _valid(gv: Dictionary) -> bool:
+	return bool(gv["S1"]["pass"]) and bool(gv["S2"]["pass"]) and bool(gv["S3"]["pass"])
+
+## The search fitness (amendment 1, section C). It steers the search only; acceptance is by the gates.
+func _fitness(r: Dictionary, profile: String) -> float:
+	var gv: Dictionary = r["gates_v2"]
+	if not _valid(gv):
+		return snappedf(-100.0 + 50.0 * float(r["progress"]) - 3.0 * float(int(r["wall_contacts"]) + int(r["judge_contacts"]))
+			- 20.0 * float(r.get("contact_s", 0.0)), 0.01)
+	var gp: Dictionary = THETA.GATES[profile]
+	var f := 100.0
+	var a: float = float(r["oz_angle_mean_deg"])
+	f -= 2.0 * (maxf(0.0, float(gp["angle"][0]) - a) + maxf(0.0, a - float(gp["angle"][1])))
+	f -= 1.0 * maxf(0.0, float(r["max_abs_angle_deg"]) - float(gp["max_angle"]))
+	var dsum := 0.0
+	var nz := 0
+	var qsum := 0.0
+	var izq := 1.0
+	for z in r["zones"]:
+		if z["kind"] == "OZ":
+			var w = z.get("rear_wall_m")
+			var wv: float = 3.0 if w == null else float(w)
+			dsum += maxf(0.0, float(gp["rear"][0]) - wv) + maxf(0.0, wv - float(gp["rear"][1]))
+			qsum += float(z["quality"])
+			nz += 1
+		else:
+			izq = minf(izq, float(z["quality"]))
+	f -= 40.0 * dsum / maxf(1.0, nz)
+	f -= 10.0 * (1.0 - izq) + 10.0 * (1.0 - qsum / maxf(1.0, nz))
+	f -= 10.0 * (1.0 - float(r["continuity"]))
+	f -= 0.05 * maxf(0.0, float(r["angle_rate_rms"]) - 40.0)
+	f += 0.1 * float(r["mean_speed_kmh"]) + 0.3 * float(r["score"])
+	return snappedf(f, 0.01)
+
+func _mutate(rng: RandomNumberGenerator, t: Dictionary, mult: float) -> Dictionary:
+	var keys: Array = THETA.DIMS.keys()
+	var o: Dictionary = t.duplicate()
+	var changed := 0
+	for k in keys:
+		if rng.randf() < 0.35:
+			o[k] = float(o[k]) + rng.randfn(0.0, float(THETA.DIMS[k][2]) * mult)
+			changed += 1
+	if changed == 0:
+		var k2: String = keys[rng.randi_range(0, keys.size() - 1)]
+		o[k2] = float(o[k2]) + rng.randfn(0.0, float(THETA.DIMS[k2][2]) * mult)
+	return THETA.clamp_theta(o)
+
+func _slim(r: Dictionary) -> Dictionary:
+	var zs := []
+	for z in r["zones"]:
+		var q := {"id": z["id"], "q": z["quality"]}
+		if z["kind"] == "OZ":
+			q["rear_wall_m"] = z.get("rear_wall_m")
+			q["edge_m"] = z["min_edge_m"]
+			q["angle"] = z["angle_mean_deg"]
+			q["in_kmh"] = z.get("entry_kmh")
+			q["out_kmh"] = z.get("exit_kmh")
+		else:
+			q["dist_m"] = z["min_dist_m"]
+		zs.append(q)
+	var gp := {}
+	for k in r["gates_v2"]:
+		gp[k] = bool(r["gates_v2"][k]["pass"])
+	return {"run": _run_no, "car": r["car"], "track": r["track"], "profile": r["profile"], "seed": r["seed"], "theta": r["theta"],
+		"fitness": r["fitness"], "gates": gp, "finished": r["finished"], "spin": r["spin"], "reversed": r["reversed"],
+		"wall_contacts": r["wall_contacts"], "judge_contacts": r["judge_contacts"], "min_clearance_m": r["min_clearance_m"],
+		"min_clearance_s": r["min_clearance_s"], "reach_s": r["reach_s"], "oz_angle_mean_deg": r["oz_angle_mean_deg"],
+		"max_abs_angle_deg": r["max_abs_angle_deg"], "continuity": r["continuity"], "angle_rate_rms": r["angle_rate_rms"],
+		"mean_speed_kmh": r["mean_speed_kmh"], "oz_entry_kmh_mean": r["oz_entry_kmh_mean"], "oz_exit_kmh_mean": r["oz_exit_kmh_mean"],
+		"score": r["score"], "sim_s": r["sim_s"], "wall_s": r["wall_s"], "zones": zs, "hash": r["hash"],
+		"contact_s": r.get("contact_s", 0.0), "events": r.get("events", []), "skill": r.get("skill", {}), "stage": _stage}
+
+func _log(r: Dictionary, kind: String, decision: String) -> Dictionary:
+	var e := _slim(r)
+	e["kind"] = kind
+	e["decision"] = decision
+	if _hist_path != "":
+		var f := FileAccess.open(_hist_path, FileAccess.READ_WRITE if FileAccess.file_exists(_hist_path) else FileAccess.WRITE)
+		f.seek_end()
+		f.store_line(JSON.stringify(e))
+		f.close()
+	var fails := []
+	for k in e["gates"]:
+		if not e["gates"][k]:
+			fails.append(k)
+	var rw := []
+	for z in e["zones"]:
+		if z.has("rear_wall_m"):
+			rw.append("-" if z["rear_wall_m"] == null else "%.2f" % float(z["rear_wall_m"]))
+	print("T%03d %-8s %-7s s%d %-9s fit %7.2f | %s c%d/%d reach %.0f | OZ %.1f max %.1f | rear %s | cont %.2f rate %.0f | %.0f km/h in %.0f out %.0f | score %.1f | fail %s | %s" % [
+		_run_no, r["car"], r["profile"], r["seed"], kind, r["fitness"], "FIN" if r["finished"] else ("SPIN" if r["spin"] else "DNF"),
+		r["wall_contacts"], r["judge_contacts"], r["reach_s"], r["oz_angle_mean_deg"], r["max_abs_angle_deg"], " ".join(rw),
+		r["continuity"], r["angle_rate_rms"], r["mean_speed_kmh"], r["oz_entry_kmh_mean"], r["oz_exit_kmh_mean"], r["score"],
+		",".join(fails) if not fails.is_empty() else "none", decision])
+	return e
+
+func _save_ckpt(track: Dictionary, car: String, profile: String, best: Dictionary, verdict: String, acc: Array) -> void:
+	if out_dir == "":
+		return
+	var d := {"version": THETA.VERSION, "car": car, "profile": profile, "label": THETA.LABELS[profile], "trained_on": track["ref"],
+		"setup": "stock", "controller": "#157 MPC + briefing zone line (nti_ref_pro_session.gd)", "theta": best["theta"],
+		"skill": best.get("skill", {}), "fitness": best["fitness"], "verdict": verdict, "checkpoint_run": best["run"],
+		"seed": best["seed"], "hash": best["hash"], "metrics": best, "acceptance": acc}
+	var f := FileAccess.open(out_dir.path_join("theta_%s_%s_%s.json" % [track["ref"], car, profile]), FileAccess.WRITE)
+	f.store_string(JSON.stringify(d, " "))
+	f.close()
+
+## Amendment 1a. Per profile, two alternating stages inside the same budget:
+##   SKILL: θ fixed (the checkpoint's), the skill table learns from each run's contacts (slower / wider in the
+##          road-shape bins that led to them) until a run is valid (S1-S3), at most SKILL_MAX runs in a row;
+##   ES:    the skill table fixed, (1+1)-ES on θ; a candidate replaces the checkpoint if its fitness is not lower
+##          (equal = neutral move; lower = regression, rejected). After ES_STALL invalid candidates in a row it
+##          goes back to SKILL from the checkpoint.
+const SKILL_MAX := 20
+const ES_STALL := 10
+
+func _train(track: Dictionary, car: String) -> Array:
+	var profiles: PackedStringArray = _arg("--profiles", "PRO,SAFE,CONTENT").split(",")
+	var shares: PackedStringArray = _arg("--shares", "100,40,40").split(",")
+	var budget_total: int = int(_arg("--budget", "180"))
+	var used: int = int(_arg("--used", "0"))           # runs of this car already spent (amendment 1 stage 1a)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(_arg("--es-seed", "162")) * 1000 + ["red", "a86_kitsune", "a86_kaiju"].find(car)
+	var carry := 0
+	var best_by := {}
+	var summary := []
+	for pi in range(profiles.size()):
+		var prof: String = profiles[pi]
+		var allowed: int = mini(int(shares[pi]) + carry, budget_total - used)
+		var start: Dictionary = THETA.defaults(prof)
+		var skill: Dictionary = THETA.skill_default()
+		if _arg("--theta0", "") != "" and pi == 0:
+			var ck0: Dictionary = THETA.load_checkpoint(_arg("--theta0", ""))
+			start = ck0.get("theta", start)
+		elif best_by.has("PRO") and prof != "PRO" and not (best_by["PRO"] as Dictionary).is_empty():
+			# warm start: the best PRO θ and its skill table, with this profile's own angle and wall targets
+			start = (best_by["PRO"]["theta"] as Dictionary).duplicate()
+			skill = (best_by["PRO"]["skill"] as Dictionary).duplicate(true)
+			var dflt: Dictionary = THETA.defaults(prof)
+			for k in ["beta_deg", "rear_gap_m", "clearance_m"]:
+				start[k] = dflt[k]
+		start = THETA.clamp_theta(start)
+		var best := {}
+		var best_fit := -INF
+		var mult := 1.0
+		var n := 0
+		var accepted := false
+		var acc_log := []
+		var tried_accept := {}
+		var stage := "SKILL"
+		var stage_n := 0
+		var stall := 0
+		var cur_theta: Dictionary = start
+		print("PROFILE %s %s: up to %d runs (car total used %d / %d)" % [car, prof, allowed, used, budget_total])
+		while n < allowed and not accepted:
+			var cand: Dictionary
+			var cand_skill: Dictionary
+			if stage == "SKILL":
+				cand = cur_theta
+				cand_skill = skill.duplicate(true)
+			else:
+				cand = _mutate(rng, best["theta"], mult)
+				cand_skill = (best["skill"] as Dictionary).duplicate(true)
+			_stage = stage
+			_run_no += 1
+			n += 1
+			stage_n += 1
+			var r: Dictionary = await _run_theta(track, car, cand, prof, 1, "train %s %s" % [car, prof], cand_skill)
+			var better: bool = float(r["fitness"]) >= best_fit if stage == "ES" else float(r["fitness"]) > best_fit
+			var e: Dictionary = _log(r, stage.to_lower(), "NEW BEST" if better else "rejected (regression)")
+			if better:
+				_dump_rows("rows_best_%s_%s.json" % [car, prof], r["rows"])
+			if better:
+				best = e
+				best_fit = float(r["fitness"])
+				if stage == "ES":
+					mult = minf(3.0, mult * 1.25)
+				_save_ckpt(track, car, prof, best, "CANDIDATE", [])
+			elif stage == "ES":
+				mult = maxf(0.2, mult * 0.946)
+			var valid: bool = _valid(r["gates_v2"])
+			if stage == "SKILL":
+				if valid:
+					stage = "ES"
+					stage_n = 0
+					stall = 0
+				else:
+					var changed: int = THETA.skill_learn(skill, _last_layout, _last_transitions, r["events"])
+					var mean_out: Array = THETA.skill_learn_bias(skill, _last_layout, _last_transitions, r["rows"],
+						float(_last_layout.scoring_s), float(_last_layout.finish_s))
+					print("  skill: outward error by bin %s -> bias %s" % [str(mean_out), str((skill["bias"] as Array).map(func(v): return snappedf(v, 0.01)))])
+					print("  skill: %d bins changed, speed %s, margin %s" % [changed, str((skill["speed"] as Array).map(func(v): return snappedf(v, 0.01))),
+						str((skill["margin"] as Array).map(func(v): return snappedf(v, 0.01)))])
+					if stage_n >= SKILL_MAX:
+						stage = "ES"
+						stage_n = 0
+						stall = 0
+			else:
+				stall = 0 if valid else stall + 1
+				if stall >= ES_STALL:
+					stage = "SKILL"
+					stage_n = 0
+					cur_theta = best["theta"]
+					skill = (best["skill"] as Dictionary).duplicate(true)
+			if better and _gates_all(r["gates_v2"]) and not tried_accept.has(e["hash"]) and n + 3 <= allowed:
+				tried_accept[e["hash"]] = true
+				var all_ok := true
+				var fits := [float(r["fitness"])]
+				acc_log = [{"seed": 1, "run": e["run"], "pass": true, "hash": e["hash"], "fitness": e["fitness"]}]
+				_stage = "ACCEPT"
+				for sd in [2, 3, 1]:
+					_run_no += 1
+					n += 1
+					var ra: Dictionary = await _run_theta(track, car, cand, prof, sd, "accept %s %s s%d" % [car, prof, sd], cand_skill)
+					var ok: bool = _gates_all(ra["gates_v2"])
+					if sd == 1:
+						ok = ok and ra["hash"] == r["hash"]
+					all_ok = all_ok and ok
+					fits.append(float(ra["fitness"]))
+					var ea: Dictionary = _log(ra, "accept", "PASS" if ok else "FAIL")
+					acc_log.append({"seed": sd, "run": ea["run"], "pass": ok, "hash": ea["hash"], "fitness": ea["fitness"],
+						"gates": ea["gates"]})
+				if all_ok:
+					accepted = true
+					_save_ckpt(track, car, prof, best, "ACCEPTED " + prof, acc_log)
+					print("ACCEPTED %s %s at car run %d" % [car, prof, _run_no])
+				else:
+					# robust fitness: the checkpoint is only as good as its worst seed
+					best_fit = fits.min()
+					best["fitness"] = snappedf(best_fit, 0.01)
+					_save_ckpt(track, car, prof, best, "CANDIDATE (acceptance failed)", acc_log)
+		used += n
+		carry = allowed - n
+		best_by[prof] = best
+		var verdict: String = "ACCEPTED " + prof if accepted else ("CLEAN, NOT " + prof if not best.is_empty() and bool(best["gates"]["S1"]) and bool(best["gates"]["S2"]) and bool(best["gates"]["S3"]) else "FAIL")
+		if not best.is_empty() and not accepted:
+			_save_ckpt(track, car, prof, best, verdict, acc_log)
+		print("PROFILE DONE %s %s: %s after %d runs, best fitness %.2f (run %s)" % [car, prof, verdict, n, best_fit, str(best.get("run", "-"))])
+		summary.append({"car": car, "profile": prof, "runs": n, "verdict": verdict, "best": best, "acceptance": acc_log})
+	return summary
+
 func _go() -> void:
 	out_dir = _arg("--out", "")
 	if out_dir != "":
@@ -495,6 +905,22 @@ func _go() -> void:
 				var verdict: String = "ACCEPTED PRO" if safe and pro else ("CLEAN, NOT PRO" if safe else "FAIL")
 				print("VERDICT %s %s (S4 checked by the static scan in the report)" % [car, verdict])
 				results.append({"car": car, "verdict": verdict, "s5_same_hash": same, "plan": plan_path})
+			"train":
+				_hist_path = out_dir.path_join("history_%s_%s.jsonl" % [track["ref"], car]) if out_dir != "" else ""
+				_run_no = int(_arg("--first", "0"))
+				results.append_array(await _train(track, car))
+			"theta":
+				# drive one saved checkpoint (or the defaults of --profile) with a seed: transfer / LAB checks
+				var ck: Dictionary = THETA.load_checkpoint(_arg("--theta", ""))
+				var prof2: String = str(ck.get("profile", _arg("--profile", "PRO")))
+				var th: Dictionary = ck.get("theta", THETA.defaults(prof2))
+				_hist_path = out_dir.path_join("history_%s_%s.jsonl" % [track["ref"], car]) if out_dir != "" else ""
+				for sd in _arg("--seeds", "1").split(","):
+					_run_no += 1
+					var r2: Dictionary = await _run_theta(track, car, th, prof2, int(sd), "theta %s %s" % [car, prof2], ck.get("skill", {}))
+					_dump_rows("rows_%s_%s_%s_s%s.json" % [track["ref"], car, prof2, sd], r2["rows"])
+					var e2: Dictionary = _log(r2, "eval", "verdict " + ("PASS" if _gates_all(r2["gates_v2"]) else ("CLEAN" if _valid(r2["gates_v2"]) else "FAIL")))
+					results.append(e2)
 			"baseline":
 				var race = await _load(track, car)
 				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))

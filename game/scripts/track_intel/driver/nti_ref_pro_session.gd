@@ -19,3 +19,12 @@ func attach_reference(race_node: Node, profile_id: String, seed_v: int, strat: S
     ctrl = NitroProController.new()
     ctrl.setup(route, plan, variant, profile, seed_value, strategy, race.model)
     ctrl.reset_hint(race.model)
+
+## REF LAB 1.7 AI DRIVER: screen touches (camera / pause buttons, the telemetry panel) are not a takeover there;
+## the LAB has its own TAKE OVER button, and keyboard / gamepad input still hands the car back (#157 rule).
+var touch_takeover := true
+
+func _input(event: InputEvent) -> void:
+    if not touch_takeover and (event is InputEventScreenTouch or event is InputEventScreenDrag or event is InputEventMouseButton):
+        return
+    super._input(event)

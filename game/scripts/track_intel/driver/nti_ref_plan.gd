@@ -80,13 +80,20 @@ static func zone_targets(plan: Dictionary, layout, dims: Dictionary) -> Array:
         if str(z["kind"]) == "OZ":
             var g_rear: float = maxf(0.45, CLEARANCE_M - 0.05 + float(dims["half_width"]) * cos(beta))
             var lat_c: float = float(z["side"]) * (hw - g_rear - float(dims["half_length"]) * sin(beta))
+            if plan.has("rear_gap_m"):
+                # amendment 1 (option B): the outer REAR CORNER at rear_gap_m from the real wall. The wall's body
+                # clearance is the edge distance + 0.05 (barrier 0.10 outside the edge, body skin 0.05); the corner
+                # swings out by half_length * sin(angle) + half_width * cos(angle) from the car centre.
+                var ext: float = float(dims["half_length"]) * sin(beta) + float(dims["half_width"]) * cos(beta)
+                lat_c = float(z["side"]) * (hw + 0.05 - float(plan["rear_gap_m"]) - ext)
+                g_rear = float(plan["rear_gap_m"])
             out.append({"id": z["id"], "a": float(z["s0"]), "b": float(z["s1"]), "lat": lat_c, "rear_gap_m": g_rear})
         else:
             var sigma: float = float(z["side"])                 # an inner target sits on the inside of the turn
             var b2: float = beta * 0.5
             var al: Vector2 = anchor_local(str(z["anchor_point"]), dims)
             var off: float = al.x * sigma * sin(b2) + al.y * cos(b2)
-            var aim: float = float(z["lateral"]) - signf(float(z["lateral"])) * IZ_AIM_INSET_M
+            var aim: float = float(z["lateral"]) - signf(float(z["lateral"])) * float(plan.get("iz_inset_m", IZ_AIM_INSET_M))
             out.append({"id": z["id"], "a": float(z["s"]) - IZ_HOLD_BEFORE_M, "b": float(z["s"]) + IZ_HOLD_M,
                 "lat": aim - off, "ramp_per_m": IZ_RAMP_PER_M})
     return out
@@ -183,6 +190,8 @@ static func direction(plan: Dictionary, layout, d0: float, d1: float) -> Diction
                 t = q
                 break
             q += 0.5
+        # amendment 1: a learned lead starts the change of direction earlier (never before the previous zone ends)
+        t = maxf(lo, t - float(plan.get("trans_lead_m", 0.0)))
         trans.append([t, zs[i]["sig"]])
     var n: int = (plan["offsets"] as PackedFloat32Array).size()
     var sig := PackedFloat32Array()

@@ -57,3 +57,99 @@ func _drift_reference() -> void:
             zone[k] = ZONE_DRIFT
         elif zone[k] == ZONE_DRIFT and beta_ref[k] != 0.0 and signf(beta_ref[k]) != want:
             beta_ref[k] = want * absf(beta_ref[k])
+    # amendment 1: a direction change is one linear crossover of the angle through zero over +-trans_len_m
+    # around the switch station (the plan's transitions), instead of a sign flip at one station
+    var tl := float(ref_plan.get("trans_len_m", 0.0))
+    if tl <= 0.0:
+        return
+    for t in ref_dir["transitions"]:
+        var ts: float = float(t[0])
+        var want_new: float = -float(t[1])
+        for k in route.n:
+            var s := route.s_of(k)
+            if absf(s - ts) >= tl or _ref_k(k) < 0:
+                continue
+            var mag := maxf(absf(beta_ref[k]), hold)
+            beta_ref[k] = want_new * mag * clampf((s - ts) / tl, -1.0, 1.0)
+            zone[k] = ZONE_TRANSITION
+
+## amendment 1a: the skill table's bin of every route station (road shape around it, see nti_driver_theta.gd)
+var _bins := PackedInt32Array()
+
+func _ensure_dir() -> void:
+    if ref_dir.is_empty() and ref_layout != null and not ref_plan.is_empty():
+        ref_dir = RPLAN.direction(ref_plan, ref_layout, float(ref_layout.scoring_s), float(ref_layout.finish_s))
+
+func _skill_bins() -> PackedInt32Array:
+    if _bins.size() == route.n:
+        return _bins
+    _ensure_dir()
+    var th = load("res://scripts/track_intel/driver/nti_driver_theta.gd")
+    _bins.resize(route.n)
+    for k in route.n:
+        _bins[k] = th.feature_bin(ref_layout, route.s_of(k), ref_dir.get("transitions", []))
+    return _bins
+
+## amendment 1b: the skill table's bias moves the drift line INSIDE by what the car was learned to run wide in
+## each road-shape bin (outside = the side the tail points to: model angle > 0 = left drift = outside right).
+func _optimise_line(iterations: int) -> void:
+    super._optimise_line(iterations)
+    if ref_layout == null or not ref_plan.has("skill_bias"):
+        return
+    var bs: Array = ref_plan["skill_bias"]
+    var bins := _skill_bins()
+    for k in route.n:
+        if absf(beta_ref[k]) < 8.0:
+            continue
+        line_n[k] = clampf(line_n[k] - signf(beta_ref[k]) * float(bs[bins[k]]), lo[k], hi[k])
+
+## amendment 1a: the skill table's extra wall margin narrows the planned corridor in its bins.
+func _corridor(beta_abs: PackedFloat32Array) -> void:
+    super._corridor(beta_abs)
+    if ref_layout == null or not ref_plan.has("skill_margin"):
+        return
+    var mg: Array = ref_plan["skill_margin"]
+    var bins := _skill_bins()
+    for k in route.n:
+        var m: float = float(mg[bins[k]])
+        if m <= 0.0:
+            continue
+        var lw := -lo[k] - m
+        var rw := hi[k] - m
+        if lw + rw < 0.2:
+            var mid := (rw - lw) * 0.5
+            lw = 0.1 - mid
+            rw = 0.1 + mid
+        lo[k] = -lw
+        hi[k] = rw
+
+## amendment 1 (throttle management): the planned speed through a direction change is scaled by trans_speed
+## over the crossover (plus the lead); amendment 1a: then by the skill table's speed factor of each station's
+## bin; then made reachable again with the car's braking and drive.
+func _speed_profile() -> void:
+    super._speed_profile()
+    var f := float(ref_plan.get("trans_speed", 1.0)) if not ref_plan.is_empty() else 1.0
+    var has_skill := ref_plan.has("skill_speed")
+    if (f == 1.0 or ref_dir.is_empty()) and not has_skill:
+        return
+    var w := float(ref_plan.get("trans_len_m", 6.0)) + float(ref_plan.get("trans_lead_m", 0.0))
+    var n := route.n
+    if f != 1.0 and not ref_dir.is_empty():
+        for t in ref_dir["transitions"]:
+            for k in n:
+                if absf(route.s_of(k) - float(t[0])) <= w:
+                    v_ref[k] *= f
+    if has_skill:
+        var sp: Array = ref_plan["skill_speed"]
+        var bins := _skill_bins()
+        for k in n:
+            v_ref[k] *= float(sp[bins[k]])
+    var ds := route.step_m()
+    var brake := float(caps.brake) * float(profile.a_brake_scale)
+    for i in range(n - 2, -1, -1):
+        v_ref[i] = minf(v_ref[i], sqrt(v_ref[i + 1] * v_ref[i + 1] + 2.0 * brake * ds))
+    for i in range(1, n):
+        var acc := maxf(0.5, (float(caps.drive) * float(profile.a_drive_scale) - float(caps.rolling) - drag_at(caps, v_ref[i - 1])) * 0.9)
+        if zone[i] in [ZONE_DRIFT, ZONE_TRANSITION]:
+            acc *= 0.6
+        v_ref[i] = minf(v_ref[i], sqrt(v_ref[i - 1] * v_ref[i - 1] + 2.0 * acc * ds))
