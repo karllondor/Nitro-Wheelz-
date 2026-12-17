@@ -1,0 +1,95 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "story_id": "2026-12-17_ISSUE-164_REF-LAB-1-6",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-17",
+ "recorded_at": "2026-12-17",
+ "timezone": "Europe/London",
+ "task_id": "#164 REF LAB 1.6",
+ "topic": "The track is fully built and warm before the first drive (start-up stutter moved under the loading screen)",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "CODE_READY (REF LAB 1.6, versionCode 7, CI run 49941211289); owner phone NOT RUN",
+ "owner_test": "NOT RUN",
+ "material_status": "UPLOADED",
+ "story_path": "docs/dev/track_intel/content/issue-164/ref-lab-1-6/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1r3rqnpadQ_AHuwIZ9QjGB7ehzCGI5jcO",
+  "upload_route": "direct Drive connector"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "No phone video or phone load time of 1.6 (owner phone NOT RUN); the start-up stutter itself can only be shown on the phone"
+ ],
+ "next_capture": "owner phone: screen recording from tapping a track to the first metres of driving, 1.5 vs 1.6",
+ "producer": "agent",
+ "content_plan": "#164 1.6 report comment (CONTENT_PLAN section)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue164-ref16__first-frames-1-5-vs-1-6",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref-lab-1-6-first-frames__v001.png",
+   "capture_origin": "new_capture",
+   "capture_method": "matplotlib chart of tools/track_intel/perf/startup_probe.gd output (docs/dev/track_intel/ref_lab_1_6/startup_before_1_5.json, startup_after_1_6.json); probe run under xvfb, Godot 4.7.2 opengl3, Mesa llvmpipe, fresh shader cache",
+   "provenance": {
+    "depicted_code_sha": "1.5: a4461a5 game tree (= 712499f8); 1.6: 35faed90",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 133801,
+    "sha256": "ed701729d68501dd7758cf54273bf2b99bbf3dc13ae7d074a08259571ae0d77c",
+    "width": 1417,
+    "height": 648
+   },
+   "drive": {
+    "file_id": "1NYRs_QcpW1wHEP33RzHv99zPJUR-Ck8p",
+    "parent_folder_id": "1r3rqnpadQ_AHuwIZ9QjGB7ehzCGI5jcO",
+    "web_view_link": "https://drive.google.com/file/d/1NYRs_QcpW1wHEP33RzHv99zPJUR-Ck8p/view",
+    "uploaded_at": "2026-12-17T00:59:23Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref-lab-1-6-first-frames__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T00:59:30Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-164/ref-lab-1-6/v001/thumb__ref-lab-1-6-first-frames__v001.jpg",
+   "what_it_proves": "On the probe machine the first 12 frames after the car becomes drivable are 28-43 ms in 1.6 instead of 233/247 ms then 40-82 ms in 1.5, on Ferropolis and Warsaw; the AUTO quality steps happen under the loading screen.",
+   "what_it_does_not_prove": "Phone smoothness or phone load time (software renderer in a cloud container). On Ferropolis the 1.6 probe also shows 8 frames over 50 ms in a 20 s drive vs 4 in the 14 s 1.5 drive; the worst came 17 s into the drive."
+  }
+ ],
+ "material_status_detail": "1 chart on private Drive verified by id and size; 1 small preview in Git"
+}

@@ -5,7 +5,7 @@ extends SceneTree
 ## as the assessment computes it, so the video can be matched to the assessed run (HASH line).
 ##   xvfb-run -a -s "-screen 0 1080x1920x24" godot --path game --rendering-driver opengl3 --resolution 1080x1920 \
 ##       --write-movie <out>.avi --fixed-fps 60 --script <abs>/tools/track_intel/driver/ref_driver_capture.gd -- \
-##       --track REF-01 --car a86_kaiju --plan <frozen plan json> [--camera 0] [--quality HIGH]
+##       --track REF-01 --car a86_kaiju --plan <frozen plan json> [--camera 0] [--quality HIGH] [--result-panel hide|show]
 
 const HUB = preload("res://scripts/track_intel/reference/nti_ref_lab_hub.gd")
 const PLAN = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
@@ -57,6 +57,7 @@ func _run() -> void:
     sess.attach_reference(race, "PRO", 1, "mpc", race.track.layout, plan, OVERRIDES)
     _mark("CLIP_START", "AI driver (#161 Phase D, frozen plan) %s" % plan.get("car", ""))
     var m = race.model
+    var hide_panel := _arg("--result-panel", "hide") == "hide"
     var hash_rows := []
     var tick := 0
     var t := 0.0
@@ -66,6 +67,12 @@ func _run() -> void:
             continue
         t += 1.0 / 120.0
         tick += 1
+        # The #157 isolation flag (race.results_open = true, so no record / results write) also makes the LAB session
+        # open its REFERENCE RESULT panel at the start, frozen at NOT_STARTED / 0.0 for the whole run. The capture
+        # closes it the way its own HIDE THIS PANEL button does (UI only, the run is unchanged: same trace hash).
+        if hide_panel and session.results_panel != null and session.results_panel.visible:
+            session.results_panel.visible = false
+            _mark("PANEL_HIDDEN")
         if tick % 12 == 0:
             hash_rows.append([snappedf(m.position.x, 0.001), snappedf(m.position.y, 0.001), snappedf(m.drift_angle, 0.01)])
         if race.finished:

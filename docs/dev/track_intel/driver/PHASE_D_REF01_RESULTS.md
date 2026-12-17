@@ -174,6 +174,17 @@ The gate is not lowered. The owner can choose one of these:
 - **Common to all cars:** the speed-scale floor (0.55), the learning gains and the two profile numbers were set
   during KITSUNE development.
 
+## Found on the way (not fixed, outside this step)
+
+**The #157 isolation flag opens the LAB result panel.**
+- The #157 session sets `race.results_open = true` when it engages, so that no record, star or result is written.
+  The REF LAB session (`nti_ref_session.gd`) reads that flag as "results are open".
+- At the start of every AI run it therefore shows its REFERENCE RESULT panel, frozen at NOT_STARTED / 0.0, for the
+  whole run.
+- It is visual only: the judge, the score and the trace are not affected.
+- It must be fixed before an AI DRIVER view goes into the hub. The video capture closes the panel the way its own
+  HIDE THIS PANEL button does.
+
 ## Evidence and reproduction
 
 - Frozen plans: `docs/dev/track_intel/driver/plans/`. Run results (practice, assessment, old driver, as JSON):
