@@ -25,6 +25,7 @@ const DIMS := {
 	"w_clear": [40.0, 250.0, 20.0],         # controller weight on wall clearance
 	"iz_inset_m": [0.3, 1.5, 0.15],         # inner-target aim (wheel this far from the point toward the centre)
 	"horizon_s": [0.8, 2.4, 0.2],           # amendment 1c: how far ahead the controller simulates (s)
+	"drift_acc_id": [0.0, 1.0, 0.15],       # amendment 1d: 0 = #157's in-drift drive assumption, 1 = the car's identified one
 }
 
 ## Profile gates (PHASE_D_PREREG_AMENDMENT_1.md, section B).
@@ -39,7 +40,7 @@ const LABELS := {"SAFE": "SAFE DRIVER", "PRO": "PRO DRIFTER", "CONTENT": "CONTEN
 static func defaults(profile: String) -> Dictionary:
 	var t := {"beta_deg": 38.0, "rear_gap_m": 0.45, "clearance_m": 0.35, "line_pull": 0.05, "a_lat_scale": 0.92,
 		"a_brake_scale": 0.8, "entry_s": 0.45, "trans_lead_m": 0.0, "trans_len_m": 8.0, "trans_speed": 1.0,
-		"w_beta": 2.5, "w_clear": 110.0, "iz_inset_m": 0.9, "horizon_s": 1.2}
+		"w_beta": 2.5, "w_clear": 110.0, "iz_inset_m": 0.9, "horizon_s": 1.2, "drift_acc_id": 0.0}
 	match profile:
 		"SAFE":
 			t["beta_deg"] = 25.0
@@ -70,6 +71,7 @@ static func plan_for(t: Dictionary, layout, track, car: String, profile: String,
 	var plan: Dictionary = PLAN.blank(layout, track, car, "stock", profile, float(t["beta_deg"]), {})
 	for k in ["rear_gap_m", "iz_inset_m", "trans_lead_m", "trans_len_m", "trans_speed"]:
 		plan[k] = float(t[k])
+	plan["drift_acc_id"] = float(t.get("drift_acc_id", 0.0))
 	PLAN.apply_zone_line(plan, layout, dims)
 	return plan
 

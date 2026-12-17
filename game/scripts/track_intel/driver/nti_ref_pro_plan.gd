@@ -8,6 +8,7 @@ extends "res://scripts/labs/pro_driver/pro_planner.gd"
 ## profile angle. Everything else (corridor, optimiser, speed, the MPC controller that tracks it) is #157's, unchanged.
 
 const RPLAN = preload("res://scripts/track_intel/driver/nti_ref_plan.gd")
+const DACC = preload("res://scripts/track_intel/driver/nti_drift_accel.gd")
 
 var ref_layout
 var ref_plan: Dictionary = {}
@@ -125,12 +126,16 @@ func _corridor(beta_abs: PackedFloat32Array) -> void:
 
 ## amendment 1 (throttle management): the planned speed through a direction change is scaled by trans_speed
 ## over the crossover (plus the lead); amendment 1a: then by the skill table's speed factor of each station's
-## bin; then made reachable again with the car's braking and drive.
+## bin; then made reachable again with the car's braking and drive; amendment 1d: in drift and transition
+## stations the drive term blends (θ drift_acc_id, 0..1) from #157's 0.6 x drive to the car's own identified
+## in-drift acceleration, and the planned angle is capped at the angle the car can hold without losing speed
+## (nti_drift_accel.gd).
 func _speed_profile() -> void:
     super._speed_profile()
     var f := float(ref_plan.get("trans_speed", 1.0)) if not ref_plan.is_empty() else 1.0
     var has_skill := ref_plan.has("skill_speed")
-    if (f == 1.0 or ref_dir.is_empty()) and not has_skill:
+    var ida := clampf(float(ref_plan.get("drift_acc_id", 0.0)), 0.0, 1.0) if not ref_plan.is_empty() else 0.0
+    if (f == 1.0 or ref_dir.is_empty()) and not has_skill and ida <= 0.0:
         return
     var w := float(ref_plan.get("trans_len_m", 6.0)) + float(ref_plan.get("trans_lead_m", 0.0))
     var n := route.n
@@ -144,6 +149,19 @@ func _speed_profile() -> void:
         var bins := _skill_bins()
         for k in n:
             v_ref[k] *= float(sp[bins[k]])
+    if ida > 0.0:
+        # amendment 1d: no planned drift angle above what this car can hold without losing speed at the
+        # planned speed (nti_drift_accel.sustain_beta, never below 25 deg), blended by drift_acc_id; the
+        # corner speed of a capped station follows the lower angle's lateral grip.
+        for k in n:
+            if not (zone[k] in [ZONE_DRIFT, ZONE_TRANSITION]) or absf(beta_ref[k]) <= 25.0:
+                continue
+            var b0 := maxf(25.0, DACC.sustain_beta(str(caps.variant), v_ref[k]))
+            if absf(beta_ref[k]) > b0:
+                var nb := lerpf(absf(beta_ref[k]), b0, ida)
+                beta_ref[k] = signf(beta_ref[k]) * nb
+                var kap := maxf(absf(line_kappa[k]), 1e-4)
+                v_ref[k] = minf(v_ref[k], sqrt(a_at(caps, nb) * float(profile.a_lat_scale) / kap))
     var ds := route.step_m()
     var brake := float(caps.brake) * float(profile.a_brake_scale)
     for i in range(n - 2, -1, -1):
@@ -152,4 +170,8 @@ func _speed_profile() -> void:
         var acc := maxf(0.5, (float(caps.drive) * float(profile.a_drive_scale) - float(caps.rolling) - drag_at(caps, v_ref[i - 1])) * 0.9)
         if zone[i] in [ZONE_DRIFT, ZONE_TRANSITION]:
             acc *= 0.6
+            # amendment 1d: blend towards the car's own identified in-drift acceleration (never above the
+            # generic assumption), so the plan asks only for speeds this car can carry in a slide.
+            if ida > 0.0 and absf(beta_ref[i]) >= 8.0:
+                acc = lerpf(acc, minf(acc, DACC.accel(str(caps.variant), beta_ref[i], v_ref[i - 1])), ida)
         v_ref[i] = minf(v_ref[i], sqrt(v_ref[i - 1] * v_ref[i - 1] + 2.0 * acc * ds))

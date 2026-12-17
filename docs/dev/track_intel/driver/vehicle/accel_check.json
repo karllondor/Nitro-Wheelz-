@@ -1,0 +1,297 @@
+{
+ "cars": {
+  "a86_kaiju": {
+   "drift_accel": [
+    {
+     "accel_mps2": 10.1,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 13.75,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 35.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 13.75,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 13.75,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": 9.68,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 13.11,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 35.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 13.11,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 13.11,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": 7.35,
+     "beta_deg": 25.0,
+     "gas": 0.85,
+     "held": true,
+     "planner_mps2": 12.27,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 35.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 12.27,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 12.27,
+     "v_kmh": 70.0
+    }
+   ],
+   "drive_accel": 27.23,
+   "planner_s_to_kmh": {
+    "100.0": 1.3,
+    "40.0": 0.48,
+    "60.0": 0.73,
+    "80.0": 1.0
+   },
+   "real_dist_m_to_kmh": {
+    "100.0": 17.4,
+    "40.0": 2.6,
+    "60.0": 5.7,
+    "80.0": 10.7
+   },
+   "real_kmh_after_30s": 280.0,
+   "real_s_to_kmh": {
+    "100.0": 1.17,
+    "40.0": 0.43,
+    "60.0": 0.65,
+    "80.0": 0.9
+   },
+   "top_kmh": 308.8
+  },
+  "a86_kitsune": {
+   "drift_accel": [
+    {
+     "accel_mps2": 6.76,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 9.97,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": 1.01,
+     "beta_deg": 35.0,
+     "gas": 0.7,
+     "held": true,
+     "planner_mps2": 9.97,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 9.97,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": 6.01,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 9.38,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": 0.46,
+     "beta_deg": 35.0,
+     "gas": 0.7,
+     "held": true,
+     "planner_mps2": 9.38,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 9.38,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": 4.68,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 8.61,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": -0.41,
+     "beta_deg": 35.0,
+     "gas": 0.7,
+     "held": true,
+     "planner_mps2": 8.61,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 8.61,
+     "v_kmh": 70.0
+    }
+   ],
+   "drive_accel": 20.13,
+   "planner_s_to_kmh": {
+    "100.0": 1.83,
+    "40.0": 0.65,
+    "60.0": 1.0,
+    "80.0": 1.38
+   },
+   "real_dist_m_to_kmh": {
+    "100.0": 25.0,
+    "40.0": 3.4,
+    "60.0": 7.9,
+    "80.0": 14.9
+   },
+   "real_kmh_after_30s": 250.0,
+   "real_s_to_kmh": {
+    "100.0": 1.65,
+    "40.0": 0.58,
+    "60.0": 0.9,
+    "80.0": 1.25
+   },
+   "top_kmh": 278.8
+  },
+  "red": {
+   "drift_accel": [
+    {
+     "accel_mps2": 2.53,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 5.53,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": 0.31,
+     "beta_deg": 35.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 5.53,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 5.53,
+     "v_kmh": 40.0
+    },
+    {
+     "accel_mps2": 1.83,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 4.99,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": -0.29,
+     "beta_deg": 35.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 4.99,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": -3.34,
+     "beta_deg": 45.0,
+     "gas": 0.7,
+     "held": true,
+     "planner_mps2": 4.99,
+     "v_kmh": 55.0
+    },
+    {
+     "accel_mps2": 0.83,
+     "beta_deg": 25.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 4.29,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": -1.07,
+     "beta_deg": 35.0,
+     "gas": 1.0,
+     "held": true,
+     "planner_mps2": 4.29,
+     "v_kmh": 70.0
+    },
+    {
+     "accel_mps2": null,
+     "beta_deg": 45.0,
+     "gas": 0.0,
+     "held": false,
+     "planner_mps2": 4.29,
+     "v_kmh": 70.0
+    }
+   ],
+   "drive_accel": 11.8,
+   "planner_s_to_kmh": {
+    "100.0": 3.65,
+    "40.0": 1.13,
+    "60.0": 1.78,
+    "80.0": 2.55
+   },
+   "real_dist_m_to_kmh": {
+    "100.0": 52.7,
+    "40.0": 5.9,
+    "60.0": 14.1,
+    "80.0": 27.9
+   },
+   "real_kmh_after_30s": 199.5,
+   "real_s_to_kmh": {
+    "100.0": 3.28,
+    "40.0": 1.02,
+    "60.0": 1.6,
+    "80.0": 2.3
+   },
+   "top_kmh": 228.8
+  }
+ },
+ "dt": 0.0166666666666667,
+ "version": "nti-accel-check-1"
+}

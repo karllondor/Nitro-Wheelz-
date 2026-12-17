@@ -280,3 +280,50 @@ more than any margin set so far. This is the #157 controller's tracking, not the
    180 Ferropolis runs per car in total.
 
 Gates unchanged.
+
+## Amendment 1d — LADA only, written after LADA run 54, before its restart (2026-12-17)
+KAIJU and KITSUNE keep the 1c series unchanged.
+
+**LADA OZ5 finding (owner point 4).** The 1c PRO best (run 28) ran OZ5 at 57 km/h against a planned 76 km/h,
+at 12° against a planned 53°.
+- The #157 controller starts a drift only above 0.88 × the planned speed. LADA never reached it, so it never
+  drifted in OZ5.
+- It drove on grip along a line placed for a drift, ran wide and hit the outside wall at s ≈ 381.
+- The planned speed was out of reach because the #157 planner assumes the car gains 0.6 × its straight-line
+  acceleration inside every drift station.
+- `tools/track_intel/driver/accel_check.gd` measured the in-drift acceleration on the production drive model
+  (`docs/dev/track_intel/driver/vehicle/accel_check.json`):
+
+  | car | 25° | 35° | planner assumes |
+  |---|---|---|---|
+  | LADA | 0.8–2.5 m/s² | −1.1 to +0.3 m/s² | 4.3–5.5 m/s² |
+  | KITSUNE | 4.7–6.8 m/s² | −0.4 to +1.0 m/s² | 8.6–10 m/s² |
+  | KAIJU | 4.9–10.1 m/s² | (the simple hold cannot keep 35°) | 12–14 m/s² |
+
+  On the straight the planner is conservative for all three cars (it assumes ≈ 10 % less than measured).
+
+**Vehicle-specific speed planning.** θ gets a 15th general number, `drift_acc_id` (0–1, step 0.15), which blends
+from #157's assumption (0) to the car's own identified in-drift capability (1). The capability is from
+`nti_drift_accel.gd`: the production model, read-only, about 0.1 s per car, cached.
+- **Speed.** In drift and transition stations the forward (acceleration) pass uses the identified in-drift
+  acceleration at the planned angle and speed. It is never above #157's value.
+- **Angle.** The planned angle is capped at the largest angle the car can hold without losing speed at the
+  planned speed (never below 25°). For LADA that is about 35° at 50 km/h and 29° at 70 km/h. KITSUNE is capped
+  only above about 65 km/h (34°). KAIJU is never capped.
+- **Corner speed.** A capped station's corner speed follows the lower angle's lateral acceleration.
+- **Default.** θ without the key is unchanged (0), so every 1c checkpoint plans exactly as before.
+
+**The speed part alone was tried first.** Runs 55–59 used it without the angle cap:
+
+| | angle | OZ5 speed | contacts |
+|---|---|---|---|
+| runs 55–59 | about 53° | 40–45 km/h | 9–21 per run |
+| best 1c run | — | — | 5 |
+
+LADA initiated the drift but could not keep 53° at those speeds: it lost speed, rotated tighter than the road and
+crossed it wall to wall. That is what added the angle cap. All five runs are counted.
+
+**Restart.**
+- LADA PRO starts again from the 1c best θ with `drift_acc_id = 1` (`--used 59 --shares 41,40,40`, ES seed 164).
+- SAFE and CONTENT follow with warm starts as in section C. ES can move `drift_acc_id` like any other number.
+- Gates unchanged. 180 Ferropolis runs per car in total.

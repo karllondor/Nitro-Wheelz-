@@ -52,13 +52,13 @@ func _load(ref: String, car: String, ai: bool, profile := "PRO") -> Node:
 	return race
 
 func _theta_checks() -> void:
-	check(THETA.DIMS.size() == 14, "θ has 14 general numbers (%d)" % THETA.DIMS.size())
+	check(THETA.DIMS.size() == 15, "θ has 15 general numbers (%d)" % THETA.DIMS.size())
 	for prof in ["SAFE", "PRO", "CONTENT"]:
 		var t: Dictionary = THETA.clamp_theta(THETA.defaults(prof))
 		var only_numbers := true
 		for k in t:
 			only_numbers = only_numbers and typeof(t[k]) == TYPE_FLOAT
-		check(only_numbers and t.size() == 14, "%s θ: numbers only (no station / track / per-corner data)" % prof)
+		check(only_numbers and t.size() == 15, "%s θ: numbers only (no station / track / per-corner data)" % prof)
 	check(THETA.GATES["SAFE"]["angle"] == [20.0, 30.0] and THETA.GATES["SAFE"]["rear"] == [1.0, 2.0], "SAFE gates 20-30 deg, 1-2 m")
 	check(THETA.GATES["PRO"]["angle"] == [32.0, 45.0] and THETA.GATES["PRO"]["rear"] == [0.3, 0.6], "PRO gates 32-45 deg, 0.3-0.6 m")
 	check(THETA.GATES["CONTENT"]["angle"] == [40.0, 55.0] and THETA.GATES["CONTENT"]["rear"] == [0.1, 0.3], "CONTENT gates 40-55 deg, 0.1-0.3 m")
