@@ -148,3 +148,55 @@ pass every gate of the profile.
 3. Held-out REF-04 Mondello and REF-05 Warsaw: **no runs** in this iteration. They wait for the validation stage.
 
 Gates are not lowered after results. A missed gate is HOLD with its root cause.
+
+## Amendment 1a — written after the first 51 runs, before the restarted training (2026-12-17)
+**What happened.** The first ES series under section C used:
+
+| car | runs |
+|---|---|
+| KAIJU | 23 |
+| KITSUNE | 17 |
+| LADA | 11 |
+
+Every run had wall contacts:
+
+| car | fitness range | contacts per run |
+|---|---|---|
+| KAIJU | −70 to −135 | 2–5 |
+| KITSUNE | −60 to −150 | — |
+| LADA | −105 to −195 | 5–14 |
+
+The θ search alone did not remove the contacts:
+- they happened at many places (OZ2–OZ7 and both direction changes);
+- the invalid-run fitness counted contacts in steps of 5, so the search sat on flat plateaus.
+
+These 51 runs stay in the history and **count against the 180 Ferropolis runs** of each car.
+
+**Changes (no gate changes):**
+1. **Skill table: a second, general thing the driver learns.**
+   - 12 road-shape bins: the tightest radius within ±10 m (> 150 / 80–150 / 45–80 / < 45 m) × the distance to a
+     change of drift direction (< 15 / 15–40 / > 40 m).
+   - Each bin holds a speed factor and an extra wall margin.
+   - A contact (a near miss < 0.10 m counts 0.4) lowers the speed factor by 5 % and adds 0.05 m of margin in the
+     bins of the 25 m that led to it. Limits: factor ≥ 0.6, margin ≤ 0.6 m.
+   - It is indexed by road shape, never by station. The same shape on any track gets the same treatment, so this
+     is a learned driving principle, not a replay.
+2. **Two alternating stages per profile, inside the same budget.**
+   - SKILL: θ is fixed and the table learns from contacts until a run is valid, at most 12 runs in a row.
+   - ES: the table is fixed and θ is mutated. A candidate with equal fitness is accepted as a neutral move; a lower
+     one is rejected as a regression. After 10 invalid candidates in a row, the search goes back to SKILL from the
+     checkpoint.
+3. **Invalid-run fitness:** −100 + 50 × progress − 3 × contacts − 20 × seconds in contact. Smoother, so the search
+   can tell "slightly scraped" from "hit hard".
+4. **`a_lat_scale` mutation step:** 0.04 → 0.06.
+5. **Remaining budget per car** (180 − the runs already used): KAIJU 157, KITSUNE 163, LADA 169.
+
+   | profile | share |
+   |---|---|
+   | PRO | 100 − the runs already used |
+   | SAFE | 40 |
+   | CONTENT | 40 |
+
+   Unused runs carry over.
+
+The checkpoint now holds θ and the skill table (`theta_REF-01_<car>_<profile>.json`).
