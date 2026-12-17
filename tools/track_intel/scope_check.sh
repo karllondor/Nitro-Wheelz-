@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NITRO TRACK INTELLIGENCE 1.0 · scope guard for the R&D phases (#158 Phase A, #159 Phase B, #164 Reference Pack).
+# NITRO TRACK INTELLIGENCE 1.0 · scope guard for the R&D phases (#158 Phase A, #159 Phase B, #164 Reference Pack, #160 Academy, #161 Phase D driver).
 # Compares the working tree (committed + uncommitted + untracked) with:
 #   1. the #158 planning base: only NEW files, only inside the NTI paths (no existing game file,
 #      event rule, scoring, save, physics or protected asset is modified, renamed or deleted);
@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../.."
 A_BASE="9cc9dd83f65990c1d1f831d803e5e27a95ba9576"
 B_BASE="cd4a658021551a4ce3e632619b92f6d27ea5fcb9"
 C_BASE="de72c28f17ac3c23860ae1d6f9897b39419b58d6"
-ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub|nti_ref_[a-z_]+)\.tscn$|game/tracks/reference/|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-(15[89]|16[04])-|\.github/workflows/nti-(ref-)?lab-apk\.yml$)'
+ALLOWED='^(game/scripts/track_intel/|game/scenes/labs/(track_zones_lab|event_intel_lab|nti_lab_hub|nti_ref_[a-z_]+)\.tscn$|game/tracks/reference/|game/tests/track_intel/|tools/track_intel/|docs/dev/track_intel/|docs/dev/handoffs/issue-(15[89]|16[014])-|\.github/workflows/nti-(ref-)?lab-apk\.yml$)'
 B_MAY_CHANGE='^(tools/track_intel/)'
 # Owner-authorized isolated REF 1.2 hooks only; all other shared code stays protected.
 REF12_SHARED='^game/scripts/(driving/drive_model|vehicles/car_catalog|vehicles/glb_car|replay/replay_recorder|replay/replay_store|replay/replay_stage)\.gd$'
