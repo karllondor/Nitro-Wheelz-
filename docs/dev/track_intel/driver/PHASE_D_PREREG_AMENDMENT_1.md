@@ -312,6 +312,11 @@ from #157's assumption (0) to the car's own identified in-drift capability (1). 
   only above about 65 km/h (34°). KAIJU is never capped.
 - **Corner speed.** A capped station's corner speed follows the lower angle's lateral acceleration.
 - **Default.** θ without the key is unchanged (0), so every 1c checkpoint plans exactly as before.
+- **S4 input-only scan (`nti_driver_test.gd`).** The identification steps its own offline `NitroDriveModel` copies
+  and sets their start speed, as the #157 planner's `identify_drift` does. The S4 scan now lists writes to a copy
+  that the same file creates with `NitroDriveModel.new()` and never adds to the scene, and allows them. A new
+  check requires that the identification file mentions no race, scene tree or `Input`. Every other write is
+  still an S4 failure.
 
 **The speed part alone was tried first.** Runs 55–59 used it without the angle cap:
 

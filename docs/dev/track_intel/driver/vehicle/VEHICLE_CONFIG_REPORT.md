@@ -76,3 +76,33 @@ Ferropolis runs the limit is the driver: planning and control. The REF-01 diagno
 - KAIJU's speed runs away in a slide.
 
 Nothing in the physics was changed to make the driver pass.
+
+## Addendum (amendment 1d) — speed in a drift, and why LADA fails OZ5
+The angle envelope above does not say how much speed a car can **gain** while it holds a drift. That decides
+whether a planned speed is reachable inside a long Outer Zone.
+
+`tools/track_intel/driver/accel_check.gd` measures it on the production drive model, stock and read-only. It flicks
+the car into a slide, holds the angle with steering feedback and constant gas, and takes the best dv/dt over one
+held second. Data: `accel_check.json`.
+
+| car | straight 0–100 km/h | in drift, 25° (40/55/70 km/h) | in drift, 35° | #157 planner assumes in drift |
+|---|---|---|---|---|
+| LADA | 3.3 s | 2.5 / 1.8 / 0.8 m/s² | 0.3 / −0.3 / −1.1 m/s² | 5.5 / 5.0 / 4.3 m/s² |
+| KITSUNE | 1.65 s | 6.8 / 6.0 / 4.7 m/s² | 1.0 / 0.5 / −0.4 m/s² | 10.0 / 9.4 / 8.6 m/s² |
+| KAIJU | 1.17 s | 10.1 / 9.7 / 4.9 m/s² | not kept by the simple hold | 13.8 / 13.1 / 12.3 m/s² |
+
+- On a straight the #157 planner is conservative for every car. It assumes about 10 % less acceleration than the
+  car has.
+- In a drift it is optimistic for every car. It assumes 0.6 × the straight-line value. LADA has the least drive
+  (11.8 m/s² against KAIJU's 27), so the gap is largest for LADA. At 35° and above, LADA cannot gain speed at all.
+
+**LADA OZ5 failure (1c PRO best, run 28).**
+- **Speed and angle.** LADA reached 57 km/h against a planned 76 km/h, and held 12° against a planned 53°.
+- **Why no drift.** The #157 controller starts a drift only above 0.88 × the planned speed. LADA never got there.
+  It drove on grip along a line placed for a drift, ran wide and hit the outside wall at s ≈ 381.
+- **Planning fix (amendment 1d, θ `drift_acc_id`).** With the car's own in-drift acceleration in the plan,
+  LADA starts the drift. At the planned 53° it then loses speed and rotates tighter than the road, so the plan also
+  caps the angle at what the car can hold without losing speed: about 35° at 50 km/h and 29° at 70 km/h for LADA.
+- **Other cars.** KITSUNE's OZ5 problem has the same root, milder. At 85 km/h it held 31–37° about 7 % under the
+  planned speed and turned tighter than the road, from the outer edge to the inner wall. KITSUNE's 1c checkpoints
+  plan without this change (`drift_acc_id` = 0).

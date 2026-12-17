@@ -55,6 +55,26 @@ static func _field_writes(src: String) -> Array:
         out.append(m.get_string(1))
     return out
 
+## Amendment 1d: the names a file binds to a fresh, offline NitroDriveModel (var m := NitroDriveModel.new()). Such a
+## copy is never the race's car: it is built, stepped and dropped inside one function (vehicle identification, as in
+## the #157 planner's identify_drift). Writes to it are listed separately and allowed; everything else stays S4.
+static func _offline_models(src: String) -> Array:
+    var re := RegEx.new()
+    re.compile("var\\s+([A-Za-z_][A-Za-z0-9_]*)\\s*:?=\\s*NitroDriveModel\\.new\\(\\)")
+    var out := []
+    for m in re.search_all(_strip_comments(src)):
+        out.append(m.get_string(1))
+    return out
+
+## Like _field_writes, as [receiver, field] pairs (receiver = the identifier right before the dot, "" if none).
+static func _receiver_writes(src: String) -> Array:
+    var re := RegEx.new()
+    re.compile("([A-Za-z_][A-Za-z0-9_]*)?\\.\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*(\\+|-|\\*|/)?=(?!=)")
+    var out := []
+    for m in re.search_all(_strip_comments(src)):
+        out.append([m.get_string(1), m.get_string(2)])
+    return out
+
 func _scan_checks() -> void:
     # the scanner itself: it sees a write, and not a comparison or a commented line
     check(_field_writes("race.model.position = p\nm.speed += 1\nif a.heading == 0: pass\n# x.velocity = v") == ["position", "speed"],
@@ -68,11 +88,16 @@ func _scan_checks() -> void:
     var input_bad := []
     var call_re := RegEx.new()
     call_re.compile("Input\\.([a-z_]+)\\(\\s*(&?\"([a-z_]+)\")?")
+    var offline := []
     for path in files:
         var src := FileAccess.get_file_as_string(path)
-        for field in _field_writes(src):
-            if field in STATE_FIELDS:
-                bad.append("%s: .%s =" % [path.get_file(), field])
+        var local_models: Array = _offline_models(src)
+        for w in _receiver_writes(src):
+            if str(w[1]) in STATE_FIELDS:
+                if str(w[0]) in local_models and not src.contains("add_child(%s" % w[0]):
+                    offline.append("%s: %s.%s =" % [path.get_file(), w[0], w[1]])
+                else:
+                    bad.append("%s: .%s =" % [path.get_file(), w[1]])
         for m in call_re.search_all(_strip_comments(src)):
             var fn := m.get_string(1)
             if fn not in INPUT_OK:
@@ -80,6 +105,12 @@ func _scan_checks() -> void:
             elif m.get_string(3) != "" and m.get_string(3) not in ACTIONS:
                 input_bad.append("%s: %s" % [path.get_file(), m.get_string(3)])
     check(bad.is_empty(), "S4: the Phase D driver code writes no car / race / judge / score / replay field %s" % [bad])
+    # amendment 1d: the in-drift identification steps its own offline model copies (never the race car, never in
+    # the scene, never reachable from the race); listed so a reviewer sees them
+    print("  S4 note: writes to offline NitroDriveModel copies (vehicle identification): %s" % [offline])
+    var dacc := FileAccess.get_file_as_string(DRIVER_DIR.path_join("nti_drift_accel.gd"))
+    check(not dacc.contains("race") and not dacc.contains("get_tree") and not dacc.contains("Input."),
+        "S4: the vehicle identification touches no race, scene tree or input (offline model copies only)")
     check(input_bad.is_empty(), "S4: its Input calls only press / release (or read) the driving actions %s" % [input_bad])
     var base := FileAccess.get_file_as_string(PRO_SESSION)
     var race_re := RegEx.new()

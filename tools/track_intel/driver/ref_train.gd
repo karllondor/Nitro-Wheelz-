@@ -937,6 +937,9 @@ func _go() -> void:
 				var prof2: String = str(ck.get("profile", _arg("--profile", "PRO")))
 				var th: Dictionary = ck.get("theta", THETA.defaults(prof2))
 				_hist_path = out_dir.path_join("history_%s_%s.jsonl" % [track["ref"], car]) if out_dir != "" else ""
+				if _arg("--first", "") != "":
+					_run_no = int(_arg("--first", "0"))
+				_stage = "TRANSFER" if track["ref"] != str(ck.get("trained_on", track["ref"])) else "EVAL"
 				for sd in _arg("--seeds", "1").split(","):
 					_run_no += 1
 					var r2: Dictionary = await _run_theta(track, car, th, prof2, int(sd), "theta %s %s" % [car, prof2], ck.get("skill", {}))
