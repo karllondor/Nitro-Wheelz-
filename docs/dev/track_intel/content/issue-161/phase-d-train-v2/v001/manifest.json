@@ -1,0 +1,645 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/gracious-pascal-148eed",
+ "record_kind": "story_package",
+ "series": "Dev Log",
+ "story_id": "2026-12-17_ISSUE-161_PHASE-D-TRAINING-V2",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-17",
+ "recorded_at": "2026-12-17",
+ "timezone": "Europe/London",
+ "task_id": "#161 Phase D continued (training v2, REF LAB 1.7 AI DRIVER)",
+ "topic": "Teaching the AI to drift, part 2: a general driver (15 numbers, no replay), LADA OZ5 solved for SAFE, and an AI DRIVER mode to watch it",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/161",
+  "work_branch": "claude/gracious-pascal-148eed"
+ },
+ "feature_status": "LAB (REF LAB 1.7, versionCode 8): AI DRIVER mode CODE_READY; no driver profile ACCEPTED (SAFE / PRO / CONTENT HOLD on every car)",
+ "owner_test": "NOT RUN (REF LAB 1.7 phone check pending)",
+ "material_status": "WAITING_FOR_UPLOADER",
+ "story_path": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+  "upload_route": "direct Drive connector (stills, charts, previews) + central uploader (video originals and masters)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "4 full-quality video files (Movie Maker originals + CRF 14 masters) not yet on Drive: central uploader",
+  "No phone recording of the AI DRIVER mode (owner phone check pending)"
+ ],
+ "next_capture": "owner phone recording of the AI DRIVER mode; an ACCEPTED profile run once one passes acceptance",
+ "producer": "agent",
+ "content_plan": "#161 comment 7804186494 (CONTENT_PLAN)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue161-phased-v2__ref01-training-progress__v001",
+   "shot_id": "ref01-training",
+   "stage": "attempt",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-training-progress__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "matplotlib small multiples of every Ferropolis run's search fitness per car (ref_train.gd histories, runs/REF-01-v2/history_*.jsonl); best-so-far step line per profile; ring = collision-free",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 454129,
+    "sha256": "ef0bb47d9245aa87e8482090adf90e2272ac903b46b5ae9ea5d39b3b904ad23d",
+    "width": 2129,
+    "height": 2077
+   },
+   "drive": {
+    "file_id": "1KqprxTmiBhQpHKmduO_H9s_YjqzDndNt",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1KqprxTmiBhQpHKmduO_H9s_YjqzDndNt/view",
+    "uploaded_at": "2026-12-17T13:07:44Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-training-progress__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:07:44Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-training-progress__v001.jpg",
+   "what_it_proves": "All 180 Ferropolis runs per car: no collision-free run before series 1c; where the first clean runs came (KAIJU 62, KITSUNE 80, LADA 116); best fitness per profile; LADA's 1d turn.",
+   "what_it_does_not_prove": "That any profile is accepted (none is); fitness is a search signal, the gates decide."
+  },
+  {
+   "asset_id": "issue161-phased-v2__ref01-lada-oz5-before-after__v001",
+   "shot_id": "ref01-lada-oz5",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-lada-oz5-before-after__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "matplotlib top-down of per-tick telemetry over the REF-01 layout (s 300-470): series 1c PRO run 28, 1d PRO run 65, 1d SAFE run 140",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 308581,
+    "sha256": "83f6912812143f50e88db035f495ab18ac1b64f478a8fe8a407f18588ce4c854",
+    "width": 2683,
+    "height": 1293
+   },
+   "drive": {
+    "file_id": "1Gu8P7NF49MgdjUOYHLpHHzWrAt6-_si9",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1Gu8P7NF49MgdjUOYHLpHHzWrAt6-_si9/view",
+    "uploaded_at": "2026-12-17T13:07:46Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-lada-oz5-before-after__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:07:46Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-lada-oz5-before-after__v001.jpg",
+   "what_it_proves": "LADA OZ5 before and after the vehicle-specific speed + angle planning: planned vs held angle, planned vs reached speed, contacts (2 -> 1 -> 0).",
+   "what_it_does_not_prove": "That LADA PRO is solved (it is not collision-free)."
+  },
+  {
+   "shot_id": "ref01-kaiju-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis checkpoint (CLEAN, NOT PRO), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "The REF LAB 1.7 AI DRIVER mode started from the hub like the owner would: KAIJU PRO checkpoint drives Ferropolis on the InputMap actions, 0 contacts, 31-35 deg in the Outer Zones, telemetry panel under the zone card, no result panel until the finish, result labelled AI DRIVER / not recorded, PRO score 38.3 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a PRO acceptance (the run misses A1 and R).",
+   "asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-original__v001",
+   "role": "source_original",
+   "filename": "issue161-phased-v2__after__ref01-kaiju-ai-driver-pro-chase-movie-maker-original__v001.avi",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car a86_kaiju --profile PRO --camera 1 --telemetry 1 --quality HIGH --tail 4 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only)",
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.75,
+    "audio_present": true,
+    "bytes": 489783410,
+    "sha256": "ecdd86cd449d9fac80a0b4078d22e02c62e846f8f4afec24dd04b289a9836a59",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v2__after__ref01-kaiju-ai-driver-pro-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "490 MB: over the Drive connector limit; central-uploader package"
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-kaiju-ai-driver-pro-chase__v001.jpg"
+  },
+  {
+   "shot_id": "ref01-kaiju-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis checkpoint (CLEAN, NOT PRO), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "The REF LAB 1.7 AI DRIVER mode started from the hub like the owner would: KAIJU PRO checkpoint drives Ferropolis on the InputMap actions, 0 contacts, 31-35 deg in the Outer Zones, telemetry panel under the zone card, no result panel until the finish, result labelled AI DRIVER / not recorded, PRO score 38.3 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a PRO acceptance (the run misses A1 and R).",
+   "asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-master__v001",
+   "role": "derived_edit_master",
+   "filename": "issue161-phased-v2__after__ref01-kaiju-ai-driver-pro-chase-master__v001.mov",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 1080x1920, 60 fps, PCM kept; full length (the run starts at CLIP_START, 0.667 s)",
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 33.75,
+    "audio_present": true,
+    "bytes": 163057893,
+    "sha256": "e0a4c6a6881a32e6ba5bf65f85c525e03f4acd9e074aedff28ff07ad8454ef9b",
+    "transfer_reencoded": false
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-original__v001",
+    "source_time_in_seconds": 0.0,
+    "source_time_out_seconds": 33.75
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v2__after__ref01-kaiju-ai-driver-pro-chase-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "163 MB: over the Drive connector limit; central-uploader package"
+   }
+  },
+  {
+   "shot_id": "ref01-kaiju-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "A86 KAIJU (production, before #149)",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile PRO, Ferropolis checkpoint (CLEAN, NOT PRO), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "The REF LAB 1.7 AI DRIVER mode started from the hub like the owner would: KAIJU PRO checkpoint drives Ferropolis on the InputMap actions, 0 contacts, 31-35 deg in the Outer Zones, telemetry panel under the zone card, no result panel until the finish, result labelled AI DRIVER / not recorded, PRO score 38.3 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS or feel (software render offline); a PRO acceptance (the run misses A1 and R).",
+   "asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-preview__v001",
+   "role": "preview",
+   "filename": "ref01-kaiju-ai-driver-pro-chase__preview__v001.mp4",
+   "capture_method": "ffmpeg two-pass libx264 1550 kb/s, 720x1280, 60 fps, AAC 96 kb/s, faststart; full length (review copy under the connector limit)",
+   "media": {
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 33.75,
+    "audio_present": true,
+    "bytes": 7024876,
+    "sha256": "2bde4cc5186622c5f7ea96212f13b1d4cd5dfc6021585458f288eb99dea023c6",
+    "transfer_reencoded": true
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-original__v001",
+    "source_time_in_seconds": 0.0,
+    "source_time_out_seconds": 33.75
+   },
+   "drive": {
+    "file_id": "11QDssxhFCq2uMf7HOrlIQLcbvxsu2mps",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/11QDssxhFCq2uMf7HOrlIQLcbvxsu2mps/view",
+    "uploaded_at": "2026-12-17T13:07:55Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-ai-driver-pro-chase__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:07:55Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-oz5__v001",
+   "shot_id": "ref01-kaiju-ai-driver",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-ai-driver-pro-chase-oz5__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "frame at 18 s of the KAIJU PRO Movie Maker original (PNG, full resolution)",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 2201808,
+    "sha256": "efff3e92cce5245e598ac2f66bf4bfa66cae3841ca12cf7c88693d040e7261d5",
+    "width": 1080,
+    "height": 1920
+   },
+   "drive": {
+    "file_id": "1kSv_J4axxsV0ZhRc3n9uCD_refkTEQRw",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1kSv_J4axxsV0ZhRc3n9uCD_refkTEQRw/view",
+    "uploaded_at": "2026-12-17T13:07:48Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-ai-driver-pro-chase-oz5__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:07:48Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-kaiju-ai-driver-pro-chase-oz5__v001.jpg",
+   "what_it_proves": "Mid-run view: OZ5 drift at 31 deg, 95 km/h, telemetry panel (angle vs target, rear-to-wall, gap aim) below the NEXT-zone card.",
+   "what_it_does_not_prove": "Anything about other frames."
+  },
+  {
+   "asset_id": "issue161-phased-v2__ref01-kaiju-ai-driver-pro-chase-result__v001",
+   "shot_id": "ref01-kaiju-ai-driver",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-kaiju-ai-driver-pro-chase-result__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "frame at 31.5 s of the KAIJU PRO Movie Maker original (PNG, full resolution)",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 1984852,
+    "sha256": "0b780a483214f1c7b167da1f59bc80d1815a5329f1f1161b9bf40996f8c1cb81",
+    "width": 1080,
+    "height": 1920
+   },
+   "drive": {
+    "file_id": "1YVp46HjEI_EPj2HOGpWzhoc1VI7Ty3C0",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1YVp46HjEI_EPj2HOGpWzhoc1VI7Ty3C0/view",
+    "uploaded_at": "2026-12-17T13:07:50Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-kaiju-ai-driver-pro-chase-result__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:07:50Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-kaiju-ai-driver-pro-chase-result__v001.jpg",
+   "what_it_proves": "The AI-labelled result at the finish: AI DRIVER RUN · PRO · CLEAN, NOT PRO · not the player's run, not recorded; NITRO PRO SCORE 38.3.",
+   "what_it_does_not_prove": "Acceptance."
+  },
+  {
+   "shot_id": "ref01-lada-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "LADA 2106 DRIFT SPEC (red), stock",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis checkpoint (CLEAN, NOT SAFE), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "LADA's first collision-free driver (SAFE checkpoint, run 140) in the AI DRIVER mode started from the hub: vehicle-specific speed plan (52-61 km/h in the Outer Zones), 22-26 deg drifts, long early transitions; result labelled AI DRIVER / not recorded; NITRO PRO SCORE 24.2 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS; SAFE acceptance (misses R and Z); LADA PRO / CONTENT (not collision-free).",
+   "asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-original__v001",
+   "role": "source_original",
+   "filename": "issue161-phased-v2__after__ref01-lada-ai-driver-safe-chase-movie-maker-original__v001.avi",
+   "capture_method": "Godot Movie Maker (--write-movie, --fixed-fps 60, MJPEG q0.95 + PCM 48 kHz) of the staged REF LAB project (build_ref_lab_apk.sh STAGE_ONLY + override.cfg 1080x1920, --import): tools/track_intel/driver/ai_driver_capture.gd --track REF-01 --car red --profile SAFE --camera 1 --telemetry 1 --quality HIGH --tail 4 (the LAB hub's AI DRIVER page, then the hub's own drive_ai(); the driver presses the InputMap actions only)",
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 39.667,
+    "audio_present": true,
+    "bytes": 560942208,
+    "sha256": "de54eb9f8d5bcafd0c86a0457581c0e7b1b4d41dad054f08298c2e7a8ae87061",
+    "transfer_reencoded": false
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v2__after__ref01-lada-ai-driver-safe-chase-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "561 MB: over the Drive connector limit; central-uploader package"
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-lada-ai-driver-safe-chase__v001.jpg"
+  },
+  {
+   "shot_id": "ref01-lada-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "LADA 2106 DRIFT SPEC (red), stock",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis checkpoint (CLEAN, NOT SAFE), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "LADA's first collision-free driver (SAFE checkpoint, run 140) in the AI DRIVER mode started from the hub: vehicle-specific speed plan (52-61 km/h in the Outer Zones), 22-26 deg drifts, long early transitions; result labelled AI DRIVER / not recorded; NITRO PRO SCORE 24.2 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS; SAFE acceptance (misses R and Z); LADA PRO / CONTENT (not collision-free).",
+   "asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-master__v001",
+   "role": "derived_edit_master",
+   "filename": "issue161-phased-v2__after__ref01-lada-ai-driver-safe-chase-master__v001.mov",
+   "capture_method": "ffmpeg libx264 CRF 14, preset slow, yuv420p, 1080x1920, 60 fps, PCM kept; full length (the run starts at CLIP_START, 0.667 s)",
+   "media": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 60.0,
+    "duration_seconds": 39.667,
+    "audio_present": true,
+    "bytes": 175676377,
+    "sha256": "1990a4bb60df58991872d6a5192641e55787d42bb1a884f24c92063324b8f8bf",
+    "transfer_reencoded": false
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-original__v001",
+    "source_time_in_seconds": 0.0,
+    "source_time_out_seconds": 39.667
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": null,
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue161-phased-v2__after__ref01-lada-ai-driver-safe-chase-master__v001.mov",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": false,
+    "stored_bytes_hash_checked": false,
+    "method": null,
+    "checked_at": null,
+    "media_inspected": true,
+    "notes": "176 MB: over the Drive connector limit; central-uploader package"
+   }
+  },
+  {
+   "shot_id": "ref01-lada-ai-driver",
+   "stage": "after",
+   "kind": "video",
+   "capture_origin": "derived",
+   "source_kind": "offline_render",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "conditions": {
+    "device": "cloud Linux container, no GPU",
+    "renderer": "Godot 4.7.2 gl_compatibility (opengl3), Mesa llvmpipe 25.2.8 (software), xvfb",
+    "quality": "production profile HIGH pinned (--quality HIGH)",
+    "car": "LADA 2106 DRIFT SPEC (red), stock",
+    "camera": "CHASE (production race camera, mode 1)",
+    "resolution": "1080x1920",
+    "audio_rpm_load": "game engine / tyre / ambience mix as rendered; no music; no gain change",
+    "driver": "#161 Phase D AI DRIVER, profile SAFE, Ferropolis checkpoint (CLEAN, NOT SAFE), telemetry panel on, recorder off"
+   },
+   "what_it_proves": "LADA's first collision-free driver (SAFE checkpoint, run 140) in the AI DRIVER mode started from the hub: vehicle-specific speed plan (52-61 km/h in the Outer Zones), 22-26 deg drifts, long early transitions; result labelled AI DRIVER / not recorded; NITRO PRO SCORE 24.2 = the checkpoint's own score.",
+   "what_it_does_not_prove": "Phone FPS; SAFE acceptance (misses R and Z); LADA PRO / CONTENT (not collision-free).",
+   "asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-preview__v001",
+   "role": "preview",
+   "filename": "ref01-lada-ai-driver-safe-chase__preview__v001.mp4",
+   "capture_method": "ffmpeg two-pass libx264 1300 kb/s, 720x1280, 60 fps, AAC 96 kb/s, faststart; full length (review copy under the connector limit)",
+   "media": {
+    "width": 720,
+    "height": 1280,
+    "fps": 60.0,
+    "duration_seconds": 39.667,
+    "audio_present": true,
+    "bytes": 7031489,
+    "sha256": "c30cac6d5b5af734943a1c4d77c68d0cbd99c4b4b27e6d4e13852b223f3608ac",
+    "transfer_reencoded": true
+   },
+   "derivation": {
+    "parent_asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-original__v001",
+    "source_time_in_seconds": 0.0,
+    "source_time_out_seconds": 39.667
+   },
+   "drive": {
+    "file_id": "1vdhU2T_KSF7N0nKQguzxmSjRfQEge9mn",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1vdhU2T_KSF7N0nKQguzxmSjRfQEge9mn/view",
+    "uploaded_at": "2026-12-17T13:24:38Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-lada-ai-driver-safe-chase__preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:24:38Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue161-phased-v2__ref01-lada-ai-driver-safe-chase-oz5__v001",
+   "shot_id": "ref01-lada-ai-driver",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "ref01-lada-ai-driver-safe-chase-oz5__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "offline_render",
+   "capture_method": "frame at 20 s of the LADA SAFE Movie Maker original (PNG, full resolution)",
+   "provenance": {
+    "depicted_code_sha": "84db487f (final game tree; KAIJU PRO θ identical to 5976f666, the staged tree of the KAIJU render)",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/161"
+   },
+   "media": {
+    "bytes": 2386517,
+    "sha256": "7491cfe9f02af6e691e7210046f04f8db9aea0d4a3337a79610488201408a4b9",
+    "width": 1080,
+    "height": 1920
+   },
+   "drive": {
+    "file_id": "1hFb2iyu31Jqkyna_DHjC-OKk5-zWxNmo",
+    "parent_folder_id": "1hY7h-W6Jk3G7jAwZeOOxZENOJEdnEng2",
+    "web_view_link": "https://drive.google.com/file/d/1hFb2iyu31Jqkyna_DHjC-OKk5-zWxNmo/view",
+    "uploaded_at": "2026-12-17T13:24:40Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "ref01-lada-ai-driver-safe-chase-oz5__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-17T13:24:40Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-161/phase-d-train-v2/v001/thumb__ref01-lada-ai-driver-safe-chase-oz5__v001.jpg",
+   "what_it_proves": "LADA SAFE drifting into OZ5 (22 deg, 52 km/h), the corner where it never started a drift before amendment 1d.",
+   "what_it_does_not_prove": "Anything about other frames."
+  }
+ ],
+ "transfer": {
+  "route": "central_uploader",
+  "decided_by": "owner",
+  "decided_at": "2026-12-12",
+  "package_path": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v2_v001",
+  "package_files": 4,
+  "package_bytes": 1389459888,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v2_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue161_phased_v2_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-17",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "No supported large-file route from this session (Drive connector ~7.5 MB per call). No split by Owner decision.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after inactivity. The runs are deterministic (trace hash) and can be re-rendered with the capture_method command from the committed checkpoints (not byte-identical).",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "material_status_detail": "7 files on private Drive verified by id and size; 4 full-quality video files staged for the central uploader; 7 small previews in Git"
+}

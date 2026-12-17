@@ -249,6 +249,11 @@ Contacts per run as wall / judge (a judge contact is a clearance ≤ 0.03 m). Bo
     "AI DRIVER RUN · not the player's run, not recorded".
 - **Persistent zero-score overlay — fixed.** The REFERENCE RESULT panel no longer opens at the start, frozen at
   0, while a driver is attached. It opens at the finish.
+- **Seen in the app.** Two offline renders started from the LAB hub's AI DRIVER page, exactly as the owner would:
+  KAIJU PRO finished with PRO score 38.3 and LADA SAFE with 24.2, the same scores as their training runs (97 and
+  140). Both were clean, and in both the result panel appeared only at the finish, labelled as the AI's run.
+- **Build.** REF LAB 1.7, versionCode 8, CI run 50059983740 (game tree 84db487f): every test step and the signer /
+  identity check PASS. The owner's phone check is pending.
 - **Tests.** `nti_ai_driver_test` 30/30 PASS (including the nine bundled checkpoints) and `nti_driver_test` 16/16 PASS. The S4 input-only scan is clean;
   writes to the identification's offline model copies are listed separately.
 
