@@ -40,6 +40,8 @@ func setup(p_race: Node, plan: Dictionary) -> void:
         ctl.set_speed_scale(plan["speed_scale"])
     if plan.has("drift_k0"):
         ctl.set_drift_window(int(plan["drift_k0"]), int(plan.get("drift_k1", 1 << 30)))
+    if plan.has("sigma"):
+        ctl.set_direction(plan["sigma"], plan.get("oz", PackedByteArray()))
     ctl.set_path(plan["points"], false)
     active = true
 

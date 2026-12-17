@@ -58,6 +58,10 @@ func _load(track: Dictionary, car: String) -> Node:
 		await process_frame
 	return race
 
+## The judge's footprint of the loaded car (race scale).
+func _dims(race) -> Dictionary:
+	return race.get_node("NTI reference session").recorder.judge.car_dims
+
 ## One run with a driver already attached (or the old session). Returns the measured result.
 func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false) -> Dictionary:
 	var session = race.get_node("NTI reference session")
@@ -303,6 +307,7 @@ func _learn(plan: Dictionary, corr: PackedFloat32Array) -> float:
 func _practice(track: Dictionary, car: String, budget: int, beta: float, setup: String) -> Dictionary:
 	var race0 = await _load(track, car)
 	var plan: Dictionary = PLAN.blank(race0.track.layout, race0.track, car, setup, "PRO", beta, _gains(car, setup))
+	PLAN.apply_zone_line(plan, race0.track.layout, _dims(race0))
 	var runs := []
 	var best := {}
 	var clean := {}
@@ -374,6 +379,7 @@ func _go() -> void:
 			"baseline":
 				var race = await _load(track, car)
 				var plan: Dictionary = PLAN.blank(race.track.layout, race.track, car, "stock", "PRO", float(_arg("--beta", "38")), _gains(car))
+				PLAN.apply_zone_line(plan, race.track.layout, _dims(race))
 				var r: Dictionary = await _run_new(track, car, plan, "new PRO base %s" % car)
 				r["car"] = car
 				_print(r)
