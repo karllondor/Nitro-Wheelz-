@@ -1,0 +1,27 @@
+{
+ "a86_kaiju": {
+  "runs_total": 193,
+  "ferropolis_training": 180,
+  "acceptance": 0,
+  "transfer": 12,
+  "checkpoint_verification": 1,
+  "budget": 200
+ },
+ "a86_kitsune": {
+  "runs_total": 198,
+  "ferropolis_training": 180,
+  "acceptance": 6,
+  "transfer": 12,
+  "checkpoint_verification": 0,
+  "budget": 200
+ },
+ "red": {
+  "runs_total": 192,
+  "ferropolis_training": 180,
+  "acceptance": 0,
+  "transfer": 12,
+  "checkpoint_verification": 0,
+  "budget": 200
+ },
+ "note": "KAIJU: run numbers 181-192 transfer, 194 checkpoint verification (193 unused); KITSUNE: 181-186 acceptance, 187-198 transfer; LADA: 181-192 transfer"
+}

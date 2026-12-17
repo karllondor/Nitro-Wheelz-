@@ -1,0 +1,284 @@
+{
+ "acceptance": [],
+ "car": "red",
+ "checkpoint_run": 28,
+ "controller": "#157 MPC + briefing zone line (nti_ref_pro_session.gd)",
+ "fitness": -78.6,
+ "hash": "fe493b3536d310d6193b127bccfa38d9882445db6d3f3edf0e43553a3b8b008d",
+ "label": "PRO DRIFTER",
+ "metrics": {
+  "angle_rate_rms": 100.4,
+  "car": "red",
+  "contact_s": 0.08,
+  "continuity": 0.309,
+  "decision": "NEW BEST",
+  "events": [
+   [
+    232.35959392786,
+    "contact"
+   ],
+   [
+    232.3739345202,
+    "near"
+   ],
+   [
+    236.183264526276,
+    "near"
+   ],
+   [
+    236.661697334392,
+    "contact"
+   ],
+   [
+    380.890110075474,
+    "near"
+   ],
+   [
+    381.135396527615,
+    "contact"
+   ],
+   [
+    462.279973167765,
+    "near"
+   ],
+   [
+    462.283816228292,
+    "contact"
+   ],
+   [
+    523.037084131133,
+    "near"
+   ]
+  ],
+  "finished": true,
+  "fitness": -78.6,
+  "gates": {
+   "A1": false,
+   "A2": false,
+   "R": false,
+   "S1": true,
+   "S2": false,
+   "S3": false,
+   "Z": true
+  },
+  "hash": "fe493b3536d310d6193b127bccfa38d9882445db6d3f3edf0e43553a3b8b008d",
+  "judge_contacts": 4,
+  "kind": "es",
+  "max_abs_angle_deg": 55.7,
+  "mean_speed_kmh": 50.3,
+  "min_clearance_m": 0.01,
+  "min_clearance_s": 381.3,
+  "oz_angle_mean_deg": 15.8,
+  "oz_entry_kmh_mean": 53.9,
+  "oz_exit_kmh_mean": 54.2,
+  "profile": "PRO",
+  "reach_s": 637.2,
+  "reversed": true,
+  "run": 28,
+  "score": 24.1,
+  "seed": 1,
+  "sim_s": 49.47,
+  "skill": {
+   "bias": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "margin": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+   ],
+   "speed": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "spin": false,
+  "stage": "ES",
+  "theta": {
+   "a_brake_scale": 0.8,
+   "a_lat_scale": 0.895606409832835,
+   "beta_deg": 48.1153564453125,
+   "clearance_m": 0.256680524349213,
+   "entry_s": 0.571832851320505,
+   "horizon_s": 0.8,
+   "iz_inset_m": 1.26158785223961,
+   "line_pull": 0.05,
+   "rear_gap_m": 0.153191459178925,
+   "trans_lead_m": 0.0,
+   "trans_len_m": 5.18271070718765,
+   "trans_speed": 0.910121683031321,
+   "w_beta": 4.32553511857986,
+   "w_clear": 123.936029911041
+  },
+  "track": "REF-01",
+  "wall_contacts": 5,
+  "wall_s": 16.81,
+  "zones": [
+   {
+    "dist_m": 1.05,
+    "id": "IZ1",
+    "q": 0.78
+   },
+   {
+    "angle": 9.1,
+    "edge_m": 1.13,
+    "id": "OZ2",
+    "in_kmh": 67.4,
+    "out_kmh": 55.0,
+    "q": 0.376,
+    "rear_wall_m": 0.16
+   },
+   {
+    "angle": 19.7,
+    "edge_m": 1.5,
+    "id": "OZ3",
+    "in_kmh": 55.3,
+    "out_kmh": 48.8,
+    "q": 0.142,
+    "rear_wall_m": 0.86
+   },
+   {
+    "angle": 18.9,
+    "edge_m": 2.03,
+    "id": "OZ4",
+    "in_kmh": 44.4,
+    "out_kmh": 52.7,
+    "q": 0.023,
+    "rear_wall_m": 1.16
+   },
+   {
+    "angle": 12.0,
+    "edge_m": 1.23,
+    "id": "OZ5",
+    "in_kmh": 45.4,
+    "out_kmh": 59.8,
+    "q": 0.121,
+    "rear_wall_m": 0.27
+   },
+   {
+    "angle": 9.0,
+    "edge_m": 1.3,
+    "id": "OZ6",
+    "in_kmh": 48.4,
+    "out_kmh": 66.7,
+    "q": 0.208,
+    "rear_wall_m": 0.31
+   },
+   {
+    "angle": 27.6,
+    "edge_m": 3.46,
+    "id": "OZ7",
+    "in_kmh": 66.5,
+    "out_kmh": 47.8,
+    "q": 0.0,
+    "rear_wall_m": 2.76
+   },
+   {
+    "angle": 5.1,
+    "edge_m": 7.43,
+    "id": "OZ8",
+    "in_kmh": 50.1,
+    "out_kmh": 48.5,
+    "q": 0.0,
+    "rear_wall_m": 8.82
+   }
+  ]
+ },
+ "profile": "PRO",
+ "seed": 1,
+ "setup": "stock",
+ "skill": {
+  "bias": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "margin": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "speed": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ]
+ },
+ "theta": {
+  "a_brake_scale": 0.8,
+  "a_lat_scale": 0.895606409832835,
+  "beta_deg": 48.1153564453125,
+  "clearance_m": 0.256680524349213,
+  "entry_s": 0.571832851320505,
+  "horizon_s": 0.8,
+  "iz_inset_m": 1.26158785223961,
+  "line_pull": 0.05,
+  "rear_gap_m": 0.153191459178925,
+  "trans_lead_m": 0.0,
+  "trans_len_m": 5.18271070718765,
+  "trans_speed": 0.910121683031321,
+  "w_beta": 4.32553511857986,
+  "w_clear": 123.936029911041
+ },
+ "trained_on": "REF-01",
+ "verdict": "FAIL",
+ "verdict_note": "saved as CANDIDATE during series 1c (run 28); final profile verdict by the trainer rule: not accepted, no collision-free run -> FAIL",
+ "version": "nti-driver-theta-1"
+}
