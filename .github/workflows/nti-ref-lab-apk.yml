@@ -1,6 +1,11 @@
-# NITRO REFERENCE DRIFT PACK REF LAB 1.8 (#164 + #160 + #161; versionCode 9, based on 1.7 = versionCode 8): a retained
-# Actions artifact of the standalone REFERENCE LAB app (package com.karllondor.nitrowheelz.lab.ref, separate from QA70 /
-# STABLE / the NTI LAB). 1.8 = 1.7 + the driving style V3 checkpoints (#161 Phase D, owner phone QA 2026-12-17: more
+# NITRO REFERENCE DRIFT PACK REF LAB 1.9 (#164 + #160 + #161 + #157; versionCode 10, based on 1.8 = versionCode 9): a
+# retained Actions artifact of the standalone REFERENCE LAB app (package com.karllondor.nitrowheelz.lab.ref, separate from
+# QA70 / STABLE / the NTI LAB). 1.9 = 1.8 + the PHYSICS LAB (PHYSICS EXPERIMENT 1.0, owner authorisation 2026-12-18):
+# LAB-only physics variants for DRIVE, AI DRIVER and the ACADEMY - A STOCK (default, production physics), B / C yaw-rate
+# ceiling +15 % / +30 %, D adaptive transition ceiling, ADVANCED E-I (one existing drive_model parameter each) and J
+# (evidence-based combination). Production physics, scoring, QA70 and main unchanged; built from the isolated branch
+# claude/physics-lab-ref19.
+# 1.8 = 1.7 + the driving style V3 checkpoints (#161 Phase D, owner phone QA 2026-12-17: more
 # committed initiation, faster transitions, throttle and revs kept between corners; pre-registered amendment 2). The AI
 # DRIVER mode bundles the V3 checkpoints for KAIJU and KITSUNE (all profiles) and LADA SAFE / CONTENT; LADA PRO keeps its
 # 1.7 checkpoint. The driver presses the InputMap actions only; production physics and scoring unchanged.
@@ -13,16 +18,16 @@
 name: NITRO REF LAB APK
 on:
   push:
-    branches: [claude/gracious-pascal-148eed]
+    branches: [claude/gracious-pascal-148eed, claude/physics-lab-ref19]
     paths: ['.github/workflows/nti-ref-lab-apk.yml']
   workflow_dispatch:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: 7e84af0ae4736fbbfd070c25d5a3f37f5ccd7a2a
+        default: ebe0e0aefa7afc4de54884e591a9379c86efec02
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
-        default: '9'
+        default: '10'
 permissions:
   contents: read
 jobs:
@@ -30,8 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || '7e84af0ae4736fbbfd070c25d5a3f37f5ccd7a2a' }}
-      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '9' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || 'ebe0e0aefa7afc4de54884e591a9379c86efec02' }}
+      REF_LAB_VERSION_CODE: ${{ inputs.version_code || '10' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +47,7 @@ jobs:
           git cat-file -e "$SOURCE_COMMIT^{commit}"
           git diff --quiet "$SOURCE_COMMIT" HEAD -- game tools/track_intel/build_ref_lab_apk.sh || { echo "FAIL: game/ differs from $SOURCE_COMMIT"; git diff --stat "$SOURCE_COMMIT" HEAD -- game; exit 1; }
           echo "game/ tree identical to $SOURCE_COMMIT" | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Verify REF 1.8 scope before generating build files
+      - name: Verify REF 1.9 scope before generating build files
         run: bash tools/track_intel/scope_check.sh
       - uses: actions/setup-java@v4
         with:
@@ -92,7 +97,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-test.log" lab-out/reference_test.log
-      - name: REF 1.2 setup tests (kept in 1.8)
+      - name: REF 1.2 setup tests (kept in 1.9)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-setup"; mkdir -p "$PROFILE"
@@ -103,7 +108,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/ref-setup.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ref-setup.log" lab-out/ref_setup_test.log
-      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.8)
+      - name: Union collision test (Warsaw / Mondello physical union, real-input traversals, 1.5 clearance + zone rule, kept in 1.9)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/union-test"; mkdir -p "$PROFILE"
@@ -125,7 +130,7 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/academy-test.log"
           mkdir -p lab-out
           cp "$RUNNER_TEMP/academy-test.log" lab-out/academy_test.log
-      - name: AI DRIVER + driver tests (1.8 - V3 style checkpoints, theta-2, style gates; 1.7 AI DRIVER mode, overlay fix, input-only scan, determinism)
+      - name: AI DRIVER + driver tests (kept in 1.9; 1.8 - V3 style checkpoints, theta-2, style gates; 1.7 AI DRIVER mode, overlay fix, input-only scan, determinism)
         run: |
           set -euo pipefail
           PROFILE="$RUNNER_TEMP/ref-ai"; mkdir -p "$PROFILE"
@@ -141,6 +146,17 @@ jobs:
           mkdir -p lab-out
           cp "$RUNNER_TEMP/ai-test.log" lab-out/ai_driver_test.log
           cp "$RUNNER_TEMP/driver-test.log" lab-out/driver_test.log
+      - name: PHYSICS LAB test (1.9 - variants A-J, physics honesty, predictor mirror, manifest, hub page)
+        run: |
+          set -euo pipefail
+          PROFILE="$RUNNER_TEMP/ref-phys"; mkdir -p "$PROFILE"
+          XDG_DATA_HOME="$PROFILE" timeout 900 "$GODOT_BIN" --headless --audio-driver Dummy --fixed-fps 120 --path game \
+            --script res://tests/track_intel/nti_physics_lab_test.gd > "$RUNNER_TEMP/phys-test.log" 2>&1 || true
+          grep -E "^NTI checks|^PASS:|^FAIL:|CHECK FAILED|SCRIPT ERROR" "$RUNNER_TEMP/phys-test.log" | tee -a "$GITHUB_STEP_SUMMARY"
+          grep -q "^PASS: nti_physics_lab_test" "$RUNNER_TEMP/phys-test.log"
+          ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/phys-test.log"
+          mkdir -p lab-out
+          cp "$RUNNER_TEMP/phys-test.log" lab-out/physics_lab_test.log
       - name: Build the LAB APK
         id: build
         run: |
