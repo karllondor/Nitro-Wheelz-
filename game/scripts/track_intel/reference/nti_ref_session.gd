@@ -31,6 +31,9 @@ const RUNS = preload("res://scripts/track_intel/reference/nti_run_store.gd")
 const ZOVERLAY = preload("res://scripts/track_intel/nti_zone_overlay.gd")
 const CARS = preload("res://scripts/vehicles/car_catalog.gd")
 const AI_DRIVER = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
+## REF LAB 1.9 PHYSICS LAB (PHYSICS EXPERIMENT 1.0): the owner's variant, applied to this race's car only
+const PHYS = preload("res://scripts/track_intel/physics/nti_lab_physics.gd")
+const PHYS_TEL = preload("res://scripts/track_intel/physics/nti_physics_telemetry.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -139,6 +142,14 @@ func _build() -> void:
         race.touch.set_process_input(false)
     track = race.track
     layout = track.layout
+    # 1.9: PHYSICS LAB variant (A STOCK = nothing changes). The same car serves the owner, the AI DRIVER and the
+    # trainer; the AI's predictor mirrors it (nti_style_controller.gd). The report goes into every saved run.
+    physics_lab = PHYS.apply(race.model, PHYS.current())
+    race.set_meta("nti_physics_lab", physics_lab)
+    if PHYS.telemetry_on():
+        physics_telemetry = PHYS_TEL.new()
+        physics_telemetry.setup(race, physics_lab)
+        add_child(physics_telemetry)
     track.follow = race.model     # ordered route sampling follows the car (shared asphalt)
     # 1.5: outer zones span their whole corner (layout.apply_corner_spans), before anything judges them
     zone_changes = layout.apply_corner_spans()
@@ -786,6 +797,9 @@ var L := {}
 var next_label: Label
 var next_kind: Label
 var score_label: Label
+var phys_label: Label
+var physics_lab := {}
+var physics_telemetry: Node = null
 var rec_label: Label
 var legend_box: HFlowContainer
 var drawer: VBoxContainer
@@ -817,6 +831,10 @@ func _build_hud() -> void:
     score_label = UI.label("", "NWSmall")
     score_label.name = "Scores"
     box.add_child(score_label)
+    # 1.9: the active PHYSICS LAB variant, always on the card (STOCK muted, any other variant in gold)
+    phys_label = UI.label("", "NWSmall")
+    phys_label.name = "Physics variant"
+    box.add_child(phys_label)
     var rec_row := HBoxContainer.new()
     box.add_child(rec_row)
     rec_label = UI.label("", "NWSmall")
@@ -928,6 +946,10 @@ func _update_hud() -> void:
         score_label.text = "PRO %.1f  ·  CLASSIC %d" % [float(live_score.get("total_before_status", 0.0)), int(race.lap_score)] if not live_score.is_empty() else "PRO —  ·  CLASSIC %d" % int(race.lap_score)
     else:
         score_label.text = "PRACTICE · CLASSIC %d" % int(race.lap_score)
+    if phys_label != null:
+        var pv: String = str(physics_lab.get("variant", "A"))
+        phys_label.text = "PHYSICS " + PHYS.label(pv) + ("" if pv == "A" else " · LAB")
+        phys_label.add_theme_color_override("font_color", T.MUTED if pv == "A" else TG_COLOUR)
     if recorder.enabled:
         rec_label.text = "● REC" if recorder._armed else "○ REC READY"
         rec_label.add_theme_color_override("font_color", LINE_COLOURS["RED"] if recorder._armed else T.MUTED)
@@ -943,6 +965,9 @@ func _update_hud() -> void:
         if not live_score.is_empty():
             lines.append("LINE %.1f/60 · ANGLE %.1f/20 · STYLE %.1f/20 (%s, experimental)" % [float(live_score["line"]["points"]),
                 float(live_score["angle"]["points"]), float(live_score["style"]["points"]), live_score["version"]])
+        lines.append("PHYSICS %s · %s" % [PHYS.label(str(physics_lab.get("variant", "A"))), " · ".join(PHYS.tech_lines(physics_lab))])
+        if PHYS.is_lab_model(race.model):
+            lines.append("yaw ceiling %.0f°/s · gate %.2f · episodes %d" % [rad_to_deg(float(race.model.last_ceiling)), float(race.model.gate), int(race.model.episodes)])
         lines.append("LOCK %.1f / %.1f / %.1f° · %s" % [race.model.steer_lock_rest_deg, race.model.steer_lock_mid_deg, race.model.steer_lock_high_deg, "REVISED #149" if race.model.slide_drive_accel_limit > 0.0 else "ORIGINAL"])
         lines.append("s %.1f m · d %+.2f m · hw %.1f · scoring %.0f..%.0f m · angle %.0f° · contacts %d (hard %d)" % [j.s, j.d,
             layout.half_width_at(j.s), layout.scoring_s, layout.finish_s, race.model.drift_angle, j.contacts, j.hard_contacts])

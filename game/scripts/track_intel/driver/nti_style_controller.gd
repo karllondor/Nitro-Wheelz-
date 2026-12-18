@@ -26,6 +26,7 @@ extends NitroProController
 ##                    throttle of st_trans_gas). Candidate prm[8] = 0 / 1 / 2; the car's own model picks.
 ##   st_tap_deg       the DRIFT TAP swing holds the handbrake while the angle the new way is below -st_tap_deg
 
+const LAB_PHYS = preload("res://scripts/track_intel/physics/nti_lab_physics.gd")
 const STYLE_KEYS := {"st_trans_gas": 0.35, "st_init_gas": 0.0, "st_hold_gas": 0.78, "st_gas_floor": 0.56,
 	"st_v_init": 0.88, "st_v_hold": 0.78, "st_brake": 1.0, "st_entry_lead_s": 0.0, "st_flick_s": 0.0, "st_flick_amp": 0.5,
 	"st_swing": 0.0, "st_tap_deg": 12.0}
@@ -38,6 +39,15 @@ var flicks := 0                     # ticks driven with the feint (real car only
 func setup(r: NitroProRoute, p: NitroProPlan, variant: String, prof: Dictionary, seed_value: int, strat := "mpc",
 		source: NitroDriveModel = null) -> void:
 	super.setup(r, p, variant, prof, seed_value, strat, source)
+	# REF LAB 1.9 PHYSICS LAB: when the race car runs a LAB yaw-ceiling variant (nti_lab_drive_model.gd), the
+	# driver's predictor runs the same script and numbers (its mental model = the car). STOCK: nothing happens here.
+	if source != null and LAB_PHYS.is_lab_model(source):
+		LAB_PHYS._swap_to_lab(sim)
+		sim.copy_lab_from(source, false)
+		for k in NitroDriveModel.OPTIONAL_SLIDE_TUNABLES:
+			sim.set(k, source.get(k))
+		predictor_exact = source.real == null
+		_lab_sim = true
 	st = {}
 	for k in STYLE_KEYS:
 		st[k] = float(prof.get(k, STYLE_KEYS[k]))
@@ -94,6 +104,14 @@ func _candidates() -> Array[PackedFloat32Array]:
 				sw[8] = tq
 				out.append(sw)
 	return out
+
+## REF LAB 1.9: the LAB model's gate state travels with the car's state into every prediction.
+func _copy_state(model: NitroDriveModel) -> void:
+	super._copy_state(model)
+	if _lab_sim:
+		sim.copy_lab_from(model, true)
+
+var _lab_sim := false
 
 func tick(model: NitroDriveModel, dt: float, clock: float) -> Vector4:
 	_feinting = false

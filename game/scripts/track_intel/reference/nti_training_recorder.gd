@@ -258,10 +258,18 @@ func _manifest(reason: String, report: Dictionary, classic: Dictionary, replay_n
         "model_substeps_per_tick": 2, "race_car_scale": race.RACE_CAR_SCALE,
         "body_half_length_m": track.body_half_length, "body_half_width_m": track.body_half_width}
     physics["vehicle_setup"] = _vehicle_setup.duplicate(true)
+    # REF LAB 1.9 PHYSICS LAB: the variant is always recorded (top level); a non-STOCK variant also enters the
+    # hashed physics config, so a STOCK run keeps the 1.8 hash and an experimental run never shares it
+    var lab: Dictionary = race.get_meta("nti_physics_lab", {}) if race.has_meta("nti_physics_lab") else {}
+    if lab.is_empty():
+        lab = {"variant": "A", "label": "STOCK", "changed": [], "note": "PHYSICS LAB not applied (A STOCK)"}
+    if str(lab.get("variant", "A")) != "A":
+        physics["physics_lab"] = lab.duplicate(true)
     var lay_path: String = track.track_data_path.get_basename() + ".layout.json"
     return {"schema": SCHEMA, "run_id": run_id, "created": Time.get_datetime_string_from_system(true) + "Z",
         "build": build, "game_version": str(ProjectSettings.get_setting("application/config/version", "")),
         "physics_config_sha256": JSON.stringify(physics, "", true).sha256_text(), "physics_config": physics,
+        "physics_lab": lab.duplicate(true),
         "car": {"variant": variant, "name": info.get("name", ""), "paint": info.get("paint", ""), "profile": info.get("profile", ""),
             "profile_sha256": physics["car_profile_sha256"], "length_m": info.get("length", 0.0), "width_m": info.get("width", 0.0),
             "wheelbase_m": info.get("wheelbase", 0.0), "profile_bytes": profile_text.length()},

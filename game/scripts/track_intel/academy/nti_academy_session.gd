@@ -12,6 +12,9 @@ const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+## REF LAB 1.9 PHYSICS LAB: the owner's physics variant (STOCK by default) on the Academy car too
+const PHYS = preload("res://scripts/track_intel/physics/nti_lab_physics.gd")
+var physics_lab := {}
 const LAYOUT_PATH := "res://scripts/track_intel/academy/academy_layout.json"
 const SETTING_EXERCISE := "nitro/ref_lab/academy_exercise"
 
@@ -144,6 +147,8 @@ func _result(verdict: String) -> Dictionary:
 
 func _build() -> void:
     built = true
+    physics_lab = PHYS.apply(race.model, PHYS.current())
+    race.set_meta("nti_physics_lab", physics_lab)
     overlay = Node3D.new()
     overlay.name = "Academy exercise overlay (LAB, no collision)"
     race.add_child(overlay)
@@ -324,6 +329,11 @@ func _build_hud() -> void:
     stats_label = UI.label("", "NWSmall", true)
     stats_label.name = "Stats"
     box.add_child(stats_label)
+    var pv: String = str(physics_lab.get("variant", "A"))
+    var phys := UI.label("PHYSICS " + PHYS.label(pv) + ("" if pv == "A" else " · LAB"), "NWSmall")
+    phys.name = "Physics variant"
+    phys.add_theme_color_override("font_color", T.MUTED if pv == "A" else Color("#ffe14d"))
+    box.add_child(phys)
     var row := HBoxContainer.new()
     row.name = "Buttons"
     box.add_child(row)

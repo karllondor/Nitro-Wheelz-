@@ -30,6 +30,8 @@ const REF_SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup
 const SESSION = preload("res://scripts/track_intel/reference/nti_ref_session.gd")
 const AI_DRIVER = preload("res://scripts/track_intel/driver/nti_ref_ai_driver.gd")
 const STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
+## 1.9: PHYSICS LAB (PHYSICS EXPERIMENT 1.0) - LAB-only physics variants, STOCK by default
+const PHYS = preload("res://scripts/track_intel/physics/nti_lab_physics.gd")
 const UI = preload("res://scripts/ui/v2/nw_ui.gd")
 const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const THEME = preload("res://scripts/ui/v2/nw_theme.gd")
@@ -196,6 +198,7 @@ func _rebuild_page() -> void:
         "setup": show_setup()
         "runs": show_runs()
         "academy": show_academy()
+        "physics": show_physics()
         "validator": show_validator(_validator_index)
         _: show_menu()
 
@@ -286,9 +289,11 @@ func _card_body(b: Button, vertical := true) -> BoxContainer:
 func show_menu() -> void:
     page = "menu"
     _clear()
-    _heading("REF LAB 1.8", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
-    _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. DRIVER ACADEMY: five practice exercises on the Drift Park (overlay only). Diagnostic LAB only.", "NWMuted")
+    _heading("REF LAB 1.9", "NITRO REFERENCE DRIFT PACK · OWNER FEASIBILITY")
+    _text("Seven official Drift Masters 2026 layouts rebuilt as Nitro circuits (constant 24 m, kerbs, walls on the real edge; APPROXIMATE scale). Stock handling unchanged. Optional steering and KAIJU A/B settings in CAR SETUP. 1.9 PHYSICS LAB: optional LAB physics variants (STOCK by default) for DRIVE, AI DRIVER and the ACADEMY. DRIVER ACADEMY: five practice exercises on the Drift Park (overlay only). Diagnostic LAB only.", "NWMuted")
+    _physics_badge()
     for it in [["DRIVE", "drift", show_pack, "PackButton"], ["AI DRIVER", "drift", show_ai, "AIDriverButton"],
+            ["PHYSICS LAB", "diagnostics", show_physics, "PhysicsLabButton"],
             ["DRIVER ACADEMY", "route", show_academy, "AcademyButton"],
             ["RUNS & EXPORT", "folder", show_runs, "RunsButton"],
             ["VALIDATOR", "diagnostics", func(): show_validator(int(cfg["track"])), "ValidatorButton"],
@@ -311,6 +316,7 @@ func show_pack() -> void:
     page = "pack"
     _clear()
     _heading("DRIVE", "CHOOSE A TRACK, A CAR AND GO")
+    _physics_badge()
     var u: float = float(L.u)
     var mobile: bool = bool(L.mobile)
     _caption("TRACK · OFFICIAL 2026 LAYOUT, START → FINISH")
@@ -576,7 +582,8 @@ func show_ai() -> void:
     page = "ai"
     _clear()
     _heading("AI DRIVER", "WATCH THE TRAINED DRIVER · LAB ONLY")
-    _text("The driver presses the same controls you do (no teleport, no physics change). Its few general numbers (angle, wall gap, speed, transitions) were trained on FERROPOLIS with the stock setup; every run it reads this track's layout and briefing again. On other tracks it is a generalisation test. MONDELLO and WARSAW stay locked: they are the held-out tests. Recorder off; the result panel appears at the finish, labelled AI. A key, a pad button or TAKE OVER gives you the car. 1.8: driving style V3 (faster changes of direction, throttle and revs kept between corners; each driver's verdict is shown on its run).", "NWMuted")
+    _physics_badge()
+    _text("The driver presses the same controls you do (no teleport; the car runs the PHYSICS LAB variant shown above, STOCK by default). Its few general numbers (angle, wall gap, speed, transitions) were trained on FERROPOLIS with the stock setup; every run it reads this track's layout and briefing again. On other tracks it is a generalisation test. MONDELLO and WARSAW stay locked: they are the held-out tests. Recorder off; the result panel appears at the finish, labelled AI. A key, a pad button or TAKE OVER gives you the car. 1.8: driving style V3 (faster changes of direction, throttle and revs kept between corners; each driver's verdict is shown on its run).", "NWMuted")
     if str(TRACKS[int(cfg["track"])]["ref"]) in AI_HOLDOUT:
         cfg["track"] = TRACKS.size() - 2      # REF-01 Ferropolis (the trained track)
     var names := []
@@ -640,6 +647,65 @@ func _open_race() -> void:
         await RenderingServer.frame_post_draw
         await RenderingServer.frame_post_draw
     get_tree().change_scene_to_file(RACE_SCENE)
+
+## 1.9 PHYSICS LAB (PHYSICS EXPERIMENT 1.0, #164 / #161 / #157): choose the physics variant of the next DRIVE or
+## AI DRIVER run. A STOCK (production physics) is the default and is restored on every app start; the choice is
+## shown on every page, on the race card and in every saved run. Only the LAB race's car changes (production,
+## QA70 and the game are untouched); the AI driver's predictor uses the same variant.
+func show_physics() -> void:
+    page = "physics"
+    _clear()
+    _heading("PHYSICS LAB", "PHYSICS EXPERIMENT 1.0 · LAB ONLY · STOCK BY DEFAULT")
+    _text("Pick the physics of your next DRIVE or AI DRIVER run. Each variant changes only what the panel below lists, only in this LAB, for you and the AI driver alike (no teleport, no forced angle, no hidden grip or power). STOCK = the production game. The choice returns to STOCK when the app restarts. Runs recorded with a variant carry its name and are never replayed under another one.", "NWMuted")
+    var cur: String = PHYS.current()
+    var basic := []
+    var adv := []
+    for id in PHYS.order():
+        (basic if str(PHYS.info(id)["group"]) == "basic" else adv).append(id)
+    _segments("VARIANT", basic.map(func(id): return PHYS.label(id)), basic.find(cur), func(k: int):
+        PHYS.select(str(basic[k]))
+        show_physics(), "PhysicsBasic")
+    if not cfg.has("phys_adv"):
+        cfg["phys_adv"] = adv.has(cur)
+    _button("ADVANCED PHYSICS LAB %s" % ("▴" if bool(cfg["phys_adv"]) else "▾"), func():
+        cfg["phys_adv"] = not bool(cfg["phys_adv"])
+        show_physics(), "PhysicsAdvancedToggle", "NWGhost", "")
+    if bool(cfg["phys_adv"]):
+        _segments("ADVANCED · ONE EXISTING PARAMETER EACH (E-I), J = COMBINATION", adv.map(func(id): return PHYS.label(id)), adv.find(cur), func(k: int):
+            PHYS.select(str(adv[k]))
+            show_physics(), "PhysicsAdvanced")
+    _button("RESET TO STOCK", func():
+        PHYS.reset_to_stock()
+        show_physics(), "PhysicsReset", "NWSelected" if cur != PHYS.STOCK else "NWGhost", "erase")
+    # the compact technical panel: the parameters this variant actually changes on the selected car
+    var card := UI.card("", L, "", "NWCard", "PhysicsTech")
+    content.add_child(card)
+    var box := UI.body(card)
+    var car: String = str(cfg["car"])
+    _text("ACTIVE · %s · %s" % [PHYS.label(cur), str(CARS.info(car).get("short", car)).get_slice(" • ", 0)], "NWSection", box)
+    _text(str(PHYS.info(cur)["desc"]), "NWSmall", box)
+    var probe := NitroDriveModel.new()
+    CARS.configure_model(probe, car)
+    var rep: Dictionary = PHYS.apply(probe, cur)
+    var tl := _text("\n".join(PHYS.tech_lines(rep)), "NWData", box)
+    tl.name = "PhysicsTechLines"
+    if str(rep.get("note", "")) != "":
+        _text(str(rep["note"]), "NWError", box)
+    if not cfg.has("phys_tel"):
+        cfg["phys_tel"] = PHYS.telemetry_on()
+    _caption("PHYSICS TELEMETRY (OFF BY DEFAULT) · 30 Hz yaw / ceiling / gate / inputs to user://ref_lab/physics_telemetry")
+    var tr := _toggles([["phys_tel", "TELEMETRY"]])
+    for b in tr.get_children():
+        (b as Button).pressed.connect(func(): ProjectSettings.set_setting(PHYS.SETTING_TELEMETRY, bool(cfg["phys_tel"])))
+    _button("DRIVE WITH THIS PHYSICS", show_pack, "PhysicsDrive", "NWPrimary", "drift")
+    _button("AI DRIVER WITH THIS PHYSICS", show_ai, "PhysicsAI", "", "drift")
+    _back_button()
+
+## The active PHYSICS LAB variant on a page (gold when it is not STOCK).
+func _physics_badge() -> void:
+    var cur: String = PHYS.current()
+    var t := _text("PHYSICS · %s%s" % [PHYS.label(cur), "" if cur == PHYS.STOCK else " · LAB VARIANT ACTIVE"], "NWDataGold" if cur != PHYS.STOCK else "NWCaps")
+    t.name = "PhysicsBadge"
 
 ## 1.4 (#160): DRIVER ACADEMY - pick one exercise; it opens on the real Drift Park (free drive) with only
 ## that exercise drawn. The car is the one chosen in DRIVE (CAR SETUP applies).

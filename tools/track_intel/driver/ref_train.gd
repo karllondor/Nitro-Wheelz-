@@ -58,6 +58,8 @@ func _load(track: Dictionary, car: String) -> Node:
 	ProjectSettings.set_setting("nitro/car_variant", car)
 	ProjectSettings.set_setting("nitro/ref_lab/recorder", false)
 	ProjectSettings.set_setting("nitro/ref_lab/mode", "event")
+	# REF LAB 1.9 PHYSICS EXPERIMENT 1.0: the LAB physics variant of this run (A STOCK unless --physics is given)
+	ProjectSettings.set_setting("nitro/ref_lab/physics", _arg("--physics", "A"))
 	change_scene_to_file(RACE_SCENE)
 	await scene_changed
 	var race = current_scene
@@ -135,7 +137,7 @@ func _measure(race, label: String, timeout_s := 150.0, stop_on_contact := false)
 		eng.set_state(m.speed_kmh(), u_in.y, NitroDriveAudio.tyre_slip_from(m.speed_kmh(), m.drift_angle, u_in.w), 1.0 / 120.0)
 		rows.append([s, judge.d, m.drift_angle, m.speed_mps(), clear, pos.x, pos.y, m.heading, rc_r, rc_l, pl[0], pl[1], pl[2],
 			snappedf(u_in.x, 0.001), snappedf(u_in.y, 0.001), snappedf(u_in.z, 0.001), snappedf(u_in.w, 0.001),
-			rad_to_deg(m.yaw_rate), eng.rpm, eng.gear, t, _yaw_ceiling_dps(m)])
+			rad_to_deg(m.yaw_rate), eng.rpm, eng.gear, t, _yaw_ceiling_dps(m), _gate(m), _stock_ceiling_dps(m)])
 		if tick % 12 == 0:
 			hash_rows.append([snappedf(pos.x, 0.001), snappedf(pos.y, 0.001), snappedf(m.drift_angle, 0.01)])
 		if absf(m.drift_angle) >= SPIN_DEG:
@@ -513,6 +515,10 @@ func _run_theta(track: Dictionary, car: String, theta: Dictionary, profile: Stri
 	var r: Dictionary = await _measure(race, label, 150.0, false)
 	_diag_sess = null
 	sess.detach()
+	r["physics_lab"] = race.get_meta("nti_physics_lab", {}) if race.has_meta("nti_physics_lab") else {"variant": "A"}
+	if race.model.get("episodes") != null:
+		r["physics_lab"]["gate_episodes"] = int(race.model.episodes)
+		r["physics_lab"]["boosted_substeps"] = int(race.model.boosted_ticks)
 	r["car"] = car
 	r["seed"] = seed_v
 	r["profile"] = profile
@@ -723,7 +729,8 @@ func _slim(r: Dictionary) -> Dictionary:
 		"score": r["score"], "sim_s": r["sim_s"], "wall_s": r["wall_s"], "zones": zs, "hash": r["hash"],
 		"contact_s": r.get("contact_s", 0.0), "events": r.get("events", []), "skill": r.get("skill", {}), "stage": _stage,
 		"style": r.get("style", {}), "fitness_v2": r.get("fitness_v2", null), "style_penalty": r.get("style_eval", {}).get("penalty"),
-		"style_all": r.get("style_eval", {}).get("all", false), "style_gates": _gate_bools(r.get("style_eval", {}).get("gates", {}))}
+		"style_all": r.get("style_eval", {}).get("all", false), "style_gates": _gate_bools(r.get("style_eval", {}).get("gates", {})),
+		"physics_lab": r.get("physics_lab", {"variant": "A"})}
 
 func _gate_bools(g: Dictionary) -> Dictionary:
 	var o := {}
@@ -774,6 +781,17 @@ func _log(r: Dictionary, kind: String, decision: String) -> Dictionary:
 ## a pure function; read only), deg/s
 func _yaw_ceiling_dps(m) -> float:
 	var sf: float = clampf((1.0 - float(m.rear_traction)) / maxf(1e-3, 1.0 - float(m.rear_slide_grip)), 0.0, 1.0)
+	return rad_to_deg(float(m._yaw_rate_limit(m.speed_mps(), sf)))
+
+## REF LAB 1.9 PHYSICS EXPERIMENT 1.0: the adaptive gate (variant D; 0 otherwise) and the PRODUCTION ceiling (no
+## LAB scale, no gate) at this speed / slide, deg/s - rows columns 22 and 23 (appended; earlier columns unchanged)
+func _gate(m) -> float:
+	return float(m.get("gate")) if m.get("gate") != null else 0.0
+
+func _stock_ceiling_dps(m) -> float:
+	var sf: float = clampf((1.0 - float(m.rear_traction)) / maxf(1e-3, 1.0 - float(m.rear_slide_grip)), 0.0, 1.0)
+	if m.has_method("stock_ceiling"):
+		return rad_to_deg(float(m.stock_ceiling(m.speed_mps(), sf)))
 	return rad_to_deg(float(m._yaw_rate_limit(m.speed_mps(), sf)))
 
 func _f(v) -> String:
