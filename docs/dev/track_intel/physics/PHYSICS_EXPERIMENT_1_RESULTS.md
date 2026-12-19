@@ -524,13 +524,36 @@ J helps the Academy controller, which re-plans every tick. It does not help the 
 
 ## 12. Footage
 
-- KAIJU PRO, CHASE camera, in the LAB's AI DRIVER mode, rendered once per variant (A, B, C, D). Each clip is the
-  closed-loop run under that variant, so the clips differ. The comparison is the same corners: OZ4 → OZ5 → OZ6, cut at
-  the same judge stations.
-- Not rendered, to avoid repeated video rendering: TOP-DOWN, the figure-eight and the identical-input (open-loop)
-  clips. The open-loop comparison is in Fig. 3 instead.
-- Status, links and per-clip contacts are in the Dev Log package `docs/dev/track_intel/content/issue-164/physics-experiment-1/v001/`.
-- The B clip has wall contacts (s = 253 onward, see §5) and is labelled as such. It is not presented as a successful run.
+### What was rendered
+
+- KAIJU PRO, CHASE camera, in the LAB's AI DRIVER mode, rendered once per variant (A, B, C, D) with
+  `ai_driver_capture.gd --physics <V>`.
+- Godot Movie Maker, 1080 × 1920, 60 fps.
+- Each clip is the closed-loop run under that variant, so the four clips differ. The comparison is the same corners:
+  OZ4 → OZ5 → OZ6, cut at the judge stations 300 m and 625 m. The 2×2 split holds a shorter clip's last frame.
+
+### Render check
+
+Each render finishes within 0.02 s of its closed-loop seed-1 run (`data/footage_report_kaiju_pro_abcd.json`), so it
+repeats that run.
+
+| variant | render finish | closed loop | cut 300 → 625 m | wall contacts in the run | linked changes (s) |
+|---|---|---|---|---|---|
+| A STOCK | 29.28 s | 29.30 s | 16.77 s | none | 0.99, 0.87 |
+| B SPORT +15 % | 33.07 s | 33.09 s | 18.9 s | **253, 281, 281, 292, 301, 302, 496 m** (labelled in the clip) | 0.94 |
+| C EXTREME +30 % | 30.43 s | 30.45 s | 16.95 s | none | 1.06 |
+| D ADAPTIVE | 29.93 s | 29.95 s | 17.4 s | none | 0.99, 2.89 |
+
+### Where the files are
+
+- Drive: the 2×2 preview, four per-variant previews and the four charts (story folder `2026-12-19_ISSUE-164_PHYSICS-EXPERIMENT-1`).
+- The Movie Maker originals and the CRF 14 masters wait for the central uploader. See the Dev Log package
+  `docs/dev/track_intel/content/issue-164/physics-experiment-1/v001/`.
+
+### Not rendered
+
+TOP-DOWN, the figure-eight and the identical-input (open-loop) clips were not rendered, to avoid repeated video
+rendering. The open-loop comparison is in Fig. 3 instead.
 
 ## 13. Limitations
 

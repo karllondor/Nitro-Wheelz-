@@ -1,0 +1,788 @@
+{
+ "schema_version": "2.0",
+ "workflow_version": "2.2",
+ "workflow_commit_sha": "92e369e318fede5aaf5156c71b98988e1121fed6",
+ "metadata_branch": "claude/physics-lab-ref19",
+ "record_kind": "story_package",
+ "series": "Dev Log",
+ "story_id": "2026-12-19_ISSUE-164_PHYSICS-EXPERIMENT-1",
+ "manifest_revision": 1,
+ "supersedes_manifest": null,
+ "event_at": "2026-12-18",
+ "recorded_at": "2026-12-19",
+ "timezone": "Europe/London",
+ "task_id": "#164 REF LAB 1.9 PHYSICS EXPERIMENT 1.0 (owner authorisation EXTENDED PHYSICS RESEARCH, 2026-12-18), with #161 / #157",
+ "topic": "Is the car or the driver the limit? A physics lab for the drifting AI",
+ "pillar": "Drift",
+ "source": {
+  "repository": "karllondor/Nitro-Wheelz-",
+  "issue_url": "https://github.com/karllondor/Nitro-Wheelz-/issues/164",
+  "work_branch": "claude/physics-lab-ref19"
+ },
+ "feature_status": "LAB (REF LAB 1.9, versionCode 10): PHYSICS LAB CODE_READY, CI PASS (run 50427106534); production physics unchanged; OWNER PHYSICS DECISION GATE pending",
+ "owner_test": "NOT RUN (REF LAB 1.9 phone check pending)",
+ "material_status": "WAITING_FOR_UPLOADER",
+ "story_path": "docs/dev/track_intel/content/issue-164/physics-experiment-1/v001/STORY.md",
+ "storage": {
+  "provider": "google_drive",
+  "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+  "story_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+  "upload_route": "direct Drive connector (charts, previews) + central uploader (Movie Maker originals and CRF 14 masters)"
+ },
+ "reuse": {
+  "registry_checked_at": null,
+  "registry_complete": false,
+  "reserved_episode_id": null,
+  "known_episode_ids": []
+ },
+ "publication": {
+  "status": "draft",
+  "episode_id": null,
+  "platform": null,
+  "post_id": null,
+  "post_url": null
+ },
+ "missing_material": [
+  "9 full-quality video files (4 Movie Maker originals + 5 CRF 14 masters) not yet on Drive: central uploader",
+  "No TOP-DOWN render and no figure-eight footage (not rendered, to avoid repeated rendering; the identical-input comparison is Fig. 3)",
+  "No phone recording of REF LAB 1.9 (owner phone check pending)"
+ ],
+ "next_capture": "owner phone recording of REF LAB 1.9 PHYSICS LAB, DRIVE A vs D through the Academy S-bends and Ferropolis OZ4 -> OZ5",
+ "producer": "agent",
+ "content_plan": "#164 comment 7831713349 (CONTENT_PLAN)",
+ "quality_policy_version": "2.2",
+ "source_quality": "REVIEW_REQUIRED",
+ "assets": [
+  {
+   "asset_id": "issue164-physics1__after__kaiju-stepsteer-yaw-ceiling-chart__v001",
+   "shot_id": "kaiju-stepsteer-ceiling",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-physics1__after__kaiju-stepsteer-yaw-ceiling-chart__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "Fig. 1: full-lock step steer 40-140 km/h, pure drive model, A/B/C and the no-ceiling diagnostic; matplotlib, light surface, fixed variant colours, from the committed data in docs/dev/track_intel/physics/data (tools/track_intel/physics/analysis/px_figs.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 111714,
+    "sha256": "82bb123f18f8cbd62d4e00ec30f24072f27a8d11e7229dad985d7a60db6cd6b5"
+   },
+   "drive": {
+    "file_id": "1cbg9EkOHXcHrSwn_rZBELnjd_KtJ95M9",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1cbg9EkOHXcHrSwn_rZBELnjd_KtJ95M9/view",
+    "uploaded_at": "2026-12-19T01:57:30Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__kaiju-stepsteer-yaw-ceiling-chart__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T01:57:30Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__kaiju-swing-time-vs-speed-chart__v001",
+   "shot_id": "kaiju-swing-vs-speed",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-physics1__after__kaiju-swing-time-vs-speed-chart__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "Fig. 2: yaw-ceiling bound and measured identical-input swings (open loop, 9 recordings); matplotlib, light surface, fixed variant colours, from the committed data in docs/dev/track_intel/physics/data (tools/track_intel/physics/analysis/px_figs.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 120714,
+    "sha256": "2687f1295aa378fd7a882c365470bd688760b0bba2edf9ae14001405f39c85f1"
+   },
+   "drive": {
+    "file_id": "1_t3-kKxUnotVm43FCXJlQp2SElGwY-Mb",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1_t3-kKxUnotVm43FCXJlQp2SElGwY-Mb/view",
+    "uploaded_at": "2026-12-19T01:57:31Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__kaiju-swing-time-vs-speed-chart__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T01:57:31Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__kaiju-oz4-oz5-transition-telemetry-abcd__v001",
+   "shot_id": "kaiju-oz4-oz5-telemetry",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-physics1__after__kaiju-oz4-oz5-transition-telemetry-abcd__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "Fig. 3: drift angle and yaw rate of one OZ4->OZ5 transition, identical recorded inputs, A/B/C/D; matplotlib, light surface, fixed variant colours, from the committed data in docs/dev/track_intel/physics/data (tools/track_intel/physics/analysis/px_figs.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 143072,
+    "sha256": "44b6f57f3f7f5d3bd1e7cb547ad6396cd9f30b9ba3d38a99e03f1d653f9b47f8"
+   },
+   "drive": {
+    "file_id": "1zA6XDTTEzoYmuEdyf0ccJ-cGEExCB_qK",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1zA6XDTTEzoYmuEdyf0ccJ-cGEExCB_qK/view",
+    "uploaded_at": "2026-12-19T01:57:33Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__kaiju-oz4-oz5-transition-telemetry-abcd__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T01:57:33Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-164/physics-experiment-1/v001/thumb__kaiju-oz4-oz5-transition-telemetry-abcd__v001.jpg"
+  },
+  {
+   "asset_id": "issue164-physics1__after__kaiju-academy-controllability-chart__v001",
+   "shot_id": "kaiju-academy-controllability",
+   "stage": "after",
+   "kind": "image",
+   "role": "source",
+   "filename": "issue164-physics1__after__kaiju-academy-controllability-chart__v001.png",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "Fig. 4: S-bend lateral error and recovery overshoot for every variant (Academy manoeuvres); matplotlib, light surface, fixed variant colours, from the committed data in docs/dev/track_intel/physics/data (tools/track_intel/physics/analysis/px_figs.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 109740,
+    "sha256": "217fd2defca79dfa3b20f6359fdc3426ed61b02b8f03b9955d648c7e2f81d76b"
+   },
+   "drive": {
+    "file_id": "1BB1bJPCQtXLfFnWi1pHNsWo9j7cI63JR",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1BB1bJPCQtXLfFnWi1pHNsWo9j7cI63JR/view",
+    "uploaded_at": "2026-12-19T01:57:35Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__kaiju-academy-controllability-chart__v001.png",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T01:57:35Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-chase-a",
+   "stage": "after",
+   "kind": "video",
+   "role": "source",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "A STOCK: Godot Movie Maker (xvfb, llvmpipe), LAB hub AI DRIVER mode via tools/track_intel/driver/ai_driver_capture.gd --physics <V> --track REF-01 --car a86_kaiju --profile PRO --camera 1 (CHASE) --telemetry 1 --quality HIGH, 1080x1920 60 fps MJPEG q0.95, game audio; render check: finish within 0.02 s of the closed-loop seed-1 run",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 475869400,
+    "sha256": "bc3b69ac60c9c2da80d5ca7bdd78b05d4ccae6c6aa52538497100cdff8785c37",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 32.967
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-chase-b",
+   "stage": "after",
+   "kind": "video",
+   "role": "source",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "B SPORT +15%: Godot Movie Maker (xvfb, llvmpipe), LAB hub AI DRIVER mode via tools/track_intel/driver/ai_driver_capture.gd --physics <V> --track REF-01 --car a86_kaiju --profile PRO --camera 1 (CHASE) --telemetry 1 --quality HIGH, 1080x1920 60 fps MJPEG q0.95, game audio; render check: finish within 0.02 s of the closed-loop seed-1 run",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 537397274,
+    "sha256": "92d7a442b82dbb2b723500e7787c2f8ecebc81d3e255ed852214b28f86c42b7d",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 36.767
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-chase-c",
+   "stage": "after",
+   "kind": "video",
+   "role": "source",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "C EXTREME +30%: Godot Movie Maker (xvfb, llvmpipe), LAB hub AI DRIVER mode via tools/track_intel/driver/ai_driver_capture.gd --physics <V> --track REF-01 --car a86_kaiju --profile PRO --camera 1 (CHASE) --telemetry 1 --quality HIGH, 1080x1920 60 fps MJPEG q0.95, game audio; render check: finish within 0.02 s of the closed-loop seed-1 run",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 496901816,
+    "sha256": "4c26546f0042068ee48b303b437875d9ddd4ab99cf63b6143509e88c0426efad",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 34.117
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-movie-maker-original__v001",
+   "shot_id": "ref01-kaiju-pro-chase-d",
+   "stage": "after",
+   "kind": "video",
+   "role": "source",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-movie-maker-original__v001.avi",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "D ADAPTIVE: Godot Movie Maker (xvfb, llvmpipe), LAB hub AI DRIVER mode via tools/track_intel/driver/ai_driver_capture.gd --physics <V> --track REF-01 --car a86_kaiju --profile PRO --camera 1 (CHASE) --telemetry 1 --quality HIGH, 1080x1920 60 fps MJPEG q0.95, game audio; render check: finish within 0.02 s of the closed-loop seed-1 run",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 492225380,
+    "sha256": "b2aba800c24b707855843b1581fae020c06d34e9c0a227f424207b768e56d335",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 33.617
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-movie-maker-original__v001.avi",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-master__v001",
+   "shot_id": "ref01-kaiju-pro-chase-a-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "master",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-master__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "A STOCK: cut of the Movie Maker original at the judge stations 300 m and 625 m (OZ4 -> OZ6), labelled with variant and wall contacts, libx264 CRF 14 preset slow, 60 fps, AAC 192k (tools: px_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 72296090,
+    "sha256": "855b1c07566e331ef0a2b04ffd33535d7538d4168d6ed5950cb8255ba0ebde2a",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 16.767
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-master__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-preview__v001",
+   "shot_id": "ref01-kaiju-pro-chase-a-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "A STOCK: phone preview of the cut master, 720x1280, 2-pass 1100 kbit/s",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 2537959,
+    "sha256": "2190e68034a4bdc07a9bad452093b4b0f21fadc168177a2dad9a06500af5f96e",
+    "width": 720,
+    "height": 1280,
+    "duration_s": 16.768
+   },
+   "drive": {
+    "file_id": "1sgtZj8lOP9UKQ3JACnW2QsZIIiBWsASY",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1sgtZj8lOP9UKQ3JACnW2QsZIIiBWsASY/view",
+    "uploaded_at": "2026-12-19T02:54:48Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-a-oz4-oz6-cut-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T02:54:48Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-master__v001",
+   "shot_id": "ref01-kaiju-pro-chase-b-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "master",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-master__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "B SPORT +15%: cut of the Movie Maker original at the judge stations 300 m and 625 m (OZ4 -> OZ6), labelled with variant and wall contacts, libx264 CRF 14 preset slow, 60 fps, AAC 192k (tools: px_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 80937216,
+    "sha256": "ba24dffb7cdc9d7df11af292251afe774b99dc80f0aa24b69ad59f66e3e6d2fd",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 18.9
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-master__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-preview__v001",
+   "shot_id": "ref01-kaiju-pro-chase-b-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "B SPORT +15%: phone preview of the cut master, 720x1280, 2-pass 1100 kbit/s",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 2881092,
+    "sha256": "bac1c9f910a2685c4b8622107c96298f302136a9d887bbc198bd4b224fce3dbf",
+    "width": 720,
+    "height": 1280,
+    "duration_s": 18.901
+   },
+   "drive": {
+    "file_id": "1FFvCDSk_7-kbz3GeBppOYXqzMgVLYHu3",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1FFvCDSk_7-kbz3GeBppOYXqzMgVLYHu3/view",
+    "uploaded_at": "2026-12-19T02:55:07Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-b-oz4-oz6-cut-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T02:55:07Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-master__v001",
+   "shot_id": "ref01-kaiju-pro-chase-c-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "master",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-master__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "C EXTREME +30%: cut of the Movie Maker original at the judge stations 300 m and 625 m (OZ4 -> OZ6), labelled with variant and wall contacts, libx264 CRF 14 preset slow, 60 fps, AAC 192k (tools: px_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 72535332,
+    "sha256": "b5b7b0c3f3eb5f7f50c5361caadb50a587ed3b00bb44eb1246fcd0baae61b04a",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 16.95
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-master__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-preview__v001",
+   "shot_id": "ref01-kaiju-pro-chase-c-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "C EXTREME +30%: phone preview of the cut master, 720x1280, 2-pass 1100 kbit/s",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 2572353,
+    "sha256": "322aa2ba9758e2463c6804f5fd95c2fb7c3d62b51c8a83eb45a27d911b8a5bc8",
+    "width": 720,
+    "height": 1280,
+    "duration_s": 16.96
+   },
+   "drive": {
+    "file_id": "15rrgEuC7xk9n3mdOYb6e71-FToNa5Bjx",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/15rrgEuC7xk9n3mdOYb6e71-FToNa5Bjx/view",
+    "uploaded_at": "2026-12-19T02:55:09Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-c-oz4-oz6-cut-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T02:55:09Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-master__v001",
+   "shot_id": "ref01-kaiju-pro-chase-d-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "master",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-master__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "D ADAPTIVE: cut of the Movie Maker original at the judge stations 300 m and 625 m (OZ4 -> OZ6), labelled with variant and wall contacts, libx264 CRF 14 preset slow, 60 fps, AAC 192k (tools: px_footage.py)",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 74644570,
+    "sha256": "00b9e9cba3d9e13ed0ab432381440e3d437f405f011a5265ff7b4c47e80bf01a",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 17.4
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-master__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-preview__v001",
+   "shot_id": "ref01-kaiju-pro-chase-d-cut",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "D ADAPTIVE: phone preview of the cut master, 720x1280, 2-pass 1100 kbit/s",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 2633881,
+    "sha256": "f16e992d0ab72a551776a4e4d0f0329c663436ff09edf74fe5d0d50060f674ab",
+    "width": 720,
+    "height": 1280,
+    "duration_s": 17.408
+   },
+   "drive": {
+    "file_id": "1XGGlDewmZDFdlhcl7aB2yWHHZc50jNTv",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1XGGlDewmZDFdlhcl7aB2yWHHZc50jNTv/view",
+    "uploaded_at": "2026-12-19T02:55:11Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-chase-variant-d-oz4-oz6-cut-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T02:55:11Z",
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-master__v001",
+   "shot_id": "ref01-kaiju-pro-abcd-2x2",
+   "stage": "after",
+   "kind": "video",
+   "role": "master",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-master__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "A | B over C | D (four 540x960 quadrants), each cut at the same judge stations 300-625 m, shorter clips hold their last frame, no audio, libx264 CRF 14, 60 fps",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 75877242,
+    "sha256": "0b358ace7a2cdcd7ca6cd119a89a418573120a99f7dfad2b975754782bc67384",
+    "width": 1080,
+    "height": 1920,
+    "duration_s": 18.9
+   },
+   "drive": {
+    "file_id": null,
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": null,
+    "uploaded_at": null,
+    "upload_status": "WAITING_FOR_UPLOADER",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-master__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": false,
+    "accessible": false,
+    "size_matches": null,
+    "stored_bytes_hash_checked": false,
+    "method": "staged in the central uploader package with SHA256SUMS",
+    "checked_at": null,
+    "media_inspected": true
+   }
+  },
+  {
+   "asset_id": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-preview__v001",
+   "shot_id": "ref01-kaiju-pro-abcd-2x2",
+   "stage": "after",
+   "kind": "video",
+   "role": "preview",
+   "filename": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-preview__v001.mp4",
+   "capture_origin": "new_capture",
+   "source_kind": "other",
+   "capture_method": "phone preview of the 2x2 master, 720x1280, 2-pass 1400 kbit/s",
+   "provenance": {
+    "depicted_code_sha": "game tree c0e4e0aae58608e073dc6a0aebaca90be69d4e70 (REF LAB 1.9, versionCode 10), frozen V3 KAIJU PRO checkpoint",
+    "task_association_evidence": "https://github.com/karllondor/Nitro-Wheelz-/issues/164"
+   },
+   "media": {
+    "bytes": 3317883,
+    "sha256": "6dc3b7984df4d0550721bc54fbe80d67ad47e001e6d8780b4a8234e509d1a7cd",
+    "width": 720,
+    "height": 1280,
+    "duration_s": 18.9
+   },
+   "drive": {
+    "file_id": "1BKN48ndnSNmNznSkh3nFW75PVNqpwwp4",
+    "parent_folder_id": "10exOGf8YGz3V12YD26oduD3WygBBKi69",
+    "web_view_link": "https://drive.google.com/file/d/1BKN48ndnSNmNznSkh3nFW75PVNqpwwp4/view",
+    "uploaded_at": "2026-12-19T02:55:05Z",
+    "upload_status": "UPLOADED",
+    "original_filename": "issue164-physics1__after__ref01-kaiju-pro-abcd-2x2-oz4-oz6-preview__v001.mp4",
+    "is_owner_inbox": false
+   },
+   "verification": {
+    "metadata_checked": true,
+    "accessible": true,
+    "size_matches": true,
+    "stored_bytes_hash_checked": false,
+    "method": "Drive create_file response: id, parent and fileSize equal to local bytes",
+    "checked_at": "2026-12-19T02:55:05Z",
+    "media_inspected": true
+   },
+   "preview_in_git": "docs/dev/track_intel/content/issue-164/physics-experiment-1/v001/thumb__ref01-kaiju-pro-abcd-2x2__v001.jpg"
+  }
+ ],
+ "transfer": {
+  "route": "central uploader",
+  "package_dir": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue164_physics1_v001",
+  "package_files": 9,
+  "package_bytes": 2378684320,
+  "checksum_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue164_physics1_v001/SHA256SUMS",
+  "instructions_file": "/tmp/claude-0/s/030147162281/scratchpad/UPLOADER_PACKAGE_issue164_physics1_v001/TRANSFER.md",
+  "checksums_verified_against_manifest_at": "2026-12-19",
+  "retained_artifact_url": null,
+  "retained_artifact_expires_at": null,
+  "retained_artifact_unavailable_reason": "No supported large-file route from this session (Drive connector ~7.5 MB per call). No split by Owner decision.",
+  "staging_expires_at": null,
+  "staging_expiry_note": "Unknown: the session container is reclaimed after inactivity. The AI runs are deterministic (render check 0.02 s) and can be re-rendered with the capture_method command from c0e4e0aa (not byte-identical).",
+  "constraints": [
+   "no split into parts",
+   "no quality reduction",
+   "no unnecessary re-render",
+   "WAITING_FOR_UPLOADER until the transfer is verified"
+  ]
+ },
+ "material_status_detail": "9 files on private Drive verified by id and size; 9 full-quality video files staged for the central uploader; 2 small previews in Git"
+}
