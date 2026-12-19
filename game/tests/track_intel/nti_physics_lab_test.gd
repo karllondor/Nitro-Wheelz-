@@ -99,6 +99,13 @@ func _catalogue_checks() -> void:
 			for sl in [0.0, 0.5, 1.0]:
 				ok_bc = ok_bc and is_equal_approx(m._yaw_rate_limit(v, sl), ref._yaw_rate_limit(v, sl) * f)
 	check(ok_bc, "B / C ceiling = production ceiling x1.15 / x1.30 (2-45 m/s, slide 0-1)")
+	# J COMBINED = D (adaptive ceiling, no static scale) + E2 (front lock at speed x1.30), nothing else
+	var j = _car()
+	PHYS.apply(j, "J")
+	check(j.get_script() == LAB_MODEL and is_equal_approx(j.yaw_ceiling_scale, 1.0) and is_equal_approx(j.adaptive_gain, 0.30)
+		and is_equal_approx(j.steer_lock_mid_deg, ref.steer_lock_mid_deg * 1.30) and is_equal_approx(j.steer_lock_high_deg, ref.steer_lock_high_deg * 1.30)
+		and is_equal_approx(j.steer_lock_rest_deg, ref.steer_lock_rest_deg) and is_equal_approx(j._yaw_rate_limit(20.0, 0.5), ref._yaw_rate_limit(20.0, 0.5)),
+		"J COMBINED = D adaptive +30% (gate closed: production ceiling) + E2 lock at speed x1.30, lock at rest unchanged")
 	check(PHYS.playback_allowed("C", "C") and not PHYS.playback_allowed("C", "A") and not PHYS.playback_allowed("A", "D"),
 		"playback guard: a recording replays only under its own variant")
 

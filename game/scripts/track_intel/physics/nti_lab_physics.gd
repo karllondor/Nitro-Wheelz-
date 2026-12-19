@@ -43,10 +43,14 @@ const VARIANTS := {
     "I2": {"label": "SLIDE DRIVE 100%", "group": "advanced", "family": "I THROTTLE / MOMENTUM", "desc": "Full drive force while sliding (slide_drive_factor 1.0). A power change in a slide - measured on purpose.", "set": {"slide_drive_factor": 1.0}},
     "I3": {"label": "LIFT DECEL -50%", "group": "advanced", "family": "I THROTTLE / MOMENTUM", "desc": "Engine braking on lift-off x0.5 (engine_brake_decel; KAIJU 1.6 m/s2).", "scale": {"engine_brake_decel": 0.5}},
 }
-## J is filled from the evidence of the A..I measurements (docs/dev/track_intel/physics/PHYSICS_EXPERIMENT_1_RESULTS.md).
-## Until then it equals STOCK and says so.
-const J_NOTE := "J COMBINED: evidence-based combination (see the PHYSICS EXPERIMENT 1.0 results)."
-const J := {"label": "COMBINED", "group": "advanced", "family": "J COMBINED", "desc": J_NOTE, "ceiling": 1.0, "adaptive": 0.0}
+## J COMBINED, chosen from the A..I evidence (docs/dev/track_intel/physics/PHYSICS_EXPERIMENT_1_RESULTS.md) by the rule
+## fixed before J was run: (1) every variant that shortened the identical-input swing (open loop) by >= 10 % with less
+## over-rotation than C -> D only; (2) plus at most one E..I group that kept the STOCK clean-run count in the frozen-
+## driver closed loop and lowered its straightening time -> E2 (front lock at speed +30 %: steering authority to catch the
+## faster swing). No maximum is stacked: no static ceiling (B / C), no inertia / damping / assist / power change.
+const J_NOTE := "D ADAPTIVE transition ceiling + E2 front lock at speed +30 %: the faster swing of D with more steering authority to catch it."
+const J := {"label": "COMBINED D+E2", "group": "advanced", "family": "J COMBINED", "desc": J_NOTE, "ceiling": 1.0, "adaptive": 0.30,
+    "scale": {"steer_lock_mid_deg": 1.30, "steer_lock_high_deg": 1.30}}
 
 ## What the owner asked for that the production model does not contain (reported, not invented).
 const MISSING := {
