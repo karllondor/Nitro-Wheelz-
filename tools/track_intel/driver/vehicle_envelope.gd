@@ -17,6 +17,10 @@ const SETUP = preload("res://scripts/track_intel/reference/nti_vehicle_setup.gd"
 const STANCE = preload("res://scripts/track_intel/reference/nti_ref_stance.gd")
 
 const CAR_LIST := ["red", "a86_kitsune", "a86_kaiju"]
+## PHYSICS EXPERIMENT 1.0 (REF LAB 1.9): --physics <id> applies a PHYSICS LAB variant after the setup; --cars / --stock-only
+## narrow the scan (defaults = the Phase D report: every car and configuration, A STOCK).
+const PHYS = preload("res://scripts/track_intel/physics/nti_lab_physics.gd")
+var phys_variant := "A"
 const DT := 1.0 / 60.0
 const BANDS := [[30.0, 40.0], [40.0, 50.0], [50.0, 60.0], [60.0, 70.0], [70.0, 85.0]]
 
@@ -24,11 +28,19 @@ func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var i := a.find("--out")
 	var out_dir: String = a[i + 1] if i >= 0 and i + 1 < a.size() else ""
-	var report := {"version": "nti-vehicle-envelope-1", "dt": DT, "bands_kmh": BANDS, "cars": {}}
-	for car in CAR_LIST:
+	var pi := a.find("--physics")
+	if pi >= 0 and pi + 1 < a.size():
+		phys_variant = a[pi + 1]
+	var ci := a.find("--cars")
+	var car_list: Array = CAR_LIST if ci < 0 else Array(a[ci + 1].split(","))
+	var stock_only := a.has("--stock-only")
+	var report := {"version": "nti-vehicle-envelope-1", "dt": DT, "bands_kmh": BANDS, "cars": {}, "physics_lab": phys_variant}
+	for car in car_list:
 		var configs := [["stock", "standard", {}, false], ["wisefab", "wisefab_angle", {}, false],
 			["loose_rear", "standard", {"camber_rear": -7.0, "spacer_mm_front": 20, "camber_front": -3.0}, false]]
-		if car == "a86_kaiju":
+		if stock_only:
+			configs = [["stock", "standard", {}, false]]
+		elif car == "a86_kaiju":
 			configs.append(["after_149", "standard", {}, true])
 			configs.append(["after_149_wisefab", "wisefab_angle", {}, true])
 		var per := {}
@@ -78,6 +90,7 @@ func _model(car: String, kit: String, stance_over: Dictionary, revised: bool) ->
 	m.steer_lock_rest_deg += float(add["rest"])
 	m.steer_lock_mid_deg += float(add["mid"])
 	m.steer_lock_high_deg += float(add["high"])
+	PHYS.apply(m, phys_variant)
 	return m
 
 func _config(car: String, name: String, kit: String, stance_over: Dictionary, revised: bool) -> Dictionary:
