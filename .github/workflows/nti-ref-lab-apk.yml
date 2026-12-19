@@ -3,7 +3,7 @@
 # QA70 / STABLE / the NTI LAB). 1.9 = 1.8 + the PHYSICS LAB (PHYSICS EXPERIMENT 1.0, owner authorisation 2026-12-18):
 # LAB-only physics variants for DRIVE, AI DRIVER and the ACADEMY - A STOCK (default, production physics), B / C yaw-rate
 # ceiling +15 % / +30 %, D adaptive transition ceiling, ADVANCED E-I (one existing drive_model parameter each) and J
-# (evidence-based combination). Production physics, scoring, QA70 and main unchanged; built from the isolated branch
+# (evidence-based combination: D + E2 front lock at speed +30 %). Production physics, scoring, QA70 and main unchanged; built from the isolated branch
 # claude/physics-lab-ref19.
 # 1.8 = 1.7 + the driving style V3 checkpoints (#161 Phase D, owner phone QA 2026-12-17: more
 # committed initiation, faster transitions, throttle and revs kept between corners; pre-registered amendment 2). The AI
@@ -24,7 +24,7 @@ on:
     inputs:
       source_commit:
         description: Commit whose game/ tree is built (must equal the checked-out game/ tree)
-        default: ebe0e0aefa7afc4de54884e591a9379c86efec02
+        default: c0e4e0aae58608e073dc6a0aebaca90be69d4e70
       version_code:
         description: REF LAB versionCode (monotonic, own sequence)
         default: '10'
@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 55
     env:
-      SOURCE_COMMIT: ${{ inputs.source_commit || 'ebe0e0aefa7afc4de54884e591a9379c86efec02' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || 'c0e4e0aae58608e073dc6a0aebaca90be69d4e70' }}
       REF_LAB_VERSION_CODE: ${{ inputs.version_code || '10' }}
     steps:
       - uses: actions/checkout@v4
