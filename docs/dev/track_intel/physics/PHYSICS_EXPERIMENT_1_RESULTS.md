@@ -13,7 +13,7 @@ Mondello (REF-04) and Warsaw (REF-05) were not run.
   - In a full-lock step steer, the peak yaw equals the production ceiling at every speed from 40 to 140 km/h
     (66 → 26 °/s). With the ceiling removed (diagnostic only), the same car reaches 85 → 76 °/s.
   - With identical recorded inputs, only the ceiling variants shorten the ±20° swing: B −15 %, C −20 %, D −20 %.
-  - Every E–I variant stays within −3 % … +4 % of A, because the clamp is binding while they act.
+  - Every E–I variant stays within −3.2 % … +4.1 % of A, because the clamp is binding while they act.
   - The held-angle envelope at speed changes only with B or C.
 - **Physics alone does not make the frozen V3 driver better.**
   - In closed loop on Ferropolis, no variant shortens KAIJU's transitions (A 1.30 s; B 1.76; C 1.40; D 1.59; J 1.83).
@@ -375,7 +375,7 @@ How to read it:
 
 **Straight-line stability and recovery:**
 
-- D and J recover exactly like A: 0.70–0.72 s, 4.1–4.5°.
+- D recovers exactly like A (0.72 s, 4.1°), and J nearly so (0.70 s, 4.5°).
 - In the unit tests, D's gate never opens on a slalom without a held drift, nor in a held drift (0 episodes).
 - B, C and G4 overshoot by 18–31°. The car without a ceiling overshoots by 85°.
 
@@ -456,13 +456,13 @@ J helps the Academy controller, which re-plans every tick. It does not help the 
    - In closed loop with the STOCK-trained driver it is neutral on KAIJU and faster on KITSUNE and LADA.
 2. **Most spectacular: C EXTREME +30 %.**
    - Peak yaw 77 °/s (A 55).
-   - Held 50–55° up to 85 km/h (A 40–45°).
+   - Holds 50–55° up to 85 km/h (A: 45° at 60–70 km/h, 40° at 70–85 km/h).
    - +16° more angle from identical inputs.
    - The price: straightening ×2.3, recovery overshoot 31°, S-bend error ×2.7.
    - B is the same story, a little smaller.
 3. **Most controllable: D ADAPTIVE**, tied on the measures with E2 STEER LOCK +30 %.
-   - E2 had the shortest straightening in closed loop (2.53 s), STOCK's clean count and the smallest S-bend error, but
-     it gives no transition gain.
+   - E2 had the shortest straightening in closed loop (2.53 s), STOCK's clean count and one of the smallest S-bend
+     errors (15.5 m), but it gives no transition gain.
    - H2 had 4/9 clean runs, but transitions 27 % longer and an S-bend error of 41 m. Its clean count is within noise.
 
 ## 10. Bottleneck verdict and V4 recommendation
