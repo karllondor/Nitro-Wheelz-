@@ -8,6 +8,8 @@ extends SceneTree
 ##       --profile PRO [--camera 1] [--telemetry 1] [--quality HIGH] [--tail 4] [--max-s 150] [--stations 300,575]
 ## --stations (V3 before/after footage): prints "STATION s=<m> frame=<n>" when the judge's station first reaches each
 ## value, so two runs are cut at the same track positions (read only; nothing is written to the race).
+## --physics <id> (REF LAB 1.9 PHYSICS LAB footage): selects the PHYSICS LAB variant the way the hub's PHYSICS LAB page
+## does (ProjectSetting nitro/ref_lab/physics) before the drive; default A STOCK. The race applies it as in the app.
 const HUB_SCENE := "res://scenes/labs/nti_ref_lab_hub.tscn"
 const DEV = preload("res://scripts/dev_settings.gd")
 
@@ -27,6 +29,7 @@ func _run() -> void:
 	var q := DEV.RENDER_QUALITY_NAMES.find(_arg("--quality", "HIGH"))
 	if q >= DEV.RENDER_PROFILE_BASE and q < DEV.RENDER_LAB_BASE:
 		DEV.set_render_quality(q)
+	ProjectSettings.set_setting("nitro/ref_lab/physics", _arg("--physics", "A"))
 	change_scene_to_file(HUB_SCENE)
 	await scene_changed
 	var hub = current_scene
@@ -55,7 +58,7 @@ func _run() -> void:
 		await process_frame
 	while session.ai_driver == null:
 		await process_frame
-	_mark("CLIP_START", "AI DRIVER %s" % JSON.stringify(race.get_meta("nti_ai_driver", {})))
+	_mark("CLIP_START", "AI DRIVER %s PHYSICS %s" % [JSON.stringify(race.get_meta("nti_ai_driver", {})), JSON.stringify(race.get_meta("nti_physics_lab", {}))])
 	var t := 0.0
 	var max_s := float(_arg("--max-s", "150"))
 	var stations: Array = []
