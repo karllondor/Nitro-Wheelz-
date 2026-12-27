@@ -54,7 +54,7 @@ void fragment() {
 	SPECULAR = mix(0.28, 0.5, metal);
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.45;
-	EMISSION = ((env * shine * fres + nitro_metal_fill(rw) * metal * 0.62) * tint
+	EMISSION = ((env * shine * fres + nitro_metal_fill(rw) * metal * mix(0.86, 0.62, nitro_scene)) * tint
 		+ nitro_reflection(rw, world_pos, 0.8) * pow(1.0 - ndv, 4.0) * rim * 0.05 * (1.0 - rough))
-		* mix(road_reflection, 1.0, nitro_scene) * ao * ao;
+		* mix(road_reflection, 1.0, nitro_scene) * ao * mix(1.0, ao, nitro_scene);
 }

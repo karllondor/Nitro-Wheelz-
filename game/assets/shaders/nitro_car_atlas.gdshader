@@ -72,6 +72,8 @@ void fragment() {
 	vec3 tint = mix(vec3(1.0), base * 1.10 + 0.05, metal);
 	float shine = gloss * mix(pow(1.0 - rough, 1.8), pow(1.0 - rough, 0.7), metal);
 	float shade = mix(0.42, 1.0, smoothstep(0.04, 0.50, part_position.y + 0.25 * max(rw.y, 0.0)));
+	// Wheels are drawn around their own hub: height says nothing about their metal.
+	shade = mix(shade, 1.0, metal);
 	ALBEDO = base * (1.0 - metal * 0.62) * shade * mix(1.0, nitro_exposure, smoothstep(0.10, 0.45, dot(base, vec3(0.333))));
 	ROUGHNESS = rough;
 	METALLIC = metal * 0.55;
@@ -119,6 +121,6 @@ void fragment() {
 	ALBEDO *= mix(1.0, 0.12, daylight_rear_lens);
 	SPECULAR *= mix(1.0, 0.12, daylight_rear_lens);
 	METALLIC *= 1.0 - daylight_rear_lens;
-	EMISSION = (env * shine * fres + nitro_metal_fill(rw) * metal * 0.62) * tint * shade * mix(road_reflection, 1.0, nitro_scene)
+	EMISSION = (env * shine * fres + nitro_metal_fill(rw) * metal * mix(0.66, 0.60, nitro_scene)) * tint * shade * mix(road_reflection, 1.0, nitro_scene)
 		* mix(1.0, 0.08, daylight_rear_lens) + fixture;
 }

@@ -77,7 +77,7 @@ vec3 nitro_metal_fill(vec3 d) {
         return mix(nitro_floor * 2.2 + nitro_sky_low * 0.10, min((nitro_sky_mid + nitro_sky_low) * 0.46, vec3(0.50)), up)
             + nitro_sun * 0.05;
     }
-    return mix(vec3(0.26, 0.255, 0.30), vec3(1.02, 1.02, 1.10), up);
+    return mix(vec3(0.22, 0.215, 0.26), vec3(1.06, 1.06, 1.14), up);
 }
 
 // Black rubber and trim were authored slightly blue; coloured light should tint

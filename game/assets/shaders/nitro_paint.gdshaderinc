@@ -30,7 +30,7 @@ vec3 nitro_clear_coat(vec3 pc, vec3 n, vec3 v, vec3 nw, mat4 inv_view, vec3 wp, 
 	vec3 env = nitro_reflection(r, wp, rough * 0.28) * mirror;
 	float fres = 0.045 + 0.955 * pow(1.0 - ndv, 5.0);
 	float shade = nitro_body_shade(nw, lp.y);
-	vec3 result = env * mix(fres, 1.0, mix(0.035, 0.012, nitro_scene)) * gloss * (0.70 + 0.22 * coat);
+	vec3 result = env * mix(fres, 1.0, mix(0.060, 0.012, nitro_scene)) * gloss * (0.70 + 0.22 * coat);
 	// The coloured base coat scatters a wide, soft copy of the surroundings.
 	vec3 wide = nitro_reflection(normalize(mix(r, nw, 0.35)), wp, 0.62);
 	result += wide * pc * (0.05 + 0.42 * metal) * gloss;

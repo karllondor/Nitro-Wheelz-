@@ -9,7 +9,7 @@ extends "res://tests/capture_rendering_quality.gd"
 ## region:<archetype> (the event workshop road in that terrain region).
 ## Cameras: top / chase / close = the three game cameras, hero = low front three
 ## quarter, wheel = close-up of the front wheel, wide = high scenic view.
-## SMOKE=1 adds a second of tyre smoke. SEASON=1 = winter. SLIDE=1 (default) poses the car in a drift. TIMING=1 prints frame costs
+## POLISH=0 = SURFACE POLISH off. SMOKE=1 adds a second of tyre smoke. SEASON=1 = winter. SLIDE=1 (default) poses the car in a drift. TIMING=1 prints frame costs
 ## (software GL here: only useful as a before / after ratio, never as phone FPS).
 const CAM_MODES := {"top": 0, "chase": 1, "close": 2}
 var free_cam: Camera3D
@@ -27,6 +27,7 @@ func _run() -> void:
     seed(1)
     preload("res://scripts/winter/season.gd").select(int(_env("SEASON", "0")))
     DEV.set_value("developer", "shadow_quality", DEV.RENDER_QUALITY_NAMES.find(_env("PROFILE", "HIGH")))
+    DEV.set_value("developer", "surface_polish", _env("POLISH", "1") == "1")
     # Nothing here is saved before the pose is ready, so skip drawing the loading
     # frames (software GL). The flag needs --fixed-fps for frame-counted waits.
     RenderingServer.render_loop_enabled = false
