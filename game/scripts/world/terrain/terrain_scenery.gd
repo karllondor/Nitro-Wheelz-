@@ -25,6 +25,7 @@ const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
 const LAB = preload("res://scripts/world/forest_lab/forest_lab_scatter.gd")
 const LAB_FACTORY = preload("res://scripts/world/forest_lab/nitro_tree_factory.gd")
 const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
+const TREE_ART = preload("res://scripts/world/tree_art.gd")
 const CITY_SHADER = preload("res://assets/shaders/city_facade.gdshader")
 const SPACING = preload("res://scripts/world/terrain/tree_spacing.gd")
 ## v0.1.63 crown radius per shape (share of the instance height, before the
@@ -158,6 +159,11 @@ func setup(w: NitroTerrainWorld) -> void:
     _mats = MODS.materials()
     _city_mat = ShaderMaterial.new()
     _city_mat.shader = CITY_SHADER
+    var rich: bool = TREE_ART.level() > 0
+    _city_mat.set_shader_parameter("rich",rich)
+    if rich:
+        _city_mat.set_shader_parameter("surface_map",load("res://assets/surfaces/concrete_detail.webp"))
+        _city_mat.set_shader_parameter("macro_map",load("res://assets/surfaces/asphalt_macro.webp"))
 
 # ------------------------------------------------------------------ build
 
@@ -2355,6 +2361,11 @@ func _species_mesh(sp: String, variant: int = 0) -> ArrayMesh:
     var shape: String = str(SPECIES[sp]["shape"])
     var mkey: String = "%s#%d" % [shape,variant]
     if _meshes.has(mkey):
+        return _meshes[mkey]
+    # VISUALS 2.0: leafy crowns on MEDIUM and up; LOW keeps the light meshes below.
+    var tier: int = TREE_ART.level()
+    if tier > 0 and TREE_ART.has_shape(shape):
+        _meshes[mkey] = TREE_ART.mesh(shape,variant,tier)
         return _meshes[mkey]
     var b := _MeshBuild.new()
     var rng := RandomNumberGenerator.new()

@@ -132,6 +132,12 @@ func _build_begin() -> void:
     chunk_hash.clear()
     ground_mat = ShaderMaterial.new()
     ground_mat.shader = GROUND_SHADER
+    # VISUALS 2.0 close-up layers (not with SURFACE POLISH off or on LOW).
+    var rich: bool = preload("res://scripts/world/tree_art.gd").level() > 0
+    ground_mat.set_shader_parameter("rich",rich)
+    if rich:
+        for layer in [["grass_map","grass_detail"],["gravel_map","gravel_detail"],["rock_map","rock_detail"],["macro_map","asphalt_macro"]]:
+            ground_mat.set_shader_parameter(layer[0],load("res://assets/surfaces/%s.webp" % layer[1]))
     ground_mat.set_shader_parameter("detail",DETAIL)
     # Rock strata by geology (v0.1.27).
     var strata: Dictionary = {"limestone":[0.85,1.3],"granite":[0.55,0.7],"basalt":[0.75,1.6],
@@ -612,6 +618,9 @@ func _water_material() -> ShaderMaterial:
     mat.set_shader_parameter("detail",DETAIL)
     var sky: Dictionary = field.info["sky"]
     mat.set_shader_parameter("sky",Color(sky["horizon"]))
+    if preload("res://scripts/world/tree_art.gd").level() > 0:
+        mat.set_shader_parameter("rich",true)
+        mat.set_shader_parameter("wave_map",load("res://assets/surfaces/concrete_detail.webp"))
     return mat
 
 func _build_water() -> void:

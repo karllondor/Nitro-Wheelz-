@@ -362,6 +362,7 @@ func _segment_count() -> int:
 
 func _build_visuals() -> void:
     _build_road_normals()
+    _build_rubber_line()
     _build_clearance_grid()
     if with_environment:
         _build_environment()
@@ -599,8 +600,46 @@ func _corridor_segment(st: SurfaceTool, i: int, a: Array[Vector2], b: Array[Vect
     var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
     var n0: Vector3 = _road_normals[i]
     var n1: Vector3 = _road_normals[next_i]
-    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m,Vector3(-1,-1,1))
-    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m,Vector3(1,-1,1))
+    var l0: float = _rubber_line[i] if i < _rubber_line.size() else 0.0
+    var l1: float = _rubber_line[next_i] if next_i < _rubber_line.size() else 0.0
+    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m,Vector3(-1,-1,1),Vector3(l0,l1,l0))
+    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m,Vector3(1,-1,1),Vector3(l0,l1,l1))
+
+## VISUALS 2.0, render only: where cars lay rubber across the road (-1 left edge,
+## 1 right edge) for every sample. Curvature smoothed over about 50 m pulls the line
+## towards the inside of a bend; straights keep it near the middle.
+var _rubber_line: PackedFloat32Array = PackedFloat32Array()
+
+func _build_rubber_line() -> void:
+    var n: int = centerline.size()
+    _rubber_line.resize(n)
+    _rubber_line.fill(0.0)
+    if n < 5:
+        return
+    var step_m: float = maxf(length_metres/float(n),0.1)
+    var turn := PackedFloat32Array()
+    turn.resize(n)
+    for i in range(n):
+        var back: int = (i-1+n)%n if closed_loop else maxi(i-1,0)
+        var ahead: int = (i+1)%n if closed_loop else mini(i+1,n-1)
+        var a: Vector2 = centerline[i]-centerline[back]
+        var b: Vector2 = centerline[ahead]-centerline[i]
+        turn[i] = a.angle_to(b)/step_m if a.length_squared() > 1e-9 and b.length_squared() > 1e-9 else 0.0
+    # Two running averages (a triangular window) without quadratic work.
+    var half: int = clampi(int(25.0/step_m),1,maxi(1,(n-1)/2-1))
+    for _pass in 2:
+        var sum: float = 0.0
+        var smoothed := PackedFloat32Array()
+        smoothed.resize(n)
+        for k in range(-half,half+1):
+            sum += turn[posmod(k,n) if closed_loop else clampi(k,0,n-1)]
+        for i in range(n):
+            smoothed[i] = sum/float(2*half+1)
+            sum += turn[posmod(i+half+1,n) if closed_loop else clampi(i+half+1,0,n-1)]
+            sum -= turn[posmod(i-half,n) if closed_loop else clampi(i-half,0,n-1)]
+        turn = smoothed
+    for i in range(n):
+        _rubber_line[i] = clampf(turn[i]*24.0,-0.52,0.52)
 
 ## Use the same classified runs as the structure below. Partition the existing
 ## shoulder footprint into two materials with shared vertices at transitions.
@@ -635,7 +674,8 @@ func _fit_bridge_shoulders() -> void:
     shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
-        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float, lanes: Vector3) -> void:
+        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float, lanes: Vector3,
+        lines: Vector3) -> void:
     var points: Array[Vector3] = [a,b,c]
     var normals: Array[Vector3] = [na,nb,nc]
     for k in 3:
@@ -644,8 +684,8 @@ func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
         st.set_normal(normals[k])
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
-        if winter_lanes:
-            st.set_uv2(Vector2(lanes[k],0.0))
+        # Winter reads x only; y (2 + racing line) marks a road with lane data.
+        st.set_uv2(Vector2(lanes[k],0.0 if winter_lanes else 2.0+lines[k]))
         st.add_vertex(p)
 
 ## Issue #48/#46: smooth the render-only road normals across triangle diagonals
@@ -691,12 +731,17 @@ static func surface_normal(a: Vector3,b: Vector3,c: Vector3) -> Vector3:
     return -n if n.y < 0.0 else n
 
 func _wall_tri(st: SurfaceTool,vertices: PackedVector3Array,
-        a: Vector3,b: Vector3,c: Vector3,tint: Color) -> void:
-    for p in [a,b,c]:
+        a: Vector3,b: Vector3,c: Vector3,tint: Color,
+        uva := Vector2.ZERO,uvb := Vector2.ZERO,uvc := Vector2.ZERO) -> void:
+    # UV = metres along the wall and above the road (render only, trackside.gdshader).
+    var uvs: Array[Vector2] = [uva,uvb,uvc]
+    var points: Array[Vector3] = [a,b,c]
+    for k in 3:
         st.set_color(tint)
         st.set_normal(Vector3.UP)
-        st.add_vertex(p)
-        vertices.append(p)
+        st.set_uv(uvs[k])
+        st.add_vertex(points[k])
+        vertices.append(points[k])
 
 func _build_barriers() -> void:
     var st := SurfaceTool.new()
@@ -728,16 +773,22 @@ func _build_barriers() -> void:
             var outer_q: Vector2 = q+n1*side*WALL_THICKNESS
             var outside_a := Vector3(outer_p.x,WALL_HEIGHT+ya,outer_p.y)
             var outside_b := Vector3(outer_q.x,WALL_HEIGHT+yb,outer_q.y)
-            _wall_tri(st,triangles,bottom_a,bottom_b,top_a,colour)
-            _wall_tri(st,triangles,top_a,bottom_b,top_b,colour)
-            _wall_tri(st,triangles,top_a,top_b,outside_a,top_colour)
-            _wall_tri(st,triangles,outside_a,top_b,outside_b,top_colour)
+            var s0: float = arc_lengths[i]
+            var s1: float = arc_lengths[next_i] if next_i != 0 else length_metres
+            var low0 := Vector2(s0,foot)
+            var low1 := Vector2(s1,foot)
+            var high0 := Vector2(s0,WALL_HEIGHT)
+            var high1 := Vector2(s1,WALL_HEIGHT)
+            _wall_tri(st,triangles,bottom_a,bottom_b,top_a,colour,low0,low1,high0)
+            _wall_tri(st,triangles,top_a,bottom_b,top_b,colour,high0,low1,high1)
+            _wall_tri(st,triangles,top_a,top_b,outside_a,top_colour,high0,high1,high0)
+            _wall_tri(st,triangles,outside_a,top_b,outside_b,top_colour,high0,high1,high1)
             if not heights.is_empty():
                 # outer face down to the ground (terrain worlds: roads on fills)
                 var ob_a := Vector3(outer_p.x,ya-0.5,outer_p.y)
                 var ob_b := Vector3(outer_q.x,yb-0.5,outer_q.y)
-                _wall_tri(st,triangles,outside_a,outside_b,ob_a,colour.darkened(0.1))
-                _wall_tri(st,triangles,ob_a,outside_b,ob_b,colour.darkened(0.1))
+                _wall_tri(st,triangles,outside_a,outside_b,ob_a,colour.darkened(0.1),high0,high1,low0)
+                _wall_tri(st,triangles,ob_a,outside_b,ob_b,colour.darkened(0.1),low0,high1,low1)
     if not closed_loop and count >= 4:
         # End caps of an open route: a barrier across the road at both ends.
         for end in [0,count-1]:
@@ -756,8 +807,9 @@ func _build_barriers() -> void:
             var d1 := Vector3(l.x,yy+WALL_HEIGHT,l.y)
             var c2 := Vector3(ro.x,yy+WALL_HEIGHT,ro.y)
             var d2 := Vector3(lo.x,yy+WALL_HEIGHT,lo.y)
-            _wall_tri(st,triangles,a1,b1,c1,KERB_BLUE)
-            _wall_tri(st,triangles,a1,c1,d1,KERB_BLUE)
+            var span := l.distance_to(r)
+            _wall_tri(st,triangles,a1,b1,c1,KERB_BLUE,Vector2(0.0,foot2),Vector2(span,foot2),Vector2(span,WALL_HEIGHT))
+            _wall_tri(st,triangles,a1,c1,d1,KERB_BLUE,Vector2(0.0,foot2),Vector2(span,WALL_HEIGHT),Vector2(0.0,WALL_HEIGHT))
             _wall_tri(st,triangles,d1,c1,c2,BARRIER_TOP_A)
             _wall_tri(st,triangles,d1,c2,d2,BARRIER_TOP_A)
     var mesh: ArrayMesh = st.commit()
@@ -901,13 +953,16 @@ func _build_kerbs() -> void:
                 var e0: float = lerpf(hy(i),hy(j),t0)
                 var e1: float = lerpf(hy(i),hy(j),t1)
                 _kerb_quad(st,o0,o1,i0,i1,top_y,top_y,colour,e0,e1,
-                    road_lighting_normal(i,j,t0),road_lighting_normal(i,j,t1))
+                    road_lighting_normal(i,j,t0),road_lighting_normal(i,j,t1),
+                    lerpf(s0,s1,t0),lerpf(s0,s1,t1))
                 var l0: Vector2 = lip[i].lerp(lip[j],t0)
                 var l1: Vector2 = lip[i].lerp(lip[j],t1)
-                _kerb_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1)
+                _kerb_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1,
+                    Vector3.ZERO,Vector3.ZERO,lerpf(s0,s1,t0),lerpf(s0,s1,t1))
                 var b0: Vector2 = back[i].lerp(back[j],t0)
                 var b1: Vector2 = back[i].lerp(back[j],t1)
-                _kerb_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1)
+                _kerb_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1,
+                    Vector3.ZERO,Vector3.ZERO,lerpf(s0,s1,t0),lerpf(s0,s1,t1))
     var mesh: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -923,10 +978,12 @@ func _build_kerbs() -> void:
 ## a double-sided material is viewed from the back, so wind each face up.
 func _kerb_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
         ya: float,yb: float,colour: Color,e0: float,e1: float,
-        n0: Vector3 = Vector3.ZERO,n1: Vector3 = Vector3.ZERO) -> void:
+        n0: Vector3 = Vector3.ZERO,n1: Vector3 = Vector3.ZERO,s0: float = 0.0,s1: float = 0.0) -> void:
     var vertices: Array[Vector3] = [Vector3(a0.x,ya+e0,a0.y), Vector3(a1.x,ya+e1,a1.y),
         Vector3(b0.x,yb+e0,b0.y), Vector3(b1.x,yb+e1,b1.y)]
     var top_normals: Array[Vector3] = [n0,n1,n0,n1]
+    # Metres along the track and across the strip (render only: ribs, rubber).
+    var uvs: Array[Vector2] = [Vector2(s0,0.0),Vector2(s1,0.0),Vector2(s0,a0.distance_to(b0)),Vector2(s1,a1.distance_to(b1))]
     st.set_color(colour)
     for tri: Array in [[0,1,2], [2,1,3]]:
         var a := vertices[tri[0]]
@@ -937,6 +994,7 @@ func _kerb_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
         var face_normal := front.normalized() if front.length_squared() > 1e-12 else Vector3.UP
         for k: int in tri:
             st.set_normal(face_normal if n0 == Vector3.ZERO else top_normals[k])
+            st.set_uv(uvs[k])
             st.add_vertex(vertices[k])
 
 # ------------------------------------------------------------- environment

@@ -12,6 +12,9 @@
 //    change of curvature (shoulder crease, bonnet crown, arch lips, bumper
 //    corners) shows as a reflection line that moves with the car, like real
 //    lacquered metal; shade stays golden (no olive / ochre shift).
+//  * VISUALS 2.0: the coat mirrors the real scene (nitro_scene.gdshaderinc): the
+//    sky, sun, hills and road of the current hour in a race, ceiling tubes in the
+//    garage. Metal flakes glint up close, sills and arches sink into soft shade.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
@@ -20,9 +23,14 @@ render_mode diffuse_burley, specular_schlick_ggx;
 // RED = 1 exposed engine, WHITE = 2 closed bonnet). The other slot's faces
 // collapse to a point here, so variants share one GLB / mesh / draw call.
 // Meshes without UV2 (E30, wheels) read 0 = always visible.
+#include "res://assets/shaders/nitro_paint.gdshaderinc"
 uniform float variant_slot = 0.0;
+varying vec3 local_pos;
+varying vec3 world_pos;
 
 void vertex() {
+	local_pos = VERTEX;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (UV2.x > 0.5 && abs(UV2.x - variant_slot) > 0.25) {
 		VERTEX = vec3(0.0);
 	}
@@ -57,39 +65,17 @@ void fragment() {
 	vec3 v = normalize(VIEW);
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float ndv = clamp(dot(n, v), 0.0, 1.0);
-	vec3 r = reflect(-v, n);
-	// Studio soft boxes (view space, stable from the high race camera).
-	float key = smoothstep(0.93, 0.99, dot(r, normalize(vec3(-0.55, 0.62, 0.56)))) * coat;
-	float fill = smoothstep(0.90, 0.995, dot(r, normalize(vec3(0.70, 0.30, 0.65)))) * 0.40;
-	float strip = smoothstep(0.050, 0.0, abs(r.y - 0.80 - r.x * 0.18)) * 0.60;
-	// World-space reflection: the studio horizon stays level while the car
-	// turns, so reflection lines follow the body's curvature.
-	vec3 rw = (INV_VIEW_MATRIX * vec4(r, 0.0)).xyz;
-	float hz = smoothstep(-horizon_sharp, horizon_sharp, rw.y + 0.02);
-	vec3 sky = studio.rgb * (0.56 + 0.24 * smoothstep(0.15, 0.85, rw.y) + metallic * 0.25);
-	vec3 ground = floor_tint.rgb * 0.55;
-	vec3 env = studio.rgb * (key * 1.2 + fill + strip) + mix(ground, sky, hz) * horizon;
-	float f0 = mix(0.04, 0.80, metallic);
-	float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
-	// Body light / shadow from the panel orientation (world up = lit).
-	float up = smoothstep(-0.60, 0.85, nw.y);
-	float lit = mix(1.0 - body_shade, 1.0, up);
 	vec4 lv = texture(livery_tex, UV);
 	vec3 pc = mix(paint.rgb, lv.rgb, lv.a * livery_on);
-	vec3 base = pc * lit * mix(shade_tint.rgb, vec3(1.0), up);
-	// Keep the shaded side saturated (golden, not muddy): lift chroma a bit
-	// where the panel shading darkens it.
-	float l = dot(base, vec3(0.299, 0.587, 0.114));
-	base = mix(vec3(l), base, 1.0 + 0.12 * (1.0 - up));
-	// Paint depth: richer, darker colour where the surface turns away.
-	base *= mix(1.0, 1.0 - depth, pow(1.0 - ndv, 1.6));
-	vec3 tint = mix(vec3(1.0), pc * 1.3 + 0.06, metallic);
-	ALBEDO = base * (1.0 - metallic * 0.55);
+	vec3 emission;
+	ALBEDO = nitro_paint_base(pc, nw, ndv, local_pos.y, body_shade, shade_tint.rgb, depth, metallic);
+	emission = nitro_clear_coat(pc, n, v, nw, INV_VIEW_MATRIX, world_pos, local_pos, ndv,
+		metallic, gloss, rim, coat, horizon, roughness);
+	EMISSION = emission * mix(road_reflection, 1.0, nitro_scene) + pc * glow * road_reflection;
 	ROUGHNESS = roughness;
-	METALLIC = metallic * 0.6;
-	SPECULAR = 0.5;
-	EMISSION = road_reflection * (env * tint * gloss * mix(fres, 1.0, 0.095 + metallic * 0.50)
-		+ studio.rgb * (key + strip) * gloss * 0.35
-		+ studio.rgb * pow(1.0 - ndv, 4.0) * rim * 0.14
-		+ pc * glow);
+	METALLIC = metallic * 0.45;
+	// The lacquer already mirrors the scene; a second broad lobe turned red into pink.
+	SPECULAR = mix(0.5, 0.12, nitro_scene);
+	CLEARCOAT = mix(1.0, 0.45, nitro_scene);
+	CLEARCOAT_ROUGHNESS = 0.06;
 }

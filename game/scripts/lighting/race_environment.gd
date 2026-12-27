@@ -28,6 +28,28 @@ const DAY_SUN_ENERGY := 1.15
 const SHADOW_SETTING := "rendering/lights_and_shadows/directional_shadow/"
 const ATMOSPHERE = preload("res://scripts/lighting/race_atmosphere.gd")
 const LOOKS := ATMOSPHERE.LOOKS
+## VISUALS 2.0 (off with DEVELOPER > SURFACE POLISH; winter keeps its own materials).
+const TRACKSIDE_SHADER = preload("res://assets/shaders/trackside.gdshader")
+const BUILT_SHADER = preload("res://assets/shaders/built_surface.gdshader")
+## VISUALS 2.0: plain vertex-coloured meshes by what they are made of (built_surface kind).
+const BUILT_KINDS := {
+    "Retaining and cliff walls": 0, "Venue structures": 0, "Landmark buildings": 0,
+    "Workshop walls and canopy posts": 0, "Modular ramp decks": 0, "Tunnel roof deck": 0,
+    "Sea cliff face": 1, "Dry-stone walls": 1,
+    "Corrugated purple, yellow and black containers": 2, "Workshop roof": 2, "Canopy roof": 2, "Parked cars": 2,
+    "Cargo Crossover jump ramps": 2, "Cargo gatehouse and fixtures": 2, "Paddock furniture": 2,
+}
+## Flat-colour planting (LOW, park): pastel art colours burn out under the filmic grade.
+const PLANTS := ["Cherry blossom voxels", "Night pines", "Tree trunks", "Verge blossom clusters"]
+const MOUNTAIN_SHADER = preload("res://assets/shaders/distant_mountain.gdshader")
+const ROCK_DETAIL = preload("res://assets/surfaces/rock_detail.webp")
+const VERGE_GROUND_SHADER = preload("res://assets/shaders/verge_ground.gdshader")
+const ROAD_DETAIL = preload("res://assets/surfaces/asphalt_detail.webp")
+const ROAD_MACRO = preload("res://assets/surfaces/asphalt_macro.webp")
+const GRASS_DETAIL = preload("res://assets/surfaces/grass_detail.webp")
+const GRAVEL_DETAIL = preload("res://assets/surfaces/gravel_detail.webp")
+const CONCRETE_DETAIL = preload("res://assets/surfaces/concrete_detail.webp")
+const GRADE = preload("res://scripts/lighting/scene_grade.gd")
 
 const WinterWorld = preload("res://scripts/winter/winter_world.gd")
 var winter: WinterWorld
@@ -147,6 +169,16 @@ func bind(track: Node3D) -> void:
         _remember_mesh(mesh as MeshInstance3D)
     for node in track.find_children("*", "Label3D", true, false):
         _labels.append({"node": node, "color": (node as Label3D).modulate})
+    for node in track.find_children("*", "MultiMeshInstance3D", true, false):
+        var stone := _built_material(str(node.name), node.material_override)
+        if stone != null:
+            node.material_override = stone
+        var base: Material = node.material_override
+        if base == null and node.multimesh != null and node.multimesh.mesh != null and node.multimesh.mesh.get_surface_count() > 0:
+            base = node.multimesh.mesh.surface_get_material(0)
+        var plant := _plant_material(str(node.name), base)
+        if plant != null:
+            node.material_override = plant
     # The new projection uses the opaque receiver's actual world position.
     # Disable the flat overlay, including in Park's embedded circuit.
     for plane in track.find_children("Cloud shadows", "MeshInstance3D", true, false):
@@ -195,6 +227,10 @@ static func _settings_for_option(option: int, viewport: Viewport) -> Dictionary:
     if option >= TRIAL_BASE:
         return RQ.trial_settings(option - TRIAL_BASE + 1, viewport)
     return {} if option < PROFILE_BASE else RQ.settings(option - PROFILE_BASE, "", -1, viewport)
+
+## Detail tier of VISUALS 2.0: -1 off, otherwise LOW 0 .. ULTRA 3.
+func _detail_level() -> int:
+    return int(_cfg.resolved_id) - RQ.Profile.LOW if _surface_polish and not _cfg.is_empty() else -1
 
 ## Renderer state as it runs (profile, atlas, filter, MSAA, 3D render size, sun).
 func _apply_snow_depth() -> void:
@@ -264,6 +300,8 @@ func _govern() -> void:
         if is_instance_valid(light):
             RQ.configure_sun(light, _cfg)
     _apply_shadow_quality(_bound_option, _viewport, _cfg)
+    for env in [_day, _alternate]:
+        GRADE.set_detail(env, _detail_level())
     _fit = {}
     (_gov.steps as Array).append({"to": _cfg.resolved, "median_ms": median})
     # New shader variants compile after the switch: skip that stutter.
@@ -297,6 +335,7 @@ func _restore_viewport() -> void:
             RenderingServer.directional_soft_shadow_filter_set_quality(defaults.filter)
         RQ.restore_viewport(_viewport)
         RQ.clear_mip_cache()
+        GRADE.release()
 
 ## Compact owner QA readout, no GPU queries or disk reads per frame.
 func render_diag_text() -> String:
@@ -442,9 +481,60 @@ func _remember_mesh(mesh: MeshInstance3D) -> void:
     for index in mesh.mesh.get_surface_count():
         _remember_material(mesh, index, mesh.get_active_material(index))
 
+var _built := {}
+var _led_bands: Array[StandardMaterial3D] = []
+
+func _plant_material(label: String, original: Material) -> StandardMaterial3D:
+    if not _surface_polish or winter != null or _detail_level() < 0 or not original is StandardMaterial3D \
+            or original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED \
+            or not (label in PLANTS or label.begins_with("Tree trunks ") or label.begins_with("Vegetation quadrant")):
+        return null
+    var toned := original.duplicate() as StandardMaterial3D
+    toned.albedo_color = Color(toned.albedo_color * 0.52, toned.albedo_color.a)
+    return toned
+
+## The shared detailed material for a plain vertex-coloured mesh, or null to keep its own.
+func _built_material(label: String, original: Material) -> ShaderMaterial:
+    if not _surface_polish or winter != null or _detail_level() < 1 or not original is StandardMaterial3D:
+        return null
+    if not original.vertex_color_use_as_albedo or original.albedo_texture != null \
+            or original.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED \
+            or original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+        return null
+    var kind: int = BUILT_KINDS.get(label, -1)
+    if label.begins_with("Bridge "):
+        kind = 0
+    elif label.begins_with("Rocks ") or label == "Roadside stones":
+        kind = 1
+    if kind < 0:
+        return null
+    var lit: float = 0.05 if original.emission_enabled else 0.0
+    var key := "%d/%s" % [kind, lit]
+    if not _built.has(key):
+        var material := ShaderMaterial.new()
+        material.shader = BUILT_SHADER
+        material.set_shader_parameter("kind", kind)
+        material.set_shader_parameter("self_light", lit)
+        material.set_shader_parameter("surface_map", ROCK_DETAIL if kind == 1 else CONCRETE_DETAIL)
+        material.set_shader_parameter("macro_map", ROAD_MACRO)
+        _built[key] = material
+    return _built[key]
+
 func _remember_material(mesh: MeshInstance3D, index: int, original: Material) -> void:
+    var built := _built_material(str(mesh.name), original)
+    if built != null:
+        _set_material(mesh, index, built)
+        return
+    var plant := _plant_material(str(mesh.name), original)
+    if plant != null:
+        _set_material(mesh, index, plant)
+        return
     if original is ShaderMaterial and original.shader in [PAINT_SHADER, VERGE_SHADER]:
         var tinted := original.duplicate() as ShaderMaterial
+        if original.shader == VERGE_SHADER and _surface_polish and winter == null:
+            tinted.set_shader_parameter("rich", true)
+            tinted.set_shader_parameter("grass_map", GRASS_DETAIL)
+            tinted.set_shader_parameter("macro_map", ROAD_MACRO)
         _set_material(mesh, index, tinted)
         _tinted_shaders.append(tinted)
     elif original is StandardMaterial3D and original.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
@@ -461,6 +551,9 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
             physical.shader = ROAD_SHADER
             if not paint:
                 physical.set_shader_parameter("pavement", _texture(original.albedo_texture))
+                physical.set_shader_parameter("rich", _surface_polish)
+                physical.set_shader_parameter("road_detail", ROAD_DETAIL)
+                physical.set_shader_parameter("road_macro", ROAD_MACRO)
             responsive = physical
         else:
             var lit := original.duplicate() as StandardMaterial3D
@@ -469,14 +562,57 @@ func _remember_material(mesh: MeshInstance3D, index: int, original: Material) ->
             lit.metallic_specular = 0.12
             if lit.albedo_texture != null:
                 lit.albedo_texture = _texture(lit.albedo_texture)
-            responsive = lit
+            if _surface_polish and winter == null and _detail_level() >= 0:
+                # Flat art colours were picked for a linear clip; keep them rich
+                # under the brighter filmic grade (trees on LOW, park planting).
+                lit.albedo_color = Color(lit.albedo_color * 0.84, lit.albedo_color.a)
+            responsive = _detailed(mesh, lit)
+            if mesh.name == "Barrier advertising band" and _surface_polish and winter == null and lit.albedo_texture != null:
+                # The sponsor band is a row of LED boards after dark.
+                lit.emission_enabled = true
+                lit.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
+                lit.emission = Color.BLACK
+                lit.emission_texture = lit.albedo_texture
+                _led_bands.append(lit)
         var entry := {"mesh": mesh, "index": index,
             "override": mesh.get_surface_override_material(index) if index >= 0 else original,
             "responsive": responsive, "road": road}
-        if _surface_polish and responsive is StandardMaterial3D and mesh.name in ["Blue white kerbs", "Walls from Track DNA edges"]:
-            entry["base_color"] = responsive.albedo_color
+        if _surface_polish and mesh.name in ["Blue white kerbs", "Walls from Track DNA edges"]:
+            entry["base_color"] = responsive.albedo_color if responsive is StandardMaterial3D else Color.WHITE
             entry["day_tint"] = Color(0.82, 0.82, 0.82) if mesh.name == "Blue white kerbs" else Color(0.92, 0.94, 0.96)
         _surface_states.append(entry)
+
+## The lit material of a circuit surface: close-up detail for the track's own named
+## meshes, the plain standard material for everything else and for winter.
+func _detailed(mesh: MeshInstance3D, lit: StandardMaterial3D) -> Material:
+    if not _surface_polish or winter != null:
+        return lit
+    var label := str(mesh.name)
+    var kind: int = {"Blue white kerbs": 0, "Walls from Track DNA edges": 1, "White edge left": 2, "White edge right": 2}.get(label, -1)
+    var detailed := ShaderMaterial.new()
+    if kind >= 0:
+        detailed.shader = TRACKSIDE_SHADER
+        detailed.set_shader_parameter("kind", kind)
+        detailed.set_shader_parameter("concrete", CONCRETE_DETAIL)
+    elif (label == "Ground outside track" and lit.albedo_texture != null and _track is NitroDriftTrack) \
+            or (label == "Compacted shoulder" and lit.albedo_texture != null and not _track.shoulder_concrete):
+        var shoulder := label == "Compacted shoulder"
+        if mesh.mesh.get_surface_count() > 1 and str(lit.albedo_texture.resource_path).contains("concrete"):
+            return lit
+        detailed.shader = VERGE_GROUND_SHADER
+        detailed.set_shader_parameter("shoulder", shoulder)
+        detailed.set_shader_parameter("blend_to_grass", _track.get_node_or_null("Ground outside track") != null)
+        detailed.set_shader_parameter("base", lit.albedo_texture)
+        detailed.set_shader_parameter("base_scale", Vector2(lit.uv1_scale.x, lit.uv1_scale.y))
+        detailed.set_shader_parameter("grass_map", GRASS_DETAIL)
+        detailed.set_shader_parameter("gravel_map", GRAVEL_DETAIL)
+    elif label == "Distant mountain ridges":
+        detailed.shader = MOUNTAIN_SHADER
+        detailed.set_shader_parameter("rock_map", ROCK_DETAIL)
+    else:
+        return lit
+    detailed.set_shader_parameter("macro_map", ROAD_MACRO)
+    return detailed
 
 ## Root cause 3 (profiles only): the surface textures are imported without mipmaps.
 func _texture(texture: Texture2D) -> Texture2D:
@@ -525,8 +661,12 @@ func apply(preset: int, headlights: bool) -> void:
         _atmosphere.apply(_world.environment, preset, basis.z.normalized(), ambient)
         if winter != null:
             winter.grade(_world.environment,_sun,preset)
+        GRADE.apply(_world.environment, _sun, preset, look, _detail_level(), winter != null, _track)
         for shader in _tinted_shaders:
             shader.set_shader_parameter("time_of_day_tint", art)
+        var led: float = {TIME.Preset.NIGHT: 0.42, TIME.Preset.DAWN: 0.16}.get(preset, 0.0)
+        for board in _led_bands:
+            board.emission = Color(led, led, led).linear_to_srgb()
         for entry in _labels:
             entry.node.modulate = entry.color * art
         for mesh in _shadow_meshes:
@@ -539,7 +679,11 @@ func apply(preset: int, headlights: bool) -> void:
             blob.visible = not sun_trees
     for entry in _surface_states:
         if change_preset and entry.has("day_tint"):
-            entry.responsive.albedo_color = entry.base_color * entry.day_tint if day else entry.base_color
+            var tint: Color = entry.base_color * entry.day_tint if day else entry.base_color
+            if entry.responsive is ShaderMaterial:
+                entry.responsive.set_shader_parameter("albedo", tint)
+            else:
+                entry.responsive.albedo_color = tint
         # DAY needs the same shadow-receiving materials as the other presets.
         _set_material(entry.mesh, entry.index, entry.responsive)
     if not _reported:

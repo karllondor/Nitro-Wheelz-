@@ -12,7 +12,10 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
+#include "res://assets/shaders/nitro_paint.gdshaderinc"
 uniform float variant_slot = 0.0;
+varying vec3 local_pos;
+varying vec3 world_pos;
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform sampler2D mask_tex : hint_default_black, filter_linear_mipmap, repeat_disable;
 uniform sampler2D mask_tag_tex : hint_default_black, filter_nearest, repeat_disable;
@@ -53,6 +56,11 @@ uniform vec3 lamp_reverse_rgb : source_color = vec3(0.95, 0.95, 0.92);
 uniform vec4 lamp_tag_levels = vec4(0.0);
 uniform float lamp_reverse_level = 0.0;
 
+void vertex() {
+	local_pos = VERTEX;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
 void fragment() {
 	vec3 tex = texture(albedo_tex, UV).rgb;
 	vec4 mk = texture(mask_tex, UV);
@@ -65,40 +73,25 @@ void fragment() {
 	vec3 v = normalize(VIEW);
 	vec3 nw = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	float ndv = clamp(dot(n, v), 0.0, 1.0);
-	vec3 r = reflect(-v, n);
-	vec3 rw = (INV_VIEW_MATRIX * vec4(r, 0.0)).xyz;
-	// --- paint (nitro_car_paint.gdshader model)
-	float key = smoothstep(0.93, 0.99, dot(r, normalize(vec3(-0.55, 0.62, 0.56)))) * coat;
-	float fill = smoothstep(0.90, 0.995, dot(r, normalize(vec3(0.70, 0.30, 0.65)))) * 0.40;
-	float strip = smoothstep(0.050, 0.0, abs(r.y - 0.80 - r.x * 0.18)) * 0.60;
-	float hz = smoothstep(-horizon_sharp, horizon_sharp, rw.y + 0.02);
-	vec3 sky = studio.rgb * (0.56 + 0.24 * smoothstep(0.15, 0.85, rw.y) + metallic * 0.25);
-	vec3 ground = floor_tint.rgb * 0.55;
-	vec3 env = studio.rgb * (key * 1.2 + fill + strip) + mix(ground, sky, hz) * horizon;
-	float f0 = mix(0.04, 0.80, metallic);
-	float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
-	float up = smoothstep(-0.60, 0.85, nw.y);
-	float lit = mix(1.0 - body_shade, 1.0, up);
+	// --- paint: the shared lacquer (nitro_paint.gdshaderinc)
 	vec3 pc = paint.rgb * detail;
-	vec3 pbase = pc * lit * mix(shade_tint.rgb, vec3(1.0), up);
-	float l = dot(pbase, vec3(0.299, 0.587, 0.114));
-	pbase = mix(vec3(l), pbase, 1.0 + 0.12 * (1.0 - up));
-	pbase *= mix(1.0, 1.0 - depth, pow(1.0 - ndv, 1.6));
-	vec3 ptint = mix(vec3(1.0), paint.rgb * 1.3 + 0.06, metallic);
-	vec3 p_emit = env * ptint * gloss * mix(fres, 1.0, 0.095 + metallic * 0.50)
-		+ studio.rgb * (key + strip) * gloss * 0.35
-		+ studio.rgb * pow(1.0 - ndv, 4.0) * rim * 0.14
-		+ paint.rgb * glow;
-	// --- texture parts: the AI colour with a soft studio reflection
-	float tw = mix(0.06, 0.6, trim_roughness);
-	float thz = smoothstep(-tw, tw, rw.y + 0.03);
-	vec3 t_env = studio.rgb * (key * 0.6 + fill * 0.5) + mix(floor_tint.rgb * 0.5, studio.rgb * 0.55, thz);
-	float tfres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-	vec3 t_emit = t_env * trim_gloss * pow(1.0 - trim_roughness, 1.6) * mix(tfres, 1.0, 0.12);
-	ALBEDO = mix(tex, pbase * (1.0 - metallic * 0.55), pm);
+	vec3 pbase = nitro_paint_base(pc, nw, ndv, local_pos.y, body_shade, shade_tint.rgb, depth, metallic);
+	vec3 p_emit = nitro_clear_coat(pc, n, v, nw, INV_VIEW_MATRIX, world_pos, local_pos, ndv,
+		metallic, gloss, rim, coat, horizon, roughness) * mix(0.35, 1.0, detail);
+	// --- texture parts: the AI colour under a soft mirror of the same scene
+	vec3 rw = normalize((INV_VIEW_MATRIX * vec4(reflect(-v, n), 0.0)).xyz);
+	float tfres = 0.03 + 0.55 * pow(1.0 - ndv, 5.0);
+	vec3 t_emit = nitro_reflection(rw, world_pos, trim_roughness) * trim_gloss
+		* pow(1.0 - trim_roughness, 1.2) * tfres;
+	float tone = dot(tex, vec3(0.333));
+	vec3 trim = nitro_neutral_dark(tex) * mix(0.55, 1.0, nitro_body_shade(nw, local_pos.y))
+		* mix(1.0, nitro_exposure, smoothstep(0.10, 0.45, tone));
+	ALBEDO = mix(trim, pbase, pm);
 	ROUGHNESS = mix(trim_roughness, roughness, pm);
-	METALLIC = metallic * 0.6 * pm;
-	SPECULAR = 0.5;
+	METALLIC = metallic * 0.45 * pm;
+	SPECULAR = mix(0.18, mix(0.5, 0.12, nitro_scene), pm);
+	CLEARCOAT = pm * mix(1.0, 0.45, nitro_scene);
+	CLEARCOAT_ROUGHNESS = 0.06;
 	vec3 lamp = vec3(0.0);
 	float daylight_lens = 0.0;
 	if (lamp_tags) {
@@ -119,5 +112,6 @@ void fragment() {
 		else if (t > 4.5) { lamp = lamp_reverse_rgb * lamp_reverse_level * 2.2 * lens; }
 	}
 	ALBEDO *= mix(1.0, 0.45, daylight_lens * step(0.5, lamp_tag_levels.z));
-	EMISSION = road_reflection * mix(t_emit, p_emit, pm) + lamp;
+	EMISSION = mix(road_reflection, 1.0, nitro_scene) * mix(t_emit, p_emit, pm)
+		+ road_reflection * paint.rgb * glow * pm + lamp;
 }

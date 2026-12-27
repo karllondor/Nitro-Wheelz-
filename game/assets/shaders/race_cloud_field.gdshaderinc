@@ -11,6 +11,11 @@ uniform float opacity;
 uniform float shadow_strength;
 uniform vec4 cloud_base : source_color;
 uniform vec4 cloud_top : source_color;
+uniform float ridges = 1.0;
+uniform float energy = 1.0;
+uniform float vivid = 1.0;
+global uniform float nitro_detail;
+#include "res://assets/shaders/horizon_ridges.gdshaderinc"
 const float CLOUD_HEIGHT = 650.0;
 
 varying vec3 view_ray;
@@ -89,14 +94,35 @@ void fragment() {
         wisp = texture(noise_map, uv.zw).a;
     }
     float density = 0.68 * bank.r + 0.32 * wisp;
+    float billow = 0.0;
+    if (sky_pixel && ridges > 0.5 && nitro_detail > 0.5) {
+        // Cauliflower edges and puffs inside the banks; the shadow field stays as it was.
+        billow = (texture(noise_map, uv.xy * 4.3 + 0.37).a - 0.5) * 0.17
+            + (texture(noise_map, uv.yx * 10.7 + 0.11).a - 0.5) * 0.08;
+        density += billow;
+    }
     float mask = smoothstep(coverage - 0.055, coverage + 0.10, density);
     if (sky_pixel) {
         float thickness = smoothstep(coverage - 0.005, coverage + 0.27, density);
         float silver = exp(-6.0 * length(direction - to_light));
         float slope = dot(bank.gb - vec2(0.5), to_light.xz);
-        float shade = clamp(thickness * (0.81 - 0.55 * silver) - 0.48 * slope, 0.0, 1.0);
-        ALBEDO = mix(cloud_top.rgb, cloud_base.rgb, shade);
+        float shade = clamp(thickness * (0.81 - 0.55 * silver) - 0.48 * slope - billow * 1.6, 0.0, 1.0);
+        vec3 tone = mix(cloud_top.rgb, cloud_base.rgb, shade);
+        // Sunlit rims burn brighter than the banks behind them.
+        tone *= 1.0 + 0.45 * (1.0 - shade) * silver * ridges;
+        ALBEDO = max(mix(vec3(dot(tone, vec3(0.2126, 0.7152, 0.0722))), tone, vivid), vec3(0.0)) * energy;
         ALPHA = opacity * mask * smoothstep(0.018, 0.12, direction.y) * (1.0 - 0.58 * silver);
+        if (ridges > 0.5 && direction.y < 0.24) {
+            // Perspective squeezes far clouds into streaks: let the haze take them.
+            ALPHA *= smoothstep(0.02, 0.22, direction.y);
+            // Clouds pass behind the painted mountains.
+            float el = direction.y / length(direction.xz);
+            if (el < RIDGE_LIMIT) {
+                vec2 dir = normalize(direction.xz);
+                float top = ridge_top(dir, atan(dir.y, dir.x));
+                ALPHA *= smoothstep(top - 0.001, top + 0.003, el);
+            }
+        }
     } else {
         ALBEDO = vec3(0.0);
         ALPHA = mask * shadow_strength;

@@ -18,8 +18,15 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://assets/shaders/winter/snow_pages.gdshaderinc"
 
 global uniform bool nitro_surface_polish;
+global uniform float nitro_scene;
 
 uniform sampler2D detail : filter_linear_mipmap, repeat_enable;
+// VISUALS 2.0 close-up layers, picked by the baked colour and the slope.
+uniform bool rich = false;
+uniform sampler2D grass_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D gravel_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D rock_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D macro_map : filter_linear_mipmap, repeat_enable;
 uniform float detail_strength : hint_range(0.0, 1.0) = 0.36;
 uniform float macro_strength : hint_range(0.0, 1.0) = 0.22;
 uniform float strata : hint_range(0.0, 1.0) = 0.5;
@@ -161,6 +168,51 @@ void fragment() {
 	ALBEDO = col * (1.0 - detail_strength * 0.5 + detail_strength * d);
 	ROUGHNESS = mix(0.94, 0.82, rocky);
 	SPECULAR = 0.18;
+	if (rich && nitro_surface_polish && city < 0.5) {
+		float dist = length(VERTEX);
+		float near = 1.0 - smoothstep(35.0, 130.0, dist);
+		float mid = 1.0 - smoothstep(160.0, 520.0, dist);
+		vec2 m = wpos.xz;
+		vec2 t = vec2(m.x * 0.83 - m.y * 0.56, m.x * 0.56 + m.y * 0.83);
+		float broad = texture(macro_map, m / 47.0).r;
+		float broader = texture(macro_map, t / 173.0).r;
+		// Greenness of the baked colour: turf, otherwise soil, sand or scree.
+		vec3 gw = pow(abs(n), vec3(5.0));
+		gw /= gw.x + gw.y + gw.z;
+		float turf = smoothstep(-0.015, 0.045, col.g - max(col.r * 0.94, col.b)) * (1.0 - rocky);
+		// Banks beside a mountain road: side projections keep the blades from smearing.
+		vec3 blades = mix(texture(grass_map, m / 5.0).rgb, texture(grass_map, t / 7.7).rgb, 0.42) * gw.y
+			+ texture(grass_map, wpos.zy / 5.6).rgb * gw.x + texture(grass_map, wpos.xy / 5.6).rgb * gw.z;
+		float g_level = dot(blades, vec3(0.30, 0.55, 0.15)) / 0.048;
+		float s_level = dot(texture(gravel_map, m / 3.0).rgb * gw.y + texture(gravel_map, wpos.zy / 3.0).rgb * gw.x
+			+ texture(gravel_map, wpos.xy / 3.0).rgb * gw.z, vec3(0.333)) / 0.106;
+		// Steep faces: triplanar strata, ledges and fractures instead of smooth clay.
+		vec3 w = pow(abs(n), vec3(4.0));
+		w /= w.x + w.y + w.z;
+		vec3 rx = texture(rock_map, wpos.zy / vec2(12.5, 9.0)).rgb;
+		vec3 rz = texture(rock_map, wpos.xy / vec2(12.5, 9.0)).rgb;
+		vec3 ry = texture(rock_map, wpos.xz / 12.5).rgb;
+		vec3 rock = rx * w.x + ry * w.y + rz * w.z;
+		float seams = texture(macro_map, vec2((wpos.x + wpos.z) / 53.0, wpos.y / 21.0)).r * w.x
+			+ texture(macro_map, vec2((wpos.x - wpos.z) / 53.0, wpos.y / 21.0)).r * (1.0 - w.x);
+		float ledge = abs(fract(wpos.y * 0.21 * strata_scale + seams * 2.4) - 0.5) * 2.0;
+		float r_level = (0.45 + 0.85 * rock.b) * (0.70 + 0.55 * smoothstep(0.08, 0.55, ledge));
+		float level = mix(mix(s_level, g_level, turf), r_level, rocky);
+		vec3 base = ALBEDO;
+		// Meadows: lush hollows, sun-bleached crowns.
+		vec3 lush = base * vec3(0.66, 0.84, 0.58);
+		vec3 dry = base * vec3(1.20, 1.04, 0.74);
+		base = mix(base, mix(lush, dry, smoothstep(0.28, 0.72, broad * 0.6 + broader * 0.4)), 0.85 * (1.0 - rocky) * step(lum, 0.72));
+		base *= 0.80 + 0.40 * broad;
+		float amount = mix(near * 0.92, mid * 0.95, rocky);
+		ALBEDO = base * mix(1.0, clamp(level, 0.18, 2.6), amount);
+		vec2 relief = (rock.rg * 2.0 - 1.0) * rocky * mid;
+		NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(relief.x, (ledge - 0.5) * 0.35 * rocky * mid, relief.y, 0.0)).xyz * 0.65);
+	}
+	if (nitro_surface_polish && !winter_cover) {
+		// Baked colours were picked for a linear clip; the race grade is brighter.
+		ALBEDO *= mix(1.0, 0.50, nitro_scene);
+	}
 	if (winter_cover) {
 		vec3 pos = (INV_VIEW_MATRIX * vec4(VERTEX,1.0)).xyz;
 		float up = normalize((INV_VIEW_MATRIX * vec4(NORMAL,0.0)).xyz).y;

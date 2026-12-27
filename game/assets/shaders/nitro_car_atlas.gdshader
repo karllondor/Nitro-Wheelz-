@@ -12,7 +12,9 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 // RED = 1 exposed engine, WHITE = 2 closed bonnet). The other slot's faces
 // collapse to a point here, so variants share one GLB / mesh / draw call.
 // Meshes without UV2 (E30, wheels) read 0 = always visible.
+#include "res://assets/shaders/nitro_scene.gdshaderinc"
 uniform float variant_slot = 0.0;
+varying vec3 world_pos;
 uniform bool road_lights_enabled = false;
 uniform vec2 road_lamp_limits = vec2(-1.88, 1.82);
 uniform vec2 road_lamp_levels = vec2(0.0);
@@ -36,6 +38,7 @@ varying float lamp_tag;
 
 void vertex() {
 	part_position = VERTEX;
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	lamp_tag = lamp_tags ? floor(1.5 - UV2.y) : 0.0;
 	if (UV2.x > 0.5 && abs(UV2.x - variant_slot) > 0.25) {
 		VERTEX = vec3(0.0);
@@ -59,29 +62,20 @@ void fragment() {
 	vec3 n = normalize(NORMAL);
 	vec3 v = normalize(VIEW);
 	float ndv = clamp(dot(n, v), 0.0, 1.0);
-	vec3 r = reflect(-v, n);
-	float key = smoothstep(0.90, 0.985, dot(r, normalize(vec3(-0.55, 0.62, 0.56))));
-	float fill = smoothstep(0.86, 0.99, dot(r, normalize(vec3(0.70, 0.30, 0.65)))) * 0.45;
-	float strip = smoothstep(0.075, 0.0, abs(r.y - 0.80 - r.x * 0.18)) * 0.55;
-	// v0.3: world-space horizon reflection whose sharpness follows the
-	// roughness: polished lips / chrome show crisp bright-over-dark bands
-	// (reads as mirror polish), machined faces a soft gradient, so polished
-	// and satin metal finally differ.
-	vec3 rw = (INV_VIEW_MATRIX * vec4(r, 0.0)).xyz;
-	float w = mix(0.025, 0.75, clamp(rough * 1.6, 0.0, 1.0));
-	float hz = smoothstep(-w, w, rw.y + 0.03);
-	vec3 sky = studio.rgb * (0.50 + 0.30 * smoothstep(0.1, 0.9, rw.y) + metal * 0.32);
-	vec3 ground = floor_tint.rgb * mix(0.35, 1.0, rough) + metal * 0.02;
-	vec3 env = studio.rgb * (key * 1.25 + fill + strip) + mix(ground, sky, hz);
-	float f0 = mix(0.05, 0.85, metal);
-	float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 4.0);
-	vec3 tint = mix(vec3(1.0), base * 1.25 + 0.06, metal);
-	// Glossy swatches reflect the studio, rough ones (rubber, fabric) do not.
-	float shine = gloss * pow(1.0 - rough, 1.6) * 1.35;
-	ALBEDO = base * (1.0 - metal * 0.55);
+	base = nitro_neutral_dark(base);
+	// Polished lips, chrome and lenses mirror the scene; rubber and fabric only
+	// take a faint, blurred sheen at grazing angles.
+	vec3 rw = normalize((INV_VIEW_MATRIX * vec4(reflect(-v, n), 0.0)).xyz);
+	vec3 env = nitro_reflection(rw, world_pos, rough);
+	float f0 = mix(0.04, 0.86, metal);
+	float fres = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
+	vec3 tint = mix(vec3(1.0), base * 1.10 + 0.05, metal);
+	float shine = gloss * mix(pow(1.0 - rough, 1.8), pow(1.0 - rough, 0.7), metal);
+	float shade = mix(0.42, 1.0, smoothstep(0.04, 0.50, part_position.y + 0.25 * max(rw.y, 0.0)));
+	ALBEDO = base * (1.0 - metal * 0.62) * shade * mix(1.0, nitro_exposure, smoothstep(0.10, 0.45, dot(base, vec3(0.333))));
 	ROUGHNESS = rough;
-	METALLIC = metal * 0.6;
-	SPECULAR = 0.5;
+	METALLIC = metal * 0.55;
+	SPECULAR = mix(0.28, 0.5, metal);
 	vec3 baked = texture(emission_tex, UV).rgb;
 	vec3 fixture = baked * emission_energy;
 	float daylight_rear_lens = 0.0;
@@ -125,7 +119,6 @@ void fragment() {
 	ALBEDO *= mix(1.0, 0.12, daylight_rear_lens);
 	SPECULAR *= mix(1.0, 0.12, daylight_rear_lens);
 	METALLIC *= 1.0 - daylight_rear_lens;
-	EMISSION = (env * tint * shine * mix(fres, 1.0, 0.18 + metal * 0.55)
-		+ studio.rgb * pow(1.0 - ndv, 3.0) * rim * 0.22 * (1.0 - rough)) * road_reflection
+	EMISSION = (env * shine * fres + nitro_metal_fill(rw) * metal * 0.62) * tint * shade * mix(road_reflection, 1.0, nitro_scene)
 		* mix(1.0, 0.08, daylight_rear_lens) + fixture;
 }

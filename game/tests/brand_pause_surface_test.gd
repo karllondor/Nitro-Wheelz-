@@ -34,11 +34,17 @@ func _run() -> void:
         _fail("Textured road or grass ground missing")
         return
     var road_material: StandardMaterial3D = road.mesh.surface_get_material(0) as StandardMaterial3D
-    var ground_material: StandardMaterial3D = exterior.material_override as StandardMaterial3D
+    # VISUALS 2.0: the race swaps the plain material for verge_ground.gdshader, which
+    # still has to receive the owner's grass picture (sampler "base").
+    var ground_texture: Texture2D = null
+    if exterior.material_override is StandardMaterial3D:
+        ground_texture = exterior.material_override.albedo_texture
+    elif exterior.material_override is ShaderMaterial:
+        ground_texture = exterior.material_override.get_shader_parameter("base")
     if road_material == null or road_material.albedo_texture == null:
         _fail("User asphalt image not assigned to road UV material")
         return
-    if ground_material == null or ground_material.albedo_texture == null:
+    if ground_texture == null or not ground_texture.resource_path.contains("grass"):
         _fail("Night grass texture not assigned to ground material")
         return
     race.call("_toggle_pause")

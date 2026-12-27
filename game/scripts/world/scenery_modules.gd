@@ -11,6 +11,8 @@ class_name NitroSceneryModules
 ## shared accumulator so one chunk is one opaque + one emissive surface.
 
 const SHADOW_SHADER = preload("res://assets/shaders/soft_shadow.gdshader")
+const VEGETATION_SHADER = preload("res://assets/shaders/terrain_vegetation.gdshader")
+const TREE_ART = preload("res://scripts/world/tree_art.gd")
 const S: float = 14.0
 
 # Japan Drift Town palette (night): walls, roofs, shutters, neon signs.
@@ -395,7 +397,59 @@ static func lamp(a: Acc, u: float, v: float) -> void:
 
 ## Voxel cherry blossoms / layered pines (the approved race tree art,
 ## shared with drift_track) as multimeshes under parent.
+## VISUALS 2.0 (MEDIUM and up): one instance per tree of three grown variants per
+## kind. Positions, radii, heights and the pixel-blossom look stay those of the track.
+static func _build_grown_trees(parent: Node3D, trees: Array, tier: int) -> void:
+    var leaves := ShaderMaterial.new()
+    leaves.shader = VEGETATION_SHADER
+    leaves.set_shader_parameter("sway",0.45)
+    var wood := StandardMaterial3D.new()
+    wood.vertex_color_use_as_albedo = true
+    wood.albedo_color = Color(0.72,0.66,0.62)
+    wood.roughness = 0.95
+    var placed: Dictionary = {}
+    var shadow_xf: Array[Transform3D] = []
+    for tree in trees:
+        var pos: Vector2 = tree["pos"]
+        var radius: float = tree["radius"]
+        var h: float = tree["height"]
+        var local := RandomNumberGenerator.new()
+        local.seed = int(tree["seed"])
+        var cherry: bool = tree["cherry"]
+        var tall: float = 2.6*h+radius*1.35 if cherry else 7.6*h*local.randf_range(0.92,1.25)
+        var wide: float = radius/(0.46 if cherry else 0.24)
+        var xf := Transform3D(Basis(Vector3.UP,local.randf_range(0.0,TAU))*Basis.from_scale(Vector3(wide,tall,wide)),
+            Vector3(pos.x,-0.08,pos.y))
+        var tint := Color(1.0,0.42,0.68).lerp(Color(1.0,0.66,0.83),local.randf()) if cherry \
+            else Color(0.150,0.290,0.150).lerp(Color(0.225,0.370,0.165),local.randf())
+        var key := "%s%d" % ["cherry" if cherry else "pine",local.randi()%3]
+        if not placed.has(key):
+            placed[key] = [[] as Array[Transform3D],[] as Array[Color]]
+        placed[key][0].append(xf)
+        placed[key][1].append(tint)
+        var spread := Basis(Vector3.UP,local.randf_range(0.0,TAU))*Basis.from_scale(Vector3(radius*2.5,1.0,radius*2.9))
+        shadow_xf.append(Transform3D(spread,Vector3(pos.x+0.55*2.6*h,0.088,pos.y+0.75*2.6*h)))
+    var keys: Array = placed.keys()
+    keys.sort()
+    var names := {}
+    for key in keys:
+        var blossom: bool = str(key).begins_with("cherry")
+        var variant := int(str(key).right(1))
+        var shape := "voxel" if blossom else "tiers"
+        var label := "Cherry blossom voxels" if blossom else "Night pines"
+        names[label] = int(names.get(label,0))+1
+        var suffix := "" if names[label] == 1 else " %d" % names[label]
+        _multimesh(parent,label+suffix,TREE_ART.mesh(shape,variant,tier,"leaves"),leaves,placed[key][0],placed[key][1])
+        names["Tree trunks"] = int(names.get("Tree trunks",0))+1
+        _multimesh(parent,"Tree trunks" if names["Tree trunks"] == 1 else "Tree trunks %d" % names["Tree trunks"],
+            TREE_ART.mesh(shape,variant,tier,"wood"),wood,placed[key][0])
+    _tree_shadow_quads(parent,shadow_xf)
+
 static func build_trees(parent: Node3D, trees: Array) -> void:
+    var art_level: int = TREE_ART.level()
+    if art_level > 0:
+        _build_grown_trees(parent,trees,art_level)
+        return
     var voxel_xf: Array[Transform3D] = []
     var voxel_col: Array[Color] = []
     var cone_xf: Array[Transform3D] = []
@@ -465,6 +519,9 @@ static func build_trees(parent: Node3D, trees: Array) -> void:
     var trunk := BoxMesh.new()
     trunk.size = Vector3.ONE
     _multimesh(parent,"Tree trunks",trunk,bark,trunk_xf)
+    _tree_shadow_quads(parent,shadow_xf)
+
+static func _tree_shadow_quads(parent: Node3D, shadow_xf: Array[Transform3D]) -> void:
     var shade := ShaderMaterial.new()
     shade.shader = SHADOW_SHADER
     shade.set_shader_parameter("core",Vector2(0.16,0.16))

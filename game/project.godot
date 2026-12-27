@@ -107,3 +107,47 @@ nitro_surface_polish={
 "type": "bool",
 "value": true
 }
+nitro_scene={
+"type": "float",
+"value": 0.0
+}
+nitro_night={
+"type": "float",
+"value": 0.0
+}
+nitro_exposure={
+"type": "float",
+"value": 1.0
+}
+nitro_detail={
+"type": "float",
+"value": 2.0
+}
+nitro_sky_top={
+"type": "vec3",
+"value": Vector3(0.03, 0.15, 0.45)
+}
+nitro_sky_mid={
+"type": "vec3",
+"value": Vector3(0.16, 0.38, 0.73)
+}
+nitro_sky_low={
+"type": "vec3",
+"value": Vector3(0.52, 0.73, 0.83)
+}
+nitro_land={
+"type": "vec3",
+"value": Vector3(0.05, 0.08, 0.03)
+}
+nitro_floor={
+"type": "vec3",
+"value": Vector3(0.04, 0.04, 0.045)
+}
+nitro_sun={
+"type": "vec3",
+"value": Vector3(1, 0.9, 0.78)
+}
+nitro_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 0.7, 0.7)
+}

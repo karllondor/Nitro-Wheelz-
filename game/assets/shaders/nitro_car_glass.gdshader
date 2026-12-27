@@ -10,9 +10,12 @@ render_mode blend_mix, cull_disabled, diffuse_burley, specular_schlick_ggx;
 // RED = 1 exposed engine, WHITE = 2 closed bonnet). The other slot's faces
 // collapse to a point here, so variants share one GLB / mesh / draw call.
 // Meshes without UV2 (E30, wheels) read 0 = always visible.
+#include "res://assets/shaders/nitro_scene.gdshaderinc"
 uniform float variant_slot = 0.0;
+varying vec3 world_pos;
 
 void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (UV2.x > 0.5 && abs(UV2.x - variant_slot) > 0.25) {
 		VERTEX = vec3(0.0);
 	}
@@ -28,16 +31,15 @@ void fragment() {
 	vec3 n = normalize(NORMAL);
 	vec3 v = normalize(VIEW);
 	float ndv = clamp(abs(dot(n, v)), 0.0, 1.0);
-	vec3 r = reflect(-v, n);
-	float key = smoothstep(0.90, 0.985, dot(r, normalize(vec3(-0.55, 0.62, 0.56))));
-	float strip = smoothstep(0.075, 0.0, abs(r.y - 0.80 - r.x * 0.18)) * 0.55;
-	float dome = smoothstep(-0.35, 0.95, r.y);
-	float fres = 0.05 + 0.95 * pow(1.0 - ndv, 4.0);
-	vec3 env = studio.rgb * (key * 1.25 + strip + dome * 0.30);
+	vec3 r = normalize((INV_VIEW_MATRIX * vec4(reflect(-v, n), 0.0)).xyz);
+	// A crisp mirror of the scene over a dark, slightly green tint.
+	float fres = 0.055 + 0.945 * pow(1.0 - ndv, 4.2);
+	vec3 env = nitro_reflection(r, world_pos, 0.02) * mix(1.0, studio.r, 0.3);
+	float mirror = clamp(mix(fres, 1.0, 0.07) * gloss, 0.0, 1.0);
 	ALBEDO = tint.rgb;
 	ROUGHNESS = 0.05;
 	METALLIC = 0.0;
 	SPECULAR = 0.6;
-	EMISSION = env * gloss * mix(fres, 1.0, 0.15);
-	ALPHA = clamp(opacity + fres * 0.40 + key * 0.3, 0.0, 0.95);
+	EMISSION = env * mirror;
+	ALPHA = clamp(opacity + mirror * 0.55, 0.0, 0.97);
 }
