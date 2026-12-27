@@ -1,0 +1,314 @@
+{
+  "cars": {
+    "a86_kaiju": {
+      "idle_rpm": 900.0,
+      "layout": "1UZ-FE TURBO V8",
+      "limit_rpm": 7400.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00157,
+          "peak": 0.3857,
+          "rms_dbfs": -17.23,
+          "seconds": 5.991
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00682,
+          "peak": 0.5058,
+          "rms_dbfs": -12.62,
+          "seconds": 4.992
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00313,
+          "peak": 0.4911,
+          "rms_dbfs": -13.54,
+          "seconds": 4.992
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": 0.00032,
+          "peak": 0.4888,
+          "rms_dbfs": -14.23,
+          "seconds": 4.992
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00151,
+          "peak": 0.9666,
+          "rms_dbfs": -10.34,
+          "seconds": 11.006
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00186,
+          "peak": 0.9657,
+          "rms_dbfs": -11.95,
+          "seconds": 5.016
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": 0.00023,
+          "peak": 0.9716,
+          "rms_dbfs": -12.77,
+          "seconds": 6.989
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": 0.00013,
+          "peak": 0.9361,
+          "rms_dbfs": -10.59,
+          "seconds": 16.997
+        },
+        "09_limiter": {
+          "clipped_samples": 0,
+          "dc": 0.00076,
+          "peak": 0.9629,
+          "rms_dbfs": -9.79,
+          "seconds": 5.016
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": 0.00045,
+          "peak": 0.9408,
+          "rms_dbfs": -11.69,
+          "seconds": 6.989
+        }
+      }
+    },
+    "a86_kitsune": {
+      "idle_rpm": 1000.0,
+      "layout": "3S-GE TURBO I4",
+      "limit_rpm": 8500.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00089,
+          "peak": 0.2828,
+          "rms_dbfs": -22.49,
+          "seconds": 5.991
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00341,
+          "peak": 0.4579,
+          "rms_dbfs": -18.33,
+          "seconds": 4.992
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00315,
+          "peak": 0.4943,
+          "rms_dbfs": -16.14,
+          "seconds": 4.992
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00614,
+          "peak": 0.5246,
+          "rms_dbfs": -15.58,
+          "seconds": 4.992
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00854,
+          "peak": 0.8411,
+          "rms_dbfs": -12.13,
+          "seconds": 11.006
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00498,
+          "peak": 0.9105,
+          "rms_dbfs": -13.97,
+          "seconds": 5.016
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00177,
+          "peak": 0.7884,
+          "rms_dbfs": -15.91,
+          "seconds": 6.989
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00856,
+          "peak": 0.856,
+          "rms_dbfs": -12.36,
+          "seconds": 16.997
+        },
+        "09_limiter": {
+          "clipped_samples": 0,
+          "dc": -0.00887,
+          "peak": 0.8382,
+          "rms_dbfs": -10.66,
+          "seconds": 5.016
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.0049,
+          "peak": 0.8645,
+          "rms_dbfs": -14.29,
+          "seconds": 6.989
+        }
+      }
+    },
+    "blue": {
+      "idle_rpm": 760.0,
+      "layout": "V8 4.0 ITB",
+      "limit_rpm": 7000.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00089,
+          "peak": 0.342,
+          "rms_dbfs": -18.76,
+          "seconds": 5.991
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00522,
+          "peak": 0.5068,
+          "rms_dbfs": -13.98,
+          "seconds": 4.992
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00402,
+          "peak": 0.5454,
+          "rms_dbfs": -12.02,
+          "seconds": 4.992
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": 0.00038,
+          "peak": 0.5087,
+          "rms_dbfs": -14.49,
+          "seconds": 4.992
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00222,
+          "peak": 0.958,
+          "rms_dbfs": -10.39,
+          "seconds": 11.006
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00191,
+          "peak": 0.9089,
+          "rms_dbfs": -12.06,
+          "seconds": 5.016
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00028,
+          "peak": 0.9633,
+          "rms_dbfs": -12.45,
+          "seconds": 6.989
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": 0.0006,
+          "peak": 0.8591,
+          "rms_dbfs": -10.88,
+          "seconds": 16.997
+        },
+        "09_limiter": {
+          "clipped_samples": 0,
+          "dc": 0.00126,
+          "peak": 0.9475,
+          "rms_dbfs": -9.77,
+          "seconds": 5.016
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": 0.00012,
+          "peak": 0.9569,
+          "rms_dbfs": -11.55,
+          "seconds": 6.989
+        }
+      }
+    },
+    "white": {
+      "idle_rpm": 820.0,
+      "layout": "N20 I4 TURBO",
+      "limit_rpm": 6900.0,
+      "wavs": {
+        "01_idle": {
+          "clipped_samples": 0,
+          "dc": -0.00063,
+          "peak": 0.2929,
+          "rms_dbfs": -23.74,
+          "seconds": 5.991
+        },
+        "02_steady_1200_load": {
+          "clipped_samples": 0,
+          "dc": -0.00311,
+          "peak": 0.4633,
+          "rms_dbfs": -18.95,
+          "seconds": 4.992
+        },
+        "03_steady_1800_load": {
+          "clipped_samples": 0,
+          "dc": -0.00262,
+          "peak": 0.4859,
+          "rms_dbfs": -17.26,
+          "seconds": 4.992
+        },
+        "04_steady_2500_load": {
+          "clipped_samples": 0,
+          "dc": -0.00609,
+          "peak": 0.5329,
+          "rms_dbfs": -15.28,
+          "seconds": 4.992
+        },
+        "05_sweep_gradual": {
+          "clipped_samples": 0,
+          "dc": -0.00871,
+          "peak": 0.8545,
+          "rms_dbfs": -13.12,
+          "seconds": 11.006
+        },
+        "06_sweep_fast": {
+          "clipped_samples": 0,
+          "dc": -0.00511,
+          "peak": 0.8456,
+          "rms_dbfs": -14.79,
+          "seconds": 5.016
+        },
+        "07_throttle_off": {
+          "clipped_samples": 0,
+          "dc": -0.00309,
+          "peak": 0.84,
+          "rms_dbfs": -15.95,
+          "seconds": 6.989
+        },
+        "08_gear_changes": {
+          "clipped_samples": 0,
+          "dc": -0.00716,
+          "peak": 0.8566,
+          "rms_dbfs": -13.36,
+          "seconds": 16.997
+        },
+        "09_limiter": {
+          "clipped_samples": 0,
+          "dc": -0.00914,
+          "peak": 0.8695,
+          "rms_dbfs": -11.87,
+          "seconds": 5.016
+        },
+        "10_boost_blowoff": {
+          "clipped_samples": 0,
+          "dc": -0.00579,
+          "peak": 0.8231,
+          "rms_dbfs": -14.34,
+          "seconds": 6.989
+        }
+      }
+    }
+  },
+  "sample_rate": 22050,
+  "synth": "res://scripts/audio/engine_synth.gd"
+}

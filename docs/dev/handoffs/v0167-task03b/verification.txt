@@ -1,0 +1,240 @@
+builder_touch_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:28 APP START v0.1.66
+PASS: Track Builder touch - the strip above the BUILD buttons belongs to the map (one finger + pinch), MOVE drag keeps the ground point under the finger in the Tatry (no inversion / jump), no fling on release, pinch + pan in that strip, no terrain fit and a fixed pitch while the camera moves, map moves during UPDATING while world-changing buttons wait
+
+creative_tools_cold
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:42 APP START v0.1.66
+PASS: RYU-32 Teal with stripes restored after process restart; E30 Signature unchanged
+
+creative_tools_navigation_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:36 APP START v0.1.66
+NITRO_BACK 2026-12-05 16:22:39 BACK -> card closed (track_editor)
+NITRO_BACK 2026-12-05 16:22:39 BACK ignored (duplicate 0 ms after the previous)
+NITRO_BACK 2026-12-05 16:22:40 BACK -> card closed (terrain_builder)
+PASS: Home shortcuts, controller focus, editor navigation, portrait Back and Help target edges, system Back, dirty-track protection, Garage Livery and Tuning Test Drive
+
+creative_tools_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:32 APP START v0.1.66
+PASS: Creative Tools layout, map gesture ownership, action gating, per-car livery and in-game read-only tuning at (1280, 720)
+
+editor_geometry_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:47 APP START v0.1.66
+PASS: complex shapes valid + closed loops, every problem reported at its exact stretch (2 hairpins = 2 reports), AUTO-SMOOTH fixes hairpins / close sections / stacked knots locally (far knots unchanged, bounded moves), refuses a figure-eight, SAVE AS exact, race road == editor preview (edges, width, start), EDIT TRACK from results, finger targets, grab offset, pinch-then-pan
+NOT RUN: finger feel on a real phone
+
+editor_results_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:45 APP START v0.1.66
+PASS: clipped edit window + help popup layout, AUTO-SMOOTH of tight corners, drag/add/delete/UNDO, circle/blank, zoom + pan/pinch/FIT, red invalid knots, readable dialogs, named save, local records
+NOT RUN: real phone touch interaction, full 3-lap UI screenshot and online leaderboard
+
+main_menu_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:15 APP START v0.1.66
+PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / DRIFT PARK / GARAGE / MULTIPLAYER / TRACK BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section
+NOT RUN: thumb reach and readability on the owner's phone
+
+results_screen_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:43 APP START v0.1.66
+PASS: results ranking and lap splits, centered announcement above the board and car, independent restart/edit/menu/playback and event actions
+NOT RUN: readability check on the owner's phone
+
+task02a_menus_editors_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:19 APP START v0.1.66
+EDITOR_LAYOUT NODE EDITOR at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1972.889)
+EDITOR_LAYOUT TILE BUILDER at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1972.889)
+EDITOR_LAYOUT TERRAIN BUILDER at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1572.889)
+EDITOR_LAYOUT TRACK BUILDER 3D at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1969.333)
+EDITOR_LAYOUT NODE EDITOR at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1898.889)
+EDITOR_LAYOUT TILE BUILDER at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1898.889)
+EDITOR_LAYOUT TERRAIN BUILDER at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1498.889)
+EDITOR_LAYOUT TRACK BUILDER 3D at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1895.333)
+EDITOR_LAYOUT NODE EDITOR at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TILE BUILDER at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TERRAIN BUILDER at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 364.96)
+EDITOR_LAYOUT TRACK BUILDER 3D at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 432.16)
+EDITOR_LAYOUT NODE EDITOR at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TILE BUILDER at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TERRAIN BUILDER at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 403.0)
+EDITOR_LAYOUT TRACK BUILDER 3D at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 463.0)
+EDITOR_LAYOUT NODE EDITOR at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TILE BUILDER at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TERRAIN BUILDER at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 403.0)
+EDITOR_LAYOUT TRACK BUILDER 3D at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 463.0)
+PASS: Task 02A Freestyle, Track Select slow/fast/reverse scroll, shared card geometry and Tile Builder file/history round trip
+
+track_builder_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:25 APP START v0.1.66
+PASS: tile links/junction refusal, hairpins, deterministic generator, tap-extend/drag/undo/erase, save -> race geometry (+ world theme/seed), shared header and three dock rows, FIT to the occupied track, pinch zoom without painting
+NOT RUN: finger feel on a phone, preview rebuild time on Android
+
+ui_desktop_layout_test
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:22:50 APP START v0.1.66
+PASS: desktop/Web menus on 6 window sizes x PC/Web: 8 pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus dashed outline, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel
+NOT RUN: physical mouse, an actual browser, Android
+
+garage-proposal
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-05 16:20:08 APP START v0.1.66
+NITRO_BACK 2026-12-05 16:20:09 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:09 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:10 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:10 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:10 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:11 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:11 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:11 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:12 BACK -> card closed (no scene)
+NITRO_BACK 2026-12-05 16:20:12 BACK -> card closed (no scene)
+PASS: Garage proposal raised headers, invisible Help and Back edges and equal Tuning actions at five viewport sizes
+
+360x800 capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT node (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_best (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT results_event (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+360x800 final-home.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+360x800 final-node.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT node (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+360x800 proposal/capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (360, 800) viewport=(1280.0, 2844.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+390x844 capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT node (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tile (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT terrain (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT track_3d (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+390x844 final-home.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+
+390x844 final-node.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT node (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+390x844 proposal/capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+SHOT tuning (390, 844) viewport=(1280.0, 2770.0) safe=(21.33333, 85.33334, 32.0, 85.33334)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+960x540 final-home.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 final-node.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT node (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+960x540 proposal/capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (960, 540) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1280x720 capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_best (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT results_event (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1280x720 final-home.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1280x720 final-node.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT node (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1280x720 proposal/capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1280, 720) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT node (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tile (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT terrain (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT track_3d (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 final-home.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT home (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+
+1920x1080 final-node.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT node (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+1920x1080 proposal/capture.log
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+SHOT livery (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+SHOT tuning (1920, 1080) viewport=(1280.0, 720.0) safe=(0.0, 0.0, 0.0, 0.0)
+PASS: native Task 03 viewport captures
+ERROR: 2 resources still in use at exit (run with --verbose for details).

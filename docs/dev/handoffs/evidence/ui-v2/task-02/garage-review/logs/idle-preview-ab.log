@@ -1,0 +1,12 @@
+before
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+MEASURE {"draws_max":124.0,"draws_p50":124.0,"frame_ms_p50":86.56,"frame_ms_p95":143.14,"viewport":"(1280, 720)"}
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+after
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+MEASURE {"draws_max":108.0,"draws_p50":108.0,"frame_ms_p50":59.12,"frame_ms_p95":106.65,"viewport":"(1280, 720)"}

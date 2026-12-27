@@ -6,6 +6,12 @@ CI passes; it is accepted after the owner's phone QA.**
 
 ---
 
+## v0.1.63 — unified QA candidate
+
+The v0.1.62 QA base at `ff2926944f0d76a8df63368ef9394c743e6846b8` and five verified development tips are integrated on `integration/v0163-unified-qa`. App version 0.1.63, Android versionCode 63. Software validation is complete. APK delivery and owner acceptance are pending.
+
+[Integration handoff, source SHAs and evidence](handoffs/v0163-task06-integration.md) · [Owner QA](owner-qa/v0.1.63.md).
+
 ## v0.1.49 — three owner-reference circuits (review)
 
 Review branch `feat/three-circuits-v0149` starts at `3f4f4c668c6c98983a55cec91c197f1984779cfc`.

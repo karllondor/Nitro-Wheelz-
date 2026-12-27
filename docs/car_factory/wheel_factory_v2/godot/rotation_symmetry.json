@@ -1,0 +1,35 @@
+{
+ "note": "mean absolute RGB difference (0-255) inside a 185 px circle on the wheel face, frame vs frame 0",
+ "period_deg": {
+  "wheel_tri03_crimson": 120,
+  "wheel_mesh_cyan": 90,
+  "wheel_five05_silver": 72,
+  "wheel_five05_black": 72
+ },
+ "diff": {
+  "wheel_tri03_crimson": {
+   "30.0": 24.39,
+   "60.0": 26.47,
+   "90.0": 23.85,
+   "120.0": 1.97
+  },
+  "wheel_mesh_cyan": {
+   "22.5": 39.17,
+   "45.0": 1.61,
+   "67.5": 39.23,
+   "90.0": 0.49
+  },
+  "wheel_five05_silver": {
+   "18.0": 21.23,
+   "36.0": 24.55,
+   "54.0": 20.69,
+   "72.0": 0.37
+  },
+  "wheel_five05_black": {
+   "18.0": 11.46,
+   "36.0": 14.19,
+   "54.0": 11.41,
+   "72.0": 0.33
+  }
+ }
+}

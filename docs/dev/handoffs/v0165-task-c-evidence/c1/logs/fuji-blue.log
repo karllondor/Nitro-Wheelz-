@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:372)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+NITRO_BACK 2026-12-02 14:17:05 APP START v0.1.64
+NITRO_RENDER {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","anisotropic_level":2,"api":"4.5 (Core Profile) Mesa 25.0.7-2+deb13u1","atlas_16_bits":true,"atlas_budget_bytes":0,"atlas_fallback_reason":"","atlas_limit_px":16384,"atlas_live_viewport_max":[16384,16384],"atlas_observed_px":null,"atlas_previously_verified_px":null,"atlas_px":4096,"atlas_qualification":{},"atlas_qualification_status":"baseline","atlas_requested_px":4096,"atlas_storage_budget_bytes":33554432,"atlas_submitted_px":4096,"canvas_size":[1280.0,2133.0],"filter":4,"flat_casters_off":44,"gpu_kind":"software","gpu_limits":{"record_source":null,"renderbuffer":null,"texture":null,"viewport_live":[16384,16384],"viewport_x":null,"viewport_y":null},"image":{"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","api":"4.5 (Core Profile) Mesa 25.0.7-2+deb13u1","applied":true,"auto":false,"canvas_size":[1280.0,2133.0],"capabilities":{"fsr":false,"fxaa":false,"msaa":true,"rendering_method":"gl_compatibility","scaling_bilinear":true,"supersampling":true,"taa":false},"fallbacks":[],"framebuffer_observed_px":null,"hud_native":true,"msaa_3d":1,"msaa_configured_samples":2,"msaa_samples_observed":null,"msaa_samples_requested":2,"native_px":[384,640],"pixel_budget":0.0,"platform":"desktop","profile":"HIGH","render_3d_px":[384,640],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","resolved_id":3,"scaled_down":false,"scaling_mode":0,"scaling_mode_applied":"BILINEAR","sharpen":0.0,"supersampled":false,"video_mem_mb":61.7531728744507,"video_mem_scope":"Godot-tracked allocations (excludes directional atlas)"},"msaa_3d":1,"option":"HIGH","os":"Linux","physical_memory":{"bytes":18882637824,"source":"Godot OS.get_memory_info physical","status":"available"},"platform":"desktop","profile":"HIGH","render_3d_px":[384,640],"render_3d_px_basis":"viewport configuration","render_scale":1.0,"rendering_driver":"opengl3","rendering_method":"gl_compatibility","resolved":"HIGH","sun":{"bias":0.100000001490116,"blend_splits":false,"fade_start":0.699999988079071,"mode":1,"name":"Afternoon DAY Sun","normal_bias":2.5,"range":120.0,"roll":90.0,"shadow":true,"split_1":0.400000005960464,"split_2":0.200000002980232,"split_3":0.5},"surface_polish":true,"textures_mipmapped":4,"tree_sun_shadows":true,"vendor":"Mesa","walls_repaired_triangles":12762,"window_px":[384,640]}
+ATLAS_GL texture=50 fbo=6 level=0 size=4096x4096 format=0x81a5 depth_bits=16 fbo_status=0x8cd5 max_texture=16384 max_renderbuffer=16384 viewport=16384x16384
+MSAA_GL size=384x640 format=0x8059 requested=2 observed=4
+MSAA_GL size=384x640 format=0x88f0 requested=2 observed=4
+TASK_C fuji blue top-day
+TASK_C fuji blue top-dawn
+TASK_C fuji blue top-golden-hour
+TASK_C fuji blue chase-day
+TASK_C fuji blue chase-dawn
+TASK_C fuji blue chase-golden-hour
+TASK_C fuji blue chase-close-day
+TASK_C fuji blue chase-close-dawn
+TASK_C fuji blue chase-close-golden-hour

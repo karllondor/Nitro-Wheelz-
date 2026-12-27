@@ -1,0 +1,2 @@
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+NOT RUN: Godot, Xbox hardware and Android; use dedicated checks

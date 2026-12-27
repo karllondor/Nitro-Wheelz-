@@ -1,0 +1,1 @@
+KITSUNE  LOD0 wheels  pop-ups closed | body 25692 + pop-ups 702 + wheels 11948 + calipers 432 = 38774 tris | ortho 5.4 m

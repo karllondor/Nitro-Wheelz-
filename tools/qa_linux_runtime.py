@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import time
 
 from PIL import ImageGrab
 
@@ -14,7 +15,8 @@ from qa_platform_runtime import RuntimeChecks, frame_metrics
 
 
 class X11Input:
-    def __init__(self):
+    def __init__(self, profile="."):
+        self.profile = profile
         self.x = c.CDLL("libX11.so.6")
         self.xt = c.CDLL("libXtst.so.6")
         self.x.XOpenDisplay.restype = c.c_void_p
@@ -30,10 +32,14 @@ class X11Input:
         return ImageGrab.grab(xdisplay=os.environ["DISPLAY"])
 
     def click(self, x, y):
+        # Godot only presses the control it has already seen hovered: move, settle, press, release.
         self.xt.XTestFakeMotionEvent(self.display, -1, x, y, 0)
+        self.x.XFlush(self.display)
+        time.sleep(.18)
         for down in (1, 0):
             self.xt.XTestFakeButtonEvent(self.display, 1, down, 0)
-        self.x.XFlush(self.display)
+            self.x.XFlush(self.display)
+            time.sleep(.07)
 
     def key(self, name, down):
         name = {"Enter": "Return", "Space": "space", " ": "space"}.get(name, name.lower() if len(name) == 1 else name)
@@ -47,20 +53,29 @@ class X11Input:
             self.key(char, True)
             self.key(char, False)
 
+    def camera_mode(self):
+        """Camera index the game last saved (every mouse or C change persists), read from the isolated profile."""
+        path = Path(self.profile) / "data" / "godot" / "app_userdata" / "Nitro Wheelz" / "nitro_camera.cfg"
+        match = re.search(r"^mode\s*=\s*(\d+)", path.read_text(), re.M) if path.exists() else None
+        return int(match.group(1)) if match else None
+
     def close(self):
         self.x.XCloseDisplay(self.display)
 
 
 def run(executable, output):
     assert executable.stat().st_size > 1000000 and os.access(executable, os.X_OK)
-    pointer = X11Input()
-    qa = RuntimeChecks(pointer, output, "linux")
+    output.mkdir(parents=True, exist_ok=True)
     fps_log = output / "linux_runtime.log"
     with tempfile.TemporaryDirectory() as profile, fps_log.open("w") as log:
+        pointer = X11Input(profile)
+        qa = RuntimeChecks(pointer, output, "linux")
         proc = subprocess.Popen([
             str(executable.resolve()), "--audio-driver", "Dummy", "--disable-vsync",
             "--resolution", "1280x720", "--position", "0,0", "--print-fps",
-        ], env={**os.environ, "LIBGL_ALWAYS_SOFTWARE":"1", "XDG_DATA_HOME":profile}, stdout=log, stderr=subprocess.STDOUT)
+        ], env={**os.environ, "LIBGL_ALWAYS_SOFTWARE": "1", "XDG_DATA_HOME": profile + "/data",
+                "XDG_CONFIG_HOME": profile + "/config", "XDG_CACHE_HOME": profile + "/cache"},
+            stdout=log, stderr=subprocess.STDOUT)
         try:
             qa.run()
             assert proc.poll() is None, "Native binary stopped during the tests"

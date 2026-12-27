@@ -1,0 +1,50 @@
+Foundation
+Ran 9 tests in 0.028s
+OK
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+
+Terrain, structures, material zoning and venue sizes
+PASS: terrain adaptation local only (138 terrain vertices changed, none beyond 98 m of the road, 4 of 30 chunks rebuilt), road removal restores the terrain, walls/bridges on the pass, safety strip 14.0 m kept on all 8 archetypes, one venue per world practice<club<=pro vertices (SAKURA 600/1100/1420, FOREST 600/1100/1640, TOUGE 460/800/960, CITY 600/1100/1420, OJCÓW 600/1100/1420, TATRY 600/1100/1420, COAST 10680/11180/11500, HILLS 9696/10196/10516), city blocks ({ "outer": 141, "none": 27, "frontage": 102, "mid": 42, "offices": 3, "plaza": 5, "park": 1, "department": 2, "core": 5, "tower": 2 } frontage 102 at 5.4 m), roadside planting behind the barrier (SAKURA 879, FOREST 616, TOUGE 736, OJCÓW 824, TATRY 435, COAST 916, HILLS 760), Irish stone walls, DNA broad phase == full scan on 32 tracks (16 invalid), legacy flat tracks stay flat, missing knot heights re-solved (max 0.11 m) - 39.4 s
+
+Portrait layouts and hit areas
+PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets
+
+Layout and input capture
+PASS: viewport capture, geometry and independent touch sequences
+
+Vehicle wheel-arch rays
+ARCH degrees=10 coarse_missed=5 fixed_missed=0 physical_clear=1340 clear_preserved=1340 coarse_extra=3 wheel_hits=3560
+ARCH degrees=17 coarse_missed=5 fixed_missed=0 physical_clear=683 clear_preserved=683 coarse_extra=2 wheel_hits=4178
+ARCH degrees=45 coarse_missed=71 fixed_missed=3 physical_clear=31 clear_preserved=31 coarse_extra=7 wheel_hits=1212
+PASS: RYU side-on opaque ray coverage improves and valid clearance persists
+
+Directional receivers at 960 x 540
+RECEIVER left blue clear=0.322 shadow=0.101
+RECEIVER right blue clear=0.322 shadow=0.101
+RECEIVER left white clear=0.945 shadow=0.325
+RECEIVER right white clear=0.945 shadow=0.325
+RECEIVER asphalt clear=0.329 shadow=0.113
+RECEIVER drift zone clear=0.862 shadow=0.330
+RECEIVER centre dash clear=1.000 shadow=0.468
+RECEIVER edge line clear=1.000 shadow=0.405
+RECEIVER barrier top clear=0.731 shadow=0.247
+RECEIVER shoulder clear=0.444 shadow=0.142
+RECEIVER ground clear=0.358 shadow=0.111
+PASS: directional shadow crosses all 11 receiver probes
+
+Final race and Park states
+PASS: race, driving model, scorer, open route and Park state captures
+
+Final loopback LAN
+LAN 14-countdown state=5 frozen=true speed=0.0 time=0.0 count=3 name=▼  GUEST local targets=false
+LAN 15-go state=6 frozen=false speed=10.8770064353943 time=1.248568 count= name=▼  GUEST local targets=false
+LAN 16-lan-restart state=4 frozen=true speed=0.0 time=0.0 count= name=▼  GUEST local targets=false
+PASS: shared countdown, neutral race timer, drive after GO and shared restart
+
+Earlier loopback shutdown diagnostics
+LAN 14-countdown state=5 frozen=true speed=0.0 time=0.0 count=3 name=▼  GUEST local targets=false
+LAN 15-go state=6 frozen=false speed=10.8770064353943 time=1.110465 count= name=▼  GUEST local targets=false
+LAN 16-lan-restart state=4 frozen=true speed=0.0 time=0.0 count= name=▼  GUEST local targets=false
+PASS: shared countdown, neutral race timer, drive after GO and shared restart
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).

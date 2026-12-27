@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "budget_bytes": 134217728,
+  "trials": {
+    "HIGH/8192": {
+      "width": 8192,
+      "height": 8192,
+      "depth_bits": 16,
+      "fbo_complete": true,
+      "window_width": 960,
+      "window_height": 540,
+      "msaa": 1,
+      "p95_ms": 503.404
+    }
+  },
+  "context": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "device": "GenericDevice",
+    "driver": "opengl3",
+    "engine": "ed1daf0bf001b61586d9930840f2f1394092c079",
+    "method": "gl_compatibility",
+    "os": "Linux",
+    "vendor": "Mesa"
+  },
+  "limits": {
+    "texture": 16384,
+    "renderbuffer": 16384,
+    "viewport_x": 16384,
+    "viewport_y": 16384
+  }
+}

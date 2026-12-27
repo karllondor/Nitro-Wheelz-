@@ -147,6 +147,20 @@ func _checks() -> String:
     d.stock_geometry()
     if str(DEV.get_value(S.SECTION,"preset","x")) != "" or not (S.read()["params"] as Dictionary).is_empty():
         return "STOCK GEOMETRY must clear the preset"
+    var delete := d.find_child("DELETE", true, false) as Button
+    delete.pressed.emit()
+    var modal := d.get_node_or_null("Delete forest preset") as NitroMobileModal
+    if modal == null or modal.get_ok_button().theme_type_variation != "NWDanger" or not S.list_presets().has(nm):
+        return "DELETE must show a danger confirmation before deleting the saved preset"
+    modal.get_cancel_button().pressed.emit()
+    await process_frame
+    if not S.list_presets().has(nm):
+        return "cancel must preserve the saved preset"
+    delete.pressed.emit()
+    modal = d.get_node_or_null("Delete forest preset") as NitroMobileModal
+    modal.get_ok_button().pressed.emit()
+    if S.list_presets().has(nm):
+        return "a confirmed DELETE removes the selected preset"
     d.back()
     if d.last_scene != "res://scenes/boot.tscn":
         return "BACK returns to the menu"
@@ -160,22 +174,23 @@ func _checks() -> String:
     root.add_child(menu)
     await process_frame
     menu.call("show_page","dev")
+    (menu.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
     await process_frame
-    var lab_b: Button = menu.find_child("Forest lab mode",true,false) as Button
-    if lab_b == null or not lab_b.text.contains("CLASSIC"):
+    var lab_b: OptionButton = menu.find_child("Forest lab mode",true,false) as OptionButton
+    if lab_b == null or lab_b.get_item_text(lab_b.selected) != "CLASSIC":
         return "DEVELOPER > FOREST LAB must exist and default to CLASSIC"
-    lab_b.pressed.emit()
+    lab_b.get_popup().index_pressed.emit(1)
     await process_frame
-    if S.mode() != "lab" or not (menu.find_child("Forest lab mode",true,false) as Button).text.contains("ON"):
+    if S.mode() != "lab" or lab_b.get_item_text(lab_b.selected) != "FOREST LAB":
         return "the FOREST LAB switch must turn on"
-    (menu.find_child("Forest lab mode",true,false) as Button).pressed.emit()
+    lab_b.get_popup().index_pressed.emit(0)
     await process_frame
     if S.mode() != "classic":
         return "the FOREST LAB switch must turn off again"
-    (menu.find_child("Forest density",true,false) as Button).pressed.emit()
+    (menu.find_child("Forest density",true,false) as OptionButton).get_popup().index_pressed.emit(2)
     await process_frame
     if int(S.read()["density"]) != 2:
-        return "FOREST DENSITY must cycle (MEDIUM -> HIGH)"
+        return "FOREST DENSITY must select HIGH directly"
     var td: Button = menu.find_child("Tree designer",true,false) as Button
     if td == null:
         return "DEVELOPER > TREE DESIGNER must exist"

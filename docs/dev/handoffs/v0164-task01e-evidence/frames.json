@@ -1,0 +1,1247 @@
+{
+ "base/base-fuji_speedway_short-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-00-clear.webp",
+  "png_sha256": "8bdca9cdf53ab839e15c8227de493973891b00b3d50a996f6e711f36c1ef2452",
+  "rgba_sha256": "90e340f3bd4b3976582197247d42bdae6a8e8f9a609d84a37cac85f40318d8e9"
+ },
+ "base/base-fuji_speedway_short-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-00-lit.webp",
+  "png_sha256": "6d7ca67d151384e441c45480fc04c22635efa6588087b414f6812236949d2d70",
+  "rgba_sha256": "69e82b279c9263dc26417b3b5732f95be7231e99f99d67bf44979052a356b3fc"
+ },
+ "base/base-fuji_speedway_short-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-drive-end.webp",
+  "png_sha256": "f8e78b541d9375e8c1b64dd64ee17ad72993a2fee2fb84eefb1e709272cc0ab6",
+  "rgba_sha256": "d1ade337bc222923c8f15e0af65fe28538555696d260340543660533a01fc94d"
+ },
+ "base/base-fuji_speedway_short-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "3bc860a36ff5566a113da2e30cabd2b051107784d91ce7a97680da7c34fb03bb",
+  "rgba_sha256": "5b7de3e755d568d95c2b1a57059230c7044f59c82a6ac3abbba7a60ac99c0da0"
+ },
+ "base/base-fuji_speedway_short-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "08d60145642e8461c2dbcb3a44441ad2d6f9d40cf41ad327d1babad1aeb1b350",
+  "rgba_sha256": "c4b18833d1b7b5b1269a636618a7ac04d99c496c29bc66ca4f88db371837882b"
+ },
+ "base/base-fuji_speedway_short-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "e1585658d3db9ae608cfa9398acf0038c76374dd92c057ee086f76201d2dca13",
+  "rgba_sha256": "42d41c1295782cd6e652600fde9b600b45ecf61335c8bb248369c5e7d99de2e2"
+ },
+ "base/base-fuji_speedway_short-chase-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-00-clear.webp",
+  "png_sha256": "1d8ca1f57bd150ad49466f2c437e8d7b2a743b9a3a23b8c3884ff8fb2cc4dfc5",
+  "rgba_sha256": "c9a47cd1942303f84cf979ede5cb52c86130fd0cbfe25833ad61b5f317360c3d"
+ },
+ "base/base-fuji_speedway_short-chase-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-00-lit.webp",
+  "png_sha256": "75a2e1e87c1af05a3e6a215a8a36f813c8bfa3a34646d864af3730d0053c93f5",
+  "rgba_sha256": "ca87397b478dd3dd061fe55aacff0897cae3091fbf978247f58695b902ae68bb"
+ },
+ "base/base-fuji_speedway_short-chase-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-drive-end.webp",
+  "png_sha256": "9d2225017d5a819524cead8783276deccbba055f11d5c057176407d00b54738a",
+  "rgba_sha256": "1ffb4f2749dee29e49ae815463a491b1c50a4d875caa638d3f65586d85f5d30d"
+ },
+ "base/base-fuji_speedway_short-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-clear.webp",
+  "png_sha256": "21e2255f16bd2442d2730f5c24d9bf997d465be59e1aff9c1817b450817f14f4",
+  "rgba_sha256": "428c5e9c6999c66f00fedc071c96a369d512fde669d2356171e06851a5c37ef8"
+ },
+ "base/base-fuji_speedway_short-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-lit.webp",
+  "png_sha256": "807591afd32b6dfdd7262e93bf30de698eb87acaceec415c161b7e8972eacba0",
+  "rgba_sha256": "3a8c8b50a8e9b88523f823662adfcb3b23398bdd319871768a3a9d52a871757e"
+ },
+ "base/base-fuji_speedway_short-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-drive-end.webp",
+  "png_sha256": "1097e1eb37469ab5c094185f29fa8c4548e7a587fd738b7ae959d6e7d7785d3b",
+  "rgba_sha256": "d8f446efbfe3f255c0c199405630b9adb53aa2de61689acbc003ea1175826eff"
+ },
+ "base/base-fuji_speedway_short-top-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-00-clear.webp",
+  "png_sha256": "4653e13b8e85aed2d9b881344a30ee3405eb7b72b42a27c3650a3cd813c373cb",
+  "rgba_sha256": "e518840238d28a0835665a13f28159a70734a7d73a80a8553fa12dac4b26557f"
+ },
+ "base/base-fuji_speedway_short-top-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-00-lit.webp",
+  "png_sha256": "c02b4503bfbf8a1f1fbd07f53c8c61918f46b2db214cf21646da4890690f1a23",
+  "rgba_sha256": "359c6ed8c2eeb1bab0719a06e913844df01c49ef34a63aefb297425ff22511ae"
+ },
+ "base/base-fuji_speedway_short-top-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-drive-end.webp",
+  "png_sha256": "4ef081fa2eb87a4f40c72f53efc03419e97e30216be7acd8607fd3c141cc2d9e",
+  "rgba_sha256": "1b20e51514f9fe9d38221aece8a8b5d427af19e0eb5bc050ca27e918e013e116"
+ },
+ "base/base-fuji_speedway_short-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-00-clear.webp",
+  "png_sha256": "cb65b328b73842014e6a37b5dedaf53ed0e3ddee0f0cb888a243d4f91bae9354",
+  "rgba_sha256": "80818dbf1c738af42adeafee1b1db76762dbfec139cb3a0e426691bbce4cb01c"
+ },
+ "base/base-fuji_speedway_short-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-00-lit.webp",
+  "png_sha256": "4095a28a06c3d63a36e60ae680973c8b45ab462642579b4474739f7e9a370dea",
+  "rgba_sha256": "b7c8d2f9ddeee41c842f3bea8fb498d41bd19738b33208b78876495f9087d024"
+ },
+ "base/base-fuji_speedway_short-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-drive-end.webp",
+  "png_sha256": "64cd0e28f9c56b4c4f0466d479ad88ba5ac4b83dd18e4e538347749003cf37c6",
+  "rgba_sha256": "c964fba6ab4b3e077e48ce99e937c9a0aebdfc84dc1c64b043b4650bd6aab610"
+ },
+ "base/base-park-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-park-chase-close-day-00-clear.webp",
+  "png_sha256": "076529c8df860dc085b7fa990a1c105cf970ee304d8956ab64d6be595f4654d7",
+  "rgba_sha256": "f947a7163346a5d6d2e64f0bfebc31b4ce0ba301cbce62413f658ed9936754ab"
+ },
+ "base/base-park-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-park-chase-close-day-00-lit.webp",
+  "png_sha256": "b1663d5227ae74a1437629d94baba2136a9f1a803a0288f2113663df6b2cc50c",
+  "rgba_sha256": "e6c0a1e013dbcab10168d3e241992bf2a82153a5bee2f6f74ecc1a9948d2c471"
+ },
+ "base/base-park-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-park-chase-close-day-drive-end.webp",
+  "png_sha256": "04c642cc6a7d6b0b852ad0a1a4dacb17b8ed1b7d7036d35c0b82bfc32f689a64",
+  "rgba_sha256": "0eb81b43d2165953354bf72a47e6dd9a2045afbfc1079de0059aa71acd008440"
+ },
+ "base/base-park-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "a01048498e559b5122112ac90e97f747cf91d9ca45a36d85b3979f0105fc00b2",
+  "rgba_sha256": "d5801f6407339501e9c83f82e65fcdb15c1dc7ddcd78b636deac2a331c24c500"
+ },
+ "base/base-park-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "a992fab809922d65dd19ab76bdca6d63388cc38892f51e2e215b093d5653fe49",
+  "rgba_sha256": "38231577c328358985cdf22b0b1ea455f684d9913cb86c9f419802d096df717e"
+ },
+ "base/base-park-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "0debf9a91a0ff828d30c79c5432bdc8bbcb94757aa184c5f39638f01c3d9d71f",
+  "rgba_sha256": "036a9064c9da46549f4f3e8dffb795c25245b3cd4bf0ad2c2e87ab0b78d7eabc"
+ },
+ "base/base-park-chase-day-00-clear.png": {
+  "image": "frames/base/base-park-chase-day-00-clear.webp",
+  "png_sha256": "fa5e8b9338f63fc9a585114142c20c7043e732be7a8c1a0728b4d3f7e2d22532",
+  "rgba_sha256": "a1a534be1dbd93289c2d0728c0c3566043c82256f2fff217c8df51b1825cef2b"
+ },
+ "base/base-park-chase-day-00-lit.png": {
+  "image": "frames/base/base-park-chase-day-00-lit.webp",
+  "png_sha256": "4f63fd99443bb78651bba1bf47312a592844e8dfd08ec682f0ef982626f2b375",
+  "rgba_sha256": "d08fe552263b72bfaab3bd9e4ff1a8b26ca407537d0708c1f34d05c75c2b7b09"
+ },
+ "base/base-park-chase-day-drive-end.png": {
+  "image": "frames/base/base-park-chase-day-drive-end.webp",
+  "png_sha256": "0d2874f661e3e028812afd726d632c3f0b78d750f219fbf300c3e875ba4f647b",
+  "rgba_sha256": "2f9aaf25459d22d2fb219128a76d2e96e31c9bd2d90ca18d79e3a58eb2a2fb23"
+ },
+ "base/base-park-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-chase-golden-hour-00-clear.webp",
+  "png_sha256": "442d7752373e5ba3d023a9c96373ed668e3f3e5610b81604d0ade8c9f91661c4",
+  "rgba_sha256": "30f5ff3a4fb4d4a4d098951589cdb5060c492a101d15b25bbc8ef677a5215955"
+ },
+ "base/base-park-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-chase-golden-hour-00-lit.webp",
+  "png_sha256": "9b41b043abb89ead56b02f50e57088ab27a111e3f802571649cc1a3f6e43abbd",
+  "rgba_sha256": "663710f0890e1ea92dcbea51c7a6220d8c7664e6c5d142ac85d663a4dd4137d3"
+ },
+ "base/base-park-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-chase-golden-hour-drive-end.webp",
+  "png_sha256": "6298faf226f07b61b9e52a377be52b2b14e4d3977187dc7569828345d24c08d1",
+  "rgba_sha256": "b6e600da153864b56e94b4276b4de1da086ac594fc787369ea7de88ed792c067"
+ },
+ "base/base-park-top-day-00-clear.png": {
+  "image": "frames/base/base-park-top-day-00-clear.webp",
+  "png_sha256": "24f8703a2e7c8442ecea64709ce8537c0c369b58eff111f173f50a1a57e79567",
+  "rgba_sha256": "c4db10008c7da23ec5d6582b7ed58284df445102d19153d1ebf924a9b7850921"
+ },
+ "base/base-park-top-day-00-lit.png": {
+  "image": "frames/base/base-park-top-day-00-lit.webp",
+  "png_sha256": "65fca4c2faa49250f2da42ed38e7abda501ea6f4893dbe5ee88d8e0096fc10b7",
+  "rgba_sha256": "779849a1e7655f2333cbdc68510e6f70da755ca9dbe411481b35291a2ae2bb69"
+ },
+ "base/base-park-top-day-drive-end.png": {
+  "image": "frames/base/base-park-top-day-drive-end.webp",
+  "png_sha256": "e2565828cef7ac66cbe2113a260953427e06b84ed711fbfb598f31d8d66d7566",
+  "rgba_sha256": "6dd1b22b6868fa97dbf2aa6d43a5af99008cbb078c7974f39ba44b16c76728d1"
+ },
+ "base/base-park-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-top-golden-hour-00-clear.webp",
+  "png_sha256": "c2f774faf48546feeb5d625506f840070ed12859622df715e160775b1df8f8af",
+  "rgba_sha256": "70caec3a172e1c3ba48821ba9a7a33b2cd1dd3709521208d6780c1a696743c9d"
+ },
+ "base/base-park-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-top-golden-hour-00-lit.webp",
+  "png_sha256": "2bac86e0a697fd52766158a92636dd3e4102d2a8525ef4b9d31eb7ca9574fede",
+  "rgba_sha256": "1c4c7df5e99e37fb8c4ed121c8a1c07e76155a7998145d72086ee28b95727b0e"
+ },
+ "base/base-park-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-top-golden-hour-drive-end.webp",
+  "png_sha256": "27b70dc3abac0470dba6deea7b59e7aa9c659ab79e6be2a0277615c779e9737a",
+  "rgba_sha256": "224896ca0ac0ed0110066ce4db42bf86b4db50b5d3f2ad96379a71fd6c48bd7e"
+ },
+ "base/base-touge-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-touge-chase-close-day-00-clear.webp",
+  "png_sha256": "88459c65ac87a6f063fe4e532c7e98777988d31cdcd445b5481215536eeb6ac0",
+  "rgba_sha256": "91327f0dcba19b8be5d8ac8a0b062e25b32ef1b5804a3303dbb98c4f79a96ff8"
+ },
+ "base/base-touge-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-touge-chase-close-day-00-lit.webp",
+  "png_sha256": "807959c3a6b8e700124779d4237a67cb34d46144bf1b951cba02d81b9180a084",
+  "rgba_sha256": "0529115290253561d8ad19ca66726454d336ae38bc3e278f95300a56900933c9"
+ },
+ "base/base-touge-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-touge-chase-close-day-drive-end.webp",
+  "png_sha256": "4cfbd30e0493d652821f02e9a2a8de8e7c39f7c161aa981fa60c517420ede2d6",
+  "rgba_sha256": "1e3153a052c5a345466475313847bd93fece223919cf82d69a2f486839291ba1"
+ },
+ "base/base-touge-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "f1078f3d4cfa101750376784d9e5292041e69d0a81eb2c0226de6e36845bd41f",
+  "rgba_sha256": "1a963c0ca453f8aeceac3c0f359fdc44b9349ff8385c871f0825d4786775911c"
+ },
+ "base/base-touge-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "e0248b8c04889bb6184f1bde6208c88408783548ae50971f6b6681600eac0485",
+  "rgba_sha256": "30c49647b121ea6cfda300eb86ddf5067efc02b62258bcbee239cf5e0043a442"
+ },
+ "base/base-touge-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "e8613279d805ae54b9c10654815ffbb6de9c172ed0f6b20f6ccdf99c241ae083",
+  "rgba_sha256": "424f809cf4cd9a7b7d0a0c1801de3f27eb52bbfb3338a8a242524ae6c945af37"
+ },
+ "base/base-touge-chase-day-00-clear.png": {
+  "image": "frames/base/base-touge-chase-day-00-clear.webp",
+  "png_sha256": "7822a8eee4f56a09a1c12ae9f04a3aa972c08f0310ae628b79b221e2bbf44b12",
+  "rgba_sha256": "c8d3181cd336ddc6065ed3ddfaaf9926fc747ec2d0ac9261478e85088f516f20"
+ },
+ "base/base-touge-chase-day-00-lit.png": {
+  "image": "frames/base/base-touge-chase-day-00-lit.webp",
+  "png_sha256": "b9efafd1e850f36dca3038e13a6971d31f782c84b6e30daa70a6991d13ec5657",
+  "rgba_sha256": "ec90de71c2576f89d61f686a8c3c6069c48535693d5429a8aa6c512978307a8c"
+ },
+ "base/base-touge-chase-day-drive-end.png": {
+  "image": "frames/base/base-touge-chase-day-drive-end.webp",
+  "png_sha256": "73f3c4ddf80bd94a10da24f0816c424a7da36aa975f43f6a5a382d03bf635da2",
+  "rgba_sha256": "255ab49412b7e0ccaa93d17936a661d625f62f32914b9a7fd3f3084c0004e3a9"
+ },
+ "base/base-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "base/base-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "base/base-touge-chase-golden-hour-01-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-clear.webp",
+  "png_sha256": "878b033a97221fd9af990f7f22005660891bcd8c8a48014de928aaea4ffe72b2",
+  "rgba_sha256": "37cd5d06ad8773c48526065ace95aa5130316d76e43b9ea1080cf3fc890e8353"
+ },
+ "base/base-touge-chase-golden-hour-01-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-lit.webp",
+  "png_sha256": "5dadbb22f3c3958b8e3ee5af8ec6f86c047f66c2e836a34ab920014b0216555f",
+  "rgba_sha256": "ea42abc01470be2dc474f813cdbdd65caf76eb62b09d4057e9f98ef3992d78ea"
+ },
+ "base/base-touge-chase-golden-hour-02-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-clear.webp",
+  "png_sha256": "619eabf529cdc43e11a73e651f8dcf842515dc1c834207e480bbcb3eb5fa0cbe",
+  "rgba_sha256": "b8eb64c03e7e2a9ad15a14b77b7eeea7cdcf2a7b7531241bcbd4965eda4e8538"
+ },
+ "base/base-touge-chase-golden-hour-02-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-lit.webp",
+  "png_sha256": "1bb708f81fe82e9bb87cab55bb053cd1f879919f64b2cee5e0846936526317fc",
+  "rgba_sha256": "320fc694a2223456c1af25a9d9a9c0fd60779ab0034d55a3b80ec074c1936e42"
+ },
+ "base/base-touge-chase-golden-hour-03-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-clear.webp",
+  "png_sha256": "2c42581062e7dc47f5c9d27314f8eb35333129d20f093a4e5e325bea28b39ff3",
+  "rgba_sha256": "9c398e0991d8050857b3270fe02064328e003fcb2c5b8b7497e1ee32705828b9"
+ },
+ "base/base-touge-chase-golden-hour-03-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-lit.webp",
+  "png_sha256": "c83e0ca4057732a03c36f6aa87ed3a026e6dbd1dbd259431ff06c49f91470044",
+  "rgba_sha256": "e4c9c7c349b4852d55deb5ab3824d1ed2d20c932572c1ca245e2413368024531"
+ },
+ "base/base-touge-chase-golden-hour-04-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-clear.webp",
+  "png_sha256": "cf3f509fbda1de31ce2e74698b6e1d8447242e75571efe65708328ec84eeb285",
+  "rgba_sha256": "9ef49d10b0f63858de7c7ef20dcc0c257b4de7267a353246fe4222061b8e02ad"
+ },
+ "base/base-touge-chase-golden-hour-04-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-lit.webp",
+  "png_sha256": "c9d361823495c8500593d36f1d302850ca1111c04a92b6c751b2f86ff4712f21",
+  "rgba_sha256": "ac17780ca09a5c12f32b537989fb62af8094f0a68f6ac1ff924cdc67ac30be9b"
+ },
+ "base/base-touge-chase-golden-hour-05-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-clear.webp",
+  "png_sha256": "b6552a6afd50d05e0de8a6ef112f4a6431405e3d8ee9a6caf0dadc528df8e5e5",
+  "rgba_sha256": "6c2bf414f3f4bc92d52fe906b0391c5bcda3c10687e6f9a8fd015a97f9f4ad06"
+ },
+ "base/base-touge-chase-golden-hour-05-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-lit.webp",
+  "png_sha256": "85a2ca5c3adfb884b19b5e086f1ff671fee075c830cfb66ac8c5e9c7169b0789",
+  "rgba_sha256": "b247602b5f0308d94a0affc40614afa1be70ba1c6f22171c51d42c02de4b428d"
+ },
+ "base/base-touge-chase-golden-hour-06-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-clear.webp",
+  "png_sha256": "600cade5a258d19a5ebc08c987c021b74a60fc112594d5da36d4eb4749348428",
+  "rgba_sha256": "f507c0ffad716ed605ebdd9311deef465ac7c27df6eeacf526888ead016a7c40"
+ },
+ "base/base-touge-chase-golden-hour-06-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-lit.webp",
+  "png_sha256": "6b5cc288efad3a436b35fe1115db7b05687422989bc27d74d6f91f393885e599",
+  "rgba_sha256": "da5916b26ad30e23973bcfcedf0628abda904d24a3221e4d414599d678441ad7"
+ },
+ "base/base-touge-chase-golden-hour-07-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-clear.webp",
+  "png_sha256": "0244d20cedd61e84437aeca44ff5f96165c43a4c0dc40094cc726fbf9acf4029",
+  "rgba_sha256": "197c9cc461effe8629c41436d53ab060b03d1e986e068346fdf96bd20422879a"
+ },
+ "base/base-touge-chase-golden-hour-07-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-lit.webp",
+  "png_sha256": "a8a8d4a95858dd5aa900f996f868f032512d75cf7f70a74bc2055a6bd596774e",
+  "rgba_sha256": "9dbe0eecf6efb12c8d1e468ac44b89ca441ffdbabfd41e59c396655ce077fdf1"
+ },
+ "base/base-touge-chase-golden-hour-08-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-clear.webp",
+  "png_sha256": "7f6f23ddaf2730b5dbb867a48678e80eec194f7eb5a3716037c207126e422b4a",
+  "rgba_sha256": "ff30047cef3716eed218efba95baa1080b1862de4f5cc5e8b1ac10ab54befb67"
+ },
+ "base/base-touge-chase-golden-hour-08-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-lit.webp",
+  "png_sha256": "b19496c5e333db85da6e897e228233b1db821adc56ee514cb890d2384c588866",
+  "rgba_sha256": "3c7702f10015881b20e90b738639da279ef247b5155b66cc920da8840a148365"
+ },
+ "base/base-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "9ae99eb20bbc464e6a2343ee427a64befa971f6fa8f279aa0442937c80bc786c",
+  "rgba_sha256": "29859972a7c3d7ce14c0e1fc701d90c1cdc4efb556f707937b77b887044ecfe4"
+ },
+ "base/base-touge-top-day-00-clear.png": {
+  "image": "frames/base/base-touge-top-day-00-clear.webp",
+  "png_sha256": "fe40495a69e08b8916b5a6055f1579201a8dd53d6729015caf7c148051e5708e",
+  "rgba_sha256": "262fce09fe66d3dd16a023be0af3cf62d518c440bf351667c4f32f5133695f67"
+ },
+ "base/base-touge-top-day-00-lit.png": {
+  "image": "frames/base/base-touge-top-day-00-lit.webp",
+  "png_sha256": "d19c6c68ea87bc36da25efcceb73854c85a696ecf090e62bc0fc13b0b8102e7c",
+  "rgba_sha256": "873e99b55dc6d26cd730d6f5878675d55f3eeae8ce9c7932bde45614901d1bf3"
+ },
+ "base/base-touge-top-day-drive-end.png": {
+  "image": "frames/base/base-touge-top-day-drive-end.webp",
+  "png_sha256": "820b0a1f54885d34f690adf85c451f9513dc864ff96aa29d8e1c5bfd7b8d9e9e",
+  "rgba_sha256": "8769f8a10ac1968afdb6718e2e8dcd4ce7de1501b53fe1f6a289e9108bd84417"
+ },
+ "base/base-touge-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-top-golden-hour-00-clear.webp",
+  "png_sha256": "1d4b9bc1a6e55a8173b6fd733028149c7f664b9fa88d32cf10a3d1244f934bc3",
+  "rgba_sha256": "3c59eb6f50472a5330e24c1162d9d11766b7f34fd04c0149d53cd0937f6f6663"
+ },
+ "base/base-touge-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-top-golden-hour-00-lit.webp",
+  "png_sha256": "7593dffd486b4b613080789328db0ec944991d2290a65ea4f5ca6499b1addd24",
+  "rgba_sha256": "3a75cbf656561065c58a041640eb9b64539ea3c9eef13740485e2e36ade9b20d"
+ },
+ "base/base-touge-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-top-golden-hour-drive-end.webp",
+  "png_sha256": "d82886282295f53c2b30b836aa64edb7ccb50073dee922076650dcc11c9d156e",
+  "rgba_sha256": "569dfe94cf907b161c11748380f3782e405da29ada6c7c529fe996d13395a023"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-00-clear.webp",
+  "png_sha256": "8bdca9cdf53ab839e15c8227de493973891b00b3d50a996f6e711f36c1ef2452",
+  "rgba_sha256": "90e340f3bd4b3976582197247d42bdae6a8e8f9a609d84a37cac85f40318d8e9"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-00-lit.webp",
+  "png_sha256": "6d7ca67d151384e441c45480fc04c22635efa6588087b414f6812236949d2d70",
+  "rgba_sha256": "69e82b279c9263dc26417b3b5732f95be7231e99f99d67bf44979052a356b3fc"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-day-drive-end.webp",
+  "png_sha256": "f8e78b541d9375e8c1b64dd64ee17ad72993a2fee2fb84eefb1e709272cc0ab6",
+  "rgba_sha256": "d1ade337bc222923c8f15e0af65fe28538555696d260340543660533a01fc94d"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "3bc860a36ff5566a113da2e30cabd2b051107784d91ce7a97680da7c34fb03bb",
+  "rgba_sha256": "5b7de3e755d568d95c2b1a57059230c7044f59c82a6ac3abbba7a60ac99c0da0"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "08d60145642e8461c2dbcb3a44441ad2d6f9d40cf41ad327d1babad1aeb1b350",
+  "rgba_sha256": "c4b18833d1b7b5b1269a636618a7ac04d99c496c29bc66ca4f88db371837882b"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "e1585658d3db9ae608cfa9398acf0038c76374dd92c057ee086f76201d2dca13",
+  "rgba_sha256": "42d41c1295782cd6e652600fde9b600b45ecf61335c8bb248369c5e7d99de2e2"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-00-clear.webp",
+  "png_sha256": "1d8ca1f57bd150ad49466f2c437e8d7b2a743b9a3a23b8c3884ff8fb2cc4dfc5",
+  "rgba_sha256": "c9a47cd1942303f84cf979ede5cb52c86130fd0cbfe25833ad61b5f317360c3d"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-00-lit.webp",
+  "png_sha256": "75a2e1e87c1af05a3e6a215a8a36f813c8bfa3a34646d864af3730d0053c93f5",
+  "rgba_sha256": "ca87397b478dd3dd061fe55aacff0897cae3091fbf978247f58695b902ae68bb"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-day-drive-end.webp",
+  "png_sha256": "9d2225017d5a819524cead8783276deccbba055f11d5c057176407d00b54738a",
+  "rgba_sha256": "1ffb4f2749dee29e49ae815463a491b1c50a4d875caa638d3f65586d85f5d30d"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-clear.webp",
+  "png_sha256": "21e2255f16bd2442d2730f5c24d9bf997d465be59e1aff9c1817b450817f14f4",
+  "rgba_sha256": "428c5e9c6999c66f00fedc071c96a369d512fde669d2356171e06851a5c37ef8"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-lit.webp",
+  "png_sha256": "807591afd32b6dfdd7262e93bf30de698eb87acaceec415c161b7e8972eacba0",
+  "rgba_sha256": "3a8c8b50a8e9b88523f823662adfcb3b23398bdd319871768a3a9d52a871757e"
+ },
+ "candidate/candidate-fuji_speedway_short-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-drive-end.webp",
+  "png_sha256": "1097e1eb37469ab5c094185f29fa8c4548e7a587fd738b7ae959d6e7d7785d3b",
+  "rgba_sha256": "d8f446efbfe3f255c0c199405630b9adb53aa2de61689acbc003ea1175826eff"
+ },
+ "candidate/candidate-fuji_speedway_short-top-day-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-00-clear.webp",
+  "png_sha256": "4653e13b8e85aed2d9b881344a30ee3405eb7b72b42a27c3650a3cd813c373cb",
+  "rgba_sha256": "e518840238d28a0835665a13f28159a70734a7d73a80a8553fa12dac4b26557f"
+ },
+ "candidate/candidate-fuji_speedway_short-top-day-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-00-lit.webp",
+  "png_sha256": "c02b4503bfbf8a1f1fbd07f53c8c61918f46b2db214cf21646da4890690f1a23",
+  "rgba_sha256": "359c6ed8c2eeb1bab0719a06e913844df01c49ef34a63aefb297425ff22511ae"
+ },
+ "candidate/candidate-fuji_speedway_short-top-day-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-day-drive-end.webp",
+  "png_sha256": "4ef081fa2eb87a4f40c72f53efc03419e97e30216be7acd8607fd3c141cc2d9e",
+  "rgba_sha256": "1b20e51514f9fe9d38221aece8a8b5d427af19e0eb5bc050ca27e918e013e116"
+ },
+ "candidate/candidate-fuji_speedway_short-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-00-clear.webp",
+  "png_sha256": "cb65b328b73842014e6a37b5dedaf53ed0e3ddee0f0cb888a243d4f91bae9354",
+  "rgba_sha256": "80818dbf1c738af42adeafee1b1db76762dbfec139cb3a0e426691bbce4cb01c"
+ },
+ "candidate/candidate-fuji_speedway_short-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-00-lit.webp",
+  "png_sha256": "4095a28a06c3d63a36e60ae680973c8b45ab462642579b4474739f7e9a370dea",
+  "rgba_sha256": "b7c8d2f9ddeee41c842f3bea8fb498d41bd19738b33208b78876495f9087d024"
+ },
+ "candidate/candidate-fuji_speedway_short-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-fuji_speedway_short-top-golden-hour-drive-end.webp",
+  "png_sha256": "64cd0e28f9c56b4c4f0466d479ad88ba5ac4b83dd18e4e538347749003cf37c6",
+  "rgba_sha256": "c964fba6ab4b3e077e48ce99e937c9a0aebdfc84dc1c64b043b4650bd6aab610"
+ },
+ "candidate/candidate-park-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-park-chase-close-day-00-clear.webp",
+  "png_sha256": "076529c8df860dc085b7fa990a1c105cf970ee304d8956ab64d6be595f4654d7",
+  "rgba_sha256": "f947a7163346a5d6d2e64f0bfebc31b4ce0ba301cbce62413f658ed9936754ab"
+ },
+ "candidate/candidate-park-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-park-chase-close-day-00-lit.webp",
+  "png_sha256": "b1663d5227ae74a1437629d94baba2136a9f1a803a0288f2113663df6b2cc50c",
+  "rgba_sha256": "e6c0a1e013dbcab10168d3e241992bf2a82153a5bee2f6f74ecc1a9948d2c471"
+ },
+ "candidate/candidate-park-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-park-chase-close-day-drive-end.webp",
+  "png_sha256": "04c642cc6a7d6b0b852ad0a1a4dacb17b8ed1b7d7036d35c0b82bfc32f689a64",
+  "rgba_sha256": "0eb81b43d2165953354bf72a47e6dd9a2045afbfc1079de0059aa71acd008440"
+ },
+ "candidate/candidate-park-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "a01048498e559b5122112ac90e97f747cf91d9ca45a36d85b3979f0105fc00b2",
+  "rgba_sha256": "d5801f6407339501e9c83f82e65fcdb15c1dc7ddcd78b636deac2a331c24c500"
+ },
+ "candidate/candidate-park-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "a992fab809922d65dd19ab76bdca6d63388cc38892f51e2e215b093d5653fe49",
+  "rgba_sha256": "38231577c328358985cdf22b0b1ea455f684d9913cb86c9f419802d096df717e"
+ },
+ "candidate/candidate-park-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "0debf9a91a0ff828d30c79c5432bdc8bbcb94757aa184c5f39638f01c3d9d71f",
+  "rgba_sha256": "036a9064c9da46549f4f3e8dffb795c25245b3cd4bf0ad2c2e87ab0b78d7eabc"
+ },
+ "candidate/candidate-park-chase-day-00-clear.png": {
+  "image": "frames/base/base-park-chase-day-00-clear.webp",
+  "png_sha256": "fa5e8b9338f63fc9a585114142c20c7043e732be7a8c1a0728b4d3f7e2d22532",
+  "rgba_sha256": "a1a534be1dbd93289c2d0728c0c3566043c82256f2fff217c8df51b1825cef2b"
+ },
+ "candidate/candidate-park-chase-day-00-lit.png": {
+  "image": "frames/base/base-park-chase-day-00-lit.webp",
+  "png_sha256": "4f63fd99443bb78651bba1bf47312a592844e8dfd08ec682f0ef982626f2b375",
+  "rgba_sha256": "d08fe552263b72bfaab3bd9e4ff1a8b26ca407537d0708c1f34d05c75c2b7b09"
+ },
+ "candidate/candidate-park-chase-day-drive-end.png": {
+  "image": "frames/base/base-park-chase-day-drive-end.webp",
+  "png_sha256": "0d2874f661e3e028812afd726d632c3f0b78d750f219fbf300c3e875ba4f647b",
+  "rgba_sha256": "2f9aaf25459d22d2fb219128a76d2e96e31c9bd2d90ca18d79e3a58eb2a2fb23"
+ },
+ "candidate/candidate-park-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-chase-golden-hour-00-clear.webp",
+  "png_sha256": "442d7752373e5ba3d023a9c96373ed668e3f3e5610b81604d0ade8c9f91661c4",
+  "rgba_sha256": "30f5ff3a4fb4d4a4d098951589cdb5060c492a101d15b25bbc8ef677a5215955"
+ },
+ "candidate/candidate-park-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-chase-golden-hour-00-lit.webp",
+  "png_sha256": "9b41b043abb89ead56b02f50e57088ab27a111e3f802571649cc1a3f6e43abbd",
+  "rgba_sha256": "663710f0890e1ea92dcbea51c7a6220d8c7664e6c5d142ac85d663a4dd4137d3"
+ },
+ "candidate/candidate-park-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-chase-golden-hour-drive-end.webp",
+  "png_sha256": "6298faf226f07b61b9e52a377be52b2b14e4d3977187dc7569828345d24c08d1",
+  "rgba_sha256": "b6e600da153864b56e94b4276b4de1da086ac594fc787369ea7de88ed792c067"
+ },
+ "candidate/candidate-park-top-day-00-clear.png": {
+  "image": "frames/base/base-park-top-day-00-clear.webp",
+  "png_sha256": "24f8703a2e7c8442ecea64709ce8537c0c369b58eff111f173f50a1a57e79567",
+  "rgba_sha256": "c4db10008c7da23ec5d6582b7ed58284df445102d19153d1ebf924a9b7850921"
+ },
+ "candidate/candidate-park-top-day-00-lit.png": {
+  "image": "frames/base/base-park-top-day-00-lit.webp",
+  "png_sha256": "65fca4c2faa49250f2da42ed38e7abda501ea6f4893dbe5ee88d8e0096fc10b7",
+  "rgba_sha256": "779849a1e7655f2333cbdc68510e6f70da755ca9dbe411481b35291a2ae2bb69"
+ },
+ "candidate/candidate-park-top-day-drive-end.png": {
+  "image": "frames/base/base-park-top-day-drive-end.webp",
+  "png_sha256": "e2565828cef7ac66cbe2113a260953427e06b84ed711fbfb598f31d8d66d7566",
+  "rgba_sha256": "6dd1b22b6868fa97dbf2aa6d43a5af99008cbb078c7974f39ba44b16c76728d1"
+ },
+ "candidate/candidate-park-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-park-top-golden-hour-00-clear.webp",
+  "png_sha256": "c2f774faf48546feeb5d625506f840070ed12859622df715e160775b1df8f8af",
+  "rgba_sha256": "70caec3a172e1c3ba48821ba9a7a33b2cd1dd3709521208d6780c1a696743c9d"
+ },
+ "candidate/candidate-park-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-park-top-golden-hour-00-lit.webp",
+  "png_sha256": "2bac86e0a697fd52766158a92636dd3e4102d2a8525ef4b9d31eb7ca9574fede",
+  "rgba_sha256": "1c4c7df5e99e37fb8c4ed121c8a1c07e76155a7998145d72086ee28b95727b0e"
+ },
+ "candidate/candidate-park-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-park-top-golden-hour-drive-end.webp",
+  "png_sha256": "27b70dc3abac0470dba6deea7b59e7aa9c659ab79e6be2a0277615c779e9737a",
+  "rgba_sha256": "224896ca0ac0ed0110066ce4db42bf86b4db50b5d3f2ad96379a71fd6c48bd7e"
+ },
+ "candidate/candidate-touge-chase-close-day-00-clear.png": {
+  "image": "frames/base/base-touge-chase-close-day-00-clear.webp",
+  "png_sha256": "88459c65ac87a6f063fe4e532c7e98777988d31cdcd445b5481215536eeb6ac0",
+  "rgba_sha256": "91327f0dcba19b8be5d8ac8a0b062e25b32ef1b5804a3303dbb98c4f79a96ff8"
+ },
+ "candidate/candidate-touge-chase-close-day-00-lit.png": {
+  "image": "frames/base/base-touge-chase-close-day-00-lit.webp",
+  "png_sha256": "807959c3a6b8e700124779d4237a67cb34d46144bf1b951cba02d81b9180a084",
+  "rgba_sha256": "0529115290253561d8ad19ca66726454d336ae38bc3e278f95300a56900933c9"
+ },
+ "candidate/candidate-touge-chase-close-day-drive-end.png": {
+  "image": "frames/base/base-touge-chase-close-day-drive-end.webp",
+  "png_sha256": "4cfbd30e0493d652821f02e9a2a8de8e7c39f7c161aa981fa60c517420ede2d6",
+  "rgba_sha256": "1e3153a052c5a345466475313847bd93fece223919cf82d69a2f486839291ba1"
+ },
+ "candidate/candidate-touge-chase-close-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-00-clear.webp",
+  "png_sha256": "f1078f3d4cfa101750376784d9e5292041e69d0a81eb2c0226de6e36845bd41f",
+  "rgba_sha256": "1a963c0ca453f8aeceac3c0f359fdc44b9349ff8385c871f0825d4786775911c"
+ },
+ "candidate/candidate-touge-chase-close-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-00-lit.webp",
+  "png_sha256": "e0248b8c04889bb6184f1bde6208c88408783548ae50971f6b6681600eac0485",
+  "rgba_sha256": "30c49647b121ea6cfda300eb86ddf5067efc02b62258bcbee239cf5e0043a442"
+ },
+ "candidate/candidate-touge-chase-close-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-close-golden-hour-drive-end.webp",
+  "png_sha256": "e8613279d805ae54b9c10654815ffbb6de9c172ed0f6b20f6ccdf99c241ae083",
+  "rgba_sha256": "424f809cf4cd9a7b7d0a0c1801de3f27eb52bbfb3338a8a242524ae6c945af37"
+ },
+ "candidate/candidate-touge-chase-day-00-clear.png": {
+  "image": "frames/base/base-touge-chase-day-00-clear.webp",
+  "png_sha256": "7822a8eee4f56a09a1c12ae9f04a3aa972c08f0310ae628b79b221e2bbf44b12",
+  "rgba_sha256": "c8d3181cd336ddc6065ed3ddfaaf9926fc747ec2d0ac9261478e85088f516f20"
+ },
+ "candidate/candidate-touge-chase-day-00-lit.png": {
+  "image": "frames/base/base-touge-chase-day-00-lit.webp",
+  "png_sha256": "b9efafd1e850f36dca3038e13a6971d31f782c84b6e30daa70a6991d13ec5657",
+  "rgba_sha256": "ec90de71c2576f89d61f686a8c3c6069c48535693d5429a8aa6c512978307a8c"
+ },
+ "candidate/candidate-touge-chase-day-drive-end.png": {
+  "image": "frames/base/base-touge-chase-day-drive-end.webp",
+  "png_sha256": "73f3c4ddf80bd94a10da24f0816c424a7da36aa975f43f6a5a382d03bf635da2",
+  "rgba_sha256": "255ab49412b7e0ccaa93d17936a661d625f62f32914b9a7fd3f3084c0004e3a9"
+ },
+ "candidate/candidate-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "candidate/candidate-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "candidate/candidate-touge-chase-golden-hour-01-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-clear.webp",
+  "png_sha256": "878b033a97221fd9af990f7f22005660891bcd8c8a48014de928aaea4ffe72b2",
+  "rgba_sha256": "37cd5d06ad8773c48526065ace95aa5130316d76e43b9ea1080cf3fc890e8353"
+ },
+ "candidate/candidate-touge-chase-golden-hour-01-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-lit.webp",
+  "png_sha256": "5dadbb22f3c3958b8e3ee5af8ec6f86c047f66c2e836a34ab920014b0216555f",
+  "rgba_sha256": "ea42abc01470be2dc474f813cdbdd65caf76eb62b09d4057e9f98ef3992d78ea"
+ },
+ "candidate/candidate-touge-chase-golden-hour-02-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-clear.webp",
+  "png_sha256": "619eabf529cdc43e11a73e651f8dcf842515dc1c834207e480bbcb3eb5fa0cbe",
+  "rgba_sha256": "b8eb64c03e7e2a9ad15a14b77b7eeea7cdcf2a7b7531241bcbd4965eda4e8538"
+ },
+ "candidate/candidate-touge-chase-golden-hour-02-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-lit.webp",
+  "png_sha256": "1bb708f81fe82e9bb87cab55bb053cd1f879919f64b2cee5e0846936526317fc",
+  "rgba_sha256": "320fc694a2223456c1af25a9d9a9c0fd60779ab0034d55a3b80ec074c1936e42"
+ },
+ "candidate/candidate-touge-chase-golden-hour-03-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-clear.webp",
+  "png_sha256": "2c42581062e7dc47f5c9d27314f8eb35333129d20f093a4e5e325bea28b39ff3",
+  "rgba_sha256": "9c398e0991d8050857b3270fe02064328e003fcb2c5b8b7497e1ee32705828b9"
+ },
+ "candidate/candidate-touge-chase-golden-hour-03-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-lit.webp",
+  "png_sha256": "c83e0ca4057732a03c36f6aa87ed3a026e6dbd1dbd259431ff06c49f91470044",
+  "rgba_sha256": "e4c9c7c349b4852d55deb5ab3824d1ed2d20c932572c1ca245e2413368024531"
+ },
+ "candidate/candidate-touge-chase-golden-hour-04-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-clear.webp",
+  "png_sha256": "cf3f509fbda1de31ce2e74698b6e1d8447242e75571efe65708328ec84eeb285",
+  "rgba_sha256": "9ef49d10b0f63858de7c7ef20dcc0c257b4de7267a353246fe4222061b8e02ad"
+ },
+ "candidate/candidate-touge-chase-golden-hour-04-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-lit.webp",
+  "png_sha256": "c9d361823495c8500593d36f1d302850ca1111c04a92b6c751b2f86ff4712f21",
+  "rgba_sha256": "ac17780ca09a5c12f32b537989fb62af8094f0a68f6ac1ff924cdc67ac30be9b"
+ },
+ "candidate/candidate-touge-chase-golden-hour-05-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-clear.webp",
+  "png_sha256": "b6552a6afd50d05e0de8a6ef112f4a6431405e3d8ee9a6caf0dadc528df8e5e5",
+  "rgba_sha256": "6c2bf414f3f4bc92d52fe906b0391c5bcda3c10687e6f9a8fd015a97f9f4ad06"
+ },
+ "candidate/candidate-touge-chase-golden-hour-05-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-lit.webp",
+  "png_sha256": "85a2ca5c3adfb884b19b5e086f1ff671fee075c830cfb66ac8c5e9c7169b0789",
+  "rgba_sha256": "b247602b5f0308d94a0affc40614afa1be70ba1c6f22171c51d42c02de4b428d"
+ },
+ "candidate/candidate-touge-chase-golden-hour-06-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-clear.webp",
+  "png_sha256": "600cade5a258d19a5ebc08c987c021b74a60fc112594d5da36d4eb4749348428",
+  "rgba_sha256": "f507c0ffad716ed605ebdd9311deef465ac7c27df6eeacf526888ead016a7c40"
+ },
+ "candidate/candidate-touge-chase-golden-hour-06-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-lit.webp",
+  "png_sha256": "6b5cc288efad3a436b35fe1115db7b05687422989bc27d74d6f91f393885e599",
+  "rgba_sha256": "da5916b26ad30e23973bcfcedf0628abda904d24a3221e4d414599d678441ad7"
+ },
+ "candidate/candidate-touge-chase-golden-hour-07-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-clear.webp",
+  "png_sha256": "0244d20cedd61e84437aeca44ff5f96165c43a4c0dc40094cc726fbf9acf4029",
+  "rgba_sha256": "197c9cc461effe8629c41436d53ab060b03d1e986e068346fdf96bd20422879a"
+ },
+ "candidate/candidate-touge-chase-golden-hour-07-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-lit.webp",
+  "png_sha256": "a8a8d4a95858dd5aa900f996f868f032512d75cf7f70a74bc2055a6bd596774e",
+  "rgba_sha256": "9dbe0eecf6efb12c8d1e468ac44b89ca441ffdbabfd41e59c396655ce077fdf1"
+ },
+ "candidate/candidate-touge-chase-golden-hour-08-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-clear.webp",
+  "png_sha256": "7f6f23ddaf2730b5dbb867a48678e80eec194f7eb5a3716037c207126e422b4a",
+  "rgba_sha256": "ff30047cef3716eed218efba95baa1080b1862de4f5cc5e8b1ac10ab54befb67"
+ },
+ "candidate/candidate-touge-chase-golden-hour-08-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-lit.webp",
+  "png_sha256": "b19496c5e333db85da6e897e228233b1db821adc56ee514cb890d2384c588866",
+  "rgba_sha256": "3c7702f10015881b20e90b738639da279ef247b5155b66cc920da8840a148365"
+ },
+ "candidate/candidate-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "9ae99eb20bbc464e6a2343ee427a64befa971f6fa8f279aa0442937c80bc786c",
+  "rgba_sha256": "29859972a7c3d7ce14c0e1fc701d90c1cdc4efb556f707937b77b887044ecfe4"
+ },
+ "candidate/candidate-touge-top-day-00-clear.png": {
+  "image": "frames/base/base-touge-top-day-00-clear.webp",
+  "png_sha256": "fe40495a69e08b8916b5a6055f1579201a8dd53d6729015caf7c148051e5708e",
+  "rgba_sha256": "262fce09fe66d3dd16a023be0af3cf62d518c440bf351667c4f32f5133695f67"
+ },
+ "candidate/candidate-touge-top-day-00-lit.png": {
+  "image": "frames/base/base-touge-top-day-00-lit.webp",
+  "png_sha256": "d19c6c68ea87bc36da25efcceb73854c85a696ecf090e62bc0fc13b0b8102e7c",
+  "rgba_sha256": "873e99b55dc6d26cd730d6f5878675d55f3eeae8ce9c7932bde45614901d1bf3"
+ },
+ "candidate/candidate-touge-top-day-drive-end.png": {
+  "image": "frames/base/base-touge-top-day-drive-end.webp",
+  "png_sha256": "820b0a1f54885d34f690adf85c451f9513dc864ff96aa29d8e1c5bfd7b8d9e9e",
+  "rgba_sha256": "8769f8a10ac1968afdb6718e2e8dcd4ce7de1501b53fe1f6a289e9108bd84417"
+ },
+ "candidate/candidate-touge-top-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-top-golden-hour-00-clear.webp",
+  "png_sha256": "1d4b9bc1a6e55a8173b6fd733028149c7f664b9fa88d32cf10a3d1244f934bc3",
+  "rgba_sha256": "3c59eb6f50472a5330e24c1162d9d11766b7f34fd04c0149d53cd0937f6f6663"
+ },
+ "candidate/candidate-touge-top-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-top-golden-hour-00-lit.webp",
+  "png_sha256": "7593dffd486b4b613080789328db0ec944991d2290a65ea4f5ca6499b1addd24",
+  "rgba_sha256": "3a75cbf656561065c58a041640eb9b64539ea3c9eef13740485e2e36ade9b20d"
+ },
+ "candidate/candidate-touge-top-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-top-golden-hour-drive-end.webp",
+  "png_sha256": "d82886282295f53c2b30b836aa64edb7ccb50073dee922076650dcc11c9d156e",
+  "rgba_sha256": "569dfe94cf907b161c11748380f3782e405da29ada6c7c529fe996d13395a023"
+ },
+ "census/trees-0-touge-chase-day-far-lit.png": {
+  "image": "frames/census/trees-0-touge-chase-day-far-lit.webp",
+  "png_sha256": "1f823177e5e97bce1dcdd54645ac3fa7e63bef0c455196f078a67f10d1642c65",
+  "rgba_sha256": "8219f1bd4510172ca6e76acd8bd1cba003112ff622e37a2035eac9e929ebb243"
+ },
+ "census/trees-0-touge-chase-day-flat.png": {
+  "image": "frames/census/trees-0-touge-chase-day-flat.webp",
+  "png_sha256": "b55530ae6bd597de25b93d69934707e3377205d1bf41228ee1b2743e3b165449",
+  "rgba_sha256": "036c69226715983e5c441502347bc14fe1e00e92e1978e3ca5ed330e317e96dd"
+ },
+ "census/trees-0-touge-chase-day-lit.png": {
+  "image": "frames/census/trees-0-touge-chase-day-lit.webp",
+  "png_sha256": "79d2be8ada0ab3079301fc2acb29bc1ea32a505483bb758288f27921f2419d0d",
+  "rgba_sha256": "18c4ca5be6bc3f478b75ea3973ce9fc4f7b395f02f643ed3cd4ff6fcf8de4bf5"
+ },
+ "census/trees-1-touge-chase-day-far-lit.png": {
+  "image": "frames/census/trees-1-touge-chase-day-far-lit.webp",
+  "png_sha256": "d07909a85df2c4e631c838527841c3b666df315ec29ebd14c5e55925a45c199a",
+  "rgba_sha256": "46ac54d8f2143f767807b881d29bb1914fa22e3c0ed5aa6073390a332ea02dfc"
+ },
+ "census/trees-1-touge-chase-day-flat.png": {
+  "image": "frames/census/trees-1-touge-chase-day-flat.webp",
+  "png_sha256": "6aed5b681bf5db7af698d26393208ec1bff7080a74628da03b94ff8664d2f064",
+  "rgba_sha256": "160e878ca94ac64ee47f3e964d6fb3881e40390512a345ba0354f8da26a81465"
+ },
+ "census/trees-1-touge-chase-day-lit.png": {
+  "image": "frames/census/trees-1-touge-chase-day-lit.webp",
+  "png_sha256": "ee749c1d153a09f26837df7b201772b5f9e198d924f6d004ad25acbf68dc9d16",
+  "rgba_sha256": "023b9eff18b274f3282ceacd490cbe59b34e508b4e39afc28de55380d1587908"
+ },
+ "closeups/base/base-park-chase-day-dangling.png": {
+  "image": "frames/closeups/base/base-park-chase-day-dangling.webp",
+  "png_sha256": "3c464eb2669018e2129374237f01b3ef4612a6ab76bb8b993674b21620f5e575",
+  "rgba_sha256": "07057392c22a0c30ddb9dd1e9cee70125cc003b420d89e0da3379b56bbd93735"
+ },
+ "closeups/base/base-park-chase-day-detached.png": {
+  "image": "frames/closeups/base/base-park-chase-day-detached.webp",
+  "png_sha256": "d0f393558f3b1381bdc97773eaf3dbc86e020f649cc259e1578688e04c02a5e0",
+  "rgba_sha256": "07724633ac36e36910790b5074e14c69f07fe8d104678289c4d7ad8fb7371a2b"
+ },
+ "closeups/base/base-park-chase-day-repaired.png": {
+  "image": "frames/closeups/base/base-park-chase-day-repaired.webp",
+  "png_sha256": "9c13974b2831e4e6028a47b5cb1a96d1e6a2d23b2774d78ba7a337e0390321e0",
+  "rgba_sha256": "118ea33b92310ee50bd981a73ed86294866553e99d9bebee83ce352422e16195"
+ },
+ "closeups/base/base-park-chase-day-two-cars.png": {
+  "image": "frames/closeups/base/base-park-chase-day-two-cars.webp",
+  "png_sha256": "feccfa62ab594b6c00b11d3d0238fc27fbb91618173c8ac3f485ce3266df5077",
+  "rgba_sha256": "171989dd693d2e35c13872726db1aee82a922807c52c5090dd014182553dd75d"
+ },
+ "closeups/base/garage_blue.png": {
+  "image": "frames/closeups/base/garage_blue.webp",
+  "png_sha256": "80fa42d1a24c76cec81edccb94ca8f15f25a79fec4bf2de2fc858f5d7d61854f",
+  "rgba_sha256": "a9d805f55c412cbcfbeb68e937c173dbf9fa35d98ae7aa48781db9fde8561b22"
+ },
+ "closeups/base/garage_blue_stripes.png": {
+  "image": "frames/closeups/base/garage_blue_stripes.webp",
+  "png_sha256": "a8c325254ffce0e0c4bb1cb7017359d9b2aef54a513eee75416e2a3999f11baf",
+  "rgba_sha256": "a55acb99e0516687d2387c08719d5c69eae0ca3b5572c00691ee1f278c45997c"
+ },
+ "closeups/base/garage_e30.png": {
+  "image": "frames/closeups/base/garage_e30.webp",
+  "png_sha256": "ab931045d4522f5aeebcd490401537b660b909289a02cace6edbeb0bc0245dba",
+  "rgba_sha256": "754b44fb079244c59551ac0e606e0c5add5d3ae92f50e64e100bdce0ace343c9"
+ },
+ "closeups/base/garage_flame.png": {
+  "image": "frames/closeups/base/garage_flame.webp",
+  "png_sha256": "4ce388034263a8f5afaac8d9594c3012ae26341fe561f090567c209093096e47",
+  "rgba_sha256": "2c8571d715874f7112899516341ea104365b5738f89cf2bd4cdd680796812984"
+ },
+ "closeups/base/garage_red.png": {
+  "image": "frames/closeups/base/garage_red.webp",
+  "png_sha256": "27ed86ac7f0e0ca761d6201d7b0b6dc28e998c7196b71c8281dbb187106cf92e",
+  "rgba_sha256": "228212cd70f0e11b024fad17a32558a68e8ba5f6e22b26a25785eb0574bc00b1"
+ },
+ "closeups/base/garage_red_paint_wheels.png": {
+  "image": "frames/closeups/base/garage_red_paint_wheels.webp",
+  "png_sha256": "f287ab35f8474ff6200d98b31ed4967e9670acccad5ac37363578f7163ca8187",
+  "rgba_sha256": "c3e202d57c1802f43e657bd789f8c03d078d48baa32ad9038594215b90f992e6"
+ },
+ "closeups/base/garage_white.png": {
+  "image": "frames/closeups/base/garage_white.webp",
+  "png_sha256": "8ca6e8edba8068f856dfbcdcc65ba48886a61e1670967ccd2b18fb331f78e95c",
+  "rgba_sha256": "66027af8b191e382f47b4dfc254df02ac2206761b80911699cc493323104f555"
+ },
+ "closeups/candidate/candidate-park-chase-day-dangling.png": {
+  "image": "frames/closeups/base/base-park-chase-day-dangling.webp",
+  "png_sha256": "3c464eb2669018e2129374237f01b3ef4612a6ab76bb8b993674b21620f5e575",
+  "rgba_sha256": "07057392c22a0c30ddb9dd1e9cee70125cc003b420d89e0da3379b56bbd93735"
+ },
+ "closeups/candidate/candidate-park-chase-day-detached.png": {
+  "image": "frames/closeups/base/base-park-chase-day-detached.webp",
+  "png_sha256": "d0f393558f3b1381bdc97773eaf3dbc86e020f649cc259e1578688e04c02a5e0",
+  "rgba_sha256": "07724633ac36e36910790b5074e14c69f07fe8d104678289c4d7ad8fb7371a2b"
+ },
+ "closeups/candidate/candidate-park-chase-day-repaired.png": {
+  "image": "frames/closeups/base/base-park-chase-day-repaired.webp",
+  "png_sha256": "9c13974b2831e4e6028a47b5cb1a96d1e6a2d23b2774d78ba7a337e0390321e0",
+  "rgba_sha256": "118ea33b92310ee50bd981a73ed86294866553e99d9bebee83ce352422e16195"
+ },
+ "closeups/candidate/candidate-park-chase-day-two-cars.png": {
+  "image": "frames/closeups/base/base-park-chase-day-two-cars.webp",
+  "png_sha256": "feccfa62ab594b6c00b11d3d0238fc27fbb91618173c8ac3f485ce3266df5077",
+  "rgba_sha256": "171989dd693d2e35c13872726db1aee82a922807c52c5090dd014182553dd75d"
+ },
+ "closeups/candidate/garage_blue.png": {
+  "image": "frames/closeups/base/garage_blue.webp",
+  "png_sha256": "80fa42d1a24c76cec81edccb94ca8f15f25a79fec4bf2de2fc858f5d7d61854f",
+  "rgba_sha256": "a9d805f55c412cbcfbeb68e937c173dbf9fa35d98ae7aa48781db9fde8561b22"
+ },
+ "closeups/candidate/garage_blue_stripes.png": {
+  "image": "frames/closeups/base/garage_blue_stripes.webp",
+  "png_sha256": "a8c325254ffce0e0c4bb1cb7017359d9b2aef54a513eee75416e2a3999f11baf",
+  "rgba_sha256": "a55acb99e0516687d2387c08719d5c69eae0ca3b5572c00691ee1f278c45997c"
+ },
+ "closeups/candidate/garage_e30.png": {
+  "image": "frames/closeups/base/garage_e30.webp",
+  "png_sha256": "ab931045d4522f5aeebcd490401537b660b909289a02cace6edbeb0bc0245dba",
+  "rgba_sha256": "754b44fb079244c59551ac0e606e0c5add5d3ae92f50e64e100bdce0ace343c9"
+ },
+ "closeups/candidate/garage_flame.png": {
+  "image": "frames/closeups/base/garage_flame.webp",
+  "png_sha256": "4ce388034263a8f5afaac8d9594c3012ae26341fe561f090567c209093096e47",
+  "rgba_sha256": "2c8571d715874f7112899516341ea104365b5738f89cf2bd4cdd680796812984"
+ },
+ "closeups/candidate/garage_red.png": {
+  "image": "frames/closeups/base/garage_red.webp",
+  "png_sha256": "27ed86ac7f0e0ca761d6201d7b0b6dc28e998c7196b71c8281dbb187106cf92e",
+  "rgba_sha256": "228212cd70f0e11b024fad17a32558a68e8ba5f6e22b26a25785eb0574bc00b1"
+ },
+ "closeups/candidate/garage_red_paint_wheels.png": {
+  "image": "frames/closeups/base/garage_red_paint_wheels.webp",
+  "png_sha256": "f287ab35f8474ff6200d98b31ed4967e9670acccad5ac37363578f7163ca8187",
+  "rgba_sha256": "c3e202d57c1802f43e657bd789f8c03d078d48baa32ad9038594215b90f992e6"
+ },
+ "closeups/candidate/garage_white.png": {
+  "image": "frames/closeups/base/garage_white.webp",
+  "png_sha256": "8ca6e8edba8068f856dfbcdcc65ba48886a61e1670967ccd2b18fb331f78e95c",
+  "rgba_sha256": "66027af8b191e382f47b4dfc254df02ac2206761b80911699cc493323104f555"
+ },
+ "coarse/coarse-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "coarse/coarse-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/coarse/coarse-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "d58ed0ec4f92dc5825ccc0a4a0672244d98f7fca784553b4f3f68113819d7a58",
+  "rgba_sha256": "24ebc8b644b1e38f6f07b20377b002789ce14dcf8828e3b160d965f70e04c671"
+ },
+ "coarse/coarse-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/coarse/coarse-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "8711c5977de69183b7a24da79f8375e9403e7b0f2bf72d977954991d63b37878",
+  "rgba_sha256": "9e879faa20de7dc34dd455ca31dc4be65490f6904370caf900bd4928e676f563"
+ },
+ "damage-motion/base/base-park-chase-day-dangling.png": {
+  "image": "frames/closeups/base/base-park-chase-day-dangling.webp",
+  "png_sha256": "3c464eb2669018e2129374237f01b3ef4612a6ab76bb8b993674b21620f5e575",
+  "rgba_sha256": "07057392c22a0c30ddb9dd1e9cee70125cc003b420d89e0da3379b56bbd93735"
+ },
+ "damage-motion/base/base-park-chase-day-detached.png": {
+  "image": "frames/damage-motion/base/base-park-chase-day-detached.webp",
+  "png_sha256": "0aeab21ed0dcb7b7adc711210770b20c80cd0f3c1c522a91582e3b5e777135fa",
+  "rgba_sha256": "e1645e4ce6ed5e6ef469a3c6b7bdae99d9b3b109d63ba46223c6b5fd223312f8"
+ },
+ "damage-motion/base/base-park-chase-day-repaired.png": {
+  "image": "frames/closeups/base/base-park-chase-day-repaired.webp",
+  "png_sha256": "9c13974b2831e4e6028a47b5cb1a96d1e6a2d23b2774d78ba7a337e0390321e0",
+  "rgba_sha256": "118ea33b92310ee50bd981a73ed86294866553e99d9bebee83ce352422e16195"
+ },
+ "damage-motion/base/base-park-chase-day-two-cars.png": {
+  "image": "frames/closeups/base/base-park-chase-day-two-cars.webp",
+  "png_sha256": "feccfa62ab594b6c00b11d3d0238fc27fbb91618173c8ac3f485ce3266df5077",
+  "rgba_sha256": "171989dd693d2e35c13872726db1aee82a922807c52c5090dd014182553dd75d"
+ },
+ "damage-motion/candidate/candidate-park-chase-day-dangling.png": {
+  "image": "frames/closeups/base/base-park-chase-day-dangling.webp",
+  "png_sha256": "3c464eb2669018e2129374237f01b3ef4612a6ab76bb8b993674b21620f5e575",
+  "rgba_sha256": "07057392c22a0c30ddb9dd1e9cee70125cc003b420d89e0da3379b56bbd93735"
+ },
+ "damage-motion/candidate/candidate-park-chase-day-detached.png": {
+  "image": "frames/damage-motion/base/base-park-chase-day-detached.webp",
+  "png_sha256": "0aeab21ed0dcb7b7adc711210770b20c80cd0f3c1c522a91582e3b5e777135fa",
+  "rgba_sha256": "e1645e4ce6ed5e6ef469a3c6b7bdae99d9b3b109d63ba46223c6b5fd223312f8"
+ },
+ "damage-motion/candidate/candidate-park-chase-day-repaired.png": {
+  "image": "frames/closeups/base/base-park-chase-day-repaired.webp",
+  "png_sha256": "9c13974b2831e4e6028a47b5cb1a96d1e6a2d23b2774d78ba7a337e0390321e0",
+  "rgba_sha256": "118ea33b92310ee50bd981a73ed86294866553e99d9bebee83ce352422e16195"
+ },
+ "damage-motion/candidate/candidate-park-chase-day-two-cars.png": {
+  "image": "frames/closeups/base/base-park-chase-day-two-cars.webp",
+  "png_sha256": "feccfa62ab594b6c00b11d3d0238fc27fbb91618173c8ac3f485ce3266df5077",
+  "rgba_sha256": "171989dd693d2e35c13872726db1aee82a922807c52c5090dd014182553dd75d"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-day-00-clear.png": {
+  "image": "frames/fuji-repeat/repeat-fuji_speedway_short-chase-day-00-clear.webp",
+  "png_sha256": "81a2ff740cb950d27b3977123b269ba32f9df1bbbbf8705106111ca19e643c9b",
+  "rgba_sha256": "192b48144850564d341339d18771d3bd47fca8a9efe4a9c719736896638787e8"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-day-00-lit.png": {
+  "image": "frames/fuji-repeat/repeat-fuji_speedway_short-chase-day-00-lit.webp",
+  "png_sha256": "59831c631b5f2211e9df51ba6c8b5f8fcf57b47099b79016346ba46471dc4aaf",
+  "rgba_sha256": "c7549d0263c947af9309d929e7d676694171281cbc8c3305e216a029d6b0041c"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-day-drive-end.png": {
+  "image": "frames/fuji-repeat/repeat-fuji_speedway_short-chase-day-drive-end.webp",
+  "png_sha256": "cd29d50b274a4a3bc83b863cdc95b677e81c3792da2b035dfcfc590824a55ffa",
+  "rgba_sha256": "b6dcb2e88fdfc4745be70a17e4c20495ad78e95622e1e62f5635683ea795bc03"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-clear.webp",
+  "png_sha256": "21e2255f16bd2442d2730f5c24d9bf997d465be59e1aff9c1817b450817f14f4",
+  "rgba_sha256": "428c5e9c6999c66f00fedc071c96a369d512fde669d2356171e06851a5c37ef8"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-fuji_speedway_short-chase-golden-hour-00-lit.webp",
+  "png_sha256": "807591afd32b6dfdd7262e93bf30de698eb87acaceec415c161b7e8972eacba0",
+  "rgba_sha256": "3a8c8b50a8e9b88523f823662adfcb3b23398bdd319871768a3a9d52a871757e"
+ },
+ "fuji-repeat/repeat-fuji_speedway_short-chase-golden-hour-drive-end.png": {
+  "image": "frames/fuji-repeat/repeat-fuji_speedway_short-chase-golden-hour-drive-end.webp",
+  "png_sha256": "a7b18214456214d34da35440acfd8fef442be9aeb452da9def458cd53cfe0a09",
+  "rgba_sha256": "99d546e51e581c6a5dce7455580e8a177c51773ef1437befdd0b99e8b6715b9a"
+ },
+ "lab-4096/base/base-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/lab-4096/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "6d5139b2c754cdfc58ea2b8d7f3d525d40ffa8f4be752ac95bcf4685789eb545",
+  "rgba_sha256": "d5bd32634e15cd9371aa579d44abfe112b5454243de4ff001c01a9e098c37b63"
+ },
+ "lab-4096/base/base-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/lab-4096/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "8e892d50bb013832ee82a3f6ee98fdf7290965c8764fc55cddb98cfd4e287709",
+  "rgba_sha256": "176a9da6e50343193f4fc421d86a6c2ff7a528d6cd2e8eec6a905fafe41d1424"
+ },
+ "lab-4096/base/base-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/lab-4096/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "5a7b9cb0fc86002a5c8fd703cc9cde1148975741583203d0069a480f342d1622",
+  "rgba_sha256": "eafa44bafe9e4538c9b16fa7e85e3a3eb6200fa8533ecb1a8d8752977ecc1b37"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive00-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive00-no-car-shadow.webp",
+  "png_sha256": "2b482a98fc047ac650ed7d6bcef83417bf091d82863737f6c277c5bc3c2c082f",
+  "rgba_sha256": "22179b334b049823304383d9c7cfa7894dcfb908efa34ab85d32b356f5e6a7d2"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive01-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-lit.webp",
+  "png_sha256": "5dadbb22f3c3958b8e3ee5af8ec6f86c047f66c2e836a34ab920014b0216555f",
+  "rgba_sha256": "ea42abc01470be2dc474f813cdbdd65caf76eb62b09d4057e9f98ef3992d78ea"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive01-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive01-no-car-shadow.webp",
+  "png_sha256": "c988c598cabc1000845af726a15e5d1a4a3b7a116739bc3d60e4256c6cbed706",
+  "rgba_sha256": "23cac3a6aa8b7d15ffa41c8413c3a59cc664e3ced10c8c8eca68cb2331f2df50"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive02-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-lit.webp",
+  "png_sha256": "1bb708f81fe82e9bb87cab55bb053cd1f879919f64b2cee5e0846936526317fc",
+  "rgba_sha256": "320fc694a2223456c1af25a9d9a9c0fd60779ab0034d55a3b80ec074c1936e42"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive02-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive02-no-car-shadow.webp",
+  "png_sha256": "455156de39cc832e7fd6396d9e5ba3712d275593b3988f31112814a2d0fbe00f",
+  "rgba_sha256": "2688524a1ca7a53954f0f04044b87286029af91810947eb50522b566bc4c8855"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive03-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-lit.webp",
+  "png_sha256": "c83e0ca4057732a03c36f6aa87ed3a026e6dbd1dbd259431ff06c49f91470044",
+  "rgba_sha256": "e4c9c7c349b4852d55deb5ab3824d1ed2d20c932572c1ca245e2413368024531"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive03-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive03-no-car-shadow.webp",
+  "png_sha256": "54036964a91f5ad8496c5032f183a451c52c1751394ed69669603af09ab02a27",
+  "rgba_sha256": "322ff358c6887c4d2e40d6015db418ab42d86a0fc5de0a39fda22582fc84628d"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive04-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-lit.webp",
+  "png_sha256": "c9d361823495c8500593d36f1d302850ca1111c04a92b6c751b2f86ff4712f21",
+  "rgba_sha256": "ac17780ca09a5c12f32b537989fb62af8094f0a68f6ac1ff924cdc67ac30be9b"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive04-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive04-no-car-shadow.webp",
+  "png_sha256": "d4c05d615ca7903993c9617db1056bd224fa06b11974e607503688c9ecba454c",
+  "rgba_sha256": "9c69760370c22e0ffe8a5da38eecfe060aa62e7057347ddbaafd91dbd4dc1981"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive05-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-lit.webp",
+  "png_sha256": "85a2ca5c3adfb884b19b5e086f1ff671fee075c830cfb66ac8c5e9c7169b0789",
+  "rgba_sha256": "b247602b5f0308d94a0affc40614afa1be70ba1c6f22171c51d42c02de4b428d"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive05-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive05-no-car-shadow.webp",
+  "png_sha256": "778585b2db47e2744a8d58f3f3074d06e839b6ca863f9c3d566f4d47c28c0888",
+  "rgba_sha256": "d1584c283669e92fd8f9390e935fda381457fd04f0df5941533c64981607c1f9"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive06-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-lit.webp",
+  "png_sha256": "6b5cc288efad3a436b35fe1115db7b05687422989bc27d74d6f91f393885e599",
+  "rgba_sha256": "da5916b26ad30e23973bcfcedf0628abda904d24a3221e4d414599d678441ad7"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive06-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive06-no-car-shadow.webp",
+  "png_sha256": "44859c7ddb5f2cc4b6953899fc30f1f733be7785d3ee4434fda4491eac53e39a",
+  "rgba_sha256": "7b60d4de8a08db3a81a5fe9b04772ddbee9e3af86b064e8516f8036f8b680e18"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive07-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-lit.webp",
+  "png_sha256": "a8a8d4a95858dd5aa900f996f868f032512d75cf7f70a74bc2055a6bd596774e",
+  "rgba_sha256": "9dbe0eecf6efb12c8d1e468ac44b89ca441ffdbabfd41e59c396655ce077fdf1"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive07-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive07-no-car-shadow.webp",
+  "png_sha256": "790e7fad23302e53ce2040d5a05d95fef3742292ba7ff27a4a2d471bbc61c01b",
+  "rgba_sha256": "2e560657525657787c775ccd5426ae7724736b72914dc87a9f98c63cfe73ca7b"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive08-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-lit.webp",
+  "png_sha256": "b19496c5e333db85da6e897e228233b1db821adc56ee514cb890d2384c588866",
+  "rgba_sha256": "3c7702f10015881b20e90b738639da279ef247b5155b66cc920da8840a148365"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-drive08-no-car-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-drive08-no-car-shadow.webp",
+  "png_sha256": "b55b24f6343c7dea692b5c6c7f3714f7a4343864af7ced16c5b6315aecc8e7cc",
+  "rgba_sha256": "ed7f060cecee6a885a553b6aea8d26ccf90d646b5325e58e6384f66d8e187c1e"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-flat.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-flat.webp",
+  "png_sha256": "21b447bdeff9ed8281f4a3271e2bd292b6a9e6efafa3dce88cab8738cc45e958",
+  "rgba_sha256": "fdbba16143a24e334d2c0b70a0b57a0f0dd2ba217a56dadac9a2af9a6b99e644"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "legacy-controls/original/original-touge-chase-golden-hour-no-barrier-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-no-barrier-shadow.webp",
+  "png_sha256": "e90a60b57a4f76151e7d1b34dcbad7c901f87407e130ae13dfb0801267a3a714",
+  "rgba_sha256": "de99d8607fbde9627c3d99b3a0558096cd779990ddcc4d9708eb59b998580350"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive00-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive01-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-lit.webp",
+  "png_sha256": "5dadbb22f3c3958b8e3ee5af8ec6f86c047f66c2e836a34ab920014b0216555f",
+  "rgba_sha256": "ea42abc01470be2dc474f813cdbdd65caf76eb62b09d4057e9f98ef3992d78ea"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive01-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-01-clear.webp",
+  "png_sha256": "878b033a97221fd9af990f7f22005660891bcd8c8a48014de928aaea4ffe72b2",
+  "rgba_sha256": "37cd5d06ad8773c48526065ace95aa5130316d76e43b9ea1080cf3fc890e8353"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive02-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-lit.webp",
+  "png_sha256": "1bb708f81fe82e9bb87cab55bb053cd1f879919f64b2cee5e0846936526317fc",
+  "rgba_sha256": "320fc694a2223456c1af25a9d9a9c0fd60779ab0034d55a3b80ec074c1936e42"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive02-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-02-clear.webp",
+  "png_sha256": "619eabf529cdc43e11a73e651f8dcf842515dc1c834207e480bbcb3eb5fa0cbe",
+  "rgba_sha256": "b8eb64c03e7e2a9ad15a14b77b7eeea7cdcf2a7b7531241bcbd4965eda4e8538"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive03-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-lit.webp",
+  "png_sha256": "c83e0ca4057732a03c36f6aa87ed3a026e6dbd1dbd259431ff06c49f91470044",
+  "rgba_sha256": "e4c9c7c349b4852d55deb5ab3824d1ed2d20c932572c1ca245e2413368024531"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive03-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-03-clear.webp",
+  "png_sha256": "2c42581062e7dc47f5c9d27314f8eb35333129d20f093a4e5e325bea28b39ff3",
+  "rgba_sha256": "9c398e0991d8050857b3270fe02064328e003fcb2c5b8b7497e1ee32705828b9"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive04-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-lit.webp",
+  "png_sha256": "c9d361823495c8500593d36f1d302850ca1111c04a92b6c751b2f86ff4712f21",
+  "rgba_sha256": "ac17780ca09a5c12f32b537989fb62af8094f0a68f6ac1ff924cdc67ac30be9b"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive04-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-04-clear.webp",
+  "png_sha256": "cf3f509fbda1de31ce2e74698b6e1d8447242e75571efe65708328ec84eeb285",
+  "rgba_sha256": "9ef49d10b0f63858de7c7ef20dcc0c257b4de7267a353246fe4222061b8e02ad"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive05-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-lit.webp",
+  "png_sha256": "85a2ca5c3adfb884b19b5e086f1ff671fee075c830cfb66ac8c5e9c7169b0789",
+  "rgba_sha256": "b247602b5f0308d94a0affc40614afa1be70ba1c6f22171c51d42c02de4b428d"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive05-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-05-clear.webp",
+  "png_sha256": "b6552a6afd50d05e0de8a6ef112f4a6431405e3d8ee9a6caf0dadc528df8e5e5",
+  "rgba_sha256": "6c2bf414f3f4bc92d52fe906b0391c5bcda3c10687e6f9a8fd015a97f9f4ad06"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive06-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-lit.webp",
+  "png_sha256": "6b5cc288efad3a436b35fe1115db7b05687422989bc27d74d6f91f393885e599",
+  "rgba_sha256": "da5916b26ad30e23973bcfcedf0628abda904d24a3221e4d414599d678441ad7"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive06-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-06-clear.webp",
+  "png_sha256": "600cade5a258d19a5ebc08c987c021b74a60fc112594d5da36d4eb4749348428",
+  "rgba_sha256": "f507c0ffad716ed605ebdd9311deef465ac7c27df6eeacf526888ead016a7c40"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive07-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-lit.webp",
+  "png_sha256": "a8a8d4a95858dd5aa900f996f868f032512d75cf7f70a74bc2055a6bd596774e",
+  "rgba_sha256": "9dbe0eecf6efb12c8d1e468ac44b89ca441ffdbabfd41e59c396655ce077fdf1"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive07-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-07-clear.webp",
+  "png_sha256": "0244d20cedd61e84437aeca44ff5f96165c43a4c0dc40094cc726fbf9acf4029",
+  "rgba_sha256": "197c9cc461effe8629c41436d53ab060b03d1e986e068346fdf96bd20422879a"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive08-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-lit.webp",
+  "png_sha256": "b19496c5e333db85da6e897e228233b1db821adc56ee514cb890d2384c588866",
+  "rgba_sha256": "3c7702f10015881b20e90b738639da279ef247b5155b66cc920da8840a148365"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-drive08-no-car-shadow.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-08-clear.webp",
+  "png_sha256": "7f6f23ddaf2730b5dbb867a48678e80eec194f7eb5a3716037c207126e422b4a",
+  "rgba_sha256": "ff30047cef3716eed218efba95baa1080b1862de4f5cc5e8b1ac10ab54befb67"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-flat.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-flat.webp",
+  "png_sha256": "21b447bdeff9ed8281f4a3271e2bd292b6a9e6efafa3dce88cab8738cc45e958",
+  "rgba_sha256": "fdbba16143a24e334d2c0b70a0b57a0f0dd2ba217a56dadac9a2af9a6b99e644"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "legacy-controls/patched/patched-touge-chase-golden-hour-no-barrier-shadow.png": {
+  "image": "frames/legacy-controls/original/original-touge-chase-golden-hour-no-barrier-shadow.webp",
+  "png_sha256": "e90a60b57a4f76151e7d1b34dcbad7c901f87407e130ae13dfb0801267a3a714",
+  "rgba_sha256": "de99d8607fbde9627c3d99b3a0558096cd779990ddcc4d9708eb59b998580350"
+ },
+ "receiver/shadow-receivers.png": {
+  "image": "frames/receiver/shadow-receivers.webp",
+  "png_sha256": "f687ed991a32f9714007d82349014848ed8b28d2887059626759795faac7334c",
+  "rgba_sha256": "bb9ce23d90ea8e196afdf9d82665cc1e1d2ea77398428abc6b040231e04e14b4"
+ },
+ "scale-1.5/base/base-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "25654a451863585834a696b16b356fdfd36a0f623f99812513855eb066c49fbd",
+  "rgba_sha256": "b687083b623b743f591922368e3c73e412d68754b99392943692eff932debec6"
+ },
+ "scale-1.5/base/base-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "8b4be2d02af196c40b30f3ea50f13f15eae9e3a8e4dfaa539dbfd7c7c6018f8b",
+  "rgba_sha256": "54d4ad68d79d17c0d917a7f9ebb7feacad7524c94ba23cd96d8949c6ef685816"
+ },
+ "scale-1.5/base/base-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "581d6e3cac596e1bf581ebe6daac848e2bdfd2c7ade90428356e12d5776458c3",
+  "rgba_sha256": "e9074901684140fff7c4931cd6888d6aea0c4bf4c84c4021cc0a3fe3d2dd642a"
+ },
+ "scale-1.5/candidate/candidate-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "25654a451863585834a696b16b356fdfd36a0f623f99812513855eb066c49fbd",
+  "rgba_sha256": "b687083b623b743f591922368e3c73e412d68754b99392943692eff932debec6"
+ },
+ "scale-1.5/candidate/candidate-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "8b4be2d02af196c40b30f3ea50f13f15eae9e3a8e4dfaa539dbfd7c7c6018f8b",
+  "rgba_sha256": "54d4ad68d79d17c0d917a7f9ebb7feacad7524c94ba23cd96d8949c6ef685816"
+ },
+ "scale-1.5/candidate/candidate-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/scale-1.5/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "581d6e3cac596e1bf581ebe6daac848e2bdfd2c7ade90428356e12d5776458c3",
+  "rgba_sha256": "e9074901684140fff7c4931cd6888d6aea0c4bf4c84c4021cc0a3fe3d2dd642a"
+ },
+ "scale-1/base/base-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "scale-1/base/base-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "scale-1/base/base-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "9ae99eb20bbc464e6a2343ee427a64befa971f6fa8f279aa0442937c80bc786c",
+  "rgba_sha256": "29859972a7c3d7ce14c0e1fc701d90c1cdc4efb556f707937b77b887044ecfe4"
+ },
+ "scale-1/candidate/candidate-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "cbd9dda23ff9e1a8c4758a5fa793030b2a2999ac9df6c08d5f3cf97b6fa83c9f",
+  "rgba_sha256": "7116e803a96f4c1c0fb2fea87abb3e9185ed70cdab3e71cdb653eb8749101fbc"
+ },
+ "scale-1/candidate/candidate-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "96a72d6ab6ebb96e662c19dfd89a7772662c90364bac8e32650a0a6e4c6a3533",
+  "rgba_sha256": "25a60ef443b8f49967b51d9122ba6173f453ef3f4578a06df3b521b0b0e54b39"
+ },
+ "scale-1/candidate/candidate-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/base/base-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "9ae99eb20bbc464e6a2343ee427a64befa971f6fa8f279aa0442937c80bc786c",
+  "rgba_sha256": "29859972a7c3d7ce14c0e1fc701d90c1cdc4efb556f707937b77b887044ecfe4"
+ },
+ "scale-2.0/base/base-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "d510376cf13755cb6a67ab82f191c8c3641f2ff65a21cedc81026644b39727af",
+  "rgba_sha256": "0c0c721f57dded945f1fc97c35e3f910e2170844bb3bbb98747bae5ba669330d"
+ },
+ "scale-2.0/base/base-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "7ba38def537e5c1698ec0992e993f6c6ac8b0c52a087455ed9902cfae2478570",
+  "rgba_sha256": "9cae8493e80437577afd6ff49f93f53755d7e8e8311478eca79d0b95d8da1479"
+ },
+ "scale-2.0/base/base-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "71c62dd96f8352d39aa112296f8211353bda30ff8d453c7b2484cf844ba8906f",
+  "rgba_sha256": "c05b54c90c6d79be00e1b432ec28bf8946e9fc3cf23e5e159dbc1bb52622dc5a"
+ },
+ "scale-2.0/candidate/candidate-touge-chase-golden-hour-00-clear.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-00-clear.webp",
+  "png_sha256": "d510376cf13755cb6a67ab82f191c8c3641f2ff65a21cedc81026644b39727af",
+  "rgba_sha256": "0c0c721f57dded945f1fc97c35e3f910e2170844bb3bbb98747bae5ba669330d"
+ },
+ "scale-2.0/candidate/candidate-touge-chase-golden-hour-00-lit.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-00-lit.webp",
+  "png_sha256": "7ba38def537e5c1698ec0992e993f6c6ac8b0c52a087455ed9902cfae2478570",
+  "rgba_sha256": "9cae8493e80437577afd6ff49f93f53755d7e8e8311478eca79d0b95d8da1479"
+ },
+ "scale-2.0/candidate/candidate-touge-chase-golden-hour-drive-end.png": {
+  "image": "frames/scale-2.0/candidate/candidate-touge-chase-golden-hour-drive-end.webp",
+  "png_sha256": "71c62dd96f8352d39aa112296f8211353bda30ff8d453c7b2484cf844ba8906f",
+  "rgba_sha256": "c05b54c90c6d79be00e1b432ec28bf8946e9fc3cf23e5e159dbc1bb52622dc5a"
+ }
+}

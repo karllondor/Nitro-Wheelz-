@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-01 16:56:58 APP START v0.1.64
+red NW_Paint indices 36564 -> 20904
+red NW_Atlas indices 74412 -> 64128
+white NW_Paint indices 36564 -> 33264
+white NW_Atlas indices 74412 -> 27474
+white NW_Paint indices 29544 -> 26244
+white NW_Atlas indices 74412 -> 27474
+PASS: simultaneous red, white and split-bumper bodies retain every casting triangle at every imported LOD, independent bumpers, wheel swaps and contact planes

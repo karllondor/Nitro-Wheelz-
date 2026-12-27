@@ -1,0 +1,2 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PASS: desktop/Web menus on 6 window sizes x PC/Web: 8 pages (main, tracks, setup, settings, developer, builder, park, player card) + pause + garage - no off-screen or overlapping controls (scroll-clipped parts excluded), window-relative button / font caps with a 10.5 px readability floor, no scrolling on short landscape pages, BACK always visible with a vector chevron, visible focus corner marks, every shown character exists in Exo 2, real mouse clicks, keyboard focus / ui_down / ui_accept / ui_cancel

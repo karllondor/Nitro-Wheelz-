@@ -1,0 +1,85 @@
+{
+  "confirmations": [
+    {
+      "button": "RESTART",
+      "prompt": null,
+      "arrives": "CAMERA",
+      "status": "PASS",
+      "events": [
+        {
+          "state": "single",
+          "point": [
+            130,
+            390
+          ],
+          "presses": 1,
+          "input_s": 0.324,
+          "elapsed_s": 9.544
+        }
+      ],
+      "elapsed_s": 15.24
+    },
+    {
+      "button": "GARAGE MENU",
+      "prompt": null,
+      "arrives": "NITRO WHEELZ PARK",
+      "status": "PASS",
+      "events": [
+        {
+          "state": "single",
+          "point": [
+            165,
+            454
+          ],
+          "presses": 1,
+          "input_s": 0.321,
+          "elapsed_s": 9.217
+        }
+      ],
+      "elapsed_s": 17.547
+    }
+  ],
+  "official_throttle_delta": 20.8,
+  "camera_cycle_deltas": {
+    "TOP-DOWN>CHASE": 16.93,
+    "CHASE>CHASE CLOSE": 13.26,
+    "CHASE CLOSE>TOP-DOWN": 15.59
+  },
+  "preset_transition_deltas": [
+    58.62,
+    38.03,
+    33.57
+  ],
+  "park_camera_delta": 16.93,
+  "night_beam_pixels_gain": 15665,
+  "red_pixels_released_handbrake_combined_brake": [
+    2483,
+    2579,
+    2593,
+    2563
+  ],
+  "rear_lens_red_excess": [
+    [
+      49.59,
+      48.86
+    ],
+    [
+      143.51,
+      133.94
+    ],
+    [
+      151.44,
+      140.54
+    ],
+    [
+      163.41,
+      160.51
+    ]
+  ],
+  "mixed_runtime_engine_samples": {
+    "median_ms": 50.0,
+    "p95_ms": 83.33,
+    "fps_from_median": 20.0,
+    "samples": 25
+  }
+}

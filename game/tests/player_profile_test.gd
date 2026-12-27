@@ -5,7 +5,7 @@ extends SceneTree
 ##    table puts POINTS flush right and a 14-character name / car label fits;
 ##  * avatar: skin / hair / style / t-shirt cycle through their palettes and are
 ##    always in range, saved locally;
-##  * progress: the tracks driven (only ones that can still be loaded) with the
+##  * progress: every track driven, including unavailable track history, with the
 ##    best time / points / stars, total stars = the best stars per track summed;
 ##  * the first-launch WELCOME page asks for a name (CONTINUE only with a valid
 ##    one) and saves it; the main menu shows the player chip;
@@ -50,7 +50,7 @@ func _run() -> void:
         printerr("FAIL: "+err)
         quit(1)
         return
-    print("PASS: player card - name 2..14 characters (Polish letters kept, junk dropped), every car label <= 14, TOP RUNS points flush right with a 14-character name / car fitting, avatar palettes cycle + saved, progress rows (only loadable tracks, best time / points / stars, total stars), WELCOME asks for a name, DRIVE -> RACE SETUP -> track list / garage -> back, garage has a TRACK button, profile track -> setup")
+    print("PASS: player card - name 2..14 characters (Polish letters kept, junk dropped), every car label <= 14, TOP RUNS points flush right with a 14-character name / car fitting, avatar palettes cycle + saved, progress rows (all driven tracks, best time / points / stars, total stars), WELCOME asks for a name, DRIVE -> RACE SETUP -> track list / garage -> back, garage has a TRACK button, profile track -> setup")
     for _f in range(3):
         await process_frame
     quit(0)
@@ -129,12 +129,14 @@ func _checks() -> String:
     var known: Array = [{"id":"t_a","name":"TRACK A","path":"res://tracks/benchmark_oval.json"},
         {"id":"t_b","name":"TRACK B","path":"res://tracks/benchmark_sweepers.json"},{"id":"t_none","name":"NEVER DRIVEN","path":"x"}]
     var rows: Array = PROGRESS.rows(known)
-    if rows.size() != 2 or str(rows[0]["id"]) != "t_b" or str(rows[1]["id"]) != "t_a":
-        return "Progress rows: only loadable driven tracks, newest first (%s)" % str(rows)
-    if absf(float(rows[1]["best_seconds"])-64.5) > 0.001 or int(rows[1]["best_points"]) != 9000 or int(rows[1]["best_stars"]) != 3 or int(rows[1]["runs"]) != 2:
+    if rows.size() != 3 or str(rows[0]["id"]) != "t_deleted" or str(rows[1]["id"]) != "t_b" or str(rows[2]["id"]) != "t_a":
+        return "Progress rows must retain unavailable track history, newest first (%s)" % str(rows)
+    if str(rows[0].get("path", "")) != "" or str(rows[0].get("mode", "")) != "standard":
+        return "Unavailable legacy history must have no drive path and retain standard scoring mode"
+    if absf(float(rows[2]["best_seconds"])-64.5) > 0.001 or int(rows[2]["best_points"]) != 9000 or int(rows[2]["best_stars"]) != 3 or int(rows[2]["runs"]) != 2:
         return "Best time / points / stars of a track"
-    if PROGRESS.total_stars(rows) != 5:
-        return "Total stars = best stars per track summed (got %d)" % PROGRESS.total_stars(rows)
+    if PROGRESS.total_stars(rows.slice(1)) != 5 or PROGRESS.total_stars(rows) != 8:
+        return "Known-track stars must stay unchanged and unavailable history must retain its earned stars"
     if PROGRESS.star_text(2) != "★★☆":
         return "Star text"
     # ---- welcome
@@ -153,6 +155,9 @@ func _checks() -> String:
     if go.disabled:
         return "A valid name must enable CONTINUE"
     go.pressed.emit()
+    var deadline := Time.get_ticks_msec() + 5000
+    while bool(b.get("_welcome_pending")) and Time.get_ticks_msec() < deadline:
+        await process_frame
     if not PROFILE.has_profile() or PROFILE.get_driver_name() != "Ola K" or str(b.get("page_name")) != "main":
         return "CONTINUE must save the name and open the main menu"
     if b.find_child("PROFILE",true,false) == null or b.find_child("Avatar",true,false) == null:
@@ -187,7 +192,8 @@ func _checks() -> String:
     if int(PROFILE.avatar()["skin"]) != (skin_before+1) % PROFILE.SKIN.size():
         return "SKIN must cycle the avatar"
     var stars_l: Label = b.find_child("Total stars",true,false) as Label
-    if stars_l == null or not stars_l.text.contains("★"):
+    # phone: the star glyph is part of the text; desktop / Web: a vector star icon sits beside the label (no glyph in the font)
+    if stars_l == null or not stars_l.text.contains("STARS") or not (stars_l.text.contains("★") or stars_l.get_parent().find_child("Icon star",false,false) != null):
         return "The profile page must show the total stars"
     var driven: Button = _find_button(b,"Driven t_a")
     if driven != null:
@@ -217,6 +223,7 @@ func _checks() -> String:
     # ---- garage
     var garage: Control = (load("res://scenes/garage.tscn") as PackedScene).instantiate()
     garage.set("navigate_enabled",false)
+    ProjectSettings.set_setting("nitro/garage_return","setup")
     root.add_child(garage)
     await process_frame
     var tb: Button = garage.find_child("Garage track",true,false) as Button
@@ -230,8 +237,20 @@ func _checks() -> String:
     (garage.find_child("Garage back",true,false) as Button).pressed.emit()
     if str(ProjectSettings.get_setting("nitro/boot_page","")) != "setup":
         return "Garage BACK must return to where it was opened from"
-    (garage.find_child("Garage drive",true,false) as Button).pressed.emit()
-    if not str(garage.get("last_scene")).ends_with("race.tscn"):
+    var choice := garage.find_child("Garage drive",true,false) as Button
+    ProjectSettings.set_setting("nitro/garage_return","setup")
+    choice.pressed.emit()
+    if choice.text != "SELECT" or str(ProjectSettings.get_setting("nitro/boot_page","")) != "setup":
+        return "Garage SELECT must return to Freestyle"
+    garage.queue_free()
+    await process_frame
+    garage = (load("res://scenes/garage.tscn") as PackedScene).instantiate()
+    garage.set("navigate_enabled",false)
+    root.add_child(garage)
+    await process_frame
+    choice = garage.find_child("Garage drive",true,false) as Button
+    choice.pressed.emit()
+    if choice.text != "DRIFT" or not str(garage.get("last_scene")).ends_with("race.tscn"):
         return "Garage DRIVE must start the race on the selected track"
     garage.queue_free()
     await process_frame

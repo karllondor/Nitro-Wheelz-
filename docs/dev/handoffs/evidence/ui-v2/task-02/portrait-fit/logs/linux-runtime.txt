@@ -1,0 +1,7 @@
+Local Linux release export completed with Godot 4.7.2. The binary was kept local.
+The first shared X11 run navigated to the race, exercised throttle and completed Restart. After OCR returned a stale Pause image, a retry at the Garage/Menu coordinates clicked Builder.
+AssertionError: Confirming 'GARAGE MENU' never reached 'NITRO WHEELZ PARK' with pause closed in the running linux game
+
+A fresh Pause title image now gates the retry click. The OCR negative control reproduces the previous duplicate click.
+The second shared X11 run stopped earlier, during its initial throttle image comparison.
+AssertionError: Throttle did not alter the circuit view: 0.0

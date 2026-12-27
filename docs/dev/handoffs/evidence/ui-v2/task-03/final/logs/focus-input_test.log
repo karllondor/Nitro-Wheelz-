@@ -1,0 +1,5 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 08:18:37 APP START v0.1.64
+PASS: keyboard + Xbox mappings, deadzones, logical action input
+NOT RUN: physical Xbox USB/Bluetooth device behavior

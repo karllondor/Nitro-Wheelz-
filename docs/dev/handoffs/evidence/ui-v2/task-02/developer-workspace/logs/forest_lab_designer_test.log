@@ -1,0 +1,2 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+PASS: FOREST LAB Tree Designer - builds (3D preview + panel), eight species, 10 sliders + forest scale all real, an edit moves the preview geometry and is remembered per species, EDITED / COMPARE / GALLERY / STAND / LOD BOTH build what they say, presets save / refuse silent overwrite / confirm / load / paste, USE ON TOUGE and STOCK GEOMETRY set the developer preset, DEVELOPER > FOREST LAB (default CLASSIC) / DENSITY / TREE DESIGNER work; NOT proven: touch orbit and pinch feel on a phone

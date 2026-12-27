@@ -11,7 +11,12 @@ class_name NitroMobileModal
 ## Data protection is unchanged: the callback does the guarded store operation and returns an error string; on an
 ## error the card stays open and shows it (nothing is overwritten or deleted silently). CANCEL never touches files.
 const STYLE = preload("res://scripts/ui/hud_style.gd")
+## v0.1.65 UI/UX 2.0: ConfirmDialog component styling (NWModal card, graphite CANCEL first, orange / danger confirm).
+## Same flow: CANCEL is focused by default, exact-name messages, input validation, nitro_modal group exclusivity.
+const THEME_V2 = preload("res://scripts/ui/v2/nw_theme.gd")
+const T = preload("res://scripts/ui/v2/nw_tokens.gd")
 const DANGER: Color = Color(1.0,0.36,0.40)
+const DESTRUCTIVE := ["DELETE", "CLEAR", "DISCARD"]
 
 signal confirmed
 signal canceled
@@ -58,12 +63,14 @@ func get_cancel_button() -> Button:
     return _cancel
 
 func _build(s: Vector2, action: String, initial_name: Variant) -> void:
+    var previous := get_viewport().gui_get_focus_owner()
+    var hide_focus := previous == null or not previous.has_focus(true)
     add_to_group("nitro_modal")
     unit = ui_unit_for(s)
     var portrait: bool = s.y > s.x
     var root := Control.new()
     root.name = "Modal root"
-    root.theme = STYLE.screen_theme(unit)
+    root.theme = THEME_V2.build(unit*0.72,portrait)
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     root.mouse_filter = Control.MOUSE_FILTER_STOP
     add_child(root)
@@ -75,6 +82,7 @@ func _build(s: Vector2, action: String, initial_name: Variant) -> void:
     root.add_child(dim)
     _card = PanelContainer.new()
     _card.name = "Card"
+    _card.theme_type_variation = "NWModal"
     var w: float = minf(s.x*(0.92 if portrait else 0.62),980.0*unit)
     _card.custom_minimum_size = Vector2(w,0.0)
     _card.position = Vector2((s.x-w)*0.5,s.y*(0.09 if portrait else 0.08))
@@ -91,9 +99,9 @@ func _build(s: Vector2, action: String, initial_name: Variant) -> void:
     title.name = "Title"
     title.text = title_text
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_override("font",STYLE.BOLD)
+    title.add_theme_font_override("font",T.FONT_BOLD)
     title.add_theme_font_size_override("font_size",int(30.0*unit))
-    title.add_theme_color_override("font_color",DANGER if action == "DELETE" else STYLE.WHITE)
+    title.add_theme_color_override("font_color",DANGER if DESTRUCTIVE.has(action) else STYLE.WHITE)
     col.add_child(title)
     _message_label = Label.new()
     _message_label.name = "Message"
@@ -114,14 +122,14 @@ func _build(s: Vector2, action: String, initial_name: Variant) -> void:
         name_edit.add_theme_font_size_override("font_size",int(28.0*unit))
         var box := StyleBoxFlat.new()
         box.bg_color = Color(0.09,0.09,0.12)
-        box.border_color = STYLE.EDGE
+        box.border_color = T.EDGE
         box.set_border_width_all(int(maxf(2.0,2.0*unit)))
         box.set_corner_radius_all(int(12.0*unit))
         box.content_margin_left = 18.0*unit
         box.content_margin_right = 12.0*unit
         name_edit.add_theme_stylebox_override("normal",box)
         var focus_box: StyleBoxFlat = box.duplicate()
-        focus_box.border_color = STYLE.PINK
+        focus_box.border_color = T.FOCUS
         name_edit.add_theme_stylebox_override("focus",focus_box)
         name_edit.text_submitted.connect(func(_t: String) -> void: _confirm())
         col.add_child(name_edit)
@@ -138,29 +146,43 @@ func _build(s: Vector2, action: String, initial_name: Variant) -> void:
     row.name = "Buttons"
     row.add_theme_constant_override("separation",int(16.0*unit))
     col.add_child(row)
-    _cancel = _button("CANCEL",false)
+    _cancel = _button("CANCEL")
     _cancel.name = "Cancel"
     _cancel.pressed.connect(cancel)
     row.add_child(_cancel)
-    _ok = _button(action,true)
+    _ok = _button(action)
     _ok.name = "Confirm"
     _ok.pressed.connect(_confirm)
     row.add_child(_ok)
-    if action == "DELETE":
-        _ok.add_theme_color_override("font_color",DANGER)
+    if DESTRUCTIVE.has(action):
+        _ok.theme_type_variation = "NWDanger"
+    # Keep keyboard and controller traversal within this overlay while it owns input.
+    var controls: Array[Control] = [_cancel, _ok]
+    if name_edit != null:
+        controls.push_front(name_edit)
+    for i in controls.size():
+        var control := controls[i]
+        var next := control.get_path_to(controls[(i + 1) % controls.size()])
+        var previous_path := control.get_path_to(controls[posmod(i - 1, controls.size())])
+        control.focus_next = next
+        control.focus_previous = previous_path
+        control.focus_neighbor_right = next
+        control.focus_neighbor_bottom = next
+        control.focus_neighbor_left = previous_path
+        control.focus_neighbor_top = previous_path
     if name_edit != null:
         name_edit.grab_focus()
         name_edit.select_all()
     else:
-        _cancel.grab_focus() # the safe choice has the focus (controller / keyboard)
+        _cancel.grab_focus(hide_focus) # the safe choice has the focus (controller / keyboard)
 
-func _button(caption: String, primary: bool) -> Button:
+func _button(caption: String) -> Button:
     var b := Button.new()
     b.text = caption
     b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     b.custom_minimum_size = Vector2(0.0,88.0*unit)
     b.add_theme_font_size_override("font_size",int(26.0*unit))
-    STYLE.style_button(b,unit,primary)
+    b.focus_mode = Control.FOCUS_ALL
     return b
 
 func _confirm() -> void:

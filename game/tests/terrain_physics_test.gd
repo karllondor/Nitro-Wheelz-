@@ -12,6 +12,7 @@ const CAT = preload("res://scripts/world/terrain/terrain_catalog.gd")
 const FIELD = preload("res://scripts/world/terrain/terrain_field.gd")
 const TT = preload("res://scripts/world/terrain/terrain_track.gd")
 const PHYS = preload("res://scripts/world/terrain/physics_dev.gd")
+const DEV = preload("res://scripts/dev_settings.gd")
 const RACE = preload("res://scenes/race.tscn")
 const DT: float = 1.0/120.0
 const LOOP_PATH: String = "user://nitro_track_qa_terrain_loop.json"
@@ -19,6 +20,7 @@ const ROUTE_PATH: String = "user://nitro_track_qa_terrain_route.json"
 
 var saved_settings: Dictionary = {}
 var failed: bool = false
+var saved_wall_mode: String
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -26,6 +28,7 @@ func _initialize() -> void:
 func _fail(msg: String) -> void:
     failed = true
     PHYS.save_settings(saved_settings)
+    DEV.set_value("developer","retaining_walls",saved_wall_mode)
     print("FAIL: "+msg)
     quit(1)
 
@@ -48,6 +51,7 @@ func _kill(race: Node3D) -> void:
 
 func _run() -> void:
     saved_settings = PHYS.load_settings()
+    saved_wall_mode = str(DEV.get_value("developer","retaining_walls","all"))
     # --- pure maths
     if PHYS.grade_acceleration(Vector2(1,0),0.06,0) != Vector2.ZERO:
         _fail("0 % grade force must add nothing")
@@ -187,11 +191,15 @@ func _run() -> void:
         _fail("Open route generation failed")
         return
     _write(ROUTE_PATH,route["data"])
+    DEV.set_value("developer","retaining_walls","off")
     var rr: Node3D = _race(ROUTE_PATH)
     if not bool(rr.route_mode) or rr.track.closed_loop or int(rr.hud.lap_limit) != 1:
         _fail("Open route must race as one lap without a wrap segment")
         return
     var tr: NitroDriftTrack = rr.track
+    if tr.terrain.wall_mode != "off":
+        _fail("Generated race must honour the saved retaining wall setting")
+        return
     # v0.1.27: open routes end in a staging paddock / parc ferme (no cut-off
     # road) and the start has a light pole.
     var vinfo: Dictionary = tr.terrain.scenery.venue_info
@@ -230,6 +238,7 @@ func _run() -> void:
         return
     _kill(rr)
     PHYS.save_settings(saved_settings)
+    DEV.set_value("developer","retaining_walls",saved_wall_mode)
     DirAccess.remove_absolute(LOOP_PATH)
     DirAccess.remove_absolute(ROUTE_PATH)
     print("PASS: elevation physics presets 0/25/50/75/100 %% monotonic (%.2f/%.2f/%.2f/%.2f/%.2f m/s after 2 s parked on %.1f %%; rolling resistance holds the low presets), uphill full throttle 3 s %.1f -> %.1f m/s at 100 %%, 0 %% = parked, flat track bit-identical at 100 %%, snap grounding + nose-up pitch, chase camera above terrain, telemetry, open route finish + end caps + start / finish areas + start lights" % [speeds[0],speeds[1],speeds[2],speeds[3],speeds[4],best*100.0,climb[0],climb[1]])

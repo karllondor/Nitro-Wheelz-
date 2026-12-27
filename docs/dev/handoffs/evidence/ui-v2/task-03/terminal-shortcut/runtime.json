@@ -1,0 +1,142 @@
+{
+  "base": "650760cd585efb0309b6bcb65b61f2440a2524ef",
+  "previous": "80907a8819895682b53bf4fc7a7a3bf2ab3d32cb",
+  "implementation": "c092a422645830a90b5a45ea553a804103b859b9",
+  "renderer": "Godot 4.7.2 Linux/X11 + OpenGL Compatibility on llvmpipe. Simulated 720x1280 phone, desktop and Web profile at 1280x720. A separate Chromium WebGL2 run used the release Web export.",
+  "menu_activation": {
+    "mobile": "Godot screen touch at button centre",
+    "pc": "Godot left mouse button at button centre",
+    "web": "keyboard Enter after focusing the button in the Web layout; browser test also clicked the exported game and returned via Escape"
+  },
+  "menu_entries": {
+    "before": {
+      "mobile": {
+        "opened": "dev",
+        "rect": [
+          24.1875,
+          1188.85278320312,
+          300.375,
+          70.892333984375
+        ]
+      },
+      "pc": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          168.0,
+          44.0
+        ]
+      },
+      "web": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          168.0,
+          44.0
+        ]
+      }
+    },
+    "after": {
+      "mobile": {
+        "opened": "dev",
+        "rect": [
+          24.1875,
+          1171.41101074219,
+          88.3125,
+          88.3341064453125
+        ]
+      },
+      "pc": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          44.0,
+          44.0
+        ]
+      },
+      "web": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          44.0,
+          44.0
+        ]
+      }
+    },
+    "packed": {
+      "mobile": {
+        "opened": "dev",
+        "rect": [
+          24.1875,
+          1171.41101074219,
+          88.3125,
+          88.3341064453125
+        ]
+      },
+      "pc": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          44.0,
+          44.0
+        ]
+      },
+      "web": {
+        "opened": "dev",
+        "rect": [
+          32.0,
+          628.0,
+          44.0,
+          44.0
+        ]
+      }
+    }
+  },
+  "race_frames": [
+    "mobile-chase",
+    "mobile-top-down",
+    "mobile-chase-close",
+    "mobile-safe-chase",
+    "mobile-safe-top-down",
+    "mobile-safe-chase-close",
+    "pc-chase",
+    "pc-top-down",
+    "pc-chase-close",
+    "web-chase",
+    "web-top-down",
+    "web-chase-close"
+  ],
+  "track_name_at_720x1280": {
+    "before": {
+      "white_pixels": 217,
+      "ink_xyxy": [
+        223,
+        23,
+        335,
+        36
+      ]
+    },
+    "after": {
+      "white_pixels": 501,
+      "ink_xyxy": [
+        220,
+        23,
+        337,
+        36
+      ]
+    }
+  },
+  "checks": {
+    "main_menu_test": "PASS: v0.1.65 main menu - DRIFT NOW (focused primary) / GARAGE / TRACKS / MULTIPLAYER / BUILDER / SETTINGS rail, Park / car / personal-best cards and profile chip with their routes, track list, builder tools, settings panel, developer section",
+    "ui_icons_test": "PASS: 12 vector icons x 3 sizes x 3 window scales rasterise to real shapes (6-80 % coverage), are cached and tinted, ICONS.apply sets a crisp real-pixel icon; the replaced glyphs (U+25C0 U+25B6 U+25B8 U+25BE U+270E U+21BB U+2605) are confirmed missing from Exo 2",
+    "ui_v2_hud_contract": "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "android_ux_rescue_test": "PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone",
+    "project": "PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy",
+    "web": "PASS Chromium 156.0.8078.79 WebGL2 Developer click and Escape return"
+  }
+}

@@ -1,0 +1,9 @@
+track,phase,preset,accepted_profiles,p25_px,median_px,p75_px
+fuji,c1,dawn,994,1.981,2.548,3.066
+fuji,c2,dawn,692,1.9,2.409,2.62
+fuji,c1,golden-hour,252,0.998,1.996,2.277
+fuji,c2,golden-hour,219,1.105,2.116,2.365
+touge,c1,dawn,780,2.309,2.74,3.198
+touge,c2,dawn,711,1.539,2.429,2.652
+touge,c1,golden-hour,229,1.085,1.89,2.12
+touge,c2,golden-hour,230,1.368,2.163,2.413

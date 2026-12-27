@@ -1,0 +1,95 @@
+diff --git a/game/scripts/driving/drive_model.gd b/game/scripts/driving/drive_model.gd
+index d0ac3d8..c6aafdd 100644
+--- a/game/scripts/driving/drive_model.gd
++++ b/game/scripts/driving/drive_model.gd
+@@ -160,6 +160,7 @@ var drift_angle: float = 0.0
+ var steering_angle: float = 0.0
+ var handbrake_previously_held: bool = false
+ var handbrake_flick_window: float = 0.0
++var _reverse_drive_engaged := false
+
+ func reset(p: Vector2, radians: float) -> void:
+     position = p
+@@ -172,6 +173,7 @@ func reset(p: Vector2, radians: float) -> void:
+     steering_angle = 0.0
+     handbrake_previously_held = false
+     handbrake_flick_window = 0.0
++    _reverse_drive_engaged = false
+
+ func speed_mps() -> float:
+     return velocity.length()
+@@ -191,6 +193,11 @@ func signed_forward_speed_mps() -> float:
+ func is_reversing() -> bool:
+     return signed_forward_speed_mps() < -0.3
+
++## Arcade reverse is selected by negative motor torque. Keep the selection
++## while coasting backward, and clear it on forward intent or when stopped.
++func reverse_lamps_on() -> bool:
++    return _reverse_drive_engaged and signed_forward_speed_mps() < -0.02
++
+ func is_drifting() -> bool:
+     return signed_forward_speed_mps() > 0.0 and absf(drift_angle) >= 10.0 and speed_mps() > 4.0
+
+@@ -258,6 +265,8 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
+             reverse_speed = minf(0.0,reverse_speed+rolling_drag*dt)
+         if handbrake > 0.10:
+             reverse_speed = minf(0.0,reverse_speed+handbrake_decel*handbrake*dt)
++        _reverse_drive_engaged = gas < 0.01 and reverse_speed < -0.02 and (
++            brake > 0.01 or _reverse_drive_engaged)
+         var reverse_yaw: float = clampf(reverse_speed*tan(steering_angle)/wheelbase,-1.5,1.5)
+         yaw_rate = move_toward(yaw_rate,reverse_yaw,6.0*dt)
+         heading = wrapf(heading+yaw_rate*dt,-PI,PI)
+@@ -358,11 +367,13 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
+     # BRAKE doubles as REVERSE. Forward speed must be nearly zero before
+     # negative motor torque engages; holding BRAKE then backs up to a limit.
+     var longitudinal_accel: float = 0.0
++    _reverse_drive_engaged = gas < 0.01 and signed_speed < -0.02 and _reverse_drive_engaged
+     if brake > 0.01:
+         if signed_speed > 0.40:
+             longitudinal_accel = -minf(brake_accel*brake,signed_speed/dt)
+         elif gas < 0.01:
+             longitudinal_accel = -reverse_accel*brake if signed_speed > -reverse_limit else 0.0
++            _reverse_drive_engaged = _reverse_drive_engaged or longitudinal_accel < 0.0
+         elif signed_speed > 0.0:
+             longitudinal_accel = -minf(brake_accel*brake,signed_speed/dt)
+         else:
+diff --git a/game/scripts/race/race.gd b/game/scripts/race/race.gd
+index e59c0ed..05fa006 100644
+--- a/game/scripts/race/race.gd
++++ b/game/scripts/race/race.gd
+@@ -503,14 +503,16 @@ func _make_ui() -> void:
+     desktop_actions.pause_requested.connect(_toggle_pause)
+
+ func _physics_process(delta: float) -> void:
+-    _read_lamps()
+     if paused or finished:
++        _read_lamps()
+         _break_skid_stroke()
+         return
+     if park != null and park.freezes():
++        _read_lamps()
+         _break_skid_stroke()
+         return        # a Park lesson schematic is up: the car stands still
+     if net != null and net.freezes():
++        _read_lamps()
+         _break_skid_stroke()
+         return        # LOCAL MULTIPLAYER countdown: the car stands still until GO
+     collision_cooldown = maxf(0.0,collision_cooldown-delta)
+@@ -582,6 +584,7 @@ func _physics_process(delta: float) -> void:
+     if park != null:
+         car_y = park.air.height
+         car_y_vel = 0.0
++    _read_lamps()
+     _update_chase_occlusion()
+     if shared_park:
+         _record_marks(delta,info,previous_position,bool(collision["hit"]))
+@@ -1127,7 +1130,8 @@ func _read_lamps() -> void:
+     if not paused and not finished and touch != null and touch.visible:
+         brake_on = brake_on or touch.brake > 0.1
+         handbrake_on = handbrake_on or touch.handbrake > 0.1
+-    if lamps.set_local(time_of_day,brake_on,handbrake_on):
++    var reverse_on := not paused and not finished and model != null and model.reverse_lamps_on()
++    if lamps.set_local(time_of_day,brake_on,handbrake_on,reverse_on):
+         refresh_road_lighting()
+
+ func _set_lamp_mode(mode: int) -> void:

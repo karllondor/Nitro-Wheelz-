@@ -1,0 +1,20 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+SHOT menu_main (1080, 1920) -> v2_1080x1920_menu_main.png
+SHOT menu_setup (1080, 1920) -> v2_1080x1920_menu_setup.png
+SHOT menu_drive (1080, 1920) -> v2_1080x1920_menu_drive.png
+SHOT menu_profile (1080, 1920) -> v2_1080x1920_menu_profile.png
+SHOT menu_records (1080, 1920) -> v2_1080x1920_menu_records.png
+SHOT menu_settings (1080, 1920) -> v2_1080x1920_menu_settings.png
+SHOT menu_settings_graphics (1080, 1920) -> v2_1080x1920_menu_settings_graphics.png
+SHOT menu_park (1080, 1920) -> v2_1080x1920_menu_park.png
+SHOT menu_build (1080, 1920) -> v2_1080x1920_menu_build.png
+SHOT menu_dev (1080, 1920) -> v2_1080x1920_menu_dev.png
+SHOT menu_track_trash (1080, 1920) -> v2_1080x1920_menu_track_trash.png
+SHOT menu_welcome (1080, 1920) -> v2_1080x1920_menu_welcome.png
+SHOT loading (1080, 1920) -> v2_1080x1920_loading.png
+SHOT garage (1080, 1920) -> v2_1080x1920_garage.png
+SHOT lobby (1080, 1920) -> v2_1080x1920_lobby.png
+SHOT lobby_host (1080, 1920) -> v2_1080x1920_lobby_host.png
+SHOT race_pause (1080, 1920) -> v2_1080x1920_race_pause.png
+SHOT race_results (1080, 1920) -> v2_1080x1920_race_results.png
+PASS: ui v2 captures

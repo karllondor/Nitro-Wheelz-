@@ -24,14 +24,14 @@ func _check(ok: bool, message: String) -> void:
 func _wait(seconds: float) -> void:
     await get_tree().create_timer(seconds).timeout
 
-func _shot(label: String) -> void:
+func _shot(label: String, input_points: String = "") -> void:
     for _f in range(4):
         await get_tree().process_frame
     await RenderingServer.frame_post_draw
     if not android:
         return
     var marker := FileAccess.open("user://ready-"+label,FileAccess.WRITE)
-    marker.store_line(label)
+    marker.store_line(input_points if not input_points.is_empty() else label)
     marker.close()
     while not FileAccess.file_exists("user://captured-"+label):
         await _wait(0.15)
@@ -46,8 +46,9 @@ func _run() -> void:
         boot = get_tree().current_scene
     _check(boot != null and boot.has_method("show_page"),"the menu did not start")
     if failures.is_empty():
-        await _exercise(boot)
-    var verdict := "PASS: Android UI rescue on device - DEVELOPER scrolls under a real swipe that starts on a button without pressing it, Android BACK returns to the menu without closing the game, one BACK on the main menu asks to press again (navigation ON, the app stays), BACK closes DELETE and RENAME cards without confirming, garage paint swatches shown"
+        var completed: Variant = await _exercise(boot)
+        _check(completed == true, "Android UX fixture stopped before completing all checks")
+    var verdict := "PASS: Android real swipe and BACK, safe track dialogs, Garage paint, and portrait digital speed/RPM HUD"
     if not failures.is_empty():
         verdict = "FAIL: "+str(failures)
     print(verdict)
@@ -55,30 +56,61 @@ func _run() -> void:
     file.store_line(verdict)
     file.close()
 
-func _exercise(boot: Node) -> void:
+func _exercise(boot: Node) -> bool:
     boot.set("navigate_enabled",false)
     boot.set("last_scene","")
-    boot.call("show_page","dev")
-    var scroll: ScrollContainer = boot.find_child("Page scroll",true,false)
-    _check(scroll != null,"no scrolling page")
+    boot.call("show_page","main")
+    (boot.find_child("DEVELOPER", true, false) as Button).pressed.emit()
+    (boot.find_child("Developer tab graphics", true, false) as Button).pressed.emit()
+    var scroll := boot.find_child("Developer options scroll", true, false) as ScrollContainer
+    _check(scroll != null, "Developer Graphics options are missing their scroll container")
     if scroll == null:
-        return
-    await _shot("ux-dev-top")
-    _check(scroll.scroll_vertical > 100,"a real swipe on DEVELOPER did not scroll (%d)" % scroll.scroll_vertical)
-    _check(str(boot.get("last_scene")) == "","the swipe pressed a button (%s)" % str(boot.get("last_scene")))
+        return false
+    for _frame in range(4):
+        await get_tree().process_frame
+    var bounds := scroll.get_global_rect()
+    var start := Vector2.ZERO
+    var pressed := [false]
+    for node in scroll.find_children("*", "Button", true, false):
+        var option := node as Button
+        option.pressed.connect(func(): pressed[0] = true)
+        if option is OptionButton or not option.is_visible_in_tree():
+            continue
+        var center := option.get_global_rect().get_center()
+        if bounds.grow(-20.0).has_point(center) and center.y > start.y:
+            start = center
+    var bar := scroll.get_v_scroll_bar()
+    _check(bar.max_value - bar.page > 100.0 and start.y - bounds.position.y > 130.0,
+        "Developer Graphics must provide a scrollable pane and a visible switch for the device swipe")
+    var quality := boot.find_child("Render quality", true, false) as OptionButton
+    var initial_quality := quality.selected
+    var screen := scroll.get_viewport().get_screen_transform()
+    var end := screen * Vector2(start.x, bounds.position.y + 20.0)
+    start = screen * start
+    await _shot("ux-dev-top", "%d %d %d" % [roundi(start.x), roundi(start.y), roundi(end.y)])
+    _check(scroll.scroll_vertical > 100, "a real swipe on DEVELOPER did not scroll (%d)" % scroll.scroll_vertical)
+    _check(not pressed[0] and str(boot.get("last_scene")) == ""
+        and quality.selected == initial_quality and not quality.get_popup().visible,
+        "the swipe activated a Developer option")
     # v0.1.54: real navigation is ON for the BACK steps, so a game-side quit on the main menu would really close the app
     # (the smoke script then fails on `pidof`). The v0.1.52 check ran with navigation off and could not see it.
     boot.set("navigate_enabled",true)
     await _shot("ux-dev-scrolled")
+    if not _same_boot(boot, "Developer BACK"):
+        return false
     _check(str(boot.get("page_name")) == "main","Android BACK did not return from DEVELOPER (%s)" % str(boot.get("page_name")))
     # One more system BACK on the main menu (sent by the script after this shot): the game must stay open and ask again.
     await _shot("ux-main-back")
+    if not _same_boot(boot, "Home BACK"):
+        return false
     var prompt: String = (boot.get("status_label") as Label).text
     _check(prompt.contains("AGAIN"),"one BACK on the main menu must ask to press again (got '%s')" % prompt)
     _check(str(boot.get("page_name")) == "main","the main menu must stay after one BACK")
     # BACK by GESTURE (the script switches the emulator to gesture navigation and swipes in from the left edge).
     boot.call("show_page","dev")
     await _shot("ux-gesture")
+    if not _same_boot(boot, "gesture BACK"):
+        return false
     var after_gesture: String = str(boot.get("page_name"))
     if after_gesture == "main":
         print("GESTURE BACK: DEVELOPER -> main menu")
@@ -120,5 +152,21 @@ func _exercise(boot: Node) -> void:
     _check(row != null and (row.get_child_count() > 0 or (garage.find_child("Paint note",true,false) as Label).visible),
         "garage paint swatches missing")
     garage.queue_free()
+    var selected_track: Variant = ProjectSettings.get_setting("nitro/selected_track", "")
+    ProjectSettings.set_setting("nitro/selected_track", "res://tracks/benchmark_oval.json")
+    var race = load("res://scenes/race.tscn").instantiate()
+    get_tree().root.add_child(race)
+    await _shot("ux-race-hud")
+    var hud := race.hud as NitroRaceHUD
+    _check(hud != null and hud._digital_portrait and not hud._dial.visible and hud._rev_fraction() >= 0.0,
+        "Portrait Android must show the digital HUD and receive engine RPM")
+    race.queue_free()
+    ProjectSettings.set_setting("nitro/selected_track", selected_track)
     (boot as CanvasItem).visible = true
     boot.call("show_page","main")
+    return true
+
+func _same_boot(boot: Variant, action: String) -> bool:
+    var active: bool = is_instance_valid(boot) and get_tree().current_scene == boot
+    _check(active, "The Boot scene changed after " + action)
+    return active

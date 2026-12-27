@@ -1,0 +1,57 @@
+--- a/game/scripts/race/race.gd
++++ b/game/scripts/race/race.gd
+@@ -655,6 +655,8 @@
+         "kerb_clips":scorer.kerb_clips,"chains_lost":scorer.chains_lost,
+         "laps":lap_splits.duplicate(true),"length_m":track.length_metres/(3.0 if route_mode else 1.0),
+         "lap_limit":laps_total}
++    if replay_recorder and replay_recorder.completed:
++        stats["watch_replay"] = preload("res://scripts/replay/replay_studio.gd").watch_finished.bind(self)
+     var on_menu := func(): get_tree().change_scene_to_file("res://scenes/boot.tscn")
+     if track.event_mode != "":
+         stats["on_edit"] = _edit_this_track
+--- a/game/scripts/ui/race_results.gd
++++ b/game/scripts/ui/race_results.gd
+@@ -270,6 +270,22 @@
+     var replay_label := "DRIVE AGAIN" if event_run else "RESTART"
+     var scale: float = float(lay["u"])
+     var rr: Rect2 = lay["restart"]
++    var watch: Callable = stats.get("watch_replay",Callable())
++    if watch.is_valid():
++        var gap := 4.0*scale
++        var watch_width := rr.size.x*0.53
++        _action("WATCH REPLAY",Rect2(rr.position,Vector2(watch_width,rr.size.y)),watch,scale,false,0.65)
++        buttons.back().icon = null
++        rr.position.x += watch_width+gap
++        rr.size.x -= watch_width+gap
++        replay_label = "RETRY"
++        if on_edit.is_valid():
++            var menu_rect: Rect2 = lay["menu"]
++            var half := (menu_rect.size.x-gap)*0.5
++            lay["menu"] = Rect2(menu_rect.position,Vector2(half,menu_rect.size.y))
++            _action("EDIT ROAD" if event_run else "EDIT TRACK",Rect2(menu_rect.position+Vector2(half+gap,0),
++                Vector2(half,menu_rect.size.y)),on_edit,scale,false,0.66)
++            on_edit = Callable()
+     if on_edit.is_valid():
+         var gap: float = rr.size.x*0.035
+         var w1: float = rr.size.x*0.56
+--- a/game/scripts/boot.gd
++++ b/game/scripts/boot.gd
+@@ -1513,6 +1513,7 @@
+ ## ties; driver / car / stars / time / points. Unknown historical driver / car stay UNKNOWN. Multiplayer is never stored.
+ func _records_page() -> void:
+     _title("LEADERBOARDS","LOCAL TOP RUNS  •  THIS DEVICE")
++    footer.add_child(UI.button("REPLAY LIBRARY",func(): _go("res://scenes/replay/library.tscn"),L))
+     var u: float = ui_unit
+     var rows: Array = PROGRESS.rows(_known_tracks(true))
+     if records_track == "" and not rows.is_empty():
+--- a/game/scripts/ui/v2/nw_developer_panel.gd
++++ b/game/scripts/ui/v2/nw_developer_panel.gd
+@@ -276,6 +276,8 @@
+         "OPEN", _go.bind("res://scenes/forest_lab_designer.tscn"))
+
+ func _build_tools() -> void:
++    _switch("Auto-save replays", "Keep completed solo runs until the replay library is full.",
++        bool(DEV.get_value("developer","auto_save_replays",false)), _set_value.bind("auto_save_replays"))
+     var result := UI.label("", "NWBody", true)
+     result.hide()
+     _action("Restore developer defaults", "Resets developer and test options only.", "RESET", func():

@@ -1,72 +1,98 @@
 extends SceneTree
-## Issue #28 (owner v0.1.50): the minimap player marker is a SOLID RED dot with no white stroke, fixed for every HUD accent
-## (pink, violet, cyan, lime, orange, red) and every UI scale, visible against the white route line, a black map and the HUD
-## glass panel behind the minimap; START / FINISH marks and the white route line are not part of this change.
-## NOT proven here: how the dot reads on the owner's phone (owner QA); the dot over a real 3D night / dawn world (it sits on
-## the dark glass panel, tested here).
-const STYLE = preload("res://scripts/ui/hud_style.gd")
+## Owner's Task 03 CHASE reference. Verify the fixed cursor, vehicle yaw,
+## projected road, independent finish and marker, plus the printed pixels.
 const HUD = preload("res://scripts/ui/race_hud.gd")
+const Style = preload("res://scripts/ui/hud_style.gd")
+
+class TestRace extends Node3D:
+    var model := NitroDriveModel.new()
 
 func _initialize() -> void:
     call_deferred("_run")
 
-func _fail(message: String) -> void:
-    printerr("FAIL: "+message)
-    quit(1)
-
-func _lum(c: Color) -> float:
-    var l := PackedFloat32Array()
-    for v in [c.r,c.g,c.b]:
-        l.append(v/12.92 if v <= 0.04045 else pow((v+0.055)/1.055,2.4))
-    return 0.2126*l[0]+0.7152*l[1]+0.0722*l[2]
-
-func _contrast(a: Color, b: Color) -> float:
-    return (maxf(_lum(a),_lum(b))+0.05)/(minf(_lum(a),_lum(b))+0.05)
-
 func _run() -> void:
-    var was: String = STYLE.accent_name
-    var err: String = _checks()
-    STYLE.set_accent(was)
-    if err != "":
-        _fail(err)
+    var old_accent := Style.accent_name
+    var old_profile := Style.profile_override
+    Style.profile_override = "pc"
+    var race := TestRace.new()
+    var layer := CanvasLayer.new()
+    var hud := HUD.new()
+    root.add_child(race)
+    race.add_child(layer)
+    layer.add_child(hud)
+    var failure := await _checks(hud,race.model)
+    race.free()
+    Style.set_accent(old_accent)
+    Style.profile_override = old_profile
+    if not failure.is_empty():
+        printerr("FAIL: ",failure)
+        quit(1)
         return
-    print("PASS: minimap player marker (#28) - solid red disc (alpha 1, no white / light stroke) on a dark halo, larger than the old 5.5 dot, identical for six accents and every UI scale, >= 3:1 against the white route line, the black map and the HUD glass; the drawing code uses this spec and no longer strokes the dot; NOT proven: how it reads on the owner's phone")
-    quit(0)
+    print("PASS: heading-up map, fixed cursor, projected road, real timing gates, open endpoints and cursor pixels")
+    quit()
 
-func _checks() -> String:
-    var base: Array = HUD.map_marker_spec(1.0)
-    if base.size() != 2:
-        return "the marker is a halo plus one solid disc"
-    var halo: Dictionary = base[0]
-    var dot: Dictionary = base[1]
-    var red: Color = dot["color"]
-    if red.a < 0.999 or red.r < 0.9 or red.g > 0.2 or red.b > 0.2:
-        return "the marker must be a solid red (%s)" % str(red)
-    for primitive in base:
-        var c: Color = primitive["color"]
-        if c.r > 0.75 and c.g > 0.75 and c.b > 0.75 and c.a > 0.2:
-            return "no white / light stroke around the dot"
-    if float(dot["radius"]) < 6.5 or float(halo["radius"]) <= float(dot["radius"]):
-        return "the dot must be bigger than the old 5.5 and the halo wider than the dot"
-    for accent in STYLE.ACCENT_ORDER:
-        STYLE.set_accent(accent)
-        for u in [0.8,1.0,2.2]:
-            var spec: Array = HUD.map_marker_spec(u)
-            var c: Color = spec[1]["color"]
-            if c != red or absf(float(spec[1]["radius"])-float(dot["radius"])*u) > 0.001:
-                return "the marker changes with the accent %s or the scale %.1f" % [accent,u]
-    if _contrast(red,STYLE.WHITE) < 3.0 or _contrast(red,Color.BLACK) < 3.0 \
-            or _contrast(red,STYLE.GLASS_TOP) < 3.0 or _contrast(red,STYLE.GLASS_BOTTOM) < 3.0:
-        return "the red dot is not clearly visible on the white route line, the black map and the glass panel"
-    # The real drawing uses the spec and does not stroke the dot any more; start / finish and the white route line remain.
-    var source: String = FileAccess.get_file_as_string("res://scripts/ui/race_hud.gd")
-    if not source.contains("for primitive in map_marker_spec(u):") or source.contains("draw_arc(dot,"):
-        return "_minimap must draw the dot from map_marker_spec and must not stroke it"
-    if not source.contains("draw_polyline(_outline_cache,STYLE.WHITE,3.0*u,true)") or not source.contains("_end_marker(rect,u,start_progress,STYLE.WHITE,false)"):
-        return "the white route line and the START / FINISH marks must stay"
-    # A real HUD with a route draws without errors (a script error would show up as SCRIPT ERROR and fail the suite).
-    var hud: Control = HUD.new()
-    hud.track_points = PackedVector2Array([Vector2(0,0),Vector2(100,0),Vector2(150,60),Vector2(100,120),Vector2(0,120),Vector2(-50,60),
-        Vector2(0,0),Vector2(10,0),Vector2(20,0),Vector2(30,0)])
-    root.add_child(hud)
+func _checks(hud: NitroRaceHUD, model: NitroDriveModel) -> String:
+    hud.track_points = PackedVector2Array([Vector2(-10,-40),Vector2(20,-18),Vector2(8,15),Vector2(0,40)])
+    hud.closed_loop = false
+    hud.start_progress = 0.11
+    hud.finish_progress = 0.89
+    hud.track_progress = 0.5
+    var face := hud._map_face
+    for side in [125,176,265]:
+        var box := Rect2(32,40,side,side)
+        for accent in Style.ACCENT_ORDER:
+            Style.set_accent(accent)
+            var last_road := PackedVector2Array()
+            for heading in [0.0,PI/2,PI,-PI/2]:
+                model.heading = heading
+                hud._minimap(box)
+                var at := hud.point_at_progress(hud.track_progress)
+                var axis := (hud._map_point(at+model.forward()*0.03,box)-hud._map_point(at,box)).normalized()
+                if last_road == face.paths[0]:
+                    return "turning the car at fixed progress must rotate the road"
+                last_road = face.paths[0].duplicate()
+                if face.arrow.rotation != 0.0 or Vector2.UP.dot(axis)<0.999:
+                    return "arrow did not follow the stationary car's actual yaw"
+                if not face.arrow.position.is_equal_approx(hud._map_point(hud.point_at_progress(0.5),box)):
+                    return "changing heading moved the arrow off race progress"
+        for p in face.paths[0]:
+            if p.distance_to(box.get_center()) > face.radius:
+                return "road exceeded the rim"
+        if face.loop or face.start.is_equal_approx(face.finish) or not face.finish.is_equal_approx(hud._map_point(hud.point_at_progress(0.89),box)):
+            return "open start and checkered finish must use the real timing lines"
+    var live: Rect2 = hud._instrument_layout().map
+    hud.track_progress = 0
+    hud._minimap(live)
+    if not face.arrow.position.is_equal_approx(face.paths[0][0]):
+        return "open start must not highlight a segment from its finish"
+    hud.track_progress = 1
+    hud._minimap(live)
+    if not face.arrow.position.is_equal_approx(face.paths[0][-1]):
+        return "open end must not wrap"
+    hud.closed_loop = true
+    hud.finish_progress = 1.0
+    hud.track_progress = 0.56
+    hud._minimap(live)
+    if not face.loop or not face.finish.is_equal_approx(hud._map_point(hud.track_points[0],live)):
+        return "circuit finish must return to its timing line"
+    if DisplayServer.get_name() != "headless":
+        for frame in 3:
+            await process_frame
+        await RenderingServer.frame_post_draw
+        var image := root.get_texture().get_image()
+        var transform := root.get_final_transform()
+        var extent := Vector2.ONE*face.radius*0.18
+        var arrow_px := Rect2i(transform*Rect2(face.arrow.position-extent,extent*2.0))
+        var amber := 0
+        var light := 0
+        for y in range(arrow_px.position.y,arrow_px.end.y):
+            for x in range(arrow_px.position.x,arrow_px.end.x):
+                var col := image.get_pixel(x,y)
+                if col.r > 0.85 and col.g > 0.28 and col.g < 0.81 and col.b < 0.37:
+                    amber += 1
+                if col.r > 0.86 and col.g > 0.84 and col.b > 0.70:
+                    light += 1
+        if amber < 8 or light < 5:
+            return "the rendered cursor lost its orange fill or light keyline: %d, %d" % [amber,light]
+        print("GPU cursor pixels ",amber," amber, ",light," light")
     return ""

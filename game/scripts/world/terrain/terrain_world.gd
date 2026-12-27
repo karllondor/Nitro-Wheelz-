@@ -31,6 +31,21 @@ const INFLUENCE_M: float = 70.0
 ## terrain triangle can rise through the shoulder.
 const BENCH_M: float = 15.0
 const DEFORM_STRIDE: int = 2
+const DEV_SETTINGS = preload("res://scripts/dev_settings.gd")
+## v0.1.63 retaining walls (task 03). Walls are validated against the FINAL
+## (deformed) terrain: a wall needs at least WALL_MIN_EXPOSED_M of retained
+## ground (cut) / drop (fill) next to it, may not be mostly buried on the
+## road side, and a run shorter than WALL_MIN_RUN_M is dropped (no isolated
+## concrete fragments). ESSENTIAL mode (DEVELOPER > RETAINING WALLS) keeps
+## only tall walls and grades the rest of the cut / fill as earth slopes.
+const WALL_MIN_EXPOSED_M: float = 1.2
+const WALL_MIN_RUN_M: float = 20.0
+const WALL_MIN_POINTS: int = 3
+const WALL_BURIED_SHARE: float = 0.55
+const WALL_ESSENTIAL_CUT_M: float = 3.5
+const WALL_ESSENTIAL_FILL_M: float = 3.0
+const WALL_CELL_M: float = 32.0
+const WALL_MODES: Array[String] = ["all","essential","off"]
 
 var desc: Dictionary = {}
 var field: NitroTerrainField
@@ -49,6 +64,15 @@ var scenery_range: float = 0.0
 ## Urban: distance of each terrain vertex from the road edge (street paint
 ## mask; INF = far from the road).
 var road_gap: PackedFloat32Array = PackedFloat32Array()
+## The Developer setting applies to the next world unless its descriptor
+## specifies a mode for this build.
+var wall_mode: String = "all"
+## Built wall lines: [Vector2 a, Vector2 b] (XZ), and a 32 m spatial hash of
+## them so scenery keeps trees / rocks clear of the walls.
+var wall_segments: Array = []
+## Every built CUT / FILL wall vertex pair: {"kind","top","bot","run"} (tests).
+var wall_points: Array = []
+var _wall_cells: Dictionary = {}
 
 func setup(descriptor: Dictionary) -> NitroTerrainWorld:
     desc = descriptor.duplicate(true)
@@ -56,7 +80,14 @@ func setup(descriptor: Dictionary) -> NitroTerrainWorld:
     desc["archetype"] = arch
     desc["country"] = str(CAT.info(arch)["country"])
     field = FIELD.new(arch,int(desc.get("terrain_seed",1)))
+    wall_mode = _valid_wall_mode(str(desc.get("retaining_walls",retaining_wall_mode())))
     return self
+
+static func retaining_wall_mode() -> String:
+    return _valid_wall_mode(str(DEV_SETTINGS.get_value("developer","retaining_walls","all")))
+
+static func _valid_wall_mode(mode: String) -> String:
+    return mode if WALL_MODES.has(mode) else WALL_MODES[0]
 
 func descriptor() -> Dictionary:
     return desc.duplicate(true)
@@ -78,6 +109,8 @@ func build() -> void:
 ## loading with a moving loading animation.
 func build_steps() -> Array:
     var steps: Array = [_build_begin]
+    steps.append_array(_far_ring_steps())
+    steps.append(_build_water)
     var cc: Vector2i = chunk_counts()
     for cz in range(cc.y):
         for cx in range(cc.x):
@@ -121,8 +154,6 @@ func _build_begin() -> void:
         ground_mat.set_shader_parameter("city_walk",float(g["walk"]))
     if with_lighting:
         _build_lighting()
-    _build_far_ring()
-    _build_water()
 
 func _build_after_chunks() -> Array:
     if field.relief == "coast":
@@ -325,11 +356,11 @@ func _deform() -> void:
             var t2: float = d2-core
             var dz: float = orig-road_h
             if dz > 0.0:
-                var wall: float = minf(dz,7.0) if c == 2 else 0.0
+                var wall: float = minf(dz,7.0) if c == 2 and _retains_grade(dz,WALL_ESSENTIAL_CUT_M) else 0.0
                 var slope: float = 1.6 if rocky else 1.25
                 tgt = road_h+minf(dz,wall+t2*slope)
             else:
-                var wall2: float = minf(-dz,5.5) if c == 3 else 0.0
+                var wall2: float = minf(-dz,5.5) if c == 3 and _retains_grade(-dz,WALL_ESSENTIAL_FILL_M) else 0.0
                 tgt = road_h-minf(-dz,wall2+t2*0.75)
         h[k] = tgt
     # Start / finish pads of open routes: flat at the pad level, cut / fill
@@ -484,47 +515,71 @@ func _build_chunk(id: Vector2i) -> void:
     node.mesh = mesh
     chunk_hash[id] = _chunk_hash(id)
 
-func _build_far_ring() -> void:
-    var step: float = 64.0
-    var ext: float = 3200.0
-    var cells: int = int(ext*2.0/step)
-    var inner_x: float = FIELD.HALF_X-24.0
-    var inner_z: float = FIELD.HALF_Z-24.0
-    var g: Dictionary = field.info["ground"]
-    var st := SurfaceTool.new()
-    st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var hcache: Dictionary = {}
-    for b in range(cells):
-        for a in range(cells):
-            var x0: float = -ext+float(a)*step
-            var z0: float = -ext+float(b)*step
-            var x1: float = x0+step
-            var z1: float = z0+step
-            if x0 >= -inner_x and x1 <= inner_x and z0 >= -inner_z and z1 <= inner_z:
+const FAR_RING_STEP := 64.0
+const FAR_RING_EXTENT := 3200.0
+const FAR_RING_CELLS := int(FAR_RING_EXTENT * 2.0 / FAR_RING_STEP)
+const FAR_RING_ROW_BAND := 4
+
+class FarRingBuild:
+    var surface := SurfaceTool.new()
+    var heights := PackedFloat64Array()
+
+func _far_ring_steps() -> Array:
+    var build := FarRingBuild.new()
+    build.surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    build.heights.resize((FAR_RING_CELLS + 1) * (FAR_RING_CELLS + 1))
+    build.heights.fill(NAN)
+    var steps: Array = []
+    # Preserve a single mesh and its original triangle order while the slice
+    # runner gets a chance to yield between bands.
+    for row in range(0, FAR_RING_CELLS, FAR_RING_ROW_BAND):
+        steps.append(_add_far_ring_rows.bind(build, row, mini(row + FAR_RING_ROW_BAND, FAR_RING_CELLS)))
+    steps.append(_finish_far_ring.bind(build))
+    return steps
+
+func _add_far_ring_rows(build: FarRingBuild, first: int, end: int) -> void:
+    var inner_x: float = FIELD.HALF_X - 24.0
+    var inner_z: float = FIELD.HALF_Z - 24.0
+    for row in range(first, end):
+        var z := -FAR_RING_EXTENT + float(row) * FAR_RING_STEP
+        for column in FAR_RING_CELLS:
+            var x := -FAR_RING_EXTENT + float(column) * FAR_RING_STEP
+            if x >= -inner_x and x + FAR_RING_STEP <= inner_x and z >= -inner_z and z + FAR_RING_STEP <= inner_z:
                 continue
-            var quad: Array = [Vector2(x0,z0),Vector2(x1,z0),Vector2(x1,z1),Vector2(x0,z1)]
-            var p3: Array = []
-            for q in quad:
-                var key := Vector2i(int(q.x),int(q.y))
-                if not hcache.has(key):
-                    var hh: float = field.raw_height(q.x,q.y)
-                    if absf(q.x) < FIELD.HALF_X+8.0 and absf(q.y) < FIELD.HALF_Z+8.0:
-                        hh -= 1.5
-                    hcache[key] = hh
-                p3.append(Vector3(q.x,hcache[key],q.y))
-            for tri in [[0,1,2],[0,2,3]]:
-                var va: Vector3 = p3[tri[0]]
-                var vb: Vector3 = p3[tri[1]]
-                var vc: Vector3 = p3[tri[2]]
-                var nrm: Vector3 = (vc-va).cross(vb-va).normalized()
-                if nrm.y < 0.0:
-                    nrm = -nrm
-                for v in [va,vb,vc]:
-                    st.set_color(_far_colour(v,nrm))
-                    st.set_normal(nrm)
-                    st.add_vertex(v)
-    var mesh: ArrayMesh = st.commit()
-    mesh.surface_set_material(0,ground_mat)
+            var a := _far_ring_vertex(build, column, row)
+            var b := _far_ring_vertex(build, column + 1, row)
+            var c := _far_ring_vertex(build, column + 1, row + 1)
+            var d := _far_ring_vertex(build, column, row + 1)
+            _add_far_ring_triangle(build.surface, a, b, c)
+            _add_far_ring_triangle(build.surface, a, c, d)
+
+func _far_ring_vertex(build: FarRingBuild, column: int, row: int) -> Vector3:
+    var key := row * (FAR_RING_CELLS + 1) + column
+    var x := -FAR_RING_EXTENT + float(column) * FAR_RING_STEP
+    var z := -FAR_RING_EXTENT + float(row) * FAR_RING_STEP
+    var height := build.heights[key]
+    if is_nan(height):
+        height = field.raw_height(x, z)
+        if absf(x) < FIELD.HALF_X + 8.0 and absf(z) < FIELD.HALF_Z + 8.0:
+            height -= 1.5
+        build.heights[key] = height
+    return Vector3(x, height, z)
+
+func _add_far_ring_triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+    var normal := (c - a).cross(b - a).normalized()
+    if normal.y < 0.0:
+        normal = -normal
+    surface.set_normal(normal)
+    surface.set_color(_far_colour(a, normal))
+    surface.add_vertex(a)
+    surface.set_color(_far_colour(b, normal))
+    surface.add_vertex(b)
+    surface.set_color(_far_colour(c, normal))
+    surface.add_vertex(c)
+
+func _finish_far_ring(build: FarRingBuild) -> void:
+    var mesh: ArrayMesh = build.surface.commit()
+    mesh.surface_set_material(0, ground_mat)
     var node := MeshInstance3D.new()
     node.name = "Horizon terrain ring"
     node.mesh = mesh
@@ -839,6 +894,9 @@ func _build_structures() -> void:
     for child in structures.get_children():
         structures.remove_child(child)
         child.queue_free()
+    wall_segments.clear()
+    wall_points.clear()
+    _wall_cells.clear()
     if road.is_empty():
         return
     var samples: Array[Vector2] = road["samples"]
@@ -857,27 +915,55 @@ func _build_structures() -> void:
             wall_col = Color(0.46,0.46,0.46)
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var count: Dictionary = {"cut_wall_m":0.0,"fill_wall_m":0.0,"bridge_m":0.0,"pier":0,"cliff_wall_m":0.0}
+    var count: Dictionary = {"cut_wall_m":0.0,"fill_wall_m":0.0,"retaining_wall_triangles":0,"bridge_m":0.0,"pier":0,"cliff_wall_m":0.0,
+        "wall_runs":0,"wall_runs_dropped":0,"wall_points_low":0,"wall_points_buried":0,"wall_points_nonessential":0,
+        "wall_gaps_closed":0,"wall_mode":wall_mode}
     var nrms: Array[Vector2] = []
     for i in range(n):
         nrms.append(PROFILE._normal(samples,i,closed))
     # Continuous strips: a run of samples of one class on one side becomes
     # one wall that follows the road (no per-segment pieces).
     for side in [-1.0,1.0]:
-        var prev: Dictionary = {}
-        for k in range(n+(1 if closed else 0)):
-            var i: int = k%n
-            var cur: Dictionary = _wall_point(samples,hw,rh,cls,nrms,i,side)
-            if not cur.is_empty() and not prev.is_empty() and cur["kind"] == prev["kind"]:
-                var col: Color = wall_col if cur["kind"] == "cut" else wall_col.darkened(0.12)
-                if cur["kind"] == "cliff":
-                    col = Color(0.50,0.50,0.48)
+        var pts: Array = []
+        for i0 in range(n):
+            pts.append(_wall_point(samples,hw,rh,cls,nrms,i0,side,count))
+        # v0.1.63 pass 2: a CUT run stands at the toe of the final terrain's
+        # cut slope (median over the run, so the wall line stays parallel to
+        # the road) instead of at the fixed bench edge, where the 8 m terrain
+        # grid ran the earth ramp across the wall face; then every point is
+        # validated again at that line.
+        for run0 in _wall_runs(pts,closed,{}):
+            if str(pts[run0[0]]["kind"]) != "cut":
+                continue
+            var toes: Array = []
+            for r0 in run0:
+                toes.append(float(pts[r0]["toe"]))
+            toes.sort()
+            var toe: float = toes[toes.size()/2]
+            for r1 in run0:
+                pts[r1] = _wall_point(samples,hw,rh,cls,nrms,r1,side,count,toe)
+        for run in _wall_runs(pts,closed,count):
+            var kind: String = str(pts[run[0]]["kind"])
+            var col: Color = wall_col if kind == "cut" else wall_col.darkened(0.12)
+            if kind == "cliff":
+                col = Color(0.50,0.50,0.48)
+            for r_k in range(1,run.size()):
+                var prev: Dictionary = pts[run[r_k-1]]
+                var cur: Dictionary = pts[run[r_k]]
                 _quad(st,prev["bot"],cur["bot"],cur["top"],prev["top"],col)
                 # coping on top
                 _quad(st,prev["top"],cur["top"],cur["top"]+Vector3(0,0.25,0),prev["top"]+Vector3(0,0.25,0),col.lightened(0.12))
-                var key: String = "cut_wall_m" if cur["kind"] == "cut" else ("fill_wall_m" if cur["kind"] == "fill" else "cliff_wall_m")
+                var key: String = "cut_wall_m" if kind == "cut" else ("fill_wall_m" if kind == "fill" else "cliff_wall_m")
                 count[key] = float(count[key])+Vector3(prev["top"]).distance_to(cur["top"])
-            prev = cur
+                if kind != "cliff":
+                    count["retaining_wall_triangles"] += 4 # Face and coping, two triangles each.
+                    _add_wall_segment(Vector2(prev["top"].x,prev["top"].z),Vector2(cur["top"].x,cur["top"].z))
+            if kind != "cliff":
+                for r_i in run:
+                    var wp: Dictionary = pts[r_i]
+                    wall_points.append({"kind":kind,"top":wp["top"],"bot":wp["bot"],"n":wp["n"],"road_y":wp["road_y"],
+                        "bridged":wp.get("bridged",false),"run":int(count["wall_runs"])})
+            count["wall_runs"] = int(count["wall_runs"])+1
     # Bridges. v0.1.27 (owner reference: Polish stone bridges and viaducts):
     # Poland / Ireland get masonry ARCH bridges whose arches grow with the
     # height of the valley (low stream bridges: two or three flat arches;
@@ -894,6 +980,11 @@ func _build_structures() -> void:
             cur_run = []
     if not cur_run.is_empty():
         runs.append(cur_run)
+    var mat := StandardMaterial3D.new()
+    mat.vertex_color_use_as_albedo = true
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    mat.roughness = 0.9
+    _add_structure_mesh(st, mat, "Retaining and cliff walls", GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
     for run in runs:
         # Include one sample either side so the bridge meets the embankment.
         var idx: Array = []
@@ -906,56 +997,190 @@ func _build_structures() -> void:
             idx.append((last+1)%n)
         if idx.size() < 2:
             continue
+        var span := SurfaceTool.new()
+        span.begin(Mesh.PRIMITIVE_TRIANGLES)
         if arch_style:
-            _arch_bridge(st,samples,hw,rh,nrms,idx,wall_col,count)
+            _arch_bridge(span,samples,hw,rh,nrms,idx,wall_col,count)
         else:
-            _slab_bridge(st,samples,hw,rh,nrms,idx,count)
-    var mesh: ArrayMesh = st.commit()
+            _slab_bridge(span,samples,hw,rh,nrms,idx,count)
+        # Each span has local bounds. The soffit and arch openings are shared
+        # by the colour and shadow passes, including their one-sided faces.
+        _add_structure_mesh(span, mat, "Bridge %d" % first, GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED)
+    structures.set_meta("counts",count)
+
+func _add_structure_mesh(st: SurfaceTool, mat: Material, label: String, casting: GeometryInstance3D.ShadowCastingSetting) -> void:
+    var mesh := st.commit()
     if mesh.get_surface_count() == 0:
-        structures.set_meta("counts",count)
         return
-    var mat := StandardMaterial3D.new()
-    mat.vertex_color_use_as_albedo = true
-    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-    mat.roughness = 0.9
     mesh.surface_set_material(0,mat)
     var node := MeshInstance3D.new()
-    node.name = "Retaining walls, bridges, cliff walls"
+    node.name = label
     node.mesh = mesh
-    node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    node.cast_shadow = casting
     structures.add_child(node)
-    structures.set_meta("counts",count)
+
+func _retains_grade(height: float, essential_min: float) -> bool:
+    return wall_mode == "all" or (wall_mode == "essential" and height >= essential_min)
 
 ## One wall vertex pair for sample i on one side, or {} when that side
 ## needs no wall. Cut walls stand at the end of the flat bench and hold the
 ## cut slope; fill walls stand under the bench edge; cliff walls are low
 ## stone parapets on the sea side.
+## v0.1.63: CUT / FILL walls are measured on the FINAL terrain (after the
+## road deformation) instead of the raw generated heights: the cut wall's
+## top follows the retained ground 3 m behind it, the fill wall's foot the
+## ground 3 m in front of it, and walls with too little exposed face or
+## mostly buried on the road side are skipped (counted in `count`).
 func _wall_point(samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloat32Array, cls: PackedInt32Array,
-        nrms: Array[Vector2], i: int, side: float) -> Dictionary:
+        nrms: Array[Vector2], i: int, side: float, count: Dictionary = {}, cut_edge_m: float = -1.0) -> Dictionary:
     var c: int = cls[i]
     var core: float = hw[i]+BENCH_M
-    var p: Vector2 = samples[i]+nrms[i]*side*core
+    var nrm: Vector2 = nrms[i]*side
     var road_y: float = rh[i]-ROAD_SINK
-    if c == 2:
-        var q: Vector2 = samples[i]+nrms[i]*side*(core+4.0)
-        var dz: float = field.base_at(q.x,q.y)-road_y
-        if dz < 1.2:
+    if wall_mode == "off" and (c == 2 or c == 3):
+        return {}
+    if c == 2 and cut_edge_m >= 0.0:
+        core = hw[i]+cut_edge_m
+    var p: Vector2 = samples[i]+nrm*core
+    if c == 2 or c == 3:
+        var back: Vector2 = p+nrm*3.0
+        var back2: Vector2 = p+nrm*6.0
+        var front: Vector2 = p-nrm*2.5
+        var hb: float = field.height_at(back.x,back.y)
+        var hf: float = field.height_at(front.x,front.y)
+        if c == 2:
+            var exposed: float = hb-road_y
+            if exposed < WALL_MIN_EXPOSED_M:
+                _wall_count(count,"wall_points_low")
+                return {}
+            if wall_mode == "essential" and exposed < WALL_ESSENTIAL_CUT_M:
+                _wall_count(count,"wall_points_nonessential")
+                return {}
+            var top: float = road_y+minf(exposed,7.0)+0.35
+            if cut_edge_m < 0.0:
+                # Pass 1 (bench edge): only find the toe of the cut slope.
+                return {"kind":"cut","bot":Vector3(p.x,road_y-0.8,p.y),"top":Vector3(p.x,top,p.y),"i":i,"n":nrm,
+                    "road_y":road_y,"toe":_cut_toe(samples[i],nrm,hw[i],road_y)}
+            if hf-road_y > WALL_BURIED_SHARE*(top-road_y):
+                _wall_count(count,"wall_points_buried")
+                return {}
+            return {"kind":"cut","bot":Vector3(p.x,road_y-0.8,p.y),"top":Vector3(p.x,top,p.y),"i":i,"n":nrm,"road_y":road_y}
+        var low: float = minf(hb,field.height_at(back2.x,back2.y))
+        var drop: float = road_y-low
+        if drop < WALL_MIN_EXPOSED_M:
+            _wall_count(count,"wall_points_low")
             return {}
-        var top: float = road_y+minf(dz,7.0)+0.6
-        return {"kind":"cut","bot":Vector3(p.x,road_y-0.8,p.y),"top":Vector3(p.x,top,p.y)}
-    if c == 3:
-        var q2: Vector2 = samples[i]+nrms[i]*side*(core+4.0)
-        var dz2: float = road_y-field.base_at(q2.x,q2.y)
-        if dz2 < 1.2:
+        if wall_mode == "essential" and drop < WALL_ESSENTIAL_FILL_M:
+            _wall_count(count,"wall_points_nonessential")
             return {}
-        var bot: float = road_y-minf(dz2,5.5)-1.0
-        return {"kind":"fill","bot":Vector3(p.x,bot,p.y),"top":Vector3(p.x,road_y+0.6,p.y)}
+        var bot: float = minf(road_y-minf(drop,5.5),field.height_at(p.x,p.y))-1.0
+        return {"kind":"fill","bot":Vector3(p.x,bot,p.y),"top":Vector3(p.x,road_y+0.6,p.y),"i":i,"n":nrm,"road_y":road_y}
     if c == 5 and field.relief == "coast":
         var e: Vector2 = samples[i]+nrms[i]*side*(hw[i]+PROFILE.VERGE+1.2)
         if field.coast_distance(e.x,e.y) > 16.0:
             return {}
-        return {"kind":"cliff","bot":Vector3(e.x,road_y-0.4,e.y),"top":Vector3(e.x,rh[i]+0.95,e.y)}
+        return {"kind":"cliff","bot":Vector3(e.x,road_y-0.4,e.y),"top":Vector3(e.x,rh[i]+0.95,e.y),"i":i}
     return {}
+
+## Distance from the road edge to the foot of the final cut slope: the last
+## point (0.5 m steps, bench edge -6 .. +8 m) still at road level.
+func _cut_toe(c: Vector2, nrm: Vector2, hw: float, road_y: float) -> float:
+    var lo: float = PROFILE.VERGE+PROFILE.MARGIN+1.5
+    var s: float = BENCH_M-6.0
+    while s <= BENCH_M+8.0:
+        var q: Vector2 = c+nrm*(hw+s)
+        if field.height_at(q.x,q.y) > road_y+0.30:
+            return maxf(lo,s-0.5)
+        s += 0.5
+    return BENCH_M
+
+static func _wall_count(count: Dictionary, key: String) -> void:
+    if not count.is_empty():
+        count[key] = int(count.get(key,0))+1
+
+## Runs of consecutive wall points of one kind (lists of sample indices).
+## A single missing sample between two points of the same kind is closed
+## (its point interpolated) so one wall is not split into two fragments;
+## CUT / FILL runs shorter than WALL_MIN_RUN_M or WALL_MIN_POINTS are
+## dropped. Closed loops join the run that crosses the start.
+func _wall_runs(pts: Array, closed: bool, count: Dictionary) -> Array:
+    var n: int = pts.size()
+    for i in range(n):
+        if not (pts[i] as Dictionary).is_empty():
+            continue
+        if not closed and (i == 0 or i == n-1):
+            continue
+        var a: Dictionary = pts[(i-1+n)%n]
+        var b: Dictionary = pts[(i+1)%n]
+        if a.is_empty() or b.is_empty() or a["kind"] != b["kind"] or a["kind"] == "cliff":
+            continue
+        pts[i] = {"kind":a["kind"],"bot":(Vector3(a["bot"])+Vector3(b["bot"]))*0.5,
+            "top":(Vector3(a["top"])+Vector3(b["top"]))*0.5,"i":i,"n":(Vector2(a["n"])+Vector2(b["n"])).normalized(),
+            "road_y":(float(a["road_y"])+float(b["road_y"]))*0.5,"bridged":true,
+            "toe":(float(a.get("toe",BENCH_M))+float(b.get("toe",BENCH_M)))*0.5}
+        _wall_count(count,"wall_gaps_closed")
+    var runs: Array = []
+    var cur: Array = []
+    for i2 in range(n):
+        var p: Dictionary = pts[i2]
+        if not p.is_empty() and not cur.is_empty() and p["kind"] == pts[cur.back()]["kind"]:
+            cur.append(i2)
+            continue
+        if not cur.is_empty():
+            runs.append(cur)
+        cur = [i2] if not p.is_empty() else []
+    if not cur.is_empty():
+        runs.append(cur)
+    if closed and runs.size() > 1:
+        var first: Array = runs[0]
+        var last: Array = runs.back()
+        if int(first[0]) == 0 and int(last.back()) == n-1 and pts[0]["kind"] == pts[n-1]["kind"]:
+            runs[0] = last+first
+            runs.pop_back()
+    elif closed and runs.size() == 1 and (runs[0] as Array).size() == n:
+        (runs[0] as Array).append(0)       # a wall all the way round closes on itself
+    var out: Array = []
+    for run in runs:
+        var kind: String = str(pts[run[0]]["kind"])
+        var length: float = 0.0
+        for k in range(1,run.size()):
+            length += Vector3(pts[run[k-1]]["top"]).distance_to(pts[run[k]]["top"])
+        if kind != "cliff" and (run.size() < WALL_MIN_POINTS or length < WALL_MIN_RUN_M):
+            _wall_count(count,"wall_runs_dropped")
+            continue
+        if run.size() >= 2:
+            out.append(run)
+    return out
+
+func _add_wall_segment(a: Vector2, b: Vector2) -> void:
+    wall_segments.append([a,b])
+    var lo := Vector2(minf(a.x,b.x),minf(a.y,b.y))
+    var hi := Vector2(maxf(a.x,b.x),maxf(a.y,b.y))
+    for cz in range(int(floor(lo.y/WALL_CELL_M)),int(floor(hi.y/WALL_CELL_M))+1):
+        for cx in range(int(floor(lo.x/WALL_CELL_M)),int(floor(hi.x/WALL_CELL_M))+1):
+            var key := Vector2i(cx,cz)
+            if not _wall_cells.has(key):
+                _wall_cells[key] = []
+            _wall_cells[key].append(wall_segments.size()-1)
+
+## Distance from p to the nearest CUT / FILL retaining wall line, searching
+## `reach` metres (INF when no wall is that close).
+func wall_clearance(p: Vector2, reach: float = 12.0) -> float:
+    if _wall_cells.is_empty():
+        return INF
+    var best: float = INF
+    var seen: Dictionary = {}
+    for cz in range(int(floor((p.y-reach)/WALL_CELL_M)),int(floor((p.y+reach)/WALL_CELL_M))+1):
+        for cx in range(int(floor((p.x-reach)/WALL_CELL_M)),int(floor((p.x+reach)/WALL_CELL_M))+1):
+            for si in _wall_cells.get(Vector2i(cx,cz),[]):
+                if seen.has(si):
+                    continue
+                seen[si] = true
+                var a: Vector2 = wall_segments[si][0]
+                var ab: Vector2 = wall_segments[si][1]-a
+                var t: float = clampf((p-a).dot(ab)/maxf(ab.length_squared(),0.0001),0.0,1.0)
+                best = minf(best,p.distance_to(a+ab*t))
+    return best
 
 func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col: Color) -> void:
     var nrm: Vector3 = (b-a).cross(d-a).normalized()
@@ -963,6 +1188,15 @@ func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, col:
         st.set_color(col)
         st.set_normal(nrm)
         st.add_vertex(p)
+
+## The asphalt above is a receiver. Close the structural cross-section just
+## beneath it so sunlight cannot graze the interior of the visible soffit.
+func _deck_top(st: SurfaceTool, left: Vector2, right: Vector2, next_left: Vector2, next_right: Vector2,
+        road_y: float, next_y: float) -> void:
+    var y := road_y-0.20
+    var y1 := next_y-0.20
+    _quad(st,Vector3(left.x,y,left.y),Vector3(right.x,y,right.y),
+        Vector3(next_right.x,y1,next_right.y),Vector3(next_left.x,y1,next_left.y),Color(0.60,0.60,0.61))
 
 ## Concrete deck slab + girders + wall piers (Japan).
 func _slab_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Array, rh: PackedFloat32Array,
@@ -975,6 +1209,7 @@ func _slab_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Arr
         var ri: Vector2 = samples[i2]+nrms[i2]*(hw[i2]+1.2)
         var lj: Vector2 = samples[j2]-nrms[j2]*(hw[j2]+1.2)
         var rj: Vector2 = samples[j2]+nrms[j2]*(hw[j2]+1.2)
+        _deck_top(st,li,ri,lj,rj,rh[i2],rh[j2])
         var yi: float = rh[i2]-1.6
         var yj: float = rh[j2]-1.6
         _quad(st,Vector3(li.x,yi,li.y),Vector3(lj.x,yj,lj.y),Vector3(rj.x,yj,rj.y),Vector3(ri.x,yi,ri.y),Color(0.52,0.52,0.53))
@@ -1049,6 +1284,7 @@ func _arch_bridge(st: SurfaceTool, samples: Array[Vector2], hw: PackedFloat32Arr
         var r0: Vector2 = samples[i]+nrms[i]*(hw[i]+1.0)
         var l1: Vector2 = samples[j]-nrms[j]*(hw[j]+1.0)
         var r1: Vector2 = samples[j]+nrms[j]*(hw[j]+1.0)
+        _deck_top(st,l0,r0,l1,r1,rh[i],rh[j])
         _quad(st,Vector3(l0.x,intr[k3],l0.y),Vector3(l1.x,intr[k3+1],l1.y),Vector3(r1.x,intr[k3+1],r1.y),Vector3(r0.x,intr[k3],r0.y),dark)
         count["bridge_m"] = float(count["bridge_m"])+samples[i].distance_to(samples[j])
     # Piers (and abutments at both ends) at every springing point.

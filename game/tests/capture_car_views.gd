@@ -47,7 +47,6 @@ func _run() -> void:
     for i in range(6):
         await process_frame
     root.get_viewport().get_texture().get_image().save_png(out+"garage_screen.png")
-    garage.spin_speed = 0.0
     var tt: Node3D = garage.turntable
     var preview: SubViewport = garage.preview
     for v in VIEWS.keys():

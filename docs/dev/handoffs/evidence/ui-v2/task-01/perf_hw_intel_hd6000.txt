@@ -1,0 +1,8 @@
+hw-base OpenGL API 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Intel - Mesa Intel(R) HD Graphics 6000 (BDW GT3)
+hw-base PERF menu_main {"draw_calls_max":38,"frame_ms_p50":3.866,"frame_ms_p95":8.927,"nodes":32,"primitives_max":4501,"texture_mem_mb":9.1,"video_mem_mb":15.4}
+hw-base PERF garage {"draw_calls_max":45,"frame_ms_p50":5.99,"frame_ms_p95":10.624,"nodes":73,"primitives_max":47450,"texture_mem_mb":37.4,"video_mem_mb":48.5}
+hw-base PERF menu_drive {"draw_calls_max":25,"frame_ms_p50":3.49,"frame_ms_p95":6.437,"nodes":35,"primitives_max":3374,"texture_mem_mb":33.5,"video_mem_mb":44.1}
+hw-branch OpenGL API 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Intel - Mesa Intel(R) HD Graphics 6000 (BDW GT3)
+hw-branch PERF menu_main {"draw_calls_max":90,"frame_ms_p50":3.88,"frame_ms_p95":7.702,"nodes":78,"primitives_max":6709,"texture_mem_mb":14.1,"video_mem_mb":20.5}
+hw-branch PERF garage {"draw_calls_max":138,"frame_ms_p50":4.689,"frame_ms_p95":6.762,"nodes":165,"primitives_max":51203,"texture_mem_mb":37.8,"video_mem_mb":51.1}
+hw-branch PERF menu_drive {"draw_calls_max":151,"frame_ms_p50":4.396,"frame_ms_p95":7.861,"nodes":179,"primitives_max":15439,"texture_mem_mb":39.3,"video_mem_mb":52.2}

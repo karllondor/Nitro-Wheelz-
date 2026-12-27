@@ -1,0 +1,10 @@
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:Creative back minimum=(207.0, 56.32) rect=[P: (41.0, 880.0), S: (207.0, 57.0)]
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:Creative back minimum=(207.0, 56.32) rect=[P: (41.0, 880.0), S: (207.0, 57.0)]
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/menu.log:Reflection alpha extent=[P: (39, 0), S: (296, 67)] texture=(359, 158) bufferMode=1
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/workspaces.log:Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/workspaces.log:WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/workspaces.log:OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+/workspace/work/nitro-task02-qa/owner-polish/final-captures/800x600/workspaces.log:PASS: Garage palette, fixed preview, drag return and read-only tuning at (800, 600)

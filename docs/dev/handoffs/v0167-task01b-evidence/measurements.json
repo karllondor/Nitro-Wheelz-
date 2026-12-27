@@ -1,0 +1,327 @@
+{
+  "frame_time": {
+    "original": {
+      "overall": {
+        "p50_ms": 312.85,
+        "p95_ms": 397.66,
+        "fps": 3.47,
+        "intervals": 576
+      },
+      "blocks": {
+        "a": {
+          "p50_ms": 322.05,
+          "p95_ms": 393.76,
+          "fps": 3.357,
+          "intervals": 288
+        },
+        "b": {
+          "p50_ms": 281.61,
+          "p95_ms": 400.48,
+          "fps": 3.59,
+          "intervals": 288
+        }
+      },
+      "cameras": {
+        "top-down": {
+          "p50_ms": 203.6,
+          "p95_ms": 348.28,
+          "fps": 4.606,
+          "intervals": 192
+        },
+        "chase": {
+          "p50_ms": 332.27,
+          "p95_ms": 393.13,
+          "fps": 3.186,
+          "intervals": 192
+        },
+        "chase-close": {
+          "p50_ms": 346.73,
+          "p95_ms": 426.06,
+          "fps": 2.997,
+          "intervals": 192
+        }
+      },
+      "process_peak_rss_mib": [
+        713.87109375,
+        712.65625
+      ],
+      "allocator_peak_mib": 86.87,
+      "video_peak_mib": 74.16
+    },
+    "previous": {
+      "overall": {
+        "p50_ms": 363.48,
+        "p95_ms": 607.02,
+        "fps": 2.977,
+        "intervals": 576
+      },
+      "blocks": {
+        "a": {
+          "p50_ms": 366.86,
+          "p95_ms": 419.67,
+          "fps": 3.145,
+          "intervals": 288
+        },
+        "b": {
+          "p50_ms": 336.58,
+          "p95_ms": 664.11,
+          "fps": 2.826,
+          "intervals": 288
+        }
+      },
+      "cameras": {
+        "top-down": {
+          "p50_ms": 207.71,
+          "p95_ms": 240.97,
+          "fps": 4.93,
+          "intervals": 192
+        },
+        "chase": {
+          "p50_ms": 379.63,
+          "p95_ms": 521.35,
+          "fps": 2.643,
+          "intervals": 192
+        },
+        "chase-close": {
+          "p50_ms": 396.94,
+          "p95_ms": 682.32,
+          "fps": 2.344,
+          "intervals": 192
+        }
+      },
+      "process_peak_rss_mib": [
+        743.6484375,
+        742.640625
+      ],
+      "allocator_peak_mib": 87.11,
+      "video_peak_mib": 75.81
+    },
+    "on": {
+      "overall": {
+        "p50_ms": 344.48,
+        "p95_ms": 444.09,
+        "fps": 3.203,
+        "intervals": 576
+      },
+      "blocks": {
+        "a": {
+          "p50_ms": 344.48,
+          "p95_ms": 503.12,
+          "fps": 3.165,
+          "intervals": 288
+        },
+        "b": {
+          "p50_ms": 331.22,
+          "p95_ms": 428.29,
+          "fps": 3.243,
+          "intervals": 288
+        }
+      },
+      "cameras": {
+        "top-down": {
+          "p50_ms": 209.79,
+          "p95_ms": 259.15,
+          "fps": 4.984,
+          "intervals": 192
+        },
+        "chase": {
+          "p50_ms": 377.15,
+          "p95_ms": 415.56,
+          "fps": 2.857,
+          "intervals": 192
+        },
+        "chase-close": {
+          "p50_ms": 401.95,
+          "p95_ms": 535.31,
+          "fps": 2.592,
+          "intervals": 192
+        }
+      },
+      "process_peak_rss_mib": [
+        749.33203125,
+        742.0
+      ],
+      "allocator_peak_mib": 87.15,
+      "video_peak_mib": 77.14
+    },
+    "off": {
+      "overall": {
+        "p50_ms": 331.23,
+        "p95_ms": 415.07,
+        "fps": 3.465,
+        "intervals": 576
+      },
+      "blocks": {
+        "a": {
+          "p50_ms": 318.78,
+          "p95_ms": 406.04,
+          "fps": 3.496,
+          "intervals": 288
+        },
+        "b": {
+          "p50_ms": 332.02,
+          "p95_ms": 421.71,
+          "fps": 3.434,
+          "intervals": 288
+        }
+      },
+      "cameras": {
+        "top-down": {
+          "p50_ms": 192.05,
+          "p95_ms": 228.26,
+          "fps": 5.492,
+          "intervals": 192
+        },
+        "chase": {
+          "p50_ms": 349.7,
+          "p95_ms": 397.49,
+          "fps": 3.031,
+          "intervals": 192
+        },
+        "chase-close": {
+          "p50_ms": 373.61,
+          "p95_ms": 462.73,
+          "fps": 2.826,
+          "intervals": 192
+        }
+      },
+      "process_peak_rss_mib": [
+        728.07421875,
+        717.24609375
+      ],
+      "allocator_peak_mib": 87.14,
+      "video_peak_mib": 75.16
+    }
+  },
+  "controls": {
+    "cost-previous": {
+      "blend": {
+        "p50_ms": 372.16,
+        "p95_ms": 533.29,
+        "fps": 2.561,
+        "intervals": 48
+      },
+      "depth": {
+        "p50_ms": 393.22,
+        "p95_ms": 811.88,
+        "fps": 2.136,
+        "intervals": 48
+      },
+      "field": {
+        "p50_ms": 406.01,
+        "p95_ms": 478.78,
+        "fps": 2.393,
+        "intervals": 48
+      },
+      "off": {
+        "p50_ms": 370.86,
+        "p95_ms": 535.89,
+        "fps": 2.518,
+        "intervals": 48
+      }
+    },
+    "cost-final": {
+      "blend": {
+        "p50_ms": 380.19,
+        "p95_ms": 436.95,
+        "fps": 2.584,
+        "intervals": 48
+      },
+      "depth": {
+        "p50_ms": 376.33,
+        "p95_ms": 415.93,
+        "fps": 2.627,
+        "intervals": 48
+      },
+      "field": {
+        "p50_ms": 377.44,
+        "p95_ms": 411.83,
+        "fps": 2.627,
+        "intervals": 48
+      },
+      "off": {
+        "p50_ms": 363.75,
+        "p95_ms": 411.64,
+        "fps": 2.703,
+        "intervals": 48
+      }
+    },
+    "cost-static": {
+      "day-flat": {
+        "p50_ms": 368.08,
+        "p95_ms": 423.36,
+        "fps": 2.669,
+        "intervals": 48
+      },
+      "day-no-ibl": {
+        "p50_ms": 327.29,
+        "p95_ms": 417.93,
+        "fps": 2.936,
+        "intervals": 48
+      },
+      "day-sky": {
+        "p50_ms": 363.48,
+        "p95_ms": 420.63,
+        "fps": 2.71,
+        "intervals": 48
+      },
+      "night-flat": {
+        "p50_ms": 253.53,
+        "p95_ms": 284.99,
+        "fps": 3.877,
+        "intervals": 48
+      },
+      "night-no-ibl": {
+        "p50_ms": 217.57,
+        "p95_ms": 244.95,
+        "fps": 4.535,
+        "intervals": 48
+      },
+      "night-sky": {
+        "p50_ms": 252.2,
+        "p95_ms": 260.9,
+        "fps": 3.965,
+        "intervals": 48
+      }
+    }
+  },
+  "paint": {
+    "queried_pink_px": 67763,
+    "event_paint_px": 67596,
+    "identified_fraction": 0.99754,
+    "prior_mean_rgb": [
+      212.77,
+      79.52,
+      140.95
+    ],
+    "final_mean_rgb": [
+      217.11,
+      87.61,
+      149.93
+    ],
+    "prior_saturation": 0.6261,
+    "final_saturation": 0.5962,
+    "restored_exact": true,
+    "final_hidden_change_fraction": 1.0,
+    "sky_band_prior_saturation": 0.2087,
+    "sky_band_final_saturation": 0.1698
+  },
+  "directional": {
+    "day_shadow_mask_iou": 0.99857,
+    "previous_underside_vehicle_pixels_delta4": 0,
+    "on_underside_vehicle_pixels_delta4": 0,
+    "off_underside_vehicle_pixels_delta4": 0
+  },
+  "static_reflection": {
+    "day": {
+      "mean_abs_channel_levels": 1.275,
+      "p99_channel_levels": 9.0,
+      "car_box_mean_abs_levels": 4.552
+    },
+    "night": {
+      "mean_abs_channel_levels": 0.128,
+      "p99_channel_levels": 1.0,
+      "car_box_mean_abs_levels": 0.487
+    }
+  }
+}

@@ -1,0 +1,24 @@
+TRACK_SCROLL origin=Track custom delta=25 samples=20 elapsed_us=165699 frame_ms_p50=6.899 frame_ms_p95=7.033
+TRACK_SCROLL origin=Edit custom_list_qa_00_track_42d8d697 delta=130 samples=7 elapsed_us=75998 frame_ms_p50=6.899 frame_ms_p95=6.933
+TRACK_SCROLL origin=DELETE delta=-36 samples=12 elapsed_us=110496 frame_ms_p50=6.908 frame_ms_p95=6.977
+EDITOR_LAYOUT NODE EDITOR at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1972.889)
+EDITOR_LAYOUT TILE BUILDER at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1972.889)
+EDITOR_LAYOUT TERRAIN BUILDER at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1572.889)
+EDITOR_LAYOUT TRACK BUILDER 3D at (360, 800) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1969.333)
+EDITOR_LAYOUT NODE EDITOR at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1898.889)
+EDITOR_LAYOUT TILE BUILDER at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1898.889)
+EDITOR_LAYOUT TERRAIN BUILDER at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1498.889)
+EDITOR_LAYOUT TRACK BUILDER 3D at (390, 844) safe=(21.33333, 85.33334, 32.0, 56.88889) canvas=(1226.667, 1895.333)
+EDITOR_LAYOUT NODE EDITOR at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TILE BUILDER at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TERRAIN BUILDER at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 364.96)
+EDITOR_LAYOUT TRACK BUILDER 3D at (960, 540) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 432.16)
+EDITOR_LAYOUT NODE EDITOR at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TILE BUILDER at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TERRAIN BUILDER at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 403.0)
+EDITOR_LAYOUT TRACK BUILDER 3D at (1280, 720) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 463.0)
+EDITOR_LAYOUT NODE EDITOR at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 434.4)
+EDITOR_LAYOUT TILE BUILDER at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 465.0)
+EDITOR_LAYOUT TERRAIN BUILDER at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 403.0)
+EDITOR_LAYOUT TRACK BUILDER 3D at (1920, 1080) safe=(0.0, 0.0, 0.0, 0.0) canvas=(1280.0, 463.0)
+PASS: Task 02A Freestyle, Track Select slow/fast/reverse scroll, shared card geometry and Tile Builder file/history round trip

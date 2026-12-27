@@ -1,0 +1,16 @@
+# Main menu illustration sources
+
+The images were generated for Nitro Wheelz with OpenAI ImageGen in the owner-directed design review of IMG 1. They are standalone art used behind native Godot controls and the existing selected-car render. The approved logo, vehicle assets and garage plate retain their original files.
+
+| Source | Original raster SHA-256 | Runtime preparation |
+|---|---|---|
+| Six-panel atlas `exec-eab53530-6499-4127-9bd4-037080aefbf0.png` | `56e360c57c14a0e02abe3a68605c6f0ea2188d486a99953259b493adf65a97bc` | Six 560×244 WebP crops, trimmed at the atlas seams |
+| Dusk paddock `exec-1d6b44ac-a44c-4760-a566-1d2f95ed70c6.png` | `dc94a17912abbc68bc42c5d23beae31cfb921de7054f2c7bac8628aaa07938a4` | 1536×1024 JPEG |
+
+## Atlas prompt
+
+> Create a production JPEG-style texture atlas of six atmospheric background photos for the original Nitro Wheelz drift game interface, no text, no logos, no icons, no frames. Required layout exactly a 2-column by 3-row edge-to-edge grid of six independent wide thumbnails, equal-sized cells, hard straight cuts on the center vertical line and the one-third/two-thirds horizontal lines, no gutters. A 3:2 landscape image. The thumbnails will be cropped and printed inside very wide short buttons, so keep each focal point in the central horizontal band on the right half of its individual cell. Low-key realistic photographic night-time motorsport, dark navy and violet with magenta and warm amber tungsten. Row one left: close, ground-level orange-lit wet asphalt with clear sweeping tire marks and soft amber reflections, graphic flowing curves, absolutely no car. Row one right: doors and ribbed walls of a black tuning garage, glowing workshop lights and a dim violet bay. Row two left: a low drifting circuit with an S-bend and wet red-white curbs, dark mountains at blue hour. Row two right: a grassroots motorsport event, purple flags and truss floodlights, empty grandstands in bokeh. Row three left: close-up of a violet steel toolbox and five-spoke spare wheel in a black workshop. Row three right: macro view of one gunmetal machined gear and case blackened steel with subtle purple rim. Subtle, balanced, premium editorial photography with realistic cinematic lighting. No readable text, no brands, no car manufacturer badges, no watermarks, no UI elements.
+
+## Paddock prompt
+
+> Original game environment background plate for Nitro Wheelz, a grassroots drift event paddock at purple dusk, realistic racing game still. Landscape 3:2 scene composed for a tall mobile menu masthead, no cars, no people, no logos, no legible lettering. Viewed from a very low camera, at knee height, almost straight ahead, big clear empty rain-soaked asphalt foreground with dim purple and orange light reflections where the gameplay car will be composited. Low background horizon near the middle, mountain silhouette behind the circuit, warm pink dusk sky against blue-black shadows, long truss with practical warm lamps receding from the left and black and violet paddock garage walls on the right with small purple flags. Leave center free of scenery, no foreground obstacles or graphic overlays. Rich violet atmosphere, restrained black/purple/amber color grade, balanced exposure, suitable for a dramatic portrait crop, premium game menu, original scene.

@@ -1,0 +1,100 @@
+Linux native GL
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+NIGHT_SKY moon=0.91608941555023 halo=0.08533019572496 isolated_star_samples=99
+RADIANCE warm
+RADIANCE moving
+RADIANCE recolor
+CLOUD phase=0.0 sample_count=441 correlation=0.98419847186358
+CLOUD phase=60.0 sample_count=441 correlation=0.98054585073245
+CLOUD phase=0.0 sample_count=441 correlation=0.98419847186358
+PASS: world-space cloud projection, wind, phase restore, static radiance and rebind
+
+Native probe shutdown
+The passing four-worker verbose repeat identified the two resources in the background music autoload. A two-worker verbose repeat exited cleanly.
+Resource still in use: res://assets/music/night_drift.ogg::OggPacketSequence_nduct (OggPacketSequence)
+Resource still in use: res://assets/music/night_drift.ogg (AudioStreamOggVorbis)
+
+Chromium 156 / SwiftShader WebGL2
+CHROMIUM 156.0.8078.79
+NIGHT_SKY moon=0.91608941555023 halo=0.08533019572496 isolated_star_samples=95
+SKY_GL_TRACE {"mark":"warm","draws":166,"cubeDraws":84,"attachedFaces":84}
+SKY_GL_TRACE {"mark":"moving","draws":214,"cubeDraws":84,"attachedFaces":84}
+SKY_GL_TRACE {"mark":"recolor","draws":274,"cubeDraws":126,"attachedFaces":126}
+PASS: WebGL cubemap animation and color control
+CLOUD phase=0.0 sample_count=441 correlation=0.98539440681586
+CLOUD phase=60.0 sample_count=441 correlation=0.98208371628439
+CLOUD phase=0.0 sample_count=441 correlation=0.98539440681586
+PASS: world-space cloud projection, wind, phase restore, static radiance and rebind
+
+Fuji on the Chromium Web export
+CHROMIUM 156.0.8078.79
+WEB_RACE TOP-DOWN DAWN 234776339
+WEB_RACE TOP-DOWN DAY 1530532559
+WEB_RACE TOP-DOWN GOLDEN HOUR 3821171246
+WEB_RACE TOP-DOWN NIGHT 3592326370
+WEB_RACE CHASE DAWN 385456178
+WEB_RACE CHASE DAY 1130931977
+WEB_RACE CHASE GOLDEN HOUR 513446047
+WEB_RACE CHASE NIGHT 958938858
+WEB_RACE CHASE CLOSE DAWN 2555193490
+WEB_RACE CHASE CLOSE DAY 2649623320
+WEB_RACE CHASE CLOSE GOLDEN HOUR 1864145765
+WEB_RACE CHASE CLOSE NIGHT 1838013510
+PASS: real Web race preset and camera matrix
+
+Production shadow receiver probes
+RECEIVER left blue clear=0.376 shadow=0.158
+RECEIVER right blue clear=0.376 shadow=0.158
+RECEIVER left white clear=1.000 shadow=0.458
+RECEIVER right white clear=1.000 shadow=0.459
+RECEIVER asphalt clear=0.382 shadow=0.166
+RECEIVER drift zone clear=0.867 shadow=0.479
+RECEIVER centre dash clear=1.000 shadow=0.655
+RECEIVER edge line clear=1.000 shadow=0.570
+RECEIVER barrier top clear=0.841 shadow=0.354
+RECEIVER shoulder clear=0.513 shadow=0.211
+RECEIVER ground clear=0.420 shadow=0.173
+PASS: directional shadow crosses all 11 receiver probes
+
+production_lighting_test
+PASS: time of day, real Park road materials, lamp modes, hardware/touch brake inputs, Park state and race setup, constant sun cascades while the lens zooms
+
+environment_polish_test
+PASS: environment polish - tree separation (no conflicting pair across chunks, deterministic, order independent), seamless snow-capped mountain, validated retaining walls (no fragments, ESSENTIAL mode keeps bridges), ground covers every shipped track, no centre dash under zone paint (39.0 s)
+
+qa_hotfix_test
+PASS: results in four modes, exact GAS contacts, ROAD/CIRCUIT A/B, paint in all presets and five retries
+
+task04-regression
+PASS: beam calibration, five car mounts, AUTO/ON/OFF, STOP spill, replay restore and LAN state
+
+04B lamp source 36ab6a1 + mixed-prior
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+NIGHT_LAMP delta_luma_255 {"8":23.4557686686516,"12":23.3903031975031,"16":20.8481596559286,"20":19.5714163094759,"24":16.8349521070719}
+
+04B lamp source 36ab6a1 + mixed-polish
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+NIGHT_LAMP delta_luma_255 {"8":23.6044252038002,"12":23.5791194736958,"16":20.9623356252909,"20":19.7088397353888,"24":16.87254447788}
+
+GLES portrait
+OpenGL API OpenGL ES 3.2 Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+CAPTURE top-down-dawn
+CAPTURE top-down-day
+CAPTURE top-down-golden-hour
+CAPTURE top-down-night
+CAPTURE chase-dawn
+CAPTURE chase-day
+CAPTURE chase-golden-hour
+CAPTURE chase-night
+CAPTURE chase-close-dawn
+CAPTURE chase-close-day
+CAPTURE chase-close-golden-hour
+CAPTURE chase-close-night
+
+Trusted planning base
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+
+Python tests
+Ran 9 tests in 0.045s
+
+OK

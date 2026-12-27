@@ -1,0 +1,5 @@
+track,camera,xyxy,before_abs_delta_p95,before_abs_delta_p99,after_abs_delta_p95,after_abs_delta_p99
+fuji,top,120 55 180 94,1.715,2.0,2.14,3.0
+fuji,chase,95 335 165 390,2.0,2.928,3.715,5.0
+touge,top,120 55 180 94,3.924,7.064,4.702,8.391
+touge,chase,95 335 165 390,2.715,3.715,4.43,5.928

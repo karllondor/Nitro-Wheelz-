@@ -81,17 +81,34 @@ func _create_art() -> Array[Mesh]:
     return meshes
 
 func _create_pool() -> void:
-    var ground := StaticBody3D.new()
-    ground.collision_layer = FLOOR_LAYER
-    ground.collision_mask = 0
-    var area := SITE.STUNT.grow(16.0)
-    ground.position = Vector3(area.get_center().x,-0.45,area.get_center().y)
-    var shape := BoxShape3D.new()
-    shape.size = Vector3(area.size.x,1.0,area.size.y)
-    var ground_shape := CollisionShape3D.new()
-    ground_shape.shape = shape
-    ground.add_child(ground_shape)
-    add_child(ground)
+    for zone in SITE.prop_zones():
+        var ground := StaticBody3D.new()
+        ground.collision_layer = FLOOR_LAYER
+        ground.collision_mask = 0
+        var area := zone.grow(16.0)
+        ground.position = Vector3(area.get_center().x,-0.45,area.get_center().y)
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(area.size.x,1.0,area.size.y)
+        var ground_shape := CollisionShape3D.new()
+        ground_shape.shape = shape
+        ground.add_child(ground_shape)
+        add_child(ground)
+    # Cartons that fly into a container wall bounce off it instead of sliding through.
+    var walls := StaticBody3D.new()
+    walls.name = "Container walls"
+    walls.collision_layer = FLOOR_LAYER
+    walls.collision_mask = 0
+    for c in SITE.yard_containers():
+        if not c.solid:
+            continue
+        var rect := SITE.container_rect(c)
+        var wall_shape := CollisionShape3D.new()
+        var box := BoxShape3D.new()
+        box.size = Vector3(rect.size.x,SITE.CONTAINER_HEIGHT,rect.size.y)
+        wall_shape.shape = box
+        wall_shape.position = Vector3(rect.get_center().x,SITE.CONTAINER_HEIGHT*0.5,rect.get_center().y)
+        walls.add_child(wall_shape)
+    add_child(walls)
     var physics_material := PhysicsMaterial.new()
     physics_material.friction = 0.78
     physics_material.bounce = 0.12
@@ -150,7 +167,7 @@ func _on_remote(s: Dictionary) -> void:
     contact(before,at,float(s.heading),Vector2(s.vx,s.vz),_remote_half,1-room.local_index)
 
 func contact(from: Vector3, to: Vector3, heading: float, speed: Vector2, half: Vector2, driver_slot := -1) -> void:
-    if (room != null and not room.is_host) or not SITE.STUNT.grow(5.0).has_point(Vector2(to.x,to.z)):
+    if (room != null and not room.is_host) or not SITE.in_prop_zone(Vector2(to.x,to.z),5.0):
         return
     if speed.length_squared() < 1.0:
         return
@@ -244,13 +261,12 @@ func _physics_process(delta: float) -> void:
     _clock += delta
     if active.is_empty() and not _pending:
         return
-    var cleanup := SITE.STUNT.grow(15.0)
     for id: int in active.keys():
         var body := pool[int(active[id])]
         var p := body.position
         _age[id] = float(_age[id])+delta
         visuals[id].transform = body.transform
-        if p.y < -0.5 or not cleanup.has_point(Vector2(p.x,p.z)):
+        if p.y < -0.5 or not SITE.in_prop_zone(Vector2(p.x,p.z),15.0):
             visuals[id].hide()
             _retire(id)
         elif (body.sleeping and float(_age[id])>0.25) or float(_age[id]) > MAX_BODY_AGE:

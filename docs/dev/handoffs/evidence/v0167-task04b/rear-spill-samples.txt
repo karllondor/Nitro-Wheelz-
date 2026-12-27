@@ -1,0 +1,13 @@
+REAR distance=2.8 tail_rgb8=(19.2222, 0.0, 1.0, 0.0) brake_rgb8=(40.3333, 1.0, 2.0, 0.0)
+REAR_PREVIOUS distance=2.8 tail_red8=12.3 brake_red8=30.0
+REAR distance=3.1 tail_rgb8=(14.8889, 0.7778, 0.2222, 0.0) brake_rgb8=(32.2222, 1.0, 1.1111, 0.0)
+REAR_PREVIOUS distance=3.1 tail_red8=9.4 brake_red8=23.4
+REAR distance=3.5 tail_rgb8=(8.0, 0.2222, 0.2222, 0.0) brake_rgb8=(19.2222, 0.5556, 0.5556, 0.0)
+REAR_PREVIOUS distance=3.5 tail_red8=4.7 brake_red8=13.4
+REAR distance=4.0 tail_rgb8=(4.3333, 0.0, 0.0, 0.0) brake_rgb8=(11.2222, 0.3333, 0.4444, 0.0)
+REAR_PREVIOUS distance=4.0 tail_red8=2.6 brake_red8=7.6
+REAR distance=5.0 tail_rgb8=(0.0, 0.0, 0.0, 0.0) brake_rgb8=(0.0, 0.0, 0.0, 0.0)
+REAR_PREVIOUS distance=5.0 tail_red8=0.0 brake_red8=0.0
+REAR distance=6.0 tail_rgb8=(0.0, 0.0, 0.0, 0.0) brake_rgb8=(0.0, 0.0, 0.0, 0.0)
+REAR_PREVIOUS distance=6.0 tail_red8=0.0 brake_red8=0.0
+DECK red8 upper=31.8 lower=0.0

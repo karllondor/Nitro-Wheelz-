@@ -1,0 +1,217 @@
+{
+  "baseline_revision": "8dfd9fcdef982320206661b784e790f1298cad92",
+  "timing_order": [
+    "before_1",
+    "after_1",
+    "before_2",
+    "after_2"
+  ],
+  "before": [
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "camera": "Identical chase and top-down sweeps of the banked hairpin, arc 250 to 312.",
+      "cases": {
+        "chase": {
+          "draw_calls_p50": 102,
+          "fps_mean": 8.56,
+          "p50_ms": 115.071,
+          "p95_ms": 135.269,
+          "paint_surfaces": 1,
+          "paint_vertices": 7446,
+          "peak_fragments": 0,
+          "primitives_p50": 250250,
+          "process_rss_end_kib": 325572,
+          "process_rss_start_kib": 323916
+        },
+        "top_down": {
+          "draw_calls_p50": 86,
+          "fps_mean": 9.01,
+          "p50_ms": 107.777,
+          "p95_ms": 125.74,
+          "paint_surfaces": 1,
+          "paint_vertices": 7446,
+          "peak_fragments": 0,
+          "primitives_p50": 198808,
+          "process_rss_end_kib": 331640,
+          "process_rss_start_kib": 330988
+        }
+      },
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "display": {
+        "framebuffer_readback_px": [
+          540,
+          1200
+        ],
+        "logical_canvas_size": "(1280.0, 2844.0)",
+        "window_px": [
+          540,
+          1200
+        ]
+      },
+      "godot": "4.7.2-stable (official)",
+      "order": [
+        "chase",
+        "top_down"
+      ],
+      "os": "Linux",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 96,
+      "warmup_frames_per_case": 48
+    },
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "camera": "Identical chase and top-down sweeps of the banked hairpin, arc 250 to 312.",
+      "cases": {
+        "chase": {
+          "draw_calls_p50": 102,
+          "fps_mean": 8.63,
+          "p50_ms": 115.527,
+          "p95_ms": 132.147,
+          "paint_surfaces": 1,
+          "paint_vertices": 7446,
+          "peak_fragments": 0,
+          "primitives_p50": 250250,
+          "process_rss_end_kib": 305336,
+          "process_rss_start_kib": 304372
+        },
+        "top_down": {
+          "draw_calls_p50": 86,
+          "fps_mean": 8.71,
+          "p50_ms": 113.853,
+          "p95_ms": 130.993,
+          "paint_surfaces": 1,
+          "paint_vertices": 7446,
+          "peak_fragments": 0,
+          "primitives_p50": 198808,
+          "process_rss_end_kib": 314808,
+          "process_rss_start_kib": 313992
+        }
+      },
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "display": {
+        "framebuffer_readback_px": [
+          540,
+          1200
+        ],
+        "logical_canvas_size": "(1280.0, 2844.0)",
+        "window_px": [
+          540,
+          1200
+        ]
+      },
+      "godot": "4.7.2-stable (official)",
+      "order": [
+        "chase",
+        "top_down"
+      ],
+      "os": "Linux",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 96,
+      "warmup_frames_per_case": 48
+    }
+  ],
+  "after": [
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "camera": "Identical chase and top-down sweeps of the banked hairpin, arc 250 to 312.",
+      "cases": {
+        "chase": {
+          "draw_calls_p50": 102,
+          "fps_mean": 7.99,
+          "p50_ms": 123.784,
+          "p95_ms": 150.249,
+          "paint_surfaces": 1,
+          "paint_vertices": 7356,
+          "peak_fragments": 0,
+          "primitives_p50": 250220,
+          "process_rss_end_kib": 325572,
+          "process_rss_start_kib": 323924
+        },
+        "top_down": {
+          "draw_calls_p50": 86,
+          "fps_mean": 8.76,
+          "p50_ms": 113.194,
+          "p95_ms": 125.421,
+          "paint_surfaces": 1,
+          "paint_vertices": 7356,
+          "peak_fragments": 0,
+          "primitives_p50": 198778,
+          "process_rss_end_kib": 332444,
+          "process_rss_start_kib": 332564
+        }
+      },
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "display": {
+        "framebuffer_readback_px": [
+          540,
+          1200
+        ],
+        "logical_canvas_size": "(1280.0, 2844.0)",
+        "window_px": [
+          540,
+          1200
+        ]
+      },
+      "godot": "4.7.2-stable (official)",
+      "order": [
+        "chase",
+        "top_down"
+      ],
+      "os": "Linux",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 96,
+      "warmup_frames_per_case": 48
+    },
+    {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "camera": "Identical chase and top-down sweeps of the banked hairpin, arc 250 to 312.",
+      "cases": {
+        "chase": {
+          "draw_calls_p50": 102,
+          "fps_mean": 8.32,
+          "p50_ms": 119.058,
+          "p95_ms": 138.146,
+          "paint_surfaces": 1,
+          "paint_vertices": 7356,
+          "peak_fragments": 0,
+          "primitives_p50": 250220,
+          "process_rss_end_kib": 305192,
+          "process_rss_start_kib": 304840
+        },
+        "top_down": {
+          "draw_calls_p50": 86,
+          "fps_mean": 8.98,
+          "p50_ms": 108.469,
+          "p95_ms": 126.861,
+          "paint_surfaces": 1,
+          "paint_vertices": 7356,
+          "peak_fragments": 0,
+          "primitives_p50": 198778,
+          "process_rss_end_kib": 315604,
+          "process_rss_start_kib": 314824
+        }
+      },
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "display": {
+        "framebuffer_readback_px": [
+          540,
+          1200
+        ],
+        "logical_canvas_size": "(1280.0, 2844.0)",
+        "window_px": [
+          540,
+          1200
+        ]
+      },
+      "godot": "4.7.2-stable (official)",
+      "order": [
+        "chase",
+        "top_down"
+      ],
+      "os": "Linux",
+      "renderer": "gl_compatibility",
+      "sample_frames_per_case": 96,
+      "warmup_frames_per_case": 48
+    }
+  ]
+}

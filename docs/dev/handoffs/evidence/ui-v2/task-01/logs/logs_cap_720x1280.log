@@ -1,0 +1,12 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+SHOT menu_main (720, 1280) -> v2_720x1280_menu_main.png
+SHOT menu_setup (720, 1280) -> v2_720x1280_menu_setup.png
+SHOT menu_drive (720, 1280) -> v2_720x1280_menu_drive.png
+SHOT menu_profile (720, 1280) -> v2_720x1280_menu_profile.png
+SHOT menu_settings (720, 1280) -> v2_720x1280_menu_settings.png
+SHOT loading (720, 1280) -> v2_720x1280_loading.png
+SHOT garage (720, 1280) -> v2_720x1280_garage.png
+SHOT lobby (720, 1280) -> v2_720x1280_lobby.png
+SHOT race_pause (720, 1280) -> v2_720x1280_race_pause.png
+SHOT race_results (720, 1280) -> v2_720x1280_race_results.png
+PASS: ui v2 captures

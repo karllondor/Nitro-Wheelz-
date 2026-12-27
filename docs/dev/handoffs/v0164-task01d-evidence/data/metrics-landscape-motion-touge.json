@@ -1,0 +1,86 @@
+{
+ "track": "touge",
+ "views": {
+  "chase-golden-hour": {
+   "reference_frames": 16,
+   "configs": {
+    "base-HIGH": {
+     "mae_all": 0.5988163948059082,
+     "mae_edge": 5.679724216461182,
+     "rmse_edge": 10.592497825622559,
+     "edge_grad": 1.0274027585983276,
+     "edge_px": 59973,
+     "motion": {
+      "pop": 0.03216156198935769,
+      "flicker": 5.586830139160156,
+      "edge_px": 23867
+     },
+     "frame_ms_median": 285.484985351562,
+     "frame_ms_p90": 319.102996826172,
+     "frame_ms_p95": 325.528991699219,
+     "video_mem_mb": 83.2929649353027,
+     "draw_calls": 160,
+     "render_scale": 1.0,
+     "msaa_3d": 1
+    },
+    "base-MEDIUM": {
+     "mae_all": 1.0792278051376343,
+     "mae_edge": 11.840864181518555,
+     "rmse_edge": 22.308513641357422,
+     "edge_grad": 1.0782893896102905,
+     "edge_px": 59973,
+     "motion": {
+      "pop": 0.027247319901555916,
+      "flicker": 8.263978958129883,
+      "edge_px": 23973
+     },
+     "frame_ms_median": 129.89599609375,
+     "frame_ms_p90": 152.154998779297,
+     "frame_ms_p95": 152.276000976562,
+     "video_mem_mb": 69.2304649353027,
+     "draw_calls": 160,
+     "render_scale": 1.0,
+     "msaa_3d": 0
+    },
+    "ss15": {
+     "mae_all": 0.4410855174064636,
+     "mae_edge": 4.274908065795898,
+     "rmse_edge": 7.833808422088623,
+     "edge_grad": 1.010388731956482,
+     "edge_px": 59973,
+     "motion": {
+      "pop": 0.01853771362487686,
+      "flicker": 3.945452928543091,
+      "edge_px": 23347
+     },
+     "frame_ms_median": 487.441986083984,
+     "frame_ms_p90": 589.640014648438,
+     "frame_ms_p95": 617.81201171875,
+     "video_mem_mb": 141.300777435303,
+     "draw_calls": 160,
+     "render_scale": 1.5,
+     "msaa_3d": 2
+    },
+    "ss2m2": {
+     "mae_all": 0.3874891996383667,
+     "mae_edge": 4.19034481048584,
+     "rmse_edge": 8.143098831176758,
+     "edge_grad": 1.0185604095458984,
+     "edge_px": 59973,
+     "motion": {
+      "pop": 0.022808501042899824,
+      "flicker": 3.2278635501861572,
+      "edge_px": 23652
+     },
+     "frame_ms_median": 725.927001953125,
+     "frame_ms_p90": 774.142028808594,
+     "frame_ms_p95": 807.627990722656,
+     "video_mem_mb": 148.605724334717,
+     "draw_calls": 160,
+     "render_scale": 2.0,
+     "msaa_3d": 1
+    }
+   }
+  }
+ }
+}

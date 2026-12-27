@@ -1,0 +1,139 @@
+{
+ "car": "a86_kitsune",
+ "steer_lock_deg": 37.0,
+ "method": "Tyre = the Wheel Factory 2.0 fitment of each axle (tyre_radius_m, tyre_width_m) as a closed cylinder mesh on the hub empty of the GLB (the wheel GLB origin is the tyre centre); lock = handling.steer_lock_rest_deg of the game profile (the largest lock the drive model uses). Per steering angle: body faces intersecting the tyre (BVH overlap, exact), the deepest body vertex inside the tyre volume, and the smallest gap from the tyre surface to the body when nothing intersects. Writes <car>_clearance.json. Static only: no suspension travel (the game has none), no tyre deflection.",
+ "wheels": {
+  "wheel_FL": {
+   "fitment": {
+    "design": "wheel_tri03_crimson",
+    "fitment": "225_45r16_8j"
+   },
+   "tyre_radius_m": 0.30445,
+   "tyre_width_m": 0.23567,
+   "hub": [
+    -0.8493,
+    1.1737,
+    0.3045
+   ],
+   "sweep": [
+    {
+     "steer_deg": -37.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0069
+    },
+    {
+     "steer_deg": -18.5,
+     "body_faces_intersecting": 3,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0
+    },
+    {
+     "steer_deg": 0.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0196
+    },
+    {
+     "steer_deg": 18.5,
+     "body_faces_intersecting": 8,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0
+    },
+    {
+     "steer_deg": 37.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0056
+    }
+   ]
+  },
+  "wheel_FR": {
+   "fitment": {
+    "design": "wheel_tri03_crimson",
+    "fitment": "225_45r16_8j"
+   },
+   "tyre_radius_m": 0.30445,
+   "tyre_width_m": 0.23567,
+   "hub": [
+    0.8493,
+    1.1737,
+    0.3045
+   ],
+   "sweep": [
+    {
+     "steer_deg": -37.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0054
+    },
+    {
+     "steer_deg": -18.5,
+     "body_faces_intersecting": 4,
+     "max_penetration_m": 0.0005,
+     "min_gap_m": 0.0
+    },
+    {
+     "steer_deg": 0.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0189
+    },
+    {
+     "steer_deg": 18.5,
+     "body_faces_intersecting": 10,
+     "max_penetration_m": 0.0017,
+     "min_gap_m": 0.0
+    },
+    {
+     "steer_deg": 37.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0064
+    }
+   ]
+  },
+  "wheel_RL": {
+   "fitment": {
+    "design": "wheel_tri03_crimson",
+    "fitment": "245_40r16_9j"
+   },
+   "tyre_radius_m": 0.3012,
+   "tyre_width_m": 0.26145,
+   "hub": [
+    -0.8391,
+    -1.2263,
+    0.3012
+   ],
+   "sweep": [
+    {
+     "steer_deg": 0.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0196
+    }
+   ]
+  },
+  "wheel_RR": {
+   "fitment": {
+    "design": "wheel_tri03_crimson",
+    "fitment": "245_40r16_9j"
+   },
+   "tyre_radius_m": 0.3012,
+   "tyre_width_m": 0.26145,
+   "hub": [
+    0.8391,
+    -1.2263,
+    0.3012
+   ],
+   "sweep": [
+    {
+     "steer_deg": 0.0,
+     "body_faces_intersecting": 0,
+     "max_penetration_m": 0.0,
+     "min_gap_m": 0.0225
+    }
+   ]
+  }
+ }
+}

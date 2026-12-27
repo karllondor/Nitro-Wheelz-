@@ -20,13 +20,15 @@ def play(host_driver, directory, scenario="race"):
             role = "host" if driver == host_driver else "guest"
             profile = directory / driver
             profile.mkdir()
-            script = {"park": "net_park_peer", "race": "net_round_peer"}.get(scenario, "net_damage_peer")
+            script = {"park": "net_park_peer", "race": "net_round_peer", "snow": "net_snow_peer"}.get(scenario, "net_damage_peer")
             command = [os.getenv("GODOT_BIN", "godot"), "--headless", "--path", str(ROOT / "game"),
                        "--script", f"res://tests/{script}.gd", "--", role, driver, port, str(directory), scenario]
             with (profile / "game.log").open("w") as log:
                 peers[driver] = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
                                                  env={**os.environ, "XDG_DATA_HOME": str(profile)})
-        deadline = time.monotonic() + 55
+        # A paired 802-second winter tour and its subsequent live stages took
+        # 103.5 s on one CPU core. Each in-game stage keeps its own deadline.
+        deadline = time.monotonic() + (180 if scenario == "park" else 55)
         while any(proc.poll() is None for proc in peers.values()):
             if any(proc.returncode not in (0, None) for proc in peers.values()) or time.monotonic() > deadline:
                 break
@@ -37,12 +39,15 @@ def play(host_driver, directory, scenario="race"):
                 proc.kill()
             proc.wait()
     clocks = []
+    failures = []
     for driver, proc in peers.items():
         log = (directory / driver / "game.log").read_text()
         print(log, flush=True)
         if proc.returncode or "PASS:" not in log or "ERROR:" in log:
-            raise RuntimeError(f"{driver} failed with {proc.returncode}")
+            failures.append(f"{driver} exited with {proc.returncode}")
         clocks.append(dict(re.findall(r"GO_OBS (\d+) (\d+)", log)))
+    if failures:
+        raise RuntimeError(", ".join(failures))
     if scenario != "race":
         return
     if any(set(clock) != {"1","2","3"} for clock in clocks):
@@ -53,7 +58,7 @@ def play(host_driver, directory, scenario="race"):
         raise RuntimeError("GO skew exceeded 150 ms on loopback")
 
 if __name__ == "__main__":
-    scenario = "park" if "--park" in sys.argv else "race"
+    scenario = "snow" if "--snow" in sys.argv else "park" if "--park" in sys.argv else "race"
     for mode in (("ghost", "damage") if "--damage" in sys.argv else (scenario,)):
         for host in ("KARLL", "KEVIN"):
             with tempfile.TemporaryDirectory() as temp:

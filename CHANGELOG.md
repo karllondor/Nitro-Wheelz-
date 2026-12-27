@@ -1,3 +1,123 @@
+# v0.1.69 (versionCode 69) — event result persistence (#128)
+
+## 0.1.70 · Unified QA candidate
+
+- OpenGL Compatibility PowerVR MSAA guard, bounded terrain loading, Replay Studio 2.1 and Park Replay.
+- Cargo Crossover V6 and Cargo Run, Winter A120/A95, Glass Shadows and the A86 arch liner correction.
+- Developer audio audition and opt-in Black Box. STOCK + ACOUSTIC remains the default.
+
+- Save completed Practice, Club and Pro events alongside standard solo runs, including open routes and closed circuits.
+- Retain the real layout ID, track name, score, time, lap splits, driver/car and event statistics. Compare personal bests and leaderboards within the same event mode.
+- Keep generated, temporary and older edited-layout history visible in Player Card and Leaderboards even when the original track can no longer be loaded.
+- Verify a staged history write before replacement and show the actual save status. Keep standard star rules, diagnostic/multiplayer exclusions and replay behavior.
+- [Implementation, cold-process regression and remaining phone acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md).
+
+# v0.1.68 (versionCode 68) — combined merge preparation, audio pending
+
+- Combine the four atmosphere presets, Vehicle Lighting 2.0, Cinematic Replay Studio and current owner UI with the delivered A86 cars.
+- Preserve A86 tagged lights, KITSUNE pop-ups, KAIJU yellow lamps and garage memory fixes. Keep remote reverse lamps stable across LAN snapshots.
+- Connect WATCH REPLAY, replay library and auto-save. Recorded reverse, pop-up position and cloud phase stay synchronized during pause and seek; old NWR v1 files remain readable.
+- Add mobile controls and return navigation to the separate Crossover Pass and Touge marking/barrier labs. Terrain3D remains an external laboratory; the normal track generator and saves retain their existing behavior.
+- Prepare the v0.1.67 → v0.1.68 QA upgrade metadata. Engine Synth PR #123 is still separate pending its final sound review and integration.
+- [Source manifest, integration fixes, validation and remaining gates](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+
+# v0.1.67 (versionCode 67) — A86 KITSUNE & KAIJU QA candidate (issue #109)
+
+- Two new cars from the A86 workshop: KITSUNE (3S-GE turbo I4, pop-up xenon lamps) and KAIJU (1UZ-FE turbo V8), rebuilt from the owner's AI concepts with a baked texture body on Wheel Factory 2.0 wheels. Race bodies stay inside the 42 000-triangle race view; the garage loads the high-detail body only at render quality HIGH or ULTRA; LOW, MEDIUM and the Android app's AUTO (= MEDIUM) show the race body, and the race always uses the race body. Switching cars in the garage keeps memory flat (session probe: ten switches and two garage re-entries). [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)
+- Glass rebuilt as one smooth pane per window, cut along a rounded outline with an even black seal: no painted-in reflection strips, ragged frame edges or wavy panes.
+- Multiplayer: the other player's car shows reverse lamps and rolls its wheels backwards when it reverses (signed speed instead of velocity.length()).
+- Garage car cards fit seven cars without clipped names.
+- Engine sound is unchanged in this build (Engine Synth 2.0 and engine start-up are the next checkpoint).
+
+# v0.1.66 (versionCode 66) — Unified QA candidate
+
+- Unify the native control family and vector icon registry. Keep keyboard and controller focus separate from active selections and retain the five equal Graphics profiles.
+- Refine Home, Freestyle, Track Select and the editor workspaces. Cache saved-track previews and retain a route-outline fallback. Tile Builder supports Open, Save As, Rename and Redo.
+- Restore local bridge and venue casters, use concrete shoulders at bridge spans and fit the portrait HUD around the existing touch controls.
+- [Combined verification and owner acceptance checklist](docs/dev/handoffs/v0166-task04-integration.md).
+
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A refines Home and Freestyle, adds cached custom-track previews, and gives the editors consistent headers and file controls. Tile Builder supports opening, redo, Save As and rename. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
+
+# Unreleased · Task 01 design system
+
+- Unify native button states, add the approved SVG catalog, and keep the five Graphics profiles in one equal row. [Task 01 handoff](docs/dev/handoffs/v0166-task01-design-system.md)
+
+# v0.1.65 (versionCode 65) — Unified QA candidate
+
+- Integrate the native UI/UX 2.0 menu, Garage, track selection, Settings, Developer and LAN ready room. Creative Tools adds the revised three editor layouts, shared Garage stage, Livery and read-only Tuning. [Creative Tools runtime evidence](docs/dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md)
+- Integrate the gameplay and Park HUD, including portrait digital speed and RPM, three-camera map, banked scoring feedback and mechanical touch controls. [HUD implementation and evidence](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md)
+- Keep render LAB active for the application session and verify AUTO recovery before arming it. Retain persistent regular profiles, Android physical RAM detection and hardware atlas qualification. [Task B evidence](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md)
+- Preserve long uphill tree shadows across cascade transitions and stabilize the RYU-32 roof and wheel-arch shadows. Dawn is 25°, Golden Hour 30° and Day 45°. [Task C evidence](docs/dev/handoffs/v0165-task-c.md)
+
+# v0.1.64 (versionCode 64) — Rendering integration and Park QA candidate
+
+- Correct kerb winding and paint UVs for shadow receiving (01B).
+- Camera-aware cascade blending and qualification limits; explicit one-race LAB 4096, 8192, 16384 and supersampling 150/200% modes with safe fallback.
+- Native image quality for explicit HIGH/ULTRA and budgeted AUTO/browser.
+- One-press restart, recovery, garage and training-object reset; actual runtime arrival checks.
+- Exact-LOD Lada shadow-only meshes reduce submitted triangles while preserving visible geometry (01E).
+- Road/terrain material and daylight/Golden Hour palette experiments (01F) with independent SURFACE POLISH A/B; hardware cost not accepted yet.
+- Remaining performance and art polish, combined CI and physical QA are tracked in the rendering sprint. [Handoff](docs/dev/handoffs/v0164-rendering-integration.md).
+- Park owner QA (Sonnet 6995fbc): move carton stacks beyond the tested ramp reach, longer landing zones, CARGO RUN container route, drive-under tunnel and nine carton pyramids. LAN layout revision 3; both peers need the new build.
+- Park paint: 0.6 m chase near plane and bounded projection-aware widening. Preserve asphalt normals, lit paint receiving and current camera/AA controls. Real hardware shimmer and new yard performance remain unverified.
+
+# v0.1.63 (versionCode 63) — Unified QA candidate
+
+- Add RENDER QUALITY profiles AUTO, LOW, MEDIUM, HIGH and ULTRA with the five legacy shadow options available for comparison.
+- Add ALL, ESSENTIAL and OFF retaining wall settings. Improve procedural tree spacing, Japanese mountain geometry, Driftwood ground coverage and centre-dash clearance over event paint.
+- Start engine audio when the track is ready. Keep a shared tyre-slip signal and use a 150 ms Web output latency setting to reduce gaps on slow frames.
+- Add CHASE CLOSE with a saved camera preference. Use bounded, joined tyre ribbons that follow the road and Park paving and clear on restart.
+- Fit compact desktop and Web menus and the analogue racing HUD to the window. Preserve the mobile layout and large results panel.
+- See the [integration handoff](docs/dev/handoffs/v0163-task06-integration.md) for software validation and pending owner QA.
+
+# v0.1.62 (versionCode 62) — Afternoon DAY sun and shadows (QA candidate)
+
+- DAY now uses a fresh directional sun at 45-degree elevation and neutral afternoon light, with real sun shadows. Only one of the two preset lights is active at a time.
+- Preserve the original DAY sky/environment; use shadow-receiving asphalt, event paint and other responsive materials in DAY. The existing optional tree shadow setting now works in DAY as well.
+- Add explicit HARD + 4096 comparison; retain the existing SOFT + 4096 default and all saved option indices. No new time-of-day preset, changes to vehicle lamps, scoring, terrain geometry or tyre marks.
+- Physical visual acceptance pending; compare DAY vs GOLDEN HOUR, hard vs soft, tree shadows ON/OFF on Android and Web.
+
+# v0.1.61 (versionCode 61) — Tyre mark visual polish (QA candidate)
+
+- Restore 30 cm tyre marks and the original rubber tint; center opacity 45% instead of the original 50%.
+- Feather only the outer 7.5% on each side; retain mild age fading (85–100%).
+- Keep mark generation, persistence, mesh budget, lighting, camera, physics and scoring unchanged. Physical visual acceptance pending.
+
+# v0.1.60 (versionCode 60) — Road lighting continuity and shadow precision A/B (#48, #46)
+
+- Share slope-aware shading normals across asphalt sample boundaries and paint clipping, preserving all geometry, heights, collisions and scoring.
+- Replace hard local-light incidence cutoff with a bounded smooth transition; retain full response above the old threshold, unchanged headlight cone/range/energy.
+- Keep SOFT + 4096 as default and both tree-shadow choices. Add opt-in high-precision directional shadow depth comparison, with no change to the default filter/atlas.
+- Physical Android visual/performance acceptance pending. Install over verified QA v0.1.59.
+
+# v0.1.59 (versionCode 59) — Smooth sun shadows by default (issue #48)
+
+- Owner phone A/B of v0.1.58 (DEVELOPER > SUN SHADOW QUALITY, Touge, both cameras): STANDARD (Android HARD filter, 2048 px atlas) shows stepped "comb" edges; SOFT and SOFT + 4096 soften them, SOFT + 4096 keeps the clearest car silhouette; the game runs smoothly in all three.
+- SOFT + 4096 is now the default sun shadow quality; STANDARD stays selectable in DEVELOPER for weaker phones. Desktop keeps its own defaults (already soft, 4096). Tree sun shadows stay OFF by default.
+- Installs over v0.1.58 code 58.
+
+# v0.1.58 (versionCode 58) — Shadow stability retry, lit drift zones, headlights on climbs (issue #48)
+
+- Owner phone QA of this branch (28 Nov): drift zones now take the car's shadow and the headlights; sun shadows were still stepped ("combs"/bands) even when standing, and at NIGHT the headlight beam was cut off a few metres ahead of the car.
+- Headlights on climbs: the asphalt, edge lines, shoulder and event paint had flat UP normals, so on a climb the road ahead sat above the lamps and the lit road shader cut the beam (reproduced on a 7 % Touge climb: ~2 m). Road and paint triangles now carry their true slope normal (`drift_track.surface_normal()`); geometry, colours and scoring are unchanged.
+- Stepped sun shadows: reproduced with the Android defaults (HARD filter, 2048 px atlas) and the low sun. DEVELOPER > SUN SHADOW QUALITY (STANDARD / SOFT / SOFT + 4096) and TREE SUN SHADOWS (real tree shadows instead of blobs) let the owner compare the look and FPS on the phone before a default is chosen; defaults are unchanged.
+- Version: the displayed version follows the versionCode (owner decision): v0.1.58 / 58.
+
+- Owner QA of code 56 failed: no visible improvement. Cause found in Godot 4.7.2 itself: each sun cascade is fitted to the sphere around a slice of the camera frustum, so its size, texel grid and depth bias follow `chase.fov` (75.5–83.5 deg) and `overhead.size`, which `race.gd` animates with speed. Every speed change rescaled the whole shadow map and swept texel rows over every car and barrier shadow edge. Top-down also ignored the 70 m range (Godot ignores it for orthogonal cameras): code 56's 0.4 split of a 4000 m far plane made an ~800 m cascade whose ~1.6 m depth bias erased most cast shadows.
+- Fix: `race_environment.fit_shadows()` (called by `race.gd` every camera update) moves the split distances so each cascade keeps a constant size while the lens zooms. Chase keeps the code 56 cascades at its widest lens. Top-down gets one cascade from the lens to twice the car's depth at the widest zoom. No camera, sky, physics or scoring change; DAY and NIGHT sun setups unchanged.
+- Drift zones and event road paint now receive the sun, cast shadows, ambient and headlights with the asphalt (same `road_lighting` shader on the paint's own vertex colours); DAY without lamps keeps the original unshaded paint. Paint geometry, colours, elevation and scoring are unchanged.
+- Developer tools: `game/tests/diagnose_shadow_breathing.gd`, `game/tests/capture_zone_lighting.gd`.
+- Installs over the delivered v0.1.56 code 56.
+
+# v0.1.56 — Stable vehicle and barrier shadows (issue #48)
+
+- Cause: the sun's first shadow cascade ended 11 m from the camera (0.1 x 110 m) while the chase camera sits about 15 m behind the car, so the car and nearby barriers were drawn from the coarse 110 m cascade on a 2048 px Android atlas: a faint shadow detached from the wheels whose shape changed as the car moved.
+- Fix (DAWN and GOLDEN HOUR sun only, `race_environment.gd`): first cascade 28 m (split 0.4 of a 70 m range) with split blending. The car and its shadow body now come from the fine cascade and stay attached under the chassis. NIGHT (no sun shadows), DAY (original track light), the fake contact shadow, physics, cameras and scoring are unchanged.
+- New developer tool `game/tests/capture_shadow_stability.gd` (before/after shadow-mask captures and a rigid-motion crawl metric).
+- Same QA app (versionCode 56) over v0.1.55.
+
 # v0.1.55 — Two release channels (infrastructure only, issue #68)
 
 - Android CI builds exactly two apps: QA (`Nitro Wheelz QA`, from branch `qa-channel`, same package and certificate as v0.1.54) and STABLE (`Nitro Wheelz`, only from an approved release tag on `main`). Pull requests and pushes to `main` no longer upload installable APKs; the legacy DEV / workshop / water / review-PR lanes are gone.

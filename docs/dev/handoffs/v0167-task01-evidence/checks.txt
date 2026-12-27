@@ -1,0 +1,87 @@
+Native GL 4.5 projection
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+RADIANCE warm
+RADIANCE moving
+RADIANCE recolor
+CLOUD phase=0.0 sample_count=441 correlation=0.9873988090037
+CLOUD phase=60.0 sample_count=441 correlation=0.99077449845779
+CLOUD phase=0.0 sample_count=441 correlation=0.9873988090037
+PASS: world-space cloud projection, wind, phase restore, static radiance and rebind
+
+Browser WebGL 2.0 projection
+CHROMIUM 156.0.8078.79
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+RADIANCE warm
+SKY_GL_TRACE {"mark":"warm","draws":52,"cubeDraws":42,"attachedFaces":42}
+RADIANCE moving
+SKY_GL_TRACE {"mark":"moving","draws":100,"cubeDraws":42,"attachedFaces":42}
+RADIANCE recolor
+SKY_GL_TRACE {"mark":"recolor","draws":160,"cubeDraws":84,"attachedFaces":84}
+PASS: WebGL cubemap animation and color control
+CLOUD phase=0.0 sample_count=441 correlation=0.98810061927515
+CLOUD phase=60.0 sample_count=441 correlation=0.99154848654044
+CLOUD phase=0.0 sample_count=441 correlation=0.98810061927515
+PASS: world-space cloud projection, wind, phase restore, static radiance and rebind
+
+Baseline receivers
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+RECEIVER left blue clear=0.322 shadow=0.101
+RECEIVER right blue clear=0.322 shadow=0.101
+RECEIVER left white clear=0.945 shadow=0.325
+RECEIVER right white clear=0.945 shadow=0.325
+RECEIVER asphalt clear=0.331 shadow=0.114
+RECEIVER drift zone clear=0.863 shadow=0.331
+RECEIVER centre dash clear=1.000 shadow=0.468
+RECEIVER edge line clear=1.000 shadow=0.405
+RECEIVER barrier top clear=0.731 shadow=0.247
+RECEIVER shoulder clear=0.444 shadow=0.142
+RECEIVER ground clear=0.358 shadow=0.111
+PASS: directional shadow crosses all 11 receiver probes
+
+Candidate receivers
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+RECEIVER left blue clear=0.336 shadow=0.142
+RECEIVER right blue clear=0.336 shadow=0.142
+RECEIVER left white clear=0.894 shadow=0.412
+RECEIVER right white clear=0.894 shadow=0.412
+RECEIVER asphalt clear=0.343 shadow=0.148
+RECEIVER drift zone clear=0.776 shadow=0.429
+RECEIVER centre dash clear=0.894 shadow=0.589
+RECEIVER edge line clear=0.894 shadow=0.511
+RECEIVER barrier top clear=0.751 shadow=0.318
+RECEIVER shoulder clear=0.459 shadow=0.189
+RECEIVER ground clear=0.376 shadow=0.154
+PASS: directional shadow crosses all 11 receiver probes
+
+Baseline night lamps
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+NIGHT_LAMP delta_luma_255 {"8":48.9121714800596,"12":39.7250622287393,"16":33.7666647300124,"20":30.3817434355617,"24":25.9059112429619}
+
+Candidate night lamps
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+NIGHT_LAMP delta_luma_255 {"8":44.9599959522486,"12":36.2533501714468,"16":30.4314799547195,"20":27.4238730937243,"24":23.1130314677954}
+
+Browser WebGL 2.0 real Fuji race
+CHROMIUM 156.0.8078.79
+WEB_RACE TOP-DOWN DAWN 1296890136
+WEB_RACE TOP-DOWN DAY 1926138737
+WEB_RACE TOP-DOWN GOLDEN HOUR 3208949182
+WEB_RACE TOP-DOWN NIGHT 72874362
+WEB_RACE CHASE DAWN 3841847405
+WEB_RACE CHASE DAY 4285530626
+WEB_RACE CHASE GOLDEN HOUR 2139199110
+WEB_RACE CHASE NIGHT 3142287379
+WEB_RACE CHASE CLOSE DAWN 1445445423
+WEB_RACE CHASE CLOSE DAY 931013566
+WEB_RACE CHASE CLOSE GOLDEN HOUR 2989019418
+WEB_RACE CHASE CLOSE NIGHT 904934130
+PASS: real Web race preset and camera matrix
+
+Repository checks
+Python unittest discovery: 9 tests passed
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+The foundation runner logged 96 START TEST records.
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: two independent games, both host roles
+PASS: Godot import, real scenes, input and driving regressions

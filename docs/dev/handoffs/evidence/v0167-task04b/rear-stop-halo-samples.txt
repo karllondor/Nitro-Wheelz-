@@ -1,0 +1,4 @@
+Previous rig · REFERENCE_RED x=-0.7,0,0.7 at 3.1m, center at 4m. Position=(49.44445, 1.222222, 52.77779, 33.22223) STOP=(71.77779, 2.222222, 76.55556, 51.33334)
+New rig · REFERENCE_RED x=-0.7,0,0.7 at 3.1m, center at 4m. Position=(71.77779, 2.222222, 76.55556, 51.33334) STOP=(92.66667, 3.444444, 99.00001, 68.22222)
+REAR distance=3.1 left/center/right tail_red8=(99.66668, 0.0, 97.66666) brake_red8=(134.3334, 0.0, 131.2222)
+DECK left/center/right red8 upper=(122.6667, 7.0, 118.6667) lower=(0.0, 0.0, 0.0)

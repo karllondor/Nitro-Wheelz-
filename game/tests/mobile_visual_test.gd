@@ -40,14 +40,21 @@ func _run() -> void:
         _fail("Car spawns misaligned with road tangent")
         return
     var before: Vector2 = model.position
-    race.call("_toggle_camera")
-    if int(race.get("camera_mode")) != 1 or model.position.distance_to(before) > 0.00001:
-        _fail("Chase camera altered driving state")
-        return
-    race._toggle_camera()
-    if int(race.get("camera_mode")) != 0:
-        _fail("Cannot return to default top-down camera")
-        return
+    var controls: NitroRaceTouch = race.get("touch")
+    var tap := InputEventScreenTouch.new()
+    tap.position = Rect2(controls._layout()["camera"]).get_center()
+    var start_mode: int = race.camera_mode
+    for step in range(1,4):
+        tap.pressed = true
+        controls._input(tap)
+        tap.pressed = false
+        controls._input(tap)
+        var mode := (start_mode+step)%3
+        var camera: Camera3D = race.overhead if mode == 0 else race.chase
+        if race.camera_mode != mode or root.get_camera_3d() != camera or model.position.distance_to(before) > 0.00001:
+            _fail("Mobile camera cycle failed at %s or altered driving state" % race.CAMERA_NAMES[mode])
+            return
+    race.set_camera_mode(0,false)
     # Drone view is wider, tilted and follows heading with damping.
     var overhead: Camera3D = race.get("overhead")
     race.call("_update_camera",1.0)
@@ -63,7 +70,6 @@ func _run() -> void:
         _fail("Drone-follow camera did not follow the new car heading")
         return
 
-    var controls: NitroRaceTouch = race.get("touch")
     var rectangles: Dictionary = controls._layout()
     for name in ["drift","brake","gas","camera","pause"]:
         var control: Rect2 = Rect2(rectangles[name])

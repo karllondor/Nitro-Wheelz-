@@ -23,6 +23,8 @@ func _ready() -> void:
     hint.text = "Move WASD/Xbox stick, A/Space colour, X/E reset, Menu/Esc back"
     info.add_child(hint)
     var back := Button.new()
+    NWTheme.style_button(back, 1.0)
+    NitroUiIcons.apply(back, "back", 20.0)
     back.text = "BACK TO MENU"
     back.focus_mode = Control.FOCUS_NONE
     back.custom_minimum_size.y = 48

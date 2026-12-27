@@ -1,0 +1,1 @@
+KITSUNE  HQ wheels  pop-ups closed | body 141980 + pop-ups 1904 + wheels 111064 + calipers 3056 = 258004 tris | ortho 5.4 m | WIREFRAME (triangles)

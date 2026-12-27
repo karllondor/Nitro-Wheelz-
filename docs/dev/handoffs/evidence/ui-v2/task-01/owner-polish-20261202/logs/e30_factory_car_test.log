@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 00:45:42 APP START v0.1.64
+E30 model: 41502 triangles, 8 draw calls (surfaces), shaders ["nitro_car_paint", "nitro_car_atlas", "nitro_car_glass", "soft_shadow"]
+E30 body vertex bounds: (1.791, 1.19887, 4.324)
+E30 garage framing: fov 26.7 deg, smallest margin to the card edge over a full turn 5.0 %
+PASS: E30 Blessed factory car (GLB) in the catalog, Lada/RYU-32 profiles untouched, E30 handling = Lada baseline + confirmed wheelbase + the power-to-weight calibration (drive_accel, drag_coeff; proposed tuning not applied), 3 body materials converted, 4 hubs, budget held, factory dimensions, wheel clearance, cosmetics persist without touching handling, garage = race car, I6 sound
+NOT RUN: frame time / GPU cost on a real Android phone and in a mobile browser; visual approval by the owner

@@ -1,0 +1,739 @@
+{
+  "production": "292dfb5ea9808c713cde5a246c698445711950ec",
+  "compared_to": "a8ce490e8fa0f159b25ae3ab70957ada7b70f8de",
+  "engine": "Godot 4.7.2 stable ed1daf0bf, Debian Linux x86-64, Mesa llvmpipe LLVM 19.1.7, OpenGL Compatibility",
+  "banked": 19750,
+  "tiers": [
+    6600,
+    14800,
+    24700
+  ],
+  "earned_stars": 2,
+  "touch_sizes": 5,
+  "original_pointer_transitions": 55,
+  "mobile": "Simulated 720\u00d71280 (screens), five sizes in touch matrix. No physical phone.",
+  "measured_grip_band": {
+    "capture": "720x1280",
+    "sample_x": [
+      649,
+      652,
+      655
+    ],
+    "idle_rows": [
+      628,
+      630
+    ],
+    "held_rows": [
+      651,
+      653
+    ],
+    "travel_px": 23
+  },
+  "camera_motion": {
+    "motion_frames": 64,
+    "position_changed": false,
+    "marker_rotation_radians": 0,
+    "clip": "Controlled centreline traversal in production race, not a recording of manual driving."
+  },
+  "quick": [
+    "PASS: heading-up map, fixed cursor, projected road, real timing gates, open endpoints and cursor pixels",
+    "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "PASS: desktop/Web HUD layout on 11 real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score TR, Web ",
+    "PASS: die-cast car proportions/styles, RYU-32 coupe, x1.15 race car, sky + cloud shadows, seamless kerbs, scenery clearance, HUD v3 layout (camera keep-out",
+    "PASS: open-route minimap - no closing segment (outline ends on the last real point), progress clamped 0..1 and always on the real polyline, distinct START ",
+    "PASS: HUD on 11 screens (phones 16:9-21:9, 360x640, tablets, landscape): no overlaps in the header, with the camera keep-out, COMBO, buttons, speedometer o"
+  ],
+  "final-capture": [
+    "FRAME mobile-chase.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-top-down.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-chase-close.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "BANK mobile 19750 [6600, 14800, 24700]",
+    "FRAME mobile-safe-chase.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-top-down.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase-close.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase.png map [P: (32.0, 488.16), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-top-down.png map [P: (32.0, 488.16), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase-close.png map [P: (32.0, 488.16), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "BANK pc 19750 [6600, 14800, 24700]",
+    "FRAME web-chase.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-top-down.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase-close.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "PASS production capture"
+  ],
+  "final-touch": [
+    "PASS: viewport capture, geometry and independent touch sequences"
+  ],
+  "final-web": [
+    "MAP 1280 720 orange pixels 135",
+    "MAP 800 600 orange pixels 94",
+    "PASS: Web score and active Camera/Pause below it at 1280x720 and 800x600"
+  ],
+  "states": [
+    "PASS: race, driving model, scorer, open route and Park state captures"
+  ],
+  "lan": [
+    "PASS: shared countdown, neutral race timer, drive after GO and shared restart"
+  ],
+  "motion": [
+    "PASS 64 rendered positions, constant heading marker (137.84, 631.3403)"
+  ],
+  "atlas": [
+    "PASS: heading-up pursuit on 10 loaded tracks, gate topology, headings and Park visibility"
+  ],
+  "project": [
+    "PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy"
+  ],
+  "large": [
+    "PASS: no tracked non-LFS files above 25 MiB"
+  ],
+  "routes": [
+    {
+      "profile": "pc",
+      "track": "benchmark_oval",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "web",
+      "track": "benchmark_oval",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "mobile",
+      "track": "benchmark_oval",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "pc",
+      "track": "benchmark_sweepers",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "web",
+      "track": "benchmark_sweepers",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "mobile",
+      "track": "benchmark_sweepers",
+      "closed": true,
+      "vertices": 240
+    },
+    {
+      "profile": "pc",
+      "track": "driftwood_circuit",
+      "closed": true,
+      "vertices": 576
+    },
+    {
+      "profile": "web",
+      "track": "driftwood_circuit",
+      "closed": true,
+      "vertices": 576
+    },
+    {
+      "profile": "mobile",
+      "track": "driftwood_circuit",
+      "closed": true,
+      "vertices": 576
+    },
+    {
+      "profile": "pc",
+      "track": "event_workshop_29",
+      "closed": false,
+      "vertices": 349
+    },
+    {
+      "profile": "web",
+      "track": "event_workshop_29",
+      "closed": false,
+      "vertices": 349
+    },
+    {
+      "profile": "mobile",
+      "track": "event_workshop_29",
+      "closed": false,
+      "vertices": 349
+    },
+    {
+      "profile": "pc",
+      "track": "fuji_speedway_short",
+      "closed": true,
+      "vertices": 816
+    },
+    {
+      "profile": "web",
+      "track": "fuji_speedway_short",
+      "closed": true,
+      "vertices": 816
+    },
+    {
+      "profile": "mobile",
+      "track": "fuji_speedway_short",
+      "closed": true,
+      "vertices": 816
+    },
+    {
+      "profile": "pc",
+      "track": "shin_kawa_full_circuit",
+      "closed": true,
+      "vertices": 336
+    },
+    {
+      "profile": "web",
+      "track": "shin_kawa_full_circuit",
+      "closed": true,
+      "vertices": 336
+    },
+    {
+      "profile": "mobile",
+      "track": "shin_kawa_full_circuit",
+      "closed": true,
+      "vertices": 336
+    },
+    {
+      "profile": "pc",
+      "track": "shin_kawa_v2",
+      "closed": true,
+      "vertices": 228
+    },
+    {
+      "profile": "web",
+      "track": "shin_kawa_v2",
+      "closed": true,
+      "vertices": 228
+    },
+    {
+      "profile": "mobile",
+      "track": "shin_kawa_v2",
+      "closed": true,
+      "vertices": 228
+    },
+    {
+      "profile": "pc",
+      "track": "testandori_raceway",
+      "closed": true,
+      "vertices": 852
+    },
+    {
+      "profile": "web",
+      "track": "testandori_raceway",
+      "closed": true,
+      "vertices": 852
+    },
+    {
+      "profile": "mobile",
+      "track": "testandori_raceway",
+      "closed": true,
+      "vertices": 852
+    },
+    {
+      "profile": "pc",
+      "track": "route_7",
+      "closed": false,
+      "vertices": 433
+    },
+    {
+      "profile": "web",
+      "track": "route_7",
+      "closed": false,
+      "vertices": 433
+    },
+    {
+      "profile": "mobile",
+      "track": "route_7",
+      "closed": false,
+      "vertices": 433
+    }
+  ],
+  "browser": {
+    "browser": "156.0.8078.79",
+    "rects_clicked": [
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "camera",
+        "rect": [
+          1061.4,
+          83.9,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "pause",
+        "rect": [
+          1174.1,
+          83.9,
+          91.5,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "camera",
+        "rect": [
+          581.8,
+          83.6,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "pause",
+        "rect": [
+          694.4,
+          83.6,
+          91.5,
+          38.7
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "perf": {
+    "before": {
+      "track": "benchmark_oval",
+      "camera": "CHASE",
+      "state": "solo idle, race process active",
+      "frames_ms": [
+        204.602,
+        146.154,
+        124.49,
+        127.289,
+        129.426,
+        122.8,
+        124.616,
+        123.348,
+        140.494,
+        146.381,
+        148.938,
+        131.424,
+        136.141,
+        145.075,
+        134.124,
+        176.567,
+        133.268,
+        129.859,
+        142.318,
+        140.834,
+        142.608,
+        133.277,
+        162.189,
+        141.9,
+        145.276,
+        141.848,
+        127.471,
+        129.169,
+        129.567,
+        126.491,
+        203.708,
+        133.643,
+        127.222,
+        126.842,
+        122.025,
+        131.081,
+        126.054,
+        121.254,
+        127.641,
+        123.939,
+        125.712,
+        127.78,
+        127.73,
+        123.916,
+        206.803,
+        239.233,
+        130.805,
+        129.488,
+        143.93,
+        132.6,
+        148.079,
+        152.654,
+        143.627,
+        147.37,
+        135.371,
+        144.425,
+        151.831,
+        140.154,
+        138.755,
+        170.076,
+        159.138,
+        149.962,
+        165.864,
+        140.358,
+        139.875,
+        134.552,
+        139.542,
+        137.385,
+        153.04,
+        137.609,
+        138.457,
+        136.892,
+        138.053,
+        154.48,
+        137.695,
+        138.444,
+        133.406,
+        155.393,
+        158.428,
+        146.903,
+        155.903,
+        145.327,
+        150.333,
+        159.402,
+        151.535,
+        153.581,
+        148.023,
+        154.218,
+        138.543,
+        151.17
+      ],
+      "draw_calls": [
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183,
+        183
+      ],
+      "p50_ms": 139.542,
+      "p95_ms": 176.567,
+      "draws_p50": 183,
+      "video_memory_mib": 65.1602125167847,
+      "cost": {
+        "root_draw": {
+          "p50_us": 516,
+          "p95_us": 1042,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 9,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 530,
+          "p95_us": 844,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 9,
+          "samples": 91
+        }
+      }
+    },
+    "after": {
+      "track": "benchmark_oval",
+      "camera": "CHASE",
+      "state": "solo idle, race process active",
+      "frames_ms": [
+        125.949,
+        127.788,
+        119.424,
+        124.95,
+        126.146,
+        168.017,
+        142.36,
+        141.477,
+        128.284,
+        135.073,
+        150.595,
+        127.5,
+        128.877,
+        123.749,
+        128.947,
+        134.618,
+        132.551,
+        128.573,
+        129.641,
+        130.754,
+        185.573,
+        132.826,
+        133.052,
+        133.219,
+        128.422,
+        123.997,
+        146.827,
+        128.708,
+        131.451,
+        127.306,
+        128.974,
+        129.025,
+        137.929,
+        128.456,
+        139.798,
+        159.958,
+        137.922,
+        129.921,
+        129.892,
+        120.909,
+        159.459,
+        127.732,
+        134.644,
+        128.564,
+        125.112,
+        119.972,
+        123.997,
+        120.076,
+        130.21,
+        135.24,
+        133.269,
+        179.438,
+        136.247,
+        139.461,
+        124.541,
+        128.512,
+        123.411,
+        123.339,
+        166.31,
+        150.265,
+        142.731,
+        144.85,
+        180.72,
+        143.688,
+        140.508,
+        194.925,
+        136.18,
+        135.374,
+        149.095,
+        126.448,
+        119.753,
+        126.393,
+        121.143,
+        130.945,
+        122.551,
+        129.376,
+        119.537,
+        125.793,
+        121.252,
+        122.15,
+        136.384,
+        125.069,
+        125.079,
+        136.713,
+        123.033,
+        151.874,
+        142.746,
+        145.129,
+        141.659,
+        144.92
+      ],
+      "draw_calls": [
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149,
+        149
+      ],
+      "p50_ms": 129.921,
+      "p95_ms": 168.017,
+      "draws_p50": 149,
+      "video_memory_mib": 65.0129079818726,
+      "cost": {
+        "root_draw": {
+          "p50_us": 417,
+          "p95_us": 585,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 7,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 414,
+          "p95_us": 831,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 8,
+          "samples": 91
+        }
+      }
+    }
+  }
+}

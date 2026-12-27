@@ -1,0 +1,7 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 03:55:51 APP START v0.1.64
+OK: primary gradient >= 4.5:1 on every stop and state; states distinct; focus ring independent
+OK: every button / card face is drawn inside its own rect (glow and focus ring in the inset)
+PASS: no clipped face, truncated caption or overflowing label over 5540 controls (4 desktop + 3 portrait windows)
+NOT RUN: physical Android / iOS devices (simulated portrait windows and safe areas only)

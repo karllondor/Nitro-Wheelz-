@@ -1,0 +1,2288 @@
+[
+  {
+    "file": "przed/telefon/menu_main.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "acec16118e88df85efd58c86e54287720a3c8a8f858991d81b38a28f30e852c0"
+  },
+  {
+    "file": "po/telefon/menu_main.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "013993face1a96ea4776bd0fdc4c7fc34afa7850320606f9ae0c1f766eeb3edb"
+  },
+  {
+    "file": "wizualizacje/menu-telefon.jpg",
+    "width": 619,
+    "height": 1100,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "1e5b5182d58e163681b10205544ba0bdeb3a158764c4036e65f94a8faf49a239"
+  },
+  {
+    "file": "przed/komputer/menu_main.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "0df5b797110ead9aa34fd6574f43f3e4d4143b38256a688eef248829e8810e6b"
+  },
+  {
+    "file": "po/komputer/menu_main.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "2de7d3961f44d8a012a23c97ea71363980bfd3e64a342544490b9df3cb14f8e3"
+  },
+  {
+    "file": "wizualizacje/menu-komputer.jpg",
+    "width": 1100,
+    "height": 619,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "d54211de80820ed54da5b1cd9aedf638a60e9410434de672c08ec4f4d6effdb4"
+  },
+  {
+    "file": "przed/telefon/menu_welcome.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "f19b61f2ca9600446ba44f8a8fe6e53b1e8fb74729483aa43c5ec9e7ddd832e4"
+  },
+  {
+    "file": "po/telefon/menu_welcome.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "18943febd22ba27ab46206231651083fdbd59f4813ffbef2f0a172fd6c82fd20"
+  },
+  {
+    "file": "przed/komputer/menu_welcome.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "1e4b43a4c6aa5e53448bd5e6b451535157bfc7997504b4d2e17d9e40bbf526b7"
+  },
+  {
+    "file": "po/komputer/menu_welcome.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "c2b97b9c79252de8b0deb9a458e3fae04c640ee8a58c1e416d70d002ef286cd1"
+  },
+  {
+    "file": "przed/telefon/loading.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "0605a06a3127d8160b9d506c84c2bbbd45ea0a38ed776b7142512f431a66319a"
+  },
+  {
+    "file": "po/telefon/loading.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1859c9dbe2a3480092f7b18752a9961d953f4a11aefa842eaa7aa3b2bb3668bb"
+  },
+  {
+    "file": "przed/komputer/loading.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "7587d7b3228840db75e7ce1893017b683579389ec8c7de05cadbee7a65f70426"
+  },
+  {
+    "file": "po/komputer/loading.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "3353c80fec7c401dc178df92541f62dd2fa85a59a140cba135c80e48eed9c34b"
+  },
+  {
+    "file": "przed/telefon/menu_profile.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "8f79924854160103c73fb98ce512245fc0729bd4766eb9ecf6feae9c7b236e13"
+  },
+  {
+    "file": "po/telefon/menu_profile.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "f45c6bde815979161fc784305ff0e5542a2ed599ccbbf23dc073401d6c2aa40d"
+  },
+  {
+    "file": "przed/komputer/menu_profile.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b93fe060677440d2f4b4e935b5708744d726fba9e2c4374c7ae8b9c33cc66cc5"
+  },
+  {
+    "file": "po/komputer/menu_profile.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "8818beeaa0591e562b0023438bde683b90502dae65b45797d549417e3f9949bd"
+  },
+  {
+    "file": "przed/telefon/profile_edited.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b475f2f1109826ff58b087aa14bc1c1586767da6aa651ebd69b26bc1c53b7301"
+  },
+  {
+    "file": "po/telefon/profile_edited.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "c6d93f0d0102c003997753d97e1eff60ac9a3a2b12e245bf69c216333adb181b"
+  },
+  {
+    "file": "przed/komputer/profile_edited.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "81f86b9645326342050be8a56858832bcbd7ec426ea18eed721e7a98610d8771"
+  },
+  {
+    "file": "po/komputer/profile_edited.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "d302c1bd8383915dd8067cee12e59e151afaa639e89116f269f74f28cbe79df9"
+  },
+  {
+    "file": "przed/telefon/menu_records.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ca0a3f89e443a532dbc7091fb201b5e2334cec2f60ff2724cb6eba995543786c"
+  },
+  {
+    "file": "po/telefon/menu_records.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1021695f411177047223e90ebf5aca9c6f7986049e6c25cd2860b4b4b8d6b02d"
+  },
+  {
+    "file": "przed/komputer/menu_records.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "aff701d6497012fdc07a70d21052a7e793f2bb63e32fe148a3e413233d130239"
+  },
+  {
+    "file": "po/komputer/menu_records.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "3fd18e204cc6845e89067adff3dc5d538a2894ce4b1c275d5d34bd5842a75721"
+  },
+  {
+    "file": "przed/telefon/menu_settings.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b55d21f2c017e1d2d6510e83d8381da2257b880af4f6bf6e46c3d84330814dfd"
+  },
+  {
+    "file": "po/telefon/menu_settings.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1ce340ea8f61672f4f8923b13c8a9a38edc0ac623a5c5d36521bc4637c874fdb"
+  },
+  {
+    "file": "przed/komputer/menu_settings.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "da3688a6532cffcc2bf8b95a53512fc66b4b811767de5d251283b2d9882e01a8"
+  },
+  {
+    "file": "po/komputer/menu_settings.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "9ae8338579803677c4fb80f68c5a5b9aa029295a983595cf2ef2e7d7a259f192"
+  },
+  {
+    "file": "przed/telefon/menu_settings_graphics.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "9ed5afd9987e5eafe7fa1238437efe8bb709052246ceec0aa466d208aecb30ab"
+  },
+  {
+    "file": "po/telefon/menu_settings_graphics.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "a93658b5662d636597e1bcd51e270458e88611ce09a5784533bea6b832079ed3"
+  },
+  {
+    "file": "wizualizacje/04-mobile-settings.jpg",
+    "width": 1100,
+    "height": 495,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "9b45f49693ea0b6acc76489a389ae9a7f6265198f5a1d476bedcc30c642fad09"
+  },
+  {
+    "file": "przed/komputer/menu_settings_graphics.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "9a7422be5a81ec453431638648181c5b92b1d5fad5aad659cd9e5c8cdee84aa3"
+  },
+  {
+    "file": "po/komputer/menu_settings_graphics.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "a46daf0dc4a11164eb4faa3341a10aeaf99b86d95f6fce08b36628e36970e1cf"
+  },
+  {
+    "file": "wizualizacje/03-pc-settings.jpg",
+    "width": 1100,
+    "height": 619,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "18ef996210dba168af70a2b7712651119d896ad09c801b4c8cac331fe3553add"
+  },
+  {
+    "file": "przed/telefon/settings_controls.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5a4512dcf3a415cee3e805f11804343b8a70bb8aa9c4618f40783b9aa935a9f6"
+  },
+  {
+    "file": "po/telefon/settings_controls.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "76d49d140be8be41f416f95eaa0b5a1f601358db0ec06f898fbd339c92761483"
+  },
+  {
+    "file": "przed/komputer/settings_controls.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "73cda96710b34a16d36af8290bb1f26254166c13530fcd933ef0529863f24fbf"
+  },
+  {
+    "file": "po/komputer/settings_controls.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "c64f6d3eb5d7a2262143ab095f9306bfe9717f72167201314af286757a923ea9"
+  },
+  {
+    "file": "przed/telefon/garage.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "83b4bea7970e08bfe7ce0ce317fb5d3aa306b7764a7b79988abf56411c4bda8f"
+  },
+  {
+    "file": "po/telefon/garage.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "561e0d4e10797a24b4e4460eb0349ca1ea02fe86fa258c133d9a7c60d5bced27"
+  },
+  {
+    "file": "wizualizacje/mobile-garage-portrait.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/mobile-garage-portrait.png",
+    "kind": "referencja",
+    "sha256": "5c292f41d7ee5299a4edfd2bd224639f4cb942f3df9cf8831b6ea6dfb042ca8a"
+  },
+  {
+    "file": "przed/komputer/garage.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "7fc2ad91470ff0d594ce9756a7f5a6980246108f5908b3ef0c9d9a73662ac1f1"
+  },
+  {
+    "file": "po/komputer/garage.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "a2d5db85867e52d3d166af1abec1b44a623393ccf53a6170abf7fec65783c6db"
+  },
+  {
+    "file": "wizualizacje/pc-garage.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/pc-garage.png",
+    "kind": "referencja",
+    "sha256": "cb2730896f73537f1bf295e2dc000dc7f9a14ab3e03e6b970e748938f9a186c8"
+  },
+  {
+    "file": "przed/telefon/livery.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2c0e4180632a3e0553da0ae88fe28328f632d10aae7ecc29b802f1aed6f1f146"
+  },
+  {
+    "file": "po/telefon/livery.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "2275f6dbcf92d0cdcff1490a3cb2a84280198dfe1f8e6249e6aed463ef77d320"
+  },
+  {
+    "file": "wizualizacje/04-mobile-livery-editor.jpg",
+    "width": 1100,
+    "height": 495,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "92ba9ac597e454636894dd281c653be23ddc4f65208f84a055f5df601cdb9f99"
+  },
+  {
+    "file": "przed/komputer/livery.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "35a695ebd9630c49c61db9e0911b9e933886be370980cf43b1d6f2776f8604cc"
+  },
+  {
+    "file": "po/komputer/livery.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "a252c0a170739477655615ec317b4ba6ed9668da721baa49e179425d229da145"
+  },
+  {
+    "file": "wizualizacje/03-pc-livery-editor.jpg",
+    "width": 1100,
+    "height": 619,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "b61831b366e41072581c6e9a1dfe28f56d328dfb72bfa731ca73fb62ff31e8b7"
+  },
+  {
+    "file": "przed/telefon/livery-palette.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "626c2456e3b25867c159211080c861104dd2716b0b0d6d0d06fa88d7d76c3ce5"
+  },
+  {
+    "file": "po/telefon/livery-palette.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "beebb352c406742d2c82944ed8e3bd9432ddde4ccaea9dc5af1bf68d8b9e73e6"
+  },
+  {
+    "file": "przed/komputer/livery-palette.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "88641358ac4afc60b713d8805964ffb05e92e47f18e157e30b1dd955efeb5092"
+  },
+  {
+    "file": "po/komputer/livery-palette.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "4ab4009f63c2ab61ae0413b0c0d105f61b213bf8d08ee1ba7c0986679a32f804"
+  },
+  {
+    "file": "przed/telefon/livery-stripes.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "0f3c740ff822cc44822ef9b55f102c92bf68b3d123c118b3bf21055a6decc18f"
+  },
+  {
+    "file": "po/telefon/livery-stripes.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "04b45ab2b7aaa77e1c6ad64f0c1683544ab9a5ec15968d9d07fb67932c0e81c7"
+  },
+  {
+    "file": "przed/komputer/livery-stripes.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "00dc8db3dbc2b1226aa7158f848e236e9a17310812050cadb603f0261f8cb2b3"
+  },
+  {
+    "file": "po/komputer/livery-stripes.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "1e28d473d5a1f3bfb799d4a9e0d8be8dccafa1cd3f96ee7e0f25ef851be141de"
+  },
+  {
+    "file": "przed/telefon/livery-orbit.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "1cb4c0c25b7b4ff929a6a1fa0131433103fe7c68c300e58ec12a9909c90aca41"
+  },
+  {
+    "file": "po/telefon/livery-orbit.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "df3c5c1c6c9bb46ec61fda65d67421d6e67eed9eb784725a57bf3812052e298b"
+  },
+  {
+    "file": "przed/komputer/livery-orbit.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "a98f715edd4f45e2b99be3a5d56700d7cd6f2abf5066ee08d14e8abc6956203e"
+  },
+  {
+    "file": "po/komputer/livery-orbit.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "b432d3e51ea995366907989bc17ee3ab5b5cf347c3358c9a67bd894bafd938f5"
+  },
+  {
+    "file": "przed/telefon/tuning-profile.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "1ea59beb1d70320ece9bbb8e0447b27b704ee31b2856da243a7c901dea676ae3"
+  },
+  {
+    "file": "po/telefon/tuning-profile.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "e93579b30b8985084bf643981703883f1988811e850b34ec0e6f2c6be3dcd5bd"
+  },
+  {
+    "file": "wizualizacje/02-mobile-tuning-upgrades.jpg",
+    "width": 1100,
+    "height": 495,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "de24c55b6a860f518b6cec810b98db35452e1f4f53d37beafded740299855fca"
+  },
+  {
+    "file": "przed/komputer/tuning-profile.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ad5ad05906f426b488dd7fc87abf7379ed435192e374d00a514f304e60eae97a"
+  },
+  {
+    "file": "po/komputer/tuning-profile.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "ed00e3d2a1f09abd42cfb3b7df7103296a27c0fa307c6b348d876b007ec4576f"
+  },
+  {
+    "file": "wizualizacje/01-pc-tuning-upgrades.jpg",
+    "width": 1100,
+    "height": 619,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "2b741a85b3bd82d1da74bca611132bdb9c2b327cd7474f876f9b5eeebc5394f3"
+  },
+  {
+    "file": "przed/telefon/tuning-differential.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5f482b63a59d277414ecb2e3a21ab8feff288713750582954c315c827e108212"
+  },
+  {
+    "file": "po/telefon/tuning-differential.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "b44b7d11a13ef07dd3c90c0a3d5f173e2390992730cb0e8e86196515630b7f86"
+  },
+  {
+    "file": "przed/komputer/tuning-differential.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "3fa7c2691ef2b1d0cdf6f6c41d3ebd6256b0b874fe9da4d3d393ebe39887fc3b"
+  },
+  {
+    "file": "po/komputer/tuning-differential.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "99c7ba60431e6ec14c27164a9faa5c81915426ee0e3c6ea997c8afb01626940b"
+  },
+  {
+    "file": "przed/telefon/tuning-steering.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "c5df7ab61133032b8f0b6302367345747644fcf87ede176b33fff4de67b79a00"
+  },
+  {
+    "file": "po/telefon/tuning-steering.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "a28c68cabdf9b2aafbc770ecdcb8ab08aa0e665cd23e410ea3da67d973a9fe1d"
+  },
+  {
+    "file": "przed/komputer/tuning-steering.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "dceb12aba84078625aefbdf476e33f757b8775183255e72c97c50f4d058bbddf"
+  },
+  {
+    "file": "po/komputer/tuning-steering.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "cf3ecf9e1dfe1cb146c599d81ac71143626e7a508be5a86f8b415306d4f52564"
+  },
+  {
+    "file": "przed/telefon/menu_drive.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "985f9e78eea197436f8ea49ad60dbaf3dc9e80f1b643c747d884414dc2f09f2f"
+  },
+  {
+    "file": "po/telefon/menu_drive.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "88bd4ab45f7a21224a69f42446a340589bceb38eba8f7f8bf50f0c381a10f3a2"
+  },
+  {
+    "file": "wizualizacje/mobile-track-select-portrait.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/mobile-track-select-portrait.png",
+    "kind": "referencja",
+    "sha256": "36f8f5ce3608cebdd9fd03f232919db89f55fd9296c3313ddc9bf76bf88c2898"
+  },
+  {
+    "file": "przed/komputer/menu_drive.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "3eb4516eceb5c7cc6010aa626a3e8364d7452e11bc39bfbef6e0d0af2b004b72"
+  },
+  {
+    "file": "po/komputer/menu_drive.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "df23491c95483dabcd3e818c5ee5db7f923e215965e0f7fc8ff5a9ca82bc9c73"
+  },
+  {
+    "file": "wizualizacje/pc-track-select.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/pc-track-select.png",
+    "kind": "referencja",
+    "sha256": "a9e0d3be3b468f986241ec880398d73f5ac0999ec8a18bda639e3a07f779142e"
+  },
+  {
+    "file": "przed/telefon/menu_track_trash.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "773124af6e01a9d4476756cd6c9b8d33d6f137316d803b13dc5a4fe263f271ad"
+  },
+  {
+    "file": "po/telefon/menu_track_trash.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "05f70537a0e5807a0e1dcbe50df8dfde5419227629bd754e0a839458c776f07d"
+  },
+  {
+    "file": "przed/komputer/menu_track_trash.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "1f5dac3f813ec47bbf83369d6d52e7fc541d7cc2c65dad53838a4ed9aed7a8f4"
+  },
+  {
+    "file": "po/komputer/menu_track_trash.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "00d0b4d5a816bc74826c7c69e4029b8a7c26beaa75204aadb642ff41f1021261"
+  },
+  {
+    "file": "przed/telefon/tracks_rename.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2a9ed4abad186d7df5350a04a172235627321230e5519e0f9f1c6175e7e0e420"
+  },
+  {
+    "file": "po/telefon/tracks_rename.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "ca20204ad0a90a0b1bbd06f5dbe0a7df2660f6cdbe6e7a565f129462be81d237"
+  },
+  {
+    "file": "przed/komputer/tracks_rename.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b3837eb19910dcd5a379392d483659fa473f8be23a162adbfc01a9f17195837c"
+  },
+  {
+    "file": "po/komputer/tracks_rename.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "2ba7af9e278cedfb61012072c53a3d2252d120a42926abcfa57b2eef6fc17af0"
+  },
+  {
+    "file": "przed/telefon/tracks_delete.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "dc9782da8fadad96cc2219c887acb638f4e525e173d2bb65251688c3055721aa"
+  },
+  {
+    "file": "po/telefon/tracks_delete.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "3a19f2a55a6550ccc04c10191c8f7ac853fda3deb780e4c6f9d4ee3842a45d6b"
+  },
+  {
+    "file": "przed/komputer/tracks_delete.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "6be25d64870efb4aa77b17ca3d2d7bdfeb91dd95f4cc9ebffbf5a465fdbc422c"
+  },
+  {
+    "file": "po/komputer/tracks_delete.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "9e282f2d8c79667c79848709d87b10817dff0618d0a491481bba7c002d9b3778"
+  },
+  {
+    "file": "przed/telefon/menu_build.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "603ae757a2f82b93bd1e00c0c5f7f64d58e68af14341d8560f801f246d72b4f3"
+  },
+  {
+    "file": "po/telefon/menu_build.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "3f9120898a6d1ad2a95f3ff1421fe2fba875c0fed0e18a42e5843c6d977833db"
+  },
+  {
+    "file": "przed/komputer/menu_build.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "109d4e618bbe4c8812eb2d8ea04a859922b703ecca4bfb7edf9e9b7f616f1493"
+  },
+  {
+    "file": "po/komputer/menu_build.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "59152362d845f3f9b340909f8b8f8da30e02b60e5874e6db5212b956b3a6a879"
+  },
+  {
+    "file": "przed/telefon/node-valid.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "cbf27fbab4a8c1ea4aef0ede02fa8646f1150354938537778db1e2fe04c4f1de"
+  },
+  {
+    "file": "po/telefon/node-valid.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "886dc8bd30833e3feea108eb524e55ac3e827ab2b292be8cc755f575a86bd196"
+  },
+  {
+    "file": "historyczne/telefon/node-valid.jpg",
+    "width": 562,
+    "height": 1000,
+    "revision": "7c4812b793ebefa1dcc8a40647982d41c10c7b1e",
+    "source": "poprzednia galeria · przed",
+    "kind": "archiwalny runtime",
+    "sha256": "4b0de541447ffef50cc6ff63bfab2951959a28589ffb86631ac90b5ad398733d"
+  },
+  {
+    "file": "wizualizacje/06-mobile-track-builder.jpg",
+    "width": 1100,
+    "height": 495,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "b4e98a50ab057c1bf543ddb70101b1c05b1d965a2ebb1468a021ae416ba89199"
+  },
+  {
+    "file": "przed/komputer/node-valid.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "8d4b49f6ca2c4dcfd7a9acfa65bb8c6e72adda70f939c37c8c8a435847b89780"
+  },
+  {
+    "file": "po/komputer/node-valid.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "08f0508aa72bfcca5571f77848cc5972157b34a156b928c67ed2e36c4d0b5e56"
+  },
+  {
+    "file": "historyczne/komputer/node-valid.jpg",
+    "width": 1000,
+    "height": 563,
+    "revision": "7c4812b793ebefa1dcc8a40647982d41c10c7b1e",
+    "source": "poprzednia galeria · przed",
+    "kind": "archiwalny runtime",
+    "sha256": "769ed6267ae9f4bb41326f63850945b81b07e22383dcfff46f460e263096c3c0"
+  },
+  {
+    "file": "wizualizacje/05-pc-track-builder.jpg",
+    "width": 1100,
+    "height": 619,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "design/ui-ux-v2",
+    "kind": "referencja",
+    "sha256": "132cc54c460f6ac868decb55def2919015beabaf41eeca75c922e24b24837b59"
+  },
+  {
+    "file": "przed/telefon/node-invalid.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "028eeae807ebb4bedfd6bd2671ad77c914521a124d0a1b210f3662271736c418"
+  },
+  {
+    "file": "po/telefon/node-invalid.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "ebc1fa5985d45416636325cfc9bba875e42e7cedf0c3b2320ab4edaf56a492e1"
+  },
+  {
+    "file": "przed/komputer/node-invalid.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "0bb5503df060c68ebc7342027529fc845e280ca0c4aef0e969b477937658273b"
+  },
+  {
+    "file": "po/komputer/node-invalid.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "c849ebccdd2f9108ce6c32527e87cded20297cf6e5ad959dfd25c60ae1c8a92d"
+  },
+  {
+    "file": "przed/telefon/node-help.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "32d8eede1f4cf446c17c758d8322b401d236e77fd9782efe18ca8cb18819e92d"
+  },
+  {
+    "file": "po/telefon/node-help.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "e5df0cdd166a2699bc368e847ed61c989b43645064189be3fadc5a7a5d76bef0"
+  },
+  {
+    "file": "przed/komputer/node-help.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5a1d665704e8d037bb0d16ab134f2febaa4df5184db0b9154c938fb56838c344"
+  },
+  {
+    "file": "po/komputer/node-help.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "41e5d3a16023e90c80528eecf09204f3e141b73c3213d5f6e8bace95b505e285"
+  },
+  {
+    "file": "przed/telefon/node-save-as.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "0338f66316260fd351f7414173fe5a800a2e727d83ff086d3c782e37813f3fff"
+  },
+  {
+    "file": "po/telefon/node-save-as.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "731e5752839712c81f3479524f36e8477f6bbdabf80a0e027c2fad3e177869b6"
+  },
+  {
+    "file": "przed/komputer/node-save-as.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "c4de481186cd95d5123744faafc89261bee57fa261f39d54476d623369e7510f"
+  },
+  {
+    "file": "po/komputer/node-save-as.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "ccbf5f21630e0c0c73f8b4f1d8d6652d2bbd98459d8c2043933d3d1fef0ea76a"
+  },
+  {
+    "file": "przed/telefon/node-overwrite.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "e812f0cffc2a24a2db574b018839f2aea45d27fa7f47d252515bdf5060417f04"
+  },
+  {
+    "file": "po/telefon/node-overwrite.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "ce890002563ed409489037d984913b2e91be61fde04b20176d92618ec5a60e8f"
+  },
+  {
+    "file": "przed/komputer/node-overwrite.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "e708bdc37adabaefe7eed206c525d1bb26455bb27e2908ddbd0412a50f2fc066"
+  },
+  {
+    "file": "po/komputer/node-overwrite.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "165d4728f0bf745c191c4c3afb7757291ce9c895d88897d2f697918f36816fcc"
+  },
+  {
+    "file": "przed/telefon/node-conflict.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "62ed4b4b75d607e5d1ade79b2706705fde580c2409bea7aae077094e602e7203"
+  },
+  {
+    "file": "po/telefon/node-conflict.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "61dbe396ae19531425e3a3382b8550e656ce32ea1c39842ec53a59d9b65574ea"
+  },
+  {
+    "file": "przed/komputer/node-conflict.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b350d7686f6575c92eb5e27b73debafce79cd6686b22271f0d0d56329add439c"
+  },
+  {
+    "file": "po/komputer/node-conflict.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "d11129a0b6ef5dbabd4591aee19151c0a1b66eada973f51cac5bd5c2631403c3"
+  },
+  {
+    "file": "przed/telefon/terrain-setup.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b8c9d9b7cd543a7b7e005350fd71715148fffa03e253db03c851c42c94aef36a"
+  },
+  {
+    "file": "po/telefon/terrain-setup.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "e4625b0754a616d2709cad3d78feabaf3996fb37b1b9460c4593c235c731a2c4"
+  },
+  {
+    "file": "przed/komputer/terrain-setup.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2f5095e9dbbe9cc265a61c959990700580f0e93124a7db09f109efb6ab242d82"
+  },
+  {
+    "file": "po/komputer/terrain-setup.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "e2bfb567d4d4206f9e03b3cf2d0caa48d060587a36159b8031f90ebde7fbb785"
+  },
+  {
+    "file": "przed/telefon/terrain-empty.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "dc394fb3c44d8bae3c5bfda8f3087383325e03ed76ffd9358ba34f1c9059cdd8"
+  },
+  {
+    "file": "po/telefon/terrain-empty.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "c8745f2af55dd4e92a2fa71436f3ba31fe445131638c6100ab917c11d5535b1a"
+  },
+  {
+    "file": "historyczne/telefon/terrain-empty.jpg",
+    "width": 562,
+    "height": 1000,
+    "revision": "7c4812b793ebefa1dcc8a40647982d41c10c7b1e",
+    "source": "poprzednia galeria · przed",
+    "kind": "archiwalny runtime",
+    "sha256": "9287cdefef31927e2763b85cbf5d9de5a5c4006c2f78e32c4640d69d98fcf53a"
+  },
+  {
+    "file": "przed/komputer/terrain-empty.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "67ebd6b286bb0ca9eef7ed3c2b069d977cc9a18a2ff83124357a04f55f9a156f"
+  },
+  {
+    "file": "po/komputer/terrain-empty.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "1d368bb132ada328babea8f6eddc8b8586c35342e44074377c965fb2fae1c30d"
+  },
+  {
+    "file": "historyczne/komputer/terrain-empty.jpg",
+    "width": 1000,
+    "height": 563,
+    "revision": "7c4812b793ebefa1dcc8a40647982d41c10c7b1e",
+    "source": "poprzednia galeria · przed",
+    "kind": "archiwalny runtime",
+    "sha256": "d0afc691f34f65c31cb323594a8cd1d9a5a5eac31612e8b1e78cb4d3cab2da12"
+  },
+  {
+    "file": "przed/telefon/terrain-route.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "d0a35905085e9da5d528bfd4002c426868483970eda95d8366970720da990a97"
+  },
+  {
+    "file": "po/telefon/terrain-route.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "cf9f3f6b12bd48fd9ab18717e7206048298c9b8f84feb39b072b3092c8ce7160"
+  },
+  {
+    "file": "przed/komputer/terrain-route.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b1374d6197fa88e9043221ffaf4b1fda2d946b5488db7150ac6000202562a464"
+  },
+  {
+    "file": "po/komputer/terrain-route.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "faf98505928914e1f19ca7dd72702f22d545e6286e74e08c69117d6aa853b957"
+  },
+  {
+    "file": "przed/telefon/terrain-open.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "99463509b70f014f8cf6c390aacad19eb282c89dc02dc4d648e27a887ba403d8"
+  },
+  {
+    "file": "po/telefon/terrain-open.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "c421fd213274c7ac7b4d0a59f1c871b80fa1ca0915f1a45b3f8823b1b7630d69"
+  },
+  {
+    "file": "przed/komputer/terrain-open.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ed6ac01716a7f0e6efa48a8645a94933cb3186c6c5a7cc1bbf5aacbfdba55c3a"
+  },
+  {
+    "file": "po/komputer/terrain-open.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "dc63519e52a3fa4a4ba7c8909041a28a03ce45f9",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "026a8b767b4f7d4baf8c1c0282fa530818f9d30081e3e02db3fcb9dab64814e5"
+  },
+  {
+    "file": "przed/telefon/track_builder_3d.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "1da4ae6cf1b7716086693067d9ac5293612f981aae9a58eb4b6dc13e9c42d718"
+  },
+  {
+    "file": "po/telefon/track_builder_3d.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "819ce2df91138dfc03cc170a6e381f7f7e246ecc3502399730cc90abe4946890"
+  },
+  {
+    "file": "przed/komputer/track_builder_3d.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "45c369172b12c36f663637bdb3ffdc15007641e3efe65dd854bec473a31e43e7"
+  },
+  {
+    "file": "po/komputer/track_builder_3d.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "0c6f7a239de9d0122e754ac497f8cc1cbbfb4c8342711986e3c877691aa41185"
+  },
+  {
+    "file": "przed/telefon/tree_designer.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "9fdea537a4d64562b05bb6f7fff50a1de20ce070929365db0e48d6e289b36ba6"
+  },
+  {
+    "file": "po/telefon/tree_designer.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "4f45168f7097829909a2d1c63e03f1970ab21cb5598b00f785171f5da570fa29"
+  },
+  {
+    "file": "przed/komputer/tree_designer.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "fa8564f01a3c22f75907b9d290f93a76109fb4c1746bcbf667ac6431de86f457"
+  },
+  {
+    "file": "po/komputer/tree_designer.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "6cec83777f5c0836dd4a447ea2febd178d7bb227a08da7ee1c3bdf81c83fe91f"
+  },
+  {
+    "file": "przed/telefon/developer_diagnostics.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "bcb902012a9daef1df2c9083741549eae8a3bd5a80c71cd4501f6c46d97d5a77"
+  },
+  {
+    "file": "po/telefon/developer_diagnostics.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "103f613eef9d53f716f584e3f8971f1e6f2957d693ab8408236f95c946f2dcb9"
+  },
+  {
+    "file": "przed/komputer/developer_diagnostics.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ec9d08d5d2c01e63531aa8a65b8e336745ce79fc507aa604e5e8399409bdadae"
+  },
+  {
+    "file": "po/komputer/developer_diagnostics.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "0a281950870363ecbd8535787255f054f452fe9aed3194717228d88c45fd151c"
+  },
+  {
+    "file": "przed/telefon/developer_vehicle.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "32744831a7dd1daded69ef2f1d282bb0315478416d50dd96fe80446f56f33765"
+  },
+  {
+    "file": "po/telefon/developer_vehicle.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "9290f080a6d1df91135b0bca43bee8f96edf696678576b118c9d2218de02d0bd"
+  },
+  {
+    "file": "przed/komputer/developer_vehicle.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "6ef53bd6b5d31e4d719d80d1a34eecdc66e78e4dd5b008cf2f552504d5cff388"
+  },
+  {
+    "file": "po/komputer/developer_vehicle.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "a431c7e33c4894525905860761943b67ad57a1b092bc30ab87e5e39953033c44"
+  },
+  {
+    "file": "przed/telefon/developer_graphics.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "d0d6d300dc665ffa2b5a22769589f589b2f6dacfca201755806fb71267a108aa"
+  },
+  {
+    "file": "po/telefon/developer_graphics.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1467fd22088e0fd6c88689a6a81f8eb2bbc6eddbf5d75873e2d74156c99f80a2"
+  },
+  {
+    "file": "przed/komputer/developer_graphics.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5e0f471bbd565f5407681d238c8945985e6cedbdfdb6467e9acccccc74778115"
+  },
+  {
+    "file": "po/komputer/developer_graphics.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "2089fcc27034f6c5992ab06bdf6384b143af1c6ee49112eca96f3cd9adb6954b"
+  },
+  {
+    "file": "przed/telefon/developer_render_choices.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5b897e61f13ed08b85d8d7c7a7d01210deaf4a682e54d4c3777a814effb75abb"
+  },
+  {
+    "file": "po/telefon/developer_render_choices.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "3d282ba13ddeb42a638dcdf40eb0b78b3a860ee0d3d5ce3e7158c2e0b9ca8eec"
+  },
+  {
+    "file": "przed/komputer/developer_render_choices.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b073bc85c7543893237176a8aec1869d22e72ed9ff5e911932238360dd189526"
+  },
+  {
+    "file": "po/komputer/developer_render_choices.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "da2c30029f127c912d57b82bffa8d771737ee175ba812b464fc40b99118325ab"
+  },
+  {
+    "file": "przed/telefon/developer_tools.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2e3ac9fb4d3a604eb5a6d47e34278af65a92732e82730a7895767c18e6cdd211"
+  },
+  {
+    "file": "po/telefon/developer_tools.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1c6dc815e7cf09b3375cbe9030b6f418cd12a92a775c61a5d2ae4dacd961bd9a"
+  },
+  {
+    "file": "przed/komputer/developer_tools.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "e197090ae3c75b4368d02de490527b0eb55b452fe43c6ff5752eb52de4bf2e19"
+  },
+  {
+    "file": "po/komputer/developer_tools.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "3dc07369d4e512971b5cc6a7232eff692f5bd08d9f8f3cf378c23faf47dc7ae7"
+  },
+  {
+    "file": "przed/telefon/developer_elevation.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "bcd2f98e8206cae954e38c58b5076e6d2a8adea497e3d457bd217c281ca88082"
+  },
+  {
+    "file": "po/telefon/developer_elevation.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "8b76b5e088c6573989358b71257c120087684f139c00e9241150073841acaf8b"
+  },
+  {
+    "file": "przed/komputer/developer_elevation.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "075a6cbbd264361b5f2d457113d22bef28499e929dc3824bf59568b056be216e"
+  },
+  {
+    "file": "po/komputer/developer_elevation.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "83e63d4c2730cfea98f5121cd797458aa25261caf9d6fd683d98dc1ff2172bb3"
+  },
+  {
+    "file": "przed/telefon/controller_diagnostics.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "97226006f5320a139584ade9b47be6dd9c1ede75aad04cb80fde89d7ee409512"
+  },
+  {
+    "file": "po/telefon/controller_diagnostics.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "12bacec1e34d329a6326dfd7b7d8b35077ad33aaed786e5cd81eb6455f7c9daa"
+  },
+  {
+    "file": "przed/komputer/controller_diagnostics.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "3bcf38efdbf8d50ff18e45528a6ba27e41019d6eb77e384b132a694bb63b0873"
+  },
+  {
+    "file": "po/komputer/controller_diagnostics.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "4e4db3f8be33101be429c92cf4a3a2adc6426be2b156d26b575b8e4bc695a933"
+  },
+  {
+    "file": "przed/telefon/lobby.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2fd2afb7399e06c4864a4d8f8c360ea2e9095a6e7095ab7248da40fb969c1f1e"
+  },
+  {
+    "file": "po/telefon/lobby.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "26a727a55ecb0d8488918d888816c9c827edbf21bf273248e582cbc3795834f0"
+  },
+  {
+    "file": "przed/komputer/lobby.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ab2cd6232816566434229db2a6c157dc6ea38e5a9136686ccd606ca46c60b397"
+  },
+  {
+    "file": "po/komputer/lobby.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "ddb7aaadce420cac8c498eada0f13ed174ee6a55377b333347901440a15b76fb"
+  },
+  {
+    "file": "przed/telefon/lobby_help.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2768990524479d652e7f52ada0a44d4bc59d39ea2b463f1a9ffe0da7e936e113"
+  },
+  {
+    "file": "po/telefon/lobby_help.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "08ef1b367562e30470627756219fafb564f2f4c95702dff9368e67b6d1d00dc9"
+  },
+  {
+    "file": "przed/komputer/lobby_help.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "03e1f817d5d67e7d006b203a210cdb6e1a9a2294ac1949acf1c1f6459aaaf729"
+  },
+  {
+    "file": "po/komputer/lobby_help.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "1ae5d78362923e7d83581cee561f79ca3bda823c084a32fdbc8d54fb6611ff2f"
+  },
+  {
+    "file": "przed/telefon/lobby_join.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "e2afda303904e730b91bf680b693fd5d20100b61ed50eec1a737bf74679fd28a"
+  },
+  {
+    "file": "po/telefon/lobby_join.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "03f95ad0c10bb2e356a3458dbc4c47063d54c33d43526312b9b96548505535c8"
+  },
+  {
+    "file": "przed/komputer/lobby_join.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "eb462edd11b0d8d3e4643a9027af4ce87a62d80dc54fdf5f447fcf8953b70b39"
+  },
+  {
+    "file": "po/komputer/lobby_join.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "39acf920467db161f9e51e1f88dcf543a27dc2b66ed3875ae73e207882aee354"
+  },
+  {
+    "file": "przed/telefon/lobby_host.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2fc2bfb7876fb19a02f1c4c104274a2e66fb0ee4598e02f4367bd0e16b7fb522"
+  },
+  {
+    "file": "po/telefon/lobby_host.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "44e510eda18aba5b088ed641219c972988d2f2c4b265b60a758701f8ad0ee6e5"
+  },
+  {
+    "file": "przed/komputer/lobby_host.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "975cf296967a024acc664f058082abaf4c1a6d0a6a322f61f84c0501b19e216f"
+  },
+  {
+    "file": "po/komputer/lobby_host.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "8b172b5297c7f2949d5ea8d66474dd7190fd5a3f5ead4b467b5a8e4f3dbbe14c"
+  },
+  {
+    "file": "przed/telefon/multiplayer_ready_host.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "3dd4dd8e51eaf747c23f0a8a3b1a1501106ce6b2a01b72eb787d029390d90a4e"
+  },
+  {
+    "file": "po/telefon/multiplayer_ready_host.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "b045293305f43457051afdc048c64b7efc6f37f1f1322cf8a23d33278168479d"
+  },
+  {
+    "file": "przed/komputer/multiplayer_ready_host.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5e4fa407b6c4edba06de8f9a0d25f1f22dbf39cce2c962b4d0603b5eb161f88b"
+  },
+  {
+    "file": "po/komputer/multiplayer_ready_host.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "7aebe968794ebdedf54128542c388427dc2def1c3d37cca53ad2904b48f4d32b"
+  },
+  {
+    "file": "przed/telefon/multiplayer_ready_guest.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "00379da3896e882b548aa124b1e64d0073493eb84d1ed75a1a45eb2df87cac73"
+  },
+  {
+    "file": "po/telefon/multiplayer_ready_guest.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "a6ee28ae72dbe097de85d16e426acc755e5816d1c67e8c23ec0ab4455c5a76c5"
+  },
+  {
+    "file": "przed/komputer/multiplayer_ready_guest.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "a5ad9acb940ccc3b86acefac130acd2be94d565537c4666adb9ab0e626848ead"
+  },
+  {
+    "file": "po/komputer/multiplayer_ready_guest.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "be8d66f3697d5fa65adfb72b29d722f5b4418ba394e0a5e8ed191c2a061db2eb"
+  },
+  {
+    "file": "przed/telefon/menu_park.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "d7365c7a47e188e525c9ffad7ddf276cf43343f334e5724ee1f0910bbe14375d"
+  },
+  {
+    "file": "po/telefon/menu_park.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "913aeae3087f270259150e7a31d96c34f80d5ca6578b926ccac2dfec4aa9b5e6"
+  },
+  {
+    "file": "przed/komputer/menu_park.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "c354321bd94a887826b10331940522e0ee6015c497dcdf0bc3980ba199e419fe"
+  },
+  {
+    "file": "po/komputer/menu_park.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "4642306cff8dbb9998f02a90933599cf9ee4e8a8c40408943a6c8357905fcbd7"
+  },
+  {
+    "file": "przed/telefon/park_tutorial.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "2b2ded76f3adfe65b599e646b06f5abebbc86dcedbc6c1cc61aeea54a666a163"
+  },
+  {
+    "file": "po/telefon/park_tutorial.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "1adff68237af82337bf257a36a84f29f7391aebb49785edc29106984b1c9f860"
+  },
+  {
+    "file": "przed/komputer/park_tutorial.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "8b3839021fc90e4f1efa49698dcdfba0b2b34b64cb1a9d2264f18b46a74996e5"
+  },
+  {
+    "file": "po/komputer/park_tutorial.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "4d16d58a223d11e7b586ea278ab3777ccea7c638bd12e36aa6a65a70d3af847e"
+  },
+  {
+    "file": "przed/telefon/park_free.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "a05bd98dc46291aa25dd073085746645863961eb3d858a987c0ebbdcba72acbc"
+  },
+  {
+    "file": "po/telefon/park_free.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "d4b8bbf69203a72af862d17e7106a6f75ffb70baf48f50957c7a0659d72b433b"
+  },
+  {
+    "file": "przed/komputer/park_free.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "648f2fe6e4ebc5647a4d673ce8f5bc90caa740b2e128825b248c38939717814a"
+  },
+  {
+    "file": "po/komputer/park_free.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "76f59ee4e4330f6c1504d92b7261676dcfcc0b443e8303544321be7772368b67"
+  },
+  {
+    "file": "przed/telefon/menu_setup.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b8a4619c2ce78ba8e4749cc5a3983c26baef59c2d3aef5f6066421ee90a18579"
+  },
+  {
+    "file": "po/telefon/menu_setup.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "6fd2b0eae13aa9a54f380e9366ab664e644463ad8edda6134df4eb9cef31282e"
+  },
+  {
+    "file": "przed/komputer/menu_setup.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "5d25516867785de07419dba70d8487e4a8307df8c5287efd23b6cfeaf6de83ce"
+  },
+  {
+    "file": "po/komputer/menu_setup.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "9cef39cad85f85bf28555740c2b30dc7b974640d6e8222a9f1667915b19dbb77"
+  },
+  {
+    "file": "przed/telefon/race_hud.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "a0aafa87cafaaa8f7d9a8fca6f9c6dba52efa7980a699d7397daa650813bc433"
+  },
+  {
+    "file": "po/telefon/race_hud.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "72b14f5908d5d1cb50b9d18548713a02f72ad2358a6ec4a51fac0db1bef255e9"
+  },
+  {
+    "file": "przed/komputer/race_hud.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "681bc49a61bd43f717a1830711b3bb05cd1b7df30f2a6c08dee0442631929932"
+  },
+  {
+    "file": "po/komputer/race_hud.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "b702895df583bb844105129cb633cd23ccbbde0648ca279a3641d07f16ed9291"
+  },
+  {
+    "file": "przed/telefon/race_pause.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "173fe692bf135093f9f24b7a87928b5facd4d2f3258783f687692ee9a7db2215"
+  },
+  {
+    "file": "po/telefon/race_pause.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "be36142be9d87a1000327dd827f6666eb85fbd6ec0cca2a1f54b597d98d4071d"
+  },
+  {
+    "file": "przed/komputer/race_pause.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "10a37f2dbf43976f76d162fa405ee2882f5be78f6f40cdada24dc3406f0aff44"
+  },
+  {
+    "file": "po/komputer/race_pause.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "deeca968cd65e8a87638fae71b71bd19a80f093e",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "7468139728fc45d6c09e8c4f1e782ce8b11a07f92b3baf864726987202dc60c7"
+  },
+  {
+    "file": "przed/telefon/race_pause_settings.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "04d6b686947b899da695f33be0624cff3eae0b42f9d93a4cf8e8ae37e4c909d4"
+  },
+  {
+    "file": "po/telefon/race_pause_settings.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "47f4444f398fce0b32f06c422e0b8a28273b59ebd0d84a571640a497959bc9ca"
+  },
+  {
+    "file": "przed/komputer/race_pause_settings.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "11519430db50632fcdfd6b3b032e04c4e332b6278c84924e8af99e332275995d"
+  },
+  {
+    "file": "po/komputer/race_pause_settings.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "b9c83625e5785bd6f932b4988b0553fd540fcafb215d13efd350726c165772dd"
+  },
+  {
+    "file": "przed/telefon/race_results.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "ff94e9ff39fd4efd75e95d37ab09e6a532d94d29b134ceefcceab968018afed9"
+  },
+  {
+    "file": "po/telefon/race_results.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "6a01733f9291397f9c929d69cb96695e4aba6a827c6a6b9965272a3015055dae"
+  },
+  {
+    "file": "wizualizacje/mobile-results-portrait.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/mobile-results-portrait.png",
+    "kind": "referencja",
+    "sha256": "7258c7993f5735d5205cf0e860b365e980c4a920f688f26ff88ec9d2d9d50eb6"
+  },
+  {
+    "file": "przed/komputer/race_results.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "b0b4a9d4700edbbd0211bfae827f495fe9bd3ef6e2c5cded38598fae570a95b1"
+  },
+  {
+    "file": "po/komputer/race_results.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "6d86ee671198076cff7859a55aa3a80ab9b91673e145b8f09f2dd1e02fbe2910"
+  },
+  {
+    "file": "wizualizacje/pc-results.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "6b147a9a31b56a4d3cfe3da56d088580616c6dcc",
+    "source": "docs/design/ui-ux-v2/references/pc-results.png",
+    "kind": "referencja",
+    "sha256": "57328a2171e9859f731eb43a7f924930ce22c5d35b099d4b8eb2b900ec770bb5"
+  },
+  {
+    "file": "po/telefon/loading-red.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "659785ddf08ee19c40c5956c80cca81439e4c7d8e0efa3805fd0b77bfb9e559a"
+  },
+  {
+    "file": "po/komputer/loading-red.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "1063dbaef470c72b71397a77c6241478dab9c1c0585c81fe76914640ceb9ebe1"
+  },
+  {
+    "file": "po/telefon/loading-white.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "7c59e524b79381f366208427ef8770f1c3cd1a9bed10834fbda8118c7c52b911"
+  },
+  {
+    "file": "po/komputer/loading-white.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "c4949bca41c1b685fbd5ab34cd1681e6d8ec84dea566490bb33d541d014592ca"
+  },
+  {
+    "file": "po/telefon/loading-e30.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "c5927e5dc5906cd0d884abaf0d1f1bcf1a73a9fba8c4db6e67d9d1d8160b2b8f"
+  },
+  {
+    "file": "po/komputer/loading-e30.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "6d4b2f2a40af08100481ffb10d7892beb30a12976e1373a3b927ab75a0acedad"
+  },
+  {
+    "file": "po/telefon/loading-blue.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "142f2f1db742f1f2dc01a973f4e0c8b73c385e42d0bc6d8ab624d28daf6862b2"
+  },
+  {
+    "file": "po/komputer/loading-blue.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "abc2022bb140e190ed679a2f72d3365429f784f515406c3fdfe5f422f9c836a0"
+  },
+  {
+    "file": "po/telefon/loading-flame.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "98528aa25d0aad3f46557d73d297df0a6e08077abd4c637c506c55de4a83dc2b"
+  },
+  {
+    "file": "po/komputer/loading-flame.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "d4e6ca0899e083d07c4db19f830c29e8c4bbe27edad44383a673a8baf760a408"
+  },
+  {
+    "file": "przed/telefon/custom-loading.jpg",
+    "width": 540,
+    "height": 960,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "cdaca2a958f0d134d8a09053fa18f180cdbb967e85b248875c7680157826fa81"
+  },
+  {
+    "file": "po/telefon/loading-blue-custom.jpg",
+    "width": 720,
+    "height": 1280,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; pion symulowany",
+    "kind": "runtime",
+    "sha256": "5a34bfd1d98e4075b9c016bd517d39807fbb85659a7d3229a43fba3415851460"
+  },
+  {
+    "file": "przed/komputer/custom-loading.jpg",
+    "width": 960,
+    "height": 540,
+    "revision": "bcb6cc37114e2a438f56f82a9356156047d2ee33",
+    "source": "poprzednia galeria · po",
+    "kind": "archiwalny runtime",
+    "sha256": "9111962d93b184fa8e8e72a3827b19259e77cd8b3413154780edfba658359689"
+  },
+  {
+    "file": "po/komputer/loading-blue-custom.jpg",
+    "width": 1280,
+    "height": 720,
+    "revision": "8716e03383eeee3f2f4dfb4b7384272ed559bfcd",
+    "source": "Godot 4.7.2 / Linux X11 / llvmpipe; okno PC",
+    "kind": "runtime",
+    "sha256": "b7f73d98062b2935b167a6fee88db71ae9d9fdbda48476deb3715ed0b0857fef"
+  }
+]

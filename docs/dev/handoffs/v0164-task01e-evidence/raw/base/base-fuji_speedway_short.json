@@ -1,0 +1,4814 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "adapter_vendor": "Mesa",
+  "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "casters": [
+    {
+      "aabb": [
+        1.9099999666214,
+        1.25999999046326,
+        4.17000007629395
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Lada_2106_Body",
+      "total": 37456,
+      "tris": 37456
+    },
+    {
+      "aabb": [
+        468.370849609375,
+        9.54031562805176,
+        201.202774047852
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Blue white kerbs",
+      "total": 14916,
+      "tris": 14916
+    },
+    {
+      "aabb": [
+        470.010620117188,
+        11.3203153610229,
+        202.8427734375
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Walls from Track DNA edges",
+      "total": 9792,
+      "tris": 9792
+    },
+    {
+      "aabb": [
+        223.752548217773,
+        80.4003143310547,
+        222.980834960938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 31,
+      "name": "Trees sakura#0",
+      "total": 5208,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        222.041625976562,
+        71.581184387207,
+        223.798828125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 30,
+      "name": "Trees sakura#1",
+      "total": 5040,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        212.989883422852,
+        103.223243713379,
+        197.836608886719
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 29,
+      "name": "Trees sakura#0",
+      "total": 4872,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        223.671508789062,
+        97.0639190673828,
+        221.04248046875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 28,
+      "name": "Trees sakura#0",
+      "total": 4704,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        213.607696533203,
+        93.5283813476562,
+        203.326171875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 28,
+      "name": "Trees sakura#1",
+      "total": 4704,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        215.611145019531,
+        111.205902099609,
+        191.419403076172
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#0",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        219.679412841797,
+        103.86393737793,
+        201.711242675781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#1",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        221.893798828125,
+        106.348457336426,
+        216.829345703125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#1",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        216.557510375977,
+        93.3237991333008,
+        218.830902099609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#0",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        211.986114501953,
+        79.4738159179688,
+        216.487976074219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#1",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        222.84228515625,
+        100.134178161621,
+        215.905059814453
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#1",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        220.941757202148,
+        92.4076538085938,
+        212.75944519043
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees sakura#0",
+      "total": 4536,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        217.04035949707,
+        104.307601928711,
+        217.380981445312
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees sakura#0",
+      "total": 4368,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        205.440795898438,
+        78.8145065307617,
+        204.441040039062
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees sakura#1",
+      "total": 4368,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        198.829208374023,
+        77.6741027832031,
+        223.891464233398
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees sakura#0",
+      "total": 4368,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        217.13151550293,
+        94.0817794799805,
+        200.250213623047
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees sakura#1",
+      "total": 4368,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        198.553649902344,
+        80.3288879394531,
+        221.927764892578
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees sakura#1",
+      "total": 4368,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        210.874374389648,
+        71.6062164306641,
+        222.007720947266
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 25,
+      "name": "Trees sakura#0",
+      "total": 4200,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        223.683685302734,
+        72.2459869384766,
+        210.908996582031
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 25,
+      "name": "Trees sakura#0",
+      "total": 4200,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        219.111175537109,
+        87.8690490722656,
+        210.925338745117
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 25,
+      "name": "Trees sakura#0",
+      "total": 4200,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        203.908477783203,
+        53.6354293823242,
+        174.888854980469
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees sakura#0",
+      "total": 4032,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        212.225692749023,
+        76.6175384521484,
+        221.814910888672
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees sakura#0",
+      "total": 4032,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        209.490112304688,
+        93.1599578857422,
+        219.352111816406
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees sakura#1",
+      "total": 4032,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        217.562713623047,
+        100.245292663574,
+        210.520172119141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees sakura#0",
+      "total": 3864,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        224.210571289062,
+        77.8885879516602,
+        224.222213745117
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#1",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        216.640014648438,
+        72.0477828979492,
+        215.714691162109
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#1",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        174.382461547852,
+        80.365608215332,
+        210.263702392578
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#1",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        223.22119140625,
+        96.6694717407227,
+        217.608215332031
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#1",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        220.949005126953,
+        103.384017944336,
+        197.590728759766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#1",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        206.31591796875,
+        92.0689544677734,
+        204.539520263672
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees sakura#0",
+      "total": 3696,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        208.050048828125,
+        101.355407714844,
+        225.210861206055
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees sakura#0",
+      "total": 3528,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        212.382904052734,
+        95.0503997802734,
+        198.615676879883
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees sakura#1",
+      "total": 3528,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        174.217376708984,
+        83.5581665039062,
+        224.747192382812
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees sakura#1",
+      "total": 3528,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        208.547821044922,
+        19.2566604614258,
+        206.82487487793
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 20,
+      "name": "Trees sakura#0",
+      "total": 3360,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        222.582672119141,
+        75.4894256591797,
+        204.650665283203
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 20,
+      "name": "Trees sakura#1",
+      "total": 3360,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        222.0390625,
+        21.9282379150391,
+        200.453002929688
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 18,
+      "name": "Trees sakura#1",
+      "total": 3024,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        189.516571044922,
+        73.8251113891602,
+        205.125122070312
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 18,
+      "name": "Trees sakura#0",
+      "total": 3024,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        204.832275390625,
+        32.8269119262695,
+        208.724822998047
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees sakura#0",
+      "total": 2688,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        206.614822387695,
+        26.6694259643555,
+        188.804565429688
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees sakura#1",
+      "total": 2688,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        230.022888183594,
+        94.4240417480469,
+        208.681274414062
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 39,
+      "name": "Trees pine_jp#1",
+      "total": 2574,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        219.075103759766,
+        19.611234664917,
+        193.527282714844
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees sakura#1",
+      "total": 2520,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        202.309661865234,
+        17.7323532104492,
+        157.090606689453
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees sakura#0",
+      "total": 2520,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        214.344100952148,
+        77.9191284179688,
+        217.945831298828
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees sakura#0",
+      "total": 2520,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        219.267395019531,
+        32.7361450195312,
+        191.30387878418
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees sakura#1",
+      "total": 2520,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        179.927459716797,
+        15.66956615448,
+        181.51953125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees sakura#0",
+      "total": 2352,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        206.762985229492,
+        17.7428016662598,
+        213.99267578125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees sakura#0",
+      "total": 2352,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        152.512557983398,
+        20.180814743042,
+        219.438507080078
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees sakura#0",
+      "total": 2184,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        206.05680847168,
+        30.3400707244873,
+        206.932281494141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees sakura#0",
+      "total": 2184,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        224.90380859375,
+        92.7869186401367,
+        211.659423828125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 33,
+      "name": "Trees pine_jp#1",
+      "total": 2178,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        220.665176391602,
+        73.1086807250977,
+        214.849731445312
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 32,
+      "name": "Trees pine_jp#1",
+      "total": 2112,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        213.051055908203,
+        98.6024017333984,
+        214.063385009766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 31,
+      "name": "Trees pine_jp#0",
+      "total": 2046,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        205.388732910156,
+        14.6056671142578,
+        165.717544555664
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees sakura#0",
+      "total": 2016,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        213.895782470703,
+        17.1831817626953,
+        203.001007080078
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees sakura#1",
+      "total": 2016,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        176.452285766602,
+        15.9834909439087,
+        161.65657043457
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees sakura#0",
+      "total": 1848,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        180.503311157227,
+        18.9090633392334,
+        188.896423339844
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees sakura#1",
+      "total": 1848,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        219.946502685547,
+        76.6121826171875,
+        219.798202514648
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees pine_jp#1",
+      "total": 1782,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        227.305252075195,
+        86.0141143798828,
+        225.980239868164
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees pine_jp#0",
+      "total": 1782,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        226.254135131836,
+        78.2875137329102,
+        218.418121337891
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees pine_jp#1",
+      "total": 1782,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        221.299270629883,
+        83.5641174316406,
+        203.463409423828
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 27,
+      "name": "Trees pine_jp#0",
+      "total": 1782,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        204.845733642578,
+        102.776725769043,
+        218.376647949219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees pine_jp#1",
+      "total": 1716,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        209.037689208984,
+        81.5633239746094,
+        215.676834106445
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees pine_jp#1",
+      "total": 1716,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        206.439468383789,
+        81.1565399169922,
+        224.458877563477
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 26,
+      "name": "Trees pine_jp#1",
+      "total": 1716,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        153.607757568359,
+        14.2613391876221,
+        203.03450012207
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees sakura#1",
+      "total": 1680,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        216.752227783203,
+        105.816276550293,
+        227.700286865234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 25,
+      "name": "Trees pine_jp#0",
+      "total": 1650,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        182.903442382812,
+        91.6614227294922,
+        215.303955078125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 25,
+      "name": "Trees pine_jp#0",
+      "total": 1650,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        208.480224609375,
+        95.7949066162109,
+        201.580413818359
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#0",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        224.576690673828,
+        83.0172805786133,
+        217.582946777344
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#0",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        215.086410522461,
+        88.8311004638672,
+        201.142364501953
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#1",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        216.80908203125,
+        64.7385559082031,
+        169.062866210938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#0",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        207.231002807617,
+        96.8194274902344,
+        229.399047851562
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#0",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        198.692810058594,
+        73.216926574707,
+        209.32145690918
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 24,
+      "name": "Trees pine_jp#1",
+      "total": 1584,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        197.92317199707,
+        81.02197265625,
+        227.401916503906
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees pine_jp#0",
+      "total": 1518,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        214.351699829102,
+        97.0212097167969,
+        200.372650146484
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 23,
+      "name": "Trees pine_jp#0",
+      "total": 1518,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        154.994812011719,
+        17.5079593658447,
+        204.790985107422
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees sakura#0",
+      "total": 1512,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        209.740081787109,
+        71.4507369995117,
+        215.763916015625
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees pine_jp#0",
+      "total": 1452,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        210.110961914062,
+        88.4850082397461,
+        213.356552124023
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees pine_jp#0",
+      "total": 1386,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        214.419189453125,
+        79.8602142333984,
+        217.526275634766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees pine_jp#0",
+      "total": 1386,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        203.056365966797,
+        102.29174041748,
+        205.222900390625
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 21,
+      "name": "Trees pine_jp#1",
+      "total": 1386,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        209.389617919922,
+        13.2814207077026,
+        200.558868408203
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees sakura#0",
+      "total": 1344,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        216.674896240234,
+        13.7991275787354,
+        183.059326171875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees sakura#1",
+      "total": 1344,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        180.468200683594,
+        14.7653951644897,
+        118.938385009766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees sakura#1",
+      "total": 1344,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        204.734573364258,
+        80.5165786743164,
+        220.715606689453
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 20,
+      "name": "Trees pine_jp#0",
+      "total": 1320,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        188.536743164062,
+        68.3308334350586,
+        200.390716552734
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 20,
+      "name": "Trees pine_jp#0",
+      "total": 1320,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        218.609420776367,
+        108.333129882812,
+        198.807952880859
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 20,
+      "name": "Trees pine_jp#1",
+      "total": 1320,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        166.239837646484,
+        26.0043849945068,
+        223.213531494141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 19,
+      "name": "Trees pine_jp#1",
+      "total": 1254,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        198.301666259766,
+        93.6912612915039,
+        223.998046875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 19,
+      "name": "Trees pine_jp#1",
+      "total": 1254,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        221.10334777832,
+        69.3263244628906,
+        184.143463134766
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 19,
+      "name": "Trees pine_jp#1",
+      "total": 1254,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        226.365005493164,
+        69.8160247802734,
+        188.312255859375
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 18,
+      "name": "Trees pine_jp#1",
+      "total": 1188,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        207.58610534668,
+        84.192268371582,
+        216.698669433594
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 18,
+      "name": "Trees pine_jp#0",
+      "total": 1188,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        185.934112548828,
+        30.0819511413574,
+        167.36279296875
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees sakura#1",
+      "total": 1176,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        188.626541137695,
+        20.0371208190918,
+        195.435821533203
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 17,
+      "name": "Trees pine_jp#1",
+      "total": 1122,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        216.090179443359,
+        35.6547088623047,
+        177.965667724609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 17,
+      "name": "Trees pine_jp#0",
+      "total": 1122,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        210.141906738281,
+        100.605209350586,
+        204.251647949219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees pine_jp#0",
+      "total": 1056,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        204.658843994141,
+        59.4276733398438,
+        156.144454956055
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees pine_jp#1",
+      "total": 1056,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        210.092498779297,
+        17.4476470947266,
+        181.103851318359
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees pine_jp#0",
+      "total": 1056,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        206.484832763672,
+        17.4005107879639,
+        167.326568603516
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees pine_jp#0",
+      "total": 990,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        199.497085571289,
+        27.9807472229004,
+        213.456405639648
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees pine_jp#1",
+      "total": 990,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        183.094390869141,
+        24.2482490539551,
+        228.066024780273
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees pine_jp#0",
+      "total": 924,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        206.469268798828,
+        98.6518325805664,
+        208.360382080078
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees pine_jp#1",
+      "total": 924,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        156.751419067383,
+        19.0496082305908,
+        158.862091064453
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees pine_jp#0",
+      "total": 858,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        189.527587890625,
+        82.0386657714844,
+        221.804107666016
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees pine_jp#1",
+      "total": 858,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        101.39680480957,
+        13.9737672805786,
+        169.139755249023
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees sakura#1",
+      "total": 840,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        177.870681762695,
+        12.1845321655273,
+        76.5088958740234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees sakura#0",
+      "total": 840,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        182.822052001953,
+        16.5342826843262,
+        224.789993286133
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees pine_jp#1",
+      "total": 792,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        170.0146484375,
+        16.0569229125977,
+        158.86100769043
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#1",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        144.30436706543,
+        19.9734706878662,
+        174.652008056641
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#1",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        179.2373046875,
+        15.5119819641113,
+        169.290954589844
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees pine_jp#0",
+      "total": 726,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        202.24072265625,
+        12.7831344604492,
+        40.1573295593262
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees sakura#1",
+      "total": 672,
+      "tris": 168
+    },
+    {
+      "aabb": [
+        147.155334472656,
+        18.0058708190918,
+        170.340209960938
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees pine_jp#1",
+      "total": 660,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        214.997833251953,
+        16.590389251709,
+        188.309722900391
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#1",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        200.732635498047,
+        14.5208158493042,
+        106.15673828125
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees pine_jp#0",
+      "total": 594,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        212.577209472656,
+        89.6374816894531,
+        224.505035400391
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 22,
+      "name": "Trees cedar#1",
+      "total": 572,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        223.492309570312,
+        99.2081756591797,
+        219.130279541016
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 17,
+      "name": "Trees cedar#1",
+      "total": 442,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        209.380233764648,
+        113.355194091797,
+        203.097412109375
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 16,
+      "name": "Trees cedar#1",
+      "total": 416,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        192.497375488281,
+        18.5385665893555,
+        180.646209716797
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        192.4599609375,
+        18.4204711914062,
+        136.581359863281
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees pine_jp#1",
+      "total": 396,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        170.347381591797,
+        100.21866607666,
+        212.14176940918
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees cedar#0",
+      "total": 390,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        227.344497680664,
+        117.919258117676,
+        197.635864257812
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 15,
+      "name": "Trees cedar#0",
+      "total": 390,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        191.569396972656,
+        109.000511169434,
+        195.356323242188
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees cedar#1",
+      "total": 364,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        215.986053466797,
+        89.5218048095703,
+        222.764877319336
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 14,
+      "name": "Trees cedar#1",
+      "total": 364,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        192.468475341797,
+        81.1930465698242,
+        227.544692993164
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees cedar#1",
+      "total": 338,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        186.522994995117,
+        76.3741989135742,
+        192.019592285156
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees cedar#0",
+      "total": 338,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        187.688110351562,
+        79.6297378540039,
+        205.02262878418
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees cedar#1",
+      "total": 338,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        195.060333251953,
+        106.064331054688,
+        208.641693115234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 13,
+      "name": "Trees cedar#1",
+      "total": 338,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        132.166595458984,
+        13.1600875854492,
+        121.575561523438
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#0",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        145.082382202148,
+        18.2871475219727,
+        151.157073974609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#1",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        179.360610961914,
+        27.8453330993652,
+        166.891937255859
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees pine_jp#0",
+      "total": 330,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        204.856079101562,
+        103.689498901367,
+        169.617584228516
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 12,
+      "name": "Trees cedar#1",
+      "total": 312,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        213.847091674805,
+        89.6637573242188,
+        185.990112304688
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees cedar#1",
+      "total": 286,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        195.601745605469,
+        70.360710144043,
+        162.720001220703
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees cedar#1",
+      "total": 286,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        169.752685546875,
+        79.5604705810547,
+        170.423843383789
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 11,
+      "name": "Trees cedar#1",
+      "total": 286,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        102.823593139648,
+        16.1780166625977,
+        205.879165649414
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        165.753952026367,
+        15.514121055603,
+        140.983428955078
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees pine_jp#0",
+      "total": 264,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        167.161285400391,
+        80.1378707885742,
+        179.838317871094
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        173.246994018555,
+        80.9063262939453,
+        230.858062744141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        200.558166503906,
+        99.2342376708984,
+        160.794357299805
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        175.011962890625,
+        36.3289413452148,
+        198.510894775391
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        211.746276855469,
+        114.466979980469,
+        177.232238769531
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        159.250534057617,
+        52.9547233581543,
+        200.250518798828
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#1",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        215.861267089844,
+        99.7578735351562,
+        208.272308349609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 10,
+      "name": "Trees cedar#0",
+      "total": 260,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        212.828430175781,
+        100.247657775879,
+        224.926605224609
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#0",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        213.5654296875,
+        37.9368286132812,
+        178.213485717773
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#0",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        214.547256469727,
+        97.3264617919922,
+        212.33805847168
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#0",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        170.780578613281,
+        89.6694107055664,
+        212.298583984375
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#0",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        208.556884765625,
+        106.369476318359,
+        194.428787231445
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#1",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        174.892547607422,
+        84.9778442382812,
+        181.730163574219
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 9,
+      "name": "Trees cedar#1",
+      "total": 234,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        118.452499389648,
+        73.1397323608398,
+        193.199005126953
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#1",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        212.322875976562,
+        28.7392311096191,
+        176.006500244141
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#0",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        218.383087158203,
+        71.3231582641602,
+        174.890487670898
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#0",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        198.746520996094,
+        59.6383438110352,
+        186.280731201172
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#1",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        158.105651855469,
+        79.0939559936523,
+        207.803253173828
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#0",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        211.841125488281,
+        115.96134185791,
+        188.59912109375
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#0",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        184.364776611328,
+        33.216438293457,
+        168.757446289062
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 8,
+      "name": "Trees cedar#1",
+      "total": 208,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        181.771514892578,
+        13.1726779937744,
+        37.3908500671387
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#0",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        136.523849487305,
+        18.6782627105713,
+        125.634368896484
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees pine_jp#1",
+      "total": 198,
+      "tris": 66
+    },
+    {
+      "aabb": [
+        146.975662231445,
+        25.2517852783203,
+        184.623352050781
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#1",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        181.436706542969,
+        26.6955814361572,
+        117.545021057129
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#1",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        200.830276489258,
+        51.0339431762695,
+        114.166137695312
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#0",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        154.394256591797,
+        80.1086273193359,
+        206.379684448242
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#0",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        173.261810302734,
+        92.5018615722656,
+        102.459457397461
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#1",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        84.8821487426758,
+        29.8646640777588,
+        96.9932556152344
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#1",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        154.334945678711,
+        35.513801574707,
+        203.737274169922
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#1",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        191.720077514648,
+        57.2173919677734,
+        186.559387207031
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 7,
+      "name": "Trees cedar#0",
+      "total": 182,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        135.763946533203,
+        35.6886978149414,
+        83.7213287353516
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees cedar#1",
+      "total": 156,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        61.9503173828125,
+        25.615837097168,
+        186.353485107422
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees cedar#0",
+      "total": 156,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        195.004760742188,
+        28.2651557922363,
+        130.858520507812
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees cedar#0",
+      "total": 156,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        142.907623291016,
+        27.8113441467285,
+        113.947654724121
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 6,
+      "name": "Trees cedar#1",
+      "total": 156,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        87.8032989501953,
+        29.9644241333008,
+        153.638595581055
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees cedar#1",
+      "total": 130,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        166.43733215332,
+        77.6679229736328,
+        114.868240356445
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees cedar#0",
+      "total": 130,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        115.60816192627,
+        31.6978759765625,
+        182.341461181641
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees cedar#0",
+      "total": 130,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        133.350921630859,
+        26.4292869567871,
+        59.4675979614258
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 5,
+      "name": "Trees cedar#0",
+      "total": 130,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        183.813400268555,
+        22.4002075195312,
+        96.1993255615234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees cedar#1",
+      "total": 104,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        94.4012985229492,
+        23.8178596496582,
+        92.7857513427734
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 4,
+      "name": "Trees cedar#1",
+      "total": 104,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        78.9136047363281,
+        27.1765651702881,
+        167.606460571289
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees cedar#0",
+      "total": 78,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        64.0361862182617,
+        25.2970638275146,
+        101.782318115234
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees cedar#1",
+      "total": 78,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        203.235702514648,
+        30.802001953125,
+        108.985610961914
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 3,
+      "name": "Trees cedar#1",
+      "total": 78,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        36.6383361816406,
+        29.1648254394531,
+        46.0887718200684
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees cedar#0",
+      "total": 52,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        97.2137451171875,
+        22.4157962799072,
+        25.4238967895508
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 2,
+      "name": "Trees cedar#0",
+      "total": 52,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        12.0258340835571,
+        23.2348213195801,
+        11.9439239501953
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees cedar#0",
+      "total": 26,
+      "tris": 26
+    },
+    {
+      "aabb": [
+        12.8964319229126,
+        20.2266120910645,
+        12.4595642089844
+      ],
+      "class": "MultiMeshInstance3D",
+      "instances": 1,
+      "name": "Trees cedar#0",
+      "total": 26,
+      "tris": 26
+    }
+  ],
+  "engine": "4.7.2-stable (official)",
+  "kerb_arc_m": 822.019679314659,
+  "label": "base",
+  "load_ms": 5258,
+  "msaa_3d": 1,
+  "overlays": false,
+  "quality": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "anisotropic_level": 2,
+    "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "atlas_16_bits": true,
+    "atlas_budget_bytes": 0,
+    "atlas_fallback_reason": "",
+    "atlas_limit_px": 16384,
+    "atlas_live_viewport_max": [
+      16384,
+      16384
+    ],
+    "atlas_observed_px": null,
+    "atlas_px": 4096,
+    "atlas_qualification": {},
+    "atlas_requested_px": 4096,
+    "atlas_storage_budget_bytes": 33554432,
+    "atlas_submitted_px": 4096,
+    "canvas_size": [
+      1280.0,
+      720.0
+    ],
+    "filter": 4,
+    "flat_casters_off": 44,
+    "image": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "applied": true,
+      "auto": false,
+      "canvas_size": [
+        1280.0,
+        720.0
+      ],
+      "capabilities": {
+        "fsr": false,
+        "fxaa": false,
+        "msaa": true,
+        "rendering_method": "gl_compatibility",
+        "scaling_bilinear": true,
+        "supersampling": true,
+        "taa": false
+      },
+      "fallbacks": [],
+      "hud_native": true,
+      "msaa_3d": 1,
+      "msaa_applied_samples": 2,
+      "msaa_samples_requested": 2,
+      "native_px": [
+        960,
+        540
+      ],
+      "pixel_budget": 0.0,
+      "platform": "desktop",
+      "profile": "HIGH",
+      "render_3d_px": [
+        960,
+        540
+      ],
+      "render_scale": 1.0,
+      "rendering_driver": "opengl3",
+      "rendering_method": "gl_compatibility",
+      "resolved": "HIGH",
+      "resolved_id": 3,
+      "scaled_down": false,
+      "scaling_mode": 0,
+      "scaling_mode_applied": "BILINEAR",
+      "sharpen": 0.0,
+      "supersampled": false,
+      "video_mem_mb": 79.0200510025024
+    },
+    "msaa_3d": 1,
+    "option": "HIGH",
+    "os": "Linux",
+    "platform": "desktop",
+    "profile": "HIGH",
+    "render_3d_px": [
+      960,
+      540
+    ],
+    "render_scale": 1.0,
+    "rendering_driver": "opengl3",
+    "rendering_method": "gl_compatibility",
+    "resolved": "HIGH",
+    "sun": {
+      "bias": 0.100000001490116,
+      "blend_splits": true,
+      "fade_start": 0.699999988079071,
+      "mode": 1,
+      "name": "Afternoon DAY Sun",
+      "normal_bias": 2.5,
+      "range": 120.0,
+      "roll": 90.0,
+      "shadow": true,
+      "split_1": 0.78631466627121,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5
+    },
+    "textures_mipmapped": 4,
+    "tree_sun_shadows": true,
+    "walls_repaired_triangles": 12762,
+    "window_px": [
+      960,
+      540
+    ]
+  },
+  "scaling_3d_mode": 0,
+  "scaling_3d_scale": 1.0,
+  "shots": {
+    "chase-close-day": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              314.714,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              320.9,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              311.52,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              315.793,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              329.118,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              322.226,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              312.827,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              310.652,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              316.196,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              316.456,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              316.479,
+              132,
+              198410,
+              0,
+              116932
+            ],
+            [
+              315.866,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              331.448,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              314.178,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              332.65,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              310.869,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              327.695,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              315.717,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              314.186,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              311.448,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              327.548,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              318.65,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              317.18,
+              131,
+              198410,
+              0,
+              117112
+            ],
+            [
+              321.897,
+              131,
+              198410,
+              0,
+              117112
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              315.528,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              309.514,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              316.782,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              311.992,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              355.863,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              351.07,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              376.368,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              335.827,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              311.765,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              310.786,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              336.668,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              319.916,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              311.928,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              310.469,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              308.462,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              308.388,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              380.384,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              410.693,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              375.06,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              312.044,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              322.704,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              392.003,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              381.174,
+              131,
+              198202,
+              0,
+              116932
+            ],
+            [
+              388.976,
+              131,
+              198202,
+              0,
+              116932
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": false,
+      "blur": 1.0,
+      "cam_pos": [
+        -55.2888717651367,
+        6.33777332305908,
+        -67.565185546875
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        4.60590362548828,
+        311.959869384766,
+        1280.0,
+        720.0
+      ],
+      "fade_from_screen_y": 0.323330773247613,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.311033397250705,
+      "far": 4000.0,
+      "fov": 69.0,
+      "max_distance": 153.602935791016,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.5,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.231290072202682,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    },
+    "chase-close-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              264.124,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              308.603,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              267.301,
+              143,
+              198410,
+              0,
+              135662
+            ],
+            [
+              279.935,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              272.013,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              266.781,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              266.032,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              275.19,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              295.577,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              267.285,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              275.503,
+              142,
+              198410,
+              0,
+              135480
+            ],
+            [
+              277.17,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              265.909,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              270.044,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              263.158,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              254.248,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              261.294,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              260.395,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              264.503,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              260.851,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              300.615,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              295.191,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              266.587,
+              141,
+              198410,
+              0,
+              135324
+            ],
+            [
+              259.701,
+              141,
+              198410,
+              0,
+              135324
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              264.993,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              277.616,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              281.058,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              266.422,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              266.697,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              264.276,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              270.596,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              274.477,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              305.06,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              267.035,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              258.586,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              258.855,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              259.555,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              264.454,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              262.264,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              256.419,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              258.968,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              312.959,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              312.884,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              300.75,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              312.231,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              315.804,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              301.353,
+              142,
+              198202,
+              0,
+              135662
+            ],
+            [
+              311.158,
+              142,
+              198202,
+              0,
+              135662
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": false,
+      "blur": 1.0,
+      "cam_pos": [
+        -55.2888717651367,
+        6.33777332305908,
+        -67.565185546875
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        4.60590362548828,
+        311.959869384766,
+        1280.0,
+        720.0
+      ],
+      "fade_from_screen_y": 0.323330773247613,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.311033397250705,
+      "far": 4000.0,
+      "fov": 69.0,
+      "max_distance": 153.602935791016,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.5,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.231290072202682,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    },
+    "chase-day": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              344.676,
+              132,
+              195362,
+              0,
+              113910
+            ],
+            [
+              306.556,
+              132,
+              195362,
+              0,
+              113910
+            ],
+            [
+              327.796,
+              131,
+              195362,
+              0,
+              113728
+            ],
+            [
+              338.496,
+              131,
+              195362,
+              0,
+              113728
+            ],
+            [
+              322.279,
+              131,
+              195362,
+              0,
+              113728
+            ],
+            [
+              331.574,
+              137,
+              201560,
+              0,
+              119926
+            ],
+            [
+              321.315,
+              138,
+              203128,
+              0,
+              119926
+            ],
+            [
+              321.019,
+              138,
+              203128,
+              0,
+              119926
+            ],
+            [
+              318.912,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              327.201,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              395.382,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              374.073,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              334.01,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              315.063,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              317.551,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              317.831,
+              139,
+              203272,
+              0,
+              119926
+            ],
+            [
+              365.126,
+              138,
+              203272,
+              0,
+              119266
+            ],
+            [
+              329.588,
+              138,
+              203272,
+              0,
+              119266
+            ],
+            [
+              391.308,
+              138,
+              203272,
+              0,
+              119266
+            ],
+            [
+              387.362,
+              138,
+              203272,
+              0,
+              119266
+            ],
+            [
+              421.181,
+              140,
+              203272,
+              0,
+              134900
+            ],
+            [
+              381.456,
+              140,
+              203272,
+              0,
+              134900
+            ],
+            [
+              375.193,
+              140,
+              203272,
+              0,
+              134900
+            ],
+            [
+              351.274,
+              140,
+              203272,
+              0,
+              134900
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              313.241,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              332.011,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              471.048,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              361.839,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              314.1,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              310.36,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              309.367,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              310.26,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              316.761,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              300.319,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              344.234,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              328.085,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              339.303,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              316.859,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              368.367,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              319.541,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              322.785,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              314.171,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              314.588,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              321.016,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              322.043,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              348.313,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              313.261,
+              131,
+              198410,
+              0,
+              116776
+            ],
+            [
+              325.861,
+              131,
+              198410,
+              0,
+              116776
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": false,
+      "blur": 1.0,
+      "cam_pos": [
+        -53.2280502319336,
+        7.82495927810669,
+        -64.1369171142578
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        272.4228515625,
+        336.676147460938,
+        906.59521484375,
+        720.0
+      ],
+      "fade_from_screen_y": 0.367187627156576,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.351985846625434,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 137.368621826172,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.5,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.231978818774223,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    },
+    "chase-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              280.381,
+              146,
+              195362,
+              0,
+              134428
+            ],
+            [
+              273.106,
+              146,
+              195362,
+              0,
+              134428
+            ],
+            [
+              278.747,
+              146,
+              195362,
+              0,
+              134428
+            ],
+            [
+              298.739,
+              146,
+              195362,
+              0,
+              134428
+            ],
+            [
+              261.976,
+              146,
+              195362,
+              0,
+              134428
+            ],
+            [
+              258.16,
+              152,
+              201560,
+              0,
+              140626
+            ],
+            [
+              272.2,
+              153,
+              203128,
+              0,
+              140626
+            ],
+            [
+              272.147,
+              153,
+              203128,
+              0,
+              140626
+            ],
+            [
+              274.158,
+              154,
+              203272,
+              0,
+              140626
+            ],
+            [
+              265.54,
+              154,
+              203272,
+              0,
+              140626
+            ],
+            [
+              262.142,
+              152,
+              203272,
+              0,
+              137938
+            ],
+            [
+              254.798,
+              152,
+              203272,
+              0,
+              137938
+            ],
+            [
+              261.367,
+              152,
+              203272,
+              0,
+              137938
+            ],
+            [
+              256.267,
+              149,
+              203272,
+              0,
+              136594
+            ],
+            [
+              276.996,
+              149,
+              203272,
+              0,
+              136594
+            ],
+            [
+              264.644,
+              149,
+              203272,
+              0,
+              136594
+            ],
+            [
+              273.71,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              260.706,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              264.46,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              265.729,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              272.941,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              324.849,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              324.694,
+              149,
+              203272,
+              0,
+              136330
+            ],
+            [
+              339.107,
+              147,
+              203272,
+              0,
+              135966
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              280.998,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              299.67,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              300.727,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              314.505,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              305.407,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              361.497,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              326.651,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              285.373,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              287.584,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              296.121,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              287.435,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              282.561,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              299.594,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              346.822,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              362.44,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              458.844,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              402.899,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              361.724,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              455.687,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              448.896,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              430.446,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              383.738,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              463.853,
+              146,
+              198410,
+              0,
+              137476
+            ],
+            [
+              422.907,
+              146,
+              198410,
+              0,
+              137476
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": false,
+      "blur": 1.0,
+      "cam_pos": [
+        -53.2280502319336,
+        7.82495927810669,
+        -64.1369171142578
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        272.4228515625,
+        336.676147460938,
+        906.59521484375,
+        720.0
+      ],
+      "fade_from_screen_y": 0.367187627156576,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.351985846625434,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 137.368621826172,
+      "mode": 1,
+      "near": 0.600000023841858,
+      "normal_bias": 2.5,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.231978818774223,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    },
+    "top-day": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              219.904,
+              106,
+              132346,
+              0,
+              122952
+            ],
+            [
+              224.182,
+              106,
+              132346,
+              0,
+              122952
+            ],
+            [
+              214.393,
+              106,
+              132346,
+              0,
+              122952
+            ],
+            [
+              216.598,
+              105,
+              130570,
+              0,
+              122952
+            ],
+            [
+              232.99,
+              106,
+              130570,
+              0,
+              125472
+            ],
+            [
+              223.073,
+              106,
+              130570,
+              0,
+              125472
+            ],
+            [
+              219.401,
+              105,
+              129002,
+              0,
+              125472
+            ],
+            [
+              219.95,
+              105,
+              129002,
+              0,
+              125472
+            ],
+            [
+              240.12,
+              105,
+              129002,
+              0,
+              125472
+            ],
+            [
+              220.348,
+              104,
+              129002,
+              0,
+              122952
+            ],
+            [
+              219.596,
+              104,
+              129002,
+              0,
+              122952
+            ],
+            [
+              211.211,
+              104,
+              129002,
+              0,
+              122952
+            ],
+            [
+              223.727,
+              103,
+              129002,
+              0,
+              122588
+            ],
+            [
+              211.437,
+              105,
+              129332,
+              0,
+              123908
+            ],
+            [
+              208.51,
+              105,
+              129332,
+              0,
+              123908
+            ],
+            [
+              201.602,
+              105,
+              129332,
+              0,
+              123908
+            ],
+            [
+              177.902,
+              102,
+              129254,
+              0,
+              123752
+            ],
+            [
+              180.63,
+              102,
+              129254,
+              0,
+              123752
+            ],
+            [
+              183.215,
+              102,
+              129254,
+              0,
+              123752
+            ],
+            [
+              183.511,
+              102,
+              129254,
+              0,
+              123752
+            ],
+            [
+              179.208,
+              102,
+              129254,
+              0,
+              123752
+            ],
+            [
+              179.829,
+              102,
+              126230,
+              0,
+              127280
+            ],
+            [
+              174.177,
+              101,
+              106994,
+              0,
+              127280
+            ],
+            [
+              174.771,
+              102,
+              106994,
+              0,
+              131984
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              234.147,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              224.095,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              239.859,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              228.504,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              235.665,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              221.566,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              225.129,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              236.675,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              194.551,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              224.748,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              232.1,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              231.445,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              185.992,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              220.928,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              214.036,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              217.667,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              215.665,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              199.73,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              194.318,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              187.188,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              187.77,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              185.25,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              184.999,
+              103,
+              132268,
+              0,
+              122604
+            ],
+            [
+              187.198,
+              103,
+              132268,
+              0,
+              122604
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -44.2119598388672,
+        76.8682022094727,
+        -49.1382484436035
+      ],
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        547.943420410156,
+        313.544952392578,
+        732.056579589844,
+        486.499053955078
+      ],
+      "fade_start": 0.699999988079071,
+      "far": 320.0,
+      "fov": 75.0,
+      "max_distance": 137.368621826172,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.5,
+      "ortho": true,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 75.1304321289062,
+      "split_1": 0.78631466627121,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    },
+    "top-golden-hour": {
+      "angular": 0.0,
+      "bench": {
+        "driving": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "end_heading": -0.465478127740326,
+          "end_position": [
+            -61.9791946411133,
+            -79.0637588500977
+          ],
+          "samples": [
+            [
+              179.494,
+              109,
+              132346,
+              0,
+              130080
+            ],
+            [
+              168.54,
+              109,
+              132346,
+              0,
+              130080
+            ],
+            [
+              165.179,
+              109,
+              132346,
+              0,
+              130080
+            ],
+            [
+              178.361,
+              108,
+              130570,
+              0,
+              130080
+            ],
+            [
+              161.561,
+              108,
+              130570,
+              0,
+              130080
+            ],
+            [
+              181.151,
+              108,
+              130570,
+              0,
+              130080
+            ],
+            [
+              177.809,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              162.399,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              169.488,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              159.727,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              166.416,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              161.861,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              171.685,
+              107,
+              129002,
+              0,
+              130080
+            ],
+            [
+              170.893,
+              108,
+              129332,
+              0,
+              130080
+            ],
+            [
+              165.155,
+              108,
+              129332,
+              0,
+              130080
+            ],
+            [
+              159.208,
+              108,
+              129332,
+              0,
+              130080
+            ],
+            [
+              168.331,
+              105,
+              129254,
+              0,
+              129924
+            ],
+            [
+              187.551,
+              105,
+              129254,
+              0,
+              129924
+            ],
+            [
+              199.787,
+              105,
+              129254,
+              0,
+              129924
+            ],
+            [
+              178.751,
+              105,
+              129254,
+              0,
+              129924
+            ],
+            [
+              259.296,
+              105,
+              129254,
+              0,
+              129924
+            ],
+            [
+              178.482,
+              104,
+              126230,
+              0,
+              129924
+            ],
+            [
+              183.276,
+              103,
+              106994,
+              0,
+              129924
+            ],
+            [
+              198.952,
+              103,
+              106994,
+              0,
+              129924
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        },
+        "stationary": {
+          "columns": [
+            "interval_ms",
+            "visible_draws",
+            "visible_primitives",
+            "shadow_draws",
+            "shadow_primitives"
+          ],
+          "samples": [
+            [
+              185.814,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              179.618,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              188.054,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              175.75,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              170.075,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              175.257,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              193.722,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              177.969,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              190.934,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              186.69,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              174.269,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              174.53,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              173.751,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              180.404,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              188.372,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              228.983,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              212.217,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              225.577,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              199.426,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              218.886,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              285.975,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              209.105,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              180.6,
+              106,
+              132268,
+              0,
+              129924
+            ],
+            [
+              181.973,
+              106,
+              132268,
+              0,
+              129924
+            ]
+          ],
+          "texture_bytes": 63422761,
+          "video_bytes": 82739585
+        }
+      },
+      "bias": 0.100000001490116,
+      "blend": true,
+      "blur": 1.0,
+      "cam_pos": [
+        -44.2119598388672,
+        76.8682022094727,
+        -49.1382484436035
+      ],
+      "camera": "Elevated drone follow",
+      "car_rect": [
+        547.943420410156,
+        313.544952392578,
+        732.056579589844,
+        486.499053955078
+      ],
+      "fade_start": 0.699999988079071,
+      "far": 320.0,
+      "fov": 75.0,
+      "max_distance": 137.368621826172,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.5,
+      "ortho": true,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 75.1304321289062,
+      "split_1": 0.78631466627121,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -16.9999980926514,
+        -63.9999961853027
+      ]
+    }
+  },
+  "track": "fuji_speedway_short",
+  "tree_shadows": true,
+  "viewport": [
+    1280.0,
+    720.0
+  ],
+  "window": [
+    960,
+    540
+  ]
+}

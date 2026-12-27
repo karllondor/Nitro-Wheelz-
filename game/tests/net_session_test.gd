@@ -149,6 +149,24 @@ func _run() -> void:
     if host.can_start():
         _fail("START must not be possible before both are READY")
         return
+    var saved_season := host.Season.selected()
+    host.set_season(host.Season.Id.WINTER)
+    if not await _until(func(): return client.season == host.Season.Id.WINTER):
+        _fail("Host winter selection did not reach guest")
+        return
+    client.set_season(host.Season.Id.SUMMER)
+    var forged := client._info_message()
+    forged.season = host.Season.Id.SUMMER
+    host._on_info(forged)
+    if host.season != host.Season.Id.WINTER or client.season != host.season:
+        _fail("Guest overwrote host conditions")
+        return
+    forged.season = 8
+    if P.validate_control(forged) != "season":
+        _fail("Unsupported surface revision accepted via season ID")
+        return
+    # Keep the suite's player preference independent of this room.
+    host.Season.select(saved_season)
     host.set_ready(true)
     client.set_ready(true)
     ok = await _until(func(): return host.can_start() and bool(client.other.get("ready",false)))
@@ -165,6 +183,9 @@ func _run() -> void:
     ok = await _until(func(): return started.size() == 2 and client.state == NitroNetSession.State.STARTING)
     if not ok:
         _fail("the joiner did not get START: "+str(started))
+        return
+    if client.season != host.Season.Id.WINTER:
+        _fail("START lost winter conditions")
         return
     host.report_loaded()
     if host.state != NitroNetSession.State.STARTING:

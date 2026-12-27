@@ -1,0 +1,146 @@
+[
+  {
+    "candidate": 2535,
+    "original": 68075,
+    "repeat": 0,
+    "yaw_degrees": 0
+  },
+  {
+    "candidate": 2307,
+    "original": 58609,
+    "repeat": 0,
+    "yaw_degrees": 15
+  },
+  {
+    "candidate": 7050,
+    "original": 80951,
+    "repeat": 0,
+    "yaw_degrees": 30
+  },
+  {
+    "candidate": 8477,
+    "original": 88261,
+    "repeat": 0,
+    "yaw_degrees": 45
+  },
+  {
+    "candidate": 6610,
+    "original": 95658,
+    "repeat": 0,
+    "yaw_degrees": 60
+  },
+  {
+    "candidate": 13304,
+    "original": 97609,
+    "repeat": 0,
+    "yaw_degrees": 75
+  },
+  {
+    "candidate": 4934,
+    "original": 113757,
+    "repeat": 0,
+    "yaw_degrees": 90
+  },
+  {
+    "candidate": 4252,
+    "original": 117460,
+    "repeat": 0,
+    "yaw_degrees": 105
+  },
+  {
+    "candidate": 8111,
+    "original": 123030,
+    "repeat": 0,
+    "yaw_degrees": 120
+  },
+  {
+    "candidate": 7920,
+    "original": 136089,
+    "repeat": 0,
+    "yaw_degrees": 135
+  },
+  {
+    "candidate": 5170,
+    "original": 144010,
+    "repeat": 0,
+    "yaw_degrees": 150
+  },
+  {
+    "candidate": 3756,
+    "original": 123986,
+    "repeat": 0,
+    "yaw_degrees": 165
+  },
+  {
+    "candidate": 805,
+    "original": 81371,
+    "repeat": 0,
+    "yaw_degrees": 180
+  },
+  {
+    "candidate": 2879,
+    "original": 78049,
+    "repeat": 0,
+    "yaw_degrees": 195
+  },
+  {
+    "candidate": 4551,
+    "original": 92992,
+    "repeat": 0,
+    "yaw_degrees": 210
+  },
+  {
+    "candidate": 2567,
+    "original": 88682,
+    "repeat": 0,
+    "yaw_degrees": 225
+  },
+  {
+    "candidate": 3583,
+    "original": 88328,
+    "repeat": 0,
+    "yaw_degrees": 240
+  },
+  {
+    "candidate": 4856,
+    "original": 85752,
+    "repeat": 0,
+    "yaw_degrees": 255
+  },
+  {
+    "candidate": 7446,
+    "original": 93324,
+    "repeat": 0,
+    "yaw_degrees": 270
+  },
+  {
+    "candidate": 6122,
+    "original": 87096,
+    "repeat": 0,
+    "yaw_degrees": 285
+  },
+  {
+    "candidate": 8179,
+    "original": 82245,
+    "repeat": 0,
+    "yaw_degrees": 300
+  },
+  {
+    "candidate": 6127,
+    "original": 87700,
+    "repeat": 0,
+    "yaw_degrees": 315
+  },
+  {
+    "candidate": 11641,
+    "original": 88075,
+    "repeat": 0,
+    "yaw_degrees": 330
+  },
+  {
+    "candidate": 4777,
+    "original": 89650,
+    "repeat": 0,
+    "yaw_degrees": 345
+  }
+]

@@ -73,8 +73,8 @@ func _unit() -> String:
     hud.closed_loop = false
     hud._rebuild_outline(RECT)
     var cache: PackedVector2Array = hud._outline_cache
-    var first_px: Vector2 = hud._map_point(pts[0],RECT)
-    var last_px: Vector2 = hud._map_point(pts[pts.size()-1],RECT)
+    var first_px: Vector2 = pts[0]
+    var last_px: Vector2 = pts[pts.size()-1]
     if cache[0].distance_to(first_px) > 0.01 or cache[cache.size()-1].distance_to(last_px) > 0.01:
         return "Open outline must run from the first to the LAST real point (ends %s / %s, wanted %s / %s)" % [cache[0],cache[cache.size()-1],first_px,last_px]
     if cache[0].distance_to(cache[cache.size()-1]) < 20.0:
@@ -83,7 +83,7 @@ func _unit() -> String:
     var odd: PackedVector2Array = _zigzag(307)
     hud.track_points = odd
     hud._rebuild_outline(RECT)
-    if hud._outline_cache[hud._outline_cache.size()-1].distance_to(hud._map_point(odd[odd.size()-1],RECT)) > 0.01:
+    if hud._outline_cache[hud._outline_cache.size()-1].distance_to(odd[odd.size()-1]) > 0.01:
         return "Open outline must end on the last real point also when the sampling step skips it"
     hud.track_points = pts
     hud._rebuild_outline(RECT)

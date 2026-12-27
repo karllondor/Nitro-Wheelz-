@@ -164,13 +164,20 @@ static func interpolate(b: Array[Dictionary], render_ms: float) -> Dictionary:
             out2["z"] = h00*float(a["z"])+h10*h*float(a["vz"])+h01*float(c["z"])+h11*h*float(c["vz"])
             out2["heading"] = float(a["heading"])+wrapf(float(c["heading"])-float(a["heading"]),-PI,PI)*t
             out2["steer"] = lerpf(float(a["steer"]),float(c["steer"]),t)
-            out2["speed"] = lerpf(Vector2(float(a["vx"]),float(a["vz"])).length(),Vector2(float(c["vx"]),float(c["vz"])).length(),t)
+            out2["speed"] = lerpf(signed_speed(a),signed_speed(c),t)
             out2["height"] = lerpf(float(a.get("height",0.0)),float(c.get("height",0.0)),t)
             out2["pitch"] = lerpf(float(a.get("pitch",0.0)),float(c.get("pitch",0.0)),t)
             return out2
     return _pose(last)
 
+## Signed LONGITUDINAL speed (m/s, negative when reversing) of a snapshot: the world velocity projected on the
+## car's forward axis (drive_model.gd forward() = (sin h, -cos h)). velocity.length() cannot tell forward from
+## reverse, so the other player's car showed no reverse lamps and rolled its wheels forwards while backing up.
+static func signed_speed(s: Dictionary) -> float:
+    var h: float = float(s["heading"])
+    return Vector2(float(s["vx"]),float(s["vz"])).dot(Vector2(sin(h),-cos(h)))
+
 static func _pose(s: Dictionary) -> Dictionary:
     return {"x":float(s["x"]),"z":float(s["z"]),"heading":float(s["heading"]),"steer":float(s["steer"]),
-        "speed":Vector2(float(s["vx"]),float(s["vz"])).length(),
+        "speed":signed_speed(s),
         "height":float(s.get("height",0.0)),"pitch":float(s.get("pitch",0.0))}

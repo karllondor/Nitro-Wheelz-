@@ -1,0 +1,35 @@
+{
+  "name": "Crossover Pass",
+  "multilevel": {
+    "version": 1, "closed": true, "half_width": 5.5,
+    "segments": [
+      {"id":"west-abutment","at":[-32,11,0],"layer":"upper"},
+      {"id":"high-deck","at":[-22,11,0],"layer":"upper","kind":"bridge"},
+      {"id":"east-abutment","at":[22,11,0],"layer":"upper"},
+      {"id":"east-descent","at":[32,11,0],"layer":"approach"},
+      {"id":"east-bend","at":[102,2,0],"layer":"lower"},
+      {"id":"east-rim","at":[119,2,-8],"layer":"lower"},
+      {"id":"east-curve","at":[127,2,-26],"layer":"lower"},
+      {"id":"east-straight","at":[127,2,-71],"layer":"lower"},
+      {"id":"northeast","at":[118,2,-91],"layer":"lower"},
+      {"id":"north-rim","at":[96,2,-103],"layer":"lower"},
+      {"id":"north-straight","at":[38,2,-103],"layer":"lower"},
+      {"id":"north-bend","at":[16,2,-96],"layer":"lower"},
+      {"id":"north-mouth","at":[3,2,-82],"layer":"lower"},
+      {"id":"bore-approach","at":[0,2,-70],"layer":"lower"},
+      {"id":"stone-bore","at":[0,2,-62],"layer":"lower","kind":"tunnel"},
+      {"id":"south-mouth","at":[0,2,-28],"layer":"lower"},
+      {"id":"low-pass","at":[0,2,-15],"layer":"lower"},
+      {"id":"south-straight","at":[0,2,15],"layer":"lower"},
+      {"id":"south-bend","at":[0,2,68],"layer":"lower"},
+      {"id":"southeast","at":[-8,2,88],"layer":"lower"},
+      {"id":"south-rim","at":[-28,2,100],"layer":"lower"},
+      {"id":"southwest","at":[-85,2,100],"layer":"lower"},
+      {"id":"west-rim","at":[-109,2,91],"layer":"lower"},
+      {"id":"west-bend","at":[-122,2,72],"layer":"lower"},
+      {"id":"west-straight","at":[-122,2,29],"layer":"lower"},
+      {"id":"west-curve","at":[-115,2,11],"layer":"lower"},
+      {"id":"west-rise","at":[-98,2,0],"layer":"approach"}
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+PASS fuji chase-dawn optional geometry, sun angles, lamps and camera
+PASS fuji chase-dawn optional WebP archive
+PASS fuji chase-dawn optional exact RGB
+PASS fuji chase-day optional geometry, sun angles, lamps and camera
+PASS fuji chase-day optional WebP archive
+PASS fuji chase-golden-hour optional geometry, sun angles, lamps and camera
+PASS fuji chase-golden-hour optional WebP archive
+PASS fuji chase-night optional geometry, sun angles, lamps and camera
+PASS fuji chase-night optional WebP archive
+PASS fuji chase-night optional exact RGB
+PASS fuji top-dawn optional geometry, sun angles, lamps and camera
+PASS fuji top-dawn optional WebP archive
+PASS fuji top-dawn optional exact RGB
+PASS fuji top-day optional geometry, sun angles, lamps and camera
+PASS fuji top-day optional WebP archive
+PASS fuji top-golden-hour optional geometry, sun angles, lamps and camera
+PASS fuji top-golden-hour optional WebP archive
+PASS fuji top-night optional geometry, sun angles, lamps and camera
+PASS fuji top-night optional WebP archive
+PASS fuji top-night optional exact RGB
+PASS touge chase-dawn optional geometry, sun angles, lamps and camera
+PASS touge chase-dawn optional WebP archive
+PASS touge chase-dawn optional exact RGB
+PASS touge chase-day optional geometry, sun angles, lamps and camera
+PASS touge chase-day optional WebP archive
+PASS touge chase-golden-hour optional geometry, sun angles, lamps and camera
+PASS touge chase-golden-hour optional WebP archive
+PASS touge chase-night optional geometry, sun angles, lamps and camera
+PASS touge chase-night optional WebP archive
+PASS touge chase-night optional exact RGB
+PASS touge top-dawn optional geometry, sun angles, lamps and camera
+PASS touge top-dawn optional WebP archive
+PASS touge top-dawn optional exact RGB
+PASS touge top-day optional geometry, sun angles, lamps and camera
+PASS touge top-day optional WebP archive
+PASS touge top-golden-hour optional geometry, sun angles, lamps and camera
+PASS touge top-golden-hour optional WebP archive
+PASS touge top-night optional geometry, sun angles, lamps and camera
+PASS touge top-night optional WebP archive
+PASS touge top-night optional exact RGB
+PASS before 11 rendered receiver probes
+PASS after 11 rendered receiver probes
+PASS optional 11 rendered receiver probes
+PASS fuji chase-dawn draw/primitive counters
+PASS fuji chase-day draw/primitive counters
+PASS fuji chase-golden-hour draw/primitive counters
+PASS fuji chase-night draw/primitive counters
+PASS fuji top-dawn draw/primitive counters
+PASS fuji top-day draw/primitive counters
+PASS fuji top-golden-hour draw/primitive counters
+PASS fuji top-night draw/primitive counters
+PASS touge chase-dawn draw/primitive counters
+PASS touge chase-day draw/primitive counters
+PASS touge chase-golden-hour draw/primitive counters
+PASS touge chase-night draw/primitive counters
+PASS touge top-dawn draw/primitive counters
+PASS touge top-day draw/primitive counters
+PASS touge top-golden-hour draw/primitive counters
+PASS touge top-night draw/primitive counters
+PASS optional patch reproduction matches the environment script rendered in the isolated preview
+PASS before road_lighting SHA-256 5ea972f38d0c153a79845bc499bd50290c0e18c30fbe97f5582bb4c2ec0c6938
+PASS after road_lighting SHA-256 0364add4502c142ac949c35a9131bc833cdbd31e025e08f08cd5b1210ef6828f
+PASS optional road_lighting SHA-256 0364add4502c142ac949c35a9131bc833cdbd31e025e08f08cd5b1210ef6828f
+PASS before terrain_ground SHA-256 0e843a79b3a03ec37ef75612647ba81c94cb1cba48b95e7a83ddeca32b2f7954
+PASS after terrain_ground SHA-256 42b0c8974eb546c952c1c76076501f31b4878ec85744e751718de920914a0ab0
+PASS optional terrain_ground SHA-256 42b0c8974eb546c952c1c76076501f31b4878ec85744e751718de920914a0ab0

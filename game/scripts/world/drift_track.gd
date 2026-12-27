@@ -30,6 +30,7 @@ const CONCRETE_SLABS = preload("res://assets/surfaces/concrete_slabs.png")
 # blue/white kerbs, earth verge, olive grass, cherry blossom).
 # v0.1.36 (owner, driftit.app comparison): the asphalt is a bit lighter so the
 # car, the tyre marks and the kerbs read better (was Color(1.0,0.99,1.04)).
+const ASPHALT_HEIGHT := 0.05
 const ASPHALT_TINT := Color(2.1,2.08,2.18)
 const LINE_COLOUR := Color(0.88,0.88,0.86)
 const KERB_BLUE := Color(0.10,0.33,0.80)
@@ -54,6 +55,7 @@ const WALL_THICKNESS: float = 0.40
 var centerline: Array[Vector2] = []
 var left_edge: Array[Vector2] = []
 var right_edge: Array[Vector2] = []
+var winter_lanes := false
 var halfwidths: PackedFloat32Array = PackedFloat32Array()
 var arc_lengths: PackedFloat32Array = PackedFloat32Array()
 var length_metres: float = 0.0
@@ -76,6 +78,8 @@ var world: Node3D = null
 ## legacy flat road at y = 0) and the open-route layout (start a little
 ## inside the first tile, finish line before the end cap).
 var heights: PackedFloat32Array = PackedFloat32Array()
+# Render-only normals, shared by every road cross-section and its paint.
+var _road_normals: PackedVector3Array = PackedVector3Array()
 var start_index: int = 0
 ## Region kerb / run-off colours (terrain tracks; defaults = the approved
 ## night-park blue/white kerbs and the plain dirt shoulder).
@@ -175,7 +179,9 @@ func _terrain_road_steps(desc: Dictionary) -> Array:
                 remove_child(child)
                 child.queue_free()
         _build_visuals()
-    return terrain.set_road_steps(centerline,halfwidths,heights,closed_loop)
+    var steps := terrain.set_road_steps(centerline,halfwidths,heights,closed_loop)
+    steps.append(_fit_bridge_shoulders)
+    return steps
 
 ## Grade (rise / run) of the road along the centreline direction at a
 ## sample_info() result; 0 on flat tracks.
@@ -286,6 +292,32 @@ func height_from_info(info: Dictionary) -> float:
 func road_height_at(pos: Vector2) -> float:
     return height_from_info(sample_info(pos)) if not heights.is_empty() else 0.0
 
+## Plane of the painted asphalt triangle directly under a wheel. At joins
+## callers can test the adjacent segment; outside the ribbon there is no hit.
+func asphalt_plane(i: int, pos: Vector2) -> Plane:
+    var j := (i + 1) % centerline.size()
+    var p := left_edge[i]
+    var q := right_edge[i]
+    var r := left_edge[j]
+    var u := right_edge[j]
+    var y0 := hy(i) + ASPHALT_HEIGHT
+    var y1 := hy(j) + ASPHALT_HEIGHT
+    var a: Vector3
+    var b: Vector3
+    var c: Vector3
+    if Geometry2D.point_is_inside_triangle(pos, p, r, q):
+        a = Vector3(p.x,y0,p.y)
+        b = Vector3(r.x,y1,r.y)
+        c = Vector3(q.x,y0,q.y)
+    elif Geometry2D.point_is_inside_triangle(pos, q, r, u):
+        a = Vector3(q.x,y0,q.y)
+        b = Vector3(r.x,y1,r.y)
+        c = Vector3(u.x,y1,u.y)
+    else:
+        return Plane(Vector3.ZERO, 0.0)
+    var normal := surface_normal(a,b,c)
+    return Plane(normal, a)
+
 ## Builder preview: draw the same road/kerb/verge/scenery for an arbitrary
 ## sampled centreline (open chain or closed loop). Not used for racing.
 func build_from_samples(samples: Array[Vector2], halfwidth: float, closed: bool,
@@ -329,6 +361,7 @@ func _segment_count() -> int:
     return centerline.size() if closed_loop else centerline.size()-1
 
 func _build_visuals() -> void:
+    _build_road_normals()
     _build_clearance_grid()
     if with_environment:
         _build_environment()
@@ -340,7 +373,7 @@ func _build_visuals() -> void:
         _shift_edge(right_edge,VERGE_WIDTH),0.018,Color(1.0,1.0,1.03) if shoulder_concrete else runoff_tint,
         CONCRETE_SLABS if shoulder_concrete else DIRT,6.0)
     _add_corridor("Single continuous driving surface",left_edge,right_edge,
-        0.05,ASPHALT_TINT,ASPHALT,7.0)
+        ASPHALT_HEIGHT,ASPHALT_TINT,ASPHALT,7.0)
     var inset:=0.32 if road_style=="road" else LINE_INSET
     if road_style!="road":
         _build_kerbs()
@@ -540,15 +573,7 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
     var st := SurfaceTool.new()
     st.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in range(_segment_count()):
-        var next_i: int = (i+1)%centerline.size()
-        var y0: float = height+hy(i)
-        var y1: float = height+hy(next_i)
-        var p: Vector3 = Vector3(a[i].x,y0,a[i].y)
-        var q: Vector3 = Vector3(b[i].x,y0,b[i].y)
-        var r: Vector3 = Vector3(a[next_i].x,y1,a[next_i].y)
-        var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
-        _add_tri(st,p,r,q,tint,tile_m)
-        _add_tri(st,q,r,u,tint,tile_m)
+        _corridor_segment(st,i,a,b,height,tint,tile_m)
     var arr: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -563,14 +588,107 @@ func _add_corridor(label: String,a: Array[Vector2],b: Array[Vector2],
     mesh.mesh = arr
     add_child(mesh)
 
+func _corridor_segment(st: SurfaceTool, i: int, a: Array[Vector2], b: Array[Vector2],
+        height: float, tint: Color, tile_m: float) -> void:
+    var next_i: int = (i+1)%centerline.size()
+    var y0: float = height+hy(i)
+    var y1: float = height+hy(next_i)
+    var p: Vector3 = Vector3(a[i].x,y0,a[i].y)
+    var q: Vector3 = Vector3(b[i].x,y0,b[i].y)
+    var r: Vector3 = Vector3(a[next_i].x,y1,a[next_i].y)
+    var u: Vector3 = Vector3(b[next_i].x,y1,b[next_i].y)
+    var n0: Vector3 = _road_normals[i]
+    var n1: Vector3 = _road_normals[next_i]
+    _add_tri(st,p,r,q,n0,n1,n0,tint,tile_m,Vector3(-1,-1,1))
+    _add_tri(st,q,r,u,n0,n1,n1,tint,tile_m,Vector3(1,-1,1))
+
+## Use the same classified runs as the structure below. Partition the existing
+## shoulder footprint into two materials with shared vertices at transitions.
+func _fit_bridge_shoulders() -> void:
+    var classes: PackedInt32Array = terrain.road.get("class",PackedInt32Array())
+    if not classes.has(4):
+        return
+    var shoulder := get_node("Compacted shoulder") as MeshInstance3D
+    var original := shoulder.mesh.surface_get_material(0) as StandardMaterial3D
+    var concrete := original.duplicate() as StandardMaterial3D
+    concrete.albedo_texture = CONCRETE_SLABS
+    var verge := SurfaceTool.new()
+    var deck := SurfaceTool.new()
+    verge.begin(Mesh.PRIMITIVE_TRIANGLES)
+    deck.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var a := _shift_edge(left_edge,-VERGE_WIDTH)
+    var b := _shift_edge(right_edge,VERGE_WIDTH)
+    var lip := 1.2 if terrain.field.info["country"] == "japan" else 1.0
+    for i in range(classes.size()):
+        if classes[i] == 4:
+            var across := (right_edge[i]-left_edge[i]).normalized()
+            a[i] = left_edge[i]-across*lip
+            b[i] = right_edge[i]+across*lip
+    for i in range(_segment_count()):
+        var on_bridge := classes[i] == 4 or classes[(i+1)%classes.size()] == 4
+        var tint := Color(1.0,1.0,1.03) if on_bridge or shoulder_concrete else runoff_tint
+        _corridor_segment(deck if on_bridge else verge,i,a,b,0.018,tint,6.0)
+    verge.set_material(original)
+    deck.set_material(concrete)
+    var surfaces := verge.commit()
+    shoulder.mesh = deck.commit(surfaces)
+    shoulder.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 func _add_tri(st: SurfaceTool,a: Vector3,b: Vector3,c: Vector3,
-        tint: Color,tile_m: float = 7.0) -> void:
-    for p in [a,b,c]:
+        na: Vector3,nb: Vector3,nc: Vector3,tint: Color,tile_m: float, lanes: Vector3) -> void:
+    var points: Array[Vector3] = [a,b,c]
+    var normals: Array[Vector3] = [na,nb,nc]
+    for k in 3:
+        var p: Vector3 = points[k]
         st.set_color(tint)
-        st.set_normal(Vector3.UP)
+        st.set_normal(normals[k])
         # World-space UVs make adjacent procedural segments seamlessly tile.
         st.set_uv(Vector2(p.x,p.z)/tile_m)
+        if winter_lanes:
+            st.set_uv2(Vector2(lanes[k],0.0))
         st.add_vertex(p)
+
+## Issue #48/#46: smooth the render-only road normals across triangle diagonals
+## and sample boundaries, without moving a single vertex. The old per-face
+## normals change abruptly on graded bends and at joins. Accumulate both
+## triangles of each actual asphalt segment, weighting by area, at both of its
+## cross-sections. A single shared normal per cross-section also lets paint
+## interpolate the exact same field, irrespective of its clipped triangles.
+## Open endpoints are one-sided; a closed loop naturally wraps.
+func _build_road_normals() -> void:
+    var n: int = centerline.size()
+    _road_normals.resize(n)
+    _road_normals.fill(Vector3.ZERO)
+    for i in range(_segment_count()):
+        var j: int = (i+1)%n
+        var p := Vector3(left_edge[i].x,hy(i),left_edge[i].y)
+        var q := Vector3(right_edge[i].x,hy(i),right_edge[i].y)
+        var r := Vector3(left_edge[j].x,hy(j),left_edge[j].y)
+        var u := Vector3(right_edge[j].x,hy(j),right_edge[j].y)
+        var a: Vector3 = (r-p).cross(q-p)
+        var b: Vector3 = (r-q).cross(u-q)
+        if a.y < 0.0:
+            a = -a
+        if b.y < 0.0:
+            b = -b
+        var area_normal: Vector3 = a+b
+        _road_normals[i] += area_normal
+        _road_normals[j] += area_normal
+    for i in range(n):
+        var normal: Vector3 = _road_normals[i]
+        _road_normals[i] = normal.normalized() if normal.length_squared() > 1e-12 else Vector3.UP
+
+## Same longitudinal normal field for asphalt and all clipped paint patches.
+func road_lighting_normal(i: int, j: int, t: float) -> Vector3:
+    return _road_normals[i].lerp(_road_normals[j],clampf(t,0.0,1.0)).normalized()
+
+## True upward geometric face normal, retained for geometry diagnostics.
+static func surface_normal(a: Vector3,b: Vector3,c: Vector3) -> Vector3:
+    var n: Vector3 = (b-a).cross(c-a)
+    if n.length_squared() < 1e-12:
+        return Vector3.UP
+    n = n.normalized()
+    return -n if n.y < 0.0 else n
 
 func _wall_tri(st: SurfaceTool,vertices: PackedVector3Array,
         a: Vector3,b: Vector3,c: Vector3,tint: Color) -> void:
@@ -676,6 +794,7 @@ func _build_start_line(at: int = 0, finish: bool = false) -> void:
             var board := MeshInstance3D.new()
             var box := BoxMesh.new()
             box.size = Vector3(road_width/float(tiles),0.025,0.58)
+            board.set_meta("winter_keep_paint",true)
             board.mesh = box
             var lateral: float = -halfwidths[at]+(float(tile)+0.5)*road_width/float(tiles)
             var longitudinal: float = (float(stripe)-0.5)*0.58
@@ -781,13 +900,14 @@ func _build_kerbs() -> void:
                 var i1: Vector2 = inner[i].lerp(inner[j],t1)
                 var e0: float = lerpf(hy(i),hy(j),t0)
                 var e1: float = lerpf(hy(i),hy(j),t1)
-                _flat_quad(st,o0,o1,i0,i1,top_y,top_y,colour,e0,e1)
+                _kerb_quad(st,o0,o1,i0,i1,top_y,top_y,colour,e0,e1,
+                    road_lighting_normal(i,j,t0),road_lighting_normal(i,j,t1))
                 var l0: Vector2 = lip[i].lerp(lip[j],t0)
                 var l1: Vector2 = lip[i].lerp(lip[j],t1)
-                _flat_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1)
+                _kerb_quad(st,i0,i1,l0,l1,top_y,low_y,colour.darkened(0.45),e0,e1)
                 var b0: Vector2 = back[i].lerp(back[j],t0)
                 var b1: Vector2 = back[i].lerp(back[j],t1)
-                _flat_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1)
+                _kerb_quad(st,b0,b1,o0,o1,low_y,top_y,KERB_BEVEL,e0,e1)
     var mesh: ArrayMesh = st.commit()
     var mat := StandardMaterial3D.new()
     mat.vertex_color_use_as_albedo = true
@@ -799,31 +919,66 @@ func _build_kerbs() -> void:
     node.mesh = mesh
     add_child(node)
 
-func _flat_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
-        ya: float,yb: float,colour: Color,e0: float = 0.0,e1: float = 0.0) -> void:
-    var p0 := Vector3(a0.x,ya+e0,a0.y)
-    var p1 := Vector3(a1.x,ya+e1,a1.y)
-    var q0 := Vector3(b0.x,yb+e0,b0.y)
-    var q1 := Vector3(b1.x,yb+e1,b1.y)
-    for p in [p0,p1,q0,q0,p1,q1]:
-        st.set_color(colour)
-        st.set_normal(Vector3.UP)
-        st.add_vertex(p)
+## The right strip mirrors the left. Godot flips the lighting normal when
+## a double-sided material is viewed from the back, so wind each face up.
+func _kerb_quad(st: SurfaceTool,a0: Vector2,a1: Vector2,b0: Vector2,b1: Vector2,
+        ya: float,yb: float,colour: Color,e0: float,e1: float,
+        n0: Vector3 = Vector3.ZERO,n1: Vector3 = Vector3.ZERO) -> void:
+    var vertices: Array[Vector3] = [Vector3(a0.x,ya+e0,a0.y), Vector3(a1.x,ya+e1,a1.y),
+        Vector3(b0.x,yb+e0,b0.y), Vector3(b1.x,yb+e1,b1.y)]
+    var top_normals: Array[Vector3] = [n0,n1,n0,n1]
+    st.set_color(colour)
+    for tri: Array in [[0,1,2], [2,1,3]]:
+        var a := vertices[tri[0]]
+        var front := (vertices[tri[2]]-a).cross(vertices[tri[1]]-a)
+        if front.y < 0.0:
+            tri.reverse()
+            front = -front
+        var face_normal := front.normalized() if front.length_squared() > 1e-12 else Vector3.UP
+        for k: int in tri:
+            st.set_normal(face_normal if n0 == Vector3.ZERO else top_normals[k])
+            st.add_vertex(vertices[k])
 
 # ------------------------------------------------------------- environment
+
+## Legacy ground square (m, centred on the origin) and the grass kept beyond
+## the outermost road edge so the chase camera's horizon stays on grass.
+const GROUND_LEGACY_M: float = 900.0
+const GROUND_HORIZON_M: float = 300.0
+
+## XZ rectangle of the "Ground outside track" plane: the legacy 900 m square
+## merged with the road edges' bounds grown by GROUND_HORIZON_M (still a
+## single two-triangle plane, whatever its size).
+func ground_rect() -> Rect2:
+    var half: float = GROUND_LEGACY_M*0.5
+    var rect := Rect2(-half,-half,GROUND_LEGACY_M,GROUND_LEGACY_M)
+    if left_edge.is_empty() and right_edge.is_empty():
+        return rect
+    var lo := Vector2(INF,INF)
+    var hi := Vector2(-INF,-INF)
+    for p in left_edge+right_edge:
+        lo = lo.min(p)
+        hi = hi.max(p)
+    return rect.merge(Rect2(lo,hi-lo).grow(GROUND_HORIZON_M))
 
 func _build_environment() -> void:
     var plane := MeshInstance3D.new()
     plane.name = "Ground outside track"
     var ground := PlaneMesh.new()
-    ground.size = Vector2(900,900)
+    # Issue #49 (v0.1.63): the plane was a fixed 900 x 900 m square around the
+    # origin, but Driftwood Circuit's road edges reach z = -533 .. +547 m, so
+    # beyond |z| = 450 m the car drove past the end of the grass and the sky's
+    # below-horizon colour showed through. The plane now covers the track
+    # bounds plus a horizon margin and never shrinks below the legacy square.
+    var rect: Rect2 = ground_rect()
+    ground.size = rect.size
     plane.mesh = ground
-    plane.position.y = -0.08
+    plane.position = Vector3(rect.get_center().x,-0.08,rect.get_center().y)
     var m := StandardMaterial3D.new()
     m.albedo_color = Color(1.18,1.18,1.08)
     m.albedo_texture = GRASS
     m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-    m.uv1_scale = Vector3(900.0/18.0,900.0/18.0,1.0)
+    m.uv1_scale = Vector3(rect.size.x/18.0,rect.size.y/18.0,1.0)
     m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     plane.material_override = m
     add_child(plane)

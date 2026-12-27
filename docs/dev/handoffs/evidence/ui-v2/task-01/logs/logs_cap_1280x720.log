@@ -1,0 +1,23 @@
+OpenGL API 4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 20.1.2, 256 bits)
+SHOT menu_main (1280, 720) -> v2_1280x720_menu_main.png
+SHOT menu_setup (1280, 720) -> v2_1280x720_menu_setup.png
+SHOT menu_drive (1280, 720) -> v2_1280x720_menu_drive.png
+SHOT menu_profile (1280, 720) -> v2_1280x720_menu_profile.png
+SHOT menu_records (1280, 720) -> v2_1280x720_menu_records.png
+SHOT menu_settings (1280, 720) -> v2_1280x720_menu_settings.png
+SHOT menu_settings_graphics (1280, 720) -> v2_1280x720_menu_settings_graphics.png
+SHOT menu_park (1280, 720) -> v2_1280x720_menu_park.png
+SHOT menu_build (1280, 720) -> v2_1280x720_menu_build.png
+SHOT menu_dev (1280, 720) -> v2_1280x720_menu_dev.png
+SHOT menu_track_trash (1280, 720) -> v2_1280x720_menu_track_trash.png
+SHOT menu_welcome (1280, 720) -> v2_1280x720_menu_welcome.png
+SHOT loading (1280, 720) -> v2_1280x720_loading.png
+PERF menu_main {"draw_calls_max":93,"frame_ms_p50":47.555,"frame_ms_p95":74.773,"nodes":79,"primitives_max":8551,"process_ms":56.574,"texture_mem_mb":29.3060903549194}
+PERF garage {"draw_calls_max":138,"frame_ms_p50":76.991,"frame_ms_p95":144.476,"nodes":165,"primitives_max":51205,"process_ms":118.579,"texture_mem_mb":52.1534814834595}
+PERF menu_drive {"draw_calls_max":174,"frame_ms_p50":59.529,"frame_ms_p95":81.746,"nodes":215,"primitives_max":27977,"process_ms":119.371,"texture_mem_mb":53.4924821853638}
+SHOT garage (1280, 720) -> v2_1280x720_garage.png
+SHOT lobby (1280, 720) -> v2_1280x720_lobby.png
+SHOT lobby_host (1280, 720) -> v2_1280x720_lobby_host.png
+SHOT race_pause (1280, 720) -> v2_1280x720_race_pause.png
+SHOT race_results (1280, 720) -> v2_1280x720_race_results.png
+PASS: ui v2 captures

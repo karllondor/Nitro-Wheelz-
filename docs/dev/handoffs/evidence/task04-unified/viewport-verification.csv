@@ -1,0 +1,49 @@
+platform_profile,width,height,scene,native_pixels,nonblank
+desktop,1920,1080,menu_main,True,True
+desktop,1920,1080,menu_drive,True,True
+desktop,1920,1080,menu_settings_graphics,True,True
+desktop,1920,1080,menu_dev,True,True
+desktop,1920,1080,race_hud,True,True
+desktop,1920,1080,race_pause,True,True
+desktop,2560,1440,menu_main,True,True
+desktop,2560,1440,menu_drive,True,True
+desktop,2560,1440,menu_settings_graphics,True,True
+desktop,2560,1440,menu_dev,True,True
+desktop,2560,1440,race_hud,True,True
+desktop,2560,1440,race_pause,True,True
+desktop,3440,1440,menu_main,True,True
+desktop,3440,1440,menu_drive,True,True
+desktop,3440,1440,menu_settings_graphics,True,True
+desktop,3440,1440,menu_dev,True,True
+desktop,3440,1440,race_hud,True,True
+desktop,3440,1440,race_pause,True,True
+desktop,3840,2160,menu_main,True,True
+desktop,3840,2160,menu_drive,True,True
+desktop,3840,2160,menu_settings_graphics,True,True
+desktop,3840,2160,menu_dev,True,True
+desktop,3840,2160,race_hud,True,True
+desktop,3840,2160,race_pause,True,True
+simulated portrait,720,1280,menu_main,True,True
+simulated portrait,720,1280,menu_drive,True,True
+simulated portrait,720,1280,menu_settings_graphics,True,True
+simulated portrait,720,1280,menu_dev,True,True
+simulated portrait,720,1280,race_hud,True,True
+simulated portrait,720,1280,race_pause,True,True
+simulated portrait,1080,1920,menu_main,True,True
+simulated portrait,1080,1920,menu_drive,True,True
+simulated portrait,1080,1920,menu_settings_graphics,True,True
+simulated portrait,1080,1920,menu_dev,True,True
+simulated portrait,1080,1920,race_hud,True,True
+simulated portrait,1080,1920,race_pause,True,True
+simulated portrait,1080,2400,menu_main,True,True
+simulated portrait,1080,2400,menu_drive,True,True
+simulated portrait,1080,2400,menu_settings_graphics,True,True
+simulated portrait,1080,2400,menu_dev,True,True
+simulated portrait,1080,2400,race_hud,True,True
+simulated portrait,1080,2400,race_pause,True,True
+simulated portrait,1440,3200,menu_main,True,True
+simulated portrait,1440,3200,menu_drive,True,True
+simulated portrait,1440,3200,menu_settings_graphics,True,True
+simulated portrait,1440,3200,menu_dev,True,True
+simulated portrait,1440,3200,race_hud,True,True
+simulated portrait,1440,3200,race_pause,True,True

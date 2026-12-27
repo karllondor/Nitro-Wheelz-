@@ -1,0 +1,9 @@
+127.0.0.1 - - [02/Dec/2026 08:26:24] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:24] "GET /index.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:24] "GET /index.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:26] "GET /index.wasm HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:26] "GET /index.pck HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:27] "GET /index.icon.png HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:34] "GET /index.audio.worklet.js HTTP/1.1" 200 -
+127.0.0.1 - - [02/Dec/2026 08:26:34] "GET /index.audio.position.worklet.js HTTP/1.1" 200 -
+PASS: final Web export, native Chromium WebGL2, drive/cameras, pause/resume/restart and 800x600

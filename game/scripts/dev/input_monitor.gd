@@ -27,12 +27,15 @@ func _ready() -> void:
     output.size_flags_vertical = Control.SIZE_EXPAND_FILL
     panel.add_child(output)
     var back := Button.new()
+    NWTheme.style_button(back, 1.0)
+    NitroUiIcons.apply(back, "back", 20.0)
     back.text = "BACK (click/touch; Escape / Xbox Menu)"
     back.focus_mode = Control.FOCUS_NONE
     back.custom_minimum_size.y = 48
     back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/boot.tscn"))
     panel.add_child(back)
     var rumble := Button.new()
+    NWTheme.style_button(rumble, 1.0)
     rumble.text = "TEST XBOX VIBRATION - explicit click/tap only"
     rumble.focus_mode = Control.FOCUS_NONE
     rumble.custom_minimum_size.y = 48

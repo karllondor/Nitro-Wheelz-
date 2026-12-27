@@ -1,0 +1,11 @@
+# Task 01D test and check results (branch head at generation time; software GL only)
+Godot 4.7.2.stable.official.ed1daf0bf
+
+## task01d_image_quality_test headless (CI mode)
+PASS: image quality profiles, scale rules, unsupported-mode fallback, live viewport apply/restore, resize, no leaks, shadows untouched, real race scene (LIVE GL: NOT RUN (headless))
+
+## task01d_image_quality_test with display (Xvfb, Mesa llvmpipe, adds LIVE GL checks)
+PASS: image quality profiles, scale rules, unsupported-mode fallback, live viewport apply/restore, resize, no leaks, shadows untouched, real race scene (LIVE GL: ran)
+
+## existing render_quality_test on this branch (unpatched base behaviour)
+PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, legacy option unchanged

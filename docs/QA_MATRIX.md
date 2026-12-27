@@ -1,3 +1,78 @@
+## v0.1.69 · event result persistence (issue #128)
+
+## QA70 · unified candidate
+
+The [QA70 handoff](dev/handoffs/issue-113-20261210-qa70.md) records the package/signing, migration, PC, LAN, replay, Garage and two-phone acceptance requirements. Final results are recorded on #113 after the candidate checks.
+
+Acceptance covers standard / Practice / Club / Pro, open and closed tracks, exact saved metadata, distinct mode comparisons, generated-layout visibility, cold-process readback, failed writes and unchanged results after replay/navigation actions. [Actual results and release evidence](dev/handoffs/event-results-persistence-20261206-astra.md). Physical Android acceptance remains NOT RUN until owner evidence. The pre-existing QA68 API36 Developer swipe failure is retained in the task handoff; it is not an event-save result.
+
+Head 42ec4cb: full Godot/foundation/desktop CI PASS; Android API35 PASS, API36 FAIL with SystemUI full-screen education covering the app. Setup-only correction: 11 local positive/negative detector tests PASS; unchanged measured input/assertions. New-head emulator evidence pending.
+
+## v0.1.68 · combined merge preparation (issue #113)
+
+PASS: Python foundation/provenance, protected assets, pinned Godot import, focused A86/light/network integration, replay recording/studio/storage, and laboratory navigation/touch/deck masks. The regular Godot suite now includes the combined feature contracts and uses isolated profiles for persistence-sensitive tests. Final full-suite and combined-head CI status is recorded in the [integration handoff](dev/handoffs/issue-113-20261206-merge-preparation.md). Physical phone listening/performance, two-device LAN, hardware controller and the independent Web runtime remain NOT RUN. Audio #123 is not part of this candidate yet.
+
+## v0.1.67 · A86 KITSUNE & KAIJU QA candidate (issue #109)
+
+The headless Godot tests on Linux pass: `a86_cars_test` (fresh and MEDIUM profiles), the new `a86_drive_test` (real race scene and garage return) and `net_remote_view_test` (signed remote speed). The full `run_godot_checks.sh` runs in CI on the PR head. Garage memory and the loaded body were measured with desktop software GL only. The physical Android phone, phone memory and frame time, and Web device remain NOT RUN. [Handoff](dev/handoffs/issue-109-20261205-claude-v0167-apk.md)
+
+## v0.1.66 · Unified QA candidate
+
+The integrated test matrix covers the shared controls, menu/editor file workflows, portrait HUD, three cameras, bridge rendering, Park, LAN and save failures. The signed Android upgrade and system BACK checks use API 35 and 36. Physical Android, hardware GPU, Windows runtime, physical controller and two-device LAN require separate verification. [Task 04 results](dev/handoffs/v0166-task04-integration.md).
+
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A covers the menu and editor changes with headless Godot inputs and a Linux software-rendered screenshot pass. Physical Android, hardware GPU, physical gamepad and signed upgrade remain NOT RUN. [Task 02A evidence](dev/handoffs/v0166-task02a-menus-editors.md)
+
+## v0.1.66 · Task 01 design system draft
+
+[Native comparisons, test matrix and reproduction commands](dev/handoffs/v0166-task01/gallery.md)
+
+## v0.1.65 · Unified QA integration
+
+[Task 04 exact-head checks, upgrade and owner acceptance](dev/handoffs/v0165-task04-unified-integration.md)
+
+Source PR evidence covers the editor layouts, menu car rotation and two-peer Ready Room on simulated portrait and desktop viewports, the LAB session and recovery policy, and shadow continuity and four lighting directions on Linux software GL. The source rendering trials exceeded the 33.3 ms llvmpipe budget. The physical Android handset, physical GPU and the owner's two original off-track reports are pending.
+
+| Unified local check | Result |
+| --- | --- |
+| Godot LAB and failed writes, lighting, portrait geometry and restart | **PASS** on Linux 4.7.2 |
+| Desktop 1920 × 1080, 2560 × 1440, 3440 × 1440, 3840 × 2160 | **PASS** on native Linux with software GL |
+| Portrait 720 × 1280, 1080 × 1920, 1080 × 2400, 1440 × 3200 | **PASS** in simulated portrait with software GL |
+| HUD clipping and scoring-colour negative controls | **PASS**, injected failures rejected |
+
+[Capture matrix and touch geometry](dev/handoffs/evidence/task04-unified/README.md)
+
+[Workshop runtime gallery](dev/handoffs/evidence/ui-v2/task-02/workshop-review/README.md) · [LAB measurements](dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow captures](dev/handoffs/v0165-task-c.md)
+
+## v0.1.64 — Combined rendering and Park candidate
+
+| Scope | Status before latest combined CI |
+| --- | --- |
+| Rendering LAB, receiver, image and pause regressions | PASS at 86dc2808; recheck combined head |
+| 01E / 01F | Independent software results documented; new shared A/B and proxy integration pending final verification |
+| CARGO RUN, ramp landings, paint, LAN layout rev 3 | Sonnet's independent headless PASS; integrated geometry/normal/roof/codec regressions added, combined results pending |
+| Android signed update over v0.1.63 / real GPU / phone and PC owner tests | NOT RUN on combined candidate |
+
+[Integrated handoff](dev/handoffs/v0164-rendering-integration.md) · [Park source handoff](dev/handoffs/park-owner-qa-20261201-claude.md)
+
+## Task 01B · Track shadow receivers
+
+Software GL passed 11 receiver probes and rendered 16 matched Touge/Fuji configurations with tree shadows enabled. Physical Android and hardware GPU timing are pending. [Results and comparison images](dev/handoffs/v0164-task01b-shadow-receivers.md).
+
+## v0.1.63 unified QA candidate
+
+| Coverage | Status |
+| --- | --- |
+| Godot 4.7.2 import and all 81 registered specs, 22 Python checks, trusted-base project and art checks | PASS on Linux, suite completed in resumed groups |
+| ENet scored rounds, shared Park, ghost and damage service | PASS on localhost with two game processes and both host roles |
+| Three camera views, tyre ribbons, legacy/MEDIUM shadows, compact desktop menus and HUD | PASS in Mesa software captures and focused checks |
+| Web export | Chromium welcome, setup and mouse camera cycle PASS. Browser keyboard and pause capture timed out. The Godot Web-profile input checks passed. |
+| v0.1.62 saves | PASS with six byte-identical fixture files after candidate load |
+| Physical Android install and upgrade, Wi-Fi/hotspot, physical controller, hardware GPU performance and listening | NOT RUN |
+
+[Evidence and limitations](dev/handoffs/v0163-task06-integration.md) · [Owner QA checklist](dev/owner-qa/v0.1.63.md).
+
 ## v0.1.50 QA hotfix
 
 `qa_hotfix_test` covers results in four modes, saved custom and built-in circuits, ROAD/CIRCUIT A/B, paint under all presets, and five Drive Again attempts. `gas_pedal_shape_test` covers visual and actual touch geometry. Android review evidence and physical-device acceptance are tracked in the hotfix PR.

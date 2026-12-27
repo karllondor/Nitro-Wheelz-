@@ -1,0 +1,374 @@
+{
+  "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "adapter_vendor": "Mesa",
+  "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+  "casters": [
+    {
+      "aabb": [
+        1.9099999666214,
+        1.25999999046326,
+        4.16800022125244
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Lada_2106_Body",
+      "total": 35116,
+      "tris": 35116
+    },
+    {
+      "aabb": [
+        338.608581542969,
+        9.33796405792236,
+        515.362426757812
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Vegetation quadrant 1",
+      "total": 14889,
+      "tris": 14889
+    },
+    {
+      "aabb": [
+        346.295776367188,
+        10.4997224807739,
+        489.003051757812
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Vegetation quadrant 0",
+      "total": 14403,
+      "tris": 14403
+    },
+    {
+      "aabb": [
+        343.35400390625,
+        10.4193592071533,
+        149.378051757812
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Vegetation quadrant 3",
+      "total": 9774,
+      "tris": 9774
+    },
+    {
+      "aabb": [
+        72.6199645996094,
+        1.6800000667572,
+        44.6800003051758
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Parked cars",
+      "total": 8880,
+      "tris": 8880
+    },
+    {
+      "aabb": [
+        328.4111328125,
+        9.5499210357666,
+        126.445404052734
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Vegetation quadrant 2",
+      "total": 7914,
+      "tris": 7914
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        0.245000004768372,
+        0.591199994087219,
+        0.591199994087219
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "wheel_lada_mesh",
+      "total": 2710,
+      "tris": 2710
+    },
+    {
+      "aabb": [
+        1.67714726924896,
+        0.28727999329567,
+        0.259000182151794
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "FrontBumper",
+      "total": 1260,
+      "tris": 1260
+    },
+    {
+      "aabb": [
+        1.67200005054474,
+        0.241919994354248,
+        0.63099992275238
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "RearBumper",
+      "total": 1080,
+      "tris": 1080
+    },
+    {
+      "aabb": [
+        84.8200073242188,
+        5.63000011444092,
+        27.4700012207031
+      ],
+      "class": "MeshInstance3D",
+      "instances": 1,
+      "name": "Workshop walls and canopy posts",
+      "total": 240,
+      "tris": 240
+    },
+    {
+      "aabb": [
+        5.05920028686523,
+        2.84920001029968,
+        0.0
+      ],
+      "class": "Sprite3D",
+      "instances": 1,
+      "name": "@Sprite3D@30",
+      "total": 0,
+      "tris": 0
+    },
+    {
+      "aabb": [
+        5.05920028686523,
+        2.84920001029968,
+        0.0
+      ],
+      "class": "Sprite3D",
+      "instances": 1,
+      "name": "@Sprite3D@29",
+      "total": 0,
+      "tris": 0
+    },
+    {
+      "aabb": [
+        5.05920028686523,
+        2.84920001029968,
+        0.0
+      ],
+      "class": "Sprite3D",
+      "instances": 1,
+      "name": "@Sprite3D@28",
+      "total": 0,
+      "tris": 0
+    },
+    {
+      "aabb": [
+        5.05920028686523,
+        2.84920001029968,
+        0.0
+      ],
+      "class": "Sprite3D",
+      "instances": 1,
+      "name": "Nitro Wheelz container livery",
+      "total": 0,
+      "tris": 0
+    }
+  ],
+  "engine": "4.7.2-stable (official)",
+  "label": "base",
+  "load_ms": 2670,
+  "msaa_3d": 1,
+  "overlays": false,
+  "quality": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "anisotropic_level": 2,
+    "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+    "atlas_16_bits": true,
+    "atlas_budget_bytes": 0,
+    "atlas_fallback_reason": "",
+    "atlas_limit_px": 16384,
+    "atlas_live_viewport_max": [
+      16384,
+      16384
+    ],
+    "atlas_observed_px": null,
+    "atlas_px": 4096,
+    "atlas_qualification": {},
+    "atlas_requested_px": 4096,
+    "atlas_storage_budget_bytes": 33554432,
+    "atlas_submitted_px": 4096,
+    "canvas_size": [
+      1280.0,
+      720.0
+    ],
+    "filter": 4,
+    "flat_casters_off": 1,
+    "image": {
+      "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+      "api": "4.5 (Core Profile) Mesa 25.0.7-2+deb13u1",
+      "applied": true,
+      "auto": false,
+      "canvas_size": [
+        1280.0,
+        720.0
+      ],
+      "capabilities": {
+        "fsr": false,
+        "fxaa": false,
+        "msaa": true,
+        "rendering_method": "gl_compatibility",
+        "scaling_bilinear": true,
+        "supersampling": true,
+        "taa": false
+      },
+      "fallbacks": [],
+      "hud_native": true,
+      "msaa_3d": 1,
+      "msaa_applied_samples": 2,
+      "msaa_samples_requested": 2,
+      "native_px": [
+        960,
+        540
+      ],
+      "pixel_budget": 0.0,
+      "platform": "desktop",
+      "profile": "HIGH",
+      "render_3d_px": [
+        960,
+        540
+      ],
+      "render_scale": 1.0,
+      "rendering_driver": "opengl3",
+      "rendering_method": "gl_compatibility",
+      "resolved": "HIGH",
+      "resolved_id": 3,
+      "scaled_down": false,
+      "scaling_mode": 0,
+      "scaling_mode_applied": "BILINEAR",
+      "sharpen": 0.0,
+      "supersampled": false,
+      "video_mem_mb": 69.9385433197021
+    },
+    "msaa_3d": 1,
+    "option": "HIGH",
+    "os": "Linux",
+    "platform": "desktop",
+    "profile": "HIGH",
+    "render_3d_px": [
+      960,
+      540
+    ],
+    "render_scale": 1.0,
+    "rendering_driver": "opengl3",
+    "rendering_method": "gl_compatibility",
+    "resolved": "HIGH",
+    "sun": {
+      "bias": 0.100000001490116,
+      "blend_splits": false,
+      "fade_start": 0.699999988079071,
+      "mode": 1,
+      "name": "Afternoon DAY Sun",
+      "normal_bias": 2.5,
+      "range": 120.0,
+      "roll": 90.0,
+      "shadow": true,
+      "split_1": 0.0628961324691772,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5
+    },
+    "textures_mipmapped": 2,
+    "tree_sun_shadows": true,
+    "walls_repaired_triangles": 0,
+    "window_px": [
+      960,
+      540
+    ]
+  },
+  "scaling_3d_mode": 0,
+  "scaling_3d_scale": 1.0,
+  "shots": {
+    "chase-day": {
+      "angular": 0.0,
+      "bench": {},
+      "bias": 0.100000001490116,
+      "blend": false,
+      "blur": 1.0,
+      "cam_pos": [
+        0.0,
+        7.0,
+        43.5
+      ],
+      "camera": "Behind car",
+      "car_rect": [
+        219.600372314453,
+        349.215301513672,
+        1060.39965820312,
+        639.754760742188
+      ],
+      "fade_from_screen_y": 0.365643861558702,
+      "fade_start": 0.699999988079071,
+      "fade_to_screen_y": 0.350319396124946,
+      "far": 4000.0,
+      "fov": 75.5,
+      "max_distance": 137.361892700195,
+      "mode": 1,
+      "near": 0.0500000007450581,
+      "normal_bias": 2.5,
+      "ortho": false,
+      "pancake": 20.0,
+      "project_atlas": 4096,
+      "size": 1.0,
+      "split_1": 0.232282757759094,
+      "split_2": 0.200000002980232,
+      "split_3": 0.5,
+      "sun_rot": [
+        -45.0,
+        -49.9999961853027
+      ]
+    }
+  },
+  "track": "park",
+  "tree_shadows": true,
+  "viewport": [
+    1280.0,
+    720.0
+  ],
+  "window": [
+    960,
+    540
+  ]
+}

@@ -74,6 +74,23 @@ static func set_driver_name(value: String) -> String:
     cfg.save(PATH)
     return chosen
 
+## Onboarding must verify persistence before moving to the main menu.
+static func create_profile(value: String) -> Error:
+    if not is_valid_input(value):
+        return ERR_INVALID_PARAMETER
+    var cfg := ConfigFile.new()
+    var read := cfg.load(PATH)
+    if read != OK and read != ERR_FILE_NOT_FOUND:
+        return read
+    cfg.set_value("player","driver_name",clean(value))
+    var pending := PATH + ".tmp"
+    var result := cfg.save(pending)
+    if result == OK:
+        result = DirAccess.rename_absolute(pending, PATH)
+    if result != OK and FileAccess.file_exists(pending):
+        DirAccess.remove_absolute(pending)
+    return result
+
 # ----------------------------------------------------------------- avatar
 
 static func palette(part: String) -> Array[Color]:

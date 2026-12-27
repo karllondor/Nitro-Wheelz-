@@ -76,8 +76,7 @@ func _run() -> void:
             if i == 90:
                 Input.action_press("steer_right",0.6)
         for cam_mode in [0,1]:
-            if int(r.get("camera_mode")) != cam_mode:
-                r.call("_toggle_camera")
+            r.call("set_camera_mode",cam_mode,false)
             r.call("_update_camera",1.0/60.0)
             var cam: Camera3D = r.get("overhead") if cam_mode == 0 else r.get("chase")
             var car_pos: Vector3 = (r.get("car_root") as Node3D).global_position
@@ -90,8 +89,7 @@ func _run() -> void:
         Input.action_release("steer_right")
         var rm: NitroDriveModel = r.get("model")
         rm.velocity = Vector2(0,-25.0)
-        if int(r.get("camera_mode")) != 0:
-            r.call("_toggle_camera")
+        r.call("set_camera_mode",0,false)
         for i in range(120):
             r.call("_update_camera",1.0/60.0)
         sizes.append([float((r.get("overhead") as Camera3D).size),float(r._zoom_factor_for_speed(90.0))])

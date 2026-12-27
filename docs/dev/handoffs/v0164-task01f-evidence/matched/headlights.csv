@@ -1,0 +1,5 @@
+track,camera,base_pixels_delta_ge_4,after_pixels_delta_ge_4,before_mean_delta_on_base_mask,after_mean_delta_on_base_mask
+fuji,top,14242,14162,26.132,25.601
+fuji,chase,8194,8163,52.574,52.37
+touge,top,26548,26311,17.989,17.785
+touge,chase,12063,12022,40.335,40.185

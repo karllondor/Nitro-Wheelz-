@@ -1,0 +1,17 @@
+TRIAL base-tail d=2.8 red_bias8=0.0,21.7,0.0,25.3,0.0
+TRIAL base-tail d=3.1 red_bias8=1.4,20.8,0.0,22.6,1.7
+TRIAL base-tail d=3.5 red_bias8=4.0,11.1,0.0,12.8,4.0
+TRIAL base-tail d=4.0 red_bias8=2.7,4.3,0.0,4.8,2.7
+TRIAL base-tail d=4.5 red_bias8=0.6,0.4,0.0,0.8,0.3
+TRIAL base-stop d=2.8 red_bias8=0.0,45.3,0.0,52.0,0.0
+TRIAL base-stop d=3.1 red_bias8=4.8,43.6,0.0,46.7,4.7
+TRIAL base-stop d=3.5 red_bias8=11.3,26.1,0.0,29.0,11.2
+TRIAL base-stop d=4.0 red_bias8=8.1,12.1,0.0,12.6,7.9
+TRIAL base-stop d=4.5 red_bias8=1.4,1.7,0.0,2.2,1.6
+REFERENCE_RED x=-0.7,0,0.7 at 3.1m, center at 4m. Position=(49.44445, 1.222222, 52.77779, 33.22223) STOP=(71.77779, 2.222222, 76.55556, 51.33334)
+REAR distance=3.1 left/center/right tail_red8=(65.66666, 0.0, 64.11111) brake_red8=(99.66668, 0.0, 97.66666)
+REAR distance=4.0 left/center/right tail_red8=(34.55555, 37.11111, 35.22223) brake_red8=(55.22223, 59.22223, 56.22223)
+DECK left/center/right red8 upper=(91.00001, 4.444445, 88.0) lower=(0.0, 0.0, 0.0)
+Testandori ROI at 1280×720: x=585..694, y=629..688. Count of pixels above +12 red bias.
+before position=275 STOP=688
+after position=1945 STOP=2198

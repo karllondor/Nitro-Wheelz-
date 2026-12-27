@@ -1,0 +1,162 @@
+Linux export 390x844
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+PLAYER window=(390, 844) smallest_button_px=47.8 logical_scale=3.55555555555556
+CAMERA ORDER [1, 2, 3, 4, 5, 6, 7, 0, 1, 2]
+FRAMING samples=1800 offscreen=0 blocked=0 unplanned_cuts=0 max_move_m=0.40632137656212 max_rotation_deg=1.28267932388566
+OBSTACLE initial=Drone wide replacement=Side / Orbit at_s=1.022
+ASSERTIONS 58 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+
+Linux export 360x800
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+PLAYER window=(360, 800) smallest_button_px=44.2 logical_scale=3.55555555555556
+FRAMING samples=1800 offscreen=0 blocked=0 unplanned_cuts=0 max_move_m=0.40632137656212 max_rotation_deg=1.28267932388566
+OBSTACLE initial=Drone wide replacement=Side / Orbit at_s=1.022
+ASSERTIONS 58 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+
+Linux export 960x540
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+WARNING: 4 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+PLAYER window=(960, 540) smallest_button_px=36.0 logical_scale=1.09090909090909
+FRAMING samples=1800 offscreen=0 blocked=0 unplanned_cuts=0 max_move_m=0.40632137656212 max_rotation_deg=1.28267932388566
+OBSTACLE initial=Drone wide replacement=Side / Orbit at_s=1.022
+ASSERTIONS 58 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+
+Independent Chromium export
+log PLAYER window=(800, 600) smallest_button_px=35.6 logical_scale=1.28
+log FRAMING samples=1800 offscreen=0 blocked=0 unplanned_cuts=0 max_move_m=0.40632137656212 max_rotation_deg=1.28267932388566
+log OBSTACLE initial=Drone wide replacement=Side / Orbit at_s=1.022
+log ASSERTIONS 58 failures=0 AUTO cuts=[0.0, 4.08829784393311, 8.61811447143555, 13.1346960067749, 17.1961441040039, 21.7130680084229, 26.2139205932617, 30.250638961792, 34.7526664733887, 39.2342414855957, 43.2487831115723, 47.732250213623, 52.1875953674316, 56.1618194580078, 60.6223487854004, 65.0378799438477, 68.9772644042969, 73.2477416992188, 77.6363677978516] shots=[0, 1, 2, 3, 1, 6, 8, 1, 2, 3, 1, 4, 6, 1, 0, 1, 2, 3, 4]
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
+
+Actual portal at 25% of first cut, previous director then revised director
+MIDSHOT at_s=1.022 planned=Drone wide extra_switches=0 max_eye_step_m=17.9032859802246
+MIDSHOT at_s=1.022 planned=Side / Orbit extra_switches=0 max_eye_step_m=0.33888098597527
+
+Native portrait framebuffer demonstration
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+CONTROL CLIP 360 rendered frames, 30 fps, saved=true camera=10 speed=2.0
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+
+Production solo runs and shared adapter rehearsal
+MENU ADAPTER Developer auto-save and Leaderboards replay library
+RECORDED res://tracks/event_workshop_29.json laps=1 seconds=56.6666679382324 frames=1701 impacts=0 marks=0 bytes=136704
+RESULTS ADAPTER Event workshop S-bends watch / return / retry, files=["back_events.log", "nitro_dev.cfg", "nitro_driver.cfg", "nitro_garage.cfg", "nitro_settings.cfg", "nitro_track_replay_qa.json"]
+RECORDED res://tracks/benchmark_oval.json laps=3 seconds=81.5749969482422 frames=2449 impacts=0 marks=37 bytes=197554
+RESULTS ADAPTER OVAL watch / return / retry, files=["back_events.log", "nitro_dev.cfg", "nitro_driver.cfg", "nitro_garage.cfg", "nitro_local_runs.json", "nitro_settings.cfg", "nitro_track_replay_qa.json"]
+PASS: open route and three-lap circuit driven through the production finish and persistence paths
+
+Long recording, library and fault cases
+FIVE_MINUTE frames=9001 bytes=812222 static_memory_delta=1786158 impact_count=5
+PASS: five-minute recording, impacts, version/checksum validation, bounded library, confirmed deletion and return
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+
+Initial old-camera headless diagnostic; Dummy lacks MultiMesh transforms
+FRAMING samples=1800 offscreen=0 blocked=16 unplanned_cuts=3 max_move_m=26.6580543518066 max_rotation_deg=54.3428872443053
+
+Native ordinary OVAL with previous camera implementation
+FRAMING samples=1800 offscreen=0 blocked=0 unplanned_cuts=0 max_move_m=0.40632137656212 max_rotation_deg=1.28267932388566
+
+AUTO playback A/B on llvmpipe, 640x360 LOW, 30 warm-up, 120 measured
+RUN before
+BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":18.7846782771632,"frames":120,"mode":"studio","p50_ms":51.746,"p95_ms":69.563,"rss_kib":507432,"static_bytes":81428036,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
+RUN after
+BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":19.5472721455933,"frames":120,"mode":"studio","p50_ms":50.132,"p95_ms":65.702,"rss_kib":495944,"static_bytes":81639643,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
+RUN after
+BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":15.0384589790315,"frames":120,"mode":"studio","p50_ms":63.295,"p95_ms":87.969,"rss_kib":496308,"static_bytes":81639851,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
+RUN before
+BENCH {"adapter":"llvmpipe (LLVM 19.1.7, 256 bits)","fps":17.440516936922,"frames":120,"mode":"studio","p50_ms":51.683,"p95_ms":80.971,"rss_kib":494364,"static_bytes":81428612,"two_physics_ticks_plus_camera_p50_ms":0.0,"viewport":"(1280.0, 720.0)"}
+
+Panel spacing revision
+360x800
+PLAYER window=(360, 800) smallest_button_px=44.2 logical_scale=3.55555555555556
+PANEL window=(360, 800) padding_px=(16.03125, 16.03125, 16.03125, 16.03125) bottom_inset_px=16.0000076293945
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+PLAYER window=(390, 844) smallest_button_px=47.8 logical_scale=3.55555555555556
+PANEL window=(390, 844) padding_px=(17.36719, 17.36719, 17.36719, 17.36719) bottom_inset_px=17.3333415985107
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+PLAYER window=(960, 540) smallest_button_px=36.0 logical_scale=1.09090909090909
+PANEL window=(960, 540) padding_px=(12.75, 12.75, 12.75, 12.75) bottom_inset_px=13.0909423828125
+ASSERTIONS 66 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+browser
+log PLAYER window=(800, 600) smallest_button_px=35.6 logical_scale=1.28
+log PANEL window=(800, 600) padding_px=(12.5, 12.5, 12.5, 12.5) bottom_inset_px=12.8000259399414
+log ASSERTIONS 66 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
+
+Compact controls and restored panel height
+Native colors sampled in the 390x844 paused frame, RGB tolerance 3 per channel:
+Panel fill (21,24,34), connected height: initial player 165 px, taller panel 186 px, compact panel 165 px.
+Back face fill (34,38,51), connected width: taller panel 45 px, compact panel 40 px.
+Play fill (255,130,0), connected width: 56 px in both. Rewind and forward face fills each stayed 45 px wide.
+Edge tap: the studio test cycled playback speed three times at 2% of the button width, outside the 90% face.
+360x800
+PLAYER window=(360, 800) smallest_button_px=44.2 logical_scale=3.55555555555556
+PANEL window=(360, 800) height_px=155.312501907349 padding_px=(16.03125, 6.499992, 16.03125, 6.499992) bottom_inset_px=16.0000076293945
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+PLAYER window=(390, 844) smallest_button_px=47.8 logical_scale=3.55555555555556
+PANEL window=(390, 844) height_px=168.255210399628 padding_px=(17.36719, 7.041658, 17.36719, 7.041658) bottom_inset_px=17.3333415985107
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+PLAYER window=(960, 540) smallest_button_px=36.0 logical_scale=1.09090909090909
+PANEL window=(960, 540) height_px=126.886367797852 padding_px=(12.75, 5.318161, 12.75, 5.318207) bottom_inset_px=13.0909423828125
+ASSERTIONS 90 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+Chromium WebGL2
+log PLAYER window=(800, 600) smallest_button_px=35.6 logical_scale=1.28
+log PANEL window=(800, 600) height_px=125.400009155273 padding_px=(12.5, 5.200005, 12.5, 5.200005) bottom_inset_px=12.8000259399414
+log ASSERTIONS 90 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
+
+Rows moved toward the timeline
+Matched portrait PNGs at 390x844, RGB tolerance of 3 per channel:
+Upper Back fill starts at y=669 before and y=677 after. Play starts at y=763 before and y=753 after.
+The timeline fill occupies rows 736 and 737 in both captures. The panel fill occupies rows 660 through 824 in both.
+360x800
+BUTTON ROWS window=(360, 800) top_gap_px=15.7390823364258 bottom_gap_px=15.4999923706055 rail_y_px=701.218734741211
+PANEL window=(360, 800) height_px=155.312501907349 padding_px=(16.03125, 6.499992, 16.03125, 6.499992) bottom_inset_px=16.0000076293945
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+390x844
+BUTTON ROWS window=(390, 844) top_gap_px=17.0506725311279 bottom_gap_px=16.7916584014893 rail_y_px=737.106754302979
+PANEL window=(390, 844) height_px=168.255210399628 padding_px=(17.36719, 7.041658, 17.36719, 7.041658) bottom_inset_px=17.3333415985107
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+960x540
+BUTTON ROWS window=(960, 540) top_gap_px=13.1181793212891 bottom_gap_px=12.8182067871094 rail_y_px=459.340850830078
+PANEL window=(960, 540) height_px=126.886367797852 padding_px=(12.75, 5.318161, 12.75, 5.318207) bottom_inset_px=13.0909423828125
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+browser
+log BUTTON ROWS window=(800, 600) top_gap_px=12.6062393188477 bottom_gap_px=12.7000045776367 rail_y_px=520.224952697754
+log PANEL window=(800, 600) height_px=125.400009155273 padding_px=(12.5, 5.200005, 12.5, 5.200005) bottom_inset_px=12.8000259399414
+log ASSERTIONS 96 failures=0
+log PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+log WEB RETURN replay library ready
+BROWSER PASS 156.0.8078.79
+head
+BUTTON ROWS window=(0, 0) top_gap_px=1.00849610877776 bottom_gap_px=1.01600343310838 rail_y_px=57.6180001261532
+PANEL window=(0, 0) height_px=10.0320008819103 padding_px=(1.0, 0.415997, 1.0, 0.416003) bottom_inset_px=1.02399903869627
+ASSERTIONS 96 failures=0
+PASS: replay transport, ten switches, editing, seeking, 60-second director and save isolation
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).

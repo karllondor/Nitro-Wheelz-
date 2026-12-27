@@ -1,0 +1,4 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+NITRO_BACK 2026-12-02 07:44:49 APP START v0.1.64
+PASS: GAS pedal (#28) - hit area byte-identical to the accepted geometry on eight screen sizes, slanted face leaning like BRAKE, large and strictly inside the hit polygon at rest and pressed, visible gradual press onto a fixed plate, press follows (never gates) the input, three-pointer steer + GAS + handbrake still work; NOT proven: look and feel on the owner's phone

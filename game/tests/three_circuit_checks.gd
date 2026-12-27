@@ -64,7 +64,8 @@ func _run() -> void:
             _check(false,id+" missing DRIVE entry")
             continue
         pick.pressed.emit()
-        var launch := menu.page.get_node_or_null("Setup drive") as Button
+        # v0.1.65: DRIVE is the sticky footer action of YOUR RACE (no longer a direct child of the page)
+        var launch := menu.find_child("Setup drive",true,false) as Button
         if launch == null:
             _check(false,id+" missing race setup")
             continue
@@ -116,7 +117,7 @@ func _check_editor(editor, id: String, path: String, raw: Dictionary, compiled: 
             await get_tree().process_frame
         var world: Dictionary = raw.world
         var evaluation: Dictionary = TERRAIN.evaluate(FIELD.new(world.archetype,world.terrain_seed),raw)
-        _check(evaluation.ok and editor.message_label.text.contains("TERRAIN OK"),id+" terrain classification "+str(evaluation.errors)+" "+editor.message_label.text)
+        _check(evaluation.ok and editor.message_label.tooltip_text.contains("TERRAIN OK"),id+" terrain classification "+str(evaluation.errors)+" "+editor.message_label.tooltip_text)
     await _capture(id+"-editor")
     editor._auto_smooth()
     _check(editor.data.control_points == original,id+" AUTO-SMOOTH moved a valid track")

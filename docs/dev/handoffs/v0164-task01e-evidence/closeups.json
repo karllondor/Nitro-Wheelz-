@@ -1,0 +1,103 @@
+{
+  "closeups": [
+    {
+      "frame": "park-chase-day-dangling.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-detached.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-repaired.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-two-cars.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_blue.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_blue_stripes.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_e30.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_flame.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_red.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_red_paint_wheels.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "garage_white.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    }
+  ],
+  "damage-motion": [
+    {
+      "frame": "park-chase-day-dangling.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-detached.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-repaired.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    },
+    {
+      "frame": "park-chase-day-two-cars.png",
+      "different_pixels": 0,
+      "max_channel_delta": 0
+    }
+  ],
+  "historical_01c_original_different_pixels": [
+    3003,
+    3003,
+    3003,
+    3003,
+    3003,
+    3003,
+    3003,
+    3003,
+    3003
+  ],
+  "historical_01c_patched_different_pixels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

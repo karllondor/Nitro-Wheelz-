@@ -1,0 +1,50 @@
+{
+  "browser": "156.0.8078.79",
+  "rects_clicked": [
+    {
+      "width": 1280,
+      "height": 720,
+      "button": "camera",
+      "rect": [
+        1061.4,
+        90.1,
+        103.8,
+        38.7
+      ]
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "button": "pause",
+      "rect": [
+        1174.1,
+        90.1,
+        91.5,
+        38.7
+      ]
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "button": "camera",
+      "rect": [
+        581.8,
+        89.8,
+        103.8,
+        38.7
+      ]
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "button": "pause",
+      "rect": [
+        694.4,
+        89.8,
+        91.5,
+        38.7
+      ]
+    }
+  ],
+  "errors": []
+}

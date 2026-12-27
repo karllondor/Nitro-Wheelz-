@@ -159,7 +159,8 @@ func _exercise(boot: Node) -> void:
     _check(PROGRESS.total_stars(PROGRESS.rows(boot._known_tracks(true))) == stars,
         "Moving a track to trash reduced profile stars")
     await _press(boot,"TRACK TRASH")
-    await _press(boot,"RESTORE  ▸  "+tag+" Renamed")
+    # phone: "RESTORE  ▸  name"; desktop / Web: the arrow glyph is not in the shipped fonts, so the caption uses a bullet
+    await _press(boot,("RESTORE  ▸  " if _button(boot,"RESTORE  ▸  "+tag+" Renamed") != null else "RESTORE  •  ")+tag+" Renamed")
     _check(STORE.read(legacy).get("id") == id and RESULTS.track_runs(id).size() == 1
         and FileAccess.get_sha256(RESULTS.STORAGE) == runs_hash,"Restore or rename lost stars/PB")
     _check(STORE.replace(legacy,{"control_points":[]},FileAccess.get_sha256(legacy)).has("error"),
@@ -169,7 +170,7 @@ func _exercise(boot: Node) -> void:
     var node = NODE_EDITOR.instantiate()
     add_child(node)
     node._close_dialog()
-    await _press(node,"OPEN...")
+    await _press(node,"OPEN")
     _check(node.dialog_overlay != null,"Node Editor OPEN picker")
     node._load_path(legacy)
     _check(node.last_saved_path == legacy and node.last_saved_name == tag+" Renamed","Node Editor OPEN wrong track")
@@ -183,7 +184,7 @@ func _exercise(boot: Node) -> void:
     await _confirm(node)
     _check(STORE.read(legacy).get("id",id) != id and FileAccess.get_sha256(RESULTS.STORAGE) == runs_hash,
         "Edited layout did not update identity independently of historical records")
-    await _press(node,"SAVE AS...")
+    await _press(node,"SAVE AS")
     if node.dialog_overlay != null:
         node.name_input.text = tag
         await _press(node.dialog_overlay,"SAVE")

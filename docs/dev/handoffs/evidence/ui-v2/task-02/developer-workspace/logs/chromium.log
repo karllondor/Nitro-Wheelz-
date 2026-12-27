@@ -1,0 +1,12 @@
+Observed WELCOME
+Observed BUILDER
+Observed DEVELOPER
+Observed RENDER QUALITY
+Observed STANDARD
+Observed RENDER QUALITY
+Observed RESTORE DEVELOPER DEFAULTS
+Chromium 156.0.8078.79, WebGL2. Developer tabs, render picker, Escape and Tools passed.
+log: Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+log: OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+log: Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+log: NITRO_BACK 2026-12-02 10:13:34 APP START v0.1.64

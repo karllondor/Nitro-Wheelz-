@@ -1,3 +1,53 @@
+# v0.1.70 candidate · unified stabilization and Cargo Crossover (#113)
+
+See the [QA70 integration handoff](docs/dev/handoffs/issue-113-20261210-qa70.md) for exact inputs, qualification boundaries, the signed update baseline and Owner QA. Final CI, artifact and handset receipts are tracked in Issue #113.
+
+# v0.1.69 candidate · persistent event results (#128)
+
+Completed solo events now use the persistent results history. The player card and leaderboards retain generated-layout records, with event modes separated and truthful write status. The candidate uses the QA68 baseline and code69; audio work remains separate. [Task implementation, actual test evidence, upgrade baseline and owner acceptance](docs/dev/handoffs/event-results-persistence-20261206-astra.md). Candidate status does not imply delivery or a phone PASS.
+
+The corrected results/UI head passed full Godot, foundation and desktop CI. API35 upgrade passed; API36 was blocked by the visible Android SystemUI full-screen education overlay intercepting BACK. A setup-only guard now identifies and dismisses that exact overlay before measured inputs, preserving evidence and all existing assertions; the new head requires its own CI. Physical-phone acceptance remains NOT RUN.
+
+# v0.1.68 merge preparation · cinematic, A86 and qualified laboratories
+
+The isolated candidate combines PRs #115–121 on the current A86 QA base, with semantic fixes for lights, replay, atmosphere and mobile lab navigation. Audio #123 stays separate. No QA/main merge or owner device acceptance is implied. [Exact inputs, test status, audio join and upgrade instructions](docs/dev/handoffs/issue-113-20261206-merge-preparation.md).
+
+# v0.1.67 QA candidate · A86 KITSUNE & KAIJU (issue #109)
+
+Two A86 cars with the audit fixes: HQ garage bodies, glass v3 and multiplayer reverse lamps. The engine sound is unchanged; Engine Synth 2.0 is the next checkpoint. [Handoff, tests and version notes](docs/dev/handoffs/issue-109-20261205-claude-v0167-apk.md) · [Review gallery](docs/review/issue-109/REVIEW_GALLERY.md)
+
+# v0.1.66 unified QA candidate
+
+The QA integration combines the accepted design system, menus and editors, and local shadows and portrait HUD. [Exact source commits, regression evidence and release gates](docs/dev/handoffs/v0166-task04-integration.md).
+
+## v0.1.66 Task 02A · Menus and editors
+
+Task 02A uses the accepted shared controls for Home, Freestyle, Track Select and the four editor stages. The task-specific handoff records screenshot, test and thumbnail evidence. [Task 02A handoff](docs/dev/handoffs/v0166-task02a-menus-editors.md)
+
+## v0.1.66 Task 01 design system review
+
+See the [design system handoff](docs/dev/handoffs/v0166-task01-design-system.md) for the component API, control inventory, registry and QA evidence.
+
+# v0.1.65 unified QA integration
+
+The integration combines Tasks 01–03 and B/C from the verified v0.1.64 QA base. [Task 04 integration, checks and owner checklist](docs/dev/handoffs/v0165-task04-unified-integration.md)
+
+[Main UI](docs/dev/handoffs/issue-91-20261202-claude-ui-v2-task-01-owner-polish.md) · [Creative Tools](docs/dev/handoffs/issue-96-20261202-codex-ui-v2-task-02.md) · [HUD](docs/dev/handoffs/issue-97-20261202-astra-ui-v2-task-03.md) · [LAB and hardware](docs/dev/handoffs/v0165-task-b-hardware-quality-lab.md) · [Shadow and lighting](docs/dev/handoffs/v0165-task-c.md)
+
+# v0.1.64 QA candidate — rendering sprint and Park owner QA
+
+Combined candidate on integration/v0164-rendering-qa, PR #90. [Integrated handoff and known limitations](docs/dev/handoffs/v0164-rendering-integration.md). Do not declare released until the exact combined CI and signed Android artifact are verified. Hardware acceptance remains pending.
+
+## Task 01B · Track shadow receivers
+
+The draft fixes mirrored kerb winding, bevel normals and missing paint UVs. [Handoff, captures and remaining device QA](docs/dev/handoffs/v0164-task01b-shadow-receivers.md).
+
+## v0.1.63 unified QA candidate
+
+All five task tips are integrated on `integration/v0163-unified-qa` from `qa-channel` v0.1.62. App version 0.1.63, Android versionCode 63. The local software and ENet checks are complete. Owner device review and APK delivery remain pending.
+
+[Task 06 handoff and evidence](docs/dev/handoffs/v0163-task06-integration.md) · [Owner QA checklist](docs/dev/owner-qa/v0.1.63.md).
+
 ## v0.1.51 My Tracks review
 
 See the [track management handoff](docs/dev/handoffs/my-tracks-v0151.md) for the storage rules and owner Android checklist.

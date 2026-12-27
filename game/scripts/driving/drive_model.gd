@@ -154,12 +154,16 @@ var velocity: Vector2 = Vector2.ZERO
 var external_accel: Vector2 = Vector2.ZERO
 var heading: float = 0.0
 var yaw_rate: float = 0.0
+## Unit factors preserve the legacy dry model. Surface profiles supply winter values.
+var entry_grip := 1.0
+var drive_grip := 1.0
 var rear_traction: float = 1.0
 var slide_hold: float = 0.0
 var drift_angle: float = 0.0
 var steering_angle: float = 0.0
 var handbrake_previously_held: bool = false
 var handbrake_flick_window: float = 0.0
+var _reverse_drive_engaged := false
 
 func reset(p: Vector2, radians: float) -> void:
     position = p
@@ -172,6 +176,7 @@ func reset(p: Vector2, radians: float) -> void:
     steering_angle = 0.0
     handbrake_previously_held = false
     handbrake_flick_window = 0.0
+    _reverse_drive_engaged = false
 
 func speed_mps() -> float:
     return velocity.length()
@@ -190,6 +195,11 @@ func signed_forward_speed_mps() -> float:
 
 func is_reversing() -> bool:
     return signed_forward_speed_mps() < -0.3
+
+## Reverse lights follow motor selection, not passive backward rolling.
+## Keep the selection while coasting; clear it at a stop or on forward intent.
+func reverse_lamps_on() -> bool:
+    return _reverse_drive_engaged and signed_forward_speed_mps() < -0.02
 
 func is_drifting() -> bool:
     return signed_forward_speed_mps() > 0.0 and absf(drift_angle) >= 10.0 and speed_mps() > 4.0
@@ -258,6 +268,8 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
             reverse_speed = minf(0.0,reverse_speed+rolling_drag*dt)
         if handbrake > 0.10:
             reverse_speed = minf(0.0,reverse_speed+handbrake_decel*handbrake*dt)
+        _reverse_drive_engaged = gas < 0.01 and reverse_speed < -0.02 and (
+            brake > 0.01 or _reverse_drive_engaged)
         var reverse_yaw: float = clampf(reverse_speed*tan(steering_angle)/wheelbase,-1.5,1.5)
         yaw_rate = move_toward(yaw_rate,reverse_yaw,6.0*dt)
         heading = wrapf(heading+yaw_rate*dt,-PI,PI)
@@ -278,11 +290,11 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
     # extreme steering can provoke a low-speed donut.
     var rear_angle: float = absf(rear_slip)
     var powered_entry: bool = gas > 0.78 and absf(steer) > 0.55 and (
-        signed_speed > 8.0 and rear_angle > deg_to_rad(3.5))
+        signed_speed > 8.0 and rear_angle > deg_to_rad(3.5)*entry_grip)
     var powered_donut: bool = gas > 0.95 and absf(steer) > 0.88 and (
         signed_speed > 2.5 and signed_speed < 8.0)
     var slip_entry: bool = gas > 0.55 and signed_speed > 5.2 and (
-        rear_angle > deg_to_rad(7.0))
+        rear_angle > deg_to_rad(7.0)*entry_grip)
     var breakaway: bool = (handbrake > 0.10 and speed > 1.5) or powered_entry or powered_donut or slip_entry
     if breakaway:
         slide_hold = 0.34 if handbrake > 0.10 else 0.27
@@ -358,11 +370,13 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
     # BRAKE doubles as REVERSE. Forward speed must be nearly zero before
     # negative motor torque engages; holding BRAKE then backs up to a limit.
     var longitudinal_accel: float = 0.0
+    _reverse_drive_engaged = gas < 0.01 and signed_speed < -0.02 and _reverse_drive_engaged
     if brake > 0.01:
         if signed_speed > 0.40:
             longitudinal_accel = -minf(brake_accel*brake,signed_speed/dt)
         elif gas < 0.01:
             longitudinal_accel = -reverse_accel*brake if signed_speed > -reverse_limit else 0.0
+            _reverse_drive_engaged = _reverse_drive_engaged or longitudinal_accel < 0.0
         elif signed_speed > 0.0:
             longitudinal_accel = -minf(brake_accel*brake,signed_speed/dt)
         else:
@@ -372,7 +386,7 @@ func step(dt: float, steer: float, gas: float, brake: float, handbrake: float) -
             longitudinal_accel = minf(brake_accel*gas,-signed_speed/dt)
         else:
             if real != null:
-                longitudinal_accel = real.drive_accel(maxf(signed_speed,0.0),gas)
+                longitudinal_accel = real.drive_accel(maxf(signed_speed,0.0),gas)*drive_grip
             else:
                 longitudinal_accel = drive_accel*gas
                 if speed > top_speed_mps-5.0:

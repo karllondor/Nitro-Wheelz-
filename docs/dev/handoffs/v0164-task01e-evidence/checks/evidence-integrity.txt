@@ -1,0 +1,4 @@
+PASS: 249 original PNGs reopened. Each archived WebP had identical dimensions, RGBA bytes and decoded SHA-256 to its corresponding PNG. 115 distinct RGBA rasters.
+PASS: every archived raw JSON and process log matched the original run file.
+PASS: 70 of 70 paired native race PNG file hashes match.
+PASS: coordinator capture-control patch applies cleanly to both historical scripts. All nine patched 01C clear frames match their base references.

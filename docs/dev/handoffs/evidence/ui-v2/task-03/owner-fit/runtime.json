@@ -1,0 +1,1806 @@
+{
+  "production_commit": "252a11788d730a0e7b3b762782fea5cfed2adc98",
+  "comparison_commit": "75e43f0b074a351b27ee1dde99c401c8e664df79",
+  "pre_ux_commit": "650760cd585efb0309b6bcb65b61f2440a2524ef",
+  "engine": "Godot 4.7.2 stable ed1daf0bf, Linux x86-64, OpenGL Compatibility, Mesa llvmpipe LLVM 19.1.7",
+  "mobile_verification": "Simulated portrait using the actual Godot renderer and production input. Physical phone pending Task 04.",
+  "metrics_screen_px": {
+    "before": {
+      "mobile": {
+        "bank_bar": [
+          22.3199996948242,
+          104.011390686035,
+          283.651184082031,
+          5.88203430175781
+        ],
+        "bank_panel": [
+          22.3199996948242,
+          7.75989484786987,
+          283.651184082031,
+          106.946113586426
+        ],
+        "lap": [
+          552.477600097656,
+          7.75989484786987,
+          145.202392578125,
+          64.1676712036133
+        ],
+        "lap_time": [
+          322.855194091797,
+          59.0940284729004,
+          212.738433837891,
+          41.7089805603027
+        ],
+        "map": [
+          9.35999965667725,
+          126.030776977539,
+          154.800003051758,
+          154.837814331055
+        ],
+        "name": [
+          322.855194091797,
+          16.3155841827393,
+          212.738433837891,
+          39.570068359375
+        ],
+        "speed": [
+          24.4800033569336,
+          697.183715820312,
+          194.399993896484,
+          194.447509765625
+        ],
+        "total": [
+          22.3199996948242,
+          28.0796566009521,
+          283.651184082031,
+          43.8479080200195
+        ]
+      },
+      "pc": {
+        "bank_bar": [
+          1060.31994628906,
+          73.9232025146484,
+          192.9599609375,
+          4.01280212402344
+        ],
+        "bank_panel": [
+          1048.0,
+          14.3999996185303,
+          217.599975585938,
+          66.879997253418
+        ],
+        "lap": [
+          26.7199993133545,
+          40.7999992370605,
+          138.815994262695,
+          26.3999977111816
+        ],
+        "lap_time": [
+          26.7199993133545,
+          68.0799942016602,
+          157.324798583984,
+          28.1599960327148
+        ],
+        "map": [
+          32.0,
+          488.160003662109,
+          211.679992675781,
+          211.679962158203
+        ],
+        "name": [
+          26.7199993133545,
+          17.9200000762939,
+          231.359985351562,
+          21.1200008392334
+        ],
+        "speed": [
+          1049.59985351562,
+          459.679992675781,
+          216.0,
+          216.0
+        ],
+        "total": [
+          1060.31994628906,
+          29.1135997772217,
+          192.9599609375,
+          24.7455997467041
+        ]
+      },
+      "web": {
+        "bank_bar": [
+          1060.31994628906,
+          73.9232025146484,
+          192.9599609375,
+          4.01280212402344
+        ],
+        "bank_panel": [
+          1048.0,
+          14.3999996185303,
+          217.599975585938,
+          66.879997253418
+        ],
+        "lap": [
+          26.7199993133545,
+          40.7999992370605,
+          138.815994262695,
+          26.3999977111816
+        ],
+        "lap_time": [
+          26.7199993133545,
+          68.0799942016602,
+          157.324798583984,
+          28.1599960327148
+        ],
+        "map": [
+          32.0,
+          523.440002441406,
+          176.399993896484,
+          176.399963378906
+        ],
+        "name": [
+          26.7199993133545,
+          17.9200000762939,
+          231.359985351562,
+          21.1200008392334
+        ],
+        "speed": [
+          1085.59997558594,
+          495.680023193359,
+          180.0,
+          180.000030517578
+        ],
+        "total": [
+          1060.31994628906,
+          29.1135997772217,
+          192.9599609375,
+          24.7455997467041
+        ]
+      }
+    },
+    "after": {
+      "mobile": {
+        "bank_bar": [
+          414.02880859375,
+          104.011390686035,
+          283.651184082031,
+          5.88203430175781
+        ],
+        "bank_panel": [
+          414.02880859375,
+          7.75989484786987,
+          283.651184082031,
+          106.946113586426
+        ],
+        "lap": [
+          22.3199996948242,
+          7.75989484786987,
+          121.564796447754,
+          106.946113586426
+        ],
+        "lap_time": [
+          160.768798828125,
+          59.0940284729004,
+          236.376007080078,
+          41.7089805603027
+        ],
+        "map": [
+          9.35999965667725,
+          126.030776977539,
+          154.800003051758,
+          154.837814331055
+        ],
+        "name": [
+          160.768798828125,
+          16.3155841827393,
+          236.376007080078,
+          39.570068359375
+        ],
+        "speed": [
+          24.4800033569336,
+          725.99072265625,
+          194.399993896484,
+          194.447509765625
+        ],
+        "total": [
+          414.02880859375,
+          28.0796566009521,
+          283.651184082031,
+          43.8479080200195
+        ]
+      },
+      "pc": {
+        "bank_bar": [
+          1039.7919921875,
+          79.8755187988281,
+          212.255981445312,
+          4.41407775878906
+        ],
+        "bank_panel": [
+          1026.23999023438,
+          14.3999996185303,
+          239.359985351562,
+          73.568000793457
+        ],
+        "lap": [
+          26.7199993133545,
+          40.7999992370605,
+          138.815994262695,
+          26.3999977111816
+        ],
+        "lap_time": [
+          26.7199993133545,
+          68.0799942016602,
+          157.324798583984,
+          28.1599960327148
+        ],
+        "map": [
+          32.0,
+          461.840057373047,
+          211.679992675781,
+          211.679962158203
+        ],
+        "name": [
+          26.7199993133545,
+          17.9200000762939,
+          231.359985351562,
+          21.1200008392334
+        ],
+        "speed": [
+          1049.59985351562,
+          459.679992675781,
+          216.0,
+          216.0
+        ],
+        "total": [
+          1039.7919921875,
+          30.5849571228027,
+          212.255981445312,
+          27.220157623291
+        ]
+      },
+      "web": {
+        "bank_bar": [
+          1060.31994628906,
+          73.9232025146484,
+          192.9599609375,
+          4.01280212402344
+        ],
+        "bank_panel": [
+          1048.0,
+          14.3999996185303,
+          217.599975585938,
+          66.879997253418
+        ],
+        "lap": [
+          26.7199993133545,
+          40.7999992370605,
+          138.815994262695,
+          26.3999977111816
+        ],
+        "lap_time": [
+          26.7199993133545,
+          68.0799942016602,
+          157.324798583984,
+          28.1599960327148
+        ],
+        "map": [
+          32.0,
+          523.440002441406,
+          176.399993896484,
+          176.399963378906
+        ],
+        "name": [
+          26.7199993133545,
+          17.9200000762939,
+          231.359985351562,
+          21.1200008392334
+        ],
+        "speed": [
+          1085.59997558594,
+          495.680023193359,
+          180.0,
+          180.000030517578
+        ],
+        "total": [
+          1060.31994628906,
+          29.1135997772217,
+          192.9599609375,
+          24.7455997467041
+        ]
+      }
+    }
+  },
+  "gold_score_rightmost_pixel_zero_and_19750": {
+    "mobile": {
+      "chase": 695,
+      "bank": 695
+    },
+    "pc": {
+      "chase": 1250,
+      "bank": 1250
+    }
+  },
+  "measured_callout_glyph_bounds_px_inclusive": {
+    "pc": {
+      "06-banked": {
+        "pre_ux": [
+          525,
+          194,
+          752,
+          219
+        ],
+        "current": [
+          525,
+          194,
+          752,
+          219
+        ]
+      },
+      "07-loss": {
+        "pre_ux": [
+          475,
+          247,
+          808,
+          272
+        ],
+        "current": [
+          475,
+          247,
+          808,
+          272
+        ]
+      }
+    },
+    "mobile": {
+      "06-banked": {
+        "pre_ux": [
+          187,
+          414,
+          531,
+          450
+        ],
+        "current": [
+          187,
+          414,
+          531,
+          450
+        ]
+      },
+      "07-loss": {
+        "pre_ux": [
+          115,
+          508,
+          610,
+          544
+        ],
+        "current": [
+          115,
+          508,
+          610,
+          544
+        ]
+      }
+    }
+  },
+  "apertures": {
+    "result": "PASS: 120 framebuffer probes across two backgrounds, with all three controls released and held",
+    "backgrounds": [
+      "#a52635",
+      "#19cebb"
+    ],
+    "states": [
+      "released",
+      "three fingers held"
+    ],
+    "old_art_negative_control_failed": true
+  },
+  "regressions": {
+    "ui_v2_hud_contract": "PASS: 15 live layouts, touch anchors, safe areas, open geometry and banked-only solo targets",
+    "hud_layout_test": "PASS: HUD on 11 screens (phones 16:9-21:9, 360x640, tablets, landscape): no overlaps in the header, with the camera keep-out, COMBO, buttons, speedometer or touch controls; minimap prominent; all text readable",
+    "desktop_hud_layout_test": "PASS: desktop/Web HUD layout on 11 real window sizes x PC/Web (nothing off screen or overlapping, real-pixel sizes, corners: track card TL / score TR, Web actions below / minimap BL / analogue dial + NITRO strip BR), moving needle, vector stars, Web clicks and native C/Esc, no PC mouse targets, Android layout byte-identical to v0.1.62",
+    "scoring_palette_test": "PASS: scoring callout colours (#66) - every scorer / judge event text is classified (a new one fails here), RED = WALL / SPIN CHAIN LOST + MISSED, GOLD = BANKED, VIOLET #9774C8 = TRANSITION / KERB CLIP / zone bonuses / WALL KISS (not red), WHITE = other, identical for all six accents (a bonus is never red with the RED accent), four colours distinct and readable on the dark outline over DAWN / DAY / GOLDEN HOUR / NIGHT skies and white clouds, the real scorer's TRANSITION / KERB CLIP / BANKED / WALL events colour correctly and its points are unchanged; NOT proven: appearance on the owner's phone",
+    "pause_single_press_test": "PASS: race and Park pause actions execute on the first press",
+    "three_circuits_test": "PASS: three circuits, menu, editor round trip, throttle, laps, records, LAN identity and PRO sectors",
+    "net_race_test": "PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.40 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up",
+    "android_ux_rescue_test": "PASS: Android UI rescue (#65/#59) on a 1080x2340 portrait phone - every menu page keeps BACK on screen and scrolls, a drag starting on a button scrolls without pressing it, a still tap presses, Android BACK closes a card first then goes to the parent page (quit_on_go_back off), a duplicate BACK is ignored and the main menu leaves only on a second deliberate BACK, the BACK log is kept and shown in DEVELOPER, SAVE/RENAME/DELETE cards are 92 % wide with thumb-size buttons in the upper screen and keep errors on screen, CANCEL never touches the store, one switch turns all diagnostic overlays off + DIAG OFF on the overlay, garage paint swatches select and save a paint; NOT proven: finger feel and the Android keyboard on the owner's phone",
+    "park_tutorial_test": "PASS: Park tutorial - donuts L/R + first slide recognised on REAL drive-model runs (E30 and Lada), straight driving / grip circle / wrong direction / wrong cone / one cone / button tap never count, eights need both lobes + transition + slip flip, the route needs its corridor, auto-advance on real input (GAS -> next, DONUT LEFT with the real controls), schematic freezes the car, hints, SKIP keeps cones + paint, pause row toggles it, saved progress + resume + restart, cones tip + slide + reset, ghost replays identically, menu page + FREE DRIVE + registry untouched",
+    "park_layout_test": "PASS: Nitro Wheelz Park - one surface with 5 exercises + the logo, no overlap, no collider anywhere, the approved logo asset (blob f9d7b568) lying flat and centred, real figure-eights (two crossings, opposite lobes), the long route 314 m with curves >= 18 m radius that a starter car follows (E30 and Lada), 80 cones (route cone lines on the corridor edge, none on the logo), safe out-of-bounds recovery, cones never change the car",
+    "park_stunt_test": "PASS: Park stunt ramp speed ranges, stable landing and both cameras, cardboard impacts, pool limit, sleeping, cleanup and reset",
+    "minimap_marker_test": "PASS: heading-up map, fixed cursor, projected road, real timing gates, open endpoints and cursor pixels",
+    "terrain_route_minimap_test": "PASS: open-route minimap - no closing segment (outline ends on the last real point), progress clamped 0..1 and always on the real polyline, distinct START / FINISH markers, outline cache rebuilds on topology change; circuits keep their periodic behaviour; a real generated route and a real circuit feed the HUD the right topology and the dot follows the road",
+    "ui_v2_map_projection_test": "PASS: heading-up pursuit on 10 loaded tracks, gate topology, headings and Park visibility",
+    "frames-final": "PASS production capture",
+    "touch": "PASS: viewport capture, geometry and independent touch sequences",
+    "lan": "PASS: shared countdown, neutral race timer, drive after GO and shared restart",
+    "project": "PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy",
+    "large": "PASS: no tracked non-LFS files above 25 MiB",
+    "negative-clip": "FAIL: pc (800, 600) clipped header",
+    "negative-semantic": "FAIL: wrong scoring colour: TRANSITION  +0.25x"
+  },
+  "touch_comparison": [
+    "PASS (720, 1280) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 1920) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 2160) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1080, 2400) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS (1440, 3200) driving geometry, raised action targets and 11 pointer transitions",
+    "PASS _zone_at 4f59ecb51df5afb94e6232d86f8c3b674178619bc7d2fdc3f7b608f903c00072",
+    "PASS _input 652a609bfbc519b16764d7f78205c3756dbf6b9dfeb91ed59b9c849b4ac8fdad",
+    "PASS _recompute 4dca3f409142b79ef5cf0986362f887bfc41ff7fefec267c3ad6590bc919bdfc",
+    "PASS release_all 29b3baf666d655b5a18a5b1b14b47656a2cbb987eb544cdb1f4790d63c409378",
+    "PASS gas_visual c22c85536dc0193e9ec42f50aaf5e1a6b981c400ecd85e5449e730a23cf54b47",
+    "PASS pedal_face 39c47b4ec15ee76ca451e1518c97c3b149eed421684d515db1ea4e733be54f0e"
+  ],
+  "chromium": {
+    "browser": "156.0.8078.79",
+    "rects_clicked": [
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "camera",
+        "rect": [
+          1061.4,
+          83.9,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "button": "pause",
+        "rect": [
+          1174.1,
+          83.9,
+          91.5,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "camera",
+        "rect": [
+          581.8,
+          83.6,
+          103.8,
+          38.7
+        ]
+      },
+      {
+        "width": 800,
+        "height": 600,
+        "button": "pause",
+        "rect": [
+          694.4,
+          83.6,
+          91.5,
+          38.7
+        ]
+      }
+    ],
+    "errors": []
+  },
+  "exports": {
+    "chromium": "PASS: Web score and active Camera/Pause below it at 1280x720 and 800x600",
+    "linux_x11_release_camera_pause": "PASS: shipped Linux binary, X11 keyboard/mouse",
+    "linux_x11_broad_sweep_prior_stroke_commit_b0b059d": "PASS: shipped Linux binary, X11 keyboard/mouse, Park presets and lights"
+  },
+  "state_runs": {
+    "pc": {
+      "01-idle": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "02-acceleration": {
+        "angle": -5.05435989393272e-09,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 57.0099140167236,
+        "time": 1.5,
+        "track": "benchmark_oval"
+      },
+      "03-drift": {
+        "angle": 31.8080360527587,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 111,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0487121582031,
+        "time": 1.875,
+        "track": "benchmark_oval"
+      },
+      "04-transition": {
+        "angle": -35.816081131464,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.0,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0273918151856,
+        "time": 1.88333333333333,
+        "track": "benchmark_oval"
+      },
+      "05-banking": {
+        "angle": 2.93135637366561e-08,
+        "bank_progress": 0.462962962962963,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.416666666666667,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 78.6389831542969,
+        "time": 2.29999999999999,
+        "track": "benchmark_oval"
+      },
+      "06-banked": {
+        "angle": 1.62940136608501e-08,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 0.924999999999999,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.0166666666666667,
+            "text": "BANKED  +141"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.0666666666666667
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 70.7372932434082,
+        "time": 2.80833333333333,
+        "track": "benchmark_oval"
+      },
+      "07-loss": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 1.18333333333333,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.275,
+            "text": "BANKED  +141"
+          },
+          {
+            "age": 0.00833333333333333,
+            "text": "WALL!  CHAIN LOST"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.133333333333333
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 9.3167667388916,
+        "time": 3.06666666666666,
+        "track": "benchmark_oval"
+      },
+      "08-night-reverse": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "09-pause": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": true,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "10-resume": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "11-restart": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "12-open-route": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "route_7"
+      },
+      "13-park": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": true,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "nitro_wheelz_park"
+      }
+    },
+    "mobile": {
+      "01-idle": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "02-acceleration": {
+        "angle": -5.05435989393272e-09,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 57.0099140167236,
+        "time": 1.5,
+        "track": "benchmark_oval"
+      },
+      "03-drift": {
+        "angle": 31.8080360527587,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 111,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0487121582031,
+        "time": 1.875,
+        "track": "benchmark_oval"
+      },
+      "04-transition": {
+        "angle": -35.816081131464,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.0,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0273918151856,
+        "time": 1.88333333333333,
+        "track": "benchmark_oval"
+      },
+      "05-banking": {
+        "angle": 2.93135637366561e-08,
+        "bank_progress": 0.462962962962963,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.416666666666667,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 78.6389831542969,
+        "time": 2.29999999999999,
+        "track": "benchmark_oval"
+      },
+      "06-banked": {
+        "angle": 1.62940136608501e-08,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 0.924999999999999,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.0166666666666667,
+            "text": "BANKED  +141"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.0666666666666667
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 70.7372932434082,
+        "time": 2.80833333333333,
+        "track": "benchmark_oval"
+      },
+      "07-loss": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 1.18333333333333,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.275,
+            "text": "BANKED  +141"
+          },
+          {
+            "age": 0.00833333333333333,
+            "text": "WALL!  CHAIN LOST"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.133333333333333
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 9.3167667388916,
+        "time": 3.06666666666666,
+        "track": "benchmark_oval"
+      },
+      "08-night-reverse": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "09-pause": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": true,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "10-resume": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "11-restart": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "12-open-route": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "route_7"
+      },
+      "13-park": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": true,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "nitro_wheelz_park"
+      }
+    },
+    "web": {
+      "01-idle": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "02-acceleration": {
+        "angle": -5.05435989393272e-09,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 57.0099140167236,
+        "time": 1.5,
+        "track": "benchmark_oval"
+      },
+      "03-drift": {
+        "angle": 31.8080360527587,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 111,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0487121582031,
+        "time": 1.875,
+        "track": "benchmark_oval"
+      },
+      "04-transition": {
+        "angle": -35.816081131464,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.0,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 86.0273918151856,
+        "time": 1.88333333333333,
+        "track": "benchmark_oval"
+      },
+      "05-banking": {
+        "angle": 2.93135637366561e-08,
+        "bank_progress": 0.462962962962963,
+        "banked": 0,
+        "camera": "CHASE",
+        "chain": 113,
+        "events": [
+          {
+            "age": 0.416666666666667,
+            "text": "TRANSITION  +0.25x"
+          }
+        ],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.25,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 78.6389831542969,
+        "time": 2.29999999999999,
+        "track": "benchmark_oval"
+      },
+      "06-banked": {
+        "angle": 1.62940136608501e-08,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 0.924999999999999,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.0166666666666667,
+            "text": "BANKED  +141"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.0666666666666667
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 70.7372932434082,
+        "time": 2.80833333333333,
+        "track": "benchmark_oval"
+      },
+      "07-loss": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 141,
+        "camera": "CHASE",
+        "chain": 0,
+        "events": [
+          {
+            "age": 1.18333333333333,
+            "text": "TRANSITION  +0.25x"
+          },
+          {
+            "age": 0.275,
+            "text": "BANKED  +141"
+          },
+          {
+            "age": 0.00833333333333333,
+            "text": "WALL!  CHAIN LOST"
+          }
+        ],
+        "flights": [
+          {
+            "amount": 141,
+            "t": 0.133333333333333
+          }
+        ],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 9.3167667388916,
+        "time": 3.06666666666666,
+        "track": "benchmark_oval"
+      },
+      "08-night-reverse": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "09-pause": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": true,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "10-resume": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": true,
+        "speed_kmh": 30.6,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "11-restart": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "CHASE CLOSE",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "NIGHT",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 0.0,
+        "time": 0.0,
+        "track": "benchmark_oval"
+      },
+      "12-open-route": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": false,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "route_7"
+      },
+      "13-park": {
+        "angle": 0.0,
+        "bank_progress": 0.0,
+        "banked": 0,
+        "camera": "TOP-DOWN",
+        "chain": 0,
+        "events": [],
+        "flights": [],
+        "lighting": "DAY",
+        "multiplier": 1.0,
+        "park": true,
+        "paused": false,
+        "reverse": false,
+        "speed_kmh": 39.5371513366699,
+        "time": 0.999999999999999,
+        "track": "nitro_wheelz_park"
+      }
+    }
+  },
+  "performance": {
+    "final-before": {
+      "camera": "CHASE",
+      "track": "benchmark_oval",
+      "state": "solo idle, race process active",
+      "p50_ms": 131.97,
+      "p95_ms": 162.102,
+      "draws_p50": 149,
+      "frames_ms": [
+        124.185,
+        122.943,
+        132.323,
+        128.79,
+        125.608,
+        122.202,
+        120.285,
+        118.308,
+        122.288,
+        119.878,
+        124.801,
+        218.943,
+        122.33,
+        139.453,
+        132.167,
+        145.041,
+        135.059,
+        131.447,
+        136.965,
+        136.337,
+        133.702,
+        137.304,
+        132.614,
+        135.769,
+        133.272,
+        135.676,
+        176.452,
+        135.037,
+        133.123,
+        132.996,
+        131.788,
+        133.167,
+        133.995,
+        138.684,
+        134.723,
+        135.84,
+        134.219,
+        136.961,
+        141.528,
+        133.712,
+        131.016,
+        150.56,
+        127.872,
+        118.573,
+        118.534,
+        118.257,
+        121.142,
+        121.285,
+        121.905,
+        131.942,
+        118.782,
+        120.716,
+        130.771,
+        118.593,
+        116.917,
+        120.526,
+        127.765,
+        141.388,
+        206.946,
+        137.246,
+        131.873,
+        129.752,
+        118.715,
+        118.429,
+        140.729,
+        132.45,
+        131.271,
+        134.913,
+        144.265,
+        200.035,
+        144.652,
+        123.404,
+        146.047,
+        128.388,
+        120.927,
+        118.396,
+        117.831,
+        136.063,
+        144.218,
+        119.787,
+        123.414,
+        120.488,
+        118.312,
+        136.809,
+        133.139,
+        132.916,
+        130.537,
+        131.97,
+        162.102,
+        142.644
+      ],
+      "video_memory_mib": 65.0129079818726,
+      "cost": {
+        "root_draw": {
+          "p50_us": 520,
+          "p95_us": 712,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 10,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 405,
+          "p95_us": 646,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 7,
+          "samples": 91
+        }
+      }
+    },
+    "final-after": {
+      "camera": "CHASE",
+      "track": "benchmark_oval",
+      "state": "solo idle, race process active",
+      "p50_ms": 124.209,
+      "p95_ms": 141.835,
+      "draws_p50": 149,
+      "frames_ms": [
+        121.002,
+        117.085,
+        119.001,
+        120.682,
+        129.327,
+        120.098,
+        119.386,
+        129.303,
+        120.099,
+        116.681,
+        115.616,
+        121.351,
+        116.031,
+        115.633,
+        120.418,
+        128.718,
+        135.506,
+        139.986,
+        134.422,
+        141.671,
+        140.498,
+        120.626,
+        117.895,
+        123.179,
+        122.646,
+        120.796,
+        116.836,
+        124.011,
+        144.119,
+        138.538,
+        140.482,
+        163.626,
+        126.742,
+        123.836,
+        122.739,
+        118.411,
+        119.262,
+        118.244,
+        121.88,
+        118.388,
+        118.568,
+        130.501,
+        121.065,
+        116.709,
+        126.271,
+        125.96,
+        120.576,
+        133.664,
+        121.15,
+        133.118,
+        140.478,
+        134.409,
+        142.972,
+        132.32,
+        134.506,
+        137.263,
+        134.955,
+        134.79,
+        132.582,
+        134.6,
+        134.909,
+        135.174,
+        132.591,
+        118.769,
+        123.179,
+        122.153,
+        119.26,
+        125.348,
+        118.954,
+        125.061,
+        120.074,
+        120.084,
+        122.805,
+        120.094,
+        124.209,
+        133.56,
+        132.908,
+        138.84,
+        143.392,
+        137.983,
+        133.466,
+        138.308,
+        141.835,
+        139.772,
+        132.013,
+        124.991,
+        119.172,
+        121.877,
+        127.713,
+        118.581
+      ],
+      "video_memory_mib": 65.5796232223511,
+      "cost": {
+        "root_draw": {
+          "p50_us": 408,
+          "p95_us": 506,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 6,
+          "p95_us": 7,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 386,
+          "p95_us": 570,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 10,
+          "samples": 91
+        }
+      }
+    },
+    "final-reverse-after": {
+      "camera": "CHASE",
+      "track": "benchmark_oval",
+      "state": "solo idle, race process active",
+      "p50_ms": 127.289,
+      "p95_ms": 163.574,
+      "draws_p50": 149,
+      "frames_ms": [
+        123.646,
+        119.578,
+        120.953,
+        124.828,
+        124.655,
+        119.952,
+        122.481,
+        122.819,
+        142.52,
+        151.069,
+        125.02,
+        136.585,
+        137.134,
+        134.256,
+        137.942,
+        138.553,
+        135.683,
+        141.708,
+        154.023,
+        189.989,
+        186.225,
+        131.371,
+        132.704,
+        122.371,
+        124.159,
+        118.414,
+        121.022,
+        128.053,
+        163.574,
+        123.978,
+        118.134,
+        119.588,
+        124.608,
+        125.03,
+        126.848,
+        131.876,
+        122.041,
+        122.061,
+        152.123,
+        134.602,
+        119.717,
+        121.769,
+        138.169,
+        135.448,
+        139.484,
+        134.79,
+        142.77,
+        115.914,
+        129.254,
+        129.51,
+        132.268,
+        123.948,
+        118.283,
+        144.832,
+        135.804,
+        134.335,
+        138.992,
+        135.705,
+        137.253,
+        137.183,
+        140.112,
+        141.561,
+        129.796,
+        120.925,
+        139.654,
+        139.836,
+        127.289,
+        123.363,
+        118.046,
+        166.43,
+        128.084,
+        125.37,
+        119.557,
+        119.847,
+        118.353,
+        115.175,
+        125.368,
+        118.791,
+        116.118,
+        122.078,
+        122.91,
+        190.523,
+        120.262,
+        122.654,
+        122.298,
+        151.229,
+        146.112,
+        155.074,
+        125.369,
+        126.816
+      ],
+      "video_memory_mib": 65.5796232223511,
+      "cost": {
+        "root_draw": {
+          "p50_us": 432,
+          "p95_us": 796,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 28,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 398,
+          "p95_us": 753,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 9,
+          "samples": 91
+        }
+      }
+    },
+    "final-reverse-before": {
+      "camera": "CHASE",
+      "track": "benchmark_oval",
+      "state": "solo idle, race process active",
+      "p50_ms": 127.444,
+      "p95_ms": 145.503,
+      "draws_p50": 149,
+      "frames_ms": [
+        139.796,
+        135.005,
+        133.219,
+        122.945,
+        118.922,
+        123.421,
+        122.703,
+        134.649,
+        124.52,
+        123.279,
+        139.728,
+        145.503,
+        123.142,
+        119.69,
+        129.329,
+        128.084,
+        129.249,
+        138.671,
+        132.017,
+        134.05,
+        133.15,
+        134.484,
+        134.09,
+        129.345,
+        133.933,
+        130.592,
+        136.752,
+        133.717,
+        135.332,
+        127.138,
+        133.945,
+        137.275,
+        132.756,
+        131.313,
+        134.651,
+        131.835,
+        136.092,
+        134.321,
+        126.081,
+        120.087,
+        116.815,
+        121.323,
+        125.619,
+        135.616,
+        156.295,
+        127.444,
+        126.274,
+        122.902,
+        118.94,
+        121.301,
+        115.193,
+        116.276,
+        123.31,
+        118.46,
+        115.024,
+        116.545,
+        122.007,
+        147.793,
+        135.307,
+        140.636,
+        134.326,
+        147.379,
+        119.982,
+        122.331,
+        124.649,
+        171.751,
+        123.773,
+        122.015,
+        118.163,
+        119.183,
+        117.124,
+        122.703,
+        124.705,
+        128.586,
+        118.733,
+        120.525,
+        120.125,
+        134.755,
+        120.685,
+        117.476,
+        114.334,
+        115.612,
+        121.249,
+        123.08,
+        131.021,
+        136.671,
+        134.669,
+        138.763,
+        138.279,
+        133.564
+      ],
+      "video_memory_mib": 65.0129079818726,
+      "cost": {
+        "root_draw": {
+          "p50_us": 413,
+          "p95_us": 618,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 7,
+          "samples": 91
+        }
+      },
+      "portrait-cost": {
+        "root_draw": {
+          "p50_us": 410,
+          "p95_us": 516,
+          "samples": 91
+        },
+        "root_update": {
+          "p50_us": 7,
+          "p95_us": 8,
+          "samples": 91
+        }
+      }
+    }
+  },
+  "captured_bank": [
+    "BANK mobile 19750 [6600, 14800, 24700]",
+    "BANK pc 19750 [6600, 14800, 24700]"
+  ],
+  "rendered_cameras": [
+    "FRAME mobile-chase.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-top-down.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-chase-close.png map [P: (16.64, 224.0), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-top-down.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME mobile-safe-chase-close.png map [P: (16.64, 323.5312), S: (275.2, 275.2)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-top-down.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME pc-chase-close.png map [P: (32.0, 461.8401), S: (211.68, 211.68)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-top-down.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)",
+    "FRAME web-chase-close.png map [P: (32.0, 523.44), S: (176.4, 176.4)] progress 0.36063684449946 chain 231 heading (-0.071956, 0.997408)"
+  ],
+  "project_python_tests": "Ran 40 tests in 84.205s"
+}

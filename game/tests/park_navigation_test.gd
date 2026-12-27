@@ -297,7 +297,7 @@ func _run() -> void:
         _fail("a real left donut with the real touch controls did not complete DONUT LEFT (phase %s, progress %.2f)" % [tut.phase,tut.progress()])
         return
     _steps(race,int(1.9/DT))
-    if tut.lesson_index != 6 or tut.title_text() != "DONUT W PRAWO":
+    if tut.lesson_index != 6 or tut.title_text() != "DONUT RIGHT":
         _fail("the tutorial did not advance to 7/10 DONUT RIGHT (lesson %d)" % (tut.lesson_index+1))
         return
     if Vector2(park.nav_state().get("target",Vector2.ZERO)) != LAYOUT.DONUT_RIGHT and tut.phase == "active":

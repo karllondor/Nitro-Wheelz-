@@ -1,0 +1,3 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+NITRO_BACK 2026-12-02 07:42:53 APP START v0.1.64
+PASS: Ojców stream vs road - water held >= 2.0 m below the road surface over every bridge section (8 loops, 1113 road samples over the stream, minimum clearance 2.20 m), natural level kept elsewhere, no step steeper than 0.9, clear / undo / fresh world give the identical ribbon, control: the v0.1.33 level was within 0.3 m of the asphalt or above it on 1108 samples (12 s)

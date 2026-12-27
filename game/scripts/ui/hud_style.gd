@@ -5,6 +5,7 @@ class_name NitroHudStyle
 ## type (Exo 2, SIL OFL 1.1), gold stars and metal controls.
 ## Everything is drawn with CanvasItem primitives: no textures, one font.
 
+const TOKENS = preload("res://scripts/ui/v2/nw_tokens.gd")
 const BOLD = preload("res://assets/fonts/Exo2-ExtraBoldItalic.woff2")
 const SEMI = preload("res://assets/fonts/Exo2-SemiBoldItalic.woff2")
 
@@ -115,62 +116,277 @@ static func save_settings() -> void:
 ## while scoring); round speedometer with the drift angle on the left.
 ## Native platform profiles keep the approved mobile HUD untouched. Web gets a
 ## separate profile even when its viewport is portrait (resizable browser).
+## Tests and screenshot tools force a profile here ("mobile" | "pc" | "web"); the game never sets it.
+static var profile_override: String = ""
+
 static func platform_profile() -> String:
+    if profile_override != "":
+        return profile_override
     if OS.has_feature("mobile"):
         return "mobile"
     if OS.has_feature("web"):
         return "web"
     return "mobile" if DisplayServer.is_touchscreen_available() else "pc"
 
-## Compact desktop geometry uses bounded pixel dimensions instead of percentages
-## of the entire display: ultrawide and small browser windows stay readable.
-## The rects are shared with the separate mouse-action control layer.
+## v0.1.63 (owner QA): the project stretches the UI with canvas_items / expand from a 1280 x 720 base, so a node never
+## sees real pixels: a 2560 x 1440 window reports a 1280 x 720 viewport, an 800 x 600 window reports 1280 x 960. The
+## old desktop code sized things from that virtual rectangle, which made every desktop control 1.5x (1080p) to 2x
+## (1440p) bigger than designed and every small window unreadably small. These helpers recover the real pixel scale.
+## stretch_scale = real pixels per UI unit (1.0 at 1280 x 720, 1.5 at 1920 x 1080, 0.625 at 800 x 600).
+static func stretch_scale(vp: Viewport) -> float:
+    if vp == null:
+        return 1.0
+    var z: float = vp.get_final_transform().get_scale().x
+    # A minimised / not yet sized window (a headless run starts at 64 x 64) says nothing about the display: assume 1:1.
+    var window_px: Vector2 = vp.get_visible_rect().size*z
+    return z if (z > 0.05 and window_px.x >= 400.0 and window_px.y >= 300.0) else 1.0
+
+## Interface scale of a desktop / Web window in "design pixels" (1 design px = 1 real pixel at 1080p): grows with the
+## window height, never smaller than 0.88 (text stays readable at 720p / 800x600) and never larger than 1.6 (4K).
+static func desktop_unit(window_px: Vector2) -> float:
+    return clampf(window_px.y/1080.0,0.88,1.6)
+
+## Drawing and layout of the desktop HUD happen in design pixels; this converts the design-pixel metrics to the units of
+## the (stretched) viewport. `f` = design pixels -> UI units.
+static func scale_metrics(m: Dictionary, f: float) -> Dictionary:
+    var out: Dictionary = {}
+    for key in m.keys():
+        var v: Variant = m[key]
+        if v is Rect2:
+            var r: Rect2 = v
+            out[key] = Rect2(r.position*f,r.size*f)
+        elif v is Vector2:
+            out[key] = (v as Vector2)*f
+        elif (key == "gauge_radius" or key == "unit" or key == "callout_limit") and v is float:
+            out[key] = float(v)*f
+        else:
+            out[key] = v
+    out["scale"] = f
+    return out
+
+## Desktop / Web metrics for a viewport of `s` UI units that is shown `z` real pixels per unit. Pure (no engine state):
+## the layout tests call it for every window size without opening a window.
+static func fitted_metrics(s: Vector2, z: float, profile: String = "pc") -> Dictionary:
+    z = maxf(z,0.05)
+    var window_px: Vector2 = s*z
+    var k: float = desktop_unit(window_px)
+    var m: Dictionary = desktop_metrics(window_px/k,profile)
+    m = scale_metrics(m,k/z)
+    m["window"] = window_px
+    m["k"] = k
+    return m
+
+## The metrics a Control should lay out / draw with right now (mobile: the unchanged phone layout).
+static func safe_play_rect(vp: Viewport) -> Rect2:
+    var s := vp.get_visible_rect().size
+    var design_unit := maxf(0.5, minf(s.x/720.0, s.y/1280.0))
+    var insets := TOKENS._safe_insets(vp, design_unit)
+    return Rect2(insets.x, insets.y, maxf(0.0,s.x-insets.x-insets.z), maxf(0.0,s.y-insets.y-insets.w))
+
+static func corner_zone(vp: Viewport, right := false) -> Rect2:
+    var safe := safe_play_rect(vp)
+    var extent := safe.size * Vector2(0.27, 0.14)
+    var x := safe.end.x - extent.x if right else safe.position.x
+    return Rect2(Vector2(x, safe.position.y), extent)
+
+static func live_metrics(vp: Viewport) -> Dictionary:
+    var s: Vector2 = vp.get_visible_rect().size
+    var profile: String = platform_profile()
+    if profile == "mobile":
+        var m := metrics(s,"mobile")
+        if bool(m.portrait):
+            var cutouts: Array[Rect2] = []
+            if OS.has_feature("mobile") and TOKENS.simulated_insets.x<0:
+                var screen_to_view := vp.get_screen_transform().affine_inverse()
+                for screen_rect in DisplayServer.get_display_cutouts():
+                    cutouts.append(screen_to_view*Rect2(screen_rect))
+            _portrait_instruments(m,safe_play_rect(vp),s,cutouts)
+        return m
+    return fitted_metrics(s,stretch_scale(vp),profile)
+
+## Scale instruments into the safe area. The separate control layout remains the
+## authority for every finger hit and for the camera and pause drawing rectangles.
+static func _portrait_instruments(m: Dictionary, safe: Rect2, viewport_size: Vector2, cutouts: Array[Rect2] = []) -> void:
+    var w := safe.size.x
+    var edge := w*0.013
+    var gap := w*0.009
+    var left := safe.position.x+edge
+    var right := safe.end.x-edge
+    var gap_top := w*0.005
+    # Side columns may flank a reported cutout. A uniform system bar reserves its full width.
+    var localized := false
+    for obstruction in cutouts:
+        if obstruction.position.y < safe.position.y and absf(obstruction.end.y-safe.position.y)<w*0.008:
+            localized = true
+    var top := 0.0 if localized else safe.position.y
+    var h := w*0.1485
+    var pad := w*0.018
+    var iw := right-left-2*pad
+    var bank_shift := w*Vector2(-10.0,5.0)/691.0
+    var columns := [Rect2(left+pad,top,iw*0.35,h),Rect2(left+pad+iw*0.365,top,iw*0.19,h),
+        Rect2(left+pad+iw*0.58+bank_shift.x,top,iw*0.42+pad,h)]
+    var dips := PackedFloat32Array([0,0,0])
+    if localized:
+        for i in columns.size():
+            for obstruction in cutouts:
+                var inset := obstruction.grow(gap_top)
+                # A centre camera may graze the shifted bank's left padding.
+                # Keep the score at its normal height if the column can fit beside it.
+                if i == 2 and columns[i].position.x < inset.end.x and inset.end.x-columns[i].position.x < w*0.035:
+                    columns[i] = Rect2(inset.end.x,top,columns[i].end.x-inset.end.x,h)
+                if columns[i].intersects(inset):
+                    dips[i] = maxf(dips[i],obstruction.end.y+gap_top-top)
+    var bottom := top+h+maxf(dips[0],maxf(dips[1],dips[2]))*0.72
+    m.header = Rect2(safe.position.x,top,w,bottom-top)
+    m.header_glass = Rect2(0,0,viewport_size.x,bottom)
+    var rows: Array[Rect2] = []
+    for i in columns.size():
+        var y := top+dips[i]+h*0.035
+        rows.append(Rect2(columns[i].position.x,y,columns[i].size.x,bottom-h*0.065-y))
+    var bank := rows[2]
+    bank.position.y += bank_shift.y-h*0.035
+    m.bank_panel = bank
+    m.total = Rect2(bank.position,bank.size*Vector2(1,0.5125))
+    m.stars = Rect2(bank.position+bank.size*Vector2(0,0.53),bank.size*Vector2(1,0.20))
+    m.bank_bar = Rect2(bank.position+bank.size*Vector2(0,0.77),bank.size*Vector2(1,0.05))
+    var centre := rows[1]
+    m.lap_time = Rect2(centre.position,centre.size*Vector2(1,0.39))
+    var lap_col := rows[0]
+    m.name = Rect2(lap_col.position,lap_col.size*Vector2(1,0.27))
+    m.lap = Rect2(lap_col.position+lap_col.size*Vector2(0,0.27),lap_col.size*Vector2(1,0.73))
+    m.lap_fraction_height = lap_col.size.y*0.63
+    m.progress = Rect2(safe.position.x,bottom-h*0.068,w,h*0.060)
+    var instruments_y := bottom+w*0.005
+    var shift_x := maxf(0.0,Rect2(m.camera).end.x-right)
+    for action in ["pause","camera"]:
+        var target: Rect2 = m[action]
+        target.position = Vector2(target.position.x-shift_x,instruments_y)
+        m[action] = target
+    var map_panel := Rect2(Vector2(left,instruments_y),Vector2.ONE*w*0.215)
+    m.map_panel = map_panel
+    m.map = map_panel
+    var chain_w := minf(w*0.45,m.pause.position.x-map_panel.end.x-2*gap)
+    var chain_x := clampf(safe.get_center().x-chain_w*0.5,map_panel.end.x+gap,m.pause.position.x-gap-chain_w)
+    m.score = Rect2(chain_x,instruments_y,chain_w,w*0.185)
+    # The lesson coach can occupy the full upper width. Keep its lower dial
+    # position as well as the original car-relative event band.
+    var radius := float(m.gauge_radius)
+    var coach_centre := Vector2(maxf(m.gauge_centre.x,left+radius),m.gauge_centre.y+w*0.040)
+    m.coach_dial_centre = coach_centre
+    # The alternate meter returns to the former instrument slot above the thumb pad.
+    m.digital_meter = Rect2(safe.position.x,coach_centre.y-w*0.012,w*0.35,w*0.134)
+    m.callout_limit = coach_centre.y-radius-viewport_size.x*0.02
+    radius = minf(radius,(right-Rect2(m.score).end.x-gap)*0.5)*0.85
+    m.gauge_radius = radius
+    var dial_top := maxf(Rect2(m.camera).end.y,Rect2(m.pause).end.y)+gap
+    place_portrait_dial(m,Vector2(right-radius,dial_top+radius))
+
+static func place_portrait_dial(m: Dictionary, centre: Vector2) -> void:
+    var radius := float(m.gauge_radius)
+    m.gauge_centre = centre
+    m.speed = Rect2(centre-Vector2.ONE*radius,Vector2.ONE*radius*2.0)
+    m.angle = Rect2(centre+Vector2(-0.68,0.51)*radius,Vector2(1.36,0.33)*radius)
+
+## Menu metrics (main menu, track list, settings, developer, pause, garage) for the desktop / Web profile, in UI units.
+## Everything is a design-pixel size times `unit`, so a button is the same real size on every window of one height.
+static func menu_metrics(s: Vector2, z: float) -> Dictionary:
+    z = maxf(z,0.05)
+    var window_px: Vector2 = s*z
+    var k: float = desktop_unit(window_px)
+    var u: float = k/z
+    var ds: Vector2 = window_px/k
+    # Short windows (800 x 600, a browser tab with a toolbar): buttons and logo give a little so one-screen pages stay one screen.
+    var tall: float = clampf(ds.y/780.0,0.82,1.0)
+    return {
+        "compact":true,"k":k,"unit":u,"design":ds,
+        "button_h":46.0*u*tall,"button_font":19.0*u,
+        "two_line_h":56.0*u*tall,"two_line_font":15.5*u,
+        "small_h":36.0*u*tall,"small_font":14.5*u,
+        "back_size":Vector2(190.0,42.0)*u,"back_font":17.0*u,
+        "title_font":25.0*u,"label_font":14.5*u,"hint_font":13.5*u,
+        "separation":8.0*u,"icon":18.0*u,
+        "column_w":clampf(ds.x*0.28,340.0,430.0)*u,
+        "wide_w":clampf(ds.x*0.50,560.0,820.0)*u,
+        "logo_h":clampf(ds.y*0.13,56.0,140.0)*u,
+        "panel_w":clampf(ds.x*0.34,380.0,500.0)*u}
+
+## Desktop / Web racing HUD in design pixels (see fitted_metrics for the viewport units). The approved desktop layout:
+##   top left      track name, LAP x/3, lap time, three-segment lap progress
+##   top right     BANKED SCORE card; Web puts CAMERA and PAUSE underneath
+##   bottom left   minimap
+##   bottom right  analogue speedometer (digital speed + drift angle), strip reserved below it for the future NITRO bar
+## The rects are shared with the separate mouse-action control layer (race_desktop_actions.gd).
 static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
     var w: float = s.x
     var h: float = s.y
-    var edge: float = clampf(minf(w,h)*0.018,9.0,19.0)
+    var edge: float = clampf(minf(w,h)*0.020,12.0,26.0)
     if profile == "web":
-        edge = maxf(edge,14.0)  # extra browser-canvas inset
-    var gap: float = clampf(w*0.009,7.0,14.0)
-    var button_w: float = clampf(w*0.059,61.0,86.0)
-    var button_h: float = clampf(h*0.062,35.0,43.0)
-    var pause_r := Rect2(w-edge-button_w,edge,button_w,button_h)
-    var camera_r := Rect2(pause_r.position.x-gap-button_w,edge,button_w,button_h)
-    var header_w: float = clampf(w*0.30,170.0,320.0)
-    var header_h: float = clampf(h*0.146,84.0,108.0)
+        edge = maxf(edge,16.0)  # extra browser-canvas inset
+    var gap: float = 10.0
+    # --- top left: track card
+    var header_w: float = clampf(w*0.20,250.0,350.0)
+    var header_h: float = 106.0
     var header := Rect2(edge,edge,header_w,header_h)
-    var map_w: float = header_w*0.335
-    var map_r := Rect2(header.position.x+8.0,header.position.y+9.0,map_w,header_h*0.66)
-    var info_x: float = map_r.end.x+8.0
-    var info_w: float = maxf(42.0,header.end.x-info_x-8.0)
-    var name_r := Rect2(info_x,header.position.y+7.0,info_w,header_h*0.29)
-    var lap_r := Rect2(info_x,header.position.y+header_h*0.32,info_w,header_h*0.21)
-    var times_r := Rect2(info_x,header.position.y+header_h*0.53,info_w,header_h*0.16)
-    var chase_r := Rect2(info_x,header.position.y+header_h*0.70,info_w,header_h*0.16)
-    var bank_w: float = clampf(w*0.20,145.0,224.0)
-    var bank_h: float = clampf(h*0.13,74.0,95.0)
-    var bank_r := Rect2(camera_r.position.x-gap-bank_w,edge,bank_w,bank_h)
-    # Tiny Web viewports: move the banked card to a second row, keeping the
-    # camera/pause pair fixed at the top-right.
-    if bank_r.position.x < header.end.x+gap:
-        bank_r.position = Vector2(w-edge-bank_w,edge+button_h+gap)
-    var total_label_r := Rect2(bank_r.position.x+10.0,bank_r.position.y+6.0,bank_w-20.0,bank_h*0.24)
-    var total_r := Rect2(bank_r.position.x+10.0,bank_r.position.y+bank_h*0.28,bank_w-20.0,bank_h*0.62)
-    var chain_w: float = clampf(w*0.24,178.0,260.0)
-    var chain_h: float = clampf(h*0.085,43.0,61.0)
-    var chain_r := Rect2(w*0.5-chain_w*0.5,maxf(header.end.y,bank_r.end.y)+gap,chain_w,chain_h)
-    var speed_w: float = clampf(w*0.16,135.0,180.0)
-    var speed_h: float = clampf(h*0.105,68.0,78.0)
-    var speed_r := Rect2(edge,h-edge-speed_h,speed_w,speed_h)
+    var pad: float = 14.0
+    var inner_w: float = header_w-2.0*pad
+    var name_r := Rect2(header.position.x+pad,header.position.y+4.0,inner_w,24.0)
+    var lap_r := Rect2(header.position.x+pad,header.position.y+30.0,inner_w*0.60,30.0)
+    var lap_time_r := Rect2(lap_r.position.x,header.position.y+61.0,inner_w*0.68,32.0)
+    var chase_r := Rect2(lap_r.end.x,lap_r.position.y,inner_w*0.40,lap_r.size.y)
+    var last_r := Rect2(lap_time_r.end.x,lap_time_r.position.y,inner_w*0.32,lap_time_r.size.y)
+    var progress_r := Rect2(header.position.x+pad,header.end.y-7.0,inner_w,2.0)
+    if profile == "pc":
+        progress_r = Rect2(header.position.x+pad,header.end.y-13.0,inner_w,5.0)
+    var bank_w: float = clampf(w*0.17,226.0,295.0)
+    var bank_h: float = 76.0
+    var bank_scale := 1.10 if profile == "pc" else 1.0
+    bank_w *= bank_scale
+    bank_h *= bank_scale
+    var bank_pad := pad*bank_scale
+    var bank_r := Rect2(w-edge-bank_w,edge,bank_w,bank_h)
+    var camera_r := Rect2()
+    var pause_r := Rect2()
+    if profile == "web":
+        var button_w: float = 104.0
+        var button_h: float = 44.0
+        var camera_w: float = 118.0
+        var row_y := bank_r.end.y+3.0
+        pause_r = Rect2(bank_r.end.x-button_w,row_y,button_w,button_h)
+        camera_r = Rect2(pause_r.position.x-gap-camera_w,row_y,camera_w,button_h)
+    var total_label_r := Rect2(bank_r.position.x+bank_pad,bank_r.position.y+8.0*bank_scale,bank_w*0.55,16.0*bank_scale)
+    var clock_r := Rect2(total_label_r.end.x,total_label_r.position.y,bank_w-2.0*bank_pad-total_label_r.size.x,total_label_r.size.y)
+    var total_r := Rect2(bank_r.position.x+bank_pad,bank_r.position.y+bank_h*0.22,bank_w-2.0*bank_pad,bank_h*0.37)
+    var stars_r := Rect2(total_r.position.x,bank_r.position.y+bank_h*0.61,total_r.size.x,bank_h*0.25)
+    var bar_r := Rect2(total_r.position.x,bank_r.position.y+bank_h*0.89,total_r.size.x,bank_h*0.060)
+    var chain_w: float = clampf(w*0.255,232.0,390.0)
+    var chain_h: float = clampf(h*0.15,82.0,132.0)
+    var chain_r := Rect2(w*0.5-chain_w*0.5,edge,chain_w,chain_h)
+    if chain_r.intersects(header.grow(gap)) or chain_r.intersects(bank_r.grow(gap)):
+        chain_r.position.y = maxf(header.end.y,bank_r.end.y)+gap
+        if profile == "web" and chain_r.intersects(camera_r.merge(pause_r).grow(gap)):
+            chain_r.position.y = pause_r.end.y+gap
+    # Bottom-left heading-up instrument, inset from the screen like the CHASE reference.
+    var instrument_scale := 1.20 if profile == "pc" else 1.0
+    var diameter := clampf(h*0.245,165.0,245.0)*instrument_scale
+    var map_panel := Rect2(Vector2(maxf(edge,w*0.025),h-maxf(edge,h*0.028)-diameter),Vector2.ONE*diameter)
+    # --- bottom right: analogue speedometer with the NITRO strip reserved under it
+    var nitro_h: float = 24.0
+    var radius: float = clampf(h*0.125,86.0,138.0)*instrument_scale
+    var centre := Vector2(w-edge-radius,h-edge-nitro_h-gap-radius)
+    if profile == "pc":
+        map_panel.position.y = centre.y-diameter*0.5
+    var nitro_r := Rect2(centre.x-radius,h-edge-nitro_h,radius*2.0,nitro_h)
+    var speed_r := Rect2(centre-Vector2(radius,radius),Vector2(radius,radius)*2.0)
+    var angle_r := Rect2(centre.x-radius*0.46,centre.y+radius*0.58,radius*0.92,radius*0.32)
     return {
         "profile":profile,"desktop":true,"portrait":h > w,"header":header,
-        "dead":Rect2(),"map":map_r,"lap":lap_r,"lap_times":times_r,"name":name_r,"chase":chase_r,
-        "total_label":total_label_r,"total":total_r,"bank_panel":bank_r,
-        "score":chain_r,"callout":Vector2(w*0.5,h*0.47),
-        "pause":pause_r,"camera":camera_r,"speed":speed_r,
-        "gauge_centre":speed_r.get_center(),"gauge_radius":0.0,
-        "angle":Rect2(speed_r.end.x-62.0,speed_r.position.y+30.0,56.0,30.0),
-        "unit":clampf(h/800.0,0.72,1.08)
+        "dead":Rect2(),"name":name_r,"lap":lap_r,"lap_time":lap_time_r,"chase":chase_r,"last":last_r,"progress":progress_r,
+        "bank_panel":bank_r,"stars":stars_r,"bank_bar":bar_r,"total_label":total_label_r,"clock":clock_r,"total":total_r,
+        "score":chain_r,"callout":Vector2(w*0.5,h*0.47),"callout_limit":h*0.62,
+        "pause":pause_r,"camera":camera_r,
+        "map_panel":map_panel,"map":map_panel,
+        "speed":speed_r,"gauge_centre":centre,"gauge_radius":radius,"angle":angle_r,"nitro":nitro_r,
+        "unit":1.0
     }
 
 ## Callers that do not request a profile keep the original mobile layout.
@@ -178,7 +394,7 @@ static func desktop_metrics(s: Vector2, profile: String = "pc") -> Dictionary:
 ## receive the exact same rectangles as before.
 static func metrics(s: Vector2, profile: String = "mobile") -> Dictionary:
     if profile != "mobile":
-        return desktop_metrics(s,profile)
+        return desktop_metrics(s,profile)   # design pixels; live code uses live_metrics / fitted_metrics
     var portrait: bool = s.y > s.x
     if portrait:
         var w: float = s.x
@@ -373,53 +589,6 @@ static func time_string(seconds: float) -> String:
 static func short_time(seconds: float) -> String:
     return "%d:%05.2f" % [int(seconds/60.0),fmod(seconds,60.0)]
 
-## Menu/garage/pause/editor buttons in the same visual language as the HUD.
-static func button_box(unit: float, state: String = "normal") -> StyleBoxFlat:
-    var box := StyleBoxFlat.new()
-    box.skew = Vector2(SKEW*0.6,0.0)
-    box.set_corner_radius_all(int(12.0*unit))
-    box.anti_aliasing = true
-    box.content_margin_left = 14.0*unit
-    box.content_margin_right = 14.0*unit
-    box.content_margin_top = 8.0*unit
-    box.content_margin_bottom = 8.0*unit
-    match state:
-        "hover","focus":
-            box.bg_color = Color(0.11,0.06,0.10,0.96)
-            box.border_color = PINK
-            box.set_border_width_all(int(maxf(2.0,2.2*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.40)
-            box.shadow_size = int(9.0*unit)
-        "pressed":
-            box.bg_color = Color(0.30,0.04,0.17,0.98)
-            box.border_color = PINK_SOFT
-            box.set_border_width_all(int(maxf(2.0,2.4*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.55)
-            box.shadow_size = int(12.0*unit)
-        "selected":
-            box.bg_color = Color(0.17,0.05,0.12,0.98)
-            box.border_color = PINK
-            box.set_border_width_all(int(maxf(2.0,2.6*unit)))
-            box.shadow_color = Color(1.0,0.16,0.56,0.45)
-            box.shadow_size = int(10.0*unit)
-        _:
-            box.bg_color = Color(0.045,0.045,0.06,0.94)
-            box.border_color = Color(0.86,0.87,0.92,0.45)
-            box.set_border_width_all(int(maxf(1.0,1.5*unit)))
-            box.border_width_bottom = int(maxf(2.0,2.6*unit))
-    return box
-
-static func style_button(button: Button, unit: float, selected: bool = false) -> void:
-    button.add_theme_stylebox_override("normal",button_box(unit,"selected" if selected else "normal"))
-    button.add_theme_stylebox_override("hover",button_box(unit,"hover"))
-    button.add_theme_stylebox_override("focus",button_box(unit,"focus"))
-    button.add_theme_stylebox_override("pressed",button_box(unit,"pressed"))
-    button.add_theme_font_override("font",BOLD)
-    button.add_theme_color_override("font_color",WHITE)
-    button.add_theme_color_override("font_hover_color",WHITE)
-    button.add_theme_color_override("font_focus_color",WHITE)
-    button.add_theme_color_override("font_pressed_color",Color(1.0,0.82,0.92))
-
 static func modal_box(unit: float) -> StyleBoxFlat:
     var box := StyleBoxFlat.new()
     box.bg_color = Color(0.035,0.035,0.05,0.985)
@@ -430,16 +599,16 @@ static func modal_box(unit: float) -> StyleBoxFlat:
     box.shadow_size = int(16.0*unit)
     return box
 
-## Theme for whole screens: Exo 2 italic everywhere and HUD-style buttons.
+## Compact desktop / Web screens: the same theme, plus a default font size that follows the real-pixel unit (a LineEdit or Label
+## without its own size would otherwise stay 16 UI units = 24 real pixels on a 1080p display).
+static func desktop_theme(unit: float) -> Theme:
+    var theme: Theme = screen_theme(unit)
+    theme.default_font_size = maxi(11,int(15.0*unit))
+    return theme
+
+## Existing legacy screen typography and modal surface, with the shared button family.
 static func screen_theme(unit: float) -> Theme:
-    var theme := Theme.new()
+    var theme := NWTheme.build(unit, false)
     theme.default_font = SEMI
-    for state in ["normal","hover","focus","pressed"]:
-        theme.set_stylebox(state,"Button",button_box(unit,state))
-    theme.set_font("font","Button",BOLD)
-    theme.set_color("font_color","Button",WHITE)
-    theme.set_color("font_hover_color","Button",WHITE)
-    theme.set_color("font_focus_color","Button",WHITE)
-    theme.set_color("font_pressed_color","Button",Color(1.0,0.82,0.92))
     theme.set_stylebox("panel","PanelContainer",modal_box(unit))
     return theme

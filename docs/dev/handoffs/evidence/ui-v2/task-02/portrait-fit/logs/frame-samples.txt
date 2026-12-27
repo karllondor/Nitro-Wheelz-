@@ -1,0 +1,9 @@
+Godot 4.7.2, Xorg and OpenGL Compatibility on Mesa llvmpipe. 720x1280 with simulated safe insets.
+Previous 8710ed0eff4528e4b15cd2c30cbf3317ca6ddc6f
+MEASURE {"draw_calls_max":112,"ms_p50":27.498,"ms_p95":44.553,"page":"main","samples":180,"texture_mib":27.090537071228,"viewport":"(720, 1280)"}
+MEASURE {"draw_calls_max":149,"ms_p50":32.032,"ms_p95":47.796,"page":"dev","samples":180,"texture_mib":26.8640928268433,"viewport":"(720, 1280)"}
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+Current 7c4812b793ebefa1dcc8a40647982d41c10c7b1e
+MEASURE {"draw_calls_max":95,"ms_p50":19.363,"ms_p95":30.457,"page":"main","samples":180,"texture_mib":25.8850584030151,"viewport":"(720, 1280)"}
+MEASURE {"draw_calls_max":118,"ms_p50":26.652,"ms_p95":40.891,"page":"dev","samples":180,"texture_mib":25.5375165939331,"viewport":"(720, 1280)"}
+ERROR: 2 resources still in use at exit (run with --verbose for details).

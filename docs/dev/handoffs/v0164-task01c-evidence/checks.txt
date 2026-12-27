@@ -1,0 +1,37 @@
+Local verification on Godot 4.7.2.stable.official.ed1daf0bf
+Candidate implementation 56608bb15efe0bda4354a9751f2fd487c5e9970e
+01B base c7e1ebcb96659e44da8bee48c31e1bb0d998f06a
+
+Project checks against the exact base and origin/main
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+PASS: structure, SemVer agreement, asset hashes and optional trusted-base policy
+Foundation tests  Ran 8 tests in 0.012s
+Release-channel tests  Ran 14 tests in 0.009s
+
+Headless Godot suite, two full invocations, both stopped in net_race_test
+FAIL: the remote car jumped 1.13 m in one frame of 0.011 s (jitter / teleport)
+FAIL: net_race_test exited with code 1
+FAIL: the remote car jumped 0.48 m in one frame of 0.003 s (jitter / teleport)
+FAIL: net_race_test exited with code 1
+
+Standalone net_race_test, feature then unmodified 01B
+PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.44 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up
+PASS: local multiplayer race integration on the loopback - interpolation (bracketing Hermite, 0.25 s extrapolation cap, heading wrap), both start slots on the road of all 7 shareable circuits, car frozen until GO and driving after, solo race has no multiplayer object, remote car = visual only (no collider) moves without jumps (worst frame step 0.11 m at 15 m/s), impossible jump dropped, reset snaps, pause flag + remote score arrive, multiplayer run not saved (no record / star), lost peer reported while the local car keeps driving, leaving cleans up
+
+The full invocations covered import and the first 57 specifications before net_race_test.
+A separate continuation used the same runner and limits for all 23 remaining specifications.
+The continuation passed every remaining specification and all three two-process round commands
+(race, park, and ghost/damage, swapping host roles). Some old test processes printed
+ObjectDB leak warnings while exiting. The remote-car assertion remains unresolved locally.
+
+Focused render_quality_test on the candidate
+PASS: render quality profiles per platform, safe clamps, render budget, mipmaps, wall and kerb normals, sun roll, profile cascade fits, legacy option unchanged
+
+Regression control, with the old non-desktop cap temporarily reinstated in a disposable copy
+FAIL: qualified 4K/8K/16K ladder on mobile; qualified 4K/8K/16K ladder on web; qualified 4K/8K/16K ladder on web_mobile; qualified HIGH uses the measured 36 m split and retains full range; slow 16K falls back to measured 8K within ULTRA; enforce the depth storage budget
+
+Deterministic raster checks
+PASS: matched controls, two measured shadow edges and nine-pose motion regression
+
+Native framebuffers, stock race selection, receiver pixels and resize/exit observations are in native-gl.txt.
+Physical Android, hardware WebGL, Windows, Linux GPU and hardware timing acceptance were NOT RUN.

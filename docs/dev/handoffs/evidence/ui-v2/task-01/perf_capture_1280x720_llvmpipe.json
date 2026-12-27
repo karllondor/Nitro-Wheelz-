@@ -1,0 +1,29 @@
+{
+  "garage": {
+    "draw_calls_max": 138,
+    "frame_ms_p50": 76.991,
+    "frame_ms_p95": 144.476,
+    "nodes": 165,
+    "primitives_max": 51205,
+    "process_ms": 118.579,
+    "texture_mem_mb": 52.1534814834595
+  },
+  "menu_drive": {
+    "draw_calls_max": 174,
+    "frame_ms_p50": 59.529,
+    "frame_ms_p95": 81.746,
+    "nodes": 215,
+    "primitives_max": 27977,
+    "process_ms": 119.371,
+    "texture_mem_mb": 53.4924821853638
+  },
+  "menu_main": {
+    "draw_calls_max": 93,
+    "frame_ms_p50": 47.555,
+    "frame_ms_p95": 74.773,
+    "nodes": 79,
+    "primitives_max": 8551,
+    "process_ms": 56.574,
+    "texture_mem_mb": 29.3060903549194
+  }
+}
