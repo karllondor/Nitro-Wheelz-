@@ -391,3 +391,12 @@ Issue 19 footprint regression (Godot 4.7.2, Ojców 621727). Original narrow rout
 | Both LAN host roles, full Park driving, local recovery, host-owned cones, reconnect and return to ready room | `python3 tools/test_net_rounds.py --park` |
 | Competitive rematches and results, solo Park guide and progression | Existing Godot suites and `python3 tools/test_net_rounds.py` |
 | Physical Android pair, hotspot and radio latency | Owner QA pending |
+
+## VISUALS 2.0 (branch candidate)
+
+| Coverage | Evidence |
+| --- | --- |
+| Full Godot spec list, network and Black Box scripts | PASS locally, Godot 4.7.2 headless on Linux |
+| Circuits, regions, park, winter and garage before / after | RENDERED, NOT DEVICE: Xvfb + llvmpipe, `tests/capture_showcase.gd` |
+| Frame cost ratio on LOW, MEDIUM and HIGH | Software OpenGL only; see the handoff |
+| Phone look, frame rate and heat | NOT RUN |

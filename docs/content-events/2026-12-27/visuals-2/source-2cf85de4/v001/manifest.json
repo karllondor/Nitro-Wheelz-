@@ -1,0 +1,1147 @@
+{
+  "schema_version": "2.0",
+  "workflow_version": "2.2",
+  "workflow_commit_sha": "7a96eea7453bc14135943d0c47546584bcced777",
+  "metadata_branch": "claude/youthful-franklin-p49v3g",
+  "record_kind": "story",
+  "story_id": "visuals-2",
+  "manifest_revision": "v001",
+  "supersedes_manifest": null,
+  "event_at": "2026-12-27",
+  "timezone": "Europe/London",
+  "task_id": "visuals-2",
+  "topic": "Race and garage graphics rebuilt",
+  "pillar": "Drift",
+  "series": "Dev Log",
+  "producer": "agent",
+  "source": {
+    "repository": "karllondor/Nitro-Wheelz-",
+    "issue_url": null,
+    "pull_request_url": null
+  },
+  "feature_status": "implemented",
+  "owner_test": {
+    "status": "not_run",
+    "verdict_must_be_explicit": true
+  },
+  "material_status": "WAITING_FOR_UPLOADER",
+  "story_path": "STORY.md",
+  "storage": {
+    "provider": "google_drive",
+    "root_folder_id": "16kjqT6myF2dVagWOTrdq536Ry8WX8e4R",
+    "story_folder_id": null,
+    "upload_route": "owner or central uploader",
+    "uploader_handoff_location": "Comparison sheets in the session chat. The PNG files live in the session container and expire with it; render again with game/tests/capture_showcase.gd."
+  },
+  "assets": [
+    {
+      "asset_id": "visuals2-shin-day-chase-before_v001",
+      "shot_id": "shin-day-chase",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-day-chase-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 924384,
+        "sha256": "a45590920a0270b88711fbd27054916c680ab5d8fc4f72379aa4578d655ea129",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-day-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-day-chase-after_v001",
+      "shot_id": "shin-day-chase",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-day-chase-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1186122,
+        "sha256": "a12fb37fa813221fc84b1f2aef17ce2434c16960b97d6761d8346ea9ce13a3e7",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-day-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-shin-day-hero-before_v001",
+      "shot_id": "shin-day-hero",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-day-hero-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 603951,
+        "sha256": "1b2c59e408edb8bd979e5d2846dc2ff48d85395b3550aacbcd31b2fb4c143394",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-day-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-day-hero-after_v001",
+      "shot_id": "shin-day-hero",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-day-hero-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1048529,
+        "sha256": "b0118ff8efbeface36469f7985c6e4b3532e22ffc892a34264d9801b2e534849",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-day-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-shin-golden-hour-chase-before_v001",
+      "shot_id": "shin-golden-hour-chase",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-golden-hour-chase-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 880514,
+        "sha256": "af5f99e001331cb81cd04750681ba47130179fdeb3a7863e88187afa3e5f6676",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-golden-hour-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-golden-hour-chase-after_v001",
+      "shot_id": "shin-golden-hour-chase",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-golden-hour-chase-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1192462,
+        "sha256": "9b9f846a235f277e14e1e60cfdea57292e3221135acb694369adefff44ee6b9a",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-golden-hour-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-shin-golden-hour-hero-before_v001",
+      "shot_id": "shin-golden-hour-hero",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-golden-hour-hero-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 560144,
+        "sha256": "24f2bbbb9bd71054f7ddc7d684b9fb1bf39fc77f2567defbe917421237a52668",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-golden-hour-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-golden-hour-hero-after_v001",
+      "shot_id": "shin-golden-hour-hero",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-golden-hour-hero-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1083379,
+        "sha256": "1572c88fd3189df65ef87b0739d9631e105a8c925372cf369bf893d299f1119b",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-golden-hour-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-shin-night-chase-before_v001",
+      "shot_id": "shin-night-chase",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-night-chase-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 617780,
+        "sha256": "d29e64c92c402ea0f0419c9f00acbfade27276cabf449aadd0a28e521ebe04aa",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-night-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-night-chase-after_v001",
+      "shot_id": "shin-night-chase",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-night-chase-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 990211,
+        "sha256": "4e8a643842e59069f6e66932e00ee7fcab001e070ef3643da23a485b75ee1263",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-night-chase"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-shin-night-hero-before_v001",
+      "shot_id": "shin-night-hero",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-night-hero-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 348666,
+        "sha256": "77891f9109a971524f7829145ef00ba957c6565fb1278ac900331af4d286e56d",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-night-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-shin-night-hero-after_v001",
+      "shot_id": "shin-night-hero",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-shin-night-hero-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 795510,
+        "sha256": "30081997170a1a9af15db614afe0c9298dde5c8a5865d270a430a54de9e56c5a",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "E30",
+        "quality": "HIGH",
+        "comparison_group": "shin-night-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-touge-golden-before_v001",
+      "shot_id": "touge-golden",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-touge-golden-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 559377,
+        "sha256": "470ad5d595d6af050fc24e0b14b9ec714d19b3bec79f4432753ae5d65789f467",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Touge",
+        "car": "Lada red",
+        "quality": "HIGH",
+        "comparison_group": "touge-golden"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-touge-golden-after_v001",
+      "shot_id": "touge-golden",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-touge-golden-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1231475,
+        "sha256": "41b3f7740d399db69ca64deaeccca09deb35e65303606a6821e408da45811e3f",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Touge",
+        "car": "Lada red",
+        "quality": "HIGH",
+        "comparison_group": "touge-golden"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-smoke-day-before_v001",
+      "shot_id": "smoke-day",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-smoke-day-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 751156,
+        "sha256": "4e5640a6541f184a234f840886bd828161c403fdabd394573385cf0d79ce7291",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "R32 flame",
+        "quality": "HIGH",
+        "comparison_group": "smoke-day"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-smoke-day-after_v001",
+      "shot_id": "smoke-day",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-smoke-day-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1092429,
+        "sha256": "8f302b14107484758cb2a9292571d22f2af87573dc462e4429603c16d511df85",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "Shin Kawa",
+        "car": "R32 flame",
+        "quality": "HIGH",
+        "comparison_group": "smoke-day"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-city-night-before_v001",
+      "shot_id": "city-night",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-city-night-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 562760,
+        "sha256": "c6d6107a4e9be794c16daf8a463ca6a0e1aba58f508a7c8a4880620d2bbce049",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "jp_city",
+        "car": "A86 KAIJU",
+        "quality": "HIGH",
+        "comparison_group": "city-night"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-city-night-after_v001",
+      "shot_id": "city-night",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-city-night-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 1031863,
+        "sha256": "199659116d86aeadb0703edad0c46f30b8e9d97e8b0ee4f55509e0fdfabeefaa",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "jp_city",
+        "car": "A86 KAIJU",
+        "quality": "HIGH",
+        "comparison_group": "city-night"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    },
+    {
+      "asset_id": "visuals2-city-night-hero-before_v001",
+      "shot_id": "city-night-hero",
+      "stage": "before",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-city-night-hero-before.png",
+      "capture_origin": "reconstructed_render",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "790d5eedce1a9098452d3d4fef0b0b2117fbfc9b",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": null
+      },
+      "media": {
+        "bytes": 417784,
+        "sha256": "0047d15b62903b421994de2d69bd7be0c9100d596f2bcabcf1ebb0ab6b04679a",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "jp_city",
+        "car": "A86 KAIJU",
+        "quality": "HIGH",
+        "comparison_group": "city-night-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": [
+        "Baseline worktree carried the newer capture script on top of the listed commit"
+      ]
+    },
+    {
+      "asset_id": "visuals2-city-night-hero-after_v001",
+      "shot_id": "city-night-hero",
+      "stage": "after",
+      "kind": "image",
+      "role": "source",
+      "filename": "visuals2-city-night-hero-after.png",
+      "capture_origin": "new_capture",
+      "capture_method": "game/tests/capture_showcase.gd",
+      "captured_at": "2026-12-27",
+      "provenance": {
+        "source_repository_path": null,
+        "archive_commit_sha": null,
+        "depicted_code_sha": "2cf85de46934deadf1509f91b4dad6d0057ffde8",
+        "depicted_code_state": "commit",
+        "working_tree_dirty": false
+      },
+      "media": {
+        "bytes": 942757,
+        "sha256": "d2ad29abc581e14c8e23c16269cb18348509c5fa3b76da6c32a4b81cc9a4c989",
+        "width": 1280,
+        "height": 720,
+        "audio_present": false,
+        "transfer_reencoded": false
+      },
+      "conditions": {
+        "device": "Linux container, llvmpipe",
+        "renderer": "gl_compatibility",
+        "track_seed": "jp_city",
+        "car": "A86 KAIJU",
+        "quality": "HIGH",
+        "comparison_group": "city-night-hero"
+      },
+      "drive": {
+        "file_id": null,
+        "upload_status": "PENDING"
+      },
+      "verification": {
+        "media_inspected": true,
+        "accessible": false,
+        "notes": "Viewed by the producer in a comparison sheet"
+      },
+      "what_it_proves": "Rendered look",
+      "what_it_does_not_prove": "Phone look, frame rate or driving",
+      "usable_in_public_content": false,
+      "origin": "agent",
+      "source_kind": "offline_render",
+      "editorial_quality": {
+        "verdict": "REVIEW_REQUIRED",
+        "contains_driving": false
+      },
+      "unknowns": []
+    }
+  ],
+  "previews_in_git": [
+    {
+      "file": "preview-circuit.jpg",
+      "sha256": "868000506f12c12a82559c7757b159c2ca5154c7e90feedfee6f484ebfcfd53d",
+      "bytes": 256102
+    },
+    {
+      "file": "preview-city-park.jpg",
+      "sha256": "39a38932dc3c50c5f7cb09c0690df3b8d6e4550ef43a97a8004bdd34b01f4641",
+      "bytes": 214838
+    },
+    {
+      "file": "preview-close.jpg",
+      "sha256": "4282bc4fa6f2b28007d69d37fb5ef8999f86908a24a1df1795f8fef731b60984",
+      "bytes": 273610
+    }
+  ],
+  "publication": {
+    "status": "draft"
+  },
+  "missing_material": [
+    "Driving clip",
+    "Phone footage"
+  ],
+  "next_capture": "5-10 s clean drift on Shin Kawa at golden hour, portrait, on a phone",
+  "content_plan": "Same circuit, car, camera and hour before and after",
+  "quality_policy_version": "2.2",
+  "source_quality": "REVIEW_REQUIRED",
+  "quality_review_ref": null
+}

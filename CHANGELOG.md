@@ -1,3 +1,11 @@
+# Unreleased · VISUALS 2.0 (branch only, no version change)
+
+- Cars: layered lacquer, tinted glass, chrome and wheels that reflect the race scene and the garage lights.
+- Tracks: detailed asphalt with racing-line rubber, turf, gravel, concrete, rock and water; worn kerbs and barriers.
+- World: new cherry trees, pines and mountains, city facades with lit windows, richer sky, clouds and tyre smoke for each time of day.
+- DEVELOPER > SURFACE POLISH off returns the race to the earlier look. Winter keeps its approved palette. Driving, scoring and saves are unchanged.
+- Frame cost rises on every profile; a phone run is still open. [Evidence, cost and open points](docs/dev/handoffs/visuals-2-20261227-claude.md).
+
 # v0.1.69 (versionCode 69) — event result persistence (#128)
 
 ## 0.1.70 · Unified QA candidate

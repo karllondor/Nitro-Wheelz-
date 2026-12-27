@@ -1,3 +1,7 @@
+# VISUALS 2.0 · branch candidate, not merged
+
+New materials, light and scenery for races and the garage on `claude/youthful-franklin-p49v3g`. Local tests pass; phone look and frame rate are NOT RUN. [Handoff, frame cost and open points](docs/dev/handoffs/visuals-2-20261227-claude.md).
+
 # v0.1.70 candidate · unified stabilization and Cargo Crossover (#113)
 
 See the [QA70 integration handoff](docs/dev/handoffs/issue-113-20261210-qa70.md) for exact inputs, qualification boundaries, the signed update baseline and Owner QA. Final CI, artifact and handset receipts are tracked in Issue #113.
